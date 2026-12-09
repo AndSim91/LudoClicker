@@ -4346,6 +4346,50 @@ livello 5 di «Il tempo è denaro», § 10.13) e si somma alle entrate mensili
 (`getMonthlyOperationalIncome`); il riepilogo delle entrate la mostra come
 «Network delle Onde».
 
+### 17.7 Finale: L'Ordine completo (proposta, 09/12/2026)
+
+> **Proposta, da implementare.** Il gioco oggi non ha un finale: continua
+> all'infinito (§ 1, § 17.6). Questo finale di collezione dà un traguardo
+> alla carriera e un motivo al prestigio, senza inventare una nuova grind:
+> riusa solo sistemi, soglie e trofei che esistono già.
+
+**Titolo:** L'Ordine completo.
+
+**Requisiti (in carriera, non in una singola scuola):**
+
+- **Network a 20 scuole** (`network.schoolCount = 20`). È già il tetto
+  naturale del gioco: l'ultimo evento, Eldorado, chiede 20 scuole fondate
+  (§ 8.1), costa 500.000 € e attira 5.000 persone. A 20 scuole non si apre
+  più niente di nuovo.
+- **Ludodex: 22 Leggendari iscritti almeno una volta**
+  (`getEverEnrolledLegendaryIds`, traguardo «Collezionista di leggende»,
+  soglie 5 / 15 / 22). Il Ludodex ha 32 schede numerate (#001–#032: 8
+  standard e 24 Segreti), ma non tutti sono reclutabili: Panico e Maggi,
+  per esempio, si scoprono solo con una sconfitta. La soglia è 22, il tetto
+  del traguardo esistente, non 32.
+- **14 Leggendari Segreti reclutati** (traguardo «Cacciatore di Segreti»,
+  soglie 1 / 5 / 14). Anche qui la soglia è il tetto del traguardo
+  esistente, non tutti i 24 Segreti.
+
+**Sblocco.** Quando i tre requisiti sono soddisfatti, Eldorado non è più
+un evento di raccolta contatti: diventa la cerimonia di chiusura. La
+schermata finale mostra la mappa del Network completa, il Ludodex, le
+statistiche di carriera e i crediti.
+
+**Dopo il finale.** Il gioco continua in modalità libera, con un
+distintivo dorato sulla mappa del Network. Nessun contenuto si blocca:
+il finale è una chiusura, non un muro.
+
+**Perché collezione e non competizione.** Il prestigio chiede di rifare
+tutto da capo, con requisiti che crescono a ogni ciclo, per un bonus che
+si sente poco (§ 17.5–17.6). Con questo finale ogni fondazione avvicina
+alle 20 scuole e porta nuovi Leggendari Segreti, invece di essere solo
+un reset.
+
+**Da definire in implementazione:** testo della cerimonia, layout della
+schermata finale, posizione del distintivo dorato, e se il completamento
+del Ludodex debba contare le schede scoperte (32) oltre agli iscritti (22).
+
 ---
 
 ## 18. Chiusura del gioco: pausa totale
