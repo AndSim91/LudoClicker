@@ -79,6 +79,7 @@ import { migrateAutomaticShareLevelsState } from "./saveMigrations/automaticShar
 import { migrateLightInflationDemandState } from "./saveMigrations/lightInflationDemand";
 import { migrateLightInflationFoundationState } from "./saveMigrations/lightInflationFoundation";
 import { migrateGadgetAutoSaleState } from "./saveMigrations/gadgetAutoSale";
+import { migrateFinaleState } from "./saveMigrations/finale";
 import { migrateLeanHistoryState } from "./saveMigrations/leanHistory";
 import type { MigratableState, SaveMigrationStage } from "./saveMigrations/types";
 import type { GameState } from "./types";
@@ -163,6 +164,7 @@ const SAVE_MIGRATION_STAGES: SaveMigrationStage[] = [
   migrateWritingReputationState,
   migrateLightInflationFoundationState,
   migrateGadgetAutoSaleState,
+  migrateFinaleState,
 ];
 
 function canCompactHistory(state: MigratableState): boolean {

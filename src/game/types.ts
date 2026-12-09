@@ -585,6 +585,14 @@ export type IncomeSource =
 /** "council", "foundation", `victory:${level}` or `legendary:${profileId}` (src/game/moments.ts). */
 export type MomentKey = string;
 
+/** Finale «L'Ordine completo» (§ 17.7, src/game/finale.ts): stato di carriera. */
+export interface FinaleState {
+  /** La schermata finale è stata chiusa: il gioco continua in modalità libera. */
+  completato: boolean;
+  /** Tempo di gioco in cui i tre requisiti sono stati soddisfatti la prima volta. */
+  sbloccatoAt?: number;
+}
+
 export interface CareerStatistics {
   perfectPhrases: number;
   agonistCourses: number;
@@ -1179,6 +1187,8 @@ export interface GameState {
     lastImprovedAthleteId?: string;
   };
   achievements: AchievementKey[];
+  /** Finale «L'Ordine completo» (§ 17.7): stato di carriera, sopravvive al prestigio; assente nei salvataggi prima della v119. */
+  finale?: FinaleState;
   /** Riepilogo dell'anno scolastico in corso (4.1): statistics at its start, its message. */
   yearDigest?: {
     schoolYear: number;

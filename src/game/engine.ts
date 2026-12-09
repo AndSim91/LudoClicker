@@ -37,6 +37,7 @@ import {
   needsAutomationHeartbeat,
 } from "./gameScheduler";
 import { queueMoments } from "./moments";
+import { refreshFinaleUnlocked } from "./finale";
 import { syncYearDigest } from "./yearDigest";
 import { syncGadgetMastery } from "./gadgetRarity";
 import { syncGadgetBest } from "./gadgetReturns";
@@ -314,7 +315,7 @@ function completeTickStep(
   );
   const reconciled = reconcileCollaboratorManagement(recruited);
   const progressed = completeShortGoal(
-    queueMoments(syncYearDigest(grantAchievements(syncGadgetBest(syncGadgetMastery(reconciled)), now), now)),
+    queueMoments(syncYearDigest(refreshFinaleUnlocked(grantAchievements(syncGadgetBest(syncGadgetMastery(reconciled)), now), now), now)),
     now,
     gainMultiplier,
   );
@@ -460,7 +461,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // A refused action leaves the state as it was: no achievement either.
       reconciledState === preparedState
         ? reconciledState
-        : queueMoments(syncYearDigest(grantAchievements(syncGadgetBest(syncGadgetMastery(reconciledState)), now), now)),
+        : queueMoments(syncYearDigest(refreshFinaleUnlocked(grantAchievements(syncGadgetBest(syncGadgetMastery(reconciledState)), now), now), now)),
       now,
       gainMultiplier,
     ),

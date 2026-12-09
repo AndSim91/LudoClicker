@@ -72,6 +72,7 @@ export function createInitialState(
     messages: [createWelcomeMessage(now)],
     acquisitionEvents: [],
     achievements: [],
+    finale: { completato: false },
     moments: { seen: [], queue: [] },
     narrative: {
       nextEventAt: now + GAME_CONFIG.narrativeEventMinMs,

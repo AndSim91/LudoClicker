@@ -204,6 +204,8 @@ export function foundSchool(
       ordinaryVictoryAchieved: state.tournaments.ordinaryVictoryAchieved,
     },
     achievements: state.achievements,
+    // Il finale è di carriera: sopravvive alla fondazione (§ 17.7).
+    finale: state.finale ?? { completato: false },
     // The constellation of the Network plays at every new school.
     moments: { ...state.moments, queue: [...state.moments.queue, FOUNDATION_MOMENT] },
     // Scenes already seen (or skipped) in an earlier school never come back.

@@ -81,11 +81,22 @@ const countMasters = perList((collaborators: GameState["collaborators"]) =>
 const countInstructors = perList((collaborators: GameState["collaborators"]) =>
   collaborators.filter((collaborator) => collaborator.instructorForms.length > 0).length);
 
-function getEverEnrolledLegendaryIds(state: GameState): Set<string> {
+export function getEverEnrolledLegendaryIds(state: GameState): Set<string> {
   return new Set<string>([
     ...state.legendaryCollaborators.enrolledProfileIds,
     ...Object.keys(state.legendaryCollaborators.retainedProgress),
   ]);
+}
+
+/**
+ * Leggendari Segreti reclutati (iscritti almeno una volta, o con la prova
+ * in corso registrata come iscrizione nel Network). Anche il finale
+ * «L'Ordine completo» (§ 17.7, src/game/finale.ts) legge da qui: un'unica
+ * fonte di verità per traguardi e finale.
+ */
+export function getSecretLegendariesRecruitedCount(state: GameState): number {
+  const everEnrolled = getEverEnrolledLegendaryIds(state);
+  return SECRET_LEGENDARY_IDS.filter((id) => everEnrolled.has(id) || state.network.secretLegendaries[id]?.status === "enrolled").length;
 }
 
 export const TIERED_ACHIEVEMENTS: readonly TieredAchievement[] = [
@@ -117,10 +128,7 @@ export const TIERED_ACHIEVEMENTS: readonly TieredAchievement[] = [
   { id: "chronicles", category: "Tornei", title: "Scrivere le Cronache", measure: "Chronicles vinte", thresholds: [1, 3, 10], value: (s) => getCareer(s).chroniclesWins },
   {
     id: "secret-legendaries", category: "Tornei", title: "Cacciatore di Segreti", measure: "Leggendari Segreti reclutati", thresholds: [1, 5, 14],
-    value: (s) => {
-      const everEnrolled = getEverEnrolledLegendaryIds(s);
-      return SECRET_LEGENDARY_IDS.filter((id) => everEnrolled.has(id) || s.network.secretLegendaries[id]?.status === "enrolled").length;
-    },
+    value: getSecretLegendariesRecruitedCount,
   },
   { id: "schools", category: "Network", title: "Il Network delle Onde", measure: "Scuole fondate", thresholds: [1, 5, 10], value: (s) => s.network.schoolCount },
   { id: "reputation", category: "Network", title: "Nome che pesa", measure: "Punti Reputazione guadagnati", thresholds: [10, 100, 1_000], value: (s) => getCareer(s).reputationEarned },
