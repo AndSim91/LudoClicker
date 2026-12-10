@@ -4,6 +4,7 @@ import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
 import { ChroniclesArt } from "./ChroniclesArt";
+import { FinaleArt } from "./FinaleArt";
 import { FoundationArt } from "./FoundationArt";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
@@ -14,6 +15,9 @@ import { COUNCIL_SEATS, describeMoment, type MomentContent } from "./momentConte
 
 /** How long a moment's animation lasts; then it stays still until the player closes it. */
 export const MOMENT_DURATION_MS = 6_500;
+
+/** The finale scene is longer than the other moments (§ 17.7). */
+export const FINALE_DURATION_MS = 20_000;
 
 const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
   council: "people",
@@ -26,6 +30,7 @@ const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
   social: "megaphone",
   gadget: "gift",
   tappa: "trophy",
+  finale: "trophy",
 };
 
 /** Lama di Luce letterhead: three crossed blades, green, white and red. */
@@ -148,6 +153,7 @@ function MomentArt({ content }: { content: MomentContent }) {
   if (content.kind === "social") return <SocialArt followers={content.followers} />;
   if (content.kind === "gadget") return <GadgetArt />;
   if (content.kind === "tappa") return <TappaOneArt still={motionReduced()} />;
+  if (content.kind === "finale") return <FinaleArt />;
   if (content.kind === "superba") return <SuperbaArt city={content.city} fameLabel={content.fameLabel} />;
   if (content.kind === "victory") {
     return (
@@ -192,6 +198,8 @@ function MomentArt({ content }: { content: MomentContent }) {
  * Outlook skin (the CSS decides); «Riduci animazioni» leaves them static.
  * While it plays only «Salta» (or Esc) closes it; once still, after
  * MOMENT_DURATION_MS, the button reads «Chiudi» and any click closes it.
+ * The finale (§ 17.7) lasts FINALE_DURATION_MS and its finished button reads
+ * «Continua in modalità libera» instead of «Chiudi».
  */
 export function MomentLayer({
   state,
@@ -214,7 +222,11 @@ export function MomentLayer({
     buttonRef.current?.focus();
     const timer = window.setTimeout(
       () => setFinished(true),
-      content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS,
+      content.kind === "tappa"
+        ? TAPPA_ONE_DURATION_MS
+        : content.kind === "finale"
+          ? FINALE_DURATION_MS
+          : MOMENT_DURATION_MS,
     );
     const handleKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -280,9 +292,19 @@ export function MomentLayer({
             <b>{content.tally}</b>
           </p>
         ) : null}
+        {content.kind === "finale" ? (
+          <p className="moment-price">
+            <span>L'Ordine completo</span>
+            <b>{content.schools} scuole · {content.legendaries} Leggendari · {content.secretLegendaries} Segreti</b>
+          </p>
+        ) : null}
         <div className="moment-actions">
           <button ref={buttonRef} type="button" className="moment-skip" onClick={(event) => { event.stopPropagation(); onDismiss(); }}>
-            {finished ? "Chiudi" : <>Salta<span className="moment-skip-onde" aria-hidden="true"> ▸</span></>}
+            {finished
+              ? content.kind === "finale"
+                ? "Continua in modalità libera"
+                : "Chiudi"
+              : <>Salta<span className="moment-skip-onde" aria-hidden="true"> ▸</span></>}
           </button>
         </div>
       </div>

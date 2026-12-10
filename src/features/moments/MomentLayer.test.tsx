@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { LIGHT_INFLATION_CAUSES, LIGHT_INFLATION_MOMENT, getLightInflationEventDescription } from "../../game/lightInflation";
-import { CHRONICLES_KEY_MOMENT, GADGET_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
-import { MOMENT_DURATION_MS, MomentLayer } from "./MomentLayer";
+import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, GADGET_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
+import { FINALE_DURATION_MS, MOMENT_DURATION_MS, MomentLayer } from "./MomentLayer";
 import { getFoundationTitle } from "./momentContent";
 
 afterEach(() => {
@@ -129,6 +129,24 @@ describe("MomentLayer", () => {
     expect(container.querySelector(".superba-tower .superba-lamp")).not.toBeNull();
     expect(container.querySelector(".superba-medal")?.getAttribute("src")).toBe("/assets/superba-logo.webp");
     expect(container.querySelector(".superba-plaque")?.textContent).toContain("Fama 1.040 · livello 2");
+  });
+
+  it("plays the finale longer than the other moments, with Salta always available and «Continua in modalità libera» at the end (§ 17.7)", () => {
+    vi.useFakeTimers();
+    const state = createInitialState(1_000, "Verifica UI");
+    const onDismiss = vi.fn();
+    const { container } = render(<MomentLayer state={state} momentKey={FINALE_MOMENT} onDismiss={onDismiss} />);
+    expect(screen.getByRole("dialog", { name: "Avete raggiunto il traguardo" })).toBeVisible();
+    expect(screen.getByText("Avete completato il gioco.")).toBeVisible();
+    expect(container.querySelectorAll(".moment-finale-person")).toHaveLength(8);
+    expect(screen.getByRole("button", { name: "Salta" })).toBeInTheDocument();
+    // At 6.5 s — when the other moments end — the finale is still playing.
+    act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS); });
+    expect(screen.queryByRole("button", { name: "Continua in modalità libera" })).toBeNull();
+    act(() => { vi.advanceTimersByTime(FINALE_DURATION_MS - MOMENT_DURATION_MS); });
+    expect(screen.getByRole("button", { name: "Continua in modalità libera" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continua in modalità libera" }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it("opens the Social with the phone counting to the followers, and the Laboratorio with four gadgets (06/10)", () => {

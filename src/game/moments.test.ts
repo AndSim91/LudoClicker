@@ -1,8 +1,11 @@
 import { GAME_CONFIG } from "./config";
 import { describe, expect, it } from "vitest";
+import { SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
+import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { addAdminMembers } from "./adminFlow";
 import { createInitialState, gameReducer } from "./engine";
-import { getReachedMomentKeys, queueMoments } from "./moments";
+import { getFinaleState } from "./finale";
+import { FINALE_MOMENT, getReachedMomentKeys, queueMoments } from "./moments";
 import { migrate } from "./saveMigrations";
 import { foundSchool } from "./schoolProgressionFlow";
 import type { GameState } from "./types";
@@ -148,5 +151,31 @@ describe("moments (4.2)", () => {
     };
     expect((migrate(laterSchool) as GameState).moments.seen).toEqual(["gadget"]);
     expect((migrate({ ...initial, version: 102 }) as GameState).moments.seen).toEqual([]);
+  });
+
+  it("plays the finale scene once when the Ordine is complete, and dismissing it completes the finale (§ 17.7)", () => {
+    const initial = createInitialState(1_000);
+    const unlocked: GameState = {
+      ...initial,
+      network: { ...initial.network, schoolCount: 20 },
+      legendaryCollaborators: {
+        ...initial.legendaryCollaborators,
+        enrolledProfileIds: [
+          ...SPECIAL_COLLABORATORS.map((profile) => profile.id),
+          ...SECRET_LEGENDARY_IDS.slice(0, 14),
+        ],
+      },
+    };
+    // Le scene dei Leggendari iscritti sono già state viste: resta solo il finale.
+    const seen = getReachedMomentKeys(unlocked).filter((key) => key !== FINALE_MOMENT);
+    const ready: GameState = { ...unlocked, moments: { seen, queue: [] } };
+    const queued = queueMoments(ready);
+    expect(queued.moments.queue).toEqual([FINALE_MOMENT]);
+    expect(queueMoments(queued)).toBe(queued);
+
+    const dismissed = gameReducer(queued, { type: "DISMISS_MOMENT" });
+    expect(dismissed.moments.queue).toEqual([]);
+    expect(getFinaleState(dismissed).completato).toBe(true);
+    expect(queueMoments(dismissed).moments.queue).toEqual([]);
   });
 });

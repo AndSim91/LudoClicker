@@ -8,7 +8,8 @@ import {
   LIGHT_INFLATION_MOMENT,
 } from "../../game/lightInflation";
 import { formatCurrency, formatStat } from "../../shared/formatters";
-import { CHRONICLES_KEY_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
+import { getFinaleRequirements } from "../../game/finale";
+import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
 import { getReptileFameLevel } from "../../game/reptilePreparation";
 import { SUPERBA_COPY } from "../../game/reptileUnlock";
 import { GAME_CONFIG } from "../../game/config";
@@ -44,6 +45,15 @@ export type MomentContent =
   | { kind: "social"; kicker: string; title: string; body: string; followers: number }
   | { kind: "gadget"; kicker: string; title: string; body: string }
   | { kind: "tappa"; kicker: string; title: string; body: string }
+  | {
+      kind: "finale";
+      kicker: string;
+      title: string;
+      body: string;
+      schools: number;
+      legendaries: number;
+      secretLegendaries: number;
+    }
   | { kind: "inflation"; kicker: string; title: string; body: string; oldPrice: string; newPrice: string; increase: string };
 
 /** The line under the name in the Leggendario scene. */
@@ -54,6 +64,24 @@ export const COUNCIL_SEATS = GAME_CONFIG.collaboratorAggregateUnlockCount;
 
 function getInitials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+}
+
+/**
+ * Finale «L'Ordine completo» (§ 17.7). Testo provvisorio, da decidere
+ * (Andrea, 09/12/2026): semplice, come da sua richiesta — avete raggiunto
+ * il traguardo, avete completato il gioco.
+ */
+export function describeFinale(state: GameState): MomentContent {
+  const requirements = getFinaleRequirements(state);
+  return {
+    kind: "finale",
+    kicker: "L'Ordine completo · Eldorado",
+    title: "Avete raggiunto il traguardo",
+    body: "Avete completato il gioco.",
+    schools: requirements.schools,
+    legendaries: requirements.legendaries,
+    secretLegendaries: requirements.secretLegendaries,
+  };
 }
 
 /** «La porta delle Chronicles si apre» (concept A, 05/10/2026). */
@@ -212,6 +240,7 @@ export function getFoundationSceneNumbers(state: GameState): number[] {
 
 /** The scenes of LudoWiki › Scene: the same moments with generic data. */
 export function describeGenericMoment(state: GameState, key: MomentKey): MomentContent {
+  if (key === FINALE_MOMENT) return describeFinale(state);
   if (key === FOUNDATION_MOMENT) return describeFoundation(state, state.network.schoolCount + 1, { generic: true });
   if (key === "legendary") {
     return {
@@ -253,6 +282,7 @@ export function describeGenericMoment(state: GameState, key: MomentKey): MomentC
 
 /** What a queued moment shows, read from the current state. */
 export function describeMoment(state: GameState, key: MomentKey): MomentContent {
+  if (key === FINALE_MOMENT) return describeFinale(state);
   if (key === "council") {
     return {
       kind: "council",

@@ -96,7 +96,7 @@ export function getEverEnrolledLegendaryIds(state: GameState): Set<string> {
  */
 export function getSecretLegendariesRecruitedCount(state: GameState): number {
   const everEnrolled = getEverEnrolledLegendaryIds(state);
-  return SECRET_LEGENDARY_IDS.filter((id) => everEnrolled.has(id) || state.network.secretLegendaries[id]?.status === "enrolled").length;
+  return SECRET_LEGENDARY_IDS.filter((id) => everEnrolled.has(id) || state.network.secretLegendaries?.[id]?.status === "enrolled").length;
 }
 
 export const TIERED_ACHIEVEMENTS: readonly TieredAchievement[] = [

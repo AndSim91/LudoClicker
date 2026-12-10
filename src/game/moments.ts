@@ -1,4 +1,5 @@
 import { getCareer } from "./career";
+import { getFinaleState, isOrdineCompletoUnlocked } from "./finale";
 import type { GameState, MomentKey, SpecialCollaboratorId } from "./types";
 
 /*
@@ -45,6 +46,9 @@ export function getReachedMomentKeys(state: GameState): MomentKey[] {
     ...getEverEnrolledLegendaryIds(state).map((id) => `legendary:${id}`),
     ...(state.collaboratorManagement.aggregateViewUnlocked ? ["council"] : []),
     ...(state.unlocks?.social ? [SOCIAL_MOMENT] : []),
+    // Finale «L'Ordine completo» (§ 17.7): una sola volta per salvataggio,
+    // quando i tre requisiti sono veri e il finale non è già completato.
+    ...(isOrdineCompletoUnlocked(state) && !getFinaleState(state).completato ? [FINALE_MOMENT] : []),
   ];
 }
 
@@ -66,6 +70,9 @@ export const CHRONICLES_KEY_MOMENT = "chronicles-key";
 /** The scene of a new school: queued by foundSchool at every foundation, never marked as seen. */
 export const FOUNDATION_MOMENT = "foundation";
 
+/** The finale scene «L'Ordine completo» (§ 17.7): queued once, when the three requirements hold. */
+export const FINALE_MOMENT = "finale";
+
 export function queueMoments(state: GameState): GameState {
   const seen = new Set(state.moments.seen);
   const added = getReachedMomentKeys(state).filter((key) => !seen.has(key));
@@ -81,5 +88,11 @@ export function queueMoments(state: GameState): GameState {
 
 export function dismissMoment(state: GameState): GameState {
   if (state.moments.queue.length === 0) return state;
-  return { ...state, moments: { ...state.moments, queue: state.moments.queue.slice(1) } };
+  const dismissed = state.moments.queue[0];
+  const next = { ...state, moments: { ...state.moments, queue: state.moments.queue.slice(1) } };
+  // Chiudere la scena finale — alla fine dell'animazione o con Salta —
+  // completa il finale: Eldorado non la ripropone più (§ 17.7).
+  if (dismissed !== FINALE_MOMENT) return next;
+  const finale = getFinaleState(state);
+  return { ...next, finale: { ...finale, completato: true } };
 }

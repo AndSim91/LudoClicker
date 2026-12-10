@@ -11,6 +11,13 @@ import type { FinaleState, GameState } from "./types";
  * trofei non possono divergere.
  */
 
+/**
+ * Musica della scena finale: da decidere con calma (Andrea, 09/12/2026).
+ * Aggancio documentato, nessun asset definitivo: quando la musica 8-bit
+ * in stile Game Boy sarà scelta, questo ID dovrà puntare al suo brano.
+ */
+export const FINALE_MUSIC_ID = "finale-8bit-tbd";
+
 /** Scuole fondate (traguardo «Il Network delle Onde», soglie 1 / 5 / 10). */
 export const FINALE_REQUIRED_SCHOOLS = 20;
 /** Leggendari iscritti almeno una volta (traguardo «Collezionista di leggende», soglie 5 / 15 / 22). */
@@ -35,7 +42,9 @@ export function getFinaleState(state: GameState): FinaleState {
 
 /** I tre conteggi e se ognuno ha raggiunto la sua soglia. */
 export function getFinaleRequirements(state: GameState): FinaleRequirements {
-  const schools = state.network.schoolCount;
+  // `schoolCount` può mancare negli stati parziali costruiti dalle migrazioni
+  // (v88): un conteggio assente non sblocca mai il finale.
+  const schools = state.network.schoolCount ?? 0;
   const legendaries = getEverEnrolledLegendaryIds(state).size;
   const secretLegendaries = getSecretLegendariesRecruitedCount(state);
   const schoolsMet = schools >= FINALE_REQUIRED_SCHOOLS;
