@@ -39,6 +39,29 @@ describe("Composer", () => {
     expect(screen.getByText("240 email/min")).toBeInTheDocument();
   });
 
+  it("says the Redazione is writing with the player below the rush pace", () => {
+    const initial = createInitialState(1_000);
+    const state = {
+      ...initial,
+      collaborators: [{
+        id: "writer",
+        contactId: "writer-contact",
+        displayName: "Giulia Ferrando",
+        joinedAt: 1_000,
+        forms: [],
+        instructorForms: [],
+        assignment: "writing" as const,
+        rarity: "rare" as const,
+      }],
+    };
+
+    render(
+      <Composer state={state} onWrite={() => undefined} onSend={() => undefined} onAutomaticSendingChange={() => undefined} />,
+    );
+
+    expect(screen.getByText("Digitazione in corso… · la Redazione scrive con te")).toBeInTheDocument();
+  });
+
   it("shows the recipient rarity from the first active email", () => {
     const initial = createInitialState(1_000);
     const activeContact = initial.contacts[0];

@@ -1,0 +1,44 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createInitialState } from "../../game/engine";
+import { ContactPriorityDialog } from "./ContactPriorityDialog";
+
+afterEach(() => cleanup());
+
+describe("ContactPriorityDialog", () => {
+  it("lists the waiting contacts and marks the next email", () => {
+    const initial = createInitialState(1_000);
+    const onPrioritize = vi.fn();
+
+    render(
+      <ContactPriorityDialog state={initial} onPrioritize={onPrioritize} onClose={() => undefined} />,
+    );
+
+    const [, first] = initial.contacts;
+    expect(screen.getByText("Contatti da contattare")).toBeInTheDocument();
+    expect(screen.getByText(`${first.firstName} ${first.lastName}`)).toBeInTheDocument();
+    expect(screen.getByText("Prossima email")).toBeInTheDocument();
+    expect(screen.getAllByText("Metti per primo")).toHaveLength(initial.contacts.length - 2);
+
+    // Il primo pulsante «Metti per primo» sta nella riga del contatto che segue
+    // quello già in cima: la priorità va a lui.
+    const firstButton = screen.getAllByText("Metti per primo")[0];
+    const rowName = firstButton.closest("li")?.querySelector("strong")?.textContent;
+    fireEvent.click(firstButton);
+    const chosen = initial.contacts.find(
+      (contact) => `${contact.firstName} ${contact.lastName}` === rowName,
+    );
+    expect(chosen).toBeDefined();
+    expect(onPrioritize).toHaveBeenCalledWith(chosen!.id);
+  });
+
+  it("closes with Escape", () => {
+    const onClose = vi.fn();
+    render(
+      <ContactPriorityDialog state={createInitialState(1_000)} onPrioritize={() => undefined} onClose={onClose} />,
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});

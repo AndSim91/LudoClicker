@@ -12,6 +12,7 @@ import { cancelAcquisitionEvent, startAcquisitionEvent } from "./eventFlow";
 import { markAllMessagesRead, markMessageRead } from "./inboxFlow";
 import { cancelMemberEnrollment } from "./membershipFlow";
 import { toggleMemberFavorite } from "./memberPreferences";
+import { setContactEmailPriority } from "./contactEmailPriority";
 import { playChroniclesHand } from "./chroniclesFlow";
 import {
   changeAutomaticShare,
@@ -211,6 +212,10 @@ export function createGameActionHandlers(
       action.toIndex,
     ),
     TOGGLE_MEMBER_FAVORITE: (state, action) => toggleMemberFavorite(
+      state,
+      action.contactId,
+    ),
+    SET_CONTACT_EMAIL_PRIORITY: (state, action) => setContactEmailPriority(
       state,
       action.contactId,
     ),

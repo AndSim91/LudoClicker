@@ -16,6 +16,7 @@ import { ProfileNameDialog } from "../components/ProfileNameDialog";
 import { AppRail, type AppView } from "../components/outlook-shell/AppRail";
 import { CommandBar } from "../components/outlook-shell/CommandBar";
 import { Composer } from "../components/outlook-shell/Composer";
+import { ContactPriorityDialog } from "../components/outlook-shell/ContactPriorityDialog";
 import { FolderPane, type MailFolder } from "../components/outlook-shell/FolderPane";
 import { MessageDetail } from "../components/outlook-shell/MessageDetail";
 import { MessageList } from "../components/outlook-shell/MessageList";
@@ -194,6 +195,7 @@ export function App() {
   const [mailFolder, setMailFolder] = useState<MailFolder>("inbox");
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [selectedSentEmailId, setSelectedSentEmailId] = useState<string | null>(null);
+  const [contactsDialogOpen, setContactsDialogOpen] = useState(false);
 
   useEffect(() => {
     // Boss key: F9 swaps between Modalità Onde (dark) and the Outlook camouflage (light).
@@ -444,6 +446,9 @@ export function App() {
     setMailFolder("inbox");
     setSelectedMessageId(null);
   }, []);
+  const setContactEmailPriority = useCallback((contactId: string) => {
+    dispatch({ type: "SET_CONTACT_EMAIL_PRIORITY", contactId });
+  }, [dispatch]);
   const exportSave = useCallback(() => {
     const blob = new Blob([exportGame(getPersistableState())], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -755,7 +760,7 @@ export function App() {
               <StableFolderPane
                 folder={mailFolder}
                 onSelectFolder={selectFolder}
-                onOpenComposer={openComposer}
+                onOpenContacts={() => setContactsDialogOpen(true)}
                 onOpenMembers={openMembers}
               />
               <StableMessageList
@@ -939,6 +944,13 @@ export function App() {
           now={state.automation.lastProcessedAt}
           onClose={closeAnnualReport}
           planningToggle={planningToggle}
+        />
+      ) : null}
+      {contactsDialogOpen ? (
+        <ContactPriorityDialog
+          state={state}
+          onPrioritize={setContactEmailPriority}
+          onClose={() => setContactsDialogOpen(false)}
         />
       ) : null}
       {activeMoment !== undefined ? (

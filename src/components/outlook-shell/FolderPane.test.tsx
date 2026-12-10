@@ -19,7 +19,7 @@ describe("FolderPane", () => {
         state={{ ...initial, messages: [tournamentMessage, ...initial.messages] }}
         folder="inbox"
         onSelectFolder={() => undefined}
-        onOpenComposer={() => undefined}
+        onOpenContacts={() => undefined}
         onOpenMembers={() => undefined}
       />,
     );
@@ -40,7 +40,7 @@ describe("FolderPane", () => {
         }}
         folder="inbox"
         onSelectFolder={() => undefined}
-        onOpenComposer={() => undefined}
+        onOpenContacts={() => undefined}
         onOpenMembers={() => undefined}
       />,
     );
@@ -56,7 +56,7 @@ describe("FolderPane", () => {
         state={state}
         folder="inbox"
         onSelectFolder={() => undefined}
-        onOpenComposer={() => undefined}
+        onOpenContacts={() => undefined}
         onOpenMembers={() => undefined}
       />,
     );
@@ -84,7 +84,7 @@ describe("FolderPane", () => {
         state={state}
         folder="inbox"
         onSelectFolder={() => undefined}
-        onOpenComposer={() => undefined}
+        onOpenContacts={() => undefined}
         onOpenMembers={() => undefined}
       />,
     );
@@ -96,9 +96,9 @@ describe("FolderPane", () => {
     expect(container.querySelector('b[title="999.999"]')).toHaveTextContent(/1\s+Mln/);
   });
 
-  it("opens the composer and members from their resource rows", () => {
+  it("opens the contacts list and members from their resource rows", () => {
     const state = createInitialState(1_000);
-    const onOpenComposer = vi.fn();
+    const onOpenContacts = vi.fn();
     const onOpenMembers = vi.fn();
 
     const { container } = render(
@@ -106,7 +106,7 @@ describe("FolderPane", () => {
         state={state}
         folder="inbox"
         onSelectFolder={() => undefined}
-        onOpenComposer={onOpenComposer}
+        onOpenContacts={onOpenContacts}
         onOpenMembers={onOpenMembers}
       />,
     );
@@ -115,7 +115,7 @@ describe("FolderPane", () => {
     fireEvent.click(pane.getByRole("button", { name: /Contatti/ }));
     fireEvent.click(pane.getByRole("button", { name: /Iscritti/ }));
 
-    expect(onOpenComposer).toHaveBeenCalledOnce();
+    expect(onOpenContacts).toHaveBeenCalledOnce();
     expect(onOpenMembers).toHaveBeenCalledOnce();
     // Funds live in the title bar only (Fase 8).
     expect(pane.queryByText("Fondi")).toBeNull();

@@ -35,6 +35,9 @@ export function Composer({
       writingPower: state.player.writingPower,
       automaticSending: state.automation.autoSendEmails,
       sending: getSendingEmails(state.emails).length > 0,
+      hasWritingCollaborator: state.collaborators.some(
+        (collaborator) => collaborator.assignment === "writing",
+      ),
       rushRate: state.collaborators.some((collaborator) => collaborator.assignment === "writing")
         ? selectRecentEmailsPerMinute(state)
         : 0,
@@ -46,6 +49,7 @@ export function Composer({
       left.writingPower === right.writingPower &&
       left.automaticSending === right.automaticSending &&
       left.sending === right.sending &&
+      left.hasWritingCollaborator === right.hasWritingCollaborator &&
       left.rushRate === right.rushRate,
   );
   const { email, contact } = selection;
@@ -122,7 +126,9 @@ export function Composer({
         </label>
         <em>{readyToSend
             ? "Email completa · premi Invia per spedirla"
-            : "Digitazione in corso…"}</em>
+            : selection.hasWritingCollaborator
+              ? "Digitazione in corso… · la Redazione scrive con te"
+              : "Digitazione in corso…"}</em>
         <WritingFlowMeter state={stateOverride} />
         <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri · {displayedWritingPower} per input</span>
       </div>

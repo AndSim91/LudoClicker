@@ -62,13 +62,16 @@ function countSince(
 
 export function describeDigest(counts: YearDigestCounts): string {
   const nf = (value: number) => value.toLocaleString("it-IT");
+  // Singolare e plurale: «1 collaboratore», non «1 collaboratori».
+  const label = (value: number, singular: string, plural: string) =>
+    `${nf(value)} ${value === 1 ? singular : plural}`;
   const parts = [
-    counts.members > 0 ? `+${nf(counts.members)} iscritti` : "",
-    counts.forms > 0 ? `${nf(counts.forms)} Forme` : "",
-    counts.contacts > 0 ? `${nf(counts.contacts)} contatti` : "",
-    counts.collaborators > 0 ? `${nf(counts.collaborators)} collaboratori` : "",
-    counts.departures > 0 ? `${nf(counts.departures)} abbandoni` : "",
-    counts.narrative > 0 ? `${nf(counts.narrative)} eventi` : "",
+    counts.members > 0 ? `+${label(counts.members, "iscritto", "iscritti")}` : "",
+    counts.forms > 0 ? label(counts.forms, "Forma", "Forme") : "",
+    counts.contacts > 0 ? label(counts.contacts, "contatto", "contatti") : "",
+    counts.collaborators > 0 ? label(counts.collaborators, "collaboratore", "collaboratori") : "",
+    counts.departures > 0 ? label(counts.departures, "abbandono", "abbandoni") : "",
+    counts.narrative > 0 ? label(counts.narrative, "evento", "eventi") : "",
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : "Ancora nessuna novità quest'anno.";
 }

@@ -10,13 +10,13 @@ export function FolderPane({
   state: stateOverride,
   folder,
   onSelectFolder,
-  onOpenComposer,
+  onOpenContacts,
   onOpenMembers,
 }: {
   state?: GameState;
   folder: MailFolder;
   onSelectFolder: (folder: MailFolder) => void;
-  onOpenComposer: () => void;
+  onOpenContacts: () => void;
   onOpenMembers: () => void;
 }) {
   const state = useGameStateSlices(
@@ -33,7 +33,7 @@ export function FolderPane({
       <button type="button" aria-label={`Posta in arrivo ${formatExactNumber(unread)}`} className={folder === "inbox" ? "folder active" : "folder"} onClick={() => onSelectFolder("inbox")}><Icon name="mail" /><span>Posta in arrivo</span><b title={formatExactNumber(unread)}>{unread > 0 ? formatCompactNumber(unread) : ""}</b></button>
       <button type="button" className={folder === "sent" ? "folder active" : "folder"} onClick={() => onSelectFolder("sent")}><Icon name="send" /><span>Posta inviata</span><b /></button>
       <div className="folder-rule" />
-      <button type="button" className="folder resource-row" aria-label={`Contatti ${formatExactNumber(contactsAwaitingEmail)}`} onClick={onOpenComposer}><Icon name="contact" /><span>Contatti</span><b title={formatExactNumber(contactsAwaitingEmail)}>{formatCompactNumber(contactsAwaitingEmail)}</b></button>
+      <button type="button" className="folder resource-row" aria-label={`Contatti ${formatExactNumber(contactsAwaitingEmail)}`} onClick={onOpenContacts}><Icon name="contact" /><span>Contatti</span><b title={formatExactNumber(contactsAwaitingEmail)}>{formatCompactNumber(contactsAwaitingEmail)}</b></button>
       <button type="button" className="folder resource-row" aria-label={`Iscritti ${formatExactNumber(activeMembers)}`} onClick={onOpenMembers}><Icon name="people" /><span>Iscritti</span><b title={formatExactNumber(activeMembers)}>{formatCompactNumber(activeMembers)}</b></button>
       <div className="folder-note">{state.school.name}</div>
     </aside>

@@ -96,6 +96,25 @@ function getEventStartDetails(
   return { definition, masteryDefinition, eventCost, runningCopies };
 }
 
+/** The wear a manual start would add, same formula as startAcquisitionEvent
+ *  (upgrades included, no collaborator mastery): shown on the card before starting. */
+export function getPlannedEventWear(
+  state: GameState,
+  definitionId: AcquisitionEvent["definitionId"],
+): number {
+  const definition = getAcquisitionEventDefinition(definitionId);
+  if (!definition) return 0;
+  return Math.max(
+    0,
+    Math.round(
+      getPlannedEquipmentWear(
+        state.upgrades,
+        definition.wearAdded * GAME_CONFIG.eventWearMultiplier,
+      ),
+    ),
+  );
+}
+
 /** Each copy started while the event runs costs double the previous one: 50 → 100 → 200 €. */
 export function getEventCopyCost(baseCost: number, runningCopies: number): number {
   return baseCost * 2 ** runningCopies;

@@ -64,6 +64,26 @@ describe("EventsView", () => {
     expect(screen.queryByText(/persone →/)).not.toBeInTheDocument();
   });
 
+  it("shows the wear a Kata adds before starting it", () => {
+    const initial = createInitialState(1_000);
+    const state = {
+      ...initial,
+      school: { ...initial.school, activeMembers: 5, euros: 100 },
+      equipment: { ...initial.equipment, availableSwords: 6 },
+    };
+    render(<EventsView state={state} onStart={() => undefined} />);
+
+    const kata = screen
+      .getByRole("heading", { name: "Kata contro le onde del mare" })
+      .closest(".event-row");
+    expect(kata).toHaveTextContent("50,00 € · 10 secondi · +10 usura");
+    const flyering = screen
+      .getByRole("heading", { name: "Volantinaggio" })
+      .closest(".event-row");
+    expect(flyering).toHaveTextContent("Gratis · 5 secondi");
+    expect(flyering).not.toHaveTextContent("usura");
+  });
+
   it("shows the five-second duration only while the Events tutorial is pending", () => {
     const initial = createInitialState(1_000);
     const { rerender } = render(<EventsView state={initial} onStart={() => undefined} />);

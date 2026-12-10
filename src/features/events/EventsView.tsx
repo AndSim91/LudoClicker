@@ -4,7 +4,7 @@ import { ProgressBar } from "../../components/common/ProgressBar";
 import { ACQUISITION_EVENTS, isAcquisitionEventUnlocked, type AcquisitionEventDefinition } from "../../content/events";
 import { getEventCopyContactMultiplier, getEventExtraCopies } from "../../content/upgrades";
 import { GAME_CONFIG } from "../../game/config";
-import { getEventCopyCost } from "../../game/eventFlow";
+import { getEventCopyCost, getPlannedEventWear } from "../../game/eventFlow";
 import { getRunningEventCounts } from "../../game/runtimeIndexes";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import {
@@ -193,7 +193,10 @@ export function EventsView({
               ? "Partecipa gratis"
               : `Partecipa · ${formatCurrency(definition.cost)}`;
           let main = "Partecipa";
-          let detail = `${definition.cost === 0 ? "Gratis" : formatCurrency(definition.cost)} · ${durationLabel}`;
+          // L'usura si vede prima di partire: un Kata da 10 secondi costa anche +10 usura.
+          const plannedWear = getPlannedEventWear(state, definition.id);
+          const wearLabel = plannedWear > 0 ? ` · +${plannedWear.toLocaleString("it-IT")} usura` : "";
+          let detail = `${definition.cost === 0 ? "Gratis" : formatCurrency(definition.cost)} · ${durationLabel}${wearLabel}`;
           let ring = { value: 100, label: "" };
           const copiesRunning = runningCounts.get(definition.id) ?? 0;
           if (matching) {

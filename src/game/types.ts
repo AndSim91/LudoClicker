@@ -84,6 +84,8 @@ export interface Contact {
   agonistCourseStyleBonus?: number;
   enrolledMonth?: number;
   favorite?: boolean;
+  /** Scelto dal giocatore: la prossima email va a lui, prima della priorità automatica. */
+  prioritizedForEmail?: boolean;
   /** Un contatto ordinario può ricevere al massimo una seconda prova. */
   trialRetryUsed?: boolean;
 }
@@ -1441,6 +1443,7 @@ export type GameAction =
       toIndex: number;
     }
   | { type: "TOGGLE_MEMBER_FAVORITE"; contactId: string }
+  | { type: "SET_CONTACT_EMAIL_PRIORITY"; contactId: string }
   | { type: "CANCEL_MEMBER_ENROLLMENT"; contactId: string }
   | {
       type: "START_FORM_TRAINING";

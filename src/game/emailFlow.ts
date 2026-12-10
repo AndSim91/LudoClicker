@@ -43,11 +43,22 @@ function findPriorityContact(state: GameState) {
     (contact.rarity === "ultra-rare" || contact.rarity === "legendary"));
 }
 
+/**
+ * Chi riceve la prossima email: prima la scelta del giocatore, poi la
+ * priorità automatica (ultra-rari e leggendari nella prima scuola), poi
+ * il primo contatto disponibile in coda.
+ */
+export function getNextEmailContact(state: GameState) {
+  return state.contacts.find(
+    (contact) => contact.status === "available" && contact.prioritizedForEmail,
+  ) ?? findPriorityContact(state) ??
+    state.contacts[getFirstAvailableContactIndex(state.contacts)];
+}
+
 export function startNextCampaign(currentState: GameState, now: number): GameState {
   if (selectActiveEmail(currentState)) return currentState;
   let state = currentState;
-  let nextContact = findPriorityContact(state) ??
-    state.contacts[getFirstAvailableContactIndex(state.contacts)];
+  let nextContact = getNextEmailContact(state);
   if (!nextContact) {
     const pooled = materializePooledContact(state, now);
     if (!pooled) return state;
@@ -89,6 +100,8 @@ export function startNextCampaign(currentState: GameState, now: number): GameSta
     contacts: replaceById(state.contacts, nextContact.id, (contact) => ({
       ...contact,
       status: "writing",
+      // La priorità scelta si consuma con la email: la prossima volta tocca alla coda.
+      prioritizedForEmail: false,
     })),
     emails: [...state.emails, email],
   };

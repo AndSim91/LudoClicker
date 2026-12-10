@@ -48,8 +48,18 @@ describe("Riepilogo dell'anno scolastico (4.1)", () => {
     expect(isValidGameState(november)).toBe(true);
   });
 
-  it("closes the year into «Altra», departures included, and starts again", () => {
+  it("uses the singular for one member, one contact and one collaborator", () => {
     const opened = syncYearDigest(september(), 1_000);
+    const october = syncYearDigest(
+      grow(opened, 10, { membersEnrolled: 1, contactsAcquired: 1, collaboratorsRecruited: 1 }),
+      2_000,
+    );
+    expect(october.messages[0]).toMatchObject({
+      preview: "+1 iscritto · 1 contatto · 1 collaboratore",
+    });
+  });
+
+  it("closes the year into «Altra», departures included, and starts again", () => {    const opened = syncYearDigest(september(), 1_000);
     const spring = syncYearDigest(grow(opened, 12, { membersEnrolled: 2 }), 2_000);
     const nextYear = syncYearDigest(grow(spring, 21, { membersDeparted: 38 }), 3_000);
 
