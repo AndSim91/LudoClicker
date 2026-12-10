@@ -33,10 +33,11 @@ export function TitleEquipment({
   const reservedSwords = getReservedSwords(equipment);
   const status = damagedSwords > 0 ? "critical" : equipment.wear > 0 ? "warning" : "healthy";
   const toggle = () => setIsOpen(!isOpen);
-  // Le spade prenotate dalle lezioni di prova non si vedono dal numero in alto:
-  // il dettaglio spiega dove sono finite.
+  // Le spade prenotate non si vedono dal numero in alto: il dettaglio
+  // spiega dove sono finite. Possono essere prove, eventi o allenamenti,
+  // quindi senza attribuirle a una sola causa.
   const reservedLabel = reservedSwords > 0
-    ? `; ${reservedSwords} ${reservedSwords === 1 ? "spada in uso" : "spade in uso"} nelle lezioni di prova`
+    ? `; ${reservedSwords} ${reservedSwords === 1 ? "spada in uso" : "spade in uso"}`
     : "";
 
   useEffect(() => {

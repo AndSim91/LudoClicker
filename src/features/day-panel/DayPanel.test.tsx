@@ -244,7 +244,7 @@ describe("DayPanel", () => {
 
     render(<DayPanel state={stateWithTrial("trialScheduled", "scheduled")} />);
 
-    expect(screen.getByText("00:05")).toBeVisible();
+    expect(screen.getByText("Inizia tra 00:05")).toBeVisible();
   });
 
   it("shows that the lesson is in progress after it starts", () => {
@@ -441,7 +441,7 @@ describe("DayPanel", () => {
 
     render(<DayPanel state={stateWithTrial("trialScheduled", "scheduled")} />);
 
-    const trialRow = screen.getByText("00:05").closest(".appointment-entry");
+    const trialRow = screen.getByText("Inizia tra 00:05").closest(".appointment-entry");
     expect(trialRow).not.toBeNull();
     fireEvent.mouseEnter(trialRow!);
 
@@ -449,7 +449,7 @@ describe("DayPanel", () => {
       vi.advanceTimersByTime(5_000);
     });
 
-    expect(screen.getByText("00:05")).toBeVisible();
+    expect(screen.getByText("Inizia tra 00:05")).toBeVisible();
 
     fireEvent.mouseLeave(trialRow!);
     expect(screen.getByText("In palestra")).toBeVisible();

@@ -93,8 +93,11 @@ function getTiming(notification: DayNotification, now: number): string {
   if (notification.kind === "direct-enrollment") return "";
   if (notification.phase === "scheduled" && notification.startsAt !== undefined) {
     const countdown = formatCountdown(notification.startsAt - now);
-    // Il riepilogo delle prove mostra quando inizia la prima, non un numero da solo.
-    return notification.kind === "trial-summary" ? `Inizia tra ${countdown}` : countdown;
+    // Le prove mostrano quando inizia la prima, non un numero da solo:
+    // vale per la scheda singola e per il riepilogo. I tornei hanno già «Al via».
+    return notification.kind === "trial" || notification.kind === "trial-summary"
+      ? `Inizia tra ${countdown}`
+      : countdown;
   }
   return phaseLabels[notification.phase];
 }

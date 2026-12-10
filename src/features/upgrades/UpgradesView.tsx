@@ -796,7 +796,7 @@ export function UpgradesView({
         <div className="upgrade-tree-heading">
           <h2 id="upgrade-tree-title" className="sr-only">Piano degli Upgrade</h2>
           <p>
-            {completedCount} {completedCount === 1 ? "completato" : "completati"} · {boughtLevels} {boughtLevels === 1 ? "livello comprato" : "livelli comprati"}. Ogni livello comprato vale 1 punto nel suo ramo, e i punti fanno emergere quello che ancora non si vede.
+            {completedCount} {completedCount === 1 ? "ramo completato" : "rami completati"} · {boughtLevels} {boughtLevels === 1 ? "livello comprato" : "livelli comprati"}. Ogni livello comprato vale 1 punto nel suo ramo, e i punti fanno emergere quello che ancora non si vede.
           </p>
           <div className="upgrade-tree-legend" aria-label="Legenda stati">
             <span><i className="available" />Da comprare ({availableCount})</span>
