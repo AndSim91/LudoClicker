@@ -4372,9 +4372,24 @@ livello 5 di «Il tempo è denaro», § 10.13) e si somma alle entrate mensili
   esistente, non tutti i 24 Segreti.
 
 **Sblocco.** Quando i tre requisiti sono soddisfatti, Eldorado non è più
-un evento di raccolta contatti: diventa la cerimonia di chiusura. La
-schermata finale mostra la mappa del Network completa, il Ludodex, le
-statistiche di carriera e i crediti.
+un evento di raccolta contatti: apre la scena finale animata (vedi sotto).
+
+**La scena finale (decisione di Andrea, 09/12/2026).** Non una finestra di
+testo lunga e non una schermata con mappa e statistiche, ma una scena
+animata più lunga delle altre scene animate del gioco, nello stile di
+quelle esistenti:
+
+- grafica 2D in stile Pokémon del Game Boy, vista dall'alto;
+- personaggi in abiti LudoSport, in cerchio, che fanno il saluto con le
+  spade in alto, come nelle foto del saluto in cerchio che si trovano
+  online;
+- un testo semplice: avete raggiunto il traguardo, avete completato il
+  gioco (testo esatto da decidere);
+- titoli di coda brevi, con musica 8-bit in stile Game Boy in sottofondo
+  (musica da decidere con calma);
+- tasto Salta sempre presente durante tutta la scena;
+- alla fine dell'animazione, un solo pulsante: «Continua in modalità
+  libera».
 
 **Dopo il finale.** Il gioco continua in modalità libera, con un
 distintivo dorato sulla mappa del Network. Nessun contenuto si blocca:
@@ -4386,9 +4401,17 @@ si sente poco (§ 17.5–17.6). Con questo finale ogni fondazione avvicina
 alle 20 scuole e porta nuovi Leggendari Segreti, invece di essere solo
 un reset.
 
-**Da definire in implementazione:** testo della cerimonia, layout della
-schermata finale, posizione del distintivo dorato, e se il completamento
-del Ludodex debba contare le schede scoperte (32) oltre agli iscritti (22).
+**Da definire in implementazione:** testo esatto del completamento,
+musica 8-bit della scena e dei titoli di coda, posizione del distintivo
+dorato, e se il completamento del Ludodex debba contare le schede
+scoperte (32) oltre agli iscritti (22).
+
+**Stato implementazione (09/12/2026):** Fase 0 completata
+(`src/game/finale.ts`, `isOrdineCompletoUnlocked`, stato `finale:
+{ completato, sbloccatoAt? }`, migrazione v118 → v119). La Fase 1
+implementa la scena animata descritta sopra; `finale.completato` va
+messo a `true` solo alla fine della scena (o al Salta), non alla sua
+apertura.
 
 ---
 
