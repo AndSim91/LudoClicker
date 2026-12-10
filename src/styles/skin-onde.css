@@ -483,6 +483,7 @@
 :root[data-theme="dark"] .level-zero-grammar-error {
   color: #ffa39a;
   text-decoration-color: var(--equipment-broken);
+  background: rgb(255 213 79 / 22%);
 }
 
 /* Aura: the rarer the person, the stronger the glow around the avatar. */

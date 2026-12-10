@@ -300,7 +300,7 @@ describe("DayPanel", () => {
 
     expect(screen.getByText("3 lezioni di prova")).toBeVisible();
     expect(screen.getByText("3 in programma")).toBeVisible();
-    expect(screen.getByText("00:05")).toBeVisible();
+    expect(screen.getByText("Inizia tra 00:05")).toBeVisible();
     expect(screen.queryByText("Lezione di prova")).not.toBeInTheDocument();
     expect(container.querySelectorAll(".day-notification-trial-summary")).toHaveLength(1);
     expect(container.querySelectorAll(".day-notification-trial")).toHaveLength(0);
@@ -308,6 +308,26 @@ describe("DayPanel", () => {
       "data-tutorial-target",
       "true",
     );
+  });
+
+  it("expands the trial summary to show each trial", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(15_000);
+
+    render(
+      <DayPanel state={stateWithScheduledTrials(DAY_TRIAL_NOTIFICATION_LIMIT + 1, 0)} />,
+    );
+
+    expect(screen.queryByText("Atleta 1")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mostra prove" }));
+    expect(screen.getByText("Atleta 1")).toBeVisible();
+    expect(screen.getByText("Atleta 2")).toBeVisible();
+    expect(screen.getByText("Atleta 3")).toBeVisible();
+    expect(screen.getAllByText("Inizia tra 00:05")).toHaveLength(2);
+    expect(screen.getAllByText("Inizia tra 00:06")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Nascondi prove" }));
+    expect(screen.queryByText("Atleta 1")).not.toBeInTheDocument();
   });
 
   it("keeps 100 simultaneous trials condensed and updates their countdown once per second", () => {
@@ -326,7 +346,7 @@ describe("DayPanel", () => {
     act(() => {
       vi.advanceTimersByTime(1_000);
     });
-    expect(screen.getByText("00:04")).toBeVisible();
+    expect(screen.getByText("Inizia tra 00:04")).toBeVisible();
   });
 
   it("does not mount the closed panel or its clocks below the responsive breakpoint", () => {

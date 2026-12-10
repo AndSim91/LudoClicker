@@ -331,6 +331,9 @@ describe("UpgradesView", () => {
       name: `Compra tutto: ${count} upgrade per ${formatStat(1_000 - after.school.euros)} €`,
     });
     fireEvent.click(button);
+    expect(onBuyAllUpgrades).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog", { name: "Comprare tutto?" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: `Compra ${count} livelli` }));
     expect(onBuyAllUpgrades).toHaveBeenCalledTimes(1);
   });
 

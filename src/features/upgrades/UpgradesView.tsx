@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { useUpgradeSpark } from "./useUpgradeSpark";
+import { BuyAllDialog } from "./BuyAllDialog";
 import {
   getCategoryTitle,
   getUpgradeLockReason,
@@ -695,6 +696,7 @@ export function UpgradesView({
     upgradeId: UpgradeId;
     anchor: HTMLButtonElement;
   } | null>(null);
+  const [showBuyAllDialog, setShowBuyAllDialog] = useState(false);
   const selectedDefinition = selection
     ? UPGRADE_DEFINITIONS.find((definition) => definition.id === selection.upgradeId) ?? null
     : null;
@@ -717,11 +719,13 @@ export function UpgradesView({
     setSelection((current) => current?.upgradeId === upgradeId ? null : { upgradeId, anchor });
   let availableCount = 0;
   let completedCount = 0;
+  let boughtLevels = 0;
   let recommendedUpgrade: { definition: UpgradeDefinition; cost: number } | undefined;
   for (const definition of UPGRADE_DEFINITIONS) {
     if (definition.category === "secrets") continue;
     if (!isUpgradeVisible(state, definition)) continue;
     const status = getUpgradeStatus(state, definition);
+    boughtLevels += state.upgrades[definition.id] ?? 0;
     if (status === "completed") {
       completedCount += 1;
       continue;
@@ -753,7 +757,7 @@ export function UpgradesView({
             <button
               type="button"
               className="upgrade-buy-all"
-              onClick={onBuyAllUpgrades}
+              onClick={() => setShowBuyAllDialog(true)}
               disabled={buyAllPlan.count === 0}
               aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
               title={`Dal più economico in su, finché i fondi bastano. Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}. I percorsi segreti restano a te.`}
@@ -775,12 +779,24 @@ export function UpgradesView({
           ) : null}
         </div>
       </header>
+      {showBuyAllDialog && onBuyAllUpgrades ? (
+        <BuyAllDialog
+          count={buyAllPlan.count}
+          total={buyAllPlan.total}
+          remaining={state.school.euros - buyAllPlan.total}
+          onClose={() => setShowBuyAllDialog(false)}
+          onConfirm={() => {
+            setShowBuyAllDialog(false);
+            onBuyAllUpgrades();
+          }}
+        />
+      ) : null}
 
       <section className="upgrade-tree-section" aria-labelledby="upgrade-tree-title">
         <div className="upgrade-tree-heading">
           <h2 id="upgrade-tree-title" className="sr-only">Piano degli Upgrade</h2>
           <p>
-            {completedCount} {completedCount === 1 ? "completato" : "completati"}. Ogni livello comprato vale 1 punto nel suo ramo, e i punti fanno emergere quello che ancora non si vede.
+            {completedCount} {completedCount === 1 ? "completato" : "completati"} · {boughtLevels} {boughtLevels === 1 ? "livello comprato" : "livelli comprati"}. Ogni livello comprato vale 1 punto nel suo ramo, e i punti fanno emergere quello che ancora non si vede.
           </p>
           <div className="upgrade-tree-legend" aria-label="Legenda stati">
             <span><i className="available" />Da comprare ({availableCount})</span>

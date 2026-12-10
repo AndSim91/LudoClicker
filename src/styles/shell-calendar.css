@@ -1026,3 +1026,27 @@
   text-transform: uppercase;
   transform: rotate(-10deg);
 }
+
+/* Riepilogo prove: le singole prove, aperte dal pulsante «Mostra prove». */
+.day-trial-rows {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.day-trial-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.day-trial-rows li span:last-child {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

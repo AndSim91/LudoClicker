@@ -7,6 +7,7 @@ import { useGameStateSlices } from "../game/GameStateContext";
 import type { GameSaveStatus } from "../game/saveStatus";
 import type { GameState } from "../game/types";
 import { CrashReportPanel } from "./settings/CrashReportPanel";
+import { ResetGameDialog } from "./settings/ResetGameDialog";
 import { SaveStatusPanel } from "./settings/SaveStatusPanel";
 
 type OverviewViewName = Extract<AppView, "settings">;
@@ -55,7 +56,7 @@ export function OverviewView({
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importStatus, setImportStatus] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
-  const [resetArmed, setResetArmed] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
 
   const importSave = async () => {
     if (!importFile) return;
@@ -77,12 +78,8 @@ export function OverviewView({
   };
 
   const reset = () => {
-    if (!resetArmed) {
-      setResetArmed(true);
-      return;
-    }
+    setShowResetDialog(false);
     onReset();
-    setResetArmed(false);
   };
 
   return (
@@ -138,7 +135,10 @@ export function OverviewView({
                   {importStatus ? <p role="status" className="settings-status">{importStatus}</p> : null}
                 </div>
               </details>
-              <div className="settings-data-row is-danger"><span><strong>Azzera partita</strong><small>Cancella tutti i progressi e ricomincia da zero.</small></span><button type="button" className={resetArmed ? "danger" : "danger-link"} onClick={reset}>{resetArmed ? "Conferma azzeramento" : "Azzera partita"}</button></div>
+              <div className="settings-data-row is-danger"><span><strong>Azzera partita</strong><small>Cancella tutti i progressi e ricomincia da zero.</small></span><button type="button" className="danger-link" onClick={() => setShowResetDialog(true)}>Azzera partita</button></div>
+              {showResetDialog ? (
+                <ResetGameDialog onClose={() => setShowResetDialog(false)} onConfirm={reset} />
+              ) : null}
             </section>
 
             <section className="settings-section settings-update-section" aria-labelledby="settings-update-title">

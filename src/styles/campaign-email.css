@@ -22,6 +22,9 @@
   text-decoration-color: #d13438;
   text-decoration-thickness: 1.25px;
   text-underline-offset: 2px;
+  /* Evidenziatore giallo: l'errore voluto si vede anche senza leggere il tooltip. */
+  background: rgb(255 243 176 / 70%);
+  border-radius: 2px;
 }
 
 .typed-copy-level-1,

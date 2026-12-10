@@ -600,3 +600,138 @@
     flex-wrap: wrap;
   }
 }
+
+/* Azzera partita: vera finestra modale, non un secondo clic sullo stesso
+   pulsante. Stessa struttura della conferma di annullamento iscrizione. */
+.reset-game-backdrop {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 32 46 / 46%);
+  animation: reset-game-backdrop-enter 120ms ease-out;
+}
+
+.reset-game-dialog {
+  width: min(430px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+  animation: reset-game-dialog-enter 140ms ease-out;
+}
+
+.reset-game-dialog > header {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reset-game-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.reset-game-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.reset-game-dialog header span:not(.reset-game-icon) {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reset-game-dialog h2 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.reset-game-content {
+  padding: 18px 20px 4px;
+}
+
+.reset-game-content p {
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reset-game-content strong {
+  color: var(--ink);
+}
+
+.reset-game-content .reset-game-warning {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reset-game-dialog > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px 18px;
+}
+
+.reset-game-dialog footer button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reset-game-dialog footer .secondary {
+  color: var(--blue-700);
+  background: var(--surface);
+}
+
+.reset-game-dialog footer .secondary:hover,
+.reset-game-dialog footer .secondary:focus-visible {
+  border-color: var(--blue-600);
+  background: var(--surface-muted);
+}
+
+.reset-game-dialog footer .danger {
+  border-color: var(--danger);
+  color: white;
+  background: var(--danger);
+}
+
+.reset-game-dialog footer .danger:hover,
+.reset-game-dialog footer .danger:focus-visible {
+  background: #8e1f25;
+}
+
+@keyframes reset-game-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reset-game-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

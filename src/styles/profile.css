@@ -78,6 +78,12 @@
   margin-top: 26px;
 }
 
+.profile-name-hint {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .profile-dialog button {
   min-height: 42px;
   margin-top: 7px;

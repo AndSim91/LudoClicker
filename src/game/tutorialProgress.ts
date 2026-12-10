@@ -65,6 +65,10 @@ export function finishTutorialScene(
     state.emails.filter((email) =>
       email.status === "readyToSend" || email.status === "sending",
     ).length;
+  // La prima email del tutorial conta nella missione: la baseline è una
+  // in meno rispetto alle email già impegnate, così l'invito appena
+  // spedito fa 1/3 e non 0/3.
+  const initialEmailMissionBaseline = Math.max(0, emailsCommittedBeforeMission - 1);
   const releasesTutorialEmails = sceneId === FIRST_EVENT_TUTORIAL_SCENE_ID;
   const tutorialFinishedAt = state.automation.lastProcessedAt;
   const completedSceneIds = skipped
@@ -86,7 +90,7 @@ export function finishTutorialScene(
     },
     shortGoal: startsInitialEmailMission
       ? createInitialEmailMission(
-          emailsCommittedBeforeMission,
+          initialEmailMissionBaseline,
           state.automation.lastProcessedAt,
         )
       : state.shortGoal,

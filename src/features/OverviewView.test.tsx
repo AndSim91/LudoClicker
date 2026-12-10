@@ -26,12 +26,19 @@ describe("OverviewView settings", () => {
     onReduceMotionChange: vi.fn(),
   };
 
-  it("requires a second explicit click before resetting", () => {
+  it("opens a confirmation dialog before resetting", () => {
     render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Azzera partita" }));
     expect(callbacks.onReset).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Conferma azzeramento" }));
+    expect(screen.getByRole("alertdialog", { name: "Azzera la partita?" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Annulla" }));
+    expect(callbacks.onReset).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog", { name: "Azzera la partita?" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Azzera partita" }));
+    fireEvent.click(screen.getByRole("button", { name: "Azzera definitivamente" }));
     expect(callbacks.onReset).toHaveBeenCalledOnce();
   });
 

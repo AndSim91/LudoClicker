@@ -38,10 +38,13 @@ export function ProfileNameDialog({ onSubmit }: { onSubmit: (displayName: string
             autoComplete="name"
             autoFocus
             maxLength={GAME_CONFIG.profileNameMaxLength}
-            placeholder="Ander"
+            placeholder="es. Ander"
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
           />
+          {!normalizedName ? (
+            <small className="profile-name-hint">Scrivi il tuo nome per iniziare.</small>
+          ) : null}
           <button type="submit" disabled={!normalizedName}>Inizia</button>
         </form>
       </section>

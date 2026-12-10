@@ -49,7 +49,7 @@ describe("initial tutorial progression", () => {
     expect(tutorialCompleted.tutorial.completedSceneIds).toContain("first-invitation");
     expect(tutorialCompleted.shortGoal).toMatchObject({
       definitionId: "send-emails",
-      baseline: 1,
+      baseline: 0,
       target: 3,
       completedCount: 0,
     });
@@ -62,16 +62,24 @@ describe("initial tutorial progression", () => {
       tutorialSceneId: "first-event",
       waitForTutorialEvent: true,
     });
-    expect(getShortGoalProgress(progressed)).toBe(0);
-    expect(isGameAreaUnlocked("events", progressed)).toBe(false);
-
-    progressed = finishSendingEmail(completeActiveDraft(progressed, 2_000));
+    // La prima email del tutorial conta: 1/3, non 0/3.
     expect(getShortGoalProgress(progressed)).toBe(1);
     expect(isGameAreaUnlocked("events", progressed)).toBe(false);
 
-    progressed = finishSendingEmail(completeActiveDraft(progressed, 3_000));
+    progressed = finishSendingEmail(completeActiveDraft(progressed, 2_000));
     expect(getShortGoalProgress(progressed)).toBe(2);
     expect(isGameAreaUnlocked("events", progressed)).toBe(false);
+
+    progressed = finishSendingEmail(completeActiveDraft(progressed, 3_000));
+    expect(progressed.statistics.emailsSent).toBe(3);
+    expect(progressed.shortGoal).toMatchObject({
+      definitionId: "book-trials",
+      completedCount: 1,
+    });
+    expect(isGameAreaUnlocked("events", progressed)).toBe(true);
+    expect(progressed.messages.some(
+      (message) => message.subject === "Si esce dalla palestra",
+    )).toBe(true);
 
     progressed = finishSendingEmail(completeActiveDraft(progressed, 4_000));
     expect(progressed.statistics.emailsSent).toBe(4);

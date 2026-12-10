@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../../game/config";
 import { useState, type CSSProperties } from "react";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
+import { getContactsById } from "../../game/runtimeIndexes";
 import type { GameState } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
 import { useMediaQuery } from "../../shared/useMediaQuery";
@@ -91,7 +92,9 @@ function getTiming(notification: DayNotification, now: number): string {
   // The title already says it ("Iscritto al volo").
   if (notification.kind === "direct-enrollment") return "";
   if (notification.phase === "scheduled" && notification.startsAt !== undefined) {
-    return formatCountdown(notification.startsAt - now);
+    const countdown = formatCountdown(notification.startsAt - now);
+    // Il riepilogo delle prove mostra quando inizia la prima, non un numero da solo.
+    return notification.kind === "trial-summary" ? `Inizia tra ${countdown}` : countdown;
   }
   return phaseLabels[notification.phase];
 }
@@ -129,6 +132,7 @@ export function DayNotificationEntry({
   onPause,
   onResume,
   onWatchFinal,
+  trialRows,
 }: {
   notification: DayNotification;
   now: number;
@@ -136,7 +140,10 @@ export function DayNotificationEntry({
   onPause: () => void;
   onResume: () => void;
   onWatchFinal?: (resultId: string) => void;
+  /** Riepilogo prove: le singole prove, mostrate solo se il giocatore apre il riepilogo. */
+  trialRows?: { name: string; timing: string }[];
 }) {
+  const [trialsExpanded, setTrialsExpanded] = useState(false);
   const timing = getTiming(notification, now);
   const expiryDurationMs = notification.expiryDurationMs ?? DAY_NOTIFICATION_VISIBILITY_MS;
   const expiryRemainingMs =
@@ -275,6 +282,29 @@ export function DayNotificationEntry({
               Guarda la finale
             </button>
           ) : null}
+          {notification.kind === "trial-summary" && trialRows && trialRows.length > 0 ? (
+            <>
+              <button
+                type="button"
+                className="day-watch-final"
+                aria-expanded={trialsExpanded}
+                onClick={() => setTrialsExpanded((expanded) => !expanded)}
+              >
+                <Icon name="calendar" />
+                {trialsExpanded ? "Nascondi prove" : "Mostra prove"}
+              </button>
+              {trialsExpanded ? (
+                <ul className="day-trial-rows">
+                  {trialRows.map((row) => (
+                    <li key={row.name}>
+                      <span>{row.name}</span>
+                      <span>{row.timing}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
           {notification.pips ? (
             <div className="appointment-pips" aria-hidden="true">
               {notification.pips.map((pip, index) => (
@@ -294,6 +324,34 @@ export function DayNotificationEntry({
       {expiry}
     </div>
   );
+}
+
+function getTrialSummaryRows(
+  state: GameState,
+  now: number,
+): { name: string; timing: string }[] {
+  const contactsById = getContactsById(state.contacts);
+  return [...state.scheduledTrials]
+    .filter((trial) => {
+      // Solo le prove ordinarie del riepilogo: le prove di Leggendari
+      // hanno una scheda loro, e le annullate una scheda a parte.
+      if (trial.status === "cancelled") return false;
+      const contact = contactsById.get(trial.contactId);
+      return contact?.rarity !== "legendary" &&
+        !contact?.secretLegendaryId &&
+        !trial.secretLegendaryId;
+    })
+    .sort((left, right) => left.startsAt - right.startsAt)
+    .map((trial) => {
+      const contact = contactsById.get(trial.contactId);
+      const name = contact ? `${contact.firstName} ${contact.lastName}` : "Contatto non disponibile";
+      const timing = trial.status === "completed"
+        ? contact?.status === "enrolled" ? "Iscritto" : "Non iscritto"
+        : now < trial.startsAt
+          ? `Inizia tra ${formatCountdown(trial.startsAt - now)}`
+          : "In palestra";
+      return { name, timing };
+    });
 }
 
 function DayNotificationTimeline({
@@ -376,6 +434,7 @@ function DayNotificationTimeline({
             onPause={() => setPausedNotification({ id: notification.id, now })}
             onResume={() => setPausedNotification(null)}
             onWatchFinal={onWatchFinal}
+            trialRows={notification.kind === "trial-summary" ? getTrialSummaryRows(state, now) : undefined}
           />
         ))
       )}
