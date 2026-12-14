@@ -2,12 +2,6 @@ import { CTHULHU } from "../../game/cthulhu";
 
 export const TEAM_COLORS = ["#6ad5ff", "#ffae6d", "#8effd6", "#f5cf72", "#d9b3ff", "#63ceff"];
 
-const scoreFormat = new Intl.NumberFormat("it-IT", { useGrouping: true, maximumFractionDigits: 2 });
-
-export function formatBattleScore(value: number) {
-  return scoreFormat.format(value);
-}
-
 // La soglia cade dentro una fascia, lontano dagli estremi. La posizione è
 // volutamente approssimativa e non rappresenta una probabilità di vittoria.
 const OMENS = [

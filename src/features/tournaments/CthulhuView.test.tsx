@@ -19,6 +19,19 @@ it("hides the secret tab until both objectives are met", () => {
   expect(screen.queryByText("Cthulhu")).toBeNull();
 });
 
+it("shows whole Arena and Stile values and rounds the team totals only after summing", () => {
+  const state = createChallengeGame(16_006, 16_002);
+  render(<TournamentsView state={state} focusCthulhu />);
+  const rows = within(screen.getByRole("region", { name: "Atleti disponibili" })).getAllByRole("button");
+  expect(within(rows[0]).getByText("17.607")).toBeVisible();
+  expect(within(rows[0]).getByText("17.602")).toBeVisible();
+
+  rows.slice(0, 2).forEach((row) => fireEvent.click(row));
+  const team = within(screen.getByRole("region", { name: "Squadra" }));
+  expect(team.getByText("35.213")).toBeVisible();
+  expect(team.getByText("35.204")).toBeVisible();
+});
+
 it("selects the same six on both fronts, lets the player replace one and shows the cost", () => {
   const state = createChallengeGame(16000, 100);
   const challenge = vi.fn();

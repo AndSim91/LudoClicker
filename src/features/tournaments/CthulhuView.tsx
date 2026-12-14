@@ -4,7 +4,8 @@ import { getSpendableEuros } from "../../game/debt";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
-import { formatBattleScore, getOmen } from "./cthulhuPresentation";
+import { formatStat } from "../../shared/formatters";
+import { getOmen } from "./cthulhuPresentation";
 import { CthulhuArt } from "./CthulhuArt";
 import { useOpenTeam, type OpenTeamDraft } from "./useOpenTeam";
 
@@ -16,7 +17,7 @@ function Front({ label, value, visible }: { label: string; value: number; visibl
   return (
     <div className="abyss-front">
       <span>{label}</span>
-      <b>{visible ? formatBattleScore(value) : "???"} <small>contro <strong>?????</strong></small></b>
+      <b>{visible ? formatStat(value) : "???"} <small>contro <strong>?????</strong></small></b>
       <div className="abyss-current" aria-hidden="true">
         {visible && value > 0 && <i style={{ left: `${omen.position}%` }} />}
       </div>
@@ -57,8 +58,8 @@ function Roster({ athletes, team, toggle }: {
           <button type="button" className="abyss-row" key={person.id} aria-pressed={picked}
             disabled={!picked && team.length >= teamSize} onClick={() => toggle(person.id)}>
             <span>{person.name}</span>
-            <b>{person.visible ? formatBattleScore(person.arena) : "???"}</b>
-            <b>{person.visible ? formatBattleScore(person.style) : "???"}</b>
+            <b>{person.visible ? formatStat(person.arena) : "???"}</b>
+            <b>{person.visible ? formatStat(person.style) : "???"}</b>
             <i aria-hidden="true">{picked ? "✓" : "+"}</i>
           </button>
         );
@@ -125,7 +126,7 @@ export function CthulhuView({ state: override, onChallenge, selectedIds, onSelec
             {blocked ?? `Sfida Cthulhu · ${cost} €`}
           </button>
           {last && <p className="abyss-history">Sfide {last.attempts} · Vittorie {last.wins}<br />
-            {last.last.won ? "Vittoria" : "Sconfitta"} · Arena {formatBattleScore(last.last.arena)} · Stile {formatBattleScore(last.last.style)}
+            {last.last.won ? "Vittoria" : "Sconfitta"} · Arena {formatStat(last.last.arena)} · Stile {formatStat(last.last.style)}
           </p>}
         </section>
       </div>
