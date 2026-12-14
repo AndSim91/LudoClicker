@@ -1,6 +1,6 @@
 import { recordIncomeBySource } from "./membershipEconomy";
 import { createAnnualLedger } from "./annualReport";
-import { addCareer, getSchoolGadgetsSold, recordCareer } from "./career";
+import { addCareer, getSchoolGadgetsSold, getSchoolHistory, recordCareer } from "./career";
 import { getSchoolYear } from "./calendar";
 import { describeAchievementKey, getNewAchievementKeys } from "../content/achievements";
 import { getFundsGainMultiplier, getPermanentUpgradeLevels } from "../content/upgrades";
@@ -154,7 +154,11 @@ export function foundSchool(
     city: state.school.city,
     fame: state.school.fame,
   };
+  const history = getSchoolHistory(state, now);
   const careerStatistics = recordCareer(addCareer(state, {
+    schoolsRecorded: 1,
+    previousSchoolMonths: history.months,
+    previousSuperbaWins: history.superbaWins,
     reputationEarned: rent.points,
     perfectPhrases: state.player.perfectPhrases ?? 0,
     gadgetsSold: getSchoolGadgetsSold(state),

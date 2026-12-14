@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import { addAdminMembers } from "./adminFlow";
+import { getSchoolHistory } from "./career";
 import { GAME_CONFIG } from "./config";
 import { createInitialState } from "./engine";
 import {
@@ -264,6 +265,7 @@ describe("Torneo Reptile", () => {
         .slice(0, 4) as typeof result.podiumTeamIds,
     }, STARTED_AT);
     expect(completed.network.superbaTournament).toBe(true);
+    expect(getSchoolHistory(completed, STARTED_AT).superbaWins).toBe(0);
     expect(completed.messages.some((message) => message.subject === "Nasce il Torneo della Superba!")).toBe(true);
   });
 
@@ -279,7 +281,8 @@ describe("Torneo Reptile", () => {
         .slice(0, 4) as typeof result.podiumTeamIds,
     }, STARTED_AT);
     expect(completed.secretUpgradeDiscoveries).toContain("project-x");
-    expect(completed.tournaments.reptile.hall.at(-1)?.superba).toBe(true);
+    expect(completed.tournaments.reptile.hall.at(-1)).toMatchObject({ superba: true, home: true });
+    expect(getSchoolHistory(completed, STARTED_AT).superbaWins).toBe(1);
   });
 
   it("scala fino a 512 squadre con nove turni svizzeri", () => {

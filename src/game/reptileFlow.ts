@@ -155,6 +155,7 @@ export function applyReptileResult(
         hall: [...state.tournaments.reptile.hall, {
           schoolYear: result.schoolYear,
           teamId: winner.id,
+          home: schoolWon,
           schoolName: winner.schoolName,
           athleteNames: winner.athletes.map(
             (athlete) => `${athlete.firstName} ${athlete.lastName}`,

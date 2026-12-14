@@ -601,6 +601,10 @@ export interface CareerStatistics {
   nationalTitles: number;
   championsWins: number;
   reptileWins: number;
+  /** Scuole concluse con storico disponibile. Il calendario e l'albo ripartono a ogni prestigio. */
+  schoolsRecorded?: number;
+  previousSchoolMonths?: number;
+  previousSuperbaWins?: number;
   chroniclesWins: number;
   reputationEarned: number;
   gadgetsSold: number;
@@ -909,6 +913,8 @@ export interface ReptileActiveEdition {
 export interface ReptileHallEntry {
   schoolYear: number;
   teamId: string;
+  /** Assente negli albi precedenti alle statistiche dei titoli di coda. */
+  home?: boolean;
   schoolName: string;
   athleteNames: [string, string];
   /** Edition played as Torneo della Superba. */

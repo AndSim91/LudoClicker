@@ -1,3 +1,4 @@
+import { getGameMonthPosition } from "./eventCooldowns";
 import type { CareerStatistics, GameState } from "./types";
 
 /*
@@ -23,6 +24,21 @@ export function createInitialCareerStatistics(): CareerStatistics {
 
 export function getCareer(state: Pick<GameState, "statistics">): CareerStatistics {
   return state.statistics.career ?? createInitialCareerStatistics();
+}
+
+/** Il primo Reptile vinto sblocca la Superba, ma non è una vittoria alla Superba. */
+export function getSchoolHistory(state: GameState, now: number) {
+  const wins = state.tournaments.reptile.hall.filter((entry) => {
+    if (!entry.superba) return false;
+    if (entry.home !== undefined) return entry.home;
+    // Anche una scuola ospite può avere il nostro stesso nome.
+    if (entry.teamId.startsWith("reptile-external-")) return false;
+    return entry.teamId.startsWith("reptile-home-") || entry.schoolName === state.school.name;
+  });
+  return {
+    months: getGameMonthPosition(state, now) - 1, // Si parte a gennaio del primo anno.
+    superbaWins: wins.length,
+  };
 }
 
 /** Gadget units sold by the current school (the gadgets restart with each school). */
