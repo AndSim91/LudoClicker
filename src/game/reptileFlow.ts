@@ -5,6 +5,7 @@ import { getContactBaseStats } from "./athleteStats";
 import { getCalendarMonth } from "./calendar";
 import { applyEquipmentWear } from "./equipment";
 import {
+  getReptileBaseResa,
   isJuly,
   isReptilePreparationComplete,
   processReptilePreparation,
@@ -48,6 +49,9 @@ export function processReptileCalendarTransition(state: GameState, now: number):
     !edition.juneReminderSent &&
     getCalendarMonth(state.school.currentMonth) === 6
   ) {
+    const reminder = getReptileBaseResa(edition) === 100
+      ? "La preparazione è al massimo. Puoi allenarti con gli imprevisti senza consumare il tentativo."
+      : "Hai ancora un tentativo per migliorare la preparazione. Controlla i settori e la resa prevista prima di giocare.";
     nextState = addMessage({
       ...state,
       tournaments: {
@@ -57,7 +61,7 @@ export function processReptileCalendarTransition(state: GameState, now: number):
           activeEdition: { ...edition, juneReminderSent: true },
         },
       },
-    }, now, "La giornata degli imprevisti aspetta", `A luglio c'è il ${getReptileTournamentName(state)} e il palazzetto non si gestisce da solo: hai ancora un tentativo per alzare la resa.`, "neutral", "focused", "tournaments");
+    }, now, "La giornata degli imprevisti aspetta", `${getReptileTournamentName(state)} · ${reminder}`, "neutral", "focused", "tournaments");
   }
   return holdReptileTournamentIfDue(nextState, now);
 }

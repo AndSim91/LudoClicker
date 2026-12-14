@@ -11,13 +11,14 @@ import {
   completeReptileMinigame,
   getReptileBarQuality,
   getReptileBarRates,
+  getReptileOutlook,
   getReptileTeamCount,
   organizeReptile,
   processReptilePreparation,
   startReptileMinigame,
 } from "./reptilePreparation";
 import { getReptileOrdinaryShare } from "./reptileSectors";
-import { getReptileResa } from "./reptileSimulation";
+import { getReptileResa, projectReptileDay } from "./reptileSimulation";
 import {
   applyReptileResult,
   holdReptileTournamentIfDue,
@@ -227,6 +228,29 @@ describe("Torneo Reptile", () => {
     expect(boosted.minigameBonusPercent).toBe(25);
     expect(boosted.resa).toBeCloseTo(Math.min(100, base.baseResa * 1.25));
   });
+
+  it("simula il primo luglio raggiungibile prima di spendere, anche quando si sblocca Gadget", () => {
+    const active = createOrganizedState();
+    const before = cancelReptile(active);
+    const preview = getReptileOutlook(before);
+    expect(before.tournaments.reptile.activeEdition).toBeUndefined();
+    expect(preview).toEqual(getReptileOutlook(active));
+    expect(preview.tournamentMonth).toBeGreaterThan(JULY);
+    const gadget = { ...before, unlocks: { ...before.unlocks, gadget: true } };
+    expect(getReptileOutlook(gadget).tournamentMonth).toBeUndefined();
+    expect(getReptileOutlook(gadget).bars.find((bar) => bar.sector === "gadget")?.stuck).toBe(true);
+  });
+
+  it.each([[50, 43, 54, 4, 5], [75, 64, 81, 5, 6], [100, 86, 86, 7, 7]])(
+    "stima il bonus sulla preparazione a %i prima di sottrarre le spade mancanti",
+    (base, resa, boosted, teams, boostedTeams) => {
+      const current = projectReptileDay(16, 23, 20, base, 0);
+      const maximum = projectReptileDay(16, 23, 20, base, 25);
+      expect([Math.round(current.resa), Math.round(maximum.resa)]).toEqual([resa, boosted]);
+      expect([current.homeTeamCount, maximum.homeTeamCount]).toEqual([teams, boostedTeams]);
+      expect(projectReptileDay(16, 23, 3, base, 25).homeTeamCount).toBe(1);
+    },
+  );
 
   it("ogni spada libera che manca abbassa la resa, fino a metà", () => {
     const july = fillAndReachJuly(createOrganizedState());

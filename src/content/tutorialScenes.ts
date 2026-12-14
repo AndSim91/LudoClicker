@@ -1215,10 +1215,11 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         id: "five-bars",
         kind: "dialog",
         speaker: "M.A.K.I.",
-        title: "Cinque lavori, cinque lavoratori",
-        body: [
-          "Ogni settore del Consiglio delle Onde lavorerà alacremente per rendere il Reptile il migliore torneo sulla piazza: [[a:Social]], [[a:Eventi]], [[a:Attrezzature]], [[a:Istruttori]] e [[a:Gadget]], ognuno con un compito ben preciso e responsabilità inenarrabili.",
-          "Se in un settore non c'è nessuno i lavori non procedono, quindi fai attenzione!",
+        title: "Chi si occupa del palazzetto?",
+        body: ({ state }) => [
+          "Ci servono [[a:Social]], [[a:Eventi]], [[a:Attrezzature]] e [[a:Istruttori]]." +
+            (state.unlocks.gadget ? " E per i trofei ci pensa il settore [[a:Gadget]]." : ""),
+          "Controlla chi manca prima di pagare. Puoi prenotare anche adesso, ma un settore senza incaricati resterà fermo finché non gli assegnerai qualcuno.",
         ],
         focusRegions: ["main", "reptile-preparation"],
         scrollToRegion: "reptile-preparation",
@@ -1247,9 +1248,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "M.A.K.I.",
         title: "Il preside in palazzetto",
         body: [
-          "Hai tempo fino alla sera prima del Torneo per disputare l'evento «La giornata degli imprevisti»: 30 secondi, un solo tentativo, dove potrai sfoggiare le tue grandi capacità da problemsolver.",
-          "Non potrai salvare un torneo nato male con dei collaboratori scansafatiche, ma potresti fare la differenza tra una competizione piacevole ed una catastrofe apocalittica.",
-          "Ho anche predisposto la possibilità di effettuare delle prove senza rischiare nulla, così non sbaglierai troppo quando ti cimenterai nell'impresa.",
+          "Il microfono fischia, un arbitro ha perso il fischietto e indovina chi deve pensarci? Hai 30 secondi e un solo tentativo per edizione. Prima puoi provare il tutorial.",
+          `Nella «Giornata degli imprevisti» puoi migliorare la preparazione fino al **+${GAME_CONFIG.reptileMinigameMaxBonusPercent}%**. Controlla la stima delle coppie di casa prima di giocare.`,
+          "Se hai già finito i lavori a 100, puoi allenarti quanto vuoi. Le spade mancanti, però, continueranno a pesare sulla resa.",
         ],
         // The minigame card exists once the tournament is organized.
         focusRegions: ({ state }) =>

@@ -55,5 +55,5 @@ export function clearIncidentsAttempt(editionId: string): void {
 
 /** Whole euros, «7.496 €»: the Reptile never needs cents. */
 export function formatReptileEuros(value: number): string {
-  return `${Math.round(value).toLocaleString("it-IT")} €`;
+  return `${Math.round(value).toLocaleString("it-IT", { useGrouping: true })} €`;
 }

@@ -44,6 +44,71 @@
   color: #ff8f84;
 }
 
+.reptile-check {
+  --check-color: var(--reptile-acid);
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border-left: 3px solid var(--check-color);
+  background: color-mix(in srgb, var(--check-color) 7%, transparent);
+}
+
+.reptile-check + .reptile-check { margin-top: 10px; }
+.reptile-check.is-blocked { --check-color: var(--reptile-red, #ff958d); }
+.reptile-check.is-warning { --check-color: #f3c46f; }
+:root[data-theme="light"] .reptile-check.is-warning { --check-color: #895000; }
+.reptile-check svg { width: 22px; height: 22px; color: var(--check-color); }
+.reptile-check strong { color: var(--check-color); font-size: 16px; }
+.reptile-check p, .reptile-booking p {
+  margin: 5px 0 0;
+  color: var(--reptile-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reptile-check button.text-button, .reptile-alert button.text-button {
+  display: block;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reptile-booking {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--reptile-line);
+}
+
+.reptile-booking b { color: var(--reptile-ink); white-space: nowrap; }
+.reptile-booking button.primary { min-height: 46px; padding-block: 8px; }
+.reptile-staff .reptile-panel-heading { margin-bottom: 4px; }
+.reptile-staff .reptile-bar-meta { grid-row: span 2; gap: 5px; }
+.reptile-staff .reptile-bar-meta strong { font-size: 13px; }
+.reptile-staff .reptile-inline-note { margin: 10px 0 0; line-height: 1.45; }
+
+.reptile-forecast {
+  display: grid;
+  gap: 10px;
+  padding-block: 14px;
+  border-block: 1px solid var(--reptile-line);
+}
+
+.reptile-forecast > strong { color: var(--reptile-acid); font-size: 15px; }
+.reptile-forecast dl { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; }
+.reptile-forecast dt { color: var(--reptile-muted); font-size: 12px; }
+.reptile-forecast dd {
+  margin: 2px 0 0;
+  color: var(--reptile-ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+  font-weight: 700;
+}
+
 .reptile-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -75,7 +140,7 @@
 
 .reptile-bar-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: var(--reptile-glyph-size, 34px) minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 12px;
   padding: 11px 0;
@@ -152,12 +217,6 @@
   color: #ff8f84;
 }
 
-.reptile-bar-meta.is-load {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-
 .reptile-column .reptile-hall-list > div {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 12px;
@@ -229,30 +288,6 @@
   margin-top: 4px;
 }
 
-.reptile-minicard-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 0;
-}
-
-.reptile-minicard-facts div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.reptile-minicard-facts dt {
-  color: var(--reptile-muted);
-  font-size: 12px;
-}
-
-.reptile-minicard-facts dd {
-  margin: 0;
-  color: var(--reptile-ink);
-  font-size: 17px;
-  font-weight: 800;
-}
-
 .reptile-minicard-bonus {
   color: var(--reptile-acid);
   font-size: 42px;
@@ -311,9 +346,18 @@
   animation: reptile-layer-in .25s ease-out both;
 }
 
+.reptile-incidents-layer {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
 .reptile-incidents-frame {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   width: min(1100px, 100%);
+  height: min(760px, 100%);
   gap: 12px;
 }
 
@@ -398,8 +442,12 @@
 
 .reptile-incidents-floor {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 1vw, 14px);
+  padding: clamp(5px, 1vw, 14px);
+  min-height: 0;
   overflow: hidden;
   border: 1px solid rgb(var(--reptile-acid-rgb) / 58%);
   background:
@@ -416,13 +464,14 @@
 }
 
 .reptile-incidents-zone {
-  position: absolute;
+  container-type: size;
+  position: relative;
   border: 1px solid var(--reptile-line);
   background: rgb(255 255 255 / 2%);
   transition: border-color .2s, background .2s;
 }
 
-.reptile-incidents-zone span {
+.reptile-incidents-zone > span {
   position: absolute;
   top: 6px;
   left: 8px;
@@ -447,7 +496,7 @@
   background: rgb(var(--reptile-acid-rgb) / 5%);
 }
 
-.reptile-incidents-zone.is-hot span {
+.reptile-incidents-zone.is-hot > span {
   color: var(--reptile-acid);
 }
 
@@ -458,7 +507,10 @@
 
 .reptile-incidents-arena {
   position: absolute;
-  width: 13%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(68cqw, 70cqh);
   aspect-ratio: 1;
   border: 2px solid rgb(var(--reptile-acid-rgb) / 45%);
   border-radius: 50%;
@@ -479,7 +531,12 @@
   position: absolute;
   z-index: 2;
   display: flex;
-  max-width: 13em;
+  /* Keep the whole button in its own cell, including the timer ring. */
+  width: min(190px, 100% - 10px);
+  left: clamp(min(50%, 103px), var(--x), max(50%, 100% - 103px));
+  top: clamp(min(50%, 80px), var(--y), max(50%, 100% - 80px));
+  min-height: 48px;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 8px;
   padding: 7px 10px 7px 7px;
@@ -497,6 +554,8 @@
   transition: none;
   animation: reptile-incident-in .2s ease-out;
 }
+
+.reptile-incident > span:last-child { min-width: 0; }
 
 .reptile-incident small {
   display: block;
@@ -564,6 +623,8 @@
 
 .reptile-incident-burst {
   position: absolute;
+  top: 50%;
+  left: 50%;
   z-index: 4;
   font-size: 16px;
   font-weight: 800;
@@ -584,7 +645,9 @@
 .reptile-incident-tip {
   position: absolute;
   z-index: 5;
-  max-width: 17em;
+  bottom: 8px;
+  left: 50%;
+  width: min(360px, 100% - 16px);
   padding: 9px 11px;
   color: var(--reptile-on-accent);
   background: var(--reptile-acid);
@@ -593,7 +656,8 @@
   font-weight: 600;
   line-height: 1.3;
   pointer-events: none;
-  transform: translate(-50%, 34px);
+  transform: translateX(-50%);
+  text-align: center;
 }
 
 .reptile-incidents-overlay {
@@ -601,8 +665,9 @@
   z-index: 10;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 16px;
+  overflow: auto;
   background: rgb(var(--reptile-bg-rgb) / 86%);
 }
 
@@ -896,32 +961,86 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 620px) {
+  .reptile-incidents-layer { padding: 8px; }
+  .reptile-incidents-hud { gap: 8px; }
+  .reptile-incidents-clock strong, .reptile-incidents-bonus strong { font-size: 24px; }
+  .reptile-incidents-combo-label { font-size: 10px; }
+  .reptile-incidents-stats { gap: 10px; }
+  .reptile-incidents-overlay { padding: 12px; }
+  .reptile-incidents-overlay h3 { font-size: 22px; }
+}
+
+@media (max-width: 620px) and (orientation: portrait), (max-width: 519px) {
   .reptile-incidents-floor {
-    aspect-ratio: 3 / 4;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .reptile-view button.reptile-incident {
-    max-width: 9.5em;
+/* Keep the tutorial hint away from the target in the lower half of the hall. */
+.reptile-incidents-zone:nth-child(n + 4).is-hot ~ .reptile-incident-tip {
+  top: 8px;
+  bottom: auto;
+}
+
+@container (max-width: 205px) or (max-height: 165px) {
+  .reptile-view button.reptile-incident,
+  .reptile-view button.reptile-incident.is-big {
     gap: 5px;
-    padding: 5px 7px 5px 5px;
-    font-size: 11px;
+    padding: 5px;
+    font-size: 12px;
   }
+  .reptile-incident-ring { width: 22px; height: 22px; }
+  .reptile-incident-ring b { width: 16px; height: 16px; }
+  .reptile-incidents-zone > span { font-size: 9px; letter-spacing: .06em; left: 5px; }
+  .reptile-incidents-zone em { display: none; }
+}
 
-  .reptile-incident-ring {
-    width: 22px;
-    height: 22px;
+@container (max-height: 150px) {
+  .reptile-incidents-zone.is-hot > span { display: none; }
+  .reptile-incident small { display: none; }
+}
+
+@media (max-height: 480px) {
+  .reptile-incidents-layer { padding: 6px; }
+  .reptile-incidents-frame { gap: 6px; }
+  .reptile-incidents-clock strong, .reptile-incidents-bonus strong { font-size: 22px; }
+  .reptile-incidents-overlay > div { gap: 5px; }
+  .reptile-incidents-result { font-size: 30px; }
+}
+
+@media (max-width: 520px) {
+  .reptile-check { display: block; padding: 10px; }
+  .reptile-check svg { display: none; }
+  .reptile-check strong { font-size: 14px; }
+  .reptile-panel-heading { gap: 6px; }
+  .reptile-view .reptile-hero-stats > div {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 3px 8px;
   }
+  .reptile-view .reptile-hero-stats svg { grid-row: span 3; align-self: start; }
+  .reptile-view .reptile-hero-stats strong { font-size: 21px; }
+  .reptile-panel .reptile-bar-row { gap: 4px 7px; }
+  .reptile-panel .reptile-bar-row small { grid-column: 2 / -1; }
+  .reptile-staff .reptile-bar-row .reptile-bar-meta { grid-row: auto; }
+  .reptile-staff .reptile-bar-meta strong { font-size: 11px; }
+  .reptile-panel .reptile-bar-meta { max-width: 91px; }
+  .reptile-status-mark { white-space: normal; }
+}
 
-  .reptile-incident-ring b {
-    width: 16px;
-    height: 16px;
-  }
+@media (max-width: 380px) {
+  .reptile-panel .reptile-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .reptile-booking button.primary { white-space: normal; padding-inline: 8px; }
+  .reptile-summary { grid-template-columns: minmax(0, 1fr); }
+  .reptile-panel .reptile-bar-row .reptile-bar-glyph,
+  .reptile-panel .reptile-bar-row > span:empty { display: none; }
+  .reptile-panel .reptile-bar-row small,
+  .reptile-panel .reptile-bar-track { grid-column: 1 / -1; }
+  .reptile-panel .reptile-bar-row b { font-size: 13px; }
+}
 
-  .reptile-incidents-zone em {
-    display: none;
-  }
-
+@media (max-width: 760px) {
   .reptile-day-bracket {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

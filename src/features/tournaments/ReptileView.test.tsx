@@ -1,10 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { createInitialState } from "../../game/engine";
+import { GAME_CONFIG } from "../../game/config";
 import { organizeReptile } from "../../game/reptilePreparation";
 import type { Collaborator, GameState } from "../../game/types";
 import { ReptileView } from "./ReptileView";
+
+afterEach(cleanup);
 
 function collaborator(id: string, assignment: Collaborator["assignment"]): Collaborator {
   return {
@@ -41,6 +44,7 @@ function unlockedState(): GameState {
 
 const handlers = () => ({
   onOrganize: vi.fn(),
+  onOpenSchool: vi.fn(),
   onCancel: vi.fn(),
   onPlayMinigame: vi.fn(),
   onOpenTutorial: vi.fn(),
@@ -59,8 +63,68 @@ describe("ReptileView", () => {
     render(<ReptileView state={unlockedState()} {...actions} />);
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /^Organizza ·/ }));
+    expect(screen.getByText("Da fissare")).toBeVisible();
+    expect(screen.getByText("Senza incaricati · Istruttori")).toBeVisible();
+    expect(screen.getByText(/Spade libere oggi/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Gestisci collaboratori" }));
+    expect(actions.onOpenSchool).toHaveBeenCalledOnce();
+    expect(actions.onOrganize).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Organizza comunque ·/ }));
     expect(actions.onOrganize).toHaveBeenCalledOnce();
+  });
+
+  it("distingue il personale dal materiale e mantiene il limite di spesa", () => {
+    const state = unlockedState();
+    state.school.euros = 9999;
+    state.collaborators.push(collaborator("C", "instructor"));
+    state.equipment.totalSwords = state.equipment.availableSwords = 23;
+    render(<ReptileView state={state} {...handlers()} />);
+    expect(screen.getByText("Tutti i settori sono coperti")).toBeVisible();
+    expect(screen.getByText(/Al ritmo attuale la gara/)).toBeVisible();
+    expect(screen.getByText("Spade libere oggi · 23 su 32")).toBeVisible();
+    expect(screen.getByText(/Ne mancano 9/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /^Organizza ·/ })).toBeDisabled();
+  });
+
+  it("distingue il massimo della preparazione dalla penalità e offre l’allenamento", () => {
+    const state = organizeReptile(unlockedState(), 1000);
+    state.equipment.totalSwords = state.equipment.availableSwords = 23;
+    for (const bar of Object.values(state.tournaments.reptile.activeEdition!.bars)) {
+      bar.progress = bar.required;
+      bar.completedAfterMs = GAME_CONFIG.gameMonthMs;
+    }
+    const actions = handlers();
+    render(<ReptileView state={state} {...actions} />);
+    expect(screen.getByText("Preparazione al massimo")).toBeVisible();
+    expect(screen.getByText("86 → 86")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Gioca" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Allenati" }));
+    expect(actions.onOpenTutorial).toHaveBeenCalledOnce();
+    expect(actions.onPlayMinigame).not.toHaveBeenCalled();
+  });
+
+  it("mostra l’effetto del tentativo già giocato e consente solo allenamento se poi si arriva a 100", () => {
+    const state = organizeReptile(unlockedState(), 1000);
+    const edition = state.tournaments.reptile.activeEdition!;
+    edition.minigame = { ...edition.minigame, status: "completed", bonusPercent: 5 };
+    state.equipment.totalSwords = state.equipment.availableSwords = 23;
+    const actions = handlers();
+    for (const bar of Object.values(edition.bars)) {
+      bar.progress = bar.required;
+      bar.completedAfterMs = 6 * GAME_CONFIG.gameMonthMs;
+    }
+    const { rerender } = render(<ReptileView state={state} {...actions} />);
+    expect(screen.getByText("43 → 45")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Gioca" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Allenati" })).toBeNull();
+
+    for (const bar of Object.values(edition.bars)) bar.completedAfterMs = GAME_CONFIG.gameMonthMs;
+    rerender(<ReptileView state={{ ...state }} {...actions} />);
+    expect(screen.getByText("86 → 86")).toBeVisible();
+    expect(screen.getByText("Tentativo usato")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Allenati" }));
+    expect(actions.onOpenTutorial).toHaveBeenCalledOnce();
+    expect(actions.onPlayMinigame).not.toHaveBeenCalled();
   });
 
   it("in preparazione mostra le barre, la barra ferma, il minigioco e annulla con conferma", () => {
@@ -68,7 +132,8 @@ describe("ReptileView", () => {
     const organized = organizeReptile(unlockedState(), 1_000);
     render(<ReptileView state={organized} {...actions} />);
     expect(screen.getAllByRole("progressbar")).toHaveLength(4);
-    expect(screen.getByText(/Nessuno a Istruttori: la barra non si muove/)).toBeVisible();
+    expect(screen.getByText(/Settori scoperti · Istruttori/)).toBeVisible();
+    expect(screen.getByText(/La stima sarà disponibile/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Tutorial" }));
     expect(actions.onOpenTutorial).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Gioca" }));

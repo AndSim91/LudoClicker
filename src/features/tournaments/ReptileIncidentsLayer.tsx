@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_CONFIG } from "../../game/config";
-import { calculateReptileMinigameBonus, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
+import { useGameSelector } from "../../game/GameStateContext";
+import { findIncidentSlot, INCIDENT_LOCATIONS, INCIDENT_SLOTS } from "./reptileIncidentSlots";
+import { calculateReptileMinigameBonus, getReptileBaseResa, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
 import type { ReptileSector } from "../../game/types";
 import { storeIncidentsAttempt as storeAttempt } from "./reptileUi";
 
@@ -14,14 +16,6 @@ const DURATION_MS = 30_000;
 const TUTORIAL_FREE_MS = 8_000;
 
 type Kind = "normal" | "big" | "urgent" | "calm";
-
-const ZONES: Record<ReptileSector, { where: string; box: [number, number, number, number] }> = {
-  social: { where: "Stand della diretta", box: [1, 31, 2, 40] },
-  instructors: { where: "Tavolo arbitri", box: [34, 66, 2, 30] },
-  events: { where: "Ingresso e accrediti", box: [69, 99, 2, 40] },
-  equipment: { where: "Rastrelliera", box: [1, 31, 60, 98] },
-  gadget: { where: "Banchetto e trofei", box: [69, 99, 60, 98] },
-};
 
 const TROUBLES: Record<ReptileSector, readonly string[]> = {
   social: ["La diretta si è bloccata", "Hashtag sbagliato sul maxischermo", "Il fotografo è sparito", "Foto del podio sfocata", "Commento acido sotto il post"],
@@ -54,6 +48,7 @@ interface Incident {
   kind: Kind;
   label: string;
   who: string;
+  slot: number;
   x: number;
   y: number;
   born: number;
@@ -64,8 +59,7 @@ interface Incident {
 
 interface Burst {
   id: number;
-  x: number;
-  y: number;
+  slot: number;
   text: string;
   tone: "good" | "bad";
   until: number;
@@ -118,7 +112,7 @@ function formatClock(share: number): string {
 }
 
 export function ReptileIncidentsLayer({
-  mode,
+  mode: requestedMode,
   superba,
   editionId,
   sectors,
@@ -137,6 +131,13 @@ export function ReptileIncidentsLayer({
   onClose: () => void;
   onPlay: () => void;
 }) {
+  // Training uses the tutorial pause and never opens or stores a scored attempt.
+  const atCap = useGameSelector((state) => {
+    const edition = state.tournaments.reptile.activeEdition;
+    return edition?.id === editionId && getReptileBaseResa(edition) === 100;
+  }, undefined, Object.is, () => false);
+  const [guidedPractice, setGuidedPractice] = useState(false);
+  const mode = requestedMode === "tutorial" && atCap && !guidedPractice ? "practice" : requestedMode;
   const runRef = useRef<Run | null>(null);
   const uidRef = useRef(0);
   const [view, setView] = useState<(Run & { now: number }) | null>(null);
@@ -182,14 +183,8 @@ export function ReptileIncidentsLayer({
       ? Infinity
       : (kind === "urgent" ? 0.6 : kind === "big" ? 1.6 : 1) * (2_600 - 1_100 * share);
     const value = kind === "big" ? 3 : kind === "urgent" ? 2 : 1;
-    const [x0, x1, y0, y1] = ZONES[sector].box;
-    let x = 50;
-    let y = 50;
-    for (let attempt = 0; attempt < 14; attempt += 1) {
-      x = random(x0 + 9, x1 - 9);
-      y = random(y0 + 9, y1 - 7);
-      if (run.items.every((item) => Math.hypot(item.x - x, (item.y - y) * 1.6) > 19)) break;
-    }
+    const slot = findIncidentSlot(sector, sectors, run.items);
+    if (slot === undefined) return;
     const people = names[sector] ?? [];
     const incident: Incident = {
       id: ++uidRef.current,
@@ -199,8 +194,9 @@ export function ReptileIncidentsLayer({
       who: kind === "calm"
         ? "Nessun problema"
         : `${people.length > 0 ? pick(people) : "Staff"} · ${REPTILE_SECTOR_LABELS[sector]}`,
-      x,
-      y,
+      slot,
+      x: random(31, 69),
+      y: random(34, 66),
       born: now,
       life,
       hp: kind === "big" ? 3 : 1,
@@ -208,10 +204,10 @@ export function ReptileIncidentsLayer({
     };
     run.items.push(incident);
     return incident;
-  }, [names]);
+  }, [names, sectors]);
 
   const burst = (run: Run, item: Incident, text: string, tone: Burst["tone"], now: number) => {
-    run.bursts.push({ id: ++uidRef.current, x: item.x, y: item.y, text, tone, until: now + 800 });
+    run.bursts.push({ id: ++uidRef.current, slot: item.slot, text, tone, until: now + 800 });
   };
 
   const hit = useCallback((id: number) => {
@@ -266,6 +262,7 @@ export function ReptileIncidentsLayer({
         if (run.waitFor === undefined && now >= run.nextSpawnAt) {
           const step = TUTORIAL_STEPS[run.step];
           const incident = spawn(run, now, step.kind, step.sector, step.kind !== "calm");
+          if (!incident) return;
           if (step.kind === "calm") incident.life = 2_600;
           run.waitFor = incident.id;
         }
@@ -307,8 +304,9 @@ export function ReptileIncidentsLayer({
             : elapsed > 4_000 && roll < 0.34
               ? "urgent"
               : "normal";
-        spawn(run, now, kind, pick(sectors));
-        run.nextSpawnAt = now + (900 - 480 * share) * random(0.7, 1.3);
+        const incident = spawn(run, now, kind, pick(sectors));
+        // Retry shortly rather than putting an unplayable target on the board.
+        run.nextSpawnAt = now + (incident ? (900 - 480 * share) * random(0.7, 1.3) : 100);
       }
       for (const item of [...run.items]) {
         if (now - item.born < item.life) continue;
@@ -358,7 +356,7 @@ export function ReptileIncidentsLayer({
     const onVisibility = () => { if (document.visibilityState === "hidden") pause(); };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (mode === "tutorial" && stage !== "running") onClose();
+      if (mode !== "play" && stage !== "running") onClose();
       else pause();
     };
     window.addEventListener("blur", pause);
@@ -401,7 +399,7 @@ export function ReptileIncidentsLayer({
       <div className="reptile-incidents-frame">
         <header className="reptile-incidents-hud">
           <div className="reptile-incidents-clock">
-            <small id="reptile-incidents-title">{mode === "tutorial" ? "Tutorial" : phase}</small>
+            <small id="reptile-incidents-title">{mode === "tutorial" ? "Tutorial" : mode === "practice" ? "Allenamento" : phase}</small>
             <strong>{formatClock(share)}</strong>
           </div>
           <div className="reptile-incidents-middle">
@@ -423,58 +421,63 @@ export function ReptileIncidentsLayer({
             </span>
           </div>
           <div className="reptile-incidents-bonus">
-            <small>Resa</small>
-            <strong>+{bonus}%</strong>
+            <small>{mode === "play" ? "Bonus" : "Risolti"}</small>
+            <strong>{mode === "play" ? `+${bonus}%` : run?.solved ?? 0}</strong>
           </div>
         </header>
         <div className={`reptile-incidents-floor${run && run.hurtUntil > now ? " is-shaking" : ""}`}>
-          {sectors.map((sector) => {
-            const [x0, x1, y0, y1] = ZONES[sector].box;
-            const hot = run?.items.some((item) => item.sector === sector);
-            const hurt = run?.hurtSector === sector && run.hurtUntil > now;
+          {INCIDENT_SLOTS.map((zone, slot) => {
+            const sector = zone && sectors.includes(zone) ? zone : undefined;
+            const item = run?.items.find((entry) => entry.slot === slot);
+            const left = item && Number.isFinite(item.life) ? 1 - (now - item.born) / item.life : 1;
+            const hurt = sector && run?.hurtSector === sector && run.hurtUntil > now;
             return (
               <div
-                key={sector}
-                className={`reptile-incidents-zone${hot ? " is-hot" : ""}${hurt ? " is-hurt" : ""}`}
-                style={{ left: `${x0}%`, width: `${x1 - x0}%`, top: `${y0}%`, height: `${y1 - y0}%` }}
+                key={slot}
+                className={`reptile-incidents-zone${item ? " is-hot" : ""}${hurt ? " is-hurt" : ""}`}
               >
-                <span>{REPTILE_SECTOR_LABELS[sector]}</span>
-                <em>{ZONES[sector].where}</em>
+                {sector ? (
+                  <>
+                    <span>{REPTILE_SECTOR_LABELS[sector]}</span>
+                    <em>{INCIDENT_LOCATIONS[sector]}</em>
+                  </>
+                ) : <i className="reptile-incidents-arena" aria-hidden="true" />}
+                {item && (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`reptile-incident is-${item.kind}${left < 0.3 && item.kind !== "calm" ? " is-low" : ""}`}
+                    style={{ "--x": `${item.x}%`, "--y": `${item.y}%`, "--left": Math.max(0, left) } as React.CSSProperties}
+                    onPointerDown={(event) => { event.preventDefault(); hit(item.id); }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); hit(item.id); }
+                    }}
+                  >
+                    <span className="reptile-incident-ring"><b>{item.kind === "big" ? item.hp : item.kind === "calm" ? "ok" : "!"}</b></span>
+                    <span>{item.label}<small>{item.who}</small></span>
+                  </button>
+                )}
+                {!item && run?.bursts.filter((entry) => entry.slot === slot).slice(-1).map((entry) => (
+                  <b key={entry.id} className={`reptile-incident-burst is-${entry.tone}`}>{entry.text}</b>
+                ))}
               </div>
             );
           })}
-          {[[38, 66], [50, 54], [62, 66]].map(([x, y]) => (
-            <span key={`${x}-${y}`} className="reptile-incidents-arena" style={{ left: `${x - 6.5}%`, top: `${y - 10.4}%` }} aria-hidden="true" />
-          ))}
-          {run?.items.map((item) => {
-            const left = Number.isFinite(item.life) ? 1 - (now - item.born) / item.life : 1;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`reptile-incident is-${item.kind}${left < 0.3 && item.kind !== "calm" ? " is-low" : ""}`}
-                style={{ left: `${item.x}%`, top: `${item.y}%`, ["--left" as string]: Math.max(0, left) }}
-                onPointerDown={(event) => { event.preventDefault(); hit(item.id); }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") { event.preventDefault(); hit(item.id); }
-                }}
-              >
-                <span className="reptile-incident-ring"><b>{item.kind === "big" ? item.hp : item.kind === "calm" ? "ok" : "!"}</b></span>
-                <span>{item.label}<small>{item.who}</small></span>
-              </button>
-            );
-          })}
-          {run?.bursts.map((entry) => (
-            <span key={entry.id} className={`reptile-incident-burst is-${entry.tone}`} style={{ left: `${entry.x}%`, top: `${entry.y}%` }}>
-              {entry.text}
-            </span>
-          ))}
-          {tip ? (
-            <span className="reptile-incident-tip" style={{ left: `${tip.x}%`, top: `${tip.y}%` }}>
-              {TUTORIAL_STEPS[run!.step].tip}
-            </span>
-          ) : null}
-          {stage === "intro" ? (
+          {tip && <span className="reptile-incident-tip">{TUTORIAL_STEPS[run!.step].tip}</span>}
+          {stage === "intro" && mode === "practice" ? (
+            <div className="reptile-incidents-overlay">
+              <div>
+                <span className="reptile-section-kicker">Preparazione al massimo</span>
+                <h3>Allenamento libero</h3>
+                <p>Hai 30 secondi per risolvere gli imprevisti. Puoi riprovare quante volte vuoi. La resa e il tentativo ufficiale restano invariati.</p>
+                <div className="reptile-panel-actions">
+                  <button type="button" className="text-button" onClick={onClose}>Chiudi</button>
+                  <button type="button" className="secondary" onClick={() => setGuidedPractice(true)}>Tutorial</button>
+                  <button type="button" className="primary" onClick={start}>Inizia allenamento</button>
+                </div>
+              </div>
+            </div>
+          ) : stage === "intro" ? (
             <div className="reptile-incidents-overlay">
               <div>
                 <span className="reptile-section-kicker">Tutorial · non conta</span>
@@ -500,30 +503,44 @@ export function ReptileIncidentsLayer({
           ) : null}
           {stage === "over" && run ? (
             <div className="reptile-incidents-overlay">
-              {mode === "play" ? (
+              {mode !== "tutorial" ? (
                 <div>
                   <span className="reptile-section-kicker">Palazzetto chiuso · 19:00</span>
-                  <h3>{verdict}</h3>
-                  <strong className="reptile-incidents-result">+{bonus}%</strong>
-                  <p>sulla resa del torneo</p>
+                  <h3>{mode === "practice" ? "Allenamento concluso" : verdict}</h3>
+                  {mode === "play" && (
+                    <>
+                      <strong className="reptile-incidents-result">+{bonus}%</strong>
+                      <p>Bonus sulla preparazione, fino a 100. Poi conta l’attrezzatura.</p>
+                    </>
+                  )}
                   <dl className="reptile-incidents-stats">
                     <div><dt>risolti</dt><dd>{run.solved}</dd></div>
                     <div><dt>lamentele</dt><dd>{run.missed}</dd></div>
                     <div><dt>serie migliore</dt><dd>{run.best}</dd></div>
                   </dl>
                   <div className="reptile-panel-actions">
-                    <button type="button" className="primary" onClick={() => onFinish(run.score, run.available)}>Torna al torneo</button>
+                    {mode === "practice" ? (
+                      <>
+                        <button type="button" className="secondary" onClick={onClose}>Torna al torneo</button>
+                        <button type="button" className="primary" onClick={start}>Allenati ancora</button>
+                      </>
+                    ) : (
+                      <button type="button" className="primary" onClick={() => onFinish(run.score, run.available)}>Torna al torneo</button>
+                    )}
                   </div>
                 </div>
               ) : (
                 <div>
                   <span className="reptile-section-kicker">Tutorial finito</span>
-                  <h3>Pronto per la giornata vera?</h3>
-                  <p>Dura 30 secondi e si gioca una volta sola per torneo, fino a +{GAME_CONFIG.reptileMinigameMaxBonusPercent}% sulla resa. Il tutorial si rifà quando vuoi.</p>
+                  <h3>{atCap ? "Pronto per allenarti?" : "Pronto per la giornata vera?"}</h3>
+                  <p>{atCap ? "La preparazione è al massimo. Allenati quando vuoi, la resa resta invariata."
+                    : `Hai 30 secondi e un solo tentativo. Il bonus può arrivare al +${GAME_CONFIG.reptileMinigameMaxBonusPercent}% sulla preparazione, fino a 100.`}</p>
                   <div className="reptile-panel-actions">
                     <button type="button" className="text-button" onClick={onClose}>Chiudi</button>
                     <button type="button" className="secondary" onClick={start}>Rifai il tutorial</button>
-                    <button type="button" className="primary" onClick={onPlay}>Gioca</button>
+                    {atCap ? (
+                      <button type="button" className="primary" onClick={() => { setGuidedPractice(false); setStage("intro"); }}>Allenati</button>
+                    ) : <button type="button" className="primary" onClick={onPlay}>Gioca</button>}
                   </div>
                 </div>
               )}

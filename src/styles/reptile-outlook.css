@@ -280,7 +280,7 @@
 
 /* Barre dei settori: 4 px, nel colore d'accento; la barra ferma in rosso. */
 :root[data-theme="light"] .reptile-bar-row {
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  --reptile-glyph-size: 22px;
   gap: 3px 8px;
   padding: 8px 0;
 }
@@ -306,7 +306,7 @@
   color: var(--reptile-muted);
 }
 
-:root[data-theme="light"] .reptile-bar-meta {
+:root[data-theme="light"] .reptile-panel:not(.reptile-staff) .reptile-bar-meta {
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -442,15 +442,6 @@
 
 :root[data-theme="light"] .reptile-minicard .reptile-panel-actions {
   margin-top: 2px;
-}
-
-:root[data-theme="light"] .reptile-minicard-facts dt {
-  font-size: 11px;
-}
-
-:root[data-theme="light"] .reptile-minicard-facts dd {
-  font-size: 15px;
-  font-weight: 600;
 }
 
 :root[data-theme="light"] .reptile-minicard-bonus {
@@ -609,7 +600,7 @@
   transition: none;
 }
 
-:root[data-theme="light"] .reptile-incidents-zone span {
+:root[data-theme="light"] .reptile-incidents-zone > span {
   color: var(--reptile-muted);
   font-weight: 600;
   letter-spacing: .04em;
@@ -620,7 +611,7 @@
   background: #fff;
 }
 
-:root[data-theme="light"] .reptile-incidents-zone.is-hot span {
+:root[data-theme="light"] .reptile-incidents-zone.is-hot > span {
   color: var(--reptile-ink);
 }
 
@@ -629,7 +620,7 @@
   background: #fde7e9;
 }
 
-:root[data-theme="light"] .reptile-incidents-zone.is-hurt span {
+:root[data-theme="light"] .reptile-incidents-zone.is-hurt > span {
   color: var(--reptile-red);
 }
 
@@ -651,10 +642,12 @@
   color: var(--reptile-ink);
   background: #fff;
   box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
-  /* Near the floor's edge the card would shrink to one word per line. */
-  width: max-content;
-  max-width: 15em;
   animation: none;
+}
+
+@media (max-width: 620px), (max-height: 480px) {
+  :root[data-theme="light"] .reptile-incidents-hud { padding: 8px; }
+  :root[data-theme="light"] .reptile-incidents-floor { margin: 4px; }
 }
 
 :root[data-theme="light"] .reptile-incident small {
@@ -1001,6 +994,11 @@
   :root[data-theme="light"] .chronicles-key-emblem { display: none; }
   :root[data-theme="light"] .chronicles-banner > div { display: block; }
   :root[data-theme="light"] .chronicles-banner strong { width: fit-content; margin: 6px 0; }
+
+  :root[data-theme="light"] .reptile-panel:not(.reptile-staff) .reptile-bar-meta {
+    display: grid;
+    gap: 2px;
+  }
 
   :root[data-theme="light"] .reptile-tiles {
     grid-auto-flow: row;

@@ -304,6 +304,7 @@ export function TournamentsView({
           ) : visibleOpenTournamentTab === "reptile" ? (
             <ReptileView
               state={stateOverride}
+              onOpenSchool={onOpenAthletes}
               onOrganize={onOrganizeReptile}
               onCancel={onCancelReptile}
               onPlayMinigame={onPlayReptileMinigame}

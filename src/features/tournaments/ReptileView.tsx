@@ -5,24 +5,22 @@ import { GAME_CONFIG } from "../../game/config";
 import { getAvailableSwords } from "../../game/equipment";
 import { useGameSelector } from "../../game/GameStateContext";
 import {
-  REPTILE_BASE_LOADS,
   REPTILE_SECTOR_LABELS,
-  canOrganizeReptile,
-  getNextReptileJuly,
   getReptileFameLevel,
   getReptileOutlook,
-  getReptilePreparationSectors,
   getReptileQualityLabel,
   getReptileTeamCount,
   type ReptileBarOutlook,
+  type ReptileOutlook,
 } from "../../game/reptilePreparation";
+import { ReptilePlanning, ReptileStaff } from "./ReptilePlanning";
+import { ReptileMinigameCard } from "./ReptileMinigameCard";
 import { getReptileWinner } from "../../game/reptileFlow";
 import { getReptileDifficultyMultiplier } from "../../game/reptileSimulation";
 import { getReptileTournamentName, isSuperbaTournament } from "../../game/reptileUnlock";
 import type {
   GameState,
   ReptileActiveEdition,
-  ReptileSector,
   ReptileTournamentResult,
 } from "../../game/types";
 import {
@@ -49,31 +47,32 @@ function signed(value: number): string {
 /** One line on where the tournament stands, for the Outlook header. */
 function getHeroStatus(
   state: GameState,
-  outlook: ReturnType<typeof getReptileOutlook>,
+  outlook: ReptileOutlook,
 ): { label: string; alert?: boolean } | undefined {
   const reptile = state.tournaments.reptile;
   if (!reptile.unlocked) return undefined;
   if (!reptile.activeEdition) return { label: reptile.latestRecap ? "Edizione conclusa" : "Da organizzare" };
-  const stuck = outlook?.bars.filter((entry) => entry.stuck) ?? [];
+  const stuck = outlook.bars.filter((entry) => entry.stuck);
   if (stuck.length > 0) {
     return {
-      label: `${stuck.map((entry) => REPTILE_SECTOR_LABELS[entry.sector]).join(", ")} ${stuck.length === 1 ? "ferma" : "ferme"}`,
+      label: "In sospeso",
       alert: true,
     };
   }
-  return { label: outlook?.complete ? "Pronto per luglio" : "In preparazione" };
+  return { label: outlook.complete ? "Pronto per luglio" : "In preparazione" };
 }
 
-function ReptileHero({ state }: { state: GameState }) {
+function ReptileHero({ state, outlook }: { state: GameState; outlook: ReptileOutlook }) {
   const reptile = state.tournaments.reptile;
   const superba = isSuperbaTournament(state);
   const tournamentName = getReptileTournamentName(state);
   const level = getReptileFameLevel(reptile.fameXp);
   const teamCount = reptile.activeEdition?.teamCount ?? getReptileTeamCount(reptile.fameXp);
   const difficulty = GAME_CONFIG.reptileStandard * getReptileDifficultyMultiplier(state);
-  const outlook = getReptileOutlook(state);
-  const nextJuly = getNextReptileJuly(state.school.currentMonth, reptile.lastTournamentMonth);
-  const tournamentMonth = reptile.activeEdition ? outlook?.tournamentMonth : nextJuly;
+  const { tournamentMonth } = outlook;
+  const dateStatus = !reptile.unlocked ? "Bloccato"
+    : tournamentMonth !== undefined ? "Luglio"
+    : reptile.activeEdition ? "Sospeso" : "Da fissare";
   const status = getHeroStatus(state, outlook);
   return (
     <section className="reptile-hero" aria-labelledby="reptile-title" data-tutorial-region="reptile-hero">
@@ -108,67 +107,14 @@ function ReptileHero({ state }: { state: GameState }) {
         <div data-tutorial-region="reptile-month">
           <Icon name="calendar" />
           <span>Torneo</span>
-          <strong>{tournamentMonth === undefined ? "Sospeso" : "Luglio"}</strong>
+          <strong>{dateStatus}</strong>
           <small>
-            {tournamentMonth === undefined
-              ? "una barra è ferma"
-              : `anno scolastico ${getSchoolYear(tournamentMonth)}${reptile.activeEdition ? "" : " · se organizzi ora"}`}
+            {!reptile.unlocked ? "vinci il Nazionale" : tournamentMonth === undefined
+              ? "settori scoperti"
+              : `anno scolastico ${getSchoolYear(tournamentMonth)}${outlook.complete ? "" : " · stima"}`}
           </small>
         </div>
       </div>
-    </section>
-  );
-}
-
-function LoadMeter({ sector }: { sector: ReptileSector }) {
-  const maximum = Math.max(...Object.values(REPTILE_BASE_LOADS));
-  const filled = Math.max(1, Math.round((REPTILE_BASE_LOADS[sector] / maximum) * 5));
-  return (
-    <span className="reptile-load" aria-label={`Carico ${filled} su 5`}>
-      {[1, 2, 3, 4, 5].map((index) => <i key={index} className={index <= filled ? "is-on" : ""} />)}
-    </span>
-  );
-}
-
-function OrganizePanel({ state, onOrganize }: { state: GameState; onOrganize: () => void }) {
-  const tournamentName = getReptileTournamentName(state);
-  const canOrganize = canOrganizeReptile(state);
-  const heldThisJuly = state.tournaments.reptile.lastTournamentMonth === state.school.currentMonth;
-  return (
-    <section className="reptile-panel" aria-labelledby="reptile-organize-title" data-tutorial-region="reptile-preparation">
-      <header className="reptile-panel-heading">
-        <div>
-          <span className="reptile-section-kicker">Nuova edizione</span>
-          <h3 id="reptile-organize-title">Organizza il {tournamentName} di luglio</h3>
-          <p>
-            Ogni settore riempie la sua barra con metà del lavoro; chi è fermo dà tutto, chi è
-            senza incarico aiuta la barra più indietro a metà. A barre piene la scuola torna al
-            ritmo normale. Se non finiscono entro luglio, il torneo slitta al luglio dopo.
-          </p>
-        </div>
-      </header>
-      <div className="reptile-bars">
-        {getReptilePreparationSectors(state).map((sector) => (
-          <div key={sector} className="reptile-bar-row">
-            <span className="reptile-bar-glyph"><Icon name={REPTILE_SECTOR_ICONS[sector]} /></span>
-            <b>{REPTILE_SECTOR_LABELS[sector]}</b>
-            <span className="reptile-bar-meta is-load">carico <LoadMeter sector={sector} /></span>
-            <small>{REPTILE_SECTOR_ROLES[sector]}</small>
-          </div>
-        ))}
-      </div>
-      <footer className="reptile-panel-actions">
-        <button type="button" className="primary" disabled={!canOrganize} onClick={onOrganize}>
-          Organizza · {formatCurrency(GAME_CONFIG.reptileVenueCost)}
-        </button>
-        <span className="reptile-action-note">
-          {state.school.euros < GAME_CONFIG.reptileVenueCost
-            ? `Servono ${formatCurrency(GAME_CONFIG.reptileVenueCost)} per il palazzetto.`
-            : heldThisJuly
-              ? "Il torneo di quest'anno è appena finito: il prossimo sarà a luglio dell'anno dopo."
-              : `Annullabile quando vuoi, con ${formatCurrency(GAME_CONFIG.reptileVenueCost * GAME_CONFIG.reptileCancelRefundShare)} di rimborso.`}
-        </span>
-      </footer>
     </section>
   );
 }
@@ -216,14 +162,17 @@ function BarRow({ entry, currentMonth }: { entry: ReptileBarOutlook; currentMont
 function PreparationPanel({
   state,
   edition,
+  outlook,
+  onOpenSchool,
   onCancel,
 }: {
   state: GameState;
   edition: ReptileActiveEdition;
+  outlook: ReptileOutlook;
+  onOpenSchool?: () => void;
   onCancel: () => void;
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const outlook = getReptileOutlook(state)!;
   const stuck = outlook.bars.filter((entry) => entry.stuck);
   const requiredSwords = edition.teamCount * 2;
   const freeSwords = getAvailableSwords(state.equipment);
@@ -239,7 +188,7 @@ function PreparationPanel({
           <h3 id="reptile-preparation-title">{outlook.complete ? "Tutto pronto per luglio" : "Ancora al lavoro"}</h3>
         </div>
         {stuck.length > 0 ? (
-          <span className="reptile-status-mark is-alert">{stuck.map((entry) => REPTILE_SECTOR_LABELS[entry.sector]).join(", ")} {stuck.length === 1 ? "ferma" : "ferme"}</span>
+          <span className="reptile-status-mark is-alert">In sospeso</span>
         ) : outlook.complete ? <span className="reptile-status-mark">Pronto</span> : null}
       </header>
       <div className="reptile-summary">
@@ -249,13 +198,13 @@ function PreparationPanel({
             {outlook.complete
               ? "tornati al lavoro normale"
               : outlook.readyMonth === undefined
-                ? "non finché una barra è ferma"
+                ? "settori scoperti"
                 : whenLabel(state.school.currentMonth, outlook.readyMonth)}
           </strong>
         </div>
         <div>
-          <small>{outlook.complete ? "Resa della preparazione" : "Resa prevista"}</small>
-          <strong>{outlook.projectedResa} · {getReptileQualityLabel(outlook.projectedResa)}</strong>
+          <small>Preparazione di base</small>
+          <strong>{stuck.length ? "Da stimare" : `${Math.round(outlook.projectedResa)} · ${getReptileQualityLabel(outlook.projectedResa)}`}</strong>
         </div>
         <div>
           <small>Torneo</small>
@@ -271,11 +220,13 @@ function PreparationPanel({
       <div className="reptile-bars">
         {outlook.bars.map((entry) => <BarRow key={entry.sector} entry={entry} currentMonth={state.school.currentMonth} />)}
       </div>
-      {stuck.map((entry) => (
-        <p key={entry.sector} className="reptile-alert is-bad">
-          Nessuno a {REPTILE_SECTOR_LABELS[entry.sector]}: la barra non si muove e il torneo non può partire. Assegna qualcuno al settore.
-        </p>
-      ))}
+      {stuck.length > 0 && (
+        <div className="reptile-alert is-bad">
+          Settori scoperti · {stuck.map((entry) => REPTILE_SECTOR_LABELS[entry.sector]).join(", ")}.
+          Assegna almeno un collaboratore a ciascuno per far avanzare la preparazione.
+          {onOpenSchool && <button type="button" className="text-button" onClick={onOpenSchool}>Gestisci collaboratori</button>}
+        </div>
+      )}
       {freeSwords < requiredSwords ? (
         <p className="reptile-alert">
           Il giorno del torneo servono {requiredSwords} spade libere, oggi ne hai {freeSwords}. Ogni spada che manca abbassa la resa, fino a metà.
@@ -284,7 +235,7 @@ function PreparationPanel({
       <footer className="reptile-panel-actions">
         {confirmCancel ? (
           <>
-            <span className="reptile-action-note">Torneo annullato, rimborso di {formatCurrency(refund)}. Confermi?</span>
+            <span className="reptile-action-note">Se annulli, recuperi {formatCurrency(refund)}. Confermi?</span>
             <button type="button" className="secondary" onClick={() => { setConfirmCancel(false); onCancel(); }}>Sì, annulla</button>
             <button type="button" className="text-button" onClick={() => setConfirmCancel(false)}>No</button>
           </>
@@ -294,44 +245,6 @@ function PreparationPanel({
           </button>
         )}
       </footer>
-    </section>
-  );
-}
-
-function MinigameCard({
-  edition,
-  onPlay,
-  onTutorial,
-}: {
-  edition: ReptileActiveEdition;
-  onPlay: () => void;
-  onTutorial: () => void;
-}) {
-  const minigame = edition.minigame;
-  if (minigame.status === "completed") {
-    return (
-      <section className="reptile-minicard" aria-label="La giornata degli imprevisti" data-tutorial-region="reptile-minigame">
-        <span className="reptile-section-kicker">La giornata degli imprevisti</span>
-        <strong className="reptile-minicard-bonus">+{minigame.bonusPercent}%</strong>
-        <p>Sulla resa del torneo. Tentativo usato.</p>
-      </section>
-    );
-  }
-  return (
-    <section className="reptile-minicard" aria-labelledby="reptile-minigame-title" data-tutorial-region="reptile-minigame">
-      <span className="reptile-section-kicker">Il preside in palazzetto</span>
-      <h3 id="reptile-minigame-title">La giornata degli imprevisti</h3>
-      <p>Aiuta i collaboratori a sbrogliare i guai della giornata. Non tocca le barre: alza la resa del torneo.</p>
-      <dl className="reptile-minicard-facts">
-        <div><dt>durata</dt><dd>30 s</dd></div>
-        <div><dt>tentativo</dt><dd>1</dd></div>
-        <div><dt>sulla resa</dt><dd>fino a +{GAME_CONFIG.reptileMinigameMaxBonusPercent}%</dd></div>
-      </dl>
-      <div className="reptile-panel-actions">
-        <button type="button" className="secondary" onClick={onTutorial}>Tutorial</button>
-        <button type="button" className="primary" onClick={onPlay} disabled={minigame.status === "running"}>Gioca</button>
-      </div>
-      <small className="reptile-action-note">Si gioca una volta sola, prima del torneo.</small>
     </section>
   );
 }
@@ -380,17 +293,15 @@ function HallPanel({ reptile }: { reptile: GameState["tournaments"]["reptile"] }
         <div><span className="reptile-section-kicker">Memoria del torneo</span><h3 id="reptile-hall-title">Albo d&apos;oro</h3></div>
         <span className="reptile-count-mark">{reptile.hall.length} {reptile.hall.length === 1 ? "edizione" : "edizioni"}</span>
       </header>
-      {reptile.hall.length > 0 ? (
-        <div className="reptile-hall-list">
-          {[...reptile.hall].reverse().slice(0, 12).map((entry) => (
-            <div key={`${entry.schoolYear}-${entry.teamId}`}>
-              <b>Anno {entry.schoolYear} · {entry.superba ? "Superba" : "Reptile"}</b>
-              <span>{entry.athleteNames.join(" / ")}</span>
-              <small>{entry.schoolName}</small>
-            </div>
-          ))}
-        </div>
-      ) : <p className="reptile-inline-note">Ancora nessuna edizione.</p>}
+      <div className="reptile-hall-list">
+        {[...reptile.hall].reverse().slice(0, 12).map((entry) => (
+          <div key={`${entry.schoolYear}-${entry.teamId}`}>
+            <b>Anno {entry.schoolYear} · {entry.superba ? "Superba" : "Reptile"}</b>
+            <span>{entry.athleteNames.join(" / ")}</span>
+            <small>{entry.schoolName}</small>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -406,12 +317,19 @@ function haveSameReptileViewState(left: GameState, right: GameState): boolean {
     left.school.euros === right.school.euros &&
     left.equipment === right.equipment &&
     left.collaborators === right.collaborators &&
-    left.unlocks.gadget === right.unlocks.gadget;
+    left.contacts === right.contacts &&
+    left.collaboratorManagement === right.collaboratorManagement &&
+    left.acquisitionEvents === right.acquisitionEvents &&
+    left.emails === right.emails &&
+    left.gadgets === right.gadgets &&
+    left.upgrades === right.upgrades &&
+    left.unlocks === right.unlocks;
 }
 
 export function ReptileView({
   state: stateOverride,
   onOrganize,
+  onOpenSchool,
   onCancel,
   onPlayMinigame,
   onOpenTutorial,
@@ -419,6 +337,7 @@ export function ReptileView({
 }: {
   state?: GameState;
   onOrganize: () => void;
+  onOpenSchool?: () => void;
   onCancel: () => void;
   onPlayMinigame: () => void;
   onOpenTutorial: () => void;
@@ -427,10 +346,11 @@ export function ReptileView({
   const state = useGameSelector(selectReptileViewState, stateOverride, haveSameReptileViewState);
   const reptile = state.tournaments.reptile;
   const edition = reptile.activeEdition;
+  const outlook = getReptileOutlook(state);
   const superba = isSuperbaTournament(state);
   return (
     <div className={superba ? "reptile-view is-superba" : "reptile-view"}>
-      <ReptileHero state={state} />
+      <ReptileHero state={state} outlook={outlook} />
       <div className="reptile-page">
         {!reptile.unlocked ? (
           <section className="reptile-step-locked">
@@ -445,12 +365,14 @@ export function ReptileView({
             <div className="reptile-column">
               {!edition && reptile.latestRecap ? <RecapPanel result={reptile.latestRecap} onReplay={onReplayDay} /> : null}
               {edition
-                ? <PreparationPanel state={state} edition={edition} onCancel={onCancel} />
-                : <OrganizePanel state={state} onOrganize={onOrganize} />}
+                ? <PreparationPanel state={state} edition={edition} outlook={outlook} onOpenSchool={onOpenSchool} onCancel={onCancel} />
+                : <ReptilePlanning state={state} outlook={outlook} onOrganize={onOrganize} onOpenSchool={onOpenSchool} />}
             </div>
             <div className="reptile-column">
-              {edition ? <MinigameCard edition={edition} onPlay={onPlayMinigame} onTutorial={onOpenTutorial} /> : null}
-              <HallPanel reptile={reptile} />
+              {edition
+                ? <ReptileMinigameCard state={state} edition={edition} outlook={outlook} onPlay={onPlayMinigame} onTutorial={onOpenTutorial} />
+                : <ReptileStaff outlook={outlook} />}
+              {reptile.hall.length > 0 && <HallPanel reptile={reptile} />}
             </div>
           </div>
         )}

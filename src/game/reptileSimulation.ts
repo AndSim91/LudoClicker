@@ -437,6 +437,7 @@ function playKnockoutRound(
 
 export interface ReptileResaBreakdown {
   sectorQualities: Partial<Record<ReptileSector, number>>;
+  homeTeamCount: number;
   baseResa: number;
   minigameBonusPercent: number;
   requiredSwords: number;
@@ -450,6 +451,30 @@ export interface ReptileResaBreakdown {
  * degli imprevisti» (cap 100), then cut for every sword missing among the free
  * ones (up to −50% with none at all).
  */
+export function projectReptileDay(
+  teamCount: number,
+  freeSwords: number,
+  eligibleCount: number,
+  baseResa: number,
+  minigameBonusPercent: number,
+) {
+  const requiredSwords = teamCount * 2;
+  const missingSwords = Math.max(0, requiredSwords - freeSwords);
+  const boosted = Math.min(100, baseResa * (1 + minigameBonusPercent / 100));
+  const resa = clamp(boosted * (1 - GAME_CONFIG.reptileMaxSwordMalus * missingSwords / requiredSwords), 0, 100);
+  const maximumHomeTeams = Math.min(Math.floor(eligibleCount / 2), teamCount / 2);
+  const requestedHomeTeams = Math.floor(2 + (teamCount / 2 - 2) * resa / 100);
+  return {
+    homeTeamCount: Math.max(0, Math.min(maximumHomeTeams, requestedHomeTeams)),
+    baseResa,
+    minigameBonusPercent,
+    requiredSwords,
+    freeSwords,
+    missingSwords,
+    resa,
+  };
+}
+
 export function getReptileResa(state: GameState): ReptileResaBreakdown | undefined {
   const edition = state.tournaments.reptile.activeEdition;
   if (!edition) return undefined;
@@ -457,21 +482,12 @@ export function getReptileResa(state: GameState): ReptileResaBreakdown | undefin
     (Object.entries(edition.bars) as [ReptileSector, ReptileBar][])
       .map(([sector, bar]) => [sector, getReptileBarQuality(bar)]),
   ) as Partial<Record<ReptileSector, number>>;
-  const baseResa = getReptileBaseResa(edition);
-  const minigameBonusPercent = edition.minigame.status === "completed" ? edition.minigame.bonusPercent : 0;
-  const requiredSwords = edition.teamCount * 2;
-  const freeSwords = getAvailableSwords(state.equipment);
-  const missingSwords = Math.max(0, requiredSwords - freeSwords);
-  const boosted = Math.min(100, baseResa * (1 + minigameBonusPercent / 100));
-  const resa = boosted * (1 - GAME_CONFIG.reptileMaxSwordMalus * missingSwords / requiredSwords);
   return {
     sectorQualities,
-    baseResa,
-    minigameBonusPercent,
-    requiredSwords,
-    freeSwords,
-    missingSwords,
-    resa: clamp(resa, 0, 100),
+    ...projectReptileDay(
+      edition.teamCount, getAvailableSwords(state.equipment), getEligibleSchoolContacts(state).length,
+      getReptileBaseResa(edition), edition.minigame.status === "completed" ? edition.minigame.bonusPercent : 0,
+    ),
   };
 }
 
@@ -483,11 +499,7 @@ export function simulateReptileTournament(
   const resaBreakdown = getReptileResa(state);
   if (!edition || !resaBreakdown) return undefined;
   const cursor: RandomCursor = { seed: state.randomSeed };
-  const resa = resaBreakdown.resa;
-  const eligibleCount = getEligibleSchoolContacts(state).length;
-  const maximumHomeTeams = Math.min(Math.floor(eligibleCount / 2), edition.teamCount / 2);
-  const requestedHomeTeams = Math.floor(2 + (edition.teamCount / 2 - 2) * resa / 100);
-  const homeTeamCount = Math.max(0, Math.min(maximumHomeTeams, requestedHomeTeams));
+  const { resa, homeTeamCount } = resaBreakdown;
   const homeTeams = createHomeTeams(state, homeTeamCount, resa, cursor);
   const externalTeams = createExternalTeams(state, edition.teamCount - homeTeams.length, cursor);
   const teams = shuffle(cursor, [...homeTeams, ...externalTeams]);

@@ -86,15 +86,14 @@ export function canOrganizeReptile(state: GameState): boolean {
     state.school.euros >= GAME_CONFIG.reptileVenueCost;
 }
 
-export function organizeReptile(state: GameState, now: number): GameState {
-  if (!canOrganizeReptile(state)) return state;
+function createEdition(state: GameState, now: number): ReptileActiveEdition {
   const teamCount = getReptileTeamCount(state.tournaments.reptile.fameXp);
   const loadMultiplier = getReptileTeamLoadMultiplier(teamCount);
   const bars = Object.fromEntries(getReptilePreparationSectors(state).map((sector) => [
     sector,
     { progress: 0, required: REPTILE_BASE_LOADS[sector] * loadMultiplier },
   ])) as ReptileActiveEdition["bars"];
-  const activeEdition: ReptileActiveEdition = {
+  return {
     id: `reptile-${state.school.currentMonth}-${now}`,
     organizedAt: now,
     organizedMonth: state.school.currentMonth,
@@ -104,14 +103,14 @@ export function organizeReptile(state: GameState, now: number): GameState {
     bars,
     minigame: { status: "ready", score: 0, available: 0, bonusPercent: 0 },
   };
-  return {
+}
+
+export function organizeReptile(state: GameState, now: number): GameState {
+  if (!canOrganizeReptile(state)) return state;
+  return updateEdition({
     ...state,
     school: { ...state.school, euros: state.school.euros - GAME_CONFIG.reptileVenueCost },
-    tournaments: {
-      ...state.tournaments,
-      reptile: { ...state.tournaments.reptile, activeEdition },
-    },
-  };
+  }, createEdition(state, now));
 }
 
 export function cancelReptile(state: GameState): GameState {
@@ -290,6 +289,7 @@ export interface ReptileOutlook {
   readyMonth?: number;
   /** Absolute month of the tournament at the current pace. */
   tournamentMonth?: number;
+  /** Keep fractional points until the bonus and equipment penalty have been applied. */
   projectedResa: number;
 }
 
@@ -300,10 +300,10 @@ export function getNextReptileJuly(month: number, lastTournamentMonth?: number):
   return july;
 }
 
-export function getReptileOutlook(state: GameState): ReptileOutlook | undefined {
-  const edition = state.tournaments.reptile.activeEdition;
-  if (!edition) return undefined;
-  const rates = getReptileBarRates(state);
+/** Before booking, run the same forecast with empty bars, without charging the school. */
+export function getReptileOutlook(state: GameState): ReptileOutlook {
+  const edition = state.tournaments.reptile.activeEdition ?? createEdition(state, 0);
+  const rates = getReptileBarRates(state.tournaments.reptile.activeEdition ? state : updateEdition(state, edition));
   const elapsedMonths = edition.elapsedMs / GAME_CONFIG.gameMonthMs;
   const bars = (Object.entries(edition.bars) as [ReptileSector, ReptileBar][]).map(([sector, bar]) => {
     const rate = rates[sector] ?? { rate: 0, assigned: 0, idle: 0, helpers: 0 };
@@ -337,6 +337,6 @@ export function getReptileOutlook(state: GameState): ReptileOutlook | undefined 
       : getNextReptileJuly(readyMonth, state.tournaments.reptile.lastTournamentMonth),
     projectedResa: bars.length === 0
       ? 0
-      : Math.round(bars.reduce((total, entry) => total + entry.quality, 0) / bars.length),
+      : bars.reduce((total, entry) => total + entry.quality, 0) / bars.length,
   };
 }
