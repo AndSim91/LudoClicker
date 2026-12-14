@@ -10,6 +10,7 @@ import { getPrestigeReputationPreview } from "../game/reputation";
 import { getSchoolYear } from "../game/calendar";
 import { createInitialState } from "../game/initialState";
 import { canFoundSchool } from "../game/progression";
+import { misuraCthulhu } from "./cthulhu";
 import type { GameState, TournamentParticipant, TournamentResult } from "../game/types";
 import {
   act,
@@ -61,6 +62,12 @@ export interface OpzioniPartita {
   reputazione?: ModoReputazione;
   /** Passo minimo del motore (ms di gioco): 1.000 come il gioco senza animazioni; 250 per i controlli. */
   passoMinimoMs?: number;
+  /** Rilevazione facoltativa, senza spendere fondi né modificare la partita. */
+  osservaCthulhu?: boolean;
+  /** Resta nell'ultima scuola finché squadra, Segreti e fondi sono pronti, anche con una costellazione incompleta. */
+  preparaFinale?: boolean;
+  /** Primo tratto della carriera in cui si fonda appena possibile. */
+  fondazioniRapide?: number;
   /** Ogni quanti minuti effettivi avvisare il chiamante (avanzamento). */
   onAvanzamento?: (registro: RegistroPartita, state: GameState) => void;
   /** Chiamata a ogni passo: il lanciatore la usa per mettere in pausa la partita; `true` = fermati. */
@@ -124,6 +131,9 @@ export function giocaPartita({
   maxOreScuola = Infinity,
   reputazione = "pari",
   passoMinimoMs = STEP_GIOCO_MS,
+  osservaCthulhu = false,
+  preparaFinale = false,
+  fondazioniRapide = 0,
   onAvanzamento,
   alPasso,
 }: OpzioniPartita): RegistroPartita {
@@ -155,6 +165,7 @@ export function giocaPartita({
   /** Iscritti e livelli di Upgrade a ogni cambio di mese, per confrontare con 12 mesi prima. */
   let mesi: { mese: number; iscritti: number; livelli: number }[] = [];
   let ultimoMese = state.school.currentMonth;
+  let ultimoMeseOsservato = -1;
   let inizioScuolaMs = 0;
   const ferma = (motivo: string) => {
     registro.interrotta = motivo;
@@ -340,7 +351,20 @@ export function giocaPartita({
         }
       }
 
-      if (fondaAlMese !== undefined && state.school.currentMonth >= fondaAlMese && canFoundSchool(state)) {
+      const ultima = preparaFinale && scuola >= maxScuole;
+      const alMomentoGiusto = scuola <= fondazioniRapide ||
+        (fondaAlMese !== undefined && state.school.currentMonth >= fondaAlMese);
+      const fondazione = !ultima && alMomentoGiusto && canFoundSchool(state);
+      if ((osservaCthulhu || preparaFinale) && (fondazione || state.school.currentMonth !== ultimoMeseOsservato)) {
+        ultimoMeseOsservato = state.school.currentMonth;
+        const dati = misuraCthulhu(state);
+        annota("cthulhu", fondazione ? "fine-scuola" : "mese", undefined, dati);
+        if (ultima && dati.pronta && dati.segretiCompleti && dati.fondi) {
+          annota("fine", "squadra-e-segreti", undefined, { entrate: entrateTra(entrateInizioAnno, entrate(state)) });
+          break;
+        }
+      }
+      if (fondazione) {
         fondaAlMese = undefined;
         if (scuola >= maxScuole) {
           annota("fine", "scuola-completa", undefined, { entrate: entrateTra(entrateInizioAnno, entrate(state)) });
@@ -362,6 +386,7 @@ export function giocaPartita({
           state = fonda(state, scuola + 1, now, reputazione);
           if (state !== prima) {
             scuola += 1;
+            ultimoMeseOsservato = -1;
             registro.scuoleRaggiunte = scuola;
             inizioScuolaMs = effettivoMs;
             visti = new Set([...visti].filter((key) => key.startsWith("leggendario:")));

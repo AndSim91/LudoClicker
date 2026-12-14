@@ -18,6 +18,10 @@
  *   --ram N       % massima della RAM libera (99)
  *   --priorita    bassa (predefinita: in background) | media | normale
  *   --seme N      primo seme (1)
+ *   --cthulhu     misura ogni mese se sei atleti possono superare entrambi i punteggi
+ *   --prepara-finale  come --cthulhu, resta nell'ultima scuola fino a squadra, Segreti e fondi pronti
+ *   --fondazioni-rapide N   fonda appena possibile le prime N volte, poi torna al ritmo normale
+ *   --reputation atleti     prima Genetica, poi Formazione, infine alla pari
  *   --reputation  confronto tra strategie di Reputazione (anche --reputazione):
  *                 da solo, le partite si dividono in 8 gruppi: tutti i punti in
  *                 Scrittura, Eventi, Iscrizioni, Business Strategy, Formazione,
@@ -76,7 +80,7 @@ const STRATEGIE = {
   pari: { modo: "pari", nome: "Alla pari" },
 };
 const ALIAS = { gadget: "social", socialgadget: "social", business: "social", bilanciata: "pari", bilanciato: "pari" };
-const NOMI_STRATEGIE = Object.fromEntries(Object.values(STRATEGIE).map((s) => [s.modo, s.nome]));
+const NOMI_STRATEGIE = { ...Object.fromEntries(Object.values(STRATEGIE).map((s) => [s.modo, s.nome])), atleti: "Genetica e Formazione" };
 
 /** Senza --reputation: tutte alla pari. Da solo: le 8 strategie. Con un ramo: quel ramo e alla pari. */
 function strategieReputazione(argv) {
@@ -87,6 +91,7 @@ function strategieReputazione(argv) {
     return Object.values(STRATEGIE).map((s) => s.modo);
   }
   const chiave = ALIAS[valore] ?? valore;
+  if (chiave === "atleti") return ["atleti", "pari"];
   if (!STRATEGIE[chiave]) {
     console.error(`Strategia di Reputazione sconosciuta: ${valore}. Possibili: ${Object.keys(STRATEGIE).join(", ")} (oppure niente, per provarle tutte).`);
     process.exit(1);
@@ -113,6 +118,9 @@ function opzioni(argv) {
     ram: Math.max(10, Math.min(99, Number(get("ram", 99)))),
     priorita: priorita in PRIORITA ? priorita : "bassa",
     seme: Number(get("seme", 1)),
+    cthulhu: argv.includes("--cthulhu") || argv.includes("--prepara-finale"),
+    preparaFinale: argv.includes("--prepara-finale"),
+    fondazioniRapide: Number(get("fondazioni-rapide", 0)),
     strategie: strategieReputazione(argv),
     uscita: resolve(ROOT, get("uscita", join("motore-risultati", stamp))),
     core,
@@ -147,6 +155,9 @@ async function lavoratore() {
     maxScuole: scuole,
     maxOre: ore,
     maxOreScuola: oreScuola,
+    osservaCthulhu: workerData.cthulhu,
+    preparaFinale: workerData.preparaFinale,
+    fondazioniRapide: workerData.fondazioniRapide,
     reputazione,
     onAvanzamento: (parziale, state) => parentPort.postMessage({
       tipo: "avanzamento",
@@ -427,7 +438,11 @@ async function principale() {
     const limiteMb = Math.min(16_384, Math.floor(quota));
     const pausa = new SharedArrayBuffer(4);
     const worker = new Worker(fileURLToPath(import.meta.url), {
-      workerData: { seed: voce.seed, scuole: o.scuole, ore: o.ore, oreScuola: o.oreScuola, pausa, reputazione: voce.reputazione },
+      workerData: {
+        seed: voce.seed, scuole: o.scuole, ore: o.ore, oreScuola: o.oreScuola, pausa,
+        reputazione: voce.reputazione, cthulhu: o.cthulhu, fondazioniRapide: o.fondazioniRapide,
+        preparaFinale: o.preparaFinale,
+      },
       resourceLimits: {
         maxOldGenerationSizeMb: Math.floor(limiteMb * 0.85),
         // Una generazione giovane più grande = meno pulizie della memoria.
@@ -550,6 +565,18 @@ async function principale() {
   const confronto = o.strategie.length > 1 ? motore.confrontaStrategie(registri, o.scuole) : undefined;
   const secondi = (Date.now() - t0) / 1000;
   mkdirSync(o.uscita, { recursive: true });
+  if (o.cthulhu) {
+    const sfide = registri.map(({ seed, strategia, eventi }) => {
+      const pronte = eventi.filter((e) => e.tipo === "cthulhu" && e.dati.pronta);
+      return {
+        seed, strategia,
+        primaSquadra: pronte[0] ?? null,
+        squadraConTuttiISegreti: pronte.find((e) => e.dati.segretiCompleti) ?? null,
+        sfidaVincibile: pronte.find((e) => e.dati.sbloccato && e.dati.fondi) ?? null,
+      };
+    });
+    writeFileSync(join(o.uscita, "cthulhu.json"), JSON.stringify(sfide, null, 2));
+  }
   writeFileSync(join(o.uscita, "dati.json"), JSON.stringify({ opzioni: o, versione, secondi, problemi, analisi, confronto, registri }));
   writeFileSync(join(o.uscita, "report.html"), motore.creaReport(analisi, {
     creato: new Date().toLocaleString("it-IT"),
@@ -560,19 +587,20 @@ async function principale() {
     versione,
     ...(confronto ? { confronto: { righe: confronto, nomi: NOMI_STRATEGIE } } : {}),
   }));
-  if (confronto) stampaConfronto(confronto, o.scuole);
+  if (confronto) stampaConfronto(confronto, o.scuole, o.preparaFinale);
   if (fermo) console.log(`Motore ${fermo}: il report contiene le partite fin dove erano arrivate.`);
   if (problemi.length) console.log(`Problemi:\n - ${problemi.join("\n - ")}`);
   console.log(`Fatto in ${Math.round(secondi / 60)} min. Report: ${join(o.uscita, "report.html")}`);
 }
 
 /** Il riepilogo finale per strategia di Reputazione: mediane, ordinate dalla più veloce. */
-function stampaConfronto(righe, obiettivo) {
-  const ore = (minuti) => minuti === undefined ? "—" : `${Math.floor(minuti / 60)} h ${String(Math.round(minuti % 60)).padStart(2, "0")}`;
+function stampaConfronto(righe, obiettivo, preparaFinale) {
+  const ore = (minuti) => minuti === undefined ? "—" : `${Math.floor(Math.round(minuti) / 60)} h ${String(Math.round(minuti) % 60).padStart(2, "0")}`;
   const numero = (valore) => valore === undefined ? "—" : Math.round(valore).toLocaleString("it-IT");
   const ordinate = [...righe].sort((a, b) => (a.fine.p50 ?? Infinity) - (b.fine.p50 ?? Infinity));
   const pari = righe.find((riga) => riga.strategia === "pari")?.fine.p50;
-  console.log(`\nStrategie di Reputazione (mediane; fine = un anno dopo il muro della scuola ${obiettivo})`);
+  const criterio = preparaFinale ? "squadra, Segreti e fondi pronti" : "un anno dopo il muro";
+  console.log(`\nStrategie di Reputazione (mediane, fine = ${criterio} nella scuola ${obiettivo})`);
   console.log(`  ${"Strategia".padEnd(22)}${"Partite".padEnd(9)}${"Fine".padEnd(10)}${"vs pari".padEnd(9)}${"Reputazione".padEnd(13)}${"Iscritti al muro".padEnd(18)}${"Nazionali".padEnd(11)}Upgrade`);
   for (const riga of ordinate) {
     const arrivate = riga.fine.raggiunte < riga.partite ? ` (${riga.fine.raggiunte}/${riga.partite})` : "";

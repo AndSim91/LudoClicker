@@ -413,8 +413,8 @@ export function confrontaStrategie(registri: RegistroPartita[], obiettivo: numbe
     return {
       strategia,
       partite: gruppo.length,
-      // Fine della partita = un anno dopo il muro dell'ultima scuola.
-      fine: distribuzione(gruppo.map((registro) => registro.scuoleRaggiunte >= obiettivo ? registro.minutiTotali : undefined)),
+      // L'arrivo all'ultima scuola da solo non basta se la partita è stata interrotta.
+      fine: distribuzione(gruppo.map((registro) => !registro.interrotta && registro.scuoleRaggiunte >= obiettivo ? registro.minutiTotali : undefined)),
       arrivo: perScuola.map((scuola) => ({ numero: scuola.numero, arrivo: scuola.arrivo })),
       reputazione: distribuzione(gruppo.map((registro) => registro.eventi
         .filter((evento) => evento.tipo === "fondazione" && evento.chiave !== "disponibile")
@@ -435,7 +435,7 @@ export function confrontaStrategie(registri: RegistroPartita[], obiettivo: numbe
       finestre: distribuzione(gruppo.map((registro) => minutiFinestre(registro))),
       entrate: entrateTotali(gruppo),
       fineSenzaFinestre: distribuzione(gruppo.map((registro) =>
-        registro.scuoleRaggiunte >= obiettivo ? registro.minutiTotali - minutiFinestre(registro) : undefined)),
+        !registro.interrotta && registro.scuoleRaggiunte >= obiettivo ? registro.minutiTotali - minutiFinestre(registro) : undefined)),
     };
   });
 }
