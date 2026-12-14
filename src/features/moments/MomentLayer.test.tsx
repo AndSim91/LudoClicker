@@ -167,13 +167,19 @@ describe("MomentLayer", () => {
     expect(screen.getByRole("dialog", { name: "L’Ordine è al completo" })).toBeVisible();
     expect(container.querySelector(".ending-emblem image")).toHaveAttribute("href", "/assets/ordine-emblem.webp");
     const credits = screen.getByRole("region", { name: "Titoli di coda" });
+    const testers = screen.getByText("Grazie ai tester").closest("section")!;
+    expect(testers.querySelector("p")?.textContent).toBe("Per le partite, le segnalazioni e la pazienza");
+    expect(testers.querySelector(".rarity-name")).toBeNull();
     const names = Array.from(credits.querySelectorAll("li"), (item) => item.textContent);
     expect(names.slice(0, 7)).toEqual([
       "Matteo Scarzello", "Andrea Ferrari", "Eva Parodi", "Samuele Kni",
       "Simone Frattini", "Niccolò Efrati", "Lorenzo Tresoldi",
     ]);
     expect(names.slice(7)).toEqual(LUDODEX_LEGENDARIES.map((person) => `${person.firstName} ${person.lastName}`));
+    const legends = screen.getByText("Leggendari").closest("section")!;
     const secrets = screen.getByText("Leggendari segreti").closest("section")!;
+    for (const name of legends.querySelectorAll("li")) expect(name).toHaveClass("rarity-name", "rarity-legendary");
+    for (const name of secrets.querySelectorAll("li")) expect(name).toHaveClass("rarity-name", "rarity-secret-legendary");
     expect(secrets.querySelectorAll(".ending-caption")).toHaveLength(1);
     expect(secrets.querySelectorAll(".ending-names")).toHaveLength(3);
     const special = screen.getByRole("region", { name: "Ringraziamenti speciali" });
@@ -220,8 +226,10 @@ describe("MomentLayer", () => {
     state.contacts.push(marco);
 
     render(<FinaleCredits state={state} />);
-    expect(screen.getByText("Atleta più forte").nextElementSibling?.textContent)
-      .toBe(secretWins ? "Marco Palena ❤️" : "Marco Palena");
+    const athlete = screen.getByText("Atleta più forte").nextElementSibling!;
+    expect(athlete.textContent).toBe(secretWins ? "Marco Palena ❤️" : "Marco Palena");
+    if (secretWins) expect(athlete.querySelector(".rarity-name")).toHaveClass("rarity-secret-legendary");
+    else expect(athlete.querySelector(".rarity-name")).toBeNull();
     expect(screen.getByText("Marco Palena", { selector: "li" })).toBeInTheDocument();
     expect(marco.lastName).toBe("Palena");
   });

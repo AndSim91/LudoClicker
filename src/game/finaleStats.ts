@@ -36,6 +36,7 @@ export function getFinaleStats(state: GameState) {
     months: Math.floor(months + 1e-9),
     superbaWins: (career.previousSuperbaWins ?? 0) + current.superbaWins,
     strongest: athlete ? `${athlete.firstName} ${athlete.lastName}` : undefined,
+    strongestRarity: athlete?.rarity,
     strongestSecretId: athlete?.secretLegendaryId,
   };
 }
