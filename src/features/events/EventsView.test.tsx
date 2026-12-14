@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import { createFinaleGame } from "../../game/testing/finale";
 import type { AcquisitionEvent } from "../../game/types";
 import { EventsView } from "./EventsView";
 
@@ -11,6 +12,12 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
+  it("does not bypass the ordinary Eldorado requirements at the end of the game", () => {
+    render(<EventsView state={createFinaleGame()} onStart={vi.fn()} />);
+    expect(screen.queryByText("Avvia il finale")).toBeNull();
+    expect(screen.queryByText("Eldorado")).toBeNull();
+  });
+
   it("does not start the shared clock without running events or cooldowns", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000);

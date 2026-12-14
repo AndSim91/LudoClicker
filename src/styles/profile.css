@@ -385,6 +385,7 @@
   align-self: start;
 }
 
+
 .event-row:has(> button + button) > .event-copy {
   grid-row: span 2;
 }

@@ -19,6 +19,7 @@ export function ContactPriorityDialog({
   onClose: () => void;
 }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -39,6 +40,8 @@ export function ContactPriorityDialog({
   );
   const writing = state.contacts.find((contact) => contact.status === "writing");
   const next = getNextEmailContact(state);
+  const nextIndex = waiting.findIndex((contact) => contact.id === next?.id);
+  if (nextIndex > 0) waiting.unshift(...waiting.splice(nextIndex, 1));
 
   return (
     <div
@@ -48,6 +51,7 @@ export function ContactPriorityDialog({
       }}
     >
       <section
+        ref={dialogRef}
         className="contact-priority-dialog"
         role="dialog"
         aria-modal="true"
@@ -76,14 +80,13 @@ export function ContactPriorityDialog({
           ) : (
             <>
               <p>
-                Scegli chi riceve la prossima email: il contatto in cima alla lista
-                è quello che parte per primo.
+                Il primo della lista riceverà la prossima email. La bozza attuale resta invariata.
               </p>
               <ul>
                 {waiting.map((contact) => {
                   const isNext = next?.id === contact.id;
                   return (
-                    <li key={contact.id}>
+                    <li key={contact.id} aria-current={isNext ? "true" : undefined}>
                       <span className="contact-priority-name">
                         <strong>{contact.firstName} {contact.lastName}</strong>
                         <small>
@@ -93,7 +96,11 @@ export function ContactPriorityDialog({
                       {isNext ? (
                         <span className="contact-priority-next">Prossima email</span>
                       ) : (
-                        <button type="button" onClick={() => onPrioritize(contact.id)}>
+                        <button type="button" onClick={() => {
+                          onPrioritize(contact.id);
+                          closeButtonRef.current?.focus();
+                          if (dialogRef.current) dialogRef.current.scrollTop = 0;
+                        }}>
                           Metti per primo
                         </button>
                       )}

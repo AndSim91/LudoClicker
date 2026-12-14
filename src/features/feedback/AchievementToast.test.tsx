@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 describe("AchievementToast", () => {
   it("describes what the achievement asked for", () => {
+    expect(describeAchievementGoal("emails:bronze")).toBe("Prima email inviata");
     expect(describeAchievementGoal("people-met:silver")).toBe("100.000 Persone incontrate agli eventi");
     expect(describeAchievementGoal("euros:bronze")).toMatch(/^Euro guadagnati: 10\.000/);
     expect(describeAchievementGoal("exodus")).toBe("Cento **Iscritti** persi in un solo fine anno.");

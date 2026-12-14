@@ -186,7 +186,7 @@ describe("App profile and navigation", () => {
     expect(screen.getByRole("button", { name: "Tornei" })).toBeVisible();
   });
 
-  it("uses the resource rows as shortcuts to the composer and members", async () => {
+  it("opens the contact queue over sent mail and uses New message to return to the composer", async () => {
     const initial = createInitialState(Date.now(), "Andrea Ungaro");
     saveGame({
       ...initial,
@@ -202,7 +202,14 @@ describe("App profile and navigation", () => {
     expect(screen.getByRole("heading", { name: "Nessuna email inviata" })).toBeVisible();
 
     fireEvent.click(folders.getByRole("button", { name: /Contatti/ }));
-    expect(screen.getByRole("button", { name: /Corpo del messaggio/ })).toBeVisible();
+    const contacts = screen.getByRole("dialog", { name: "Contatti da contattare" });
+    expect(within(contacts).getByText("Prossima email")).toBeVisible();
+    fireEvent.click(within(contacts).getByRole("button", { name: "Chiudi" }));
+    expect(screen.getByRole("heading", { name: "Nessuna email inviata" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Nuovo messaggio/ }));
+    const body = screen.getByRole("button", { name: /Corpo del messaggio/ });
+    expect(body).toBeVisible();
+    await waitFor(() => expect(body).toHaveFocus());
 
     fireEvent.click(folders.getByRole("button", { name: /Iscritti/ }));
     expect(await screen.findByRole("heading", { name: "Scuola" })).toBeVisible();

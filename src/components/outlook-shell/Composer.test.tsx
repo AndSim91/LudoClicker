@@ -7,6 +7,27 @@ import { Composer } from "./Composer";
 afterEach(() => cleanup());
 
 describe("Composer", () => {
+  it("guides the two remaining invitations in the first school, then leaves room for Events", () => {
+    const initial = createInitialState(1_000);
+    const draft = (sent: number, schools = 0) => <Composer
+      state={{
+        ...initial,
+        network: { ...initial.network, schoolCount: schools },
+        tutorial: { ...initial.tutorial, completedSceneIds: ["first-invitation"] },
+        statistics: { ...initial.statistics, emailsSent: sent },
+      }}
+      onWrite={() => undefined} onSend={() => undefined} onAutomaticSendingChange={() => undefined}
+    />;
+    const { rerender } = render(draft(1));
+    expect(screen.getByText(/Invia altri 2 inviti/)).toBeVisible();
+    rerender(draft(2));
+    expect(screen.getByText(/Invia l’ultimo invito/)).toBeVisible();
+    rerender(draft(3));
+    expect(screen.queryByText(/Le risposte arriveranno/)).toBeNull();
+    rerender(draft(1, 1));
+    expect(screen.queryByText(/Le risposte arriveranno/)).toBeNull();
+  });
+
   it("shows the Redazione pace instead of the draft when emails fly out", () => {
     const initial = createInitialState(1_000);
     const sent = Array.from({ length: 20 }, (_, index) => ({

@@ -227,7 +227,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Un'email al giorno...",
         body: [
           "Ho già predisposto per te qualche contatto email a cui scrivere. Li ho trovati scrivendo lettere a caso per tutta la notte, dovresti ringraziarmi.",
-          "Ora inizia il tuo lavoro: scrivi un'email da inviare ai nostri contatti, poi dovremo solo attendere una risposta...",
+          "Il primo incarico è spedire tre inviti. Poi faremo volantinaggio insieme e inizieranno ad arrivare le risposte.",
         ],
         focusRegions: ["main"],
       },
@@ -280,6 +280,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
           "Trova “Volantinaggio” e premi “Partecipa gratis”. Non servono **Spade** per questo: poi attendi il suo completamento.",
         ],
         focusRegions: ["main", "park-sparring-action"],
+        scrollToRegion: "park-sparring-event",
         isComplete: ({ state }) => hasCompletedTutorialSparring(state) ||
           state.acquisitionEvents.some((event) => event.tutorialSceneId === "first-event"),
       },

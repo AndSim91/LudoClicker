@@ -36,6 +36,10 @@ function memberRequirement(count: number) {
   return quantityLabel(count, "iscritto", "iscritti");
 }
 
+function needed(count: number, singular: string, plural: string) {
+  return `${count === 1 ? "Serve" : "Servono"} ${quantityLabel(count, singular, plural)}`;
+}
+
 // Fase 8: the seconds ring at the left of the event button (concept A+B).
 function EventRing({ value, label }: { value: number; label: string }) {
   return (
@@ -137,7 +141,7 @@ export function EventsView({
           <Icon name="people" />
           <span>
             <strong>
-              {availableMembers.toLocaleString("it-IT")} iscritti liberi su {state.school.activeMembers.toLocaleString("it-IT")}
+              {quantityLabel(availableMembers, "iscritto libero", "iscritti liberi")} su {state.school.activeMembers.toLocaleString("it-IT")}
             </strong>
             <small>Gli iscritti impegnati tornano liberi a fine evento.</small>
           </span>
@@ -146,7 +150,7 @@ export function EventsView({
           <Icon name="settings" />
           <span>
             <strong>
-              {availableSwords.toLocaleString("it-IT")} spade pronte su {state.equipment.totalSwords.toLocaleString("it-IT")}
+              {quantityLabel(availableSwords, "spada pronta", "spade pronte")} su {state.equipment.totalSwords.toLocaleString("it-IT")}
             </strong>
             <small>
               {damagedSwords > 0
@@ -210,16 +214,16 @@ export function EventsView({
             detail = "si sta ricaricando";
             ring = { value: cooldownProgress, label: cooldownRemaining.split(" ")[0] ?? "" };
           } else if (lacksMembers) {
-            action = `Servono ${memberRequirement(definition.requiredMembers)}`;
+            action = needed(definition.requiredMembers, "iscritto", "iscritti");
             detail = `ne hai ${state.school.activeMembers.toLocaleString("it-IT")}`;
           } else if (lacksAvailableMembers) {
-            action = `Servono ${memberRequirement(definition.requiredMembers)} liberi`;
+            action = needed(definition.requiredMembers, "iscritto libero", "iscritti liberi");
             detail = `liberi ora: ${availableMembers.toLocaleString("it-IT")}`;
           } else if (needsRepairForEvent) {
             action = `Ripara ${quantityLabel(damagedSwords, "spada", "spade")}`;
             detail = "dall'elsa in alto";
           } else if (lacksEquipment) {
-            action = `Servono ${quantityLabel(definition.requiredSwords, "spada", "spade")}`;
+            action = needed(definition.requiredSwords, "spada", "spade");
             detail = `pronte: ${availableSwords.toLocaleString("it-IT")}`;
           } else if (lacksFunds) {
             action = `Servono ${formatCurrency(definition.cost)}`;
@@ -231,9 +235,9 @@ export function EventsView({
           const copyBlocker = state.school.euros < copyCost
             ? `Servono ${formatCurrency(copyCost)}`
             : availableMembers < definition.requiredMembers
-              ? `Servono ${memberRequirement(definition.requiredMembers)} liberi`
+              ? needed(definition.requiredMembers, "iscritto libero", "iscritti liberi")
               : availableSwords < definition.requiredSwords
-                ? `Servono ${quantityLabel(definition.requiredSwords, "spada", "spade")}`
+                ? needed(definition.requiredSwords, "spada", "spade")
                 : "";
           const copyContactCut = Math.round((1 - getEventCopyContactMultiplier(copiesRunning)) * 100);
           const copyLabel = `Altra copia · ${copyCost === 0 ? "gratis" : formatCurrency(copyCost)} · −${copyContactCut}% contatti`;
@@ -258,7 +262,7 @@ export function EventsView({
                   <span><Icon name="clock" />{Math.round(displayedDurationMs / 1_000)} secondi</span>
                   <span className="event-risk"><Icon name="warning" />Esito {OUTCOME_LABELS[definition.risk]}</span>
                   <span><Icon name="people" />{memberRequirement(definition.requiredMembers)}</span>
-                  <span><Icon name="wrench" />{definition.requiredSwords} spade</span>
+                  <span><Icon name="wrench" />{quantityLabel(definition.requiredSwords, "spada", "spade")}</span>
                 </div>
                 <h2>{definition.title}</h2>
                 <strong>{definition.location}</strong>

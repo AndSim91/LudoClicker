@@ -172,7 +172,9 @@ export function finalizeEmail(state: GameState, emailId: string, now: number): G
       nextState,
       now,
       "Inviata la prima email!",
-      "Adesso si aspetta. Le risposte arriveranno da sole: tu intanto continua a scrivere.",
+      waitsForEventTutorial
+        ? "Il primo invito è partito! Completa la missione Inviti in partenza, poi segui il tutorial Eventi per ricevere le prime risposte."
+        : "Il primo invito è partito! Mentre aspetti la risposta puoi continuare a scrivere.",
       "system",
     );
   }

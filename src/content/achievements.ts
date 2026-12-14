@@ -3,6 +3,7 @@ import { getArchivedCompletedEventCount } from "../game/historyArchive";
 import { getMonthlyNetworkRent, getReputationLevel, REPUTATION_UPGRADE_IDS } from "../game/reputation";
 import type { AchievementKey, FormId, GameState } from "../game/types";
 import { GAME_CONFIG } from "../game/config";
+import { formatWholeCurrency } from "../shared/formatters";
 import { formatCompactCurrency, formatCompactNumber, formatExactNumber } from "../components/outlook-shell/resourceFormatting";
 import { getCollaboratorMasteryLevel, COLLABORATOR_MASTERY_LEVELS } from "./mastery";
 import { SECRET_LEGENDARIES, SECRET_LEGENDARY_IDS, type SecretLegendaryProfile } from "./secretLegendaries";
@@ -90,9 +91,8 @@ export function getEverEnrolledLegendaryIds(state: GameState): Set<string> {
 
 /**
  * Leggendari Segreti reclutati (iscritti almeno una volta, o con la prova
- * in corso registrata come iscrizione nel Network). Anche il finale
- * «L'Ordine completo» (§ 17.7, src/game/finale.ts) legge da qui: un'unica
- * fonte di verità per traguardi e finale.
+ * in corso registrata come iscrizione nel Network). Le sole scoperte
+ * di personaggi che non si iscrivono valgono per il Ludodex, non per il trofeo.
  */
 export function getSecretLegendariesRecruitedCount(state: GameState): number {
   const everEnrolled = getEverEnrolledLegendaryIds(state);
@@ -248,7 +248,7 @@ export function describeAchievementKey(key: AchievementKey): string {
 }
 
 export function formatAchievementAmount(value: number, definition: TieredAchievement): string {
-  if (definition.unit === "euro") return formatCompactCurrency(value);
+  if (definition.unit === "euro") return value >= 1_000_000 ? formatCompactCurrency(value) : formatWholeCurrency(value);
   return value >= 1_000_000 ? formatCompactNumber(value) : formatExactNumber(value);
 }
 
@@ -257,7 +257,9 @@ export function describeAchievementGoal(key: AchievementKey): string {
   const [id, tier] = key.split(":");
   const tiered = TIERED_ACHIEVEMENTS.find((definition) => definition.id === id);
   if (tiered && tier) {
-    const amount = formatAchievementAmount(tiered.thresholds[ACHIEVEMENT_TIERS.indexOf(tier as AchievementTier)], tiered);
+    const threshold = tiered.thresholds[ACHIEVEMENT_TIERS.indexOf(tier as AchievementTier)];
+    if (tiered.id === "emails" && threshold === 1) return "Prima email inviata";
+    const amount = formatAchievementAmount(threshold, tiered);
     return tiered.unit === "euro" ? `${tiered.measure}: ${amount}` : `${amount} ${tiered.measure}`;
   }
   return SECRET_ACHIEVEMENTS.find((secret) => secret.id === id)?.description ?? "";

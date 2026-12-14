@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
@@ -196,6 +197,12 @@ export function App() {
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [selectedSentEmailId, setSelectedSentEmailId] = useState<string | null>(null);
   const [contactsDialogOpen, setContactsDialogOpen] = useState(false);
+  const [showMailList, setShowMailList] = useState(false);
+  const composerBody = useRef<HTMLDivElement>(null);
+  const compactMail = useMediaQuery("(max-width: 1007px)", false);
+  const listingMail = compactMail && showMailList;
+  const openContacts = useCallback(() => setContactsDialogOpen(true), []);
+  const closeContacts = useCallback(() => setContactsDialogOpen(false), []);
 
   useEffect(() => {
     // Boss key: F9 swaps between Modalità Onde (dark) and the Outlook camouflage (light).
@@ -255,6 +262,7 @@ export function App() {
   }, [activeView]);
   const navigateForTutorial = useCallback((targetView: string) => {
     if (targetView !== "mail") return;
+    setShowMailList(false);
     setView("mail");
     setMailFolder("inbox");
     setSelectedMessageId(null);
@@ -359,6 +367,7 @@ export function App() {
   // The achievement toast opens LudoWiki › Traguardi; the key remounts the view if it is already open.
   const [wikiEntry, setWikiEntry] = useState<{ section: LudoWikiSection; key: number }>({ section: "ludodex", key: 0 });
   const changeView = useCallback((next: AppView) => {
+    setShowMailList(false);
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ ...entry, section: "ludodex" }));
     setView(next);
@@ -380,6 +389,8 @@ export function App() {
         activeView !== "mail" ||
         mailFolder !== "inbox" ||
         selectedMessageId !== null ||
+        contactsDialogOpen ||
+        listingMail ||
         !state.profile.displayName.trim() ||
         tutorial.isBlockingInput ||
         showsMoment ||
@@ -400,6 +411,8 @@ export function App() {
     showsAnnual,
     watchedFinal,
     activeView,
+    contactsDialogOpen,
+    listingMail,
     dispatch,
     getGameNow,
     mailFolder,
@@ -423,9 +436,14 @@ export function App() {
   );
 
   const selectMessage = useCallback((messageId: string | null) => {
+    setShowMailList(false);
     if (messageId) dispatch({ type: "MARK_MESSAGE_READ", messageId });
     setSelectedMessageId(messageId);
   }, [dispatch]);
+  const selectSentEmail = useCallback((id: string) => {
+    setSelectedSentEmailId(id);
+    setShowMailList(false);
+  }, []);
   const selectFolder = useCallback((folder: MailFolder) => {
     setMailFolder(folder);
     setSelectedMessageId(null);
@@ -442,9 +460,12 @@ export function App() {
     }
   }, [state.emails]);
   const openComposer = useCallback(() => {
+    setShowMailList(false);
     setView("mail");
     setMailFolder("inbox");
     setSelectedMessageId(null);
+    // Let the draft mount before returning keyboard input to it.
+    requestAnimationFrame(() => composerBody.current?.focus({ preventScroll: true }));
   }, []);
   const setContactEmailPriority = useCallback((contactId: string) => {
     dispatch({ type: "SET_CONTACT_EMAIL_PRIORITY", contactId });
@@ -751,26 +772,31 @@ export function App() {
             <>
               <CommandBar
                 onCompose={openComposer}
+                onOpenList={compactMail && !listingMail ? () => setShowMailList(true) : undefined}
                 onMarkAllRead={markAllMessagesRead}
                 canMarkAllRead={
                   mailFolder === "inbox" &&
                   visibleInboxMessages.some((message) => message.unread)
                 }
               />
-              <StableFolderPane
-                folder={mailFolder}
-                onSelectFolder={selectFolder}
-                onOpenContacts={() => setContactsDialogOpen(true)}
-                onOpenMembers={openMembers}
-              />
-              <StableMessageList
-                folder={mailFolder}
-                selectedMessageId={selectedMessageId}
-                selectedSentEmailId={selectedSentEmailId}
-                onSelectMessage={selectMessage}
-                onSelectSentEmail={setSelectedSentEmailId}
-              />
-              {mailFolder === "sent" ? (
+              {(!compactMail || listingMail) && (
+                <>
+                  <StableFolderPane
+                    folder={mailFolder}
+                    onSelectFolder={selectFolder}
+                    onOpenContacts={openContacts}
+                    onOpenMembers={openMembers}
+                  />
+                  <StableMessageList
+                    folder={mailFolder}
+                    selectedMessageId={selectedMessageId}
+                    selectedSentEmailId={selectedSentEmailId}
+                    onSelectMessage={selectMessage}
+                    onSelectSentEmail={selectSentEmail}
+                  />
+                </>
+              )}
+              {listingMail ? null : mailFolder === "sent" ? (
                 selectedSentEmail ? (
                   <StableSentMailDetail email={selectedSentEmail} />
                 ) : (
@@ -784,6 +810,7 @@ export function App() {
                 <MessageDetail message={selectedMessage} />
               ) : (
                 <StableComposer
+                  bodyRef={composerBody}
                   onWrite={write}
                   onSend={sendEmail}
                   onAutomaticSendingChange={setAutomaticEmailSending}
@@ -950,7 +977,7 @@ export function App() {
         <ContactPriorityDialog
           state={state}
           onPrioritize={setContactEmailPriority}
-          onClose={() => setContactsDialogOpen(false)}
+          onClose={closeContacts}
         />
       ) : null}
       {activeMoment !== undefined ? (

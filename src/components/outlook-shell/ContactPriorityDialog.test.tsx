@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import { setContactEmailPriority } from "../../game/contactEmailPriority";
 import { ContactPriorityDialog } from "./ContactPriorityDialog";
 
 afterEach(() => cleanup());
@@ -30,6 +31,18 @@ describe("ContactPriorityDialog", () => {
     );
     expect(chosen).toBeDefined();
     expect(onPrioritize).toHaveBeenCalledWith(chosen!.id);
+  });
+
+  it("moves the chosen recipient to the top without changing the order of the stored contacts", () => {
+    const initial = createInitialState(1_000);
+    const last = initial.contacts.at(-1)!;
+    const chosen = setContactEmailPriority(initial, last.id);
+    render(<ContactPriorityDialog state={chosen} onPrioritize={vi.fn()} onClose={vi.fn()} />);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent(`${last.firstName} ${last.lastName}`);
+    expect(rows[0]).toHaveTextContent("Prossima email");
+    expect(rows[1]).toHaveTextContent(initial.contacts[1].firstName);
+    expect(chosen.contacts.at(-1)?.id).toBe(last.id);
   });
 
   it("closes with Escape", () => {

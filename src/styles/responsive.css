@@ -57,6 +57,101 @@
   }
 }
 
+/* La bozza e la lista si alternano quando le quattro colonne non entrano. */
+@media (max-width: 1007px) {
+  .workspace:has(> .command-bar) {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .workspace:has(> .folder-pane) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .workspace > .folder-pane {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 5px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  :root[data-theme="dark"] .workspace > .folder-pane { background-image: none; }
+  .application-shell .achievement-toast { bottom: 82px; }
+
+  .folder-pane :is(.folder-rule, .folder-note, .pane-heading),
+  .command-bar :is(.icon-command, .command-divider),
+  .composer .format-bar,
+  .composer-tabs > button:not(.active, .send-command),
+  .composer-status em {
+    display: none;
+  }
+
+  .composer { grid-template-rows: 44px auto minmax(0, 1fr) auto; }
+  .composer .mail-fields { padding: 0 10px; }
+  .composer .mail-fields > div { grid-template-columns: 56px minmax(0, 1fr); min-height: 36px; }
+  .composer .mail-fields mark { overflow-wrap: anywhere; white-space: normal; }
+  .composer-status { flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
+  .composer-status-count { max-width: 100%; }
+  .command-bar { padding: 6px 10px; }
+  .command-bar .primary-command { min-width: 0; }
+  .mail-open-list {
+    margin-left: auto;
+    padding: 9px 12px;
+    color: var(--accent-ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .workspace.has-day-panel {
+    position: relative;
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .workspace > .day-panel {
+    position: absolute;
+    z-index: 4;
+    inset: 0 0 0 auto;
+    width: min(320px, 100% - 58px);
+    box-shadow: -8px 0 25px rgb(0 0 0 / 20%);
+  }
+  .app-rail { overflow-y: auto; }
+  .status-bar { gap: 12px; }
+  .status-bar > span:not(:nth-child(2)) { display: none; }
+  .status-bar > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+@media (max-width: 720px) {
+  .overview-view.events-view { padding: 18px 14px 40px; }
+  .events-view .event-row { gap: 12px; padding: 16px 12px; }
+  .events-view .event-row > button { max-width: 100%; }
+  .events-view .event-meta { gap: 6px; }
+  /* L’obiettivo in basso deve lasciare accessibile il pulsante anche con poca altezza. */
+  .events-view:has([data-tutorial-target][data-tutorial-treatment="focus"]) {
+    padding-bottom: 45vh;
+  }
+  .event-row:is([data-tutorial-treatment="focus"], :has(button[data-tutorial-treatment="focus"])) .event-copy p {
+    display: none;
+  }
+}
+
+@media (max-width: 470px) {
+  .title-end .day-panel-toggle { margin-inline: 3px; padding-inline: 6px; }
+  .title-monthly-income-tooltip { left: -90px; }
+  .title-monthly-income-trigger { flex-direction: column-reverse; gap: 3px; padding: 0; }
+  .title-monthly-income-trigger strong { max-width: 100%; }
+  .title-resources > .title-balance { min-width: 70px; }
+  .title-bar { grid-template-columns: 36px minmax(0, 1fr) auto 70px auto; }
+  .folder-pane .folder {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: 13px;
+  }
+  .folder-pane .folder svg, .primary-command svg:last-child { display: none; }
+}
+
+@media (max-width: 380px) {
+  .day-panel-toggle > span:first-of-type { display: none; }
+  .composer .mail-fields strong { white-space: normal; overflow-wrap: anywhere; }
+  .command-bar .primary-command { padding-inline: 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,5 +1,8 @@
+import type { Ref } from "react";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
 import { getEmailBuildLength } from "../../content/emailBuild";
+import { getShortGoalProgress } from "../../content/shortGoals";
+import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialSceneFinished } from "../../game/tutorialProgress";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getSendingEmails } from "../../game/runtimeIndexes";
 import {
@@ -17,13 +20,32 @@ import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
 export const EMAIL_RUSH_PER_MINUTE = 30;
 
+function InvitationProgress({ state }: { state?: GameState }) {
+  const remaining = useGameSelector((game) => {
+    if (game.network.schoolCount || game.shortGoal.completedCount ||
+        game.shortGoal.definitionId !== "send-emails" ||
+        !isTutorialSceneFinished(game, "first-invitation") ||
+        isTutorialSceneFinished(game, FIRST_EVENT_TUTORIAL_SCENE_ID)) return 0;
+    return Math.max(0, game.shortGoal.target - getShortGoalProgress(game) - getSendingEmails(game.emails).length);
+  }, state);
+  if (!remaining) return null;
+  return (
+    <p className="invitation-progress" role="status">
+      <Icon name="flag" />
+      <span>Invia {remaining === 1 ? "l’ultimo invito" : `altri ${remaining} inviti`} per aprire <strong>Eventi</strong>. Le risposte arriveranno dopo il volantinaggio guidato.</span>
+    </p>
+  );
+}
+
 export function Composer({
   state: stateOverride,
+  bodyRef,
   onWrite,
   onSend,
   onAutomaticSendingChange,
 }: {
   state?: GameState;
+  bodyRef?: Ref<HTMLDivElement>;
   onWrite: () => void;
   onSend: () => void;
   onAutomaticSendingChange: (enabled: boolean) => void;
@@ -73,7 +95,15 @@ export function Composer({
     : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
   return (
     <main className="composer" data-email-status={email.status}>
-      <div className="composer-tabs"><button className="active" type="button">Messaggio</button><button type="button">Inserisci</button><button type="button">Opzioni</button><button type="button">Formato testo</button><span /><button type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button><button type="button" disabled><Icon name="attach" /> Allega</button></div>
+      <div className="composer-tabs">
+        <button className="active" type="button">Messaggio</button>
+        <button type="button">Inserisci</button>
+        <button type="button">Opzioni</button>
+        <button type="button">Formato testo</button>
+        <span />
+        <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>
+        <button type="button" disabled><Icon name="attach" /> Allega</button>
+      </div>
       <div className="format-bar"><select aria-label="Tipo di carattere" defaultValue="Segoe UI"><option>Segoe UI</option></select><select aria-label="Dimensione carattere" defaultValue="11"><option>11</option></select><b>G</b><i>I</i><u>S</u><span>☷</span><span>≡</span><span>↗</span></div>
       <div
         className="mail-fields"
@@ -87,8 +117,10 @@ export function Composer({
           data-tutorial-target="true"
         >{contact.firstName} {contact.lastName} &lt;{contact.email}&gt;</mark></div>
         <div><span>Oggetto:</span><strong>{email.presentationLevel === 0 ? <LevelZeroProofreadText text={email.subject} typos={email.typos?.subject} /> : email.subject}</strong></div>
+        <InvitationProgress state={stateOverride} />
       </div>
       <div
+        ref={bodyRef}
         className="mail-body"
         data-tutorial-region="composer-body"
         data-tutorial-target="true"
