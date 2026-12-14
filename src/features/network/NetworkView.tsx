@@ -21,6 +21,7 @@ import { formatCurrency, formatStat } from "../../shared/formatters";
 import { getDiscoveredLegendaryIds } from "../ludowiki/ludodexPresentation";
 import { FoundationDialog } from "./FoundationDialog";
 import { NetworkMap } from "./NetworkMap";
+import { CareerProgress } from "./CareerProgress";
 
 const points = (value: number) => `${value} ${value === 1 ? "punto" : "punti"}`;
 const DIAL = 2 * Math.PI * 22;
@@ -29,13 +30,15 @@ export function NetworkView({
   state: stateOverride,
   onFoundSchool,
   onFoundationOpenChange,
+  onOpenCthulhu,
 }: {
   state?: GameState;
   onFoundSchool: (details: SchoolFoundationDetails, spending: ReputationSpending) => void;
   onFoundationOpenChange?: (open: boolean) => void;
+  onOpenCthulhu?: () => void;
 }) {
   const state = useGameStateSlices(
-    ["network", "school", "tournaments", "contacts", "collaborators", "upgrades", "legendaryCollaborators", "achievements", "secretUpgradeDiscoveries"],
+    ["network", "school", "tournaments", "contacts", "collaborators", "upgrades", "legendaryCollaborators", "achievements", "secretUpgradeDiscoveries", "finale"],
     stateOverride,
   );
   const [founding, setFounding] = useState(false);
@@ -78,7 +81,7 @@ export function NetworkView({
         <Icon name="network" />
         <div>
           <h1>Network delle Onde</h1>
-          <p>{network.schoolCount === 0 ? "Una sede, per ora. La Reputazione è l'unica cosa che passa alla prossima." : `${formatStat(network.schoolCount + 1)} sedi, una sola Reputazione.`}</p>
+          <p>{network.schoolCount === 0 ? "Una sede, per ora. Ogni fondazione rafforza le scuole successive." : `${formatStat(network.schoolCount + 1)} sedi, una sola Reputazione.`}</p>
         </div>
         <div className="network-reputation">
           <b>{formatStat(network.reputation)}</b>
@@ -90,8 +93,11 @@ export function NetworkView({
         key={network.schoolCount}
         schools={network.schools}
         schoolCount={network.schoolCount}
+        completed={state.finale?.completato}
         current={{ name: state.school.name, city: state.school.city, fame: state.school.fame }}
       />
+
+      <CareerProgress state={state} onOpenCthulhu={onOpenCthulhu} />
 
       <div className="network-columns">
         <section className="network-panel network-ready" aria-labelledby="network-ready-title" data-tutorial-region="network-ready">
@@ -139,12 +145,12 @@ export function NetworkView({
         </section>
 
         <section className="network-panel" aria-labelledby="network-upgrades-title" data-tutorial-region="network-upgrades">
-          <h2 id="network-upgrades-title">Potenziamenti <small>+{Math.round(GAME_CONFIG.reputationStep * 100)}% a punto (Scrittura +1 carattere) · massimo {GAME_CONFIG.reputationUpgradeMaxLevel}</small></h2>
+          <h2 id="network-upgrades-title">Potenziamenti <small>Fino a {GAME_CONFIG.reputationUpgradeMaxLevel} punti per ramo</small></h2>
           <div className="network-dials">
             {REPUTATION_UPGRADE_IDS.map((id) => {
               const level = getReputationLevel(state, id);
               return (
-                <div key={id} className="network-dial" title={REPUTATION_UPGRADES[id].description}>
+                <div key={id} className="network-dial" title={`${REPUTATION_UPGRADES[id].description} · ${formatReputationEffect(id, 1)} per punto`}>
                   <svg viewBox="0 0 54 54" aria-hidden="true">
                     <circle className="track" cx="27" cy="27" r="22" />
                     <circle className="value" cx="27" cy="27" r="22" strokeDasharray={`${(DIAL * level) / GAME_CONFIG.reputationUpgradeMaxLevel} ${DIAL}`} />

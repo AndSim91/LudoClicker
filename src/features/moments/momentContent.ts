@@ -9,12 +9,12 @@ import {
 } from "../../game/lightInflation";
 import { formatCurrency, formatStat } from "../../shared/formatters";
 import { getFinaleRequirements } from "../../game/finale";
-import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
+import { CHRONICLES_KEY_MOMENT, CTHULHU_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
 import { getReptileFameLevel } from "../../game/reptilePreparation";
 import { SUPERBA_COPY } from "../../game/reptileUnlock";
 import { GAME_CONFIG } from "../../game/config";
-import type { GameState, MomentKey } from "../../game/types";
-import { CONSTELLATION_SIZE, type FoundationStar } from "./constellation";
+import type { CthulhuResult, GameState, MomentKey } from "../../game/types";
+import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS, type FoundationStar } from "../../content/constellation";
 
 export type MomentContent =
   | { kind: "council"; kicker: string; title: string; body: string; seats: string[] }
@@ -45,13 +45,13 @@ export type MomentContent =
   | { kind: "social"; kicker: string; title: string; body: string; followers: number }
   | { kind: "gadget"; kicker: string; title: string; body: string }
   | { kind: "tappa"; kicker: string; title: string; body: string }
+  | { kind: "cthulhu"; kicker: string; title: string; body: string; epilogue: string; battle: CthulhuResult }
   | {
       kind: "finale";
       kicker: string;
       title: string;
       body: string;
-      schools: number;
-      legendaries: number;
+      stars: number;
       secretLegendaries: number;
     }
   | { kind: "inflation"; kicker: string; title: string; body: string; oldPrice: string; newPrice: string; increase: string };
@@ -66,20 +66,15 @@ function getInitials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
 }
 
-/**
- * Finale «L'Ordine completo» (§ 17.7). Testo provvisorio, da decidere
- * (Andrea, 09/12/2026): semplice, come da sua richiesta — avete raggiunto
- * il traguardo, avete completato il gioco.
- */
+/** Il ritorno a Genova dopo la prima vittoria a R’lyeh. */
 export function describeFinale(state: GameState): MomentContent {
   const requirements = getFinaleRequirements(state);
   return {
     kind: "finale",
-    kicker: "L'Ordine completo · Eldorado",
-    title: "Avete raggiunto il traguardo",
-    body: "Avete completato il gioco.",
-    schools: requirements.schools,
-    legendaries: requirements.legendaries,
+    kicker: "LudoClicker · Titoli di coda",
+    title: "L’Ordine è al completo",
+    body: "Avete completato il gioco. Si torna a Genova.",
+    stars: requirements.stars,
     secretLegendaries: requirements.secretLegendaries,
   };
 }
@@ -208,26 +203,31 @@ export function describeFoundation(
     ? state.school
     : numbered.find((entry) => entry.number === number)?.school ?? state.school;
   const previous = map.at(-1);
-  // The constellation: the Sede madre and the latest schools left, one star each.
-  const starred = map.length <= CONSTELLATION_SIZE ? map : [map[0], ...map.slice(-(CONSTELLATION_SIZE - 1))];
+  // Ogni sede illumina l'intera sezione con la propria Fama.
+  const capacity = CONSTELLATION_PRESTIGES + 1;
+  const starred = map.length <= capacity ? map : [map[0], ...map.slice(-CONSTELLATION_PRESTIGES)];
   const brightest = Math.max(1, ...starred.map((school) => school.fame ?? 0));
   const fame = previous?.fame === undefined ? "" : ` con ${formatStat(previous.fame)} di Fama`;
-  const lit = Math.min(number, CONSTELLATION_SIZE);
+  const before = getLitStars(number - 2);
+  const lit = getLitStars(number - 1);
   return {
     kind: "foundation",
-    kicker: `Network delle Onde · Sede n° ${number}${number === CONSTELLATION_SIZE ? " · Simbolo completo" : ""}`,
+    kicker: `Network delle Onde · Sede n° ${number}${number === capacity ? " · Simbolo completo" : ""}`,
     title: getFoundationTitle(number),
     body: generic
-      ? "Una nuova scuola entra nel Network delle Onde e accende una stella del simbolo."
+      ? "Una nuova scuola entra nel Network delle Onde e illumina la costellazione."
       : `${previous?.name ?? "La scuola"} entra nel Network${fame}; ${newcomer.name} apre a ${newcomer.city}.` +
         (follower ? ` Ti segue ${follower}.` : ""),
     number,
-    stars: starred.map((school) => ({ light: school.fame === undefined ? null : Math.sqrt(school.fame / brightest) })),
+    stars: STAR_SCHOOLS.slice(0, before).map((index) => {
+      const fame = starred[index]?.fame;
+      return { light: fame === undefined ? null : Math.sqrt(fame / brightest) };
+    }),
     dropped: number - 1 - starred.length,
     previousCity: generic ? "" : previous?.city ?? "",
     newcomerName: generic ? "Nuova sede" : newcomer.name,
     newcomerCity: generic ? "" : newcomer.city,
-    tally: number > CONSTELLATION_SIZE ? `Simbolo completo · ${number} sedi` : `${lit - 1} → ${lit} di ${CONSTELLATION_SIZE}`,
+    tally: number > capacity ? `Simbolo completo · ${number} sedi` : `${before} → ${lit} di ${CONSTELLATION_SIZE}`,
   };
 }
 
@@ -282,6 +282,18 @@ export function describeGenericMoment(state: GameState, key: MomentKey): MomentC
 
 /** What a queued moment shows, read from the current state. */
 export function describeMoment(state: GameState, key: MomentKey): MomentContent {
+  const battle = state.finale?.cthulhu?.last;
+  if (key === CTHULHU_MOMENT && battle) {
+    return {
+      kind: "cthulhu", battle,
+      kicker: "R’lyeh · Il Grande Antico",
+      title: battle.won ? "Cthulhu torna negli abissi" : "Il ruggito di Cthulhu",
+      body: battle.won
+        ? "I sei prescelti dell'Ordine delle Onde hanno sconfitto il grande antico!"
+        : "Gli atleti fuggono dopo che tutte le spade della scuola sono state distrutte dal potere del grande antico.",
+      epilogue: battle.won ? "La città sommersa si richiude" : "Il mondo è ancora in pericolo!",
+    };
+  }
   if (key === FINALE_MOMENT) return describeFinale(state);
   if (key === "council") {
     return {

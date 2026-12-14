@@ -5,6 +5,10 @@ import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
 import { ChroniclesArt } from "./ChroniclesArt";
 import { FinaleArt } from "./FinaleArt";
+import { FinaleCredits } from "./FinaleCredits";
+import { FINALE_DURATION_MS, SPECIAL_THANKS_DURATION_MS, SPECIAL_THANKS_START_MS } from "./endingSequence";
+import { CthulhuArt } from "../tournaments/CthulhuArt";
+import { OrderSalute } from "./OrderSalute";
 import { FoundationArt } from "./FoundationArt";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
@@ -16,8 +20,7 @@ import { COUNCIL_SEATS, describeMoment, type MomentContent } from "./momentConte
 /** How long a moment's animation lasts; then it stays still until the player closes it. */
 export const MOMENT_DURATION_MS = 6_500;
 
-/** The finale scene is longer than the other moments (§ 17.7). */
-export const FINALE_DURATION_MS = 20_000;
+export { FINALE_DURATION_MS };
 
 const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
   council: "people",
@@ -31,6 +34,7 @@ const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
   gadget: "gift",
   tappa: "trophy",
   finale: "trophy",
+  cthulhu: "trophy",
 };
 
 /** Lama di Luce letterhead: three crossed blades, green, white and red. */
@@ -74,6 +78,7 @@ const SECTORS = Array.from({ length: 5 }, (_, index) => {
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
 function MomentArt({ content }: { content: MomentContent }) {
+  if (content.kind === "cthulhu") return <CthulhuArt mode={content.battle.won ? "victory" : "defeat"} />;
   if (content.kind === "council") {
     const seats = getCouncilSeats(COUNCIL_SEATS);
     return (
@@ -214,6 +219,15 @@ export function MomentLayer({
   onDismiss: () => void;
 }) {
   const content = replayed ?? describeMoment(state, momentKey ?? "council");
+  const [creditsStarted, setCreditsStarted] = useState(false);
+  if (content.kind === "finale" && !creditsStarted) {
+    return <OrderSalute onNext={() => setCreditsStarted(true)} />;
+  }
+  // Il cronometro dei titoli parte solo al clic su «Avanti».
+  return <TimedMoment state={state} content={content} onDismiss={onDismiss} />;
+}
+
+function TimedMoment({ state, content, onDismiss }: { state: GameState; content: MomentContent; onDismiss: () => void }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Static scenes («Riduci animazioni») are finished from the start.
   const [finished, setFinished] = useState(motionReduced);
@@ -243,7 +257,12 @@ export function MomentLayer({
   const secret = content.kind === "legendary" && content.secret;
   return (
     <div
-      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${finished ? " is-finished" : ""}`}
+      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${finished ? " is-finished" : ""}${content.kind === "finale" && motionReduced() ? " is-static" : ""}`}
+      style={content.kind === "finale" ? {
+        "--ending-time": `${FINALE_DURATION_MS}ms`,
+        "--thanks-start": `${SPECIAL_THANKS_START_MS}ms`,
+        "--thanks-time": `${SPECIAL_THANKS_DURATION_MS}ms`,
+      } as CSSProperties : undefined}
       onClick={finished ? onDismiss : undefined}
       role="dialog"
       aria-modal="true"
@@ -292,12 +311,13 @@ export function MomentLayer({
             <b>{content.tally}</b>
           </p>
         ) : null}
-        {content.kind === "finale" ? (
-          <p className="moment-price">
-            <span>L'Ordine completo</span>
-            <b>{content.schools} scuole · {content.legendaries} Leggendari · {content.secretLegendaries} Segreti</b>
-          </p>
-        ) : null}
+        {content.kind === "cthulhu" && (
+          <div className="abyss-verdict">
+            <b>{content.epilogue}</b>
+            <span>{content.battle.team.join(" · ")}</span>
+          </div>
+        )}
+        {content.kind === "finale" && <FinaleCredits state={state} />}
         <div className="moment-actions">
           <button ref={buttonRef} type="button" className="moment-skip" onClick={(event) => { event.stopPropagation(); onDismiss(); }}>
             {finished

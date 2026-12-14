@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { CONSTELLATION_SIZE, CONSTELLATION_SLOTS, CROWN, CENTER_X, EDGES, type FoundationStar } from "./constellation";
+import { CONSTELLATION_SIZE, CONSTELLATION_SLOTS, CROWN, CENTER_X, EDGES, getLitStars, type FoundationStar } from "../../content/constellation";
 
 /* Nuova sede: the constellation of the Network (geometry in constellation.ts). */
 const point = (index: number) => CONSTELLATION_SLOTS[index];
@@ -39,8 +39,10 @@ export function FoundationArt({
 }) {
   const lit = Math.min(stars.length, CONSTELLATION_SIZE);
   const full = lit >= CONSTELLATION_SIZE;
-  const completes = number === CONSTELLATION_SIZE;
-  const [nx, ny] = full ? CROWN : [point(lit)[1], point(lit)[2]];
+  const after = getLitStars(number - 1);
+  const completes = !full && after === CONSTELLATION_SIZE;
+  const newPoints = full ? [CROWN] : CONSTELLATION_SLOTS.slice(lit, after).map(([, x, y]) => [x, y]);
+  const [nx, ny] = newPoints[0];
   const lightAt = (index: number) => 0.25 + (index / Math.max(1, lit)) * 1.3;
   const newLeft = !full && nx < CENTER_X;
   const previous = lit > 1 ? point(lit - 1) : null;
@@ -75,14 +77,14 @@ export function FoundationArt({
           </g>
         ) : null}
         <g className="moment-constellation-ghost">
-          {EDGES.filter(([a, b]) => a >= lit || b >= lit).map(([a, b], index) => (
+          {EDGES.filter(([a, b]) => a >= after || b >= after).map(([a, b], index) => (
             <line key={index} x1={point(a)[1]} y1={point(a)[2]} x2={point(b)[1]} y2={point(b)[2]} />
           ))}
-          {CONSTELLATION_SLOTS.map(([key, x, y], index) => (index > lit ? <circle key={key} cx={x} cy={y} r="1" /> : null))}
+          {CONSTELLATION_SLOTS.map(([key, x, y], index) => (index >= after ? <circle key={key} cx={x} cy={y} r="1" /> : null))}
         </g>
         {EDGES.map(([a, b], index) => {
-          const reachesNew = !full && Math.max(a, b) === lit && Math.min(a, b) < lit;
-          if (!reachesNew && (a >= lit || b >= lit)) return null;
+          if (a >= after || b >= after) return null;
+          const reachesNew = Math.max(a, b) >= lit;
           return (
             <line
               key={index}
@@ -119,11 +121,15 @@ export function FoundationArt({
             </text>
           </g>
         ) : null}
-        <circle className="moment-star-halo" cx={nx} cy={ny} r="6" />
-        <g className="moment-star-new">
-          <path d={`M${nx} ${ny - 9} L${nx + 2} ${ny - 2} L${nx + 9} ${ny} L${nx + 2} ${ny + 2} L${nx} ${ny + 9} L${nx - 2} ${ny + 2} L${nx - 9} ${ny} L${nx - 2} ${ny - 2} Z`} />
-          <circle cx={nx} cy={ny} r="2.4" />
-        </g>
+        {newPoints.map(([x, y]) => (
+          <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+            <circle className="moment-star-halo" r="6" />
+            <g className="moment-star-new">
+              <path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" />
+              <circle r="2.4" />
+            </g>
+          </g>
+        ))}
         <g className="moment-star-note is-new">
           {full ? null : <line x1={nx} y1={ny} x2={edgeX(newLeft)} y2={ny} />}
           {(() => {

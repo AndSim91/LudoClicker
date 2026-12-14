@@ -17,8 +17,10 @@ import { TournamentOverview } from "./TournamentOverview";
 import { TournamentResults } from "./TournamentResults";
 import type { TournamentTab } from "./tournamentPresentation";
 import { ReptileView } from "./ReptileView";
+import { isOrdineCompletoUnlocked } from "../../game/finale";
+import { CthulhuView } from "./CthulhuView";
 
-type OpenTournamentTab = "reptile" | "chronicles";
+type OpenTournamentTab = "reptile" | "chronicles" | "cthulhu";
 
 function selectTournamentContactForms(state: GameState): GameState["contacts"] {
   return state.contacts;
@@ -80,6 +82,8 @@ export function TournamentsView({
   gameSpeed = 1,
   onOpenAthletes = () => undefined,
   onStartChronicles = () => undefined,
+  focusCthulhu,
+  onChallengeCthulhu,
   onPlayChroniclesHand = () => undefined,
   onOrganizeReptile = () => undefined,
   onCancelReptile = () => undefined,
@@ -100,6 +104,8 @@ export function TournamentsView({
   gameSpeed?: number;
   onOpenAthletes?: () => void;
   onStartChronicles?: (contactIds: string[]) => void;
+  focusCthulhu?: boolean;
+  onChallengeCthulhu?: (contactIds: string[]) => void;
   onPlayChroniclesHand?: (choice: RockPaperScissorsChoice) => void;
   onOrganizeReptile?: () => void;
   onCancelReptile?: () => void;
@@ -108,11 +114,12 @@ export function TournamentsView({
   onReplayReptileDay?: () => void;
 }) {
   const state = useGameStateSlices(
-    ["tournaments", "network"],
+    ["tournaments", "network", "legendaryCollaborators"],
     stateOverride,
   );
-  const [tab, setTab] = useState<TournamentTab>(focusResultId ? "results" : "overview");
-  const [openTournamentTab, setOpenTournamentTab] = useState<OpenTournamentTab>("reptile");
+  const cthulhuUnlocked = isOrdineCompletoUnlocked(state);
+  const [tab, setTab] = useState<TournamentTab>(focusCthulhu && cthulhuUnlocked ? "open" : focusResultId ? "results" : "overview");
+  const [openTournamentTab, setOpenTournamentTab] = useState<OpenTournamentTab>(focusCthulhu ? "cthulhu" : "reptile");
   const [selectedResultId, setSelectedResultId] = useState(focusResultId);
   const [chroniclesLoading, setChroniclesLoading] = useState(false);
   const [showChroniclesResult, setShowChroniclesResult] = useState(false);
@@ -121,13 +128,17 @@ export function TournamentsView({
   const chroniclesUnlocked = state.tournaments.chronicles.unlocked;
   const reptileUnlocked = state.tournaments.reptile.unlocked;
   // Open appears with the first Open tournament unlocked (Andrea, 12/10/2026).
-  const openUnlocked = reptileUnlocked || chroniclesUnlocked;
+  const openUnlocked = reptileUnlocked || chroniclesUnlocked || cthulhuUnlocked;
   const chroniclesLoadingMs = gameDelayToWallDelay(
     CHRONICLES_TOURNAMENT_LOADING_MS,
     gameSpeed,
   );
   const visibleTab = tab === "open" && !openUnlocked ? "overview" : tab;
-  const visibleOpenTournamentTab = reptileUnlocked ? openTournamentTab : "chronicles";
+  const available: OpenTournamentTab[] = [];
+  if (reptileUnlocked) available.push("reptile");
+  if (chroniclesUnlocked) available.push("chronicles");
+  if (cthulhuUnlocked) available.push("cthulhu");
+  const visibleOpenTournamentTab = available.includes(openTournamentTab) ? openTournamentTab : available[0];
   const latestResult = state.tournaments.results.at(-1);
   const selectedResult =
     state.tournaments.results.find((result) => result.id === selectedResultId) ?? latestResult;
@@ -246,9 +257,16 @@ export function TournamentsView({
                 Chronicles
               </TabButton>
             ) : null}
+            {cthulhuUnlocked && (
+              <TabButton active={visibleOpenTournamentTab === "cthulhu"} onClick={() => setOpenTournamentTab("cthulhu")}>
+                Cthulhu
+              </TabButton>
+            )}
           </div>
 
-          {visibleOpenTournamentTab === "reptile" ? (
+          {visibleOpenTournamentTab === "cthulhu" ? (
+            <CthulhuView state={stateOverride} onChallenge={onChallengeCthulhu} />
+          ) : visibleOpenTournamentTab === "reptile" ? (
             <ReptileView
               state={stateOverride}
               onOrganize={onOrganizeReptile}

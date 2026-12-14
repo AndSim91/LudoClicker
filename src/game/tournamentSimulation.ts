@@ -624,15 +624,34 @@ function ensureUniqueParticipantNames(
   });
 }
 
+type MatchParticipant = Pick<TournamentParticipant,
+  "id" | "ownedContactId" | "arenaPreparation" | "stylePreparation" | "condition" |
+  "numericForms" | "knownFormIds" | "weapon" | "experience">;
+
+/** Una finale isolata usa lo stesso sorteggio e la stessa giuria del tabellone Open. */
+export function simulateOpenFinal(
+  a: Omit<MatchParticipant, "condition">,
+  b: Omit<MatchParticipant, "condition">,
+  seed: number,
+) {
+  const cursor: RandomCursor = { seed, styleLevel: "chronicles" };
+  const match = simulateMatch(
+    { ...a, condition: triangularCondition(cursor) },
+    { ...b, condition: triangularCondition(cursor) },
+    "final", cursor, 0,
+  );
+  return { match, nextSeed: cursor.seed };
+}
+
 function simulateMatch(
-  participantA: TournamentParticipant,
-  participantB: TournamentParticipant,
+  participantA: MatchParticipant,
+  participantB: MatchParticipant,
   stage: TournamentMatch["stage"],
   cursor: RandomCursor,
   matchIndex: number,
   groupIndex?: number,
 ): TournamentMatch {
-  const handicap = (participant: TournamentParticipant) =>
+  const handicap = (participant: MatchParticipant) =>
     participant.ownedContactId ? cursor.ownedHandicap ?? 1 : 1;
   const poweredA =
     (handicap(participantA) * participantA.arenaPreparation) ** ARENA_DECISIVENESS *
@@ -659,7 +678,7 @@ function simulateMatch(
     assaults += side;
   }
   // Stile del giorno, Forme e spazio per esprimersi: uguali per COM, SAPD e voto.
-  const styleSide = (participant: TournamentParticipant) => {
+  const styleSide = (participant: MatchParticipant) => {
     const forms = participant.knownFormIds ?? getNpcStyleForms(participant.id, participant.numericForms);
     return {
       forms,
@@ -697,7 +716,7 @@ function simulateMatch(
   if (actionsB.highlight === "Disarmo") actionsA = rollDisarmedArmonica(actionsA, inputA);
   if (actionsA.highlight === "Disarmo") actionsB = rollDisarmedArmonica(actionsB, inputB);
   const judge = (
-    participant: TournamentParticipant,
+    participant: MatchParticipant,
     input: StyleActionInput,
     actions: StyleActions,
     chance: number,

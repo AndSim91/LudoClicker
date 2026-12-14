@@ -1,0 +1,83 @@
+.ending-special {
+  --start: var(--thanks-start);
+  --group-time: var(--thanks-time);
+  --partner-size: 88px;
+  --anniversary-size: 128px;
+  row-gap: 18px;
+}
+.ending-special figure {
+  display: grid;
+  grid-template-rows: var(--partner-size) auto;
+  justify-items: center;
+  align-items: center;
+  gap: .6em;
+  margin: 0;
+  min-width: 0;
+  text-wrap: balance;
+}
+.ending-special img { display: block; width: 100%; height: auto; }
+.ending-lama img { max-width: min(94%, 330px); }
+:root[data-theme="light"] .ending-lama img { padding: 8px; background: #041737; border-radius: 6px; }
+.ending-masters img, .ending-anniversary {
+  box-sizing: border-box;
+  background: #fff5df;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.ending-masters img { width: var(--partner-size); padding: calc(var(--partner-size) * .045); }
+.ending-anniversary {
+  width: var(--anniversary-size);
+  grid-column: 1 / -1;
+  place-self: center;
+  display: grid;
+  place-items: center;
+}
+.ending-anniversary img { width: 112%; max-width: none; }
+:root[data-theme="dark"] :is(.ending-masters img, .ending-anniversary) {
+  box-shadow: 0 0 0 2px #0e2345, 0 0 0 3px #ffd385, 0 0 26px #ffbd542e;
+}
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-special {
+  --partner-size: min(17vh, 12vw, 185px);
+  --anniversary-size: min(26vh, 20vw, 290px);
+}
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-special figure {
+  grid-row: 1;
+  font-size: .85em;
+}
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-masters { grid-column: -2; }
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-lama img { max-width: min(84%, 35vh, 330px); }
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-anniversary {
+  grid-column: 2;
+  grid-row: 1;
+  animation: ending-anniversary var(--thanks-time) var(--thanks-start) both;
+}
+:root[data-theme="dark"] .is-finale:not(.is-static) .ending-emblem {
+  animation: ending-emblem-out var(--thanks-time) var(--thanks-start) both;
+}
+@keyframes ending-emblem-out {
+  0%, 15%, 100% { opacity: 1; }
+  22%, 95% { opacity: 0; }
+}
+@keyframes ending-anniversary {
+  0%, 22%, 95%, 100% { opacity: 0; scale: .93; }
+  31%, 89% { opacity: 1; scale: 1; }
+}
+
+@media (max-width: 660px) and (max-aspect-ratio: 5/4) and (min-height: 491px), (max-aspect-ratio: 1/1) {
+  :root[data-theme="dark"] .is-finale:not(.is-static) .ending-page.ending-special {
+    --partner-size: min(13vh, 23vw);
+    --anniversary-size: min(17vh, 32vw);
+    top: 19%;
+    height: 56%;
+    grid-template-rows: 32% 45% 23%;
+  }
+  :root[data-theme="dark"] .is-finale:not(.is-static) .ending-special figure {
+    grid-row: 2;
+    font-size: max(14px, .9em);
+    align-self: stretch;
+    align-content: center;
+    grid-template-rows: var(--partner-size) 2.5em;
+  }
+  :root[data-theme="dark"] .is-finale:not(.is-static) .ending-special .ending-caption { grid-row: 3; }
+  :root[data-theme="dark"] .is-finale:not(.is-static) .ending-anniversary { grid-column: 1 / -1; }
+}

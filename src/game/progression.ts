@@ -1,4 +1,5 @@
 import { getShortGoalProgress } from "../content/shortGoals";
+import { isOrdineCompletoUnlocked } from "./finale";
 import { GAME_CONFIG } from "./config";
 import type { GameState } from "./types";
 
@@ -21,7 +22,7 @@ export function isGameAreaUnlocked(view: GameArea, state: GameState): boolean {
     return state.network.schoolCount > 0 || hasPrestigeTitle(state);
   }
   // Opens with 8 athletes with Forma 1, in every school (08/10/2026).
-  if (view === "tournaments") return state.unlocks.tournaments;
+  if (view === "tournaments") return state.unlocks.tournaments || isOrdineCompletoUnlocked(state);
   if (state.network.schoolCount > 0) return true;
 
   if (view === "events") {

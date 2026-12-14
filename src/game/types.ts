@@ -587,12 +587,28 @@ export type IncomeSource =
 /** "council", "foundation", `victory:${level}` or `legendary:${profileId}` (src/game/moments.ts). */
 export type MomentKey = string;
 
+export interface CthulhuResult {
+  team: string[];
+  arena: number;
+  style: number;
+  /** Assente nei risultati salvati prima dell'introduzione del duello. */
+  fronts?: { arena: boolean; style: boolean };
+  won: boolean;
+  broken: number;
+}
+
 /** Finale «L'Ordine completo» (§ 17.7, src/game/finale.ts): stato di carriera. */
 export interface FinaleState {
   /** La schermata finale è stata chiusa: il gioco continua in modalità libera. */
   completato: boolean;
-  /** Tempo di gioco in cui i tre requisiti sono stati soddisfatti la prima volta. */
+  /** Primo sblocco della sfida. I salvataggi storici conservano il vecchio finale. */
   sbloccatoAt?: number;
+  cthulhu?: {
+    attempts: number;
+    wins: number;
+    retryAtMonth: number;
+    last: CthulhuResult;
+  };
 }
 
 export interface CareerStatistics {
@@ -1482,6 +1498,7 @@ export type GameAction =
       now: number;
     }
   | { type: "START_CHRONICLES_TOURNAMENT"; contactIds: string[]; now: number }
+  | { type: "CHALLENGE_CTHULHU"; contactIds: string[]; now: number }
   | {
       type: "PLAY_CHRONICLES_HAND";
       choice: RockPaperScissorsChoice;

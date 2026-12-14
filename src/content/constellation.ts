@@ -1,7 +1,7 @@
 /*
  * Nuova sede: a constellation that draws the symbol of the Ordine (the emblem
  * on the school banner, public/assets/ordine-emblem.webp, 184 × 240). Every
- * school is a star: the Sede madre is the tip of the blade, the next ones go
+ * school lights a section: the Sede madre is the tip of the blade, the next ones go
  * down the blade, then the inner flame and the waves at the base. Twenty-five
  * stars make the whole symbol; after that each new school lights up above the
  * tip. The stars still to light show as faint dots (concept D1).
@@ -12,7 +12,7 @@ type Slot = readonly [key: string, x: number, y: number];
 const single = (key: string, x: number, y: number): Slot[] => [[key, x, y]];
 const pair = (key: string, x: number, y: number): Slot[] => [[`L${key}`, x, y], [`R${key}`, 184 - x, y]];
 
-/** Star positions in the order the schools light them up. */
+/** Una sezione per sede. Le coppie speculari si accendono sempre insieme. */
 export const CONSTELLATION_SLOTS: readonly Slot[] = [
   ...single("T0", 92, 4), ...single("F", 92, 73),
   ...pair("1", 84, 110), ...pair("2", 72, 152), ...pair("J", 58, 180), ...pair("T", 46, 185), ...pair("I", 77, 197),
@@ -34,6 +34,17 @@ export const CROWN = [92, -16] as const;
 export const CENTER_X = 92;
 
 export const CONSTELLATION_SIZE = CONSTELLATION_SLOTS.length;
+
+// Punta, profilo esterno, base, fiamma interna e quattro segmenti delle onde.
+const STARS_PER_SCHOOL = [1, 3, 2, 2, 2, 3, 4, 2, 2, 2, 2] as const;
+export const CONSTELLATION_PRESTIGES = STARS_PER_SCHOOL.length - 1;
+export const STAR_SCHOOLS = STARS_PER_SCHOOL.flatMap((count, school) =>
+  Array.from({ length: count }, () => school));
+
+export function getLitStars(prestiges: number): number {
+  if (prestiges >= CONSTELLATION_PRESTIGES) return CONSTELLATION_SIZE;
+  return STAR_SCHOOLS.indexOf(prestiges + 1);
+}
 
 export type FoundationStar = {
   /** 0–1 from the Fama the school had when it was left; null when the save did not record it. */

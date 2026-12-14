@@ -2,6 +2,7 @@ import { recordIncomeBySource } from "./membershipEconomy";
 import { createAnnualLedger } from "./annualReport";
 import { addCareer, getSchoolGadgetsSold, getSchoolHistory, recordCareer } from "./career";
 import { getSchoolYear } from "./calendar";
+import { getGameMonthPosition } from "./eventCooldowns";
 import { describeAchievementKey, getNewAchievementKeys } from "../content/achievements";
 import { getFundsGainMultiplier, getPermanentUpgradeLevels } from "../content/upgrades";
 import {
@@ -209,7 +210,14 @@ export function foundSchool(
     },
     achievements: state.achievements,
     // Il finale è di carriera: sopravvive alla fondazione (§ 17.7).
-    finale: state.finale ?? { completato: false },
+    finale: state.finale?.cthulhu ? {
+      ...state.finale,
+      cthulhu: {
+        ...state.finale.cthulhu,
+        retryAtMonth: fresh.school.currentMonth + Math.max(0,
+          state.finale.cthulhu.retryAtMonth - getGameMonthPosition(state, now)),
+      },
+    } : state.finale ?? { completato: false },
     // The constellation of the Network plays at every new school.
     moments: { ...state.moments, queue: [...state.moments.queue, FOUNDATION_MOMENT] },
     // Scenes already seen (or skipped) in an earlier school never come back.

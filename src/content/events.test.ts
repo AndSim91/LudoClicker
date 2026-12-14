@@ -14,9 +14,10 @@ it("opens nazionali, internazionali and assurdi with founded schools (06/10)", (
   expect(ids(0)).not.toContain("lucca-comics");
   expect(ids(1)).toContain("lucca-comics");
   expect(ids(5)).toContain("napoli-comicon");
-  expect(ids(5)).not.toContain("rai-tv-event");
-  expect(ids(19)).not.toContain("eldorado");
-  expect(ids(20)).toContain("eldorado");
+  expect(ids(4)).not.toContain("rai-tv-event");
+  expect(ids(5)).toContain("rai-tv-event");
+  expect(ids(9)).not.toContain("eldorado");
+  expect(ids(10)).toContain("eldorado");
   expect(getUnlockedAcquisitionEvents(699, 20).map((event) => event.id)).not.toContain("romics");
 });
 

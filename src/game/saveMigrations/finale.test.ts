@@ -13,10 +13,19 @@ describe("finale save migration", () => {
 
     const migrated = migrate(legacy) as ReturnType<typeof createInitialState>;
 
-    expect(migrated.version).toBe(119);
+    expect(migrated.version).toBe(120);
     expect(migrated.version).toBe(GAME_CONFIG.version);
     expect(migrated.finale).toEqual({ completato: false });
     expect(isValidGameState(migrated)).toBe(true);
+  });
+
+  it("drops the old automatic ceremony without dropping other scenes", () => {
+    const legacy = { ...createInitialState(1_000), version: 119,
+      finale: { completato: false, sbloccatoAt: 123 },
+      moments: { seen: ["council", "finale"], queue: ["foundation", "finale"] } };
+    const result = migrate(legacy) as ReturnType<typeof createInitialState>;
+    expect(result.moments).toEqual({ seen: ["council"], queue: ["foundation"] });
+    expect(result.finale).toEqual({ completato: false });
   });
 
   it("keeps a finale already set in a v118 save", () => {

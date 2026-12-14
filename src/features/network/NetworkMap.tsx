@@ -44,10 +44,12 @@ function describe(node: MapNode): string {
 export function NetworkMap({
   schools,
   schoolCount,
+  completed,
   current,
 }: {
   schools: readonly FoundedSchool[];
   schoolCount: number;
+  completed?: boolean;
   current: { name: string; city: string; fame: number };
 }) {
   const nodes = buildNodes(schools, schoolCount, current);
@@ -136,6 +138,7 @@ export function NetworkMap({
       <footer className="network-map-bar">
         <button type="button" onClick={() => goTo(0, "start")}>« Sede madre</button>
         <span aria-live="polite">{describe(nodes[selected] ?? nodes[currentIndex])}</span>
+        {completed && <b className="network-medal">★ L’Ordine completo</b>}
         <button type="button" onClick={() => goTo(currentIndex, "end")}>Oggi »</button>
       </footer>
     </section>

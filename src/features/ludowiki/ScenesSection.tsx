@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { LUDODEX_LEGENDARIES } from "../../content/ludowiki";
 import { LIGHT_INFLATION_MOMENT } from "../../game/lightInflation";
-import { CHRONICLES_KEY_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT, getEverEnrolledLegendaryIds } from "../../game/moments";
+import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT, getEverEnrolledLegendaryIds } from "../../game/moments";
 import type { GameState, MomentKey } from "../../game/types";
 import {
   describeFoundation,
@@ -16,7 +16,7 @@ import {
  * Leggendari and Network can show the data of one unlocked Leggendario or sede.
  */
 
-type Thumb = "council" | "social" | "legendary" | "trophy" | "gadget" | "superba" | "chronicles" | "foundation" | "inflation";
+type Thumb = "council" | "social" | "legendary" | "trophy" | "gadget" | "superba" | "chronicles" | "foundation" | "inflation" | "finale";
 
 const SCENES: readonly { key: MomentKey; thumb: Thumb }[] = [
   { key: SCHOOL_TOURNAMENT_MOMENT, thumb: "trophy" },
@@ -32,6 +32,7 @@ const SCENES: readonly { key: MomentKey; thumb: Thumb }[] = [
   { key: "victory:chronicles", thumb: "trophy" },
   { key: FOUNDATION_MOMENT, thumb: "foundation" },
   { key: LIGHT_INFLATION_MOMENT, thumb: "inflation" },
+  { key: FINALE_MOMENT, thumb: "finale" },
 ];
 
 /** Foundation and Inflazione di Luce play every time, so they are never in `seen`. */
@@ -68,6 +69,7 @@ function describeScene(state: GameState, key: MomentKey, choice: string): Moment
 }
 
 const THUMBS: Record<Thumb, ReactNode> = {
+  finale: <image href="/assets/ordine-emblem.webp" x="61" y="9" width="78" height="102" />,
   council: (
     <>
       <circle className="scene-fill" cx="100" cy="60" r="32" />
@@ -192,15 +194,17 @@ function SceneCard({ state, sceneKey, thumb, onReplay }: {
 }
 
 export function ScenesSection({ state, onReplay }: { state: GameState; onReplay?: (content: MomentContent) => void }) {
-  const unlocked = SCENES.filter((scene) => isSceneUnlocked(state, scene.key)).length;
+  // I vecchi salvataggi con il finale di Eldorado non devono svelare i nomi segreti.
+  const scenes = SCENES.filter(({ key }) => key !== FINALE_MOMENT || state.finale?.cthulhu?.wins);
+  const unlocked = scenes.filter((scene) => isSceneUnlocked(state, scene.key)).length;
   return (
     <section className="scenes-section" aria-labelledby="scenes-title">
       <header className="scenes-summary">
         <strong id="scenes-title">{unlocked === 1 ? "1 scena vista" : `${unlocked} scene viste`}</strong>
-        <small>{unlocked < SCENES.length ? "Le altre si scoprono giocando." : "Le hai viste tutte."}</small>
+        <small>{unlocked < scenes.length ? "Le altre si scoprono giocando." : "Le hai viste tutte."}</small>
       </header>
       <div className="scenes-grid">
-        {SCENES.map((scene) => isSceneUnlocked(state, scene.key) ? (
+        {scenes.map((scene) => isSceneUnlocked(state, scene.key) ? (
           <SceneCard key={scene.key} state={state} sceneKey={scene.key} thumb={scene.thumb} onReplay={onReplay} />
         ) : (
           <article key={scene.key} className="scene-card is-locked" aria-label="Scena da scoprire">

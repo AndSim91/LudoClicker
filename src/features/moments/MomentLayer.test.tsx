@@ -1,9 +1,14 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LUDODEX_LEGENDARIES } from "../../content/ludowiki";
+import { challengeCthulhu, getChallengers } from "../../game/cthulhu";
+import { createChallengeGame } from "../../game/testing/finale";
+import { createSecretLegendaryContact } from "../../game/secretLegendaryRoster";
 import { createInitialState } from "../../game/engine";
 import { LIGHT_INFLATION_CAUSES, LIGHT_INFLATION_MOMENT, getLightInflationEventDescription } from "../../game/lightInflation";
 import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, GADGET_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
 import { FINALE_DURATION_MS, MOMENT_DURATION_MS, MomentLayer } from "./MomentLayer";
+import { FinaleCredits } from "./FinaleCredits";
 import { getFoundationTitle } from "./momentContent";
 
 afterEach(() => {
@@ -83,7 +88,7 @@ describe("MomentLayer", () => {
     );
   });
 
-  it("draws a new star of the Ordine at every foundation", () => {
+  it("completes both waves on the tenth foundation, including the stars of schools without fame", () => {
     const initial = createInitialState(1_000, "Verifica UI");
     const schools = Array.from({ length: 10 }, (_, index) => ({
       name: index === 0 ? "Ordine delle Onde" : `Scuola ${index + 1}`,
@@ -99,11 +104,11 @@ describe("MomentLayer", () => {
 
     expect(screen.getByRole("dialog", { name: "L'undicesima sede dell'Ordine" })).toBeVisible();
     expect(screen.getByText("Scuola 10 entra nel Network con 3.700 di Fama; Scuola del Vento apre a Torino.")).toBeVisible();
-    expect(screen.getByText("10 → 11 di 25")).toBeVisible();
-    // Ten schools left are ten stars, two of them without Fama; the other fourteen wait as faint dots.
-    expect(container.querySelectorAll(".moment-star")).toHaveLength(10);
-    expect(container.querySelectorAll(".moment-star.is-unknown")).toHaveLength(1);
-    expect(container.querySelectorAll(".moment-constellation-ghost circle")).toHaveLength(14);
+    expect(screen.getByText("23 → 25 di 25")).toBeVisible();
+    expect(container.querySelectorAll(".moment-star")).toHaveLength(23);
+    expect(container.querySelectorAll(".moment-star-new")).toHaveLength(2);
+    expect(container.querySelectorAll(".moment-star.is-unknown")).toHaveLength(3);
+    expect(container.querySelectorAll(".moment-constellation-ghost circle")).toHaveLength(0);
   });
 
   it("names the school in Italian ordinals", () => {
@@ -131,14 +136,69 @@ describe("MomentLayer", () => {
     expect(container.querySelector(".superba-plaque")?.textContent).toContain("Fama 1.040 · livello 2");
   });
 
-  it("plays the finale longer than the other moments, with Salta always available and «Continua in modalità libera» at the end (§ 17.7)", () => {
+  it.each([
+    [true, "I sei prescelti dell'Ordine delle Onde hanno sconfitto il grande antico!", "La città sommersa si richiude"],
+    [false, "Gli atleti fuggono dopo che tutte le spade della scuola sono state distrutte dal potere del grande antico.", "Il mondo è ancora in pericolo!"],
+  ] as const)("shows the narrative result without scores (win = %s)", (win, body, epilogue) => {
+    const state = createChallengeGame(win ? 20_000 : 100, 20_000);
+    const team = getChallengers(state).slice(0, 6);
+    const result = challengeCthulhu(state, team.map((person) => person.id), 1_000);
+    render(<MomentLayer state={result} momentKey="cthulhu" onDismiss={vi.fn()} />);
+    expect(screen.getByText(body)).toBeVisible();
+    expect(screen.getByText(epilogue)).toBeVisible();
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/Arena|Stile/);
+    expect(screen.getByText(team.map((person) => person.name).join(" · "))).toBeVisible();
+  });
+
+  it("waits at the six-athlete salute for Avanti, then starts the complete credits (§ 17.7)", () => {
     vi.useFakeTimers();
-    const state = createInitialState(1_000, "Verifica UI");
+    const state = createChallengeGame();
+    Object.assign(state.statistics.career!, { previousSchoolMonths: 175, previousSuperbaWins: 3, schoolsRecorded: 10 });
     const onDismiss = vi.fn();
     const { container } = render(<MomentLayer state={state} momentKey={FINALE_MOMENT} onDismiss={onDismiss} />);
-    expect(screen.getByRole("dialog", { name: "Avete raggiunto il traguardo" })).toBeVisible();
-    expect(screen.getByText("Avete completato il gioco.")).toBeVisible();
-    expect(container.querySelectorAll(".moment-finale-person")).toHaveLength(8);
+    expect(screen.getByRole("dialog", { name: "Il saluto dell’Ordine" })).toBeVisible();
+    expect(container.querySelectorAll(".salute-athlete .gym-saber")).toHaveLength(6);
+    expect(container.querySelector(".salute-inlay image")).toHaveAttribute("href", "/assets/ordine-emblem.webp");
+    act(() => { vi.advanceTimersByTime(FINALE_DURATION_MS * 2); });
+    expect(screen.queryByRole("region", { name: "Titoli di coda" })).toBeNull();
+    expect(onDismiss).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(onDismiss).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "L’Ordine è al completo" })).toBeVisible();
+    expect(container.querySelector(".ending-emblem image")).toHaveAttribute("href", "/assets/ordine-emblem.webp");
+    const credits = screen.getByRole("region", { name: "Titoli di coda" });
+    const names = Array.from(credits.querySelectorAll("li"), (item) => item.textContent);
+    expect(names.slice(0, 7)).toEqual([
+      "Matteo Scarzello", "Andrea Ferrari", "Eva Parodi", "Samuele Kni",
+      "Simone Frattini", "Niccolò Efrati", "Lorenzo Tresoldi",
+    ]);
+    expect(names.slice(7)).toEqual(LUDODEX_LEGENDARIES.map((person) => `${person.firstName} ${person.lastName}`));
+    const secrets = screen.getByText("Leggendari segreti").closest("section")!;
+    expect(secrets.querySelectorAll(".ending-caption")).toHaveLength(1);
+    expect(secrets.querySelectorAll(".ending-names")).toHaveLength(3);
+    const special = screen.getByRole("region", { name: "Ringraziamenti speciali" });
+    expect(secrets.nextElementSibling).toBe(special);
+    expect(special.nextElementSibling).toHaveClass("ending-farewell");
+    expect(special).toHaveTextContent("Lama di Luce");
+    expect(special).toHaveTextContent("Society of LudoSport Masters");
+    expect(Array.from(special.querySelectorAll("img"), (logo) => logo.getAttribute("src"))).toEqual([
+      "/assets/credits/lama-di-luce.png",
+      "/assets/credits/society-of-ludosport-masters.png",
+      "/assets/credits/ludosport-20.png",
+    ]);
+    expect(screen.getByAltText("20 anni di LudoSport")).toBeInTheDocument();
+    expect(Array.from(credits.querySelectorAll(".ending-message > *"), (el) => el.textContent)).toEqual([
+      "Grazie per aver giocato a LudoClicker",
+      "Iscrivetevi al Torneo della Superba!",
+      "Oppure iscrivetevi a LudoSport se non lo avete ancora fatto.",
+      "...In ogni caso, in quanto a voi, quanto a quello che non potete fare che voi, per voi qualcosa da poter fare dovrebbe esserci.",
+    ]);
+    expect(screen.getByText("Anni di gioco").nextElementSibling).toHaveTextContent("14");
+    expect(screen.getByText("Scuole aperte").nextElementSibling).toHaveTextContent("11");
+    const best = getChallengers(state)[0];
+    expect(screen.getByText("Atleta più forte").nextElementSibling?.textContent).toBe(best.name);
+    expect(credits).not.toHaveTextContent(/Arena|Stile/);
+    expect(screen.getByText("Vittorie alla Superba").nextElementSibling).toHaveTextContent("3");
     expect(screen.getByRole("button", { name: "Salta" })).toBeInTheDocument();
     // At 6.5 s — when the other moments end — the finale is still playing.
     act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS); });
@@ -147,6 +207,23 @@ describe("MomentLayer", () => {
     expect(screen.getByRole("button", { name: "Continua in modalità libera" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continua in modalità libera" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])("mostra il cuore solo se il più forte è il Marco Palena segreto (primo = %s)", (secretWins) => {
+    const state = createChallengeGame(100, 100);
+    const marco = createSecretLegendaryContact(state, "marco-palena", 1_000, "enrolled");
+    const homonym = state.contacts.find((person) => person.status === "enrolled" && !person.specialProfileId)!;
+    homonym.firstName = marco.firstName;
+    homonym.lastName = marco.lastName;
+    homonym.arenaBase = 1_000;
+    if (secretWins) marco.styleBase = 2_000;
+    state.contacts.push(marco);
+
+    render(<FinaleCredits state={state} />);
+    expect(screen.getByText("Atleta più forte").nextElementSibling?.textContent)
+      .toBe(secretWins ? "Marco Palena ❤️" : "Marco Palena");
+    expect(screen.getByText("Marco Palena", { selector: "li" })).toBeInTheDocument();
+    expect(marco.lastName).toBe("Palena");
   });
 
   it("opens the Social with the phone counting to the followers, and the Laboratorio with four gadgets (06/10)", () => {

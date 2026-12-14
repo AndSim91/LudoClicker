@@ -355,7 +355,7 @@ export function App() {
   const [watchedFinal, setWatchedFinal] = useState<TournamentResult>();
   const closeFinal = useCallback(() => setWatchedFinal(undefined), []);
   // A new key remounts Tornei on the result even when it is already open.
-  const [tournamentFocus, setTournamentFocus] = useState<{ resultId?: string; key: number }>();
+  const [tournamentFocus, setTournamentFocus] = useState<{ resultId?: string; cthulhu?: boolean; key: number }>();
   const showFinalResults = useCallback(() => {
     if (!watchedFinal) return;
     const resultId = watchedFinal.id;
@@ -372,6 +372,13 @@ export function App() {
     setWikiEntry((entry) => ({ ...entry, section: "ludodex" }));
     setView(next);
   }, []);
+  const openCthulhu = useCallback(() => {
+    setTournamentFocus((previous) => ({ cthulhu: true, key: (previous?.key ?? 0) + 1 }));
+    setView("tournaments");
+  }, []);
+  const challengeCthulhu = useCallback((contactIds: string[]) => {
+    dispatch({ type: "CHALLENGE_CTHULHU", contactIds, now: getGameNow() });
+  }, [dispatch, getGameNow]);
   const openAchievements = useCallback(() => {
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ section: "achievements", key: entry.key + 1 }));
@@ -844,6 +851,8 @@ export function App() {
             <StableTournamentsView
               key={tournamentFocus?.key}
               focusResultId={tournamentFocus?.resultId}
+              focusCthulhu={tournamentFocus?.cthulhu}
+              onChallengeCthulhu={challengeCthulhu}
               tutorialTab={tutorial.activeStep?.tournamentTab}
               onReptileShownChange={setReptileOpen}
               gameSpeed={gameSpeed}
@@ -869,7 +878,7 @@ export function App() {
           ) : activeView === "ludowiki" ? (
             <StableLudoWikiView key={wikiEntry.key} initialSection={wikiEntry.section} onReplayMoment={replayMoment} />
           ) : activeView === "network" ? (
-            <StableNetworkView onFoundSchool={foundSchool} onFoundationOpenChange={setFoundationPaused} />
+            <StableNetworkView onFoundSchool={foundSchool} onFoundationOpenChange={setFoundationPaused} onOpenCthulhu={openCthulhu} />
           ) : activeView === "admin" ? (
             <AdminEmailView
               totalContacts={state.contacts.length}

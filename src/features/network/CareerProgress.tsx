@@ -1,0 +1,70 @@
+import { ACQUISITION_EVENTS } from "../../content/events";
+import { UPGRADE_DEFINITIONS } from "../../content/upgrades";
+import {
+  FINALE_REQUIRED_SECRET_LEGENDARIES,
+  getFinaleRequirements,
+} from "../../game/finale";
+import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars } from "../../content/constellation";
+import type { GameState } from "../../game/types";
+import { formatStat } from "../../shared/formatters";
+
+const milestones = ACQUISITION_EVENTS.flatMap((event) =>
+  event.requiredNetworkSchools && !event.requiresSecretUpgrade
+    ? [{ schools: event.requiredNetworkSchools, event }]
+    : [],
+).sort((a, b) => a.schools - b.schools);
+
+const networkUpgrades = UPGRADE_DEFINITIONS.filter((upgrade) => upgrade.category === "network" && !upgrade.hidden);
+
+function nextUpgrades(schools: number) {
+  const titles = networkUpgrades.flatMap((upgrade) => {
+    const level = upgrade.levelNetworkSchools?.indexOf(schools + 1) ?? -1;
+    if (level > 0) return [`${upgrade.title} (livello ${level + 1})`];
+    return upgrade.requiredNetworkSchools === schools + 1 ? [upgrade.title] : [];
+  });
+  return titles.length ? `Dopo la prossima fondazione potrai acquistare ${titles.join(" e ")}.` : null;
+}
+
+function nextMilestone(schools: number) {
+  const next = milestones.find((entry) => entry.schools > schools);
+  if (!next) return null;
+  const { event } = next;
+  const left = next.schools - schools;
+  return `${event.title} · ${left === 1 ? "alla prossima fondazione" : `tra ${left} fondazioni`} e con ${formatStat(event.unlockMembers)} di Fama nella nuova scuola.`;
+}
+
+export function CareerProgress({ state, onOpenCthulhu }: { state: GameState; onOpenCthulhu?: () => void }) {
+  const progress = getFinaleRequirements(state);
+  const won = Boolean(state.finale?.cthulhu?.wins);
+  const event = nextMilestone(progress.schools);
+  const upgrades = nextUpgrades(progress.schools);
+  const goals = [
+    ["Stelle dell’Ordine", progress.stars, CONSTELLATION_SIZE],
+    ["Segreti scoperti", progress.secretLegendaries, FINALE_REQUIRED_SECRET_LEGENDARIES],
+  ] as const;
+  return (
+    <section className="network-career" aria-label="Progressi di carriera">
+      <div>
+        <h2>{won ? "L’Ordine completo · Modalità libera" : progress.unlocked ? "R’lyeh è emersa" : "La costellazione dell’Ordine"}</h2>
+        {progress.unlocked ? (
+          <button type="button" className="network-found" onClick={onOpenCthulhu}>
+            {won ? "Riaffronta Cthulhu" : "Sfida Cthulhu nei Tornei"}
+          </button>
+        ) : (
+          <p>{progress.schools < CONSTELLATION_PRESTIGES
+            ? `Prestigi ${progress.schools}/${CONSTELLATION_PRESTIGES} · La prossima fondazione accende ${getLitStars(progress.schools + 1) - progress.stars} stelle. Completa il simbolo e tutte le schede dei Leggendari Segreti per rivelare la sfida finale.`
+            : "Simbolo completo. Scopri i Leggendari Segreti che mancano nel Ludodex per rivelare la sfida finale."}</p>
+        )}
+        {upgrades && <p>{upgrades}</p>}
+        {event && <p>{event}</p>}
+      </div>
+      {goals.map(([label, count, target]) => (
+        <div className="network-goal" key={label}>
+          <span>{label}</span>
+          <b>{count >= target && "✓ "}{count}/{target}</b>
+          <progress aria-label={label} max={target} value={Math.min(count, target)} />
+        </div>
+      ))}
+    </section>
+  );
+}

@@ -11,6 +11,10 @@ import { UPGRADE_COMPLETION_TARGET, UPGRADE_PRICING } from "./upgrades";
 import { SPECIAL_COLLABORATORS } from "./specialCollaborators";
 import { TOURNAMENT_DEFINITIONS } from "./tournaments";
 import { GAME_CONFIG } from "../game/config";
+import {
+  FINALE_REQUIRED_SCHOOLS,
+  FINALE_REQUIRED_SECRET_LEGENDARIES,
+} from "../game/finale";
 import { formatCurrency } from "../shared/formatters";
 import type { SpecialCollaboratorId } from "../game/types";
 
@@ -361,7 +365,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       "Creatività resta una catena: ogni nodo è il catalogo email successivo.",
       "Occhio del Maestro decide quando si vedono Arena e Stile; Istruttori in e-Learning fa formare da soli gli Istruttori, che però imparano e insegnano più lentamente finché un Tecnico della Forma non li aggiorna; Eventi nel Multiverso fa girare più copie dello stesso evento, che costano il doppio e trovano meno **Contatti**.",
       "Calendario fitto accorcia le attese tra gli eventi, Chat di Gruppo trattiene gli iscritti, Porta un amico porta **Contatti**, Progetto Influencer porta **Follower** sicuri, Rhythm Gamer apre prima le rarità dei Gadget, Conto deposito paga interessi sui **Fondi**.",
-      "Dalla prima fondazione compare il [[Network delle Onde]]: i suoi nodi si aprono con le scuole fondate (1, 2, 3, 5, 7, 10, 13, 16, 20) e alcuni crescono con il Network.",
+      "Il [[Network delle Onde]] apre due nodi alla prima fondazione e uno a ogni fondazione successiva fino alla nona. Alcuni effetti crescono con il Network.",
       "Il tempo è denaro ([[Network delle Onde]]) fa scegliere la velocità del gioco con il pulsante accanto alla pausa (dal 3× in su si apre un menu con le velocità sbloccate): 2× dal livello 1 (1 scuola fondata), 3× dal livello 2 (2 scuole fondate), 4× dal livello 3 (3 scuole fondate) e 5× dal livello 4 (4 scuole fondate). Il livello 5 (5 scuole fondate) dà +10% a tutti i Fondi guadagnati. Accelera tutto ciò che scorre da solo, non la scrittura delle email né i minigiochi. È un upgrade fisso: i livelli comprati e la velocità scelta restano anche nelle scuole dopo, e «Compra tutto» lo prende per primo appena i Fondi bastano.",
       "Multitasking dà al laboratorio [[Gadget]] un secondo e un terzo banco: i collaudi in più aspettano in coda.",
       "I percorsi segreti compaiono soltanto dopo la loro scoperta nel gioco.",
@@ -411,7 +415,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       { label: "Percorsi disponibili", value: `${FORM_DEFINITIONS.length}`, detail: "Forme e corsi nel catalogo" },
       { label: "Tutte le Forme", value: "+90%", detail: "Arena e Stile; +100% con il Corso X" },
       { label: "F1, F2, F6, F7", value: "+10%", detail: "Arena e Stile ciascuna" },
-      { label: "Esperienza torneo", value: "+3%", detail: "per punto, fino a 20" },
+      { label: "Esperienza torneo", value: "+3%", detail: "per punto, fino a 20. Nella prima scuola, dalla seconda stagione fino al primo titolo Accademico, Scolastico e Accademico danno 2 punti a gara." },
     ],
     rules: [
       "Dalla Forma 3 il percorso si divide in Spada Lunga, Staffa e Doppie Spade Corte: ogni Forma vale 10 punti, divisi 5 e 5 con la Lunga, 7,5 in Arena e 2,5 in Stile con la Staffa, 2,5 e 7,5 con le Doppie.",
@@ -499,7 +503,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     group: "Crescita",
     title: "Network e nuove scuole",
     summary: "Prestigio, requisiti di fondazione e progressi permanenti.",
-    introduction: "Fondare una nuova scuola riavvia il ciclo locale, **Fama** compresa, e ti dà punti **Reputazione**: è l'unico valore che passa da una scuola all'altra. Li spendi alla fondazione in sei potenziamenti permanenti o in una rendita fissa dalla scuola che lasci. La voce [[Network]] compare con il primo titolo all'Accademico e da lì resta.",
+    introduction: "Fondare una nuova scuola riavvia il ciclo locale, **Fama** compresa, e ti dà punti **Reputazione**. Puoi investirli in sei potenziamenti permanenti, ottenere una rendita fissa dalla scuola che lasci o conservarli per la prossima fondazione. La voce [[Network]] compare con il primo titolo all'Accademico e da lì resta.",
     steps: [
       { icon: "trend", label: "Requisiti", detail: "Completa il ciclo" },
       { icon: "trophy", label: "Accademico", detail: "Vinci Arena o Stile" },
@@ -508,7 +512,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     numbers: [
       { label: "Titoli all'Accademico", value: `${GAME_CONFIG.prestigeAcademyTitles}`, detail: "in Arena o in Stile, con la scuola corrente" },
-      { label: "Reputazione", value: "2 + √(Fama/115)", detail: "2 per l'Accademico, +2 per Nazionale, Champion's Arena, Reptile o Superba e Chronicles vinti" },
+      { label: "Reputazione", value: `+${GAME_CONFIG.reputationAcademyTitlePoints} per l'Accademico`, detail: `Un punto a ${GAME_CONFIG.reputationFameFirstPoint} di Fama, poi la soglia raddoppia a ogni punto. Ogni torneo vinto aggiunge il proprio bonus una sola volta.` },
       { label: "Potenziamenti", value: `+${Math.round(GAME_CONFIG.reputationStep * 100)}% a punto`, detail: `Formazione e Genetica +10%, Business Strategy +25%, Scrittura +1 carattere; fino a ${GAME_CONFIG.reputationUpgradeMaxLevel} punti ciascuno, mai azzerati` },
       { label: "Rendita", value: `${Math.round(GAME_CONFIG.networkRentPointShare * 100)}% a punto`, detail: "del valore di rendita della scuola lasciata (iscritti × 40 € × 10%)" },
     ],
@@ -518,9 +522,10 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       `La mappa del [[Network]] conserva di ogni scuola solo nome, città e **Fama**; tiene la Sede madre e le ultime ${GAME_CONFIG.networkMapSchoolsLimit - 1}, le più vecchie restano contate.`,
       "La spesa è definitiva. I punti negli Upgrade restano per sempre; quelli nella rendita si consumano: bloccano una rendita fissa dalla scuola che lasci e la scuola successiva riparte da 0%.",
       "La rendita non ha tetto: è dove spendere la **Reputazione** quando gli Upgrade sono al massimo.",
-      "L'Accademico apre la fondazione, il Nazionale aggiunge 2 punti di **Reputazione**; vincere più volte lo stesso torneo non aggiunge altro.",
+      `Il Nazionale aggiunge ${GAME_CONFIG.reputationNationalTitlePoints} punti di **Reputazione**, la Champion's Arena ${GAME_CONFIG.reputationTournamentPoints.champions}, il Reptile o la Superba ${GAME_CONFIG.reputationTournamentPoints.reptile} e le Chronicles ${GAME_CONFIG.reputationTournamentPoints.chronicles}.`,
       "Torneo della Superba e Corso X, una volta sbloccati, restano per sempre.",
       "Il Ludodex e i progressi permanenti dei [[r:Leggendari]] non vengono cancellati.",
+      `La sede madre accende la prima stella. Ogni prestigio illumina una sezione del simbolo. Completa la costellazione (${FINALE_REQUIRED_SCHOOLS} fondazioni) e scopri tutti i ${FINALE_REQUIRED_SECRET_LEGENDARIES} Leggendari Segreti nel Ludodex. Si aprirà una sfida segreta in Tornei › Open. Per chi non si iscrive mai conta la prima vittoria contro di lui.`,
     ],
     related: ["economia-scuola", "tornei", "rarita-leggendari"],
   },

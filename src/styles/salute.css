@@ -1,0 +1,143 @@
+/* Sulla terrazza del porto, il cerchio resta in posa fino ad Avanti. */
+/* Nelle transizioni il fondale rimane opaco, senza far riaffiorare la schermata dei tornei. */
+:root[data-theme="dark"] .moment-layer:is(.is-cthulhu, .is-salute, .is-finale) {
+  animation-name: salute-reveal;
+}
+@keyframes salute-reveal { from { filter: brightness(.3); } }
+.salute-stage { display: none; }
+.is-salute .moment-card h2 { margin: 0; }
+.is-salute .moment-skip { float: right; }
+:root[data-theme="dark"] .moment-layer.is-salute {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(#011434 35%, #062849 55%, #010b1d 95%);
+}
+:root[data-theme="dark"] .is-salute .salute-stage { display: block; position: absolute; inset: 0; }
+.salute-stage .ending-harbor {
+  bottom: auto;
+  top: 0;
+  height: 54%;
+  mask-image: linear-gradient(#000a, #000b 63%, #0005 84%, transparent);
+}
+.salute-court {
+  position: absolute;
+  width: min(174vw, 126vh);
+  height: auto;
+  overflow: visible;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+}
+:root[data-theme="dark"] .is-salute .moment-card { width: 100%; }
+:root[data-theme="dark"] #salute-title {
+  position: absolute;
+  left: 0;
+  top: 5%;
+  width: 100%;
+  color: #fff1cd;
+  text-shadow: 0 2px 6px #000b24, 0 0 18px #01102b;
+  font: 600 clamp(26px, min(5vw, 6vh), 64px)/1.1 var(--font-display);
+  animation: moment-text .8s .25s both;
+}
+:root[data-theme="dark"] #salute-title::after {
+  content: "";
+  display: block;
+  margin: .4em auto;
+  width: 5em;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffca60 45% 55%, transparent);
+}
+:root[data-theme="dark"] #salute-body {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+:root[data-theme="dark"] .is-salute .moment-skip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 3.5%;
+  min-width: 154px;
+  min-height: 46px;
+  color: #031a35;
+  border: 1px solid #ffecbb;
+  background: #ffcd73;
+  box-shadow: 0 3px 0 #ad6723, 0 5px 16px #011125;
+  font-weight: 600;
+  font-size: 17px;
+  animation: ending-appear .4s both;
+}
+:root[data-theme="dark"] .is-salute .moment-skip:hover { background: #ffe4a8; }
+.salute-athlete { animation: salute-enter 1.94s cubic-bezier(.27, .23, .6, .99) var(--delay) both; }
+.salute-athlete .salute-body {
+  animation: none;
+  filter: drop-shadow(0 0 .6px #c4eeff) drop-shadow(0 0 1.2px currentcolor);
+}
+.salute-legs path:last-child { opacity: 0; }
+.salute-legs path { animation: salute-stride .32s steps(1) var(--delay) 6; }
+.salute-legs path:last-child { animation-direction: reverse; }
+.salute-torso { animation: salute-walk .32s ease-in-out var(--delay) 6; }
+.salute-arm {
+  transform: rotate(var(--lift));
+  animation: salute-raise 1.25s 2.24s backwards;
+}
+.salute-arm .gym-saber {
+  filter: drop-shadow(0 0 1.6px currentcolor);
+  transform: rotate(var(--aim)) scaleX(var(--reach));
+  animation: salute-meet 1.25s 2.24s backwards;
+}
+.salute-pulse { opacity: 0; animation: salute-pulse .88s 3.4s both; }
+.salute-star { transform: scale(.52); filter: drop-shadow(0 0 3px #fff3da); animation: salute-flash .84s 3.4s both; }
+.salute-inlay { filter: drop-shadow(0 0 2px #ffc45977); animation: salute-light 1.3s 3.35s backwards; }
+.salute-mark { animation: ending-appear .85s 3.4s backwards; }
+@keyframes salute-enter {
+  0% { opacity: 0; transform: translate(var(--enter-x), var(--enter-y)); }
+  14% { opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes salute-stride { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes salute-walk { 25%, 75% { transform: translateY(-2px); } 50% { transform: none; } }
+@keyframes salute-raise {
+  0% { transform: rotate(20deg); }
+  42%, 56% { transform: rotate(-17deg); }
+  100% { transform: rotate(var(--lift)); }
+}
+@keyframes salute-meet {
+  0% { transform: rotate(27deg) scaleX(.67); }
+  18% { transform: rotate(-28deg) scaleX(.45); }
+  42%, 56% { transform: rotate(-64deg) scaleX(1); }
+  100% { transform: rotate(var(--aim)) scaleX(var(--reach)); }
+}
+@keyframes salute-pulse {
+  0% { opacity: 0; transform: scale(.2); }
+  14% { opacity: .85; }
+  100% { transform: scale(4); opacity: 0; }
+}
+@keyframes salute-flash {
+  0% { opacity: 0; transform: scale(0); }
+  20% { opacity: 1; transform: scale(1.7); }
+  100% { opacity: 1; transform: scale(.52); }
+}
+@keyframes salute-light {
+  0% { filter: none; }
+  22% { filter: brightness(1.45) drop-shadow(0 0 5px #ffe4a3); }
+}
+.is-salute.is-static *, .is-salute.is-static { animation: none !important; }
+@media (max-aspect-ratio: 1/1) {
+  .salute-stage .ending-harbor {
+    height: auto;
+    top: auto;
+    bottom: 48%;
+    mask-image: linear-gradient(transparent, #000c 32%, #000b 64%, transparent);
+  }
+  .salute-court { width: min(174vw, 109vh); top: 54%; }
+  :root[data-theme="dark"] #salute-title { top: 14%; }
+  :root[data-theme="dark"] .is-salute .moment-skip { bottom: clamp(4%, 16vh - 60px, 10%); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .salute-court { width: 118vh; top: 53%; }
+  :root[data-theme="dark"] .is-salute .moment-skip { min-height: 34px; bottom: 3%; }
+}

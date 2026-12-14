@@ -1,7 +1,5 @@
 import { getAcquisitionEventDefinition, isAcquisitionEventUnlocked } from "../content/events";
 import { getSpendableEuros } from "./debt";
-import { getFinaleState, isOrdineCompletoUnlocked } from "./finale";
-import { FINALE_MOMENT, queueMoments } from "./moments";
 import { sellGadgetsAtEvent } from "./gadgetFlow";
 import { getCollaboratorMasteryDefinition } from "../content/mastery";
 import { GAME_CONFIG } from "./config";
@@ -138,19 +136,6 @@ export function startAcquisitionEvent(
   now: number,
   collaboratorId?: string,
 ): GameState {
-  // Finale «L'Ordine completo» (§ 17.7): Eldorado, con i tre requisiti veri
-  // e il finale non ancora completato, apre la scena finale invece di
-  // partire come evento normale — niente costo, niente contatti. Il controllo
-  // avviene all'apertura dell'evento, non al suo sblocco: a 20 scuole con
-  // Ludodex incompleto Eldorado resta l'evento normale.
-  if (
-    definitionId === "eldorado" &&
-    isOrdineCompletoUnlocked(state) &&
-    !getFinaleState(state).completato &&
-    !state.moments.seen.includes(FINALE_MOMENT)
-  ) {
-    return queueMoments(state);
-  }
   const details = getEventStartDetails(state, definitionId, now, collaboratorId);
   if (!details) return state;
   const { definition, masteryDefinition, eventCost, runningCopies } = details;

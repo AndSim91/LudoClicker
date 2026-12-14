@@ -13,3 +13,22 @@ export function migrateFinaleState(state: MigratableState): MigratableState {
     finale: state.finale ?? { completato: false },
   };
 }
+
+/** Un finale già visto resta nel palmarès. La vecchia scena automatica in attesa
+ * non vale una vittoria a R'lyeh e non deve partire alla riapertura. */
+export function migrateCthulhuState(state: MigratableState): MigratableState {
+  if (state.version !== 119) return state;
+  const completed = Boolean(state.finale?.completato);
+  const moments = state.moments;
+  return {
+    ...state,
+    version: 120,
+    finale: completed ? state.finale : { completato: false },
+    ...(Array.isArray(moments?.seen) && Array.isArray(moments?.queue) ? {
+      moments: {
+        seen: completed ? moments.seen : moments.seen.filter((key) => key !== "finale"),
+        queue: moments.queue.filter((key) => key !== "finale"),
+      },
+    } : {}),
+  };
+}

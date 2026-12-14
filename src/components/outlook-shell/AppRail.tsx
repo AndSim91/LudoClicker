@@ -17,7 +17,7 @@ export function AppRail({
   onChange: (view: AppView) => void;
 }) {
   const state = useGameStateSlices(
-    ["network", "school", "shortGoal", "statistics", "unlocks", "achievements", "tournaments"],
+    ["network", "legendaryCollaborators", "school", "shortGoal", "statistics", "unlocks", "achievements", "tournaments"],
     stateOverride,
   );
   const visibleItems = APP_RAIL_ITEMS.filter((item) => {

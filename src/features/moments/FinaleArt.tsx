@@ -1,77 +1,57 @@
-import type { CSSProperties } from "react";
+import { useId } from "react";
+import { CONSTELLATION_SLOTS, EDGES } from "../../content/constellation";
+import { FinaleHarbor } from "./FinaleHarbor";
+import "../../styles/finale.css";
 
-/*
- * Scena finale «L'Ordine completo» (§ 17.7): grafica 2D in stile Pokémon
- * del Game Boy, vista dall'alto. Palette a 4 verdi, personaggi in abiti
- * LudoSport in cerchio che fanno il saluto con le spade in alto, come
- * nelle foto del saluto in cerchio. Musica 8-bit: aggancio in
- * `FINALE_MUSIC_ID` (src/game/finale.ts), brano ancora da decidere.
- */
+// Scritta a pixel della schermata finale, con la stella al posto del puntino sulla i.
+function GameTitle() {
+  const titleId = useId();
+  return (
+    <header className="ending-title">
+      <svg viewBox="-1 -2 96 17" shapeRendering="crispEdges">
+        <defs>
+          <g id={titleId} fillRule="evenodd">
+            <path d="M0 1h3v9h5v3H0Z M9 4h3v6h2V4h3v9h-7v-1H9Z" />
+            <path d="M18 5h1V4h4V1h3v12h-7v-1h-1Z M21 7v3h2V7Z M27 5h1V4h6v1h1v7h-1v1h-6v-1h-1Z M30 7v3h2V7Z" />
+            <path d="M37 2h1V1h7v1h1v3h-3V4h-3v6h3V9h3v3h-1v1h-7v-1h-1Z M47 1h3v12h-3Z M52 5h3v8h-3Z" />
+            <path d="M57 5h1V4h7v3h-5v3h5v3h-7v-1h-1Z M66 1h3v6h1V6h1V4h3v3h-1v1h-1v1h1v1h1v3h-3v-2h-1v-1h-1v3h-3Z" />
+            <path d="M75 5h1V4h6v1h1v5h-5v1h5v2h-7v-1h-1Z M78 6v2h2V6Z M84 5h1V4h7v3h-5v6h-3Z" />
+          </g>
+        </defs>
+        <use href={`#${titleId}`} fill="#e6901f" y="1" x="-.45" />
+        <use href={`#${titleId}`} fill="#fff3d8" />
+        <path d="M53.5-2l.85 2.2 2.15.8-2.15.8-.85 2.2-.85-2.2L50.5 1l2.15-.8Z" fill="#ffbf43" />
+      </svg>
+      <span>Ordine delle Onde · Genova</span>
+    </header>
+  );
+}
 
-const PALETTE = {
-  darkest: "#0f380f",
-  dark: "#306230",
-  light: "#8bac0f",
-  lightest: "#9bbc0f",
-} as const;
-
-/** Otto personaggi in cerchio, vista dall'alto: testa, corpo, spada alzata. */
-const CIRCLE = Array.from({ length: 8 }, (_, index) => {
-  const angle = (index / 8) * Math.PI * 2 - Math.PI / 2;
-  return {
-    x: 200 + Math.cos(angle) * 130,
-    y: 170 + Math.sin(angle) * 95,
-    delay: 0.4 + index * 0.15,
-    swordAngle: -18 + index * 4,
-  };
-});
+function Emblem() {
+  return (
+    <svg viewBox="0 0 184 240" className="ending-emblem">
+      <g className="ending-stars">
+        {EDGES.map(([a, b]) => {
+          const [key, x, y] = CONSTELLATION_SLOTS[a];
+          const [to, x2, y2] = CONSTELLATION_SLOTS[b];
+          return <line key={key + to} x1={x} y1={y} x2={x2} y2={y2} stroke="#78cfff" strokeWidth="1.5" />;
+        })}
+        {CONSTELLATION_SLOTS.map(([key, x, y], i) => (
+          <circle key={key} cx={x} cy={y} r="3" fill="#fff6ca" style={{ animationDelay: `${.25 + .056 * i}s` }} />
+        ))}
+      </g>
+      <image href="/assets/ordine-emblem.webp" width="184" height="240" />
+      <path className="ending-spark" d="M92-11l3 12 9 3-9 3-3 12-3-12-9-3 9-3Z" fill="#fff9db" />
+    </svg>
+  );
+}
 
 export function FinaleArt() {
   return (
-    <svg
-      className="moment-art moment-finale"
-      viewBox="0 0 400 340"
-      aria-hidden="true"
-      role="presentation"
-    >
-      <rect x="0" y="0" width="400" height="340" fill={PALETTE.lightest} />
-      {/* Griglia di pixel, come uno schermo Game Boy. */}
-      {Array.from({ length: 20 }, (_, row) => (
-        <line key={`h${row}`} x1="0" y1={row * 17} x2="400" y2={row * 17} stroke={PALETTE.light} strokeWidth="1" />
-      ))}
-      {Array.from({ length: 25 }, (_, col) => (
-        <line key={`v${col}`} x1={col * 16} y1="0" x2={col * 16} y2="340" stroke={PALETTE.light} strokeWidth="1" />
-      ))}
-      <circle className="moment-finale-ground" cx="200" cy="170" r="150" fill={PALETTE.light} />
-      <circle className="moment-finale-ground" cx="200" cy="170" r="150" fill="none" stroke={PALETTE.dark} strokeWidth="4" />
-      {/* Emblema al centro del cerchio. */}
-      <g className="moment-finale-emblem">
-        <circle cx="200" cy="170" r="34" fill={PALETTE.darkest} />
-        <circle cx="200" cy="170" r="26" fill={PALETTE.light} />
-        <text x="200" y="180" textAnchor="middle" fill={PALETTE.darkest} fontSize="26" fontFamily="monospace">
-          Ω
-        </text>
-      </g>
-      {CIRCLE.map((person, index) => (
-        <g
-          key={index}
-          className="moment-finale-person"
-          style={{ "--finale-delay": `${person.delay}s` } as CSSProperties}
-        >
-          {/* Spada alzata verso il centro. */}
-          <g transform={`rotate(${person.swordAngle} ${person.x} ${person.y - 18})`}>
-            <rect x={person.x - 2} y={person.y - 52} width="4" height="34" fill={PALETTE.darkest} />
-            <rect x={person.x - 5} y={person.y - 20} width="10" height="3" fill={PALETTE.dark} />
-          </g>
-          {/* Testa e corpo, vista dall'alto. */}
-          <rect x={person.x - 9} y={person.y - 14} width="18" height="14" fill={PALETTE.darkest} />
-          <rect x={person.x - 12} y={person.y} width="24" height="26" fill={PALETTE.dark} />
-          <rect x={person.x - 12} y={person.y} width="24" height="6" fill={PALETTE.lightest} />
-        </g>
-      ))}
-      <text x="200" y="322" textAnchor="middle" fill={PALETTE.darkest} fontSize="13" fontFamily="monospace">
-        L'ORDINE DELLE ONDE · 20 SCUOLE
-      </text>
-    </svg>
+    <div className="ending-art" aria-hidden="true">
+      <FinaleHarbor />
+      <GameTitle />
+      <Emblem />
+    </div>
   );
 }

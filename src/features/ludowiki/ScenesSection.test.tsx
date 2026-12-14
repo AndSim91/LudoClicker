@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import { challengeCthulhu, getChallengers } from "../../game/cthulhu";
+import { createChallengeGame } from "../../game/testing/finale";
 import type { GameState } from "../../game/types";
 import { describeFoundation, getFoundationSceneNumbers } from "../moments/momentContent";
 import { ScenesSection } from "./ScenesSection";
@@ -18,6 +20,18 @@ function withScenes(): GameState {
 }
 
 describe("ScenesSection", () => {
+  it("only lets the player replay the credits after a Cthulhu victory", () => {
+    const state = createChallengeGame();
+    const old = { ...state, finale: { completato: true }, moments: { ...state.moments, seen: ["finale"] } };
+    const onReplay = vi.fn();
+    const { rerender } = render(<ScenesSection state={old} onReplay={onReplay} />);
+    expect(screen.queryByText(/Titoli di coda/)).toBeNull();
+    const win = challengeCthulhu(old, getChallengers(old).slice(0, 6).map((athlete) => athlete.id), 1_000);
+    rerender(<ScenesSection state={win} onReplay={onReplay} />);
+    fireEvent.click(screen.getByText(/Titoli di coda/).parentElement!.querySelector("button")!);
+    expect(onReplay).toHaveBeenCalledWith(expect.objectContaining({ kind: "finale", secretLegendaries: 24 }));
+  });
+
   it("hides every scene not seen yet behind «???»", () => {
     render(<ScenesSection state={createInitialState(1_000, "Verifica UI")} onReplay={vi.fn()} />);
     expect(screen.getByText("0 scene viste")).toBeVisible();
@@ -69,13 +83,15 @@ describe("describeFoundation", () => {
     expect(getFoundationSceneNumbers(state)).toEqual([4, 3, 2]);
     const third = describeFoundation(state, 3);
     expect(third).toMatchObject({ number: 3, newcomerName: "Terza", newcomerCity: "Pisa", previousCity: "Milano", dropped: 0 });
-    expect(third.kind === "foundation" && third.stars).toHaveLength(2);
+    // La sede madre accende una stella e la seconda ne accende tre con la stessa Fama.
+    expect(third.kind === "foundation" && third.stars.map((star) => star.light)).toEqual([1, .5, .5, .5]);
+    expect(third).toMatchObject({ tally: "4 → 6 di 25" });
     expect(describeFoundation(state, 4)).toMatchObject({ newcomerName: "Quarta", previousCity: "Pisa" });
   });
 
   it("keeps the stars but no names in the generic scene", () => {
     const generic = describeFoundation(state, 4, { generic: true });
     expect(generic).toMatchObject({ newcomerName: "Nuova sede", newcomerCity: "", previousCity: "" });
-    expect(generic.kind === "foundation" && generic.stars).toHaveLength(3);
+    expect(generic.kind === "foundation" && generic.stars.map((star) => star.light)).toEqual([1, .5, .5, .5, null, null]);
   });
 });

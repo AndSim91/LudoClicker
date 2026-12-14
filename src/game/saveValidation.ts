@@ -356,6 +356,24 @@ function hasValidReptileProgress(state: Partial<GameState>): boolean {
     Number.isSafeInteger(edition.teamCount) && edition.teamCount >= 16 && edition.teamCount <= 512;
 }
 
+function validFinale(finale: GameState["finale"]) {
+  if (finale === undefined) return true;
+  if (!finale || typeof finale.completato !== "boolean" ||
+      (finale.sbloccatoAt !== undefined && !Number.isFinite(finale.sbloccatoAt))) return false;
+  const battle = finale.cthulhu;
+  if (battle === undefined) return true;
+  return Boolean(battle && isNonNegativeSafeInteger(battle.attempts) && battle.attempts > 0 &&
+    isNonNegativeSafeInteger(battle.wins) && battle.wins <= battle.attempts &&
+    Number.isFinite(battle.retryAtMonth) && battle.retryAtMonth >= 0 &&
+    typeof battle.last?.won === "boolean" && isNonNegativeSafeInteger(battle.last.broken) &&
+    Number.isFinite(battle.last.arena) && Number.isFinite(battle.last.style) &&
+    (battle.last.fronts === undefined || (typeof battle.last.fronts?.arena === "boolean" &&
+      typeof battle.last.fronts.style === "boolean" &&
+      battle.last.won === (battle.last.fronts.arena && battle.last.fronts.style))) &&
+    Array.isArray(battle.last.team) && battle.last.team.length === 6 &&
+    battle.last.team.every((name) => typeof name === "string"));
+}
+
 export function isValidGameState(value: unknown): value is GameState {
   if (!value || typeof value !== "object") return false;
   const state = value as Partial<GameState>;
@@ -594,6 +612,7 @@ export function isValidGameState(value: unknown): value is GameState {
       )) &&
       (state.annual.report === undefined || Array.isArray(state.annual.report.grades))
     )) &&
+    validFinale(state.finale) &&
     Array.isArray(state.moments?.seen) &&
     state.moments.seen.every((key) => typeof key === "string") &&
     Array.isArray(state.moments?.queue) &&

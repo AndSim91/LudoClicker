@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import { createFinaleGame } from "../../game/testing/finale";
 import type { GameState } from "../../game/types";
 import { NetworkView } from "./NetworkView";
 
@@ -15,6 +16,26 @@ const ready = (): GameState => {
     tournaments: { ...initial.tournaments, academyTitlesCurrentSchool: 1 },
   };
 };
+
+it("tracks stars and secrets and only reveals the last opponent when ready", () => {
+  const state = ready();
+  const onOpenCthulhu = vi.fn();
+  const view = (current: GameState) =>
+    <NetworkView state={current} onFoundSchool={vi.fn()} onOpenCthulhu={onOpenCthulhu} />;
+  const { rerender } = render(view(state));
+  expect(screen.getByText("1/25")).toBeVisible();
+  expect(screen.getByText(/Coordinamento multi-sede e Il tempo è denaro/)).toBeVisible();
+  expect(screen.getByText(/Lucca Comics & Games/)).toBeVisible();
+  expect(screen.queryByText(/Cthulhu/)).toBeNull();
+  rerender(view({ ...state, network: { ...state.network, schoolCount: 8 } }));
+  expect(screen.getByText(/Gran Consiglio/)).toBeVisible();
+  expect(screen.getByText("21/25")).toBeVisible();
+  rerender(view(createFinaleGame()));
+  expect(screen.getByText(/25\/25/)).toBeVisible();
+  expect(screen.getByText(/24\/24/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Sfida Cthulhu nei Tornei/ }));
+  expect(onOpenCthulhu).toHaveBeenCalledOnce();
+});
 
 it("founds a new school from one page: name and city, old points white and fixed, new ones as a gold +n", () => {
   const onFoundSchool = vi.fn();

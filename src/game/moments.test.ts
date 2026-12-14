@@ -1,7 +1,6 @@
 import { GAME_CONFIG } from "./config";
 import { describe, expect, it } from "vitest";
-import { SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
-import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
+import { createChallengeGame } from "./testing/finale";
 import { addAdminMembers } from "./adminFlow";
 import { createInitialState, gameReducer } from "./engine";
 import { getFinaleState } from "./finale";
@@ -153,28 +152,20 @@ describe("moments (4.2)", () => {
     expect((migrate({ ...initial, version: 102 }) as GameState).moments.seen).toEqual([]);
   });
 
-  it("plays the finale scene once when the Ordine is complete, and dismissing it completes the finale (§ 17.7)", () => {
-    const initial = createInitialState(1_000);
-    const unlocked: GameState = {
-      ...initial,
-      network: { ...initial.network, schoolCount: 20 },
-      legendaryCollaborators: {
-        ...initial.legendaryCollaborators,
-        enrolledProfileIds: [
-          ...SPECIAL_COLLABORATORS.map((profile) => profile.id),
-          ...SECRET_LEGENDARY_IDS.slice(0, 14),
-        ],
-      },
-    };
-    // Le scene dei Leggendari iscritti sono già state viste: resta solo il finale.
-    const seen = getReachedMomentKeys(unlocked).filter((key) => key !== FINALE_MOMENT);
-    const ready: GameState = { ...unlocked, moments: { seen, queue: [] } };
-    const queued = queueMoments(ready);
-    expect(queued.moments.queue).toEqual([FINALE_MOMENT]);
+  it("only queues the ending after winning the six-athlete challenge", () => {
+    const ready = createChallengeGame();
+    const ticked = gameReducer(ready, { type: "TICK", now: 2_000 });
+    expect(ticked.finale?.sbloccatoAt).toBeDefined();
+    expect(ticked.moments.queue).toEqual([]);
+    expect(ticked.moments.seen).not.toContain(FINALE_MOMENT);
+    const contactIds = ticked.contacts.filter((person) => person.status === "enrolled").slice(0, 6).map((person) => person.id);
+    const queued = gameReducer(ticked, { type: "CHALLENGE_CTHULHU", contactIds, now: 2_100 });
+    expect(queued.moments.queue).toEqual(["cthulhu", FINALE_MOMENT]);
     expect(queueMoments(queued)).toBe(queued);
-
-    const dismissed = gameReducer(queued, { type: "DISMISS_MOMENT" });
-    expect(dismissed.moments.queue).toEqual([]);
+    const ending = gameReducer(queued, { type: "DISMISS_MOMENT" });
+    expect(ending.moments.queue).toEqual([FINALE_MOMENT]);
+    expect(getFinaleState(ending).completato).toBe(false);
+    const dismissed = gameReducer(ending, { type: "DISMISS_MOMENT" });
     expect(getFinaleState(dismissed).completato).toBe(true);
     expect(queueMoments(dismissed).moments.queue).toEqual([]);
   });

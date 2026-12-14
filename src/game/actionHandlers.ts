@@ -1,4 +1,5 @@
 import { dismissMoment } from "./moments";
+import { challengeCthulhu } from "./cthulhu";
 import {
   addAdminContacts,
   addAdminEuros,
@@ -180,6 +181,7 @@ export function createGameActionHandlers(
     MARK_MESSAGE_READ: (state, action) => markMessageRead(state, action.messageId),
     MARK_ALL_MESSAGES_READ: (state) => markAllMessagesRead(state),
     DISMISS_MOMENT: (state) => dismissMoment(state),
+    CHALLENGE_CTHULHU: (state, action) => challengeCthulhu(state, action.contactIds, action.now),
     SET_AUTOMATIC_ASSIGNMENT: (state, action) => setAutomaticAssignment(state, action.enabled),
     CHANGE_AUTOMATIC_SHARE: (state, action) =>
       changeAutomaticShare(state, action.assignment, action.level),
