@@ -9,7 +9,7 @@ import { qualificationDestination, summarizeTournament, type OwnedBest } from ".
 const MAX_QUALIFIER_PILLS = 4;
 
 /** Panoramica, right panel (concept R1, 13/10/2026): the selected calendar row's tournament at a glance. */
-export function TournamentRecap({
+export function TournamentRecapPanel({
   result,
   previousSeason,
   onOpenDetails,

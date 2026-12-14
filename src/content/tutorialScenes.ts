@@ -593,6 +593,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Il Torneo Scolastico",
         body: [
           "Il torneo scolastico è il momento in cui tutti i tuoi allievi si mettono alla prova. Ci saranno dei vincitori e degli sconfitti, ma l'importante è dare il massimo e fare esperienza.",
+          "Nella prima scuola, dalla seconda stagione fino al primo titolo Accademico, ogni partecipazione allo Scolastico o all’Accademico vale due punti esperienza.",
           "Ora che abbiamo i nostri otto atleti pronti per combattere ci rimane solo da aspettare dicembre!",
         ],
         focusRegions: ["day-panel"],

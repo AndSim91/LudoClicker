@@ -23,6 +23,7 @@ import {
 import { createInitialState, gameReducer } from "./engine";
 import { getAthleteImmunityStatus } from "./athleteImmunity";
 import { departMembers } from "./membershipFlow";
+import { applyTournamentResult } from "./tournamentFlow";
 import type { GameState } from "./types";
 import {
   getEligibleSchoolContacts,
@@ -60,6 +61,29 @@ function withoutExternalSecretLegendaries(state: GameState): GameState {
 }
 
 describe("athlete tournament statistics", () => {
+  it("doubles early experience only from season two until the first school wins a title", () => {
+    const initial = createTournamentSchool(12);
+    const roster = getEligibleSchoolContacts(initial);
+    const gain = (level: "school" | "academy" | "national", season: number, titles = 0, schools = 0) => {
+      const state = {
+        ...initial,
+        network: { ...initial.network, schoolCount: schools },
+        tournaments: { ...initial.tournaments, academyTitlesCurrentSchool: titles },
+      };
+      const { result, nextSeed } = simulateTournament(state, level, season, 2_000, roster);
+      const updated = applyTournamentResult(state, result, nextSeed, 2_000);
+      const athlete = result.participants.find((entry) => entry.ownedContactId)!;
+      expect(updated.contacts[0].tournamentExperience).toBe(initial.contacts[0].tournamentExperience);
+      return updated.contacts.find((contact) => contact.id === athlete.ownedContactId)?.tournamentExperience;
+    };
+    expect(gain("school", 1)).toBe(1);
+    expect(gain("school", 2)).toBe(2);
+    expect(gain("academy", 2)).toBe(2);
+    expect(gain("national", 2)).toBe(1);
+    expect(gain("school", 3, 1)).toBe(1);
+    expect(gain("academy", 3, 0, 1)).toBe(1);
+  });
+
   it("uses forms and experience as multipliers of the immutable base", () => {
     expect(getPreparation(100, 0.4, 20)).toBe(224);
     expect(getPreparation(75, 0.7, 20)).toBeCloseTo(204);

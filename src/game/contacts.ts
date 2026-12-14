@@ -47,9 +47,9 @@ const PIPELINE_STATUSES: ReadonlySet<Contact["status"]> = new Set([
 /**
  * Spinta verso il Consiglio (10/10, first school only, for the tutorial): from
  * the first Torneo Scolastico, every month without 8 collaborators adds 5% to
- * the Ultra Raro appearance, with no cap. The whole sum shrinks by 12,5% for
- * every Ultra Raro or Leggendario waiting for the email, in a trial or
- * enrolled: at 8 it is zero, but it keeps growing behind and comes back if
+ * the Ultra Raro appearance, with no cap. The bonus tapers to zero at 12
+ * Ultra Rari or Leggendari waiting for the email, in a trial or
+ * enrolled. It keeps growing behind and comes back if
  * some of them are lost. `extraPipeline` counts those met in the same batch.
  */
 export function getCouncilBoost(
@@ -57,7 +57,8 @@ export function getCouncilBoost(
   extraPipeline = 0,
 ): number {
   const startMonth = state.tournaments.firstSchoolTournamentMonth;
-  if (state.network.schoolCount > 0 || startMonth === undefined || state.collaborators.length >= 8) return 0;
+  if (state.network.schoolCount > 0 || startMonth === undefined ||
+      state.collaborators.length >= GAME_CONFIG.collaboratorAggregateUnlockCount) return 0;
   const steps = Math.floor((state.school.currentMonth - startMonth) / GAME_CONFIG.councilBoostMonthsPerStep);
   if (steps <= 0) return 0;
   let pipeline = extraPipeline;
@@ -65,7 +66,7 @@ export function getCouncilBoost(
     if ((contact.rarity === "ultra-rare" || contact.rarity === "legendary") &&
       PIPELINE_STATUSES.has(contact.status)) pipeline += 1;
   }
-  return steps * GAME_CONFIG.councilBoostPerStep * Math.max(0, 1 - pipeline * 0.125);
+  return steps * GAME_CONFIG.councilBoostPerStep * Math.max(0, 1 - pipeline / GAME_CONFIG.councilCandidateTarget);
 }
 
 /** Leggendari enrolled, waiting for the email or in a trial (a failed trial frees the slot). */

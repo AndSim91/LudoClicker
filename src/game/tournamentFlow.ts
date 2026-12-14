@@ -12,7 +12,7 @@ import { getGameYear } from "./calendar";
 import { createChroniclesVictoryChallenge } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
 import { makeGameId } from "./ids";
-import { isGameAreaUnlocked } from "./progression";
+import { hasPrestigeTitle, isGameAreaUnlocked } from "./progression";
 import { isAcademyTappaOpen } from "./tutorialProgress";
 import { unlockTournamentsIfEligible } from "./unlocks";
 import { nextRandom } from "./random";
@@ -253,11 +253,16 @@ export function applyTournamentResult(
     Boolean(arenaWinner?.ownedContactId || styleWinner?.ownedContactId);
   const ordinaryTournamentWon = didSchoolWinOrdinaryTournament(resolvedResult);
   const chroniclesKeyEarned = didSchoolEarnChroniclesKey(resolvedResult);
+  // Dalla seconda stagione, chi partecipa ai primi due tornei impara più in fretta
+  // fino al primo titolo. Il risultato della gara appena disputata resta invariato.
+  const experienceGain = state.network.schoolCount === 0 && !hasPrestigeTitle(state) &&
+    resolvedResult.season >= 2 && (resolvedResult.level === "school" || resolvedResult.level === "academy")
+    ? 2 : 1;
   let nextState: GameState = {
     ...state,
     randomSeed: nextSeed,
     contacts: state.contacts.map((contact) => participatingOwnedIds.has(contact.id)
-      ? { ...contact, tournamentExperience: (contact.tournamentExperience ?? 0) + 1 }
+      ? { ...contact, tournamentExperience: (contact.tournamentExperience ?? 0) + experienceGain }
       : contact),
     tournaments: {
       ...state.tournaments,

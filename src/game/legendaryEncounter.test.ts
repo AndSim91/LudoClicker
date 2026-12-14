@@ -62,16 +62,17 @@ describe("Spinta verso il Consiglio (10/10)", () => {
   const boost = (patch: object = {}, extra = 0) =>
     getCouncilBoost({ ...base, ...patch } as unknown as Parameters<typeof getCouncilBoost>[0], extra);
 
-  it("+5% ogni mese dal primo Scolastico, −12,5% del totale per Ultra Raro o Leggendario in arrivo o iscritto", () => {
+  it("riduce la spinta di un dodicesimo per candidato, compresi quelli dello stesso evento", () => {
     // 9 mesi = 45%; 3 potenziali (1 Leggendario iscritto, 1 Ultra Raro in coda, 1 in prova).
-    expect(boost()).toBeCloseTo(0.45 * 0.625);
-    expect(boost({}, 2)).toBeCloseTo(0.45 * 0.375);
+    expect(boost()).toBeCloseTo(0.45 * 9 / 12);
+    expect(boost({}, 2)).toBeCloseTo(0.45 * 7 / 12);
     expect(boost({ school: { currentMonth: 10 } })).toBe(0);
   });
 
-  it("a 8 potenziali è zero ma continua a crescere: torna se qualcuno si perde", () => {
-    expect(boost({}, 5)).toBe(0);
-    expect(boost({ school: { currentMonth: 50 } }, 4)).toBeCloseTo(2 * 0.125);
+  it("a 8 candidati aiuta ancora, a 12 si ferma e torna se qualcuno si perde", () => {
+    expect(boost({}, 5)).toBeCloseTo(0.45 / 3);
+    expect(boost({}, 9)).toBe(0);
+    expect(boost({ school: { currentMonth: 50 } }, 8)).toBeCloseTo(2 / 12);
   });
 
   it("niente bonus prima dello Scolastico, dopo la prima scuola o con 8 collaboratori", () => {

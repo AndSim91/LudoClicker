@@ -1,5 +1,4 @@
-import { getFormBonusMultiplier } from "../../game/reputation";
-import { getOfficialStatsVisibilityTier, isCourseXUnlocked } from "../../content/upgrades";
+import { getOfficialStatsVisibilityTier } from "../../content/upgrades";
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import {
@@ -20,7 +19,7 @@ import {
 } from "../../game/tournamentSimulation";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState, TournamentLevel, TournamentResult } from "../../game/types";
-import { TournamentRecap } from "./TournamentRecap";
+import { TournamentRecapPanel } from "./TournamentRecapPanel";
 import {
   findUpcomingTournament,
   formatTournamentCountdown,
@@ -47,6 +46,8 @@ function haveSameTournamentOverviewState(left: GameState, right: GameState): boo
     left.school.name === right.school.name &&
     left.school.city === right.school.city &&
     left.upgrades["talent-eye"] === right.upgrades["talent-eye"] &&
+    left.upgrades["project-x"] === right.upgrades["project-x"] &&
+    left.network.reputationUpgrades === right.network.reputationUpgrades &&
     left.collaborators.length === right.collaborators.length &&
     left.collaborators.every((collaborator, index) => {
       const current = right.collaborators[index];
@@ -89,16 +90,15 @@ export function TournamentOverview({ state: stateOverride, onOpenResult }: Tourn
     [state.collaborators],
   );
   const statsTier = getOfficialStatsVisibilityTier(state.upgrades);
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const teamEntryByContactId = useMemo(() => new Map(
     state.contacts.map((contact) => {
       const collaborator = collaboratorsByContactId.get(contact.id);
       const forms = collaborator?.forms ?? contact.forms;
-      const preparation = getContactPreparation(contact, forms, courseXUnlocked, collaborator, getFormBonusMultiplier(state));
+      const preparation = getContactPreparation(contact, forms, ratingCourseX, collaborator, ratingFormBonus);
       const visible = hasUnlockedOfficialStats(forms, statsTier);
       return [contact.id, { contact, preparation, visible }] as const;
     }),
-  ), [collaboratorsByContactId, courseXUnlocked, state.contacts, statsTier]);
+  ), [collaboratorsByContactId, ratingCourseX, ratingFormBonus, state.contacts, statsTier]);
   const delegation = delegationContactIds.flatMap((contactId) => {
     const entry = teamEntryByContactId.get(contactId);
     return entry?.contact.status === "enrolled" ? [entry] : [];
@@ -235,7 +235,7 @@ export function TournamentOverview({ state: stateOverride, onOpenResult }: Tourn
         </section>
 
         {selectedRow?.shown ? (
-          <TournamentRecap
+          <TournamentRecapPanel
             key={selectedRow.shown.id}
             result={selectedRow.shown}
             previousSeason={Boolean(selectedRow.previous)}
