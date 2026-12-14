@@ -113,6 +113,7 @@
 :root[data-theme="dark"] body,
 :root[data-theme="dark"] .application-shell,
 :root[data-theme="dark"] .command-bar,
+:root[data-theme="dark"] .folder-pane,
 :root[data-theme="dark"] .message-list,
 :root[data-theme="dark"] .list-tabs,
 :root[data-theme="dark"] .composer,
@@ -266,12 +267,16 @@
   background: linear-gradient(rgb(1 20 34 / 45%), rgb(1 20 34 / 45%)), var(--onde-page);
 }
 
-/* The wave rises behind the empty lower half of the folders. The asset fades to
-   transparent at both ends, so it never sits behind the footer text. */
-:root[data-theme="dark"] .folder-pane {
-  background:
-    url("/assets/onde-wave-strip.webp") center bottom 40px / 100% auto no-repeat,
-    var(--onde-page);
+/* Keep the wave above the school name and clear of the folder shortcuts. */
+@media (min-height: 600px) {
+  :root[data-theme="dark"] .folder-note::before {
+    content: "";
+    display: block;
+    aspect-ratio: 5 / 4;
+    margin: 0 -17px 10px; /* Extend through the note and pane padding (8px + 9px). */
+    background: url("/assets/onde-wave-pixel.webp") center / 100% auto no-repeat;
+    mask-image: linear-gradient(transparent, black 22% 78%, transparent);
+  }
 }
 
 :root[data-theme="dark"] .rail-item:hover,
