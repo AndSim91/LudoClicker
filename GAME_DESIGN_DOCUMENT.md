@@ -62,15 +62,12 @@ seguendo il percorso `1 → X → 2 → Y → 3/4/5 → 6 → 7` (il Corso X esi
 dopo l'acquisto del relativo Percorso Segreto) e i tre rami Spada Lunga, Staffa
 e Doppia spada corta.
 
-Raggiunti i requisiti di Fama, collaboratori, eventi completati e una vittoria
-(Arena o Stile) di un proprio atleta alla Champion's Arena, al giocatore viene
-proposto di trasferirsi e fondare una nuova scuola, scegliendone nome, città e colore.
-Questa è la meccanica di prestigio: una parte dei progressi locali riparte,
-mentre la Reputazione, la rete delle scuole fondate e le scoperte
-forniscono bonus permanenti. Il gioco non ha un finale e può continuare
-indefinitamente.
-
-> **Da implementare:** la fondazione esiste solo come azione del motore (`FOUND_SCHOOL`): il messaggio di offerta rimanda alle Impostazioni, ma nessuna schermata permette di inserire i dati e confermare il trasferimento.
+Un titolo Accademico in Arena o Stile apre il **Network**. Da qui il
+giocatore può fondare una nuova scuola, sceglierne nome e città e spendere i
+punti Reputazione. Un'eventuale prova di un Leggendario Segreto deve prima
+concludersi. La fondazione, detta anche prestigio, azzera i progressi locali
+e conserva i vantaggi di carriera (§ 17). Dopo la vittoria contro Cthulhu
+la partita continua in modalità libera (§ 17.7).
 
 ---
 
@@ -133,9 +130,9 @@ Il giocatore deve sentirsi contemporaneamente:
    compaiono soltanto quando il giocatore raggiunge traguardi comprensibili o
    completa speciali comunicazioni interne manuali. Nella scuola iniziale:
    Upgrade e Scuola dopo il primo iscritto, Contatti dalla prima Fama, Eventi
-   dopo la prima missione «Inviti in partenza» (2 email inviate), Tornei da 6 di
-   Fama; dalla seconda
-   scuola in poi tutte le aree principali sono aperte fin dall'inizio.
+   dopo la prima missione «Inviti in partenza» (3 email, compresa quella del
+   tutorial). Dalla seconda scuola Eventi è già disponibile. In ogni scuola
+   Tornei si apre con 8 atleti con la Forma 1.
 
 ### 2.3 Tono
 
@@ -424,10 +421,10 @@ attivo prima del primo titolo Accademico, con molti Ultra Rari.
 - Dal mese del primo Torneo Scolastico (fine della 1ª tappa della storia,
   `tournaments.firstSchoolTournamentMonth`), ogni mese senza 8 collaboratori
   aggiunge il 5% alla comparsa degli Ultra Rari, senza tetto
-  (`getCouncilBoost` in `contacts.ts`). Il totale si riduce del 12,5% per ogni
-  Ultra Raro o Leggendario in coda per l'email, in prova o iscritto: a 8 è zero,
-  ma continua a crescere e torna attivo se qualcuno fallisce la prova o non si
-  presenta. Con 8 collaboratori sparisce.
+  (`getCouncilBoost` in `contacts.ts`). Ogni Ultra Raro o Leggendario in coda
+  per l'email, in prova o iscritto riduce il bonus di un dodicesimo del totale.
+  A 12 candidati il bonus si azzera e può tornare se qualcuno fallisce la
+  prova. Raggiunti gli 8 collaboratori effettivi la spinta termina.
 - Finché non ci sono 8 collaboratori, la prossima email va prima agli Ultra Rari
   e ai Leggendari in coda (A.N.D.E.R. li mette in cima alla posta,
   `startNextCampaign` in `emailFlow.ts`).
@@ -1162,13 +1159,12 @@ richiesta); nei testi si dice «spada illuminata» o «spada luminosa», mai
 | Milan Games Week & Cartoomics | 600 · 2 scuole |    €20.000 | 20,00 |        50 |   100 |  1.000 | 36 mesi    |    altissima |
 | Romics                        | 700 · 3 scuole |    €25.000 | 24,00 |        60 |   120 |  1.200 | 36 mesi    |    altissima |
 | Napoli Comicon                | 800 · 4 scuole |    €30.000 | 26,75 |        70 |   140 |  1.400 | 36 mesi    |    altissima |
-| Evento Televisivo Rai         | 900 · 6 scuole |    €40.000 | 30,00 |        30 |    40 |    400 | 48 mesi    |    altissima |
-| Japan Expo                    | 1.000 · 8 scuole |  €60.000 | 35,00 |        90 |   180 |  1.800 | 48 mesi    |    altissima |
-| Gamescom                      | 1.250 · 10 scuole | €80.000 | 40,00 |       110 |   220 |  2.200 | 60 mesi    |    altissima |
-| San Diego Comic-Con           | 1.500 · 13 scuole | €120.000 | 45,00 |      130 |   260 |  2.600 | 72 mesi    |    altissima |
-| Viaggio nel passato           | 2.000 · 16 scuole | €250.000 | 60,00 |      100 |   300 |  3.000 | 96 mesi    |    altissima |
-| Eldorado                      | 3.500 · 20 scuole | €500.000 | 75,00 |      200 |   500 |  5.000 | 120 mesi   |    altissima |
-| Sfida a Cthulhu               |     500 | €1.000.000 | 50,00 |     1.000 | 1.000 | 10.000 | 120 mesi   |    altissima |
+| Evento Televisivo Rai         | 900 · 5 scuole |    €40.000 | 30,00 |        30 |    40 |    400 | 48 mesi    |    altissima |
+| Japan Expo                    | 1.000 · 6 scuole |  €60.000 | 35,00 |        90 |   180 |  1.800 | 48 mesi    |    altissima |
+| Gamescom                      | 1.250 · 7 scuole | €80.000 | 40,00 |       110 |   220 |  2.200 | 60 mesi    |    altissima |
+| San Diego Comic-Con           | 1.500 · 8 scuole | €120.000 | 45,00 |      130 |   260 |  2.600 | 72 mesi    |    altissima |
+| Viaggio nel passato           | 2.000 · 9 scuole | €250.000 | 60,00 |      100 |   300 |  3.000 | 96 mesi    |    altissima |
+| Eldorado                      | 3.500 · 10 scuole | €500.000 | 75,00 |      200 |   500 |  5.000 | 120 mesi   |    altissima |
 
 **Quattro livelli di eventi** (decisione del 06/10). Gli eventi **locali**
 (dal Volantinaggio al Megacon Genova) si aprono con la Fama in ogni scuola.
@@ -1176,16 +1172,13 @@ Gli eventi **nazionali** (Lucca, Milan Games Week, Romics, Napoli Comicon,
 Evento Televisivo Rai), **internazionali** (Japan Expo, Gamescom, San Diego
 Comic-Con) e **assurdi** (Viaggio nel passato, Eldorado) chiedono in più un
 numero di scuole già fondate (`requiredNetworkSchools`), come il Network
-dell'Ordine: ogni nuova scuola apre qualcosa di nuovo fino alla ventesima. La
+dell'Ordine. Ogni prestigio apre un altro evento fino al decimo. La
 regola è unica (`isAcquisitionEventUnlocked`) per avvio, automazione e pagina.
 Il restyling della pagina Eventi, quando gli eventi visibili saranno molti, è
 da progettare con un concept.
 
-La **Sfida a Cthulhu** non si apre con la Fama: richiede un potenziamento
-segreto (decisione del 06/10, `requiresSecretUpgrade` in `events.ts`). Il suo
-obiettivo segreto non esiste ancora, quindi per ora l'evento non è mai
-disponibile; di conseguenza anche ToccoDiGilo, che si scopre completando la
-Sfida, resta per ora irraggiungibile.
+La vecchia spedizione a R'lyeh resta nei dati per compatibilità con i
+salvataggi. È esclusa dall'elenco. La sfida si gioca nei Tornei Open (§ 17.7).
 
 Un cooldown basato sul calendario scade all'inizio del mese di destinazione,
 anche quando il calendario viene avanzato dagli strumenti Admin.
@@ -1251,7 +1244,6 @@ Le distribuzioni base sono:
 | San Diego Comic-Con           | 25%: 36–40; 50%: 43–47; 25%: 50–54     |
 | Viaggio nel passato           | 25%: 50–55; 50%: 58–62; 25%: 65–70     |
 | Eldorado                      | 25%: 60–66; 50%: 70–80; 25%: 84–90     |
-| Sfida a Cthulhu               | 25%: 40–44; 50%: 48–52; 25%: 56–60     |
 
 Gli intervalli sono uniformi: per esempio, una fascia 2–3 sceglie 2 o 3 con la
 stessa probabilità. La ricompensa estratta viene normalizzata stocasticamente
@@ -2627,10 +2619,8 @@ dopo (il livello acquistato invece si azzera con la fondazione).
   «Percorso Segreto scoperto» e il nodo diventa acquistabile a 1 €. La scoperta
   resta valida in tutte le scuole fondate dopo: lì Corso X è acquistabile a 1 €
   fin da subito (`reptileUnlock.ts`, `reptileFlow.ts`).
-- **ToccoDiGilo** si scopre portando a termine l'evento **Sfida a Cthulhu**
-  (1.000.000 €, sblocco a 500 iscritti). Arriva il messaggio «Percorso Segreto:
-  ToccoDiGilo» e il nodo diventa acquistabile; la scoperta resta valida nelle
-  scuole fondate dopo (`eventFlow.ts`).
+- **ToccoDiGilo** si scopre alla prima vittoria su Cthulhu nei Tornei Open.
+  Un messaggio annuncia il percorso. La scoperta resta nelle scuole successive.
 
 | Percorso dopo la scoperta | Effetto | Prezzo | Indizio prima della scoperta |
 | --- | --- | ---: | --- |
@@ -2675,7 +2665,7 @@ L'interfaccia non mostra tutti i sistemi dall'inizio. La sequenza attuale è:
 | ------------------------------------------ | ------------------------------------------------------------------------ |
 | Avvio                                      | Posta (composizione, Posta in arrivo, Posta inviata), Impostazioni, 5 contatti iniziali, 6 spade |
 | Prima email inviata                        | messaggio “Inviata la prima email!”; la prima email garantisce una prova |
-| Prima missione “Inviti in partenza” (2 email dopo il tutorial) | pagina Eventi con il Volantinaggio gratuito               |
+| Prima missione “Inviti in partenza” (3 email incluso il tutorial) | pagina Eventi con il Volantinaggio gratuito               |
 | Prima prova prenotata                      | scena di tutorial sulle lezioni di prova in La mia giornata             |
 | Primo iscritto                             | Euro e quote associative, pagine Scuola e Upgrade (tutti i rami pubblici) |
 | 10 iscritti di picco (in ogni scuola)      | Forme e Area Istruttore dei Collaboratori                                |
@@ -2771,12 +2761,12 @@ colonna per nodo.
 | 1 · 2 · 3 · 4 · 5 | Il tempo è denaro | velocità del gioco a scelta: L1 fino a 2× (1 scuola fondata), L2 3× (2), L3 4× (3), L4 5× (4); L5 +10% a tutti i Fondi guadagnati (5) | 25.000 / 150.000 / 500.000 / 1.000.000 / 2.000.000 € |
 | 2 | Scambio di Istruttori | +10% velocità di tutti i corsi per livello; massimo +50% | 20.000 / 40.000 / 80.000 / 160.000 / 320.000 € |
 | 3 | Lettere di raccomandazione | +1 punto Reputazione alla prossima fondazione per livello | 50.000 / 150.000 / 450.000 € |
-| 5 | Circuito del Network | +1% contatti dagli eventi per ogni scuola del Network, per livello | 100.000 / 200.000 / 400.000 / 800.000 / 1.600.000 € |
-| 7 | Albo dei Maestri | +10% per livello che un nuovo iscritto arrivi con la Forma 1 | 150.000 / 300.000 / 600.000 / 1.200.000 / 2.400.000 € |
-| 10 | Sponsor nazionale | +1.000 € al mese per ogni scuola del Network, per livello | 500.000 / 1.500.000 / 4.500.000 € |
-| 13 | Arena del Network | +5% ai valori di partenza di Arena e Stile dei nuovi atleti per livello | 1.000.000 / 3.000.000 / 9.000.000 € |
-| 16 | Leggende in visita | +20% probabilità di Leggendari tra i nuovi contatti per livello | 2.000.000 / 6.000.000 / 18.000.000 € |
-| 20 | Gran Consiglio | raddoppia la Reputazione della prossima fondazione | 10.000.000 € |
+| 4 | Circuito del Network | +1% contatti dagli eventi per ogni scuola del Network, per livello | 100.000 / 200.000 / 400.000 / 800.000 / 1.600.000 € |
+| 5 | Albo dei Maestri | +10% per livello che un nuovo iscritto arrivi con la Forma 1 | 150.000 / 300.000 / 600.000 / 1.200.000 / 2.400.000 € |
+| 6 | Sponsor nazionale | +1.000 € al mese per ogni scuola del Network, per livello | 500.000 / 1.500.000 / 4.500.000 € |
+| 7 | Arena del Network | +5% ai valori di partenza di Arena e Stile dei nuovi atleti per livello | 1.000.000 / 3.000.000 / 9.000.000 € |
+| 8 | Leggende in visita | +20% probabilità di Leggendari tra i nuovi contatti per livello | 2.000.000 / 6.000.000 / 18.000.000 € |
+| 9 | Gran Consiglio | raddoppia la Reputazione della prossima fondazione | 10.000.000 € |
 
 Come gli altri Upgrade (tranne «Il tempo è denaro»), i livelli si azzerano alla fondazione: Lettere di
 raccomandazione e Gran Consiglio valgono per la fondazione della scuola in cui
@@ -4346,72 +4336,88 @@ livello 5 di «Il tempo è denaro», § 10.13) e si somma alle entrate mensili
 (`getMonthlyOperationalIncome`); il riepilogo delle entrate la mostra come
 «Network delle Onde».
 
-### 17.7 Finale: L'Ordine completo (proposta, 09/12/2026)
+### 17.7 L'Ordine completo a R'lyeh
 
-> **Proposta, da implementare.** Il gioco oggi non ha un finale: continua
-> all'infinito (§ 1, § 17.6). Questo finale di collezione dà un traguardo
-> alla carriera e un motivo al prestigio, senza inventare una nuova grind:
-> riusa solo sistemi, soglie e trofei che esistono già.
+Il **Network** conta le stelle della costellazione e le schede complete
+dei Leggendari Segreti del Ludodex. Per rivelare la sfida servono entrambe.
 
-**Titolo:** L'Ordine completo.
+- La sede madre illumina la prima stella. Dieci prestigi accendono altre
+  24 stelle in sezioni simmetriche da 3, 2, 2, 2, 3, 4, 2, 2, 2 e 2 punti.
+  La mappa continua ad accogliere nuove scuole anche dopo il completamento.
+- Dei 24 Segreti, 22 devono essere stati iscritti almeno una volta nella
+  carriera. Per Panico e Maggi, che rimangono esterni, serve una vittoria
+  contro di loro. I Leggendari ordinari non incidono sullo sblocco.
 
-**Requisiti (in carriera, non in una singola scuola):**
+Compare **Cthulhu** in **Tornei → Open** con un collegamento dal Network.
+La squadra comprende sei iscritti distinti con la Forma 1. Si sommano
+separatamente i valori da torneo dei sei, compresi Forme, titoli, esperienza
+e Reputazione. Le somme prima dell'arrotondamento devono superare la
+potenza di Cthulhu, **99.999 sia in Arena sia in Stile**. In partita il suo
+valore rimane nascosto dietro **?????**. Due barre colorate mostrano
+un'indicazione approssimativa della forza della squadra, senza percentuali.
 
-- **Network a 20 scuole** (`network.schoolCount = 20`). È già il tetto
-  naturale del gioco: l'ultimo evento, Eldorado, chiede 20 scuole fondate
-  (§ 8.1), costa 500.000 € e attira 5.000 persone. A 20 scuole non si apre
-  più niente di nuovo.
-- **Ludodex: 22 Leggendari iscritti almeno una volta**
-  (`getEverEnrolledLegendaryIds`, traguardo «Collezionista di leggende»,
-  soglie 5 / 15 / 22). Il Ludodex ha 32 schede numerate (#001–#032: 8
-  standard e 24 Segreti), ma non tutti sono reclutabili: Panico e Maggi,
-  per esempio, si scoprono solo con una sconfitta. La soglia è 22, il tetto
-  del traguardo esistente, non 32.
-- **14 Leggendari Segreti reclutati** (traguardo «Cacciatore di Segreti»,
-  soglie 1 / 5 / 14). Anche qui la soglia è il tetto del traguardo
-  esistente, non tutti i 24 Segreti.
+L'Ordine gareggia come un solo partecipante con le Forme conosciute da
+almeno uno dei sei e la media delle loro esperienze individuali, ciascuna
+limitata a 20. Il Grande Antico ha le Forme e l'esperienza delle Chronicles.
+Ogni tentativo disputa una finale Open con condizione di giornata, assalti
+al meglio dei cinque e quattro giudici di Stile. Per vincere bisogna anche
+prevalere sia negli assalti sia nel voto della giuria. Il pareggio è una
+sconfitta. La sequenza casuale avanza solo al lancio della sfida.
 
-**Sblocco.** Quando i tre requisiti sono soddisfatti, Eldorado non è più
-un evento di raccolta contatti: apre la scena finale animata (vedi sotto).
+Ogni tentativo costa **666 €** disponibili. Le sfide sono illimitate, anche
+dopo una vittoria. Tra due tentativi passano almeno **sei mesi di gioco**,
+comprese le frazioni di mese. Una fondazione conserva l'attesa residua.
 
-**La scena finale (decisione di Andrea, 09/12/2026).** Non una finestra di
-testo lunga e non una schermata con mappa e statistiche, ma una scena
-animata più lunga delle altre scene animate del gioco, nello stile di
-quelle esistenti:
+Alla sconfitta il ruggito rompe tutte le lame della scuola, comprese quelle
+impegnate. I sei atleti fuggono lasciando a terra le spade della palestra.
+I fasci luminosi rimangono interi anche quando la scuola registra il danno.
 
-- grafica 2D in stile Pokémon del Game Boy, vista dall'alto;
-- personaggi in abiti LudoSport, in cerchio, che fanno il saluto con le
-  spade in alto, come nelle foto del saluto in cerchio che si trovano
-  online;
-- un testo semplice: avete raggiunto il traguardo, avete completato il
-  gioco (testo esatto da decidere);
-- titoli di coda brevi, con musica 8-bit in stile Game Boy in sottofondo
-  (musica da decidere con calma);
-- tasto Salta sempre presente durante tutta la scena;
-- alla fine dell'animazione, un solo pulsante: «Continua in modalità
-  libera».
+Le scene di vittoria e sconfitta mostrano il verdetto e i sei nomi della
+squadra, senza i punteggi delle due discipline.
 
-**Dopo il finale.** Il gioco continua in modalità libera, con un
-distintivo dorato sulla mappa del Network. Nessun contenuto si blocca:
-il finale è una chiusura, non un muro.
+Alla prima vittoria Cthulhu sprofonda, si scopre ToccoDiGilo e si torna
+al porto di Genova. I sei atleti si riuniscono in cerchio e incrociano le
+spade sopra lo stemma dell’Ordine disegnato a terra. Il saluto resta
+in posa fino al clic su **Avanti**. Con le animazioni ridotte e in modalità
+Outlook il tasto è subito disponibile.
 
-**Perché collezione e non competizione.** Il prestigio chiede di rifare
-tutto da capo, con requisiti che crescono a ogni ciclo, per un bonus che
-si sente poco (§ 17.5–17.6). Con questo finale ogni fondazione avvicina
-alle 20 scuole e porta nuovi Leggendari Segreti, invece di essere solo
-un reset.
+All’apertura dei titoli le 25 stelle diventano lo stemma dell’Ordine. I titoli
+di coda ringraziano i sette tester, gli otto Leggendari e i 24 Leggendari
+segreti in ordine di Ludodex, compresi quelli che non si iscrivono.
+Per i segreti il titolo e il ringraziamento restano fermi mentre scorrono
+tre gruppi di otto nomi. Con la rosa attuale i titoli durano 55 secondi.
 
-**Da definire in implementazione:** testo esatto del completamento,
-musica 8-bit della scena e dei titoli di coda, posizione del distintivo
-dorato, e se il completamento del Ludodex debba contare le schede
-scoperte (32) oltre agli iscritti (22).
+Dopo due secondi di apertura e cinque pagine da sei secondi, i **Ringraziamenti
+speciali** occupano nove secondi. Ai lati compaiono i loghi di
+[Lama di Luce](https://lamadiluce.it/wp-content/uploads/2025/10/lamadiluce-wield-your-imagination_MOD.png)
+e della Society of LudoSport Masters. Al centro lo stemma delle Onde lascia
+il posto al logo dei vent’anni di LudoSport, poi ritorna per le statistiche.
+I tre file sono inclusi nel gioco e non richiedono collegamenti a siti esterni.
 
-**Stato implementazione (09/12/2026):** Fase 0 completata
-(`src/game/finale.ts`, `isOrdineCompletoUnlocked`, stato `finale:
-{ completato, sbloccatoAt? }`, migrazione v118 → v119). La Fase 1
-implementa la scena animata descritta sopra; `finale.completato` va
-messo a `true` solo alla fine della scena (o al Salta), non alla sua
-apertura.
+Gli ultimi quattordici secondi sono dedicati al saluto al giocatore. A partire da «Grazie
+per aver giocato a LudoClicker» compaiono quattro frasi ben distanziate,
+ciascuna in un corpo più piccolo della precedente.
+La schermata resta leggibile fino a quando il giocatore decide di proseguire.
+
+Ai lati dello stemma appaiono gli anni di gioco completati (i mesi se è passato
+meno di un anno), le scuole aperte compresa la prima, l’atleta più forte
+della scuola attuale e le vittorie al Torneo della Superba. Per scegliere
+l’atleta si sommano Arena e Stile. Si mostra solo il nome, con un ❤️ accanto
+se il primo classificato è il Leggendario Segreto Marco Palena. Il cuore
+compare soltanto nelle statistiche finali, anche rivedendole dalla LudoWiki.
+La prima vittoria al Reptile sblocca la Superba ed è esclusa dal
+conteggio. A ogni prestigio si conservano i mesi trascorsi, frazioni comprese,
+e le vittorie registrate nell’albo. Se il salvataggio precede questi contatori,
+per tempo e vittorie si indica la prima scuola di cui si dispone dello storico.
+
+Dopo la vittoria si può rivedere il finale in **LudoWiki → Scene** con i dati
+aggiornati all’apertura dei titoli. In modalità Outlook e con animazioni ridotte
+i nomi si leggono scorrendo l’elenco. Chiudendo o saltando i titoli di coda si
+ottiene il distintivo sulla mappa e si continua in modalità libera.
+
+Il salvataggio v120 mantiene i finali già completati, annulla la vecchia
+scena in attesa e registra tentativi, vittorie, ultimo esito e data della
+prossima possibilità. Eldorado segue sempre le regole ordinarie (§ 8.1).
 
 ---
 
@@ -5048,6 +5054,14 @@ difficoltà (tolto `superbaDifficultyMultiplier`).
 | Automazione percepibile    |               30–60 minuti |
 | Primo prestigio            | 60–90 minuti attivi        |
 
+Dal 14/12/2026, solo nella prima scuola e dalla seconda stagione, ogni
+partecipante allo Scolastico o all'Accademico riceve 2 punti esperienza a
+gara fino al primo titolo Accademico incluso. I punti valgono dalla gara
+successiva. Per gli altri tornei e nelle scuole successive resta 1 punto.
+Su cinque partite simulate con strategia media (semi 1–5) la mediana del
+primo prestigio passa da 104 a 78,5 minuti, con un caso a 92 minuti. Con
+strategia competitiva sugli stessi semi passa da 88 a 76 minuti.
+
 Scuola in cui un giocatore medio deve poter vincere ogni torneo per la prima
 volta (Andrea, 14/10/2026; misurata con il motore di test, `npm run motore`):
 
@@ -5646,21 +5660,17 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   si vedono una volta per partita, come i tutorial; dalla v103 chi ha già il
   settore aperto, o ne ha già visto il tutorial in una scuola precedente, le
   segna come viste. Entrambe sono anche nella galleria della LudoWiki;
-- **la costellazione dell'Ordine**, che torna **a ogni fondazione** (dal
-  04/10; prima solo alla prima). Ogni sede è una stella e le stelle disegnano il
-  simbolo dell'Ordine dello stendardo: la Sede madre è la punta, poi la lama, la
-  fiamma interna e le onde alla base, a coppie sinistra/destra. Bastano **25
-  stelle**: la Sede madre e le ultime 24 scuole della mappa del Network (la mappa
-  resta a 50). Le stelle da accendere si vedono già in filigrana; quelle accese
-  sono più grandi e luminose quanta più Fama aveva la scuola (spente se il
-  salvataggio non l'ha registrata). La nuova sede si accende in oro con il suo
-  nome; la venticinquesima chiude il simbolo («Simbolo completo») e lo fa
-  brillare, dalla ventiseiesima la nuova stella si accende sopra la punta e le
-  sedi più vecchie sono contate a parte («+N sedi»). Titolo con l'ordinale
-  («L'undicesima sede dell'Ordine»), testo con la Fama della scuola lasciata e
-  il Leggendario che segue. In Outlook l'avviso ha la riga «Stelle del simbolo
-  10 → 11 di 25». Codice: `FoundationArt.tsx` e `constellation.ts` in
-  `src/features/moments/`, accodata da `foundSchool` senza passare da `seen`;
+- **la costellazione dell'Ordine**, che torna **a ogni fondazione**.
+  La sede madre accende la punta. Ogni nuova sede illumina in oro una
+  sezione simmetrica del simbolo, lungo la lama, la fiamma interna e le
+  onde. La Fama della sede determina la luminosità dei suoi punti. Le
+  stelle da accendere si vedono in filigrana. L'undicesima sede chiude
+  il simbolo con tutte le 25 stelle. Da quel momento la sede nuova si
+  illumina sopra la punta, conservando il simbolo completo. La mappa
+  mantiene il limite di 50 sedi. La scena riporta l'ordinale, la Fama
+  della scuola lasciata e il Leggendario che segue. In Outlook compare
+  il conteggio delle stelle, ad esempio «23 → 25 di 25». La geometria è in
+  `src/content/constellation.ts`, la scena in `FoundationArt.tsx`.
 - **Inflazione di Luce**, che torna **a ogni aumento** (al massimo una
   volta l'anno, a settembre): in Modalità Onde cade dall'alto un decreto su carta
   bollata con la testata di Lama di Luce (tre spade incrociate verde, bianca e
@@ -6231,7 +6241,7 @@ completa:
 12. elenco iniziale degli eventi e dei luoghi reali di Genova (oggi 23 eventi
     in `src/content/events.ts`, quasi tutti in luoghi reali della Liguria e
     oltre, dal Volantinaggio nel centro di Genova a Lucca Comics & Games e Milan
-    Games Week; fa eccezione la Sfida a Cthulhu, ambientata a R'lyeh);
+    Games Week),
 13. nomi e comportamento definitivo delle spade reali;
 14. elementi esatti mantenuti o azzerati dal prestigio (oggi la logica conserva
     Fama, traguardi, statistiche, messaggi, obiettivo breve, stato dei
