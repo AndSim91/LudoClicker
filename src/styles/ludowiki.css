@@ -1286,7 +1286,7 @@
 
 /* LudoWiki › Scene: the moments already seen, replayable (concept A, bacheca). */
 .scenes-section {
-  min-height: 0;
+  max-height: 100%;
   overflow-y: auto;
   padding: 20px 4px 40px;
 }
