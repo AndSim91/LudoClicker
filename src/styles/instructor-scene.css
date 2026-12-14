@@ -254,7 +254,7 @@
 }
 
 /* ---- Istruttore a riposo (13/10): sword tricks at random, A B D E I of the concepts ----
-   Shoulder at the box centre, hand at 64% 56%. Every trick starts and ends in guard. */
+   The instructor's sleeve pivots at (x + 6, 106), the hand at (x + 14, 116). */
 .iscene-idle-arm,
 .iscene-idle-toss,
 .iscene-idle-spin,
@@ -263,7 +263,8 @@
   inset: 0;
 }
 
-.iscene-idle-arm { transform-origin: 50% 50%; }
+.is-instructor > .iscene-arm,
+.iscene-idle-arm { transform-origin: 56% 46%; }
 .iscene-idle-spin,
 .iscene-idle-ghost { transform-origin: 64% 56%; }
 .iscene-idle-ghost { transform: rotate(var(--g)); }

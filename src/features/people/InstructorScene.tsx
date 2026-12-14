@@ -3,7 +3,7 @@ import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages"
 import type { FormId } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
 import { ATHLETE_INK, athleteBody } from "./athleteShape";
-import { Sleeve, TrouserDetails, Uniform } from "./instructorUniform";
+import { Sleeve, Trousers, Uniform } from "./instructorUniform";
 import {
   ROUND_BACK_MS,
   ROUND_STOP_MS,
@@ -132,39 +132,41 @@ function Pupil({ student, level }: { student: SceneStudent; level: KataLevel }) 
   );
 }
 
+function StandingInstructor({ x, tunic }: { x: number; tunic: string }) {
+  return (
+    <svg viewBox={boxView(x)} aria-hidden="true">
+      <Trousers x={x} />
+      <Uniform x={x} f={1} color={tunic} />
+      <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
+    </svg>
+  );
+}
+
 function Instructor({ x, tunic, level }: { x: number; tunic: string; level: KataLevel }) {
   const hand = x + 14;
   return (
-    <FigureBox x={x}>
-      <svg viewBox={boxView(x)} aria-hidden="true">
-        <path className="iscene-limb" d={athleteBody(x)} />
-        <TrouserDetails x={x} />
-        <Uniform x={x} f={1} color={tunic} />
-        <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-      </svg>
+    <FigureBox x={x} className="is-instructor">
+      <StandingInstructor x={x} tunic={tunic} />
       <Arm x={x} f={1} level={level} delay={0}>
-        <path className="iscene-limb" d={`M${x} 110 L${hand} 116`} />
-        <Sleeve shoulder={[x, 110]} hand={[hand, 116]} f={1} />
+        <Sleeve x={x} hand={[hand, 116]} />
         <Blade x1={hand} y1={116} x2={hand + 4} y2={77} color={INSTRUCTOR_BLADE} />
       </Arm>
     </FigureBox>
   );
 }
 
-/** Walking between the rows, blade off, two leg frames (athleteWalk). */
+/** Keep both steps behind the hanging front panel of the kimono. */
 function Walker({ x, f, tunic }: { x: number; f: 1 | -1; tunic: string }) {
   return (
     <FigureBox x={x} className="is-walking">
+      <div className="iscene-step"><svg viewBox={boxView(x)} aria-hidden="true"><Trousers x={x} f={f} /></svg></div>
+      <div className="iscene-step is-b"><svg viewBox={boxView(x)} aria-hidden="true"><Trousers x={x} f={f} closed /></svg></div>
       <svg viewBox={boxView(x)} aria-hidden="true">
-        <path className="iscene-limb" d={`M${x} 104 L${x} 128`} />
         <Uniform x={x} f={f} color={tunic} />
         <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-        <path className="iscene-limb" d={`M${x} 110 L${x + 9 * f} 124`} />
-        <Sleeve shoulder={[x, 110]} hand={[x + 9 * f, 124]} f={f} />
+        <Sleeve x={x} hand={[x + 9 * f, 124]} />
         <line x1={x + 9 * f} y1={124} x2={x + 12 * f} y2={132} stroke="#4a5866" strokeWidth={3.4} strokeLinecap="round" />
       </svg>
-      <div className="iscene-step"><svg viewBox={boxView(x)} aria-hidden="true"><path className="iscene-limb" d={`M${x} 128 L${x - 8} 150 M${x} 128 L${x + 9} 150`} /></svg></div>
-      <div className="iscene-step is-b"><svg viewBox={boxView(x)} aria-hidden="true"><path className="iscene-limb" d={`M${x} 128 L${x - 2} 150 M${x} 128 L${x + 3} 150`} /></svg></div>
     </FigureBox>
   );
 }
@@ -209,12 +211,7 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
   const trick = moving ? turn.trick : undefined;
   return (
     <FigureBox key={turn.n} x={x} className={trick ? `iscene-idle is-trick-${trick}` : "iscene-idle"}>
-      <svg viewBox={boxView(x)} aria-hidden="true">
-        <path className="iscene-limb" d={athleteBody(x)} />
-        <TrouserDetails x={x} />
-        <Uniform x={x} f={1} color={tunic} />
-        <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-      </svg>
+      <StandingInstructor x={x} tunic={tunic} />
       <div
         className="iscene-idle-arm"
         onAnimationEnd={(event) => {
@@ -222,8 +219,7 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
         }}
       >
         <svg viewBox={boxView(x)} aria-hidden="true">
-          <path className="iscene-limb" d={`M${x} 110 L${hand} 116`} />
-          <Sleeve shoulder={[x, 110]} hand={[hand, 116]} f={1} />
+          <Sleeve x={x} hand={[hand, 116]} />
         </svg>
         {trick === "i" ? [20, 40, 60].map((angle, index) => (
           <div key={angle} className="iscene-idle-ghost" style={{ "--g": `${-angle}deg`, opacity: 0.36 - index * 0.12 } as CSSProperties}>
