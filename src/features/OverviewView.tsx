@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import type { AppView } from "../components/outlook-shell/AppRail";
 import { Icon } from "../components/common/Icon";
@@ -7,8 +7,9 @@ import { useGameStateSlices } from "../game/GameStateContext";
 import type { GameSaveStatus } from "../game/saveStatus";
 import type { GameState } from "../game/types";
 import { CrashReportPanel } from "./settings/CrashReportPanel";
-import { ResetGameDialog } from "./settings/ResetGameDialog";
+import { GameDataDialog } from "./settings/GameDataDialog";
 import { SaveStatusPanel } from "./settings/SaveStatusPanel";
+import { SaveTransferRows } from "./settings/SaveTransferRows";
 
 type OverviewViewName = Extract<AppView, "settings">;
 
@@ -20,7 +21,7 @@ interface OverviewViewProps {
   view: OverviewViewName;
   state?: GameState;
   onExport: () => void;
-  onImport: (raw: string) => boolean;
+  onImport: (state: GameState) => boolean;
   onReset: () => void;
   onForceUpdate: () => void;
   saveStatus: GameSaveStatus;
@@ -53,29 +54,7 @@ export function OverviewView({
   const state = useGameStateSlices(["annual", "network", "profile", "tournaments", "version"], stateOverride);
   const showAnnualPlanning = onAnnualPlanningChange && isAnnualPlanningUnlocked(state);
   const [title, subtitle] = titles[view];
-  const [importFile, setImportFile] = useState<File | null>(null);
-  const [importStatus, setImportStatus] = useState("");
-  const importInputRef = useRef<HTMLInputElement>(null);
   const [showResetDialog, setShowResetDialog] = useState(false);
-
-  const importSave = async () => {
-    if (!importFile) return;
-
-    let raw: string;
-    try {
-      raw = await importFile.text();
-    } catch {
-      setImportStatus("Impossibile leggere il file selezionato.");
-      return;
-    }
-
-    const success = onImport(raw);
-    setImportStatus(success ? "Salvataggio importato correttamente." : "Il file non contiene un salvataggio valido.");
-    if (success) {
-      setImportFile(null);
-      if (importInputRef.current) importInputRef.current.value = "";
-    }
-  };
 
   const reset = () => {
     setShowResetDialog(false);
@@ -103,7 +82,15 @@ export function OverviewView({
                 }}
               >
                 <div><label htmlFor="settings-display-name">Nome e cognome</label><small id="settings-display-name-help">Firma usata nelle bozze e nelle nuove campagne.</small></div>
-                <input id="settings-display-name" name="displayName" aria-describedby="settings-display-name-help" required maxLength={GAME_CONFIG.profileNameMaxLength} defaultValue={state.profile.displayName} />
+                <input
+                  key={state.profile.displayName}
+                  id="settings-display-name"
+                  name="displayName"
+                  aria-describedby="settings-display-name-help"
+                  required
+                  maxLength={GAME_CONFIG.profileNameMaxLength}
+                  defaultValue={state.profile.displayName}
+                />
                 <button type="submit">Aggiorna nome</button>
               </form>
             </section>
@@ -126,18 +113,19 @@ export function OverviewView({
             <section className="settings-section" aria-labelledby="settings-data-title">
               <h2 id="settings-data-title">Dati della partita</h2>
               <div className="settings-data-row"><span><strong>Versione salvataggio</strong><small>Formato locale attualmente in uso.</small></span><b>{state.version}</b></div>
-              <div className="settings-data-row"><span><strong>Esporta salvataggio</strong><small>Scarica una copia di sicurezza in formato JSON.</small></span><button type="button" className="secondary" onClick={onExport}>Esporta salvataggio</button></div>
-              <details className="settings-import-row">
-                <summary><span><strong>Importa salvataggio</strong><small>Ripristina una copia esportata in precedenza.</small></span><Icon name="chevron" /></summary>
-                <div className="settings-import-content">
-                  <label className="import-field"><span>File JSON</span><input ref={importInputRef} type="file" accept=".json,application/json" onChange={(event) => { setImportFile(event.target.files?.[0] ?? null); setImportStatus(""); }} /></label>
-                  <button type="button" className="secondary" disabled={!importFile} onClick={importSave}>Importa salvataggio</button>
-                  {importStatus ? <p role="status" className="settings-status">{importStatus}</p> : null}
-                </div>
-              </details>
+              <SaveTransferRows onExport={onExport} onImport={onImport} />
               <div className="settings-data-row is-danger"><span><strong>Azzera partita</strong><small>Cancella tutti i progressi e ricomincia da zero.</small></span><button type="button" className="danger-link" onClick={() => setShowResetDialog(true)}>Azzera partita</button></div>
               {showResetDialog ? (
-                <ResetGameDialog onClose={() => setShowResetDialog(false)} onConfirm={reset} />
+                <GameDataDialog
+                  title="Azzera la partita?"
+                  confirmLabel="Azzera definitivamente"
+                  warning="L'azione non può essere annullata"
+                  onClose={() => setShowResetDialog(false)}
+                  onConfirm={reset}
+                >
+                  Questa azione cancella <strong>tutti i progressi</strong> della partita
+                  e ricomincia da zero.
+                </GameDataDialog>
               ) : null}
             </section>
 

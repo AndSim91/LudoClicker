@@ -44,7 +44,8 @@ import { useGameEngine } from "../game/useGameEngine";
 import { getAvailableStandardLegendaryProfiles } from "../game/legendaryAvailability";
 import { getGadgetFamilyUnitsSold } from "../game/gadgetRarity";
 import { isGameAreaUnlocked } from "../game/progression";
-import { exportGame, importGame, resetGame, saveGame } from "../game/save";
+import { pauseGameState } from "../game/gamePause";
+import { exportGame, resetGame, saveGame } from "../game/save";
 import type { ReputationSpending } from "../game/reputation";
 import {
   selectAvailableContacts,
@@ -58,6 +59,7 @@ import type {
   FormId,
   FormTrainingStartMode,
   GadgetProductId,
+  GameState,
   RockPaperScissorsChoice,
   ReptileSector,
   SchoolFoundationDetails,
@@ -486,11 +488,12 @@ export function App() {
     anchor.click();
     URL.revokeObjectURL(url);
   }, [getPersistableState]);
-  const importSave = useCallback((raw: string) => {
-    const imported = importGame(raw);
-    if (!imported) return false;
+  const importSave = useCallback((checked: GameState) => {
+    // Anche il tempo trascorso nella conferma resta fuori dai timer della partita.
+    const now = Date.now();
+    const imported = pauseGameState(checked, now);
+    if (!saveGame(imported, now)) return false;
     dispatch({ type: "REPLACE_STATE", state: imported });
-    saveGame(imported);
     return true;
   }, [dispatch]);
   const resetSave = useCallback(() => {

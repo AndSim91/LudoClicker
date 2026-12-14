@@ -1,16 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "../../components/common/Icon";
 
-/**
- * Conferma dell'azzeramento partita: una vera finestra modale, non un
- * secondo clic sullo stesso pulsante. «Azzera definitivamente» cancella
- * tutti i progressi; «Annulla» (o Esc, o un clic sullo sfondo) chiude
- * la finestra senza fare nulla.
- */
-export function ResetGameDialog({
+export function GameDataDialog({
+  title,
+  children,
+  warning,
+  confirmLabel,
   onClose,
   onConfirm,
 }: {
+  title: string;
+  children: ReactNode;
+  warning: string;
+  confirmLabel: string;
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -18,8 +20,14 @@ export function ResetGameDialog({
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
     cancelButtonRef.current?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, []);
 
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -43,36 +51,31 @@ export function ResetGameDialog({
 
   return (
     <div
-      className="reset-game-backdrop"
+      className="game-data-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
-        className="reset-game-dialog"
+        className="game-data-dialog"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="reset-game-title"
-        aria-describedby="reset-game-description"
+        aria-labelledby="game-data-title"
+        aria-describedby="game-data-description game-data-warning"
       >
         <header>
-          <span className="reset-game-icon" aria-hidden="true">
-            <Icon name="close" />
+          <span className="game-data-icon" aria-hidden="true">
+            <Icon name="warning" />
           </span>
           <div>
             <span>Conferma richiesta</span>
-            <h2 id="reset-game-title">Azzera la partita?</h2>
+            <h2 id="game-data-title">{title}</h2>
           </div>
         </header>
 
-        <div className="reset-game-content">
-          <p id="reset-game-description">
-            Questa azione cancella <strong>tutti i progressi</strong> della partita
-            e ricomincia da zero.
-          </p>
-          <p className="reset-game-warning">
-            L&apos;azione non può essere annullata
-          </p>
+        <div className="game-data-content">
+          <p id="game-data-description">{children}</p>
+          <p id="game-data-warning" className="game-data-warning">{warning}</p>
         </div>
 
         <footer>
@@ -90,7 +93,7 @@ export function ResetGameDialog({
             className="danger"
             onClick={onConfirm}
           >
-            Azzera definitivamente
+            {confirmLabel}
           </button>
         </footer>
       </section>

@@ -60,16 +60,15 @@ export function CrashReportPanel() {
   const [downloadStatus, setDownloadStatus] = useState("");
 
   useEffect(() => {
-    const refresh = () => setReport(getLatestCrashReport());
+    const refresh = () => {
+      setReport(getLatestCrashReport());
+      setDownloadStatus("");
+    };
     window.addEventListener(CRASH_REPORT_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(CRASH_REPORT_UPDATED_EVENT, refresh);
   }, []);
 
-  const clearReport = () => {
-    clearLatestCrashReport();
-    setReport(null);
-    setDownloadStatus("");
-  };
+  if (!report) return null;
 
   return (
     <section
@@ -77,47 +76,37 @@ export function CrashReportPanel() {
       aria-labelledby="settings-crash-report-title"
     >
       <h2 id="settings-crash-report-title">Diagnostica crash</h2>
-      {report ? (
-        <div className="crash-report-card is-detected">
-          <span className="crash-report-icon"><Icon name="warning" /></span>
-          <div className="crash-report-copy">
-            <h3>Crash registrato</h3>
-            <p>{REASON_LABELS[report.reason]} · {formatReportDate(report.detectedAt)}</p>
-            <small>{report.summary}</small>
-            {report.error?.message ? <code>{report.error.message}</code> : null}
-            <details>
-              <summary>Mostra riepilogo tecnico</summary>
-              <code>{getTechnicalSummary(report).join(" | ")}</code>
-            </details>
-          </div>
-          <div className="crash-report-actions">
-            <button
-              type="button"
-              onClick={() => {
-                const downloaded = downloadCrashReport(report);
-                setDownloadStatus(
-                  downloaded
-                    ? "Report scaricato."
-                    : "Download non disponibile in questo browser.",
-                );
-              }}
-            >
-              Scarica report
-            </button>
-            <button type="button" className="secondary" onClick={clearReport}>
-              Elimina report
-            </button>
-          </div>
+      <div className="crash-report-card">
+        <span className="crash-report-icon"><Icon name="warning" /></span>
+        <div className="crash-report-copy">
+          <h3>Crash registrato</h3>
+          <p>{REASON_LABELS[report.reason]} · {formatReportDate(report.detectedAt)}</p>
+          <small>{report.summary}</small>
+          {report.error?.message ? <code>{report.error.message}</code> : null}
+          <details>
+            <summary>Mostra riepilogo tecnico</summary>
+            <code>{getTechnicalSummary(report).join(" | ")}</code>
+          </details>
         </div>
-      ) : (
-        <div className="crash-report-card">
-          <span className="crash-report-icon"><Icon name="check" /></span>
-          <div className="crash-report-copy">
-            <h3>Nessun crash registrato</h3>
-            <p>Il gioco non ha rilevato arresti anomali nelle sessioni recenti.</p>
-          </div>
+        <div className="crash-report-actions">
+          <button
+            type="button"
+            onClick={() => {
+              const downloaded = downloadCrashReport(report);
+              setDownloadStatus(
+                downloaded
+                  ? "Report scaricato."
+                  : "Download non disponibile in questo browser.",
+              );
+            }}
+          >
+            Scarica report
+          </button>
+          <button type="button" className="secondary" onClick={clearLatestCrashReport}>
+            Elimina report
+          </button>
         </div>
-      )}
+      </div>
       <p className="crash-report-note">
         Un Out of Memory può chiudere il browser prima che JavaScript riceva un errore:
         in quel caso il report conserva l'ultimo heartbeat, le azioni recenti e i conteggi

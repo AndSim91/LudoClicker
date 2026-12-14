@@ -133,7 +133,7 @@
     600 12px/1 var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
 }
 
-.settings-layout button:hover:not(:disabled) {
+.settings-layout button:where(:not(.secondary, .danger, .danger-link)):hover:not(:disabled) {
   border-color: var(--blue-700);
   background: var(--blue-700);
 }
@@ -141,6 +141,16 @@
 .settings-layout button.secondary {
   color: var(--blue-700);
   background: var(--surface);
+}
+
+.settings-layout button.secondary:hover {
+  border-color: var(--blue-700);
+  background: var(--surface-muted);
+}
+
+.settings-layout button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .settings-layout button:disabled {
@@ -165,8 +175,7 @@
 
 .settings-profile-row,
 .settings-toggle-row,
-.settings-data-row,
-.settings-import-row > summary {
+.settings-data-row {
   display: grid;
   min-height: 48px;
   align-items: center;
@@ -188,8 +197,7 @@
 
 .settings-profile-row > div,
 .settings-toggle-row > span,
-.settings-data-row > span,
-.settings-import-row summary > span {
+.settings-data-row > span {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -198,8 +206,7 @@
 
 .settings-profile-row label,
 .settings-toggle-row strong,
-.settings-data-row strong,
-.settings-import-row summary strong {
+.settings-data-row strong {
   font-size: 13px;
   font-weight: 600;
 }
@@ -216,8 +223,7 @@
     13px/1 var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
 }
 
-.settings-profile-row input:focus,
-.settings-import-content input[type="file"]:focus-visible {
+.settings-profile-row input:focus {
   border-color: var(--focus);
   outline: 2px solid color-mix(in srgb, var(--focus) 22%, transparent);
   outline-offset: 1px;
@@ -277,60 +283,26 @@
   text-align: right;
 }
 
-.settings-import-row {
-  border: 0;
+.settings-save-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.settings-import-row > summary {
-  grid-template-columns: minmax(0, 1fr) 24px;
-  cursor: pointer;
-  list-style: none;
+.settings-save-actions .settings-data-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 
-.settings-import-row > summary::-webkit-details-marker {
-  display: none;
+.settings-save-actions .settings-data-row button {
+  justify-self: stretch;
 }
 
-.settings-import-row > summary svg {
-  width: 18px;
-  color: var(--blue-700);
-  transition: transform 120ms ease;
+.settings-save-actions small[data-phase="error"] {
+  color: var(--equipment-broken);
 }
 
-.settings-import-row[open] > summary svg {
-  transform: rotate(180deg);
-}
-
-.settings-import-content {
-  padding: 2px 0 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.settings-import-content .import-field {
-  margin: 12px 0 10px;
-}
-
-.settings-import-content input[type="file"] {
-  width: 100%;
-  min-height: 40px;
-  padding: 4px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--ink);
-  background: var(--surface);
-  font: 12px/1 var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
-}
-
-.settings-import-content input[type="file"]::file-selector-button {
-  min-height: 30px;
-  margin-right: 10px;
-  padding: 0 10px;
-  border: 1px solid var(--blue-600);
-  border-radius: calc(var(--radius-md) - 2px);
-  color: var(--blue-700);
-  background: var(--surface);
-  font: 600 12px/1 var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
-  cursor: pointer;
+.settings-save-actions small[data-phase="success"] {
+  color: var(--success);
 }
 
 .settings-status {
@@ -394,13 +366,8 @@
   align-items: start;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-muted);
-}
-
-.crash-report-card.is-detected {
-  border-color: color-mix(in srgb, var(--warning) 45%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--line));
   background: color-mix(in srgb, var(--warning) 6%, var(--surface));
 }
 
@@ -411,10 +378,6 @@
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--success);
-}
-
-.crash-report-card.is-detected .crash-report-icon {
   background: var(--warning);
 }
 
@@ -601,9 +564,7 @@
   }
 }
 
-/* Azzera partita: vera finestra modale, non un secondo clic sullo stesso
-   pulsante. Stessa struttura della conferma di annullamento iscrizione. */
-.reset-game-backdrop {
+.game-data-backdrop {
   position: fixed;
   z-index: var(--z-dialog);
   inset: 0;
@@ -611,20 +572,22 @@
   place-items: center;
   padding: 20px;
   background: rgb(20 32 46 / 46%);
-  animation: reset-game-backdrop-enter 120ms ease-out;
+  animation: game-data-backdrop-enter 120ms ease-out;
 }
 
-.reset-game-dialog {
+.game-data-dialog {
   width: min(430px, 100%);
-  overflow: hidden;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
-  animation: reset-game-dialog-enter 140ms ease-out;
+  animation: game-data-dialog-enter 140ms ease-out;
 }
 
-.reset-game-dialog > header {
+.game-data-dialog > header {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
@@ -633,62 +596,64 @@
   border-bottom: 1px solid var(--line);
 }
 
-.reset-game-icon {
+.game-data-icon {
   display: grid;
   width: 40px;
   height: 40px;
   place-items: center;
   border-radius: 50%;
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--equipment-broken);
+  background: color-mix(in srgb, currentColor 12%, var(--surface));
 }
 
-.reset-game-icon svg {
+.game-data-icon svg {
   width: 20px;
   height: 20px;
 }
 
-.reset-game-dialog header span:not(.reset-game-icon) {
-  color: var(--danger);
+.game-data-dialog header span:not(.game-data-icon) {
+  color: var(--equipment-broken);
   font-size: 12px;
   font-weight: 700;
 }
 
-.reset-game-dialog h2 {
+.game-data-dialog h2 {
   margin: 2px 0 0;
   font-size: 19px;
   font-weight: 600;
 }
 
-.reset-game-content {
+.game-data-content {
   padding: 18px 20px 4px;
 }
 
-.reset-game-content p {
+.game-data-content p {
+  overflow-wrap: anywhere;
   margin: 0 0 14px;
   color: var(--ink-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.reset-game-content strong {
+.game-data-content strong {
   color: var(--ink);
 }
 
-.reset-game-content .reset-game-warning {
-  color: var(--danger);
+.game-data-content .game-data-warning {
+  color: var(--equipment-broken);
   font-size: 12px;
   font-weight: 600;
 }
 
-.reset-game-dialog > footer {
+.game-data-dialog > footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 20px 18px;
 }
 
-.reset-game-dialog footer button {
+.game-data-dialog footer button {
   min-height: 38px;
   padding: 0 15px;
   border: 1px solid var(--line-strong);
@@ -697,34 +662,34 @@
   font-weight: 600;
 }
 
-.reset-game-dialog footer .secondary {
+.game-data-dialog footer .secondary {
   color: var(--blue-700);
   background: var(--surface);
 }
 
-.reset-game-dialog footer .secondary:hover,
-.reset-game-dialog footer .secondary:focus-visible {
+.game-data-dialog footer .secondary:hover,
+.game-data-dialog footer .secondary:focus-visible {
   border-color: var(--blue-600);
   background: var(--surface-muted);
 }
 
-.reset-game-dialog footer .danger {
+.game-data-dialog footer .danger {
   border-color: var(--danger);
   color: white;
   background: var(--danger);
 }
 
-.reset-game-dialog footer .danger:hover,
-.reset-game-dialog footer .danger:focus-visible {
+.game-data-dialog footer .danger:hover,
+.game-data-dialog footer .danger:focus-visible {
   background: #8e1f25;
 }
 
-@keyframes reset-game-backdrop-enter {
+@keyframes game-data-backdrop-enter {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes reset-game-dialog-enter {
+@keyframes game-data-dialog-enter {
   from {
     opacity: 0;
     transform: translateY(5px) scale(0.98);

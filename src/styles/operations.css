@@ -252,25 +252,6 @@
   font-size: 12px;
 }
 
-.import-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 18px;
-  color: var(--ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.import-field textarea {
-  min-height: 100px;
-  resize: vertical;
-  padding: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  font: 11px/1.4 var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
-}
-
 .settings-status {
   margin-bottom: 0;
   font-weight: 600;

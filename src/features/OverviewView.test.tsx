@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../game/engine";
 import { CrashReporter } from "../game/crashReporting";
+import { exportGame } from "../game/save";
 import { OverviewView } from "./OverviewView";
 
 afterEach(() => cleanup());
@@ -42,24 +43,68 @@ describe("OverviewView settings", () => {
     expect(callbacks.onReset).toHaveBeenCalledOnce();
   });
 
-  it("imports a selected JSON file and reports success", async () => {
-    render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
+  it("checks the selected file immediately and replaces the game only after confirmation", async () => {
+    const onImport = vi.fn(() => true);
+    const { rerender } = render(
+      <OverviewView view="settings" state={createInitialState(1_000, "Andrea")} {...callbacks} onImport={onImport} />,
+    );
 
     const input = screen.getByLabelText("File JSON");
-    const file = new File(['{"version":11}'], "salvataggio.json", { type: "application/json" });
+    const openPicker = vi.spyOn(input, "click");
+    const replacement = createInitialState(1_000, "Giulia Bianchi");
+    const raw = exportGame(replacement);
+    const file = new File([raw], "salvataggio.json", { type: "application/json" });
     const importButton = screen.getByRole("button", { name: "Importa salvataggio" });
 
     expect(input).toHaveAttribute("accept", ".json,application/json");
-    expect(importButton).toBeDisabled();
-    fireEvent.change(input, {
-      target: { files: [file] },
-    });
-    expect(importButton).toBeEnabled();
+    expect(input).not.toBeVisible();
+    importButton.focus();
     fireEvent.click(importButton);
+    expect(openPicker).toHaveBeenCalledOnce();
+    fireEvent.change(input, { target: { files: [file] } });
 
-    await waitFor(() => expect(callbacks.onImport).toHaveBeenCalledWith('{"version":11}'));
+    const dialog = await screen.findByRole("alertdialog", { name: "Importare il salvataggio?" });
+    expect(dialog).toHaveTextContent("salvataggio.json");
+    expect(dialog).toHaveTextContent("Giulia Bianchi");
+    fireEvent.click(screen.getByRole("button", { name: "Annulla" }));
+    expect(onImport).not.toHaveBeenCalled();
+    expect(importButton).toHaveFocus();
+
+    fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Conferma importazione" }));
+    expect(onImport).toHaveBeenCalledOnce();
+    expect(onImport).toHaveBeenCalledWith(expect.objectContaining({
+      profile: expect.objectContaining({ displayName: "Giulia Bianchi" }),
+    }));
     expect(screen.getByText("Salvataggio importato correttamente.")).toBeInTheDocument();
-    expect(importButton).toBeDisabled();
+    expect(importButton).toBeEnabled();
+    rerender(<OverviewView view="settings" state={replacement} {...callbacks} onImport={onImport} />);
+    expect(screen.getByLabelText("Nome e cognome")).toHaveValue("Giulia Bianchi");
+  });
+
+  it("rejects invalid and unreadable files without offering to replace the game", async () => {
+    render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
+    const input = screen.getByLabelText("File JSON");
+    const invalid = new File(["{}"], "altro.json");
+    fireEvent.change(input, { target: { files: [invalid] } });
+    expect(await screen.findByText("Il file non contiene un salvataggio valido.")).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    const unreadable = new File([], "errore.json");
+    vi.spyOn(unreadable, "text").mockRejectedValue(new Error("read failed"));
+    fireEvent.change(input, { target: { files: [unreadable] } });
+    expect(await screen.findByText("Impossibile leggere il file selezionato.")).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(callbacks.onImport).not.toHaveBeenCalled();
+  });
+
+  it("does not report success when the imported game cannot be saved", async () => {
+    const state = createInitialState(1_000);
+    render(<OverviewView view="settings" state={state} {...callbacks} onImport={() => false} />);
+    const file = new File([exportGame(state)], "salvataggio.json");
+    fireEvent.change(screen.getByLabelText("File JSON"), { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Conferma importazione" }));
+    expect(screen.getByText(/Salvataggio locale non riuscito/)).toBeVisible();
   });
 
   it("updates the email signature name", () => {
@@ -157,7 +202,10 @@ describe("OverviewView settings", () => {
       .toBeInTheDocument();
   });
 
-  it("shows and clears the latest local crash report", () => {
+  it("shows diagnostics only while there is a crash report", () => {
+    render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
+    expect(screen.queryByRole("heading", { name: "Diagnostica crash" })).not.toBeInTheDocument();
+
     const reporter = new CrashReporter({
       storage: localStorage,
       now: () => 1_000,
@@ -169,16 +217,17 @@ describe("OverviewView settings", () => {
     });
     reporter.start();
     reporter.updateView("events");
-    reporter.recordError("javascript-error", new Error("runtime boom"));
+    act(() => {
+      reporter.recordError("javascript-error", new Error("runtime boom"));
+    });
     reporter.stop();
 
-    render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
-
+    expect(screen.getByRole("heading", { name: "Diagnostica crash" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Crash registrato" })).toBeInTheDocument();
     expect(screen.getByText(/Errore JavaScript non gestito/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Scarica report" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Elimina report" }));
-    expect(screen.getByRole("heading", { name: "Nessun crash registrato" }))
-      .toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Diagnostica crash" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Crash registrato")).not.toBeInTheDocument();
   });
 });

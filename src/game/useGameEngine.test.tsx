@@ -375,6 +375,17 @@ describe("useGameEngine pause", () => {
     expect(stored.acquisitionEvents[0].resolvesAt - stored.lastSavedAt).toBe(5_000);
   });
 
+  it("does not overwrite an import when the previous game's autosave completes", async () => {
+    const { result } = renderHook(() => useGameEngine());
+    const imported = createInitialState(Date.now(), "Giulia Bianchi");
+    // The initial automatic save has started but its asynchronous preparation is pending.
+    expect(saveGame(imported)).toBe(true);
+    act(() => result.current.dispatch({ type: "REPLACE_STATE", state: imported }));
+
+    await act(async () => vi.advanceTimersByTimeAsync(1));
+    expect(readStoredGame().profile.displayName).toBe("Giulia Bianchi");
+  });
+
   it("autosaves the latest game state every minute", async () => {
     const { result } = renderHook(() => useGameEngine());
 

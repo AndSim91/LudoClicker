@@ -45,6 +45,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
   const pauseReasonsRef = useRef(new Set<PauseReason>());
   const pauseDrainRef = useRef<PauseDrainRequest | null>(null);
   const saveSchedulerRef = useRef<SaveScheduler | null>(null);
+  const gameSessionRef = useRef(0);
   const requestTickRescheduleRef = useRef<(() => void) | null>(null);
   const clockRef = useRef(createGameClockAnchor(state.lastSavedAt, initialWallNow));
   const [isPaused, setIsPaused] = useState(false);
@@ -111,6 +112,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
   const dispatchAction = useCallback((action: GameAction) => {
     crashReporter.recordAction(action);
     if (action.type === "REPLACE_STATE") {
+      gameSessionRef.current += 1;
       const wallNow = Date.now();
       clockRef.current = createGameClockAnchor(
         action.state.lastSavedAt,
@@ -212,6 +214,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
       stateRef.current,
       persistGame,
       async (currentState, wallNow) => {
+        const gameSession = gameSessionRef.current;
         const pausedWallAt = pausedWallAtRef.current;
         const stateForSave = pausedWallAt === null
           ? currentState
@@ -222,7 +225,8 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
           wallNow,
         );
         return {
-          commit: () => reportSaveResult(
+          // Un'importazione o un azzeramento può aver sostituito la partita durante la preparazione.
+          commit: () => gameSession === gameSessionRef.current && reportSaveResult(
             result.ok ? writePreparedGameSave(result.serialized) : result,
             wallNow,
           ),
