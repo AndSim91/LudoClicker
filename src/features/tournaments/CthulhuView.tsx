@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { CTHULHU, getChallengers, monthsUntilChallenge, scoreTeam, type Challenger } from "../../game/cthulhu";
+import { CTHULHU, monthsUntilChallenge, scoreTeam, type Challenger } from "../../game/cthulhu";
 import { getSpendableEuros } from "../../game/debt";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
 import { formatBattleScore, getOmen } from "./cthulhuPresentation";
 import { CthulhuArt } from "./CthulhuArt";
+import { useOpenTeam, type OpenTeamDraft } from "./useOpenTeam";
 
 const pageSize = 8;
 const { cost, teamSize, months } = CTHULHU;
@@ -73,20 +74,12 @@ function Roster({ athletes, team, toggle }: {
   );
 }
 
-export function CthulhuView({ state: override, onChallenge }: {
+export function CthulhuView({ state: override, onChallenge, selectedIds, onSelect }: OpenTeamDraft & {
   state?: GameState;
   onChallenge?: (ids: string[]) => void;
 }) {
   const state = useGameStateSlices(["contacts", "collaborators", "upgrades", "network", "school", "debt", "finale"], override);
-  const { contacts, collaborators, upgrades, network } = state;
-  const athletes = useMemo(() => getChallengers({ contacts, collaborators, upgrades, network }),
-    [contacts, collaborators, upgrades, network]);
-  const [ids, setIds] = useState<string[]>([]);
-  const team = ids.flatMap((id) => athletes.find((athlete) => athlete.id === id) ?? []);
-  const toggle = (id: string) => {
-    const active = team.map((person) => person.id);
-    setIds(active.includes(id) ? active.filter((selected) => selected !== id) : [...active, id].slice(0, teamSize));
-  };
+  const { athletes, team, toggle } = useOpenTeam(state, { selectedIds, onSelect }, teamSize);
   const last = state.finale?.cthulhu;
   const now = useGameTime(Boolean(last && last.retryAtMonth > state.school.currentMonth), 500);
   const remaining = monthsUntilChallenge(state, now);

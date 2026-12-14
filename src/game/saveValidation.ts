@@ -249,12 +249,25 @@ function hasValidChroniclesProgress(state: Partial<GameState>): boolean {
     typeof chronicles.unlocked !== "boolean" ||
     !isNonNegativeSafeInteger(chronicles.keys)
   ) return false;
-  const challenge = chronicles.activeChallenge;
-  if (!challenge) return true;
   const validChoice = (choice: unknown) =>
     choice === "rock" || choice === "paper" || choice === "scissors";
   const validDiscipline = (discipline: unknown) =>
     discipline === "arena" || discipline === "style";
+  for (const result of state.tournaments?.results ?? []) {
+    if (!result || typeof result !== "object") return false;
+    const duels = result.chroniclesDuels;
+    if (duels === undefined) continue;
+    if (result.level !== "chronicles" || !Array.isArray(duels) || duels.length > 2) return false;
+    if (duels.length === 2 && duels[0]?.discipline === duels[1]?.discipline) return false;
+    if (!duels.every((duel) =>
+      duel && isSecretLegendaryId(duel.legendaryId) && validDiscipline(duel.discipline) &&
+      validChoice(duel.lastHand?.playerChoice) && validChoice(duel.lastHand?.legendaryChoice) &&
+      ((duel.playerWins === 2 && [0, 1].includes(duel.legendaryWins) && duel.lastHand.outcome === "player") ||
+       (duel.legendaryWins === 2 && [0, 1].includes(duel.playerWins) && duel.lastHand.outcome === "legendary"))
+    )) return false;
+  }
+  const challenge = chronicles.activeChallenge;
+  if (!challenge) return true;
   return isSecretLegendaryId(challenge.legendaryId) &&
     typeof challenge.tournamentResultId === "string" &&
     validDiscipline(challenge.discipline) &&

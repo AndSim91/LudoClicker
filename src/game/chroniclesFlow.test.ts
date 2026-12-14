@@ -11,6 +11,7 @@ import {
 } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
 import { createInitialState } from "./initialState";
+import { isValidGameState } from "./saveValidation";
 import { nextRandom } from "./random";
 import {
   applyTournamentResult,
@@ -185,6 +186,7 @@ describe("Chronicles Legendary challenge", () => {
       arena,
       style,
     );
+    state.tournaments.results = [result];
     return createChroniclesVictoryChallenge(state, result, 10_000);
   }
 
@@ -205,6 +207,28 @@ describe("Chronicles Legendary challenge", () => {
       legendaryWins: 0,
       hands: [],
     });
+  });
+
+  it("keeps the decisive hands across a retry, validates saves and resets the recap on the next key", () => {
+    const initial = challengeState(true, true);
+    expect(isValidGameState(initial)).toBe(true);
+    const retried = playDecisiveMatch(initial, false);
+    expect(initial.tournaments.results[0].chroniclesDuels).toBeUndefined();
+    const won = playDecisiveMatch(retried, true);
+    expect(won.tournaments.results[0].chroniclesDuels).toMatchObject([
+      { discipline: "arena", playerWins: 0, legendaryWins: 2, lastHand: { outcome: "legendary" } },
+      { discipline: "style", playerWins: 2, legendaryWins: 0, lastHand: { outcome: "player" } },
+    ]);
+    const saved = JSON.parse(JSON.stringify(won));
+    expect(isValidGameState(saved)).toBe(true);
+    saved.tournaments.results[0].chroniclesDuels[0].lastHand.playerChoice = "unknown";
+    expect(isValidGameState(saved)).toBe(false);
+
+    won.tournaments.chronicles = { unlocked: true, keys: 1 };
+    const ids = getEligibleSchoolContacts(won).slice(0, 6).map((person) => person.id);
+    const next = startChroniclesTournament(won, ids, 30_000);
+    expect(next.tournaments.results).toHaveLength(1);
+    expect(next.tournaments.results[0].chroniclesDuels).toEqual([]);
   });
 
   it("recruits permanently, grants 500 bonus Fame and moves the second attempt forward", () => {

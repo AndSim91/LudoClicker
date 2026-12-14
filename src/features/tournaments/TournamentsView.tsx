@@ -5,9 +5,12 @@ import type {
   GameState,
   RockPaperScissorsChoice,
   TournamentResult,
+  TournamentDiscipline,
 } from "../../game/types";
 import { gameDelayToWallDelay } from "../../game/gameClock";
 import { useGameSelector, useGameStateSlices } from "../../game/GameStateContext";
+import type { ChroniclesActions } from "./ChroniclesRecap";
+import { ChroniclesDuel } from "./ChroniclesDuel";
 import { ChroniclesView } from "./ChroniclesView";
 import {
   CHRONICLES_TOURNAMENT_LOADING_MS,
@@ -42,7 +45,7 @@ const StoredTournamentResults = memo(function StoredTournamentResults({
   onSelectResult,
   onBackToOverview,
   onViewQualified,
-  continuationAction,
+  chronicles,
 }: {
   state?: GameState;
   result: TournamentResult;
@@ -50,10 +53,7 @@ const StoredTournamentResults = memo(function StoredTournamentResults({
   onSelectResult: (resultId: string) => void;
   onBackToOverview: () => void;
   onViewQualified: () => void;
-  continuationAction?: {
-    label: string;
-    onClick: () => void;
-  };
+  chronicles: ChroniclesActions;
 }) {
   const contacts = useGameSelector(
     selectTournamentContactForms,
@@ -66,13 +66,14 @@ const StoredTournamentResults = memo(function StoredTournamentResults({
   );
   return (
     <TournamentResults
+      key={result.id}
       result={result}
       results={results}
       onSelectResult={onSelectResult}
       onBackToOverview={onBackToOverview}
       onViewQualified={onViewQualified}
       knownFormsByContactId={knownFormsByContactId}
-      continuationAction={continuationAction}
+      chronicles={chronicles}
     />
   );
 });
@@ -119,10 +120,20 @@ export function TournamentsView({
   );
   const cthulhuUnlocked = isOrdineCompletoUnlocked(state);
   const [tab, setTab] = useState<TournamentTab>(focusCthulhu && cthulhuUnlocked ? "open" : focusResultId ? "results" : "overview");
-  const [openTournamentTab, setOpenTournamentTab] = useState<OpenTournamentTab>(focusCthulhu ? "cthulhu" : "reptile");
+  const progress = state.tournaments.chronicles;
+  const challenge = progress.activeChallenge;
+  const [openTournamentTab, setOpenTournamentTab] = useState<OpenTournamentTab>(
+    focusCthulhu ? "cthulhu" : challenge ? "chronicles" : "reptile",
+  );
   const [selectedResultId, setSelectedResultId] = useState(focusResultId);
   const [chroniclesLoading, setChroniclesLoading] = useState(false);
-  const [showChroniclesResult, setShowChroniclesResult] = useState(false);
+  const [cthulhuTeam, setCthulhuTeam] = useState<string[]>([]);
+  const [chroniclesTeam, setChroniclesTeam] = useState<string[]>([]);
+  const [chroniclesStep, setChroniclesStep] = useState<{
+    previousResultId?: string;
+    playing?: TournamentDiscipline;
+  }>();
+  const openTabsRef = useRef<HTMLDivElement>(null);
   const chroniclesStartTimerRef = useRef<number | undefined>(undefined);
   const onStartChroniclesRef = useRef(onStartChronicles);
   const chroniclesUnlocked = state.tournaments.chronicles.unlocked;
@@ -145,6 +156,24 @@ export function TournamentsView({
   const latestChroniclesResult = [...state.tournaments.results]
     .reverse()
     .find((result) => result.level === "chronicles");
+  // A new discipline takes us back through the recap before the first hand.
+  // A rejected start must never reopen the previous tournament.
+  const showChroniclesResult = latestChroniclesResult && (challenge
+    ? challenge.tournamentResultId === latestChroniclesResult.id && chroniclesStep?.playing !== challenge.discipline
+    : chroniclesStep !== undefined && chroniclesStep.previousResultId !== latestChroniclesResult.id);
+  const chronicles: ChroniclesActions = {
+    progress,
+    onContinue: (discipline) => {
+      setTab("open");
+      setOpenTournamentTab("chronicles");
+      setChroniclesStep(discipline ? { playing: discipline } : undefined);
+    },
+  };
+  useEffect(() => {
+    if (visibleTab === "open" && visibleOpenTournamentTab === "chronicles") {
+      openTabsRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [visibleTab, visibleOpenTournamentTab, showChroniclesResult, chroniclesLoading, chroniclesStep]);
   const openResult = (result: TournamentResult) => {
     setSelectedResultId(result.id);
     setTab("results");
@@ -189,7 +218,7 @@ export function TournamentsView({
       setSelectedResultId(undefined);
       setTab("open");
       setOpenTournamentTab("chronicles");
-      setShowChroniclesResult(true);
+      setChroniclesStep({ previousResultId: latestChroniclesResult?.id });
       setChroniclesLoading(false);
     }, chroniclesLoadingMs);
   };
@@ -204,7 +233,7 @@ export function TournamentsView({
           <p>Segui la stagione, prepara la squadra, conquista la Champion’s Arena</p>
         </div>
       </header>
-      <div className="people-tabs tournament-tabs" role="tablist" aria-label="Sezioni tornei">
+      <div className="people-tabs tournament-tabs" role="tablist" aria-label="Sezioni tornei" inert={chroniclesLoading}>
         <TabButton active={visibleTab === "overview"} onClick={() => setTab("overview")}>
           Panoramica
         </TabButton>
@@ -233,6 +262,7 @@ export function TournamentsView({
             onSelectResult={setSelectedResultId}
             onBackToOverview={() => setTab("overview")}
             onViewQualified={onOpenAthletes}
+            chronicles={chronicles}
           />
         ) : (
           <p className="empty-tournaments tournament-empty-page">Nessun torneo disputato.</p>
@@ -240,7 +270,7 @@ export function TournamentsView({
       ) : null}
       {!chroniclesLoading && visibleTab === "open" ? (
         <section className="open-tournaments" aria-label="Tornei Open">
-          <div className="people-tabs open-tournament-tabs" role="tablist" aria-label="Tornei Open">
+          <div ref={openTabsRef} className="people-tabs open-tournament-tabs" role="tablist" aria-label="Tornei Open">
             {reptileUnlocked ? (
               <TabButton
                 active={visibleOpenTournamentTab === "reptile"}
@@ -265,7 +295,12 @@ export function TournamentsView({
           </div>
 
           {visibleOpenTournamentTab === "cthulhu" ? (
-            <CthulhuView state={stateOverride} onChallenge={onChallengeCthulhu} />
+            <CthulhuView
+              state={stateOverride}
+              selectedIds={cthulhuTeam}
+              onSelect={setCthulhuTeam}
+              onChallenge={onChallengeCthulhu}
+            />
           ) : visibleOpenTournamentTab === "reptile" ? (
             <ReptileView
               state={stateOverride}
@@ -283,20 +318,21 @@ export function TournamentsView({
               onSelectResult={() => undefined}
               onBackToOverview={() => setTab("overview")}
               onViewQualified={onOpenAthletes}
-              continuationAction={{
-                label:
-                  state.tournaments.chronicles.activeChallenge?.tournamentResultId ===
-                  latestChroniclesResult.id
-                    ? "Sfida Finale"
-                    : "Prossimo Torneo",
-                onClick: () => setShowChroniclesResult(false),
-              }}
+              chronicles={chronicles}
+            />
+          ) : challenge ? (
+            <ChroniclesDuel
+              challenge={challenge}
+              completed={latestChroniclesResult?.chroniclesDuels?.length ?? 0}
+              onPlayHand={onPlayChroniclesHand}
             />
           ) : (
             <ChroniclesView
               state={stateOverride}
+              selectedIds={chroniclesTeam}
+              onSelect={setChroniclesTeam}
+              previousResult={latestChroniclesResult}
               onStartTournament={startChronicles}
-              onPlayHand={onPlayChroniclesHand}
             />
           )}
         </section>

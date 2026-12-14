@@ -36,3 +36,18 @@ it("selects the same six on both fronts, lets the player replace one and shows t
   fireEvent.click(screen.getByRole("button", { name: "Sfida Cthulhu · 666 €" }));
   expect(challenge).toHaveBeenCalledWith(state.contacts.filter((a) => a.status === "enrolled").slice(1, 7).map((a) => a.id));
 });
+
+it("keeps independent lineups when switching between Cthulhu and Chronicles", () => {
+  const state = createChallengeGame();
+  state.tournaments.chronicles = { unlocked: true, keys: 1 };
+  render(<TournamentsView state={state} focusCthulhu />);
+  const roster = within(screen.getByRole("region", { name: "Atleti disponibili" }));
+  roster.getAllByRole("button").slice(0, 6).forEach((row) => fireEvent.click(row));
+  fireEvent.click(screen.getByRole("tab", { name: "Chronicles" }));
+  expect(screen.getByText("0 / 6")).toBeVisible();
+  fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  fireEvent.click(screen.getByRole("tab", { name: "Cthulhu" }));
+  expect(screen.getAllByRole("button", { name: /^Rimuovi / })).toHaveLength(6);
+  fireEvent.click(screen.getByRole("tab", { name: "Chronicles" }));
+  expect(screen.getByText("1 / 6")).toBeVisible();
+});

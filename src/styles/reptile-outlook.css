@@ -998,6 +998,10 @@
 }
 
 @media (max-width: 520px) {
+  :root[data-theme="light"] .chronicles-key-emblem { display: none; }
+  :root[data-theme="light"] .chronicles-banner > div { display: block; }
+  :root[data-theme="light"] .chronicles-banner strong { width: fit-content; margin: 6px 0; }
+
   :root[data-theme="light"] .reptile-tiles {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));

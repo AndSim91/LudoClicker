@@ -682,8 +682,65 @@ describe("TournamentsView", () => {
     }
   });
 
+  it("keeps the draft through search and Open tabs without ranking undisclosed values", () => {
+    const state = createStateWithForms(12);
+    state.tournaments.chronicles = { unlocked: true, keys: 1 };
+    state.tournaments.reptile.unlocked = true;
+    state.network.superbaTournament = true;
+    const athletes = getEligibleSchoolContacts(state);
+    Object.assign(athletes[0], { firstName: "Zeno", lastName: "Zanini", arenaBase: 9999 });
+    const { container } = render(<TournamentsView state={state} />);
+    const view = within(container);
+    openChronicles(view);
+
+    const list = () => view.getAllByRole("checkbox").map((box) => box.parentElement?.textContent);
+    expect(list()[0]).toContain("???");
+    expect(list().join()).not.toContain("Zeno");
+    const names = list();
+    fireEvent.click(view.getByRole("button", { name: "Ordina per Stile" }));
+    expect(list()).toEqual(names);
+    fireEvent.click(view.getByRole("button", { name: "Successiva" }));
+    const search = view.getByRole("searchbox", { name: "Cerca atleta" });
+    fireEvent.change(search, { target: { value: "  ZANINI " } });
+    fireEvent.click(view.getByRole("checkbox", { name: /Zeno Zanini/ }));
+    fireEvent.change(search, { target: { value: "" } });
+    view.getAllByRole("checkbox").slice(0, 5).forEach((box) => fireEvent.click(box));
+    fireEvent.click(view.getByRole("tab", { name: "Superba" }));
+    fireEvent.click(view.getByRole("tab", { name: "Chronicles" }));
+    expect(view.getByText("6 / 6")).toBeVisible();
+    expect(view.getByRole("button", { name: "Avvia le Chronicles" })).toBeEnabled();
+    fireEvent.click(view.getByRole("button", { name: "Rimuovi Zeno Zanini" }));
+    expect(view.getByText("5 / 6")).toBeVisible();
+    expect(view.getByRole("button", { name: "Avvia le Chronicles" })).toBeDisabled();
+    fireEvent.click(view.getByRole("button", { name: "Ripristina ordinamento atleti delle Chronicles" }));
+  });
+
+  it("recalls only eligible athletes and does not reopen a stale result after a rejected start", () => {
+    vi.useFakeTimers();
+    try {
+      const state = createStateWithForms(7);
+      const athletes = getEligibleSchoolContacts(state);
+      state.tournaments.chronicles = { unlocked: true, keys: 1 };
+      state.tournaments.results = [simulateTournament(state, "chronicles", 1, 2000, athletes.slice(0, 6)).result];
+      state.contacts = state.contacts.filter((person) => person.id !== athletes[0].id);
+      const { container } = render(<TournamentsView state={state} />);
+      const view = within(container);
+      openChronicles(view);
+      fireEvent.click(view.getByRole("button", { name: /Richiama ultima squadra.*5 su 6/ }));
+      expect(view.getByText("5 / 6")).toBeVisible();
+      fireEvent.click(view.getByRole("checkbox", { checked: false }));
+      fireEvent.click(view.getByRole("button", { name: "Avvia le Chronicles" }));
+      act(() => vi.advanceTimersByTime(5_000));
+      expect(view.queryByRole("region", { name: "Esito delle Chronicles" })).not.toBeInTheDocument();
+      expect(view.getByText("6 / 6")).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sorts Chronicles athletes by Arena or Style and shows ten per page", () => {
     const initial = createStateWithForms(14);
+    initial.upgrades["talent-eye"] = 2;
     const enrolledContacts = initial.contacts.filter((contact) => contact.status === "enrolled");
     const state = {
       ...initial,
@@ -813,7 +870,11 @@ describe("TournamentsView", () => {
       );
       expect(container.querySelector(".tournament-results-view")).toHaveClass("is-chronicles");
       expect(view.getByRole("heading", { name: "Chronicles of Ludosport" })).toBeVisible();
-      fireEvent.click(view.getByRole("button", { name: "Prossimo Torneo" }));
+      expect(view.queryByText("Premi ricevuti")).not.toBeInTheDocument();
+      expect(view.queryByRole("button", { name: "Vedi qualificati" })).not.toBeInTheDocument();
+      expect(view.getByText(/Per ottenere una chiave/)).toBeVisible();
+      fireEvent.click(view.getByRole("button", { name: "Torna alla squadra" }));
+      expect(view.getByRole("button", { name: "Serve 1 chiave" })).toBeDisabled();
       expect(view.getByRole("heading", { name: "Atleti disponibili" })).toBeVisible();
     } finally {
       vi.useRealTimers();
@@ -875,7 +936,7 @@ describe("TournamentsView", () => {
       );
 
       expect(container.querySelector(".tournament-results-view")).toHaveClass("is-chronicles");
-      fireEvent.click(view.getByRole("button", { name: "Sfida Finale" }));
+      fireEvent.click(view.getByRole("button", { name: "Sfida Enrico Giovanetti" }));
       expect(view.getByRole("heading", { name: "Sfida leggendaria" })).toBeVisible();
       expect(view.getByText("Enrico Giovanetti")).toBeVisible();
     } finally {

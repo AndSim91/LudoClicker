@@ -18,6 +18,7 @@ import { knockoutStageLabel, levelShortLabel, participantName } from "./tourname
 import { SchoolPreliminaryResults } from "./SchoolPreliminaryResults";
 import { FinalDuelLayer } from "./FinalDuelLayer";
 import { getOwnedFinal } from "./finalDuel";
+import { ChroniclesRecap, type ChroniclesActions } from "./ChroniclesRecap";
 import { ChroniclesKeyIcon } from "./ChroniclesIcons";
 import {
   TournamentParticipantIdentity,
@@ -61,10 +62,7 @@ interface TournamentResultsProps {
   onBackToOverview: () => void;
   onViewQualified: () => void;
   knownFormsByContactId: ReadonlyMap<string, readonly FormId[]>;
-  continuationAction?: {
-    label: string;
-    onClick: () => void;
-  };
+  chronicles: ChroniclesActions;
 }
 
 function groupLetter(groupIndex: number): string {
@@ -350,9 +348,9 @@ export function TournamentResults({
   onBackToOverview,
   onViewQualified,
   knownFormsByContactId,
-  continuationAction,
+  chronicles,
 }: TournamentResultsProps) {
-  const [selectedGroupIndex, setSelectedGroupIndex] = useState(0);
+  const [selectedGroupIndex, setSelectedGroupIndex] = useState<number>();
   const [selectedMatchId, setSelectedMatchId] = useState<string>();
   const [showMatchDetail, setShowMatchDetail] = useState(false);
   const [preliminaryResultId, setPreliminaryResultId] = useState<string>();
@@ -378,9 +376,10 @@ export function TournamentResults({
       ),
     [result.groupStandings],
   );
-  const activeGroupIndex = groupIndices.includes(selectedGroupIndex)
-    ? selectedGroupIndex
-    : (groupIndices[0] ?? 0);
+  const homeGroup = result.level === "chronicles"
+    ? groupIndices.find((index) => ownedGroupIndices.has(index))
+    : undefined;
+  const activeGroupIndex = selectedGroupIndex ?? homeGroup ?? groupIndices[0] ?? 0;
   const groupStandings = result.groupStandings.filter(
     (standing) => standing.groupIndex === activeGroupIndex,
   );
@@ -482,7 +481,7 @@ export function TournamentResults({
         <strong>Completato</strong>
         {ownedFinal ? (
           <button type="button" className="results-watch-final" data-tutorial-region="tournament-final" onClick={() => setWatchingFinal(true)}>
-            Guarda la finale
+            {result.level === "chronicles" ? "Rivedi la finale" : "Guarda la finale"}
           </button>
         ) : null}
         {highlightOwned ? (
@@ -499,22 +498,28 @@ export function TournamentResults({
             <span>Solo la nostra scuola</span>
           </label>
         ) : null}
-        <label className="results-switcher">
-          <span>Cambia torneo</span>
-          <select
-            aria-label="Cambia torneo"
-            value={result.id}
-            onChange={(event) => onSelectResult(event.target.value)}
-          >
-            {[...results].reverse().map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {levelShortLabel[entry.level]} · Stagione {entry.season}
-              </option>
-            ))}
-          </select>
-        </label>
+        {(result.level !== "chronicles" || results.length > 1) && (
+          <label className="results-switcher">
+            <span>Cambia torneo</span>
+            <select
+              aria-label="Cambia torneo"
+              value={result.id}
+              onChange={(event) => onSelectResult(event.target.value)}
+            >
+              {[...results].reverse().map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {levelShortLabel[entry.level]} · Stagione {entry.season}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <b aria-hidden="true" />
       </section>
+
+      {result.level === "chronicles" && (
+        <ChroniclesRecap result={result} participantById={participantById} actions={chronicles} />
+      )}
 
       {preliminary ? (
         <div className="result-view-tabs" role="tablist" aria-label="Visualizzazione del torneo">
@@ -780,7 +785,7 @@ export function TournamentResults({
             data-tutorial-region="tournament-podium"
             aria-labelledby="podium-qualification-title"
           >
-            <h2 id="podium-qualification-title">Podio e qualificazioni</h2>
+            <h2 id="podium-qualification-title">{result.level === "chronicles" ? "Podio" : "Podio e qualificazioni"}</h2>
             <div>
               <PodiumList
                 title="Arena"
@@ -792,35 +797,32 @@ export function TournamentResults({
                 entries={result.stylePodium}
                 participantById={participantById}
               />
-              <div className="result-qualifiers">
-                <strong>
-                  {result.qualifiers.length} qualificati {qualificationDestination(nextLevel)}
-                </strong>
-                {result.qualificationAllocation ? (
-                  <small>
-                    {result.qualificationAllocation.slotCount} posti disponibili con{" "}
-                    {result.qualificationAllocation.activeMembers} iscritti attivi
-                  </small>
-                ) : null}
-                <button type="button" onClick={onViewQualified}>
-                  Vedi qualificati
-                </button>
-              </div>
+              {result.level !== "chronicles" && (
+                <div className="result-qualifiers">
+                  <strong>
+                    {result.qualifiers.length} qualificati {qualificationDestination(nextLevel)}
+                  </strong>
+                  {result.qualificationAllocation ? (
+                    <small>
+                      {result.qualificationAllocation.slotCount} posti disponibili con{" "}
+                      {result.qualificationAllocation.activeMembers} iscritti attivi
+                    </small>
+                  ) : null}
+                  <button type="button" onClick={onViewQualified}>
+                    Vedi qualificati
+                  </button>
+                </div>
+              )}
             </div>
           </section>
 
-          <TournamentRewards result={result} participantById={participantById} />
+          {result.level !== "chronicles" && (
+            <TournamentRewards result={result} participantById={participantById} />
+          )}
         </div>
       )}
       {watchingFinal && ownedFinal ? (
         <FinalDuelLayer result={result} onClose={closeFinal} />
-      ) : null}
-      {continuationAction ? (
-        <footer className="tournament-results-continuation">
-          <button type="button" onClick={continuationAction.onClick}>
-            {continuationAction.label}
-          </button>
-        </footer>
       ) : null}
     </div>
   );

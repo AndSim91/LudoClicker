@@ -121,7 +121,7 @@ export function createChroniclesVictoryChallenge(
     challenged,
     now,
     `Sfida a ${profile.firstName} ${profile.lastName}`,
-    `${disciplines.length === 2 ? "Arena e Stile vinte" : disciplines[0] === "arena" ? "Arena vinta" : "Stile vinto"} nelle Chronicles: ${disciplines.length === 1 ? "un tentativo" : "due tentativi"}, al meglio delle tre, per convincerlo a venire a scuola.`,
+    `${disciplines.length === 2 ? "Arena e Stile vinte" : disciplines[0] === "arena" ? "Arena vinta" : "Stile vinto"} nelle Chronicles. Hai diritto a ${disciplines.length === 1 ? "una sfida" : "due sfide"}. Vinci due mani per reclutare ${profile.firstName}.`,
     "positive",
     "focused",
     "tournaments",
@@ -207,11 +207,12 @@ export function playChroniclesHand(
   const outcome = handOutcome(choice, legendaryChoice);
   const playerWins = challenge.playerWins + (outcome === "player" ? 1 : 0);
   const legendaryWins = challenge.legendaryWins + (outcome === "legendary" ? 1 : 0);
+  const lastHand = { playerChoice: choice, legendaryChoice, outcome };
   const updatedChallenge: ChroniclesChallenge = {
     ...challenge,
     playerWins,
     legendaryWins,
-    hands: [...challenge.hands, { playerChoice: choice, legendaryChoice, outcome }],
+    hands: [...challenge.hands, lastHand],
   };
   let nextState: GameState = {
     ...state,
@@ -223,6 +224,18 @@ export function playChroniclesHand(
   };
   if (playerWins < 2 && legendaryWins < 2) return nextState;
 
+  const duel = {
+    legendaryId: challenge.legendaryId,
+    discipline: challenge.discipline,
+    playerWins,
+    legendaryWins,
+    lastHand,
+  };
+  nextState.tournaments.results = state.tournaments.results.map((result) =>
+    result.id === challenge.tournamentResultId
+      ? { ...result, chroniclesDuels: [...(result.chroniclesDuels ?? []), duel] }
+      : result
+  );
   const queued = challenge.queuedDisciplines;
   const profile = SECRET_LEGENDARIES[challenge.legendaryId];
   if (playerWins >= 2) {
@@ -252,7 +265,7 @@ export function playChroniclesHand(
       ? `${profile.firstName} ${profile.lastName}: secondo tentativo`
       : `${profile.firstName} ${profile.lastName} resta indipendente`,
     queued.length > 0
-      ? "Persa la prima. La seconda vittoria nelle Chronicles vale un'altra mano, subito."
+      ? "Hai perso la prima sfida. Il titolo di Stile ti dà diritto alla rivincita, con il punteggio che riparte da zero."
       : "Tentativi finiti. Ci si rivede alle prossime Chronicles.",
     queued.length > 0 ? "positive" : "neutral",
     "focused",

@@ -407,7 +407,7 @@ export function startChroniclesTournament(
   const simulation = simulateTournament(paidState, "chronicles", season, now, team);
   return applyTournamentResult(
     paidState,
-    simulation.result,
+    { ...simulation.result, chroniclesDuels: [] },
     simulation.nextSeed,
     now,
   );

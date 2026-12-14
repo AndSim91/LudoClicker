@@ -773,6 +773,8 @@ export interface TournamentResult {
   qualifiers: TournamentQualifier[];
   rewards: TournamentReward[];
   secretLegendaryDefeatedIds: SecretLegendaryId[];
+  /** One per title played. Older editions did not record the duels. */
+  chroniclesDuels?: ChroniclesDuelResult[];
   schoolPreliminary?: SchoolTournamentPreliminary;
   qualificationAllocation?: TournamentQualificationAllocation;
   vacantQualificationContactIds?: string[];
@@ -799,6 +801,14 @@ export interface ChroniclesChallenge {
   playerWins: number;
   legendaryWins: number;
   hands: ChroniclesHand[];
+}
+
+export interface ChroniclesDuelResult {
+  legendaryId: SecretLegendaryId;
+  discipline: TournamentDiscipline;
+  playerWins: number;
+  legendaryWins: number;
+  lastHand: ChroniclesHand;
 }
 
 export interface ChroniclesProgress {
