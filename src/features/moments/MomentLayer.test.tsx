@@ -146,7 +146,11 @@ describe("MomentLayer", () => {
     render(<MomentLayer state={result} momentKey="cthulhu" onDismiss={vi.fn()} />);
     expect(screen.getByText(body)).toBeVisible();
     expect(screen.getByText(epilogue)).toBeVisible();
-    expect(screen.getByRole("dialog")).not.toHaveTextContent(/Arena|Stile/);
+    const scene = screen.getByRole("dialog");
+    expect(scene).not.toHaveTextContent(/Arena|Stile/);
+    expect(scene.querySelectorAll(".abyss-guard")).toHaveLength(team.length);
+    expect(scene.querySelectorAll(".abyss-salute")).toHaveLength(win ? team.length : 0);
+    expect(scene.querySelectorAll(".abyss-drop")).toHaveLength(win ? 0 : team.length);
     expect(screen.getByText(team.map((person) => person.name).join(" · "))).toBeVisible();
   });
 

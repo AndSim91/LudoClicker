@@ -20,6 +20,15 @@ export function previousTeam(athletes: Challenger[], last: CthulhuResult) {
 
 export const TEAM_COLORS = ["#6ad5ff", "#ffae6d", "#8effd6", "#f5cf72", "#d9b3ff", "#63ceff"];
 
+// Coordinate del molo condivise con le sei scie che alimentano il sigillo.
+export const BATTLE_FORMATION = TEAM_COLORS.map((saber, i) => ({
+  saber,
+  x: (i - 2.5) * 86,
+  y: 440 + Math.abs(i - 2.5) * 12,
+  side: i < 3 ? -1 : 1,
+  scale: 1.15,
+}));
+
 // La soglia cade dentro una fascia, lontano dagli estremi. La posizione è
 // volutamente approssimativa e non rappresenta una probabilità di vittoria.
 const OMENS = [

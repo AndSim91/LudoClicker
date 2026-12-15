@@ -5,7 +5,7 @@ import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
 import { ChroniclesArt } from "./ChroniclesArt";
 import { FinaleScene } from "./FinaleScene";
-import { CthulhuArt } from "../tournaments/CthulhuArt";
+import { CthulhuBattle } from "../tournaments/CthulhuBattle";
 import { FoundationArt } from "./FoundationArt";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
@@ -77,7 +77,7 @@ const SECTORS = Array.from({ length: 5 }, (_, index) => {
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
 function MomentArt({ content }: { content: TimedContent }) {
-  if (content.kind === "cthulhu") return <CthulhuArt mode={content.battle.won ? "victory" : "defeat"} />;
+  if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} />;
   if (content.kind === "council") {
     const seats = getCouncilSeats(COUNCIL_SEATS);
     return (
@@ -266,6 +266,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
           </span>
           <div>
             <small className="moment-kicker">{content.kicker}</small>
+            {content.kind === "cthulhu" && <span className="abyss-call" aria-hidden="true">I sei dell’Ordine</span>}
             <h2 id="moment-title" className="moment-title">{content.title}</h2>
           </div>
         </div>

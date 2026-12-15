@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
 import { athletePose, athleteWalk, ATHLETE_HEAD_R } from "../people/athleteShape";
 import { WIN_BODIES } from "../people/fighterBodies";
-import { TEAM_COLORS } from "./cthulhuPresentation";
+import { BATTLE_FORMATION } from "./cthulhuPresentation";
 
 const landings = [-6, 8, -9, 5, -4, 3];
 const [handX, handY, tipX, tipY] = athletePose(0, -1, "guard").blade!;
@@ -37,25 +37,26 @@ function EscapePose() {
 }
 
 export function CthulhuTeam({ victory }: { victory: boolean }) {
-  return TEAM_COLORS.map((saber, i) => {
-    const side = i < 3 ? -1 : 1;
-    const distance = Math.abs(i - 2.5);
-    const pose = `scale(${side * .87} .87) translate(0 -150)`;
+  return BATTLE_FORMATION.map(({ saber, x, y, side, scale }, i) => {
+    const pose = `scale(${side * scale} ${scale}) translate(0 -150)`;
     return (
-      <g key={saber} transform={`translate(${(i - 2.5) * 62} ${349 + distance * 7})`}>
-        <g className="abyss-runner" style={{ "--flight": `${side * 420}px`, "--i": i } as CSSProperties}>
-          <g transform={pose}>
-            <g className="abyss-guard">
-              <Fighter x={0} facing={-1} saber={saber} pose="guard" delay={i * .4} />
-            </g>
-            {victory ? (
-              <g className="abyss-salute">
-                <Fighter x={0} facing={1} saber={saber} body={WIN_BODIES[i % WIN_BODIES.length]} />
+      <g key={saber} transform={`translate(${x} ${y})`}>
+        <g className="abyss-brace" style={{ "--lean": `${side * 3}deg` } as CSSProperties}>
+          <g className="abyss-runner" style={{ "--flight": `${side * 558}px`, "--i": i } as CSSProperties}>
+            <ellipse rx="25" ry="5" fill="#030f20" />
+            <g transform={pose}>
+              <g className="abyss-guard">
+                <Fighter x={0} facing={-1} saber={saber} pose="guard" />
               </g>
-            ) : <EscapePose />}
+              {victory ? (
+                <g className="abyss-salute">
+                  <Fighter x={0} facing={1} saber={saber} body={WIN_BODIES[i % WIN_BODIES.length]} />
+                </g>
+              ) : <EscapePose />}
+            </g>
           </g>
+          {!victory && <g transform={pose}><DroppedSaber color={saber} tilt={landings[i]} /></g>}
         </g>
-        {!victory && <g transform={pose}><DroppedSaber color={saber} tilt={landings[i]} /></g>}
       </g>
     );
   });

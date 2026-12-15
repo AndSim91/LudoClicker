@@ -1,0 +1,203 @@
+/* Il fotogramma di riposo è anche quello di «Riduci animazioni». Le due scene
+   condividono la stessa sequenza fino all'urto a 3,15 s. */
+.abyss-battle :is(.abyss-threads, .abyss-roar, .abyss-ward, .abyss-split, .abyss-breath,
+  .abyss-contact, .abyss-scatter, .abyss-lightning, .abyss-flood, .abyss-rain, .abyss-reply, .abyss-guard) { opacity: 0; }
+.abyss-battle .abyss-camera { transform-origin: 0 285px; animation: abyss-pan 5s ease-in-out both; }
+.abyss-clouds { transform: scaleX(1.22); animation: abyss-clouds 6.5s ease-out both; }
+.abyss-dawn { animation: abyss-dawn 1.7s 3.35s both; }
+.abyss-lightning { filter: drop-shadow(0 0 7px #8eeeff); animation: abyss-lightning .85s .62s both; }
+.abyss-rain { animation: abyss-rain .65s linear 6; }
+.abyss-battle .abyss-ancient { transform-origin: 0 260px; animation: abyss-rise 3.25s ease-in-out both; }
+.abyss-battle.is-victory .abyss-ancient { opacity: 0; animation: abyss-rise 3.25s ease-in-out backwards, abyss-sink 1.32s 3.25s forwards; }
+.abyss-battle .abyss-wing { transform-origin: 20px 215px; animation: abyss-spread 1.65s ease-out both; }
+.abyss-battle .abyss-eye { animation: abyss-flare 3.2s both; }
+.abyss-battle .abyss-mouth { transform: scaleY(.18); animation: abyss-growl 3.55s both; }
+.abyss-battle .abyss-tendril { animation-duration: 1.15s; }
+.abyss-breath { animation: abyss-breath 1.05s 2.24s both; }
+.abyss-roar {
+  filter: drop-shadow(0 0 5px #feb171);
+  animation: abyss-roar .83s calc(2.31s + var(--i) * .14s) both;
+}
+
+@keyframes abyss-pan {
+  0% { transform: scale(1.14) translateY(-30px); }
+  31% { transform: scale(1); }
+  62% { transform: scale(1.065); }
+  64% { transform: translate(-4px, 6px) scale(1.08); }
+  66% { transform: translate(3px, -3px) scale(1.075); }
+  69% { transform: scale(1.06); }
+  100% { transform: none; }
+}
+@keyframes abyss-clouds { from { transform: scaleX(.8); } to { transform: scaleX(1.22); } }
+@keyframes abyss-dawn { from { opacity: 0; } }
+@keyframes abyss-lightning {
+  0%, 100% { opacity: 0; }
+  15% { opacity: 1; }
+  38% { opacity: .35; }
+  52% { opacity: .79; }
+}
+@keyframes abyss-rain {
+  from { opacity: .37; transform: translate(48px, -16px); }
+  to { opacity: .37; transform: translate(8.3px, 82.3px); }
+}
+@keyframes abyss-rise {
+  0% { opacity: .25; transform: translateY(225px) scale(.7); }
+  34% { opacity: 1; transform: translateY(-10px) scale(1.03); }
+  57% { opacity: 1; transform: none; }
+  70% { opacity: 1; transform: translateY(10px) scale(.95); }
+  82% { opacity: 1; transform: translateY(8px) scale(1.13); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes abyss-spread {
+  0% { transform: rotate(38deg) scaleX(.52); }
+  75% { transform: rotate(-4deg); }
+  100% { transform: none; }
+}
+@keyframes abyss-flare {
+  0%, 24% { opacity: 0; }
+  37%, 83% { opacity: 1; filter: drop-shadow(0 0 12px #ff9624) brightness(1.65); }
+}
+@keyframes abyss-growl {
+  0%, 60%, 100% { transform: scaleY(.18); }
+  76%, 89% { transform: scale(1.7, 1.25); }
+}
+@keyframes abyss-breath {
+  0%, 100% { opacity: 0; transform: scale(.2); }
+  50% { opacity: 1; transform: scale(.92); }
+}
+@keyframes abyss-roar {
+  0% { opacity: 0; transform: translateY(-20px) scale(.1); }
+  38% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(22px) scale(1.72, 1.6); }
+}
+@keyframes abyss-sink {
+  0% { opacity: 1; transform: none; }
+  25% { opacity: 1; transform: translateY(-18px) scale(.85); }
+  60% { opacity: .8; transform: translateY(86px) scale(.68); }
+  100% { opacity: 0; transform: translateY(284px) scale(.63); }
+}
+
+/* Le sei scie e il sigillo dell'Ordine. */
+.abyss-threads { animation: abyss-gather 2.1s 1.23s both; }
+.abyss-threads path {
+  stroke-dasharray: 1;
+  animation: abyss-thread .61s 1.23s both;
+}
+.abyss-ward { filter: drop-shadow(0 0 7px #55fbd8); animation: abyss-ward 1.86s 1.61s both; }
+.abyss-orbit { animation: abyss-orbit 1.86s 1.61s both; }
+.abyss-split { animation: abyss-fracture .32s 3.15s both; }
+.abyss-reply { animation: abyss-reply .97s 3.15s both; }
+.abyss-contact { animation: abyss-contact .7s 2.96s both; }
+.abyss-scatter { animation: abyss-scatter 1.18s 3.15s both; }
+.abyss-triumph { transform-origin: 0 145px; animation: abyss-triumph 1.15s 3.97s both; }
+@keyframes abyss-gather {
+  0%, 100% { opacity: 0; }
+  10%, 81% { opacity: 1; }
+}
+@keyframes abyss-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes abyss-ward {
+  0%, 100% { transform: scale(0); opacity: 0; }
+  24% { transform: scale(1.08); opacity: 1; }
+  36%, 65% { transform: scale(.94); opacity: 1; }
+  79% { transform: translateY(11px) scale(.85); opacity: 1; }
+  90% { transform: scale(1.05); opacity: 1; }
+}
+@keyframes abyss-orbit { to { transform: rotate(110deg); } }
+@keyframes abyss-fracture {
+  0%, 100% { opacity: 0; }
+  12%, 70% { opacity: 1; }
+}
+@keyframes abyss-reply {
+  0% { opacity: 0; transform: scaleY(.1); }
+  35% { opacity: .95; transform: scaleY(1); }
+  100% { opacity: 0; transform: translateY(-122px) scaleX(.24); }
+}
+@keyframes abyss-contact {
+  0% { opacity: 0; transform: scale(.12); }
+  42% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes abyss-scatter {
+  0% { opacity: 0; transform: scale(0); }
+  32% { opacity: 1; transform: translateY(-112px); }
+  100% { opacity: 0; transform: translateY(-325px) scale(.24); }
+}
+@keyframes abyss-triumph {
+  0% { opacity: 0; transform: translateY(155px) scale(.28); }
+  37% { opacity: .95; transform: translateY(75px) scale(1.1); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Risacca dietro i sei, onda d'urto in primo piano. */
+.abyss-swell { animation: abyss-swell 5.4s ease-in-out both; transform: translateY(345px) scaleY(.27); }
+.abyss-battle.is-defeat .abyss-flood { animation: abyss-flood 1.7s 3.22s ease-in-out both; }
+.abyss-battle.is-victory .abyss-flood { animation: abyss-recede 1.34s 3.22s ease-out both; }
+.abyss-spray { animation: abyss-spray 1.05s calc(3.3s + var(--i) * .04s) ease-out both; }
+@keyframes abyss-swell {
+  0%, 100% { transform: translateY(345px) scaleY(.27); }
+  21% { transform: translateY(329px) scaleY(.92); }
+  38% { transform: translateY(350px) scaleY(.41); }
+  61% { transform: translateY(323px) scaleY(1.1); }
+  80% { transform: translateY(336px) scaleY(.56); }
+}
+@keyframes abyss-flood {
+  0% { opacity: 0; transform: translateY(326px) scaleY(.1); }
+  30% { opacity: 1; transform: translateY(390px) scaleY(1.1); }
+  57% { opacity: .96; transform: translateY(451px) scale(1.16, 1.25); }
+  100% { opacity: 0; transform: translateY(614px) scale(1.4, .44); }
+}
+@keyframes abyss-recede {
+  0% { opacity: 0; transform: translateY(391px) scaleY(.1); }
+  37% { opacity: .85; transform: translateY(354px) scaleY(.54); }
+  100% { opacity: 0; transform: translateY(282px) scale(.6, .1); }
+}
+@keyframes abyss-spray {
+  0% { transform: scale(0); }
+  38% { transform: translateY(-76px) scale(1); }
+  100% { transform: translateY(-124px) scale(.3); opacity: 0; }
+}
+
+.abyss-brace { animation: abyss-brace 3.45s ease-in-out; }
+.abyss-runner { filter: drop-shadow(0 0 2.5px #8cdacb); }
+.abyss-battle .gym-fighter { animation: none; }
+.abyss-battle .gym-fighter :is(path, circle) { stroke: #041628; }
+.abyss-battle .abyss-guard { animation: abyss-stand 3.67s step-end both; }
+.abyss-battle .abyss-guard .gym-saber { animation: none; }
+.is-defeat .abyss-guard .gym-saber { display: none; }
+.abyss-drop {
+  transform: translate(-5px, 31px) rotate(calc(var(--tilt) - var(--guard)));
+  animation: abyss-fall .8s 3.45s backwards;
+}
+.is-defeat .abyss-runner {
+  opacity: 0;
+  transform: translateX(var(--flight));
+  animation: abyss-flee 1.74s calc(3.66s + var(--i) * .03s) both;
+}
+.abyss-battle .abyss-escape { animation: abyss-turn 3.67s step-end both, abyss-sprint .15s 3.67s infinite alternate; }
+.abyss-stride path { animation: abyss-step .27s steps(1) calc(var(--i) * -.05s) infinite; }
+.abyss-stride path:last-child { animation-direction: reverse; }
+.abyss-art.is-victory .abyss-guard { animation-duration: 3.9s; }
+.abyss-salute { animation: abyss-turn 3.9s step-end both, abyss-cheer .55s 3.9s 3; }
+@keyframes abyss-brace {
+  0%, 36%, 71%, 100% { transform: none; }
+  24% { transform: scaleY(.88) skewX(var(--lean)); }
+  91% { transform: scaleY(.94) skewX(var(--lean)); }
+}
+@keyframes abyss-fall {
+  0% { transform: none; animation-timing-function: ease-out; }
+  18% { transform: translate(-2px, -5px) rotate(19deg); animation-timing-function: ease-in; }
+  67% { transform: translate(-5px, 31px) rotate(calc(var(--tilt) - var(--guard))); animation-timing-function: ease-out; }
+  82% { transform: translate(-5px, 26px) rotate(92deg); animation-timing-function: ease-in; }
+}
+@keyframes abyss-flee {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translateY(-13px); }
+  19% { transform: translateY(0); }
+  60% { opacity: 1; }
+  100% { transform: translateX(var(--flight)); opacity: 0; }
+}
+@keyframes abyss-stand { from { opacity: 1; } to { opacity: 0; } }
+@keyframes abyss-turn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes abyss-step { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes abyss-sprint { to { transform: translateY(-5px); } }
+@keyframes abyss-cheer { 50% { transform: translateY(-10px); } }

@@ -1,8 +1,7 @@
 import { useId, type CSSProperties } from "react";
-import { CthulhuTeam } from "./CthulhuTeam";
 import "../../styles/cthulhu.css";
 
-type Scene = "idle" | "submerged" | "defeat" | "victory";
+type Scene = "idle" | "submerged";
 const sides = [-1, 1];
 const tendrils = [
   "M16 191 C92 206 39 296 118 278 S152 200 198 224",
@@ -13,7 +12,7 @@ const tendrils = [
 
 function Wing() {
   return (
-    <g>
+    <g className="abyss-wing">
       <path d="M37 219Q97 114 143 101L152 58L163 91Q203 52 302 40Q228 78 249 144Q182 121 173 189Q115 165 111 246Z" fill="#06202a" />
       <path d="M68 199Q136 69 299 41Q178 70 160 160Q164 116 171 105Q131 128 111 199L118 154Z" fill="#24605c" />
       <path d="M218 72Q190 90 177 144L186 105Z M225 81L210 121L212 102Z" fill="#0f3941" />
@@ -84,7 +83,7 @@ function Pillar({ x, height, lean }: { x: number; height: number; lean: number }
   );
 }
 
-function SunkenCity({ id }: { id: string }) {
+export function SunkenCity({ id }: { id: string }) {
   return (
     <g transform="translate(-360 0)">
       <path fill={`url(#${id}-mist)`} d="M0 80H720V320H0Z" />
@@ -111,17 +110,7 @@ function SunkenCity({ id }: { id: string }) {
   );
 }
 
-function OrderBanner() {
-  return (
-    <g transform="translate(-253 225) rotate(-6)">
-      <path d="M0 -12V126 M-6 -4H58" stroke="#d6b071" strokeWidth="3" />
-      <path d="M2 -3H55V63L48 60L45 69L32 62L27 78L15 69L2 75Z" fill="#071d31" stroke="#dbb875" strokeWidth="1.75" />
-      <image href="/assets/ordine-emblem.webp" x="9" y="6" width="39" height="51" />
-    </g>
-  );
-}
-
-function OrderSeal() {
+export function OrderSeal() {
   return (
     <g transform="translate(0 145)">
       {sides.map((side) => (
@@ -143,42 +132,46 @@ function OrderSeal() {
   );
 }
 
+export function GreatOldOne({ id }: { id: string }) {
+  return (
+    <g className="abyss-ancient">
+      {sides.map((side) => <g key={side} transform={`scale(${side} 1)`}><Wing /></g>)}
+      <Face id={id} />
+    </g>
+  );
+}
+
+export function RlyehPaint({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={id + "-sky"} cx=".5" cy=".45" r=".55">
+        <stop stopColor="#92ecd2" /><stop offset=".48" stopColor="#267978" /><stop offset="1" stopColor="#051924" />
+      </radialGradient>
+      <linearGradient id={id + "-mist"} x2="0" y2="1">
+        <stop stopColor="#52c0a3" stopOpacity="0" /><stop offset=".62" stopColor="#6abbac" stopOpacity=".42" />
+        <stop offset="1" stopColor="#28818a" stopOpacity=".1" />
+      </linearGradient>
+      <linearGradient id={id + "-head"} x2="0" y2="1">
+        <stop stopColor="#347c6d" /><stop offset=".52" stopColor="#0d3a40" /><stop offset="1" stopColor="#05131b" />
+      </linearGradient>
+    </defs>
+  );
+}
+
 export function CthulhuArt({ mode }: { mode: Scene }) {
   const id = useId();
-  const battle = mode === "defeat" || mode === "victory";
   return (
-    <svg viewBox={battle ? "0 0 720 380" : "0 0 720 326"} aria-hidden="true" className={`abyss-art is-${mode}`} fill="none">
-      <defs>
-        <radialGradient id={id + "-sky"} cx=".5" cy=".45" r=".55">
-          <stop stopColor="#92ecd2" /><stop offset=".48" stopColor="#267978" /><stop offset="1" stopColor="#051924" />
-        </radialGradient>
-        <linearGradient id={id + "-mist"} x2="0" y2="1">
-          <stop stopColor="#52c0a3" stopOpacity="0" /><stop offset=".62" stopColor="#6abbac" stopOpacity=".42" />
-          <stop offset="1" stopColor="#28818a" stopOpacity=".1" />
-        </linearGradient>
-        <linearGradient id={id + "-head"} x2="0" y2="1">
-          <stop stopColor="#347c6d" /><stop offset=".52" stopColor="#0d3a40" /><stop offset="1" stopColor="#05131b" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="0 0 720 326" aria-hidden="true" className={`abyss-art is-${mode}`} fill="none">
+      <RlyehPaint id={id} />
       <path fill={`url(#${id}-sky)`} d="M0 0H720V380H0Z" />
       <g transform="translate(360 0)">
         {mode !== "submerged" && <Eclipse />}
         {Array.from({ length: 75 }, (_, i) =>
           <circle key={i} cx={(i * 73 % 676) - 338} cy={i * i * 19 % 206} r={i % 5 ? .7 : 1.5} fill="#e1fff0" />)}
         <SunkenCity id={id} />
-        {mode === "submerged" ? <OrderSeal /> : <g className="abyss-ancient">
-          {sides.map((side) => <g key={side} transform={`scale(${side} 1)`}><Wing /></g>)}
-          <Face id={id} />
-        </g>}
-        {battle && [0, 1, 2].map((i) => (
-          <ellipse key={i} className="abyss-roar" cx="0" cy="205" rx="70" ry="62" strokeWidth="5"
-            stroke={mode === "defeat" ? "#ffc677" : "#cbfff1"} style={{ "--i": i } as CSSProperties} />
-        ))}
+        {mode === "submerged" ? <OrderSeal /> : <GreatOldOne id={id} />}
         <path d="M-360 276L-225 298L-153 288L-48 314L96 293L172 296L244 281L360 288V380H-360Z" fill="#12505b" />
         {Array.from({ length: 19 }, (_, i) => <path key={i} d={`M${(i * 157 % 674) - 355} ${302 + i * 3}h${27 + i % 4 * 13}`} stroke="#559e97" strokeWidth="1.5" />)}
-        <path d="M-360 364L-247 355L-89 333L111 333L227 353L360 364V380H-360Z" fill="#24535b" stroke="#7abaaa" />
-        {battle && <OrderBanner />}
-        {battle && <CthulhuTeam victory={mode === "victory"} />}
       </g>
     </svg>
   );
