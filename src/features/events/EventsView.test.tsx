@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ACQUISITION_EVENTS } from "../../content/events";
 import { createInitialState } from "../../game/engine";
 import { createFinaleGame } from "../../game/testing/finale";
 import type { AcquisitionEvent } from "../../game/types";
@@ -7,11 +8,32 @@ import { EventsView } from "./EventsView";
 
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.theme;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe("EventsView", () => {
+  it("has a dedicated illustration for every event, including secret ones", () => {
+    const artwork = import.meta.glob("/public/assets/events/*.webp");
+    for (const event of ACQUISITION_EVENTS) {
+      expect(artwork[`/public/assets/events/${event.id}.webp`], event.title).toBeDefined();
+    }
+  });
+
+  it("illustrates only visible events in Onde and removes the images in Outlook", async () => {
+    const { container } = render(<EventsView state={createInitialState(1_000)} onStart={vi.fn()} />);
+    const images = () => Array.from(container.querySelectorAll(".event-row img"));
+    expect(images().map((img) => img.getAttribute("src"))).toEqual([
+      "/assets/events/park-sparring.webp",
+      "/assets/events/kata-sea-waves.webp",
+    ]);
+
+    document.documentElement.dataset.theme = "light";
+    await waitFor(() => expect(images()).toHaveLength(0));
+    expect(screen.getByRole("button", { name: "Partecipa gratis" })).toBeEnabled();
+  });
+
   it("does not bypass the ordinary Eldorado requirements at the end of the game", () => {
     render(<EventsView state={createFinaleGame()} onStart={vi.fn()} />);
     expect(screen.queryByText("Avvia il finale")).toBeNull();

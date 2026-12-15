@@ -18,6 +18,7 @@ import { selectAvailableEventMembers, selectContactsAwaitingEmail } from "../../
 import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialScenePending } from "../../game/tutorialProgress";
 import type { AcquisitionEvent, GameState } from "../../game/types";
 import { formatCurrency } from "../../shared/formatters";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
 
 const POTENTIAL_LEVELS = ["Molto bassa", "Bassa", "Media", "Alta", "Altissima"] as const;
 
@@ -74,6 +75,7 @@ export function EventsView({
   onStart: (definitionId: AcquisitionEvent["definitionId"]) => void;
   onCancel?: (eventId: string) => void;
 }) {
+  const outlook = useOutlookTheme();
   const state = useGameStateSlices(
     [
       "acquisitionEvents",
@@ -258,6 +260,17 @@ export function EventsView({
               data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
             >
               <div className="event-copy">
+                {!outlook && (
+                  <img
+                    className="event-art"
+                    src={`/assets/events/${definition.id}.webp`}
+                    alt=""
+                    width={480}
+                    height={270}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <div className="event-meta">
                   <span><Icon name="clock" />{Math.round(displayedDurationMs / 1_000)} secondi</span>
                   <span className="event-risk"><Icon name="warning" />Esito {OUTCOME_LABELS[definition.risk]}</span>

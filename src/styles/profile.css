@@ -398,6 +398,41 @@
   min-width: 0;
 }
 
+.event-copy:has(> .event-art) {
+  container: event-copy / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.event-art {
+  grid-row: 1 / span 5;
+  align-self: center;
+  width: clamp(160px, 30cqi, 224px);
+  height: auto;
+  border-radius: var(--radius-md);
+  background: var(--onde-abyss);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+/* When space is tight, keep the illustration beside just the title and location. */
+@container event-copy (max-width: 520px) {
+  .event-art {
+    grid-row: 2 / span 2;
+    width: clamp(76px, 32cqi, 148px);
+    margin-top: 7px;
+  }
+
+  .event-copy > :is(.event-meta, p, .event-potential) {
+    grid-column: 1 / -1;
+  }
+
+  .event-copy h2 {
+    align-self: end;
+  }
+}
+
 .event-copy h2 {
   margin: 7px 0 3px;
   font-size: 17px;
