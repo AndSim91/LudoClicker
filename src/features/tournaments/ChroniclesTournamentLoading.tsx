@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ChroniclesKeyIcon } from "./ChroniclesIcons";
+import { GAME_CONFIG } from "../../game/config";
+import { ChroniclesGate } from "./ChroniclesGate";
 
 export const CHRONICLES_TOURNAMENT_LOADING_MS = 5_000;
 
@@ -30,13 +31,7 @@ export function ChroniclesTournamentLoading({
       aria-busy="true"
       role="status"
     >
-      <div className="chronicles-loading-emblem" aria-hidden="true">
-        <i />
-        <i />
-        <span>
-          <ChroniclesKeyIcon />
-        </span>
-      </div>
+      <ChroniclesGate count={GAME_CONFIG.chroniclesTeamSize} />
       <h2 id="chronicles-loading-title">Chronicles of Ludosport</h2>
       <strong>Il torneo è in corso</strong>
       <p>I sei atleti stanno affrontando le prove di Arena e Stile.</p>
@@ -49,6 +44,7 @@ export function ChroniclesTournamentLoading({
               key={label}
               className={complete ? "is-complete" : active ? "is-active" : undefined}
               aria-current={active ? "step" : undefined}
+              style={{ animationDuration: `${durationMs / CHRONICLES_LOADING_PHASES.length}ms` }}
             >
               <span aria-hidden="true">{complete ? "✓" : ""}</span>
               <b>{label}</b>

@@ -7,6 +7,8 @@ import type {
   TournamentResult,
 } from "../../game/types";
 import { CHOICE_LABELS, KEY_HINT, legendaryName } from "./chroniclesPresentation";
+import { ChroniclesLaurel } from "./ChroniclesIcons";
+import { ChroniclesHandReplay } from "./ChroniclesClash";
 import { participantName } from "./tournamentPresentation";
 
 export interface ChroniclesActions {
@@ -18,17 +20,16 @@ function DuelOutcome({ duel }: { duel: ChroniclesDuelResult }) {
   const won = duel.playerWins === 2;
   const name = legendaryName(duel.legendaryId);
   return (
-    <li>
-      <strong>
-        {duel.discipline === "arena" ? "Arena" : "Stile"} · Sfida {won ? "vinta" : "persa"} {duel.playerWins}–{duel.legendaryWins}
-      </strong>
+    <dd className="chronicles-outcome" data-outcome={won ? "player" : "legendary"}>
+      <strong>Sfida {won ? "vinta" : "persa"} {duel.playerWins}–{duel.legendaryWins}</strong>
       <span>{won
         ? `${name} entra nella scuola · +${GAME_CONFIG.chroniclesLegendaryFameReward} Fama`
         : `Ha vinto ${name}`}</span>
       <small>
         Ultima mano · Tu con {CHOICE_LABELS[duel.lastHand.playerChoice]} contro {CHOICE_LABELS[duel.lastHand.legendaryChoice]}
       </small>
-    </li>
+      <ChroniclesHandReplay duel={duel} />
+    </dd>
   );
 }
 
@@ -39,12 +40,12 @@ export function ChroniclesRecap({
   participantById: ReadonlyMap<string, TournamentParticipant>;
   actions: ChroniclesActions;
 }) {
-  const best = (ranking: string[]) => {
+  const best = (discipline: TournamentDiscipline, ranking: string[]) => {
     const index = ranking.findIndex((id) => participantById.get(id)?.ownedContactId);
-    return { position: index + 1, athlete: participantById.get(ranking[index]) };
+    return { discipline, position: index + 1, athlete: participantById.get(ranking[index]) };
   };
-  const arena = best(result.arenaRanking);
-  const style = best(result.styleRanking);
+  const arena = best("arena", result.arenaRanking);
+  const style = best("style", result.styleRanking);
   const double = arena.position === 1 && style.position === 1;
   const headline = double
     ? arena.athlete === style.athlete
@@ -65,19 +66,30 @@ export function ChroniclesRecap({
       <div>
         <h3>{headline}</h3>
         <dl>
-          {[arena, style].map(({ position, athlete }, index) => (
-            <div key={index}>
-              <dt>{index === 0 ? "Arena" : "Stile"}</dt>
-              <dd>{position > 0 && <b>{position}°</b>} {participantName(athlete)}</dd>
-            </div>
-          ))}
+          {[arena, style].map(({ discipline, position, athlete }) => {
+            const duel = duels.find((entry) => entry.discipline === discipline);
+            return (
+              <div key={discipline} data-discipline={discipline}>
+                <dt>{discipline === "arena" ? "Arena" : "Stile"}</dt>
+                <dd className="chronicles-placement">
+                  {position > 0 && (
+                    <b>{position === 1 && <ChroniclesLaurel />}{position}°</b>
+                  )}
+                  {participantName(athlete)}
+                </dd>
+                {duel && <DuelOutcome duel={duel} />}
+                {challenge?.discipline === discipline && (duels.length > 0 || challenge.hands.length > 0) && (
+                  <dd className="chronicles-outcome">
+                    <strong>{challenge.hands.length ? "Sfida in corso" : retry ? "Rivincita" : "Prossima sfida"}</strong>
+                    <span>Contro {legendaryName(challenge.legendaryId)}</span>
+                    <small>Punteggio · {challenge.playerWins}–{challenge.legendaryWins}</small>
+                  </dd>
+                )}
+              </div>
+            );
+          })}
         </dl>
       </div>
-      {duels.length > 0 && (
-        <ol aria-label="Sfide concluse">
-          {duels.map((duel) => <DuelOutcome key={duel.discipline} duel={duel} />)}
-        </ol>
-      )}
       <div className="chronicles-next">
         {challenge ? (
           <>
@@ -86,7 +98,7 @@ export function ChroniclesRecap({
               ? `Hai lasciato la sfida sul ${challenge.playerWins}–${challenge.legendaryWins}.`
               : retry
                 ? "Il titolo di Stile ti dà un’altra sfida. Si riparte da 0–0."
-                : `Vinci due mani per reclutare un Leggendario. Bonus di ${GAME_CONFIG.chroniclesLegendaryFameReward} Fama.`}</p>
+                : `Vinci due mani per reclutare un Leggendario e ottenere +${GAME_CONFIG.chroniclesLegendaryFameReward} Fama.`}</p>
             <button type="button" onClick={() => actions.onContinue(challenge.discipline)}>
               {action} {legendaryName(challenge.legendaryId)}
             </button>

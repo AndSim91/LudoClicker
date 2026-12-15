@@ -25,7 +25,7 @@
       <circle cx="18" cy="58" r="1.2" fill="#eab775"/><circle cx="80" cy="13" r="1" fill="#fff3cd"/>
     </pattern>
     <g id="tower">
-      <path fill="url(#pillar)" d="M-14 145V-20H12V145Z"/>
+      <path fill="url(#pillar)" d="M-14 145V-40H12V145Z"/>
       <path stroke="#b48552" d="M7 0V139M-8 0V130" opacity=".6"/>
       <path d="M-21 145v-8h4v-7h4v-5h26v5h5v7h4v8" fill="#0b1930" stroke="#9e794e"/>
       <path d="M-12 0v92l10 14 10-14V0" fill="#122746" stroke="#c79251"/>

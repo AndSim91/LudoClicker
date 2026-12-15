@@ -26,6 +26,7 @@
 }
 
 .chronicles-banner :is(.chronicles-gate, strong svg) { display: none; }
+.chronicles-key-emblem { display: grid; flex-shrink: 0; place-items: center; }
 
 .chronicles-gate g {
   color: #8096b0;
@@ -39,8 +40,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chronicles-gate g { transition: color .25s, opacity .25s; }
+  :root:not(.reduce-motion) .chronicles-gate g { transition: color .25s, opacity .25s; }
 }
+
+:is(.chronicles-duel, .chronicles-recap) [data-outcome="player"] { --outcome: #91e8b3; }
+:is(.chronicles-duel, .chronicles-recap) [data-outcome="legendary"] { --outcome: #ffb59f; }
 
 :root[data-theme="dark"] .chronicles-banner {
   overflow: hidden;
@@ -55,8 +59,9 @@
 :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
   display: block;
   position: absolute;
+  width: min(52%, 612px);
   height: 100%;
-  right: -2%;
+  right: 0;
   bottom: 0;
   mask-image: linear-gradient(90deg, transparent, black 23%);
 }
@@ -155,8 +160,7 @@
 
 @container (min-width: 641px) and (max-width: 1040px) {
   :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
-    right: -7%;
-    width: 66%;
+    width: 51%;
   }
 }
 

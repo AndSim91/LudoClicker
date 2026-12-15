@@ -35,7 +35,7 @@ function Athlete({ athlete, best }: {
     <>
       <strong className={`rarity-name rarity-${athlete.rarity}`}>{athlete.name}</strong>
       {CHRONICLES_SORT_KEYS.map((key) => {
-        const leader = athlete.visible && best?.[key] === athlete[key];
+        const leader = athlete.visible && best?.[key] === Math.round(athlete[key]);
         return (
           <span key={key} className="chronicles-stat" data-discipline={key}>
             {leader && (
@@ -223,8 +223,8 @@ export function ChroniclesView({
   const teamRef = useRef<HTMLElement>(null);
   const known = selected.filter((person) => person.visible);
   const best = known.length > 1 ? {
-    arena: Math.max(...known.map((person) => person.arena)),
-    style: Math.max(...known.map((person) => person.style)),
+    arena: Math.round(Math.max(...known.map((person) => person.arena))),
+    style: Math.round(Math.max(...known.map((person) => person.style))),
   } : undefined;
 
   return (

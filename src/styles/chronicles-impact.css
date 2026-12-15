@@ -1,0 +1,187 @@
+/* Un unico tempo per la comparsa delle figure, lo scontro e il punteggio. */
+.chronicles-clash :where(g, path, .clash-points, .clash-versus) {
+  animation-duration: var(--duration);
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.clash-twinkle { animation-name: clash-twinkle; }
+.clash-dawn { animation-name: clash-dawn; }
+.clash-arrival { animation-name: clash-arrival; }
+.clash-figure { filter: drop-shadow(0 0 4px currentColor); }
+.clash-trace {
+  stroke: #fffce7;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation-name: clash-trace;
+}
+
+@keyframes clash-twinkle {
+  0%, 45%, 100% { opacity: .46; }
+  24%, 77% { opacity: 1; }
+}
+
+@keyframes clash-dawn {
+  0%, 40% { transform: scale(.5); opacity: .25; }
+  58% { transform: scale(1.5); opacity: .63; }
+  100% { transform: scale(.85); opacity: .53; }
+}
+
+@keyframes clash-arrival {
+  0% { opacity: 0; transform: translateY(36px) scale(.5); }
+  17% { opacity: 1; transform: none; }
+  32% { transform: translateY(-7px); }
+  47%, 100% { transform: none; }
+}
+
+@keyframes clash-trace {
+  0%, 4% { stroke-dashoffset: 1; }
+  26% { stroke-dashoffset: 0; opacity: 1; }
+  41%, 100% { opacity: 0; }
+}
+
+.clash-defender { animation-name: clash-defend; }
+.clash-defender .clash-figure { transform: scaleX(-1); }
+.clash-challenger { transform: translateX(-182px); }
+[data-trick="paper"] .clash-challenger { animation-name: clash-sweep; }
+[data-trick="scissors"] .clash-challenger { animation-name: clash-strike; }
+[data-trick="rock"] .clash-challenger { animation-name: clash-fall; }
+[data-trick="scissors"] .clash-blade { animation-name: clash-snip; }
+.clash-wave { animation-name: clash-unfold; }
+.clash-comet { animation-name: clash-comet; }
+.clash-fissure { animation-name: clash-fissure; }
+.clash-flare { animation-name: clash-flare; }
+.clash-sparks { animation-name: clash-sparks; }
+.clash-flight { animation-name: clash-flight; filter: drop-shadow(0 0 4px #72dcff); }
+.clash-wing { animation-name: clash-wing; }
+
+@keyframes clash-flight {
+  0%, 52% { opacity: 0; transform: scale(.2); }
+  65% { opacity: 1; transform: translate(96px, -10px) scale(1); }
+  78% { opacity: .9; transform: translate(195px, -42px) scale(.84); }
+  98%, 100% { opacity: 0; transform: translate(318px, -97px) scale(.4); }
+}
+
+@keyframes clash-wing {
+  55%, 70%, 85% { transform: scaleY(-.45); }
+  63%, 78%, 95% { transform: scaleY(1); }
+}
+
+@keyframes clash-defend {
+  0%, 34% { transform: translateX(182px); }
+  50% { transform: translateX(54px) rotate(-8deg) scale(.9); opacity: 1; }
+  58%, 100% { transform: translateX(40px) rotate(9deg) scale(.25); opacity: 0; }
+}
+
+/* La pergamena si distende sopra il sasso e torna a raccogliersi al centro. */
+@keyframes clash-sweep {
+  0%, 30% { transform: translateX(-182px); }
+  39% { transform: translate(-190px, 11px) rotate(-15deg); }
+  51% { transform: translate(-71px, -10px) rotate(20deg) scale(.88); }
+  62% { transform: translate(20px, 8px) rotate(-14deg) scale(.85); }
+  82% { transform: translateY(-9px) scale(1.2); }
+  100% { transform: translateY(-3px) scale(1.17); }
+}
+
+@keyframes clash-unfold {
+  0%, 42% { transform: scale(0) rotate(-15deg); opacity: 0; }
+  48% { opacity: 1; }
+  55% { transform: scale(1, 1.65); opacity: 1; }
+  69%, 100% { transform: translate(116px, -24px) scale(.1) rotate(-45deg); opacity: 0; }
+}
+
+/* Le lame ruotano intorno allo stesso perno, una speculare all'altra. */
+@keyframes clash-strike {
+  0%, 30% { transform: translateX(-182px); }
+  40% { transform: translate(-175px, 0) rotate(49deg); }
+  52% { transform: translate(-20px, 2px) rotate(86deg); }
+  59% { transform: translate(-13px, 3px) rotate(90deg); }
+  80% { transform: translateY(-6px) scale(1.13); }
+  100% { transform: translateY(1px) scale(1.1); }
+}
+
+@keyframes clash-snip {
+  0%, 32% { transform: none; }
+  46% { transform: rotate(12deg); }
+  53%, 58% { transform: rotate(-31deg); }
+  76%, 100% { transform: none; }
+}
+
+@keyframes clash-fall {
+  0%, 30% { transform: translateX(-182px); }
+  40% { transform: translate(-196px, -42px) rotate(-18deg); animation-timing-function: ease-in; }
+  53% { transform: translate(28px, 14px) rotate(15deg) scale(1.04); }
+  81% { transform: translateY(-7px) scale(1.22); }
+  100% { transform: translateY(-1px) scale(1.2); }
+}
+
+@keyframes clash-comet {
+  0%, 40% { transform: translate(-196px, -42px) scale(.2); opacity: 0; animation-timing-function: ease-in; }
+  53% { transform: translate(28px, 14px); opacity: 1; }
+  61%, 100% { transform: scale(.6); opacity: 0; }
+}
+
+@keyframes clash-fissure {
+  0%, 51% { opacity: 0; transform: scale(.2); }
+  56% { opacity: 1; transform: scale(1); }
+  74%, 100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes clash-flare {
+  0%, 48% { opacity: 0; transform: scale(.12); }
+  54% { opacity: .94; transform: scale(1); }
+  63%, 100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes clash-sparks {
+  0%, 50% { opacity: 0; transform: scale(0); }
+  62% { opacity: 1; transform: translateY(-99px); }
+  95%, 100% { opacity: 0; transform: translateY(-214px) scale(.25); }
+}
+
+/* Pareggio: le due scie si incrociano e accendono la stella polare. */
+[data-trick="draw"] .clash-challenger { animation-name: clash-draw; }
+.clash-shooting-star {
+  stroke-dasharray: .35 1;
+  animation-name: clash-cross;
+  filter: drop-shadow(0 0 4px #fff3ae);
+}
+.clash-twins { animation-name: clash-twins; }
+.clash-polaris { animation-name: clash-polaris; }
+
+@keyframes clash-draw {
+  0%, 33% { transform: translateX(-182px); }
+  50% { transform: translateX(-112px) scale(.9); }
+  77% { transform: translate(-182px, -7px); }
+  100% { transform: translateX(-182px); }
+}
+
+@keyframes clash-cross {
+  0%, 35% { stroke-dashoffset: .35; opacity: 0; }
+  44%, 59% { opacity: 1; }
+  75%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@keyframes clash-twins {
+  0%, 52% { opacity: 0; transform: scaleX(.1); }
+  77%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes clash-polaris {
+  0%, 47% { opacity: 0; transform: scale(0); }
+  59% { opacity: 1; transform: scale(1.25); }
+  85%, 100% { transform: scale(.84); }
+}
+
+.clash-versus { animation-name: clash-hide; }
+.clash-points { animation-name: clash-verdict; }
+
+@keyframes clash-hide {
+  0%, 42% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+
+@keyframes clash-verdict {
+  0%, 56% { opacity: 0; transform: translateY(6px); }
+  73%, 100% { opacity: 1; transform: none; }
+}

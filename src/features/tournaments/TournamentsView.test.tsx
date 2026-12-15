@@ -715,6 +715,31 @@ describe("TournamentsView", () => {
     fireEvent.click(view.getByRole("button", { name: "Ripristina ordinamento atleti delle Chronicles" }));
   });
 
+  it("marks tied visible leaders in the selected team and updates them when someone leaves", () => {
+    const state = createStateWithForms();
+    state.upgrades["talent-eye"] = 1;
+    state.tournaments.chronicles = { unlocked: true, keys: 1 };
+    const [first, second, hidden] = getEligibleSchoolContacts(state);
+    Object.assign(first, { firstName: "Ada", forms: ["form-1", "course-y"], arenaBase: 60, styleBase: 30 });
+    Object.assign(second, { firstName: "Tea", forms: ["form-1", "course-y"], arenaBase: 60, styleBase: 80 });
+    Object.assign(hidden, { firstName: "Zeno", arenaBase: 500, styleBase: 500 });
+    const { container } = render(<TournamentsView state={state} />);
+    const view = within(container);
+    openChronicles(view);
+    for (const name of [/^Ada /, /^Tea /, /^Zeno /]) {
+      fireEvent.click(view.getByRole("checkbox", { name }));
+    }
+
+    const team = within(view.getByRole("region", { name: "Squadra selezionata" }));
+    expect(team.getAllByLabelText("Miglior valore visibile in Arena")).toHaveLength(2);
+    expect(team.getByLabelText("Miglior valore visibile in Stile").closest("li")).toHaveTextContent("Tea");
+    expect(team.getByText(/^Zeno /).closest("li")).toHaveTextContent("???");
+    expect(container.querySelectorAll(".chronicles-gate .is-present")).toHaveLength(3);
+    fireEvent.click(team.getByRole("button", { name: /^Rimuovi Tea / }));
+    expect(team.queryByLabelText(/Miglior valore visibile/)).not.toBeInTheDocument();
+    expect(container.querySelectorAll(".chronicles-gate .is-present")).toHaveLength(2);
+  });
+
   it("recalls only eligible athletes and does not reopen a stale result after a rejected start", () => {
     vi.useFakeTimers();
     try {

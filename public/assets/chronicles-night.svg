@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#060e23"/><stop offset=".34" stop-color="#101c47"/>
+      <stop offset=".62" stop-color="#253b78"/><stop offset=".78" stop-color="#c18199"/>
+      <stop offset="1" stop-color="#060e23"/>
+    </linearGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#fffcc2"/><stop offset=".1" stop-color="#ffbf81"/>
+      <stop offset=".45" stop-color="#c777a2" stop-opacity=".5"/><stop offset="1" stop-color="#734893" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#f8c79e"/><stop offset=".06" stop-color="#a688b0"/>
+      <stop offset=".23" stop-color="#555e9d"/><stop offset=".56" stop-color="#212d60"/>
+      <stop offset="1" stop-color="#060e23"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="aurora" x2=".28" y2="1">
+      <stop stop-color="#4f58ad" stop-opacity="0"/><stop offset=".57" stop-color="#285aac" stop-opacity=".16"/>
+      <stop offset=".89" stop-color="#41cecf" stop-opacity=".52"/><stop offset="1" stop-color="#6cdeff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="veil" x2="0" y2="1">
+      <stop stop-color="#af7bfb" stop-opacity="0"/><stop offset=".85" stop-color="#7962ee" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#71a4fa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glint" x2="0" y2="1">
+      <stop stop-color="#fffbcf"/><stop offset="1" stop-color="#ffc16b" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="stars" width="157" height="97" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+      <path stroke="#bce2ff" stroke-linecap="round" opacity=".8"
+        d="M6 17h.6m20 23h.6m22-27h.5m60 43h.7m-24 13h.5M39 59h.8M80 5h.5m14 22h.6M132 13h1m-8 39h.7m19 39h.5M49 85h1m-21-9h.6M137 31h.6M77 80h.5M112 73h.7M54 31h.5M9 85h.5"/>
+      <path stroke="#fce8aa" stroke-width="1.5" stroke-linecap="round" d="M29 9h.6M39 86h.3m26-61h.6m10 33h.8M131 73h.6"/>
+    </pattern>
+    <path id="pine" d="M0 0-5 0-2-2-7-2-3-7-5-7-2-12-4-11-1-16-3-15 0-23 3-14 1-15 4-10 2-11 5-6 3-7 7-2 2-2 5 0Z"/>
+    <g id="wood">
+      <use href="#pine" transform="translate(0 1) scale(1.7)"/><use href="#pine" x="7"/>
+      <use href="#pine" transform="translate(16 2) scale(1.3)"/><use href="#pine" x="23"/>
+      <use href="#pine" transform="translate(29 0) scale(.6)"/>
+      <use href="#pine" transform="translate(34 2) scale(.85)"/>
+    </g>
+    <g id="ridge" fill="#101b3d">
+      <path d="M0 191 88 209 127 203 162 215 174 214 195 223 218 221 239 231 275 235 146 245H0Z"/>
+      <use href="#wood" transform="translate(118 208) rotate(9) scale(.75)"/>
+      <use href="#wood" transform="translate(146 212) rotate(11) scale(.56)"/>
+      <use href="#wood" transform="translate(188 224) scale(.44)"/>
+      <use href="#wood" transform="translate(212 224) rotate(12) scale(.37)"/>
+      <path fill="#060e23" d="M0 203 34 215 67 220 122 236 210 246 148 248 74 246 188 269 271 276 297 290 321 287 373 300H0Z"/>
+      <g fill="#060e23">
+        <use href="#wood" transform="translate(7 224) rotate(12) scale(2.4)"/>
+        <use href="#wood" transform="translate(51 230) rotate(11) scale(1.65)"/>
+        <use href="#wood" transform="translate(86 232) rotate(9) scale(1.14)"/>
+        <use href="#wood" transform="translate(136 240) rotate(6) scale(.48)"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H720V300H0Z"/>
+  <g filter="url(#soft)">
+  <path fill="url(#aurora)" d="M-50 24Q96 17 371-160L502-28C372 48 350 36 290 80S92 114-31 185Z"/>
+  <path fill="url(#aurora)" opacity=".55" d="M-30 47 364-70C319 29 224 54 175 94S37 134-30 191Z"/>
+  <path fill="url(#veil)" d="M169-80H773V155C553 43 555 125 452 79S260 25 169-80Z"/>
+  <path fill="url(#veil)" opacity=".58" d="M299-30H738V185Q666 119 556 117T409 62Z"/>
+  </g>
+  <ellipse cx="360" cy="232" rx="341" ry="113" fill="url(#dawn)"/>
+  <path fill="url(#stars)" d="M0 0H720V203H0Z"/>
+  <path fill="url(#stars)" opacity=".48" transform="scale(.6) rotate(9)" d="M0-200H1300V200H0Z"/>
+  <path fill="#ffe0bd" opacity=".44" d="m205 192 98 3-54 1zm194 14 150-9-67 6zm-39 9 59-4-29 4zm-175-5 152-1-60 2z"/>
+  <path fill="#815e93" d="M0 224 145 185 214 208 246 202 282 214 292 211 335 225 357 223 374 226 402 216 409 217 454 197 465 201 508 188 540 192 720 140V234H0Z"/>
+  <path fill="#474581" d="M0 143 96 176 114 170 126 176 144 168 190 190 203 188 224 206 249 208 287 223 305 221 354 233 385 229 414 220 428 221 451 216 516 180 527 183 571 166 601 171 639 140 690 169 720 140V236H0Z"/>
+  <path fill="#c6a9da" opacity=".55" d="m144 168-23 22 17-11-5 10 14-13 22 5zm372 12-10 12 11-7 24 6zm123-40-8 17-14 6 8 1 11-4 9-10 19 4z"/>
+  <path fill="#242c61" d="M0 127 40 158 58 166 110 196 130 187 150 194 182 192 199 205 214 203 260 219 301 228 318 233H393L448 226 476 211 493 216 552 190 584 187 600 174 620 181 670 162 682 167 720 149V242H0Z"/>
+  <path fill="url(#water)" d="M0 233H720V300H0Z"/>
+  <path fill="url(#glint)" d="M299 234H417L354 236 396 238 348 239 370 240 328 243 384 244 340 246 395 248 347 249 378 251 330 253 369 255 347 258 396 262 326 265 378 267 348 269 411 278 302 277 363 274 321 269 344 267 301 265 366 261 323 259 356 256 304 253 367 251 313 249 352 247 308 244 358 241 309 239 355 237Z"/>
+  <path stroke="#c3a9d2" opacity=".48" d="M211 239h56m14 2h28m134-3h83m-323 12h114m-42 6h25m127-12h25m24 7h66m-50 6h49m-236 9h21m86 3h54m-13-6h25"/>
+  <use href="#ridge"/><use href="#ridge" transform="translate(720 0) scale(-.87 1)"/>
+  <g fill="#060e23">
+    <use href="#wood" transform="translate(711 222) rotate(-4) scale(-2.85 2.85)"/>
+    <use href="#pine" transform="translate(675 227) scale(3.1)"/>
+    <use href="#wood" transform="translate(142 267) rotate(8) scale(1.05)"/>
+    <use href="#wood" transform="translate(201 277) rotate(5) scale(.5)"/>
+  </g>
+  <path fill="#060e23" d="M0 229 62 248 96 247 138 268 191 273 225 280 319 294 425 295 476 284 532 279 540 272 571 262 612 259 631 245 657 232 720 221V300H0Z"/>
+</svg>

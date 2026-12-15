@@ -3,7 +3,7 @@ import { GAME_CONFIG } from "../../game/config";
 export function ChroniclesGate({ count }: { count: number }) {
   const size = GAME_CONFIG.chroniclesTeamSize;
   return (
-    <svg className="chronicles-gate" viewBox="0 0 720 200" aria-hidden="true">
+    <svg className="chronicles-gate" viewBox="0 0 720 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <image href="/assets/chronicles-gate.svg" width="720" height="200" />
       {Array.from({ length: size }, (_, index) => {
         const rank = Math.floor(index / 2);

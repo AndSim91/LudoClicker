@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { TabButton } from "../../components/common/TabButton";
 import type {
+  ChroniclesChallenge,
   GameState,
   RockPaperScissorsChoice,
   TournamentResult,
@@ -9,6 +10,9 @@ import type {
 } from "../../game/types";
 import { gameDelayToWallDelay } from "../../game/gameClock";
 import { useGameSelector, useGameStateSlices } from "../../game/GameStateContext";
+import { motionReduced } from "../../shared/motion";
+import { ChroniclesClash } from "./ChroniclesClash";
+import { playedHand } from "./chroniclesPresentation";
 import type { ChroniclesActions } from "./ChroniclesRecap";
 import { ChroniclesDuel } from "./ChroniclesDuel";
 import { ChroniclesView } from "./ChroniclesView";
@@ -129,6 +133,7 @@ export function TournamentsView({
   );
   const [selectedResultId, setSelectedResultId] = useState(focusResultId);
   const [chroniclesLoading, setChroniclesLoading] = useState(false);
+  const [beforeHand, setBeforeHand] = useState<ChroniclesChallenge>();
   const [cthulhuTeam, setCthulhuTeam] = useState<string[]>([]);
   const [chroniclesTeam, setChroniclesTeam] = useState<string[]>([]);
   const [chroniclesStep, setChroniclesStep] = useState<{
@@ -158,9 +163,11 @@ export function TournamentsView({
   const latestChroniclesResult = [...state.tournaments.results]
     .reverse()
     .find((result) => result.level === "chronicles");
+  const clash = beforeHand && playedHand(beforeHand, challenge, latestChroniclesResult);
+  const displayedChallenge = clash ? beforeHand : challenge;
   // A new discipline takes us back through the recap before the first hand.
   // A rejected start must never reopen the previous tournament.
-  const showChroniclesResult = latestChroniclesResult && (challenge
+  const showChroniclesResult = !clash && latestChroniclesResult && (challenge
     ? challenge.tournamentResultId === latestChroniclesResult.id && chroniclesStep?.playing !== challenge.discipline
     : chroniclesStep !== undefined && chroniclesStep.previousResultId !== latestChroniclesResult.id);
   const chronicles: ChroniclesActions = {
@@ -173,7 +180,9 @@ export function TournamentsView({
   };
   useEffect(() => {
     if (visibleTab === "open" && visibleOpenTournamentTab === "chronicles") {
-      openTabsRef.current?.scrollIntoView?.({ block: "nearest" });
+      openTabsRef.current?.scrollIntoView?.({
+        block: showChroniclesResult || chroniclesStep?.playing ? "start" : "nearest",
+      });
     }
   }, [visibleTab, visibleOpenTournamentTab, showChroniclesResult, chroniclesLoading, chroniclesStep]);
   const openResult = (result: TournamentResult) => {
@@ -308,11 +317,17 @@ export function TournamentsView({
               onViewQualified={onOpenAthletes}
               chronicles={chronicles}
             />
-          ) : challenge ? (
+          ) : displayedChallenge ? (
             <ChroniclesDuel
-              challenge={challenge}
-              completed={latestChroniclesResult?.chroniclesDuels?.length ?? 0}
-              onPlayHand={onPlayChroniclesHand}
+              challenge={displayedChallenge}
+              completed={latestChroniclesResult?.chroniclesDuels?.filter((duel) =>
+                duel.discipline !== displayedChallenge.discipline
+              ).length ?? 0}
+              onPlayHand={(choice) => {
+                if (clash || !challenge) return;
+                setBeforeHand(motionReduced() ? undefined : challenge);
+                onPlayChroniclesHand(choice);
+              }}
             />
           ) : (
             <ChroniclesView
@@ -323,6 +338,7 @@ export function TournamentsView({
               onStartTournament={startChronicles}
             />
           )}
+          {clash && <ChroniclesClash duel={clash} onFinish={() => setBeforeHand(undefined)} />}
         </section>
       ) : null}
     </main>
