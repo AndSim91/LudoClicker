@@ -22,8 +22,7 @@ import type { TournamentTab } from "./tournamentPresentation";
 import { ReptileView } from "./ReptileView";
 import { isOrdineCompletoUnlocked } from "../../game/finale";
 import { CthulhuView } from "./CthulhuView";
-
-type OpenTournamentTab = "reptile" | "chronicles" | "cthulhu";
+import { OpenTournamentTabs, type OpenTournamentTab } from "./OpenTournamentTabs";
 
 function selectTournamentContactForms(state: GameState): GameState["contacts"] {
   return state.contacts;
@@ -270,29 +269,13 @@ export function TournamentsView({
       ) : null}
       {!chroniclesLoading && visibleTab === "open" ? (
         <section className="open-tournaments" aria-label="Tornei Open">
-          <div ref={openTabsRef} className="people-tabs open-tournament-tabs" role="tablist" aria-label="Tornei Open">
-            {reptileUnlocked ? (
-              <TabButton
-                active={visibleOpenTournamentTab === "reptile"}
-                onClick={() => setOpenTournamentTab("reptile")}
-              >
-                {state.network.superbaTournament ? "Superba" : "Reptile"}
-              </TabButton>
-            ) : null}
-            {chroniclesUnlocked ? (
-              <TabButton
-                active={visibleOpenTournamentTab === "chronicles"}
-                onClick={() => setOpenTournamentTab("chronicles")}
-              >
-                Chronicles
-              </TabButton>
-            ) : null}
-            {cthulhuUnlocked && (
-              <TabButton active={visibleOpenTournamentTab === "cthulhu"} onClick={() => setOpenTournamentTab("cthulhu")}>
-                Cthulhu
-              </TabButton>
-            )}
-          </div>
+          <OpenTournamentTabs
+            ref={openTabsRef}
+            state={stateOverride}
+            available={available}
+            active={visibleOpenTournamentTab}
+            onSelect={setOpenTournamentTab}
+          />
 
           {visibleOpenTournamentTab === "cthulhu" ? (
             <CthulhuView

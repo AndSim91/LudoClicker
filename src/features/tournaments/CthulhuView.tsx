@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { CTHULHU, monthsUntilChallenge, scoreTeam, type Challenger } from "../../game/cthulhu";
+import { CTHULHU, scoreTeam, type Challenger } from "../../game/cthulhu";
 import { getSpendableEuros } from "../../game/debt";
 import { useGameStateSlices } from "../../game/GameStateContext";
-import { useGameTime } from "../../game/GameTimeContext";
+import { useCthulhuWait } from "./useCthulhuWait";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 import { getOmen } from "./cthulhuPresentation";
@@ -82,9 +82,7 @@ export function CthulhuView({ state: override, onChallenge, selectedIds, onSelec
   const state = useGameStateSlices(["contacts", "collaborators", "upgrades", "network", "school", "debt", "finale"], override);
   const { athletes, team, toggle } = useOpenTeam(state, { selectedIds, onSelect }, teamSize);
   const last = state.finale?.cthulhu;
-  const now = useGameTime(Boolean(last && last.retryAtMonth > state.school.currentMonth), 500);
-  const remaining = monthsUntilChallenge(state, now);
-  const waiting = Math.ceil(remaining - 1e-9);
+  const waiting = useCthulhuWait(state);
   const scoreNow = scoreTeam(team);
   const visible = team.length === teamSize || team.every((person) => person.visible);
   const blocked = waiting > 0 ? `Riprova tra ${waiting} ${waiting === 1 ? "mese" : "mesi"}`
