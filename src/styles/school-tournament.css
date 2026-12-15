@@ -1,0 +1,206 @@
+/* Tappa 1 · La prima foto. In Modalità Onde la scena si ferma sullo scatto.
+   Il duello occupa 5 s, il podio e lo sviluppo della foto gli ultimi 3 s. */
+:root[data-theme="dark"] .moment-layer.is-tappa {
+  --moment-accent: #ffda90;
+  --podium-at: 5s;
+  --photo-at: 6.85s;
+  grid-template-rows: minmax(0, min(70dvh, 40vw, 780px)) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: min(5.2dvh, 54px);
+  align-content: center;
+  overflow: clip;
+  padding: 5dvh 0 4dvh;
+  background:
+    url("/assets/ander-games/grana.svg"),
+    radial-gradient(ellipse at 50% 46%, #103c47, #052430 59%, #010b12 100%);
+  background-blend-mode: soft-light;
+}
+
+:root[data-theme="dark"] .moment-layer.is-tappa .moment-art {
+  position: relative;
+  width: auto;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 660 / 332;
+  align-self: center;
+}
+:root[data-theme="dark"] .is-tappa .moment-card { width: 94%; }
+:root[data-theme="dark"] .is-tappa .moment-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+  color: #69e5e3;
+  font-size: clamp(12px, min(1.3vw, 2.3dvh), 22px);
+  letter-spacing: .24em;
+  animation-delay: .22s;
+}
+:root[data-theme="dark"] .is-tappa .moment-kicker::before,
+:root[data-theme="dark"] .is-tappa .moment-kicker::after {
+  content: "";
+  width: 14vw;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+:root[data-theme="dark"] .is-tappa .moment-kicker::after { transform: scaleX(-1); }
+:root[data-theme="dark"] .is-tappa .moment-title {
+  margin-top: .11em;
+  font: bold clamp(26px, min(3.9vw, 7dvh), 70px)/1.1 Georgia, serif;
+  text-shadow: 0 2px 6px #000b1b, 0 0 21px #ffae432c;
+  text-wrap: balance;
+  animation-delay: .47s;
+}
+:root[data-theme="dark"] .is-tappa .moment-body {
+  margin: .28em auto 0;
+  color: #fff3dc;
+  font: 400 clamp(15px, min(1.74vw, 3.1dvh), 29px)/1.28 var(--font-body);
+  text-wrap: balance;
+  animation-delay: 7.08s;
+}
+:root[data-theme="dark"] .is-tappa .moment-skip {
+  border-radius: 12px;
+  border-color: #58cbc9;
+  background: #041a29ed;
+  font: 600 clamp(15px, 1.3vw, 22px) var(--font-body);
+  padding: 0 1.3em;
+}
+:root[data-theme="dark"] .is-tappa .moment-skip:focus-visible { outline-color: #69e5e3; }
+
+.t1-print, .t1-paper, .t1-hall, .t1-flash { position: absolute; inset: 0; }
+.t1-print {
+  transform: rotate(-1.6deg);
+  animation: t1-print .88s cubic-bezier(.15,.83,.3,1.08) var(--photo-at) backwards;
+}
+.t1-paper {
+  border-radius: 2px;
+  background: url("/assets/ander-games/grana.svg"), linear-gradient(110deg, #efd4ae, #fff1d9 23%, #f8e6ca 59%, #e8c79e);
+  background-blend-mode: multiply;
+  box-shadow: inset 0 0 1px 1px #fffae5, 0 14px 26px #000a, 0 2px 4px #0009;
+  animation: t1-develop .16s var(--photo-at) backwards;
+}
+.t1-paper svg { position: absolute; width: 9%; height: auto; bottom: 1.9%; left: 45.5%; }
+.t1-tape {
+  position: absolute;
+  width: 15%;
+  height: auto;
+  top: 1.4%;
+  opacity: .84;
+  filter: drop-shadow(0 1px 1px #27160080);
+  animation: t1-develop .2s 7.39s backwards;
+}
+.t1-tape.is-left { left: -1.7%; transform: rotate(-22deg); }
+.t1-tape.is-right { right: -1.7%; transform: rotate(25deg); animation-delay: 7.53s; }
+.t1-picture {
+  position: absolute;
+  inset: 3% 1.515% 6.65%;
+  overflow: hidden;
+  background: #071724;
+  animation: t1-lens var(--photo-at) step-end;
+}
+.t1-hall { width: 100%; height: 100%; }
+.t1-camera {
+  transform-origin: 320px 144px;
+  animation: t1-camera 5.85s ease-in-out backwards;
+}
+.t1-crowd {
+  position: absolute;
+  bottom: -1px;
+  width: 17.5%;
+  height: auto;
+  animation: t1-applause var(--photo-at) ease-in-out backwards;
+}
+.t1-crowd.is-left { left: -1.8%; --side: -1; }
+.t1-crowd.is-right { right: -1%; --side: 1; }
+.t1-match, .t1-order, .t1-flash { opacity: 0; }
+.t1-match, .t1-order { animation: t1-clear .3s ease-in var(--podium-at) backwards; }
+.t1-order { filter: grayscale(1); }
+.t1-match .fd-oh { font-size: 15px; animation-duration: .9s; }
+.t1-match .gym-fighter .gym-saber { animation: none; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
+.t1-banner {
+  transform-origin: 320px 5px;
+  animation: t1-unfurl .74s cubic-bezier(.18,.76,.25,1.12) var(--podium-at) backwards;
+}
+.t1-shadow { animation: t1-develop .45s var(--podium-at) backwards; }
+.t1-step {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: t1-rise .54s cubic-bezier(.24,.81,.31,1.05) calc(var(--podium-at) + .16s + var(--order) * .11s) backwards;
+}
+.t1-land {
+  animation: t1-land .49s ease-out calc(var(--podium-at) + .59s + var(--order) * .22s) backwards;
+}
+.t1-confetti {
+  transform-origin: 320px 235px;
+  animation: t1-burst var(--flight) ease-out calc(var(--photo-at) - var(--flight)) backwards;
+}
+.t1-flash {
+  pointer-events: none;
+  position: fixed;
+  background: radial-gradient(ellipse, #fffef4 20%, #ffefc0aa 54%, transparent 72%);
+  animation: t1-exposure .52s ease-out 6.75s backwards;
+}
+@keyframes t1-camera {
+  0% { transform: scale(1.02); }
+  37% { transform: scale(1.13); }
+  53% { transform: scale(1.23); }
+  81% { transform: scale(1.14); }
+}
+@keyframes t1-lens {
+  from {
+    mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent),
+      linear-gradient(transparent, black 6% 91%, transparent);
+    mask-composite: intersect;
+  }
+}
+@keyframes t1-applause {
+  0% { transform: translateX(0); }
+  36%, 65% { transform: translateX(calc(var(--side) * 62%)); }
+  86%, 92%, 98% { transform: translateY(3%); }
+  89%, 95% { transform: translateY(-2%); }
+}
+@keyframes t1-clear { from { opacity: 1; } }
+@keyframes t1-unfurl { from { transform: translateY(-117px); } }
+@keyframes t1-rise { from { transform: scaleY(0); } }
+@keyframes t1-land {
+  0% { opacity: 0; transform: translateY(14px); }
+  42% { opacity: 1; transform: translateY(-10px); animation-timing-function: ease-in; }
+  76% { transform: none; }
+  88% { transform: translateY(-2px); }
+}
+@keyframes t1-burst {
+  0% { opacity: 0; transform: translateY(-5px) scale(.5,.12); }
+  24% { opacity: 1; }
+  68% { transform: translateY(-21px) scale(.95,1); }
+}
+@keyframes t1-exposure { 0%, 100% { opacity: 0; } 19% { opacity: .95; } }
+@keyframes t1-print { from { transform: translateY(1.2%) scale(1.07); } }
+@keyframes t1-develop { from { opacity: 0; } }
+
+@media (max-aspect-ratio: 3/2) {
+  :root[data-theme="dark"] .moment-layer.is-tappa { padding-top: 85px; }
+}
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="dark"] .moment-layer.is-tappa { grid-template-rows: minmax(0, 72vw) auto; gap: 5vw; }
+  :root[data-theme="dark"] .moment-layer.is-tappa .moment-art { aspect-ratio: 1.24; }
+  .t1-crowd { width: 14%; }
+  .t1-picture { inset: 2.6% 2.1% 6%; }
+  .t1-paper svg { width: 13%; left: 43.5%; }
+  .t1-tape { width: 21%; }
+  .t1-tape.is-left { left: -3%; }
+  .t1-tape.is-right { right: -3%; }
+  :root[data-theme="dark"] .is-tappa .moment-kicker { gap: .8em; letter-spacing: .16em; }
+  :root[data-theme="dark"] .is-tappa .moment-title { margin-top: 9px; font-size: 7.3vw; }
+  :root[data-theme="dark"] .is-tappa .moment-body { max-width: 32em; margin-top: 12px; font-size: clamp(15px, 4vw, 21px); }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  :root[data-theme="dark"] .moment-layer.is-tappa { padding: 19px 0 12px; gap: 16px; }
+  :root[data-theme="dark"] .is-tappa .moment-actions { top: 8px; right: 9px; }
+  :root[data-theme="dark"] .is-tappa .moment-skip { min-height: 36px; padding: 0 12px; }
+  :root[data-theme="dark"] .is-tappa .moment-title { font-size: 22px; }
+  :root[data-theme="dark"] .is-tappa .moment-body { font-size: 13px; }
+  :root[data-theme="dark"] .is-tappa .moment-kicker { font-size: 10px; }
+}
+
+/* Anche con «Riduci animazioni» l'ultimo fotogramma è la foto completa. */
+.moment-layer.is-tappa.is-finished,
+.moment-layer.is-tappa.is-finished * { animation: none !important; }

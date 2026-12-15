@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Fighter } from "../people/GymPair";
+import { Fighter as GymFighter } from "../people/GymPair";
 import type { BoutEffect, BoutSide, BoutStage, BoutView, DroppedSaber } from "./boutChoreography";
 
 function Effect({ effect }: { effect: BoutEffect }) {
@@ -57,11 +57,14 @@ export function BoutPair({
   stage,
   sabers,
   techniqueNames = true,
+  Fighter = GymFighter,
 }: {
   view: BoutView;
   stage: BoutStage;
   sabers: Record<BoutSide, string>;
   techniqueNames?: boolean;
+  /** A scene can dress the athletes without duplicating the choreography and effects. */
+  Fighter?: typeof GymFighter;
 }) {
   const fighter = (side: BoutSide) => {
     const pose = view.poses[side];

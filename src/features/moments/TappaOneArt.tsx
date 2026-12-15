@@ -1,134 +1,98 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { STRIKES, addExchanges, disarm, type AddBoutEvent, type BoutAssault, type BoutEvent } from "../arena/boutChoreography";
-import { Fighter } from "../people/GymPair";
-import type { FighterBody } from "../people/fighterBodies";
-import { FinalArena } from "../tournaments/FinalArena";
-import { DUEL_LEFT, DUEL_RIGHT, applyEvent, startView, type DuelView } from "../tournaments/finalDuelTimeline";
-
-/*
- * Tappa 1 · «Podio» (concept v4 approved 07/10/2026, rebuilt 08/10): in the Arena
- * of the Scolastico two generic pupils fight with the real choreography
- * (boutChoreography.ts); one or two exchanges, then the left one (gold) always
- * wins with a Disarmo, no «Disarmo · SAPD» label. End stances, then the podium
- * rises from the floor, the school banner drops over the Ordine one, the three
- * land (3rd red, 2nd blue, 1st gold), sparks, the photo flash, the caption.
- * At most 8 s. «Riduci animazioni»: the final frame of the podium.
- */
+import type { CSSProperties } from "react";
+import { seededRoll } from "../tournaments/finalDuel";
+import { SchoolBout } from "./SchoolBout";
+import { SchoolSprite } from "./SchoolSprite";
+import "../../styles/school-tournament.css";
 
 export const TAPPA_ONE_DURATION_MS = 8_000;
 
-const GOLD = "#f5b700";
-const BLUE = "#3d8bff";
-const RED = "#e5322d";
-const STAGE = { left: DUEL_LEFT, right: DUEL_RIGHT };
-const ENGAGE_MS = 600;
-const EXCHANGES_MS = 1_000;
-const OH_MS = 900;
-const CHEER_MS = 1_200;
-
-/** The bout: exchanges, the Disarmo, the «OH!», then straight to the end stances. */
-function planBout(): { events: BoutEvent[]; podiumAt: number } {
-  const events: BoutEvent[] = [];
-  const add: AddBoutEvent = (t, event) => events.push({ t: Math.round(t), ...event } as BoutEvent);
-  const assault: BoutAssault = { winner: "a", strike: STRIKES[Math.floor(Math.random() * STRIKES.length)] };
-  const at = addExchanges(add, STAGE, ENGAGE_MS, EXCHANGES_MS, Math.random);
-  disarm(add, STAGE, at, assault);
-  // The cut ends with the «OH!» (the point): no going back on guard, no sword picked up.
-  const ohAt = events.find((event) => event.type === "point")?.t ?? at;
-  const kept = events.filter((event) => event.t <= ohAt);
-  const endAt = ohAt + OH_MS;
-  kept.push(
-    { t: endAt, type: "pose", side: "a", pose: { pose: "guard", body: "win-sky" } },
-    { t: endAt, type: "pose", side: "b", pose: { pose: "guard", body: "lose-head" } },
-  );
-  return { events: kept.sort((x, y) => x.t - y.t), podiumAt: endAt + CHEER_MS };
-}
-
-const STEPS = [
-  { place: 2, x: 262, width: 56, height: 22, className: "t1-step-2" },
-  { place: 1, x: 320, width: 58, height: 34, className: "t1-step-1" },
-  { place: 3, x: 378, width: 56, height: 14, className: "t1-step-3" },
+// Il podio occupa gli ultimi tre secondi, indipendentemente dal numero di scambi.
+const places = [
+  { step: "silverStep", athlete: "second", x: 233, height: 36, left: -70, top: -132, order: 1 },
+  { step: "bronzeStep", athlete: "third", x: 407, height: 29, left: -37, top: -132, order: 0 },
+  { step: "goldStep", athlete: "first", x: 320, height: 52, left: -49, top: -144, order: 2 },
 ] as const;
-const FLOOR_Y = 246;
-const PODIUM_ATHLETES: readonly { place: 1 | 2 | 3; saber: string; body: FighterBody; delay: number }[] = [
-  { place: 3, saber: RED, body: "win-fist", delay: 0.75 },
-  { place: 2, saber: BLUE, body: "win-v", delay: 0.9 },
-  { place: 1, saber: GOLD, body: "win-sky", delay: 1.05 },
-];
-const SPARKS = Array.from({ length: 14 }, (_, index) => {
-  const angle = (index / 14) * Math.PI * 2;
-  const radius = 26 + (index % 3) * 9;
-  return {
-    x: 320 + Math.cos(angle) * radius,
-    y: 60 + Math.sin(angle) * radius * 0.8,
-    sx: `${Math.round(Math.cos(angle) * 22)}px`,
-    sy: `${Math.round(Math.sin(angle) * 22)}px`,
-    delay: 1.3 + (index % 4) * 0.05,
-  };
-});
 
 function Podium() {
-  const top = (place: number) => FLOOR_Y - STEPS.find((step) => step.place === place)!.height;
-  const x = (place: number) => STEPS.find((step) => step.place === place)!.x;
   return (
-    <svg className="t1-podium-layer" viewBox="0 0 640 300" aria-hidden="true">
-      {STEPS.map((step, index) => (
-        <g key={step.place} className={`t1-step ${step.className}`} style={{ animationDelay: `${index * 0.15}s` }}>
-          <rect x={step.x - step.width / 2} y={FLOOR_Y - step.height} width={step.width} height={step.height} rx={2} />
-          <text className="t1-step-num" x={step.x} y={FLOOR_Y - step.height / 2 + 6} textAnchor="middle">{step.place}</text>
-        </g>
-      ))}
-      <g className="t1-banner-drop">
-        <g transform="translate(320 0) scale(1.15)">
-          <path d="M-30 0 H30 V70 L0 86 L-30 70 Z" fill="#0b2238" stroke="#e9b949" strokeWidth={2.4} strokeLinejoin="round" />
-          <image href="/assets/ordine-emblem.webp" x={-19} y={8} width={38} height={50} />
-        </g>
-      </g>
-      {PODIUM_ATHLETES.map((athlete) => (
-        <g key={athlete.place} transform={`translate(${x(athlete.place)} ${top(athlete.place)}) scale(1.05) translate(0 -150)`}>
-          <g className="t1-land" style={{ animationDelay: `${athlete.delay}s` }}>
-            <Fighter x={0} facing={1} saber={athlete.saber} body={athlete.body} />
+    <>
+      <ellipse className="t1-shadow" cx="320" cy="272" rx="151" ry="9" fill="#190c11" opacity=".7" />
+      {places.map(({ step, athlete, x, height, left, top, order }) => (
+        <g key={step} transform={`translate(${x} ${274 - height})`} style={{ "--order": order } as CSSProperties}>
+          <g className="t1-step">
+            <SchoolSprite part={step} x={-44} y={0} width={88} height={height} />
+          </g>
+          <g className="t1-land">
+            <ellipse cy="4" rx="34" ry="2.5" fill="#431d0b" opacity=".75" />
+            <SchoolSprite part={athlete} x={left} y={top + 5} width={athlete === "first" ? 98 : 105} height={-top} />
           </g>
         </g>
       ))}
-      <g className="t1-sparks">
-        {SPARKS.map((spark, index) => (
-          <circle
-            key={index}
-            cx={spark.x}
-            cy={spark.y}
-            r={2.2}
-            style={{ animationDelay: `${spark.delay}s`, "--sx": spark.sx, "--sy": spark.sy } as CSSProperties}
-          />
-        ))}
+    </>
+  );
+}
+
+// Al momento dello scatto i coriandoli rimangono sospesi nella foto.
+const roll = seededRoll("ander-games");
+const confetti = [1.32, 1.06, .82].map((flight) => (
+  <g key={flight} className="t1-confetti" style={{ "--flight": `${flight}s` } as CSSProperties}>
+    {Array.from({ length: 28 }, (_, i) => {
+      const x = 320 + (i % 2 ? -1 : 1) * (54 + Math.round(roll() * 145));
+      const y = 55 + Math.round(roll() * 180);
+      return (
+        <path key={i} transform={`translate(${x} ${y}) rotate(${i * 73}) scale(${.55 + i % 6 * .16})`}
+          d={i % 3 ? "M-1 -2h2v4h-2z" : "M-4 -1Q2 -4 1 1T5 2Q-1 6 -1 1T-4 -1"}
+          fill={["#ffc03a", "#ffe4a0", "#dd8021", "#fff1bd"][Math.floor(roll() * 4)]} />
+      );
+    })}
+  </g>
+));
+
+function SchoolHall({ still }: { still: boolean }) {
+  return (
+    <svg className="t1-hall" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
+      <g className="t1-camera">
+        <image href="/assets/ander-games/palestra.webp" width="640" height="300" preserveAspectRatio="none" />
+        <g className="t1-order">
+          <SchoolSprite part="banner" x={271} y={2} width={98} height={99} />
+          <image href="/assets/orders/onde.webp" x="296" y="10" width="48" height="64" />
+        </g>
+        <g className="t1-banner">
+          <SchoolSprite part="banner" x={262} y={2} width={116} height={113} />
+          <image href="/assets/ordine-emblem.webp" x="290" y="13" width="60" height="79" />
+        </g>
+        {confetti}
+        {!still && <SchoolBout />}
+        <Podium />
       </g>
-      <rect className="t1-flash" width={640} height={300} />
-      <text className="t1-caption" x={320} y={288} textAnchor="middle">PRIMO TORNEO SCOLASTICO</text>
     </svg>
   );
 }
 
 export function TappaOneArt({ still }: { still: boolean }) {
-  const [bout] = useState(planBout);
-  const [view, setView] = useState<DuelView>(() => startView({}));
-  const [podium, setPodium] = useState(still);
-
-  useEffect(() => {
-    if (still) return;
-    const timers = [window.setTimeout(() => setView((current) => applyEvent(current, { t: 0, type: "engage" })), 0)];
-    for (const event of bout.events) {
-      timers.push(window.setTimeout(() => setView((current) => applyEvent(current, event)), event.t));
-    }
-    timers.push(window.setTimeout(() => setPodium(true), bout.podiumAt));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [bout, still]);
-
   return (
-    <div className={`moment-art moment-tappa${podium ? " is-podium" : ""}${still ? " is-still" : ""}`} aria-hidden="true">
-      <div className="t1-duel">
-        <FinalArena level="school" view={view} judges={2} sabers={{ a: GOLD, b: BLUE }} />
+    <div className="moment-art moment-tappa" aria-hidden="true">
+      <div className="t1-print">
+        <div className="t1-paper">
+          <svg viewBox="0 0 64 10" fill="none" stroke="#b57c27" strokeWidth="1.5">
+            <path d="M3 7C22 -4 24 15 42 5Q51 0 61 6M9 7C22 0 25 15 45 7Q52 4 58 7" />
+          </svg>
+        </div>
+        <div className="t1-picture">
+          <SchoolHall still={still} />
+          {(["left", "right"] as const).map((side) => (
+            <svg key={side} className={`t1-crowd is-${side}`} viewBox="0 0 105 100">
+              <SchoolSprite part={side} x={0} y={0} width={105} height={100} />
+            </svg>
+          ))}
+        </div>
+        {["left", "right"].map((side) => (
+          <svg key={side} className={`t1-tape is-${side}`} viewBox="0 0 100 29">
+            <SchoolSprite part="tape" x={0} y={0} width={100} height={29} />
+          </svg>
+        ))}
       </div>
-      {podium ? <Podium /> : null}
+      <div className="t1-flash" />
     </div>
   );
 }
