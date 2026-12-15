@@ -2,6 +2,8 @@ import { getCollaboratorProductivity } from "../content/forms";
 import { getCalendarMonth } from "./calendar";
 import { athleticPreparationOnce, isPrimarySectorIdle } from "./collaboratorFallback";
 import { GAME_CONFIG } from "./config";
+import { getSpendableEuros } from "./debt";
+import { getGameMonthPosition } from "./eventCooldowns";
 import {
   REPTILE_ROLE_BY_SECTOR,
   REPTILE_SECTORS,
@@ -83,7 +85,7 @@ export function isReptilePreparationComplete(edition: ReptileActiveEdition): boo
 export function canOrganizeReptile(state: GameState): boolean {
   const reptile = state.tournaments.reptile;
   return reptile.unlocked && !reptile.activeEdition &&
-    state.school.euros >= GAME_CONFIG.reptileVenueCost;
+    getSpendableEuros(state) >= GAME_CONFIG.reptileVenueCost;
 }
 
 function createEdition(state: GameState, now: number): ReptileActiveEdition {
@@ -277,6 +279,7 @@ export interface ReptileBarOutlook {
   share: number;
   rate: ReptileBarRate;
   monthsLeft: number;
+  readyMonth?: number;
   /** Quality now if complete, otherwise at the current pace (0 if stuck). */
   quality: number;
   stuck: boolean;
@@ -302,7 +305,11 @@ export function getNextReptileJuly(month: number, lastTournamentMonth?: number):
 
 /** Before booking, run the same forecast with empty bars, without charging the school. */
 export function getReptileOutlook(state: GameState): ReptileOutlook {
-  const edition = state.tournaments.reptile.activeEdition ?? createEdition(state, 0);
+  const edition = state.tournaments.reptile.activeEdition ?? createEdition(state, state.automation.lastProcessedAt);
+  const position = getGameMonthPosition(state, edition.lastProgressAt);
+  const completionMonth = (months: number) => !Number.isFinite(months)
+    ? undefined
+    : months === 0 ? state.school.currentMonth : Math.floor(position + months);
   const rates = getReptileBarRates(state.tournaments.reptile.activeEdition ? state : updateEdition(state, edition));
   const elapsedMonths = edition.elapsedMs / GAME_CONFIG.gameMonthMs;
   const bars = (Object.entries(edition.bars) as [ReptileSector, ReptileBar][]).map(([sector, bar]) => {
@@ -319,15 +326,14 @@ export function getReptileOutlook(state: GameState): ReptileOutlook {
       share: Math.min(1, bar.progress / bar.required),
       rate,
       monthsLeft,
+      readyMonth: completionMonth(monthsLeft),
       quality,
       stuck: !Number.isFinite(monthsLeft),
     };
   });
   const complete = bars.every((entry) => entry.bar.completedAfterMs !== undefined);
   const slowest = Math.max(0, ...bars.map((entry) => entry.monthsLeft));
-  const readyMonth = Number.isFinite(slowest)
-    ? state.school.currentMonth + Math.ceil(slowest)
-    : undefined;
+  const readyMonth = completionMonth(slowest);
   return {
     bars,
     complete,

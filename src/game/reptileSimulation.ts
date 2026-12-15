@@ -480,7 +480,7 @@ export function simulateReptileTournament(
 
   const usedSchoolSwords = Math.min(resaBreakdown.requiredSwords, resaBreakdown.freeSwords);
   const fameBefore = state.tournaments.reptile.fameXp;
-  const fameDelta = Math.round(resa * 10 - 500);
+  const fameAfter = clamp(fameBefore + Math.round(resa * 10 - 500), 0, 3_000);
   const result: ReptileTournamentResult = {
     id: edition.id,
     schoolYear: getSchoolYear(state.school.currentMonth),
@@ -506,9 +506,9 @@ export function simulateReptileTournament(
       missingSwords: resaBreakdown.missingSwords,
       swordWear: usedSchoolSwords * GAME_CONFIG.reptileSwordWear,
       followersGained: Math.floor(edition.teamCount * resa / 100),
-      fameDelta,
+      fameDelta: fameAfter - fameBefore,
       fameBefore,
-      fameAfter: clamp(fameBefore + fameDelta, 0, 3_000),
+      fameAfter,
     },
     difficultyMultiplier: getReptileDifficultyMultiplier(state),
     superba: isSuperbaTournament(state),

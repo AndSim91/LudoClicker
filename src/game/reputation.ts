@@ -1,5 +1,5 @@
 import { getUpgradeEffectTotal } from "../content/upgrades";
-import { getCareer } from "./career";
+import { getCareer, isHomeWinner } from "./career";
 import { GAME_CONFIG } from "./config";
 import type { FoundedSchool, GameState } from "./types";
 
@@ -102,7 +102,7 @@ export function getFormBonusMultiplier(state: Pick<GameState, "network">): numbe
 }
 
 function getReptileWin(state: GameState): "reptile" | "superba" | undefined {
-  const wins = state.tournaments.reptile.hall.filter((entry) => entry.schoolName === state.school.name);
+  const wins = state.tournaments.reptile.hall.filter((entry) => isHomeWinner(entry, state.school.name));
   if (wins.length === 0) return undefined;
   return wins.some((entry) => entry.superba) ? "superba" : "reptile";
 }

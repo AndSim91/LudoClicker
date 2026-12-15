@@ -61,9 +61,9 @@ function BarRow({ entry, currentMonth }: { entry: ReptileBarOutlook; currentMont
   const percent = Math.floor(entry.share * 100);
   const eta = full
     ? "piena"
-    : entry.stuck
+    : entry.readyMonth === undefined
       ? "ferma"
-      : `piena ${whenLabel(currentMonth, currentMonth + Math.ceil(entry.monthsLeft))}`;
+      : `piena ${whenLabel(currentMonth, entry.readyMonth)}`;
   return (
     <div className={`reptile-bar-row${entry.stuck ? " is-stuck" : ""}${full ? " is-full" : ""}`}>
       <span className="reptile-bar-glyph"><Icon name={REPTILE_SECTOR_ICONS[entry.sector]} /></span>
@@ -246,6 +246,8 @@ function haveSameReptileViewState(left: GameState, right: GameState): boolean {
     left.school.name === right.school.name &&
     left.school.city === right.school.city &&
     left.school.currentMonth === right.school.currentMonth &&
+    left.school.nextFeeAt === right.school.nextFeeAt &&
+    left.debt === right.debt &&
     left.school.euros === right.school.euros &&
     left.equipment === right.equipment &&
     left.collaborators === right.collaborators &&

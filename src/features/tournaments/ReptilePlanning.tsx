@@ -1,6 +1,7 @@
 import { Icon } from "../../components/common/Icon";
 import { getSchoolYear } from "../../game/calendar";
 import { GAME_CONFIG } from "../../game/config";
+import { isDebtBlocked } from "../../game/debt";
 import { getAvailableSwords } from "../../game/equipment";
 import {
   REPTILE_BASE_LOADS,
@@ -69,6 +70,7 @@ export function ReptilePlanning({
   const required = getReptileTeamCount(state.tournaments.reptile.fameXp) * 2;
   const free = getAvailableSwords(state.equipment);
   const cost = GAME_CONFIG.reptileVenueCost;
+  const canBook = canOrganizeReptile(state);
   const refund = Math.round(cost * GAME_CONFIG.reptileCancelRefundShare);
   const month = outlook.tournamentMonth;
   return (
@@ -85,7 +87,7 @@ export function ReptilePlanning({
           <strong>{stuck.length ? `Senza incaricati · ${missing}` : "Tutti i settori sono coperti"}</strong>
           <p>
             {month === undefined
-              ? "Puoi già prenotare. La data resta in sospeso finché ci sono settori scoperti."
+              ? `${canBook ? "Puoi già prenotare. " : ""}La data resta in sospeso finché ci sono settori scoperti.`
               : `Al ritmo attuale la gara è prevista a luglio dell’anno scolastico ${getSchoolYear(month)}. Se ritardi, slitta di un anno.`}
           </p>
           {stuck.length > 0 && <ReptileAssignment state={state} missing={stuck} onAssign={onAssign} onOpenSchool={onOpenSchool} />}
@@ -102,13 +104,15 @@ export function ReptilePlanning({
       </div>
       <footer className="reptile-booking">
         <div className="reptile-budget">
-          {state.school.euros >= cost && <span>Dopo l’affitto <b>{formatReptileEuros(state.school.euros - cost)}</b></span>}
+          {canBook && <span>Dopo l’affitto <b>{formatReptileEuros(state.school.euros - cost)}</b></span>}
           <span>Se annulli recuperi <b>{formatReptileEuros(refund)}</b></span>
         </div>
-        <button type="button" className="primary" disabled={!canOrganizeReptile(state)} onClick={onOrganize}>
+        <button type="button" className="primary" disabled={!canBook} onClick={onOrganize}>
           {stuck.length ? "Organizza comunque" : "Organizza"} · {formatReptileEuros(cost)}
         </button>
-        {state.school.euros < cost && (
+        {isDebtBlocked(state) ? (
+          <span className="reptile-action-note">Salda il debito scaduto per prenotare il palazzetto.</span>
+        ) : state.school.euros < cost && (
           <span className="reptile-action-note">Fondi insufficienti. Hai {formatReptileEuros(state.school.euros)}.</span>
         )}
       </footer>
