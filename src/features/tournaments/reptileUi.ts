@@ -1,5 +1,6 @@
 import type { IconName } from "../../components/common/Icon";
 import type { ReptileSector, ReptileTeam } from "../../game/types";
+import { planIncidentDay } from "./reptileIncidentPlan";
 
 export const REPTILE_SECTOR_ICONS: Record<ReptileSector, IconName> = {
   social: "megaphone",
@@ -29,9 +30,15 @@ export function getIncidentsStorageKey(editionId: string): string {
 export function readIncidentsAttempt(editionId: string): { score: number; available: number } {
   try {
     const stored = JSON.parse(localStorage.getItem(getIncidentsStorageKey(editionId)) ?? "null") as
-      | { score?: number; available?: number }
+      | { score?: number; available?: number; fullDay?: boolean }
       | null;
-    return { score: Number(stored?.score) || 0, available: Number(stored?.available) || 0 };
+    const score = Number(stored?.score) || 0;
+    const available = Number(stored?.available) || 0;
+    // Older attempts only counted resolved incidents. Use a standard day at the average pace.
+    if (score > 0 && !stored?.fullDay) {
+      return { score, available: Math.max(available, planIncidentDay(() => 0.5).available) };
+    }
+    return { score, available };
   } catch {
     return { score: 0, available: 0 };
   }
@@ -39,7 +46,7 @@ export function readIncidentsAttempt(editionId: string): { score: number; availa
 
 export function storeIncidentsAttempt(editionId: string, score: number, available: number): void {
   try {
-    localStorage.setItem(getIncidentsStorageKey(editionId), JSON.stringify({ score, available }));
+    localStorage.setItem(getIncidentsStorageKey(editionId), JSON.stringify({ score, available, fullDay: true }));
   } catch {
     // Storage blocked: a reload would close the attempt at zero.
   }

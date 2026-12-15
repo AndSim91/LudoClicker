@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameSelector } from "../../game/GameStateContext";
 import { findIncidentSlot, INCIDENT_LOCATIONS, INCIDENT_SLOTS } from "./reptileIncidentSlots";
+import { INCIDENT_DAY_MS as DURATION_MS, incidentValue, multiplier, planIncidentDay, type IncidentKind as Kind } from "./reptileIncidentPlan";
 import { calculateReptileMinigameBonus, getReptileBaseResa, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
 import type { ReptileSector } from "../../game/types";
 import { storeIncidentsAttempt as storeAttempt } from "./reptileUi";
@@ -15,10 +16,8 @@ import { superbaTheme } from "./superbaTheme";
  * tournament; the Tutorial is guided, repeatable and never counts.
  */
 
-const DURATION_MS = 30_000;
 const TUTORIAL_FREE_MS = 8_000;
-
-type Kind = "normal" | "big" | "urgent" | "calm";
+const TUTORIAL_START_MS = DURATION_MS * 0.35;
 
 const TROUBLES: Record<ReptileSector, readonly string[]> = {
   social: ["La diretta si è bloccata", "Hashtag sbagliato sul maxischermo", "Il fotografo è sparito", "Foto del podio sfocata", "Commento acido sotto il post"],
@@ -80,9 +79,9 @@ interface Run {
   solved: number;
   missed: number;
   score: number;
-  /** The perfect day's points so far: every resolved trouble as if solved in one series. */
+  plan: ReturnType<typeof planIncidentDay>["events"];
+  nextEvent: number;
   available: number;
-  perfectCount: number;
   hurtSector?: ReptileSector;
   hurtUntil: number;
   /** Tutorial: guided step index, then free play from freeFrom. */
@@ -98,15 +97,6 @@ function random(minimum: number, maximum: number): number {
 
 function pick<T>(values: readonly T[]): T {
   return values[Math.floor(Math.random() * values.length)];
-}
-
-function multiplier(combo: number): number {
-  return Math.min(3, 1 + Math.floor(combo / 5) * 0.5);
-}
-
-function settle(run: Run, item: Incident): void {
-  run.perfectCount += 1;
-  run.available += item.value * multiplier(run.perfectCount);
 }
 
 function formatClock(share: number): string {
@@ -153,7 +143,10 @@ export function ReptileIncidentsLayer({
   const [stage, setStage] = useState<"intro" | "running" | "paused" | "over">(mode === "play" ? "running" : "intro");
 
   const createRun = useCallback((now: number): Run => {
-    if (mode === "play") storeAttempt(editionId, 0, 0);
+    const day = mode === "tutorial"
+      ? planIncidentDay(Math.random, TUTORIAL_START_MS, TUTORIAL_START_MS + TUTORIAL_FREE_MS)
+      : planIncidentDay();
+    if (mode === "play") storeAttempt(editionId, 0, day.available);
     return {
       startedAt: now,
       pausedMs: 0,
@@ -165,8 +158,9 @@ export function ReptileIncidentsLayer({
       solved: 0,
       missed: 0,
       score: 0,
-      available: 0,
-      perfectCount: 0,
+      plan: day.events,
+      nextEvent: 0,
+      available: day.available,
       hurtUntil: 0,
       step: mode === "tutorial" ? 0 : TUTORIAL_STEPS.length + 1,
       over: false,
@@ -185,7 +179,7 @@ export function ReptileIncidentsLayer({
     const life = endless
       ? Infinity
       : (kind === "urgent" ? 0.6 : kind === "big" ? 1.6 : 1) * (2_600 - 1_100 * share);
-    const value = kind === "big" ? 3 : kind === "urgent" ? 2 : 1;
+    const value = incidentValue(kind);
     const slot = findIncidentSlot(sector, sectors, run.items);
     if (slot === undefined) return;
     const people = names[sector] ?? [];
@@ -231,7 +225,6 @@ export function ReptileIncidentsLayer({
         publish(now);
         return;
       }
-      settle(run, item);
       run.combo += 1;
       run.best = Math.max(run.best, run.combo);
       run.solved += 1;
@@ -285,11 +278,9 @@ export function ReptileIncidentsLayer({
       if (mode === "tutorial" && run.step === TUTORIAL_STEPS.length) {
         // Free practice starts from the «Gironi», when every kind can appear.
         run.freeFrom = now;
-        run.startedAt = now - DURATION_MS * 0.35;
+        run.startedAt = now - TUTORIAL_START_MS;
         run.pausedMs = 0;
         run.score = 0;
-        run.available = 0;
-        run.perfectCount = 0;
         run.step += 1;
       }
       const elapsed = now - run.startedAt - run.pausedMs;
@@ -298,24 +289,15 @@ export function ReptileIncidentsLayer({
         ? (run.freeFrom ?? now) + TUTORIAL_FREE_MS
         : run.startedAt + run.pausedMs + DURATION_MS;
       const maximumActive = 3 + Math.floor(4 * share);
-      if (now >= run.nextSpawnAt && run.items.length < maximumActive && now < end - 1_200) {
-        const roll = Math.random();
-        const kind: Kind = elapsed > 9_000 && roll < 0.13
-          ? "calm"
-          : elapsed > 6_000 && roll < 0.25
-            ? "big"
-            : elapsed > 4_000 && roll < 0.34
-              ? "urgent"
-              : "normal";
-        const incident = spawn(run, now, kind, pick(sectors));
-        // Retry shortly rather than putting an unplayable target on the board.
-        run.nextSpawnAt = now + (incident ? (900 - 480 * share) * random(0.7, 1.3) : 100);
+      const event = run.plan[run.nextEvent];
+      if (event && elapsed >= event.at && run.items.length < maximumActive && now < end - 1_200) {
+        const free = sectors.filter((sector) => findIncidentSlot(sector, sectors, run.items) !== undefined);
+        if (free.length && spawn(run, now, event.kind, pick(free))) run.nextEvent += 1;
       }
       for (const item of [...run.items]) {
         if (now - item.born < item.life) continue;
         run.items = run.items.filter((entry) => entry.id !== item.id);
         if (item.kind === "calm") continue;
-        settle(run, item);
         run.combo = 0;
         run.missed += 1;
         run.hurtSector = item.sector;
