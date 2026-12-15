@@ -1,0 +1,196 @@
+.chronicles-lobby, .chronicles-recap, .chronicles-duel {
+  --arena: #89d9ff;
+  --style: #ffb38b;
+  --gold: #f6ce80;
+}
+
+:root[data-theme="light"] .chronicles-lobby {
+  --arena: #11508b;
+  --style: #974021;
+  --gold: #805305;
+}
+
+:is(.chronicles-lobby, .chronicles-recap, .chronicles-duel) [data-discipline="arena"] {
+  --discipline: var(--arena);
+}
+
+:is(.chronicles-lobby, .chronicles-recap, .chronicles-duel) [data-discipline="style"] {
+  --discipline: var(--style);
+}
+
+/* Il portale e i sei posti della formazione */
+.chronicles-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.chronicles-banner :is(.chronicles-gate, strong svg) { display: none; }
+
+.chronicles-gate g {
+  color: #8096b0;
+  opacity: .48;
+}
+
+.chronicles-gate .is-present {
+  color: #ffe294;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #ffae46);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chronicles-gate g { transition: color .25s, opacity .25s; }
+}
+
+:root[data-theme="dark"] .chronicles-banner {
+  overflow: hidden;
+  min-height: 166px;
+  padding: 18px 26px;
+  border: 1px solid #aa874f;
+  border-radius: var(--radius-md);
+  color: #f5f8ff;
+  background: linear-gradient(110deg, #0c2647, #07142d 53%);
+}
+
+:root[data-theme="dark"] .chronicles-banner .chronicles-gate {
+  display: block;
+  position: absolute;
+  height: 100%;
+  right: -2%;
+  bottom: 0;
+  mask-image: linear-gradient(90deg, transparent, black 23%);
+}
+
+:root[data-theme="dark"] .chronicles-key-emblem { display: none; }
+
+:root[data-theme="dark"] .chronicles-banner > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(52%, 530px);
+  text-shadow: 0 1px 5px #031022;
+}
+
+:root[data-theme="dark"] .chronicles-banner strong {
+  order: -1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+:root[data-theme="dark"] .chronicles-banner strong svg { display: block; width: 19px; }
+
+:root[data-theme="dark"] .chronicles-banner h2 {
+  margin: 5px 0 7px;
+  font: 600 clamp(24px, 3cqi, 38px)/1.12 Georgia, serif;
+  color: #ffedc5;
+}
+
+:root[data-theme="dark"] .chronicles-banner p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+:root[data-theme="dark"] #chronicles-key-info {
+  margin-top: 3px;
+  font-size: 13px;
+  color: #bfcee4;
+}
+
+.chronicles-banner b, .chronicles-star, .chronicles-selected-head [data-discipline],
+.chronicles-roster-head [data-discipline] button { color: var(--discipline); }
+
+.chronicles-roster-head button.is-active i { font-weight: 900; }
+.chronicles-roster-head button:hover { text-decoration: underline; }
+.chronicles-star { margin-right: 3px; }
+
+.chronicles-selected .chronicles-vacancy {
+  border-top-style: dashed;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.chronicles-vacancy span { grid-column: 1 / -1; }
+.chronicles-vacancy span::before { content: "◇"; margin-right: 9px; }
+.chronicles-selected p { padding: 12px 14px; border-top: 1px solid var(--line); }
+.chronicles-selected p span { margin-right: 4px; color: var(--gold); }
+
+:root[data-theme="dark"] .chronicles-selection {
+  --surface: #0b2240;
+  --blue-050: #14365a;
+  --blue-700: #f6ce80;
+  --blue-600: #e7bb67;
+  --line: #ffffff20;
+  --line-strong: #ffffff42;
+}
+
+:root[data-theme="dark"] .chronicles-roster-list label.is-selected {
+  box-shadow: inset 3px 0 var(--gold);
+}
+
+:root[data-theme="dark"] .chronicles-launch {
+  background: #0e294c;
+  border-color: #9c8050;
+}
+
+:root[data-theme="dark"] .chronicles-launch .primary:disabled {
+  color: #ced7e0;
+  background: #354560;
+}
+
+:root[data-theme="dark"] .chronicles-launch .primary:enabled {
+  background: linear-gradient(#ffe49e, #ebba61);
+  color: #081b34;
+}
+
+:root[data-theme="dark"] .chronicles-launch .primary:enabled:hover {
+  background: #ffe8ac;
+}
+
+@container (min-width: 641px) and (max-width: 1040px) {
+  :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
+    right: -7%;
+    width: 66%;
+  }
+}
+
+@container (max-width: 640px) {
+  :root[data-theme="dark"] .chronicles-banner {
+    flex-direction: column-reverse;
+    padding: 0;
+    background: #07142d;
+  }
+
+  :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
+    position: static;
+    width: auto;
+    max-width: none;
+    height: clamp(95px, 30cqi, 140px);
+    mask-image: none;
+  }
+
+  :root[data-theme="dark"] .chronicles-banner > div {
+    padding: 6px 12px 13px;
+    width: 100%;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(#050f22, #0c2647);
+  }
+
+  :root[data-theme="dark"] .chronicles-banner strong { font-size: 10px; }
+  :root[data-theme="dark"] .chronicles-banner h2 { font-size: clamp(18px, 7cqi, 25px); }
+  :root[data-theme="dark"] .chronicles-banner p,
+  :root[data-theme="dark"] #chronicles-key-info { font-size: 12px; }
+}
+
+@container (min-width: 261px) and (max-width: 450px) {
+  .chronicles-selected li, .chronicles-selected-head {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 54px) 25px;
+  }
+}

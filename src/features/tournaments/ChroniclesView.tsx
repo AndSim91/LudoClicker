@@ -9,6 +9,7 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import type { Challenger } from "../../game/openRoster";
 import type { GameState, TournamentResult } from "../../game/types";
 import { usePersistentTableSort } from "../../shared/usePersistentTableSort";
+import { ChroniclesGate } from "./ChroniclesGate";
 import { ChroniclesKeyIcon } from "./ChroniclesIcons";
 import { KEY_HINT } from "./chroniclesPresentation";
 import { useOpenTeam, type OpenTeamDraft } from "./useOpenTeam";
@@ -26,15 +27,25 @@ const CHRONICLES_DEFAULT_SORT: ChroniclesSort = {
   direction: "descending",
 };
 
-function Athlete({ athlete }: { athlete: Challenger }) {
+function Athlete({ athlete, best }: {
+  athlete: Challenger;
+  best?: Record<ChroniclesSort["key"], number>;
+}) {
   return (
     <>
       <strong className={`rarity-name rarity-${athlete.rarity}`}>{athlete.name}</strong>
-      {CHRONICLES_SORT_KEYS.map((key) => (
-        <span key={key} className="chronicles-stat">
-          {athlete.visible ? <OfficialStatValue value={athlete[key]} /> : "???"}
-        </span>
-      ))}
+      {CHRONICLES_SORT_KEYS.map((key) => {
+        const leader = athlete.visible && best?.[key] === athlete[key];
+        return (
+          <span key={key} className="chronicles-stat" data-discipline={key}>
+            {leader && (
+              <span className="chronicles-star" role="img"
+                aria-label={`Miglior valore visibile in ${key === "arena" ? "Arena" : "Stile"}`}>✦</span>
+            )}
+            {athlete.visible ? <OfficialStatValue value={athlete[key]} /> : "???"}
+          </span>
+        );
+      })}
     </>
   );
 }
@@ -120,6 +131,7 @@ function ChroniclesRoster({ athletes, selectedIds, hiddenHint, onToggle }: {
           return (
             <span
               key={key}
+              data-discipline={key}
               role="columnheader"
               aria-sort={active ? activeSort.direction : "none"}
             >
@@ -209,18 +221,24 @@ export function ChroniclesView({
     ownedContactId && byId.has(ownedContactId) ? [ownedContactId] : []
   ))].slice(0, teamSize);
   const teamRef = useRef<HTMLElement>(null);
+  const known = selected.filter((person) => person.visible);
+  const best = known.length > 1 ? {
+    arena: Math.max(...known.map((person) => person.arena)),
+    style: Math.max(...known.map((person) => person.style)),
+  } : undefined;
 
   return (
     <div className="chronicles-lobby">
       <header className="chronicles-banner">
+        <ChroniclesGate count={selected.length} />
         <span className="chronicles-key-emblem"><ChroniclesKeyIcon /></span>
         <div>
           <h2>Chronicles of Ludosport</h2>
-          <strong>{keys} {keys === 1 ? "chiave disponibile" : "chiavi disponibili"}</strong>
+          <strong><ChroniclesKeyIcon />{keys} {keys === 1 ? "chiave disponibile" : "chiavi disponibili"}</strong>
           <p>
-            Schiera {teamSize} atleti. {canRecruit
-              ? "Ogni titolo in Arena o Stile vale una sfida per reclutare un Leggendario."
-              : "Puoi ancora vincere i titoli, ma non ci sono altri Leggendari da reclutare."}
+            Schiera {teamSize} atleti. {canRecruit ? (
+              <>Ogni titolo in <b data-discipline="arena">Arena</b> o <b data-discipline="style">Stile</b> apre una sfida per reclutare un Leggendario.</>
+            ) : "Puoi ancora vincere i titoli, ma non ci sono altri Leggendari da reclutare."}
           </p>
           <p id="chronicles-key-info">{keys ? "L’avvio costa 1 chiave." : KEY_HINT}</p>
         </div>
@@ -247,22 +265,26 @@ export function ChroniclesView({
               Richiama ultima squadra{previous.length < teamSize ? ` (${previous.length} su ${teamSize} disponibili)` : ""}
             </button>
           )}
-          {selected.length ? (
-            <>
-              <div className="chronicles-selected-head">
-                <span>Atleta</span><span>Arena</span><span>Stile</span>
-              </div>
-              <ol>
-                {selected.map((person) => (
-                  <li key={person.id}>
-                    <Athlete athlete={person} />
-                    <button type="button" aria-label={`Rimuovi ${person.name}`} onClick={() => toggle(person.id)}>×</button>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <p>Seleziona un nome per aggiungerlo alla squadra. Tocca Arena o Stile per confrontare gli atleti.</p>
+          <div className="chronicles-selected-head">
+            <span>Atleta</span><span data-discipline="arena">Arena</span><span data-discipline="style">Stile</span>
+          </div>
+          <ol>
+            {selected.map((person) => (
+              <li key={person.id}>
+                <Athlete athlete={person} best={best} />
+                <button type="button" aria-label={`Rimuovi ${person.name}`} onClick={() => toggle(person.id)}>×</button>
+              </li>
+            ))}
+            {Array.from({ length: teamSize - selected.length }, (_, index) => (
+              <li className="chronicles-vacancy" key={index} aria-hidden="true">
+                <span>Posto {selected.length + index + 1}</span>
+              </li>
+            ))}
+          </ol>
+          {best ? (
+            <p><span aria-hidden="true">✦</span> Miglior valore {known.length < selected.length ? "visibile " : ""}della squadra per disciplina</p>
+          ) : !selected.length && (
+            <p>Seleziona un atleta per aggiungerlo. Tocca Arena o Stile per ordinare la lista.</p>
           )}
         </section>
         <div className="chronicles-launch">

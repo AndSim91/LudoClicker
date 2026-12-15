@@ -2088,63 +2088,6 @@
   min-width: 0;
 }
 
-.chronicles-banner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 16px 24px;
-  border: 1px solid #153961;
-  color: #fff;
-  background:
-    radial-gradient(
-      circle at 96% 50%,
-      transparent 0 47px,
-      rgb(213 168 75 / 35%) 48px 49px,
-      transparent 50px 68px,
-      rgb(213 168 75 / 15%) 69px 70px,
-      transparent 71px
-    ),
-    linear-gradient(105deg, #071a35, #0a2242 72%, #102d52);
-}
-
-.chronicles-key-emblem {
-  display: grid;
-  width: 72px;
-  height: 72px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--chronicles-gold);
-  border-radius: 50%;
-  color: var(--chronicles-gold);
-  box-shadow: 0 0 0 9px rgb(213 168 75 / 8%);
-}
-
-.chronicles-key-emblem svg {
-  width: 34px;
-  height: 34px;
-}
-
-.chronicles-banner h2 {
-  margin: 0 0 5px;
-  color: var(--chronicles-gold);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(24px, 2vw, 33px);
-  font-weight: 600;
-}
-
-.chronicles-banner strong {
-  display: block;
-  color: #efc66f;
-  font-size: 15px;
-}
-
-.chronicles-banner p {
-  margin: 7px 0 0;
-  color: #fff;
-  font-size: 13px;
-}
-
 .chronicles-selection {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -2402,9 +2345,6 @@
 }
 
 @container (max-width: 450px) {
-  .chronicles-banner { padding: 15px; }
-  .chronicles-key-emblem { display: none; }
-  .chronicles-banner h2 { font-size: 20px; }
   .chronicles-launch { padding: 6px; gap: 4px; }
   .chronicles-review { font-size: 12px; }
   .chronicles-review strong { display: block; margin: 0; font-size: 14px; }
