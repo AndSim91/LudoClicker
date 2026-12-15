@@ -1,0 +1,159 @@
+/* The walls are 11,120 × 4,120 scene units. The parquet starts at the
+   baseboard (y=1350, z=-4900). Work at texture resolution, then scale up. */
+.pov-wall,
+.pov-side,
+.pov-floor,
+.pov-ceiling,
+.pov-fixture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.pov-wall,
+.pov-side {
+  width: 2224px;
+  height: 824px;
+  background:
+    radial-gradient(ellipse 29% 56% at 86% 37%, #1583ca33, transparent),
+    #0a2439 url("/assets/intro/sala.webp") center / 100% 100%;
+  transform: translate3d(-5560px, -2770px, -4900px) scale(5);
+}
+
+.pov-side {
+  width: 1470px;
+  background:
+    linear-gradient(90deg, #020e1cb0, #010816ec),
+    url("/assets/intro/sala.webp") 51% center / 190% 100%;
+}
+
+.pov-side.is-left {
+  transform: translate3d(-5559px, -2770px, -4901px) rotateY(-90deg) scale(5);
+}
+
+.pov-side.is-right {
+  transform: translate3d(5559px, -2770px, -4901px) rotateY(-90deg) scale(5);
+}
+
+.pov-floor,
+.pov-ceiling {
+  width: 1854px;
+  height: 1190px;
+  transform: translate3d(-5562px, 1349px, -4901px) rotateX(90deg) scale(6);
+  background:
+    linear-gradient(#04122688, transparent 12%, transparent 57%, #020b1ce6),
+    radial-gradient(ellipse 28% 42% at 50% 28%, #ffcd7570, #dfa95821 76%, transparent),
+    radial-gradient(ellipse 13% 35% at 86% 9%, #3b9eff21, transparent),
+    linear-gradient(#0f273d99, #051c3499),
+    url("/assets/intro/parquet.webp") center / 100% 100%;
+}
+
+.pov-floor::before {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 75%;
+  width: 21%;
+  height: 29%;
+  background:
+    linear-gradient(90deg, transparent 48%, #071933 48% 51%, transparent 51%),
+    linear-gradient(transparent 46%, #071933 46% 52%, transparent 52%),
+    linear-gradient(#60b9fc59, #4a9cff26);
+  transform: skewX(-26deg);
+  opacity: .42;
+}
+
+.pov-ceiling {
+  transform: translate3d(-5562px, -2769px, -4901px) rotateX(90deg) scale(6);
+  background:
+    radial-gradient(ellipse at 50% 27%, #644a2b47, transparent 37%),
+    repeating-linear-gradient(#102739 0 3px, #020c18 4px 38px, transparent 40px 285px),
+    repeating-linear-gradient(90deg, #061322 0 34px, #0d2332 35px, #061322 39px);
+}
+
+.pov-fixture {
+  transform: translate3d(-1475px, -2770px, -3020px) scale(5);
+}
+
+.pov-pendant {
+  position: relative;
+  width: 590px;
+  height: 824px;
+  transform-origin: 50% 0;
+  animation: pov-sway 5s ease-in-out infinite alternate;
+}
+
+.pov-pendant > * {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pov-cord {
+  width: 5px;
+  height: 231px;
+  background: linear-gradient(90deg, #010812 70%, #64605a);
+}
+
+.pov-shade {
+  top: 216px;
+  width: 102px;
+  height: 63px;
+  background: url("/assets/intro/lampada.svg") center / contain no-repeat;
+  filter: saturate(.62) brightness(.77);
+}
+
+.pov-bulb {
+  top: 262px;
+  width: 36px;
+  height: 33px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px 12px #ffe499, 0 0 66px 46px #ffc14a80, 0 0 148px 86px #ffb84e32;
+  animation: pov-glimmer 7s linear infinite;
+}
+
+.pov-bulb::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #fffce7;
+  box-shadow: inset 0 -3px #ffcd57, inset 0 -7px #ffef9f;
+  clip-path: polygon(0 0,100% 0,100% 76%,92% 76%,92% 87%,80% 87%,80% 96%,70% 96%,70% 100%,
+    30% 100%,30% 96%,20% 96%,20% 87%,8% 87%,8% 76%,0 76%);
+}
+
+.pov-light {
+  top: 277px;
+  width: 100%;
+  height: 556px;
+  clip-path: polygon(42.5% 0, 57.5% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#ffdc886b, #ffdb8627 35%, #ffe1a300);
+  mask-image: linear-gradient(black 55%, transparent);
+}
+
+.pov-dust {
+  position: absolute;
+  inset: -10%;
+  background:
+    conic-gradient(at 3px 3px, transparent 75%, #ffefc0 0) 20% 8% / 103px 153px,
+    conic-gradient(at 2px 2px, transparent 75%, #ffd385 0) 0 0 / 119px 99px,
+    conic-gradient(at 3px 3px, transparent 75%, #ffffe3 0) 50% 50% / 191px 84px;
+  opacity: .48;
+  animation: pov-drift 12s linear both;
+}
+
+@keyframes pov-sway {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+@keyframes pov-glimmer {
+  0%, 62%, 64%, 65%, 68%, 100% { opacity: 1; }
+  63%, 66% { opacity: .72; }
+}
+
+@keyframes pov-drift {
+  from { transform: rotate(17deg); }
+  to { transform: translate(-26px, 60px) rotate(23deg); }
+}

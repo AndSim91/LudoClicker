@@ -1,0 +1,135 @@
+.pov-table,
+.pov-apron,
+.pov-mug,
+.pov-coffee,
+.pov-bezel {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.pov-table {
+  width: 1840px;
+  height: 980px;
+  transform: translate3d(-920px, 200px, -235px) rotateX(90deg);
+  background:
+    radial-gradient(ellipse 29% 42% at 50% 49%, #05091cdb 56%, transparent 76%),
+    radial-gradient(ellipse 8% 15% at 79% 40%, #120a24fa 42%, transparent 90%),
+    radial-gradient(ellipse at 50% 0, #ffc76f36, #07152f59 75%),
+    url("/assets/intro/scrivania.webp") center / 100% 100%;
+  box-shadow: inset 0 6px #f4bc6c, inset 0 13px #75393b;
+  filter: saturate(.66);
+}
+
+.pov-apron {
+  width: 1840px;
+  height: 60px;
+  transform: translate3d(-920px, 200px, 745px);
+  background: linear-gradient(#eca35b 0 8%, #71373a 8% 24%, #4a2131 24% 84%, #1d1025 84%);
+}
+
+.pov-keyboard {
+  position: absolute;
+  top: 222px;
+  left: 620px;
+  width: 600px;
+  height: 408px;
+  background: url("/assets/intro/tastiera.svg") center / contain no-repeat;
+  box-shadow: 0 16px #0e0a1c9e;
+}
+
+.pov-bezel {
+  width: 600px;
+  height: 382px;
+  background: #0c1932;
+  box-shadow: inset 0 4px #f0ad55, inset 0 8px #92614c, inset 4px 0 #546488,
+    inset -4px 0 #345e8c, inset 0 -7px #283d60, inset 0 0 0 16px #15233e;
+  border: 4px solid #020a20;
+  clip-path: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, 98% 0, 98% 6px,
+    99% 6px, 99% 12px, 100% 12px, 100% 99%, 99% 99%, 99% 100%, 1% 100%, 1% 99%, 0 99%);
+  transform: translate3d(-300px, -184px, -3px);
+}
+
+.pov-bezel i {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: #030b21;
+  border: 2px solid #375072;
+}
+
+.pov-bezel::after {
+  content: "";
+  position: absolute;
+  right: 24px;
+  bottom: 15px;
+  width: 10px;
+  height: 4px;
+  background: #98fef9;
+  box-shadow: 0 0 8px #70f2d5;
+}
+
+.pov-mug {
+  width: 218px;
+  height: 176px;
+  transform: translate3d(422px, 13px, 144px) skewY(9deg);
+  background: url("/assets/intro/tazza.svg") center / 100% 100% no-repeat;
+  filter: saturate(.65) brightness(.84);
+}
+
+.pov-mug img {
+  position: absolute;
+  top: 42px;
+  left: 35px;
+  width: 68px;
+  filter: brightness(.38) saturate(.6);
+}
+
+.pov-mug::before,
+.pov-mug::after {
+  content: "";
+  position: absolute;
+  top: -25px;
+  left: 65px;
+  width: 6px;
+  height: 12px;
+  color: #ffefc9;
+  background: currentColor;
+  box-shadow: -6px -9px, -6px -18px, 0 -27px, 6px -36px, 6px -45px, 0 -54px;
+  animation: pov-steam 2.8s steps(9) infinite;
+}
+
+.pov-mug::after {
+  left: 94px;
+  animation-delay: -1.6s;
+}
+
+@keyframes pov-steam {
+  0% { opacity: 0; transform: translateY(15px); }
+  35% { opacity: .46; }
+  100% { opacity: 0; transform: translate(-24px, -64px); }
+}
+
+.pov-coffee {
+  width: 144px;
+  height: 144px;
+  transform: translate3d(429px, 24px, 72px) rotateX(90deg);
+  background: radial-gradient(circle, #301628 0 45%, #682f27 45% 51%, #ac593a 51% 56%,
+    #f6ac61 56% 61%, #fff2c2 61% 68%, #130d23 68%);
+  clip-path: polygon(31% 0,69% 0,69% 4%,78% 4%,78% 10%,87% 10%,87% 18%,94% 18%,94% 30%,100% 30%,
+    100% 70%,94% 70%,94% 82%,87% 82%,87% 90%,78% 90%,78% 96%,69% 96%,69% 100%,31% 100%,
+    31% 96%,22% 96%,22% 90%,13% 90%,13% 82%,6% 82%,6% 70%,0 70%,0 30%,6% 30%,6% 18%,13% 18%,
+    13% 10%,22% 10%,22% 4%,31% 4%);
+}
+
+.pov-coffee::after {
+  content: "";
+  position: absolute;
+  top: 31px;
+  left: 64px;
+  width: 28px;
+  height: 6px;
+  background: #f6a652;
+  box-shadow: -16px 7px #d47439, 20px 10px #ffc87a;
+}

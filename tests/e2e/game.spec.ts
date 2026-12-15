@@ -42,6 +42,7 @@ async function saveNow(page: Page) {
 }
 
 test("avvia una nuova partita e rende interattivo il tutorial di scrittura", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "Come ti chiami?" })).toBeVisible();
   await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Andrea Test");
@@ -63,7 +64,83 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
   await expect(page.getByRole("button", { name: "Eventi", exact: true })).toHaveCount(0);
 });
 
+test("in Modalità Outlook il tutorial parte senza caricare la palestra", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => localStorage.setItem("ludoclicker.theme", "light"));
+  const introAssets: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/assets/intro/")) introAssets.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Elena");
+  await page.getByRole("button", { name: "Inizia" }).click();
+
+  const greeting = page.getByRole("dialog", { name: "Il primo giorno da Preside" });
+  await expect(greeting).toContainText("Ciao Elena");
+  await expect(greeting.getByRole("button", { name: "Continua" })).toBeFocused();
+  await expect(page.getByText("Caricamento in corso")).toHaveCount(0);
+  expect(introAssets).toEqual([]);
+});
+
+test("F9 durante la palestra passa a Outlook e lascia attivo il tutorial", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Andrea");
+  await page.keyboard.press("Enter");
+  const intro = page.getByRole("dialog", { name: "Il primo giorno nella sala in affitto" });
+  await expect(intro).toBeVisible();
+  await page.keyboard.press("F9");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(intro).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Il primo giorno da Preside" })).toContainText("Ciao Andrea");
+
+  await page.keyboard.press("F9");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(intro).toHaveCount(0);
+  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Chi siamo" })).toBeVisible();
+});
+
+test("in Modalità Onde si può saltare la palestra senza saltare il tutorial", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Elena");
+  await page.getByRole("button", { name: "Inizia" }).click();
+
+  const intro = page.getByRole("dialog", { name: "Il primo giorno nella sala in affitto" });
+  const greeting = page.getByRole("dialog", { name: "Il primo giorno da Preside" });
+  await expect(intro.getByRole("button", { name: "Salta" })).toBeFocused();
+  await expect(page.getByText("Caricamento in corso")).toBeVisible();
+  await expect(greeting).toHaveCount(0);
+  await intro.getByRole("button", { name: "Salta" }).click();
+  await expect(greeting).toContainText("Ciao Elena");
+  await expect(greeting.getByRole("button", { name: "Continua" })).toBeFocused();
+
+  await page.reload();
+  await expect(greeting).toContainText("Ciao Elena");
+  await expect(intro).toHaveCount(0);
+});
+
+test("il rientro dalla palestra riattiva il primo passo del tutorial", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Andrea");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Il primo giorno nella sala in affitto" })).toBeVisible();
+  // Finish the camera move without making the suite wait for the full shot.
+  await page.locator(".pov-camera").evaluate((camera) => {
+    for (const plane of camera.children) {
+      for (const animation of plane.getAnimations()) animation.finish();
+    }
+  });
+  await expect(page.getByRole("dialog", { name: "Il primo giorno da Preside" })).toBeVisible();
+  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Chi siamo" })).toBeVisible();
+});
+
 test("in Modalità Onde le card del tutorial prendono il colore di chi parla", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // The Onde card rule is more specific than a bare voice rule: dialog and objective must still show A.N.D.E.R.'s red.
   await page.addInitScript(() => localStorage.setItem("ludoclicker.theme", "dark"));
   await page.goto("/");

@@ -13,7 +13,7 @@ import {
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { reloadOnStaleChunk } from "./reloadOnStaleChunk";
 import { Icon } from "../components/common/Icon";
-import { ProfileNameDialog } from "../components/ProfileNameDialog";
+import { FirstDay } from "../features/intro/FirstDay";
 import { AppRail, type AppView } from "../components/outlook-shell/AppRail";
 import { CommandBar } from "../components/outlook-shell/CommandBar";
 import { Composer } from "../components/outlook-shell/Composer";
@@ -732,11 +732,8 @@ export function App() {
     [dispatch],
   );
 
-  if (!state.profile.displayName.trim()) {
-    return <ProfileNameDialog onSubmit={updateProfileName} />;
-  }
-
-  return (
+  const needsName = !state.profile.displayName.trim();
+  const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
     <GameTimeProvider
       getNow={getGameNow}
@@ -1011,5 +1008,10 @@ export function App() {
       </Suspense>
     </GameTimeProvider>
     </GameStateStoreProvider>
+  );
+  return (
+    <FirstDay needsName={needsName} enabled={darkMode && !reduceMotion} onSubmit={updateProfileName}>
+      {game}
+    </FirstDay>
   );
 }
