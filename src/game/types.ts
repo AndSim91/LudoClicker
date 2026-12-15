@@ -587,10 +587,18 @@ export type IncomeSource =
 /** "council", "foundation", `victory:${level}` or `legendary:${profileId}` (src/game/moments.ts). */
 export type MomentKey = string;
 
+export type CthulhuTiming = "perfect" | "good" | "early" | "late" | "miss";
+export interface CthulhuRitual {
+  teamIds: string[];
+  timings: CthulhuTiming[];
+}
+
 export interface CthulhuResult {
   team: string[];
   /** Stesso ordine dei nomi. I salvataggi precedenti conservano soltanto i nomi. */
   teamIds?: string[];
+  /** Tre passaggi dei sei e due tocchi corali. Assenti nei vecchi salvataggi. */
+  timings?: CthulhuTiming[];
   arena: number;
   style: number;
   /** Assente nei risultati salvati prima dell'introduzione del duello. */
@@ -605,6 +613,8 @@ export interface FinaleState {
   completato: boolean;
   /** Primo sblocco della sfida. I salvataggi storici conservano il vecchio finale. */
   sbloccatoAt?: number;
+  /** Sfida già pagata. Alla riapertura si riparte dal primo tocco ancora da giocare. */
+  ritual?: CthulhuRitual;
   cthulhu?: {
     attempts: number;
     wins: number;
@@ -1515,6 +1525,8 @@ export type GameAction =
     }
   | { type: "START_CHRONICLES_TOURNAMENT"; contactIds: string[]; now: number }
   | { type: "CHALLENGE_CTHULHU"; contactIds: string[]; now: number }
+  | { type: "PLAY_CTHULHU_BEAT"; index: number; deltaMs: number | null }
+  | { type: "RESOLVE_CTHULHU"; now: number }
   | {
       type: "PLAY_CHRONICLES_HAND";
       choice: RockPaperScissorsChoice;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { motionReduced } from "../../shared/motion";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
@@ -223,15 +223,24 @@ export function MomentLayer({
 }
 
 function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss: () => void }) {
+  const layer = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Static scenes («Riduci animazioni») are finished from the start.
   const [finished, setFinished] = useState(motionReduced);
+
+  // Dopo il rituale il Grande Antico è già emerso. Riparti dal sigillo
+  // acceso, prima del ruggito, mantenendo la scena intera per i vecchi salvataggi.
+  const offset = content.kind === "cthulhu" && content.battle.timings ? 2100 : 0;
+  useLayoutEffect(() => {
+    if (!offset || !layer.current?.getAnimations) return;
+    for (const animation of layer.current.getAnimations({ subtree: true })) animation.currentTime = offset;
+  }, [offset]);
 
   useEffect(() => {
     buttonRef.current?.focus();
     const timer = window.setTimeout(
       () => setFinished(true),
-      content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS,
+      content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS - offset,
     );
     const handleKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -243,11 +252,12 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleKey);
     };
-  }, [onDismiss, content.kind]);
+  }, [onDismiss, content.kind, offset]);
 
   const secret = content.kind === "legendary" && content.secret;
   return (
     <div
+      ref={layer}
       className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${finished ? " is-finished" : ""}`}
       onClick={finished ? onDismiss : undefined}
       role="dialog"

@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LUDODEX_LEGENDARIES } from "../../content/ludowiki";
-import { challengeCthulhu, getChallengers } from "../../game/cthulhu";
-import { createChallengeGame } from "../../game/testing/finale";
+import { getChallengers } from "../../game/cthulhu";
+import { completeChallenge, createChallengeGame } from "../../game/testing/finale";
 import { createSecretLegendaryContact } from "../../game/secretLegendaryRoster";
 import { createInitialState } from "../../game/engine";
 import { LIGHT_INFLATION_CAUSES, LIGHT_INFLATION_MOMENT, getLightInflationEventDescription } from "../../game/lightInflation";
@@ -140,9 +140,9 @@ describe("MomentLayer", () => {
     [true, "I sei prescelti dell'Ordine delle Onde hanno sconfitto il grande antico!", "La città sommersa si richiude"],
     [false, "Gli atleti fuggono dopo che tutte le spade della scuola sono state distrutte dal potere del grande antico.", "Il mondo è ancora in pericolo!"],
   ] as const)("shows the narrative result without scores (win = %s)", (win, body, epilogue) => {
-    const state = createChallengeGame(win ? 20_000 : 100, 20_000);
+    const state = createChallengeGame(win ? 34_000 : 100, 34_000);
     const team = getChallengers(state).slice(0, 6);
-    const result = challengeCthulhu(state, team.map((person) => person.id), 1_000);
+    const result = completeChallenge(state, team.map((person) => person.id), 1_000);
     render(<MomentLayer state={result} momentKey="cthulhu" onDismiss={vi.fn()} />);
     expect(screen.getByText(body)).toBeVisible();
     expect(screen.getByText(epilogue)).toBeVisible();

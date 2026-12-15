@@ -1,3 +1,4 @@
+import { MAX_SEAL_FACTOR } from "../../game/cthulhuRitual";
 import { CTHULHU, type Challenger } from "../../game/cthulhu";
 import type { CthulhuResult } from "../../game/types";
 
@@ -38,7 +39,7 @@ const OMENS = [
 ];
 
 export function getOmen(total: number) {
-  const strength = (Math.max(0, total) / CTHULHU.score) ** 2;
+  const strength = (Math.max(0, total) * MAX_SEAL_FACTOR / CTHULHU.score) ** 2;
   const band = Math.min(OMENS.length - 1, Math.floor(OMENS.length * strength / (strength + .8)));
   return { label: OMENS[band], position: 5 + band * 10 };
 }

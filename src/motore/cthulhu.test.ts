@@ -10,15 +10,15 @@ function atleti(count: number, arena: number, style: number, prefix: string): Ch
 
 describe("potenziale dei sei atleti", () => {
   it("finds specialists outside the first six ranked by total", () => {
-    const pool = [...atleti(6, 3000, 500, "A"), ...atleti(6, 400, 3000, "S")];
+    const pool = [...atleti(6, 5000, 800, "A"), ...atleti(6, 800, 4900, "S")];
     const team = squadraPronta(pool)!;
     expect(new Set(team.map((a) => a.id)).size).toBe(6);
-    expect(scoreTeam(team)).toEqual({ arena: 102000, style: 105000 });
+    expect(scoreTeam(team)).toEqual({ arena: 174000, style: 171000 });
   });
 
   it("rejects ties, incomplete teams and two independent winning rankings", () => {
     expect(squadraPronta(atleti(5, 4000, 4000, "A"))).toBeUndefined();
-    expect(squadraPronta(atleti(6, 1666.65, 1666.65, "A"))).toBeUndefined();
+    expect(squadraPronta(atleti(6, 2777.775, 2777.775, "A"))).toBeUndefined();
     expect(squadraPronta([...atleti(6, 3100, 300, "A"), ...atleti(6, 0, 3340, "S")])).toBeUndefined();
     expect(squadraPronta(atleti(5000, 5000, 5, "A"))).toBeUndefined();
   });

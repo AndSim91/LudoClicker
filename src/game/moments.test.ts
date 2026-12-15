@@ -159,7 +159,11 @@ describe("moments (4.2)", () => {
     expect(ticked.moments.queue).toEqual([]);
     expect(ticked.moments.seen).not.toContain(FINALE_MOMENT);
     const contactIds = ticked.contacts.filter((person) => person.status === "enrolled").slice(0, 6).map((person) => person.id);
-    const queued = gameReducer(ticked, { type: "CHALLENGE_CTHULHU", contactIds, now: 2_100 });
+    let ritual = gameReducer(ticked, { type: "CHALLENGE_CTHULHU", contactIds, now: 2_100 });
+    for (let index = 0; index < 20; index++) {
+      ritual = gameReducer(ritual, { type: "PLAY_CTHULHU_BEAT", index, deltaMs: 0 });
+    }
+    const queued = gameReducer(ritual, { type: "RESOLVE_CTHULHU", now: 2_100 });
     expect(queued.moments.queue).toEqual(["cthulhu", FINALE_MOMENT]);
     expect(queueMoments(queued)).toBe(queued);
     const ending = gameReducer(queued, { type: "DISMISS_MOMENT" });

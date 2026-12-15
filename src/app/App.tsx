@@ -98,6 +98,7 @@ const lazyViewLoaders = {
   events: () => import("../features/events/EventsView").then((module) => ({ default: module.EventsView })),
   network: () => import("../features/network/NetworkView").then((module) => ({ default: module.NetworkView })),
   moment: () => import("../features/moments/MomentLayer").then((module) => ({ default: module.MomentLayer })),
+  ritual: () => import("../features/tournaments/CthulhuRitual").then((module) => ({ default: module.CthulhuRitual })),
   planning: () => import("../features/annual/PlanningLayer").then((module) => ({ default: module.PlanningLayer })),
   annualReport: () => import("../features/annual/AnnualReportLayer").then((module) => ({ default: module.AnnualReportLayer })),
   finalDuel: () => import("../features/tournaments/FinalDuelLayer").then((module) => ({ default: module.FinalDuelLayer })),
@@ -113,6 +114,7 @@ const UpgradesView = lazy(reloadOnStaleChunk(lazyViewLoaders.upgrades));
 const EventsView = lazy(reloadOnStaleChunk(lazyViewLoaders.events));
 const NetworkView = lazy(reloadOnStaleChunk(lazyViewLoaders.network));
 const MomentLayer = lazy(reloadOnStaleChunk(lazyViewLoaders.moment));
+const CthulhuRitual = lazy(reloadOnStaleChunk(lazyViewLoaders.ritual));
 const PlanningLayer = lazy(reloadOnStaleChunk(lazyViewLoaders.planning));
 const AnnualReportLayer = lazy(reloadOnStaleChunk(lazyViewLoaders.annualReport));
 const FinalDuelLayer = lazy(reloadOnStaleChunk(lazyViewLoaders.finalDuel));
@@ -320,7 +322,8 @@ export function App() {
   const [replayedMoment, setReplayedMoment] = useState<{ content: MomentContent; key: number }>();
   const replayMoment = useCallback((content: MomentContent) => setReplayedMoment({ content, key: Date.now() }), []);
   const closeReplayedMoment = useCallback(() => setReplayedMoment(undefined), []);
-  const showsMoment = activeMoment !== undefined || replayedMoment !== undefined;
+  const ritual = state.finale?.ritual;
+  const showsMoment = !!ritual || activeMoment !== undefined || replayedMoment !== undefined;
   useLayoutEffect(() => {
     setMomentPaused(showsMoment);
   }, [showsMoment, setMomentPaused]);
@@ -382,6 +385,11 @@ export function App() {
   const challengeCthulhu = useCallback((contactIds: string[]) => {
     dispatch({ type: "CHALLENGE_CTHULHU", contactIds, now: getGameNow() });
   }, [dispatch, getGameNow]);
+  const resolveCthulhu = useCallback(() => {
+    // Anche dopo una riapertura, sotto il verdetto si ritrova il resoconto.
+    if (view !== "tournaments") openCthulhu();
+    dispatch({ type: "RESOLVE_CTHULHU", now: getGameNow() });
+  }, [dispatch, getGameNow, openCthulhu, view]);
   const openAchievements = useCallback(() => {
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ section: "achievements", key: entry.key + 1 }));
@@ -991,7 +999,10 @@ export function App() {
           onClose={closeContacts}
         />
       ) : null}
-      {activeMoment !== undefined ? (
+      {ritual ? (
+        <CthulhuRitual state={state} ritual={ritual} dispatch={dispatch} resolve={resolveCthulhu}
+          enabled={darkMode && !reduceMotion} />
+      ) : activeMoment !== undefined ? (
         <MomentLayer key={activeMoment} state={state} momentKey={activeMoment} onDismiss={dismissMoment} />
       ) : replayedMoment ? (
         <MomentLayer key={replayedMoment.key} state={state} content={replayedMoment.content} onDismiss={closeReplayedMoment} />

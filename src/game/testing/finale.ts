@@ -1,3 +1,6 @@
+import { challengeCthulhu, playCthulhuBeat, resolveCthulhu } from "../cthulhu";
+import { SEAL_SIZE } from "../cthulhuRitual";
+import type { GameState } from "../types";
 import { getSecretLegendaryProfile, SECRET_LEGENDARY_IDS } from "../../content/secretLegendaries";
 import { addAdminMembers } from "../adminFlow";
 import { FINALE_REQUIRED_SCHOOLS } from "../finale";
@@ -24,7 +27,7 @@ export function createFinaleGame(schools = FINALE_REQUIRED_SCHOOLS, now = 1_000)
   return state;
 }
 
-export function createChallengeGame(arena = 16_000, style = 16_000, now = 1_000) {
+export function createChallengeGame(arena = 26_667, style = 26_667, now = 1_000) {
   const state = addAdminMembers(createFinaleGame(undefined, now), 8);
   state.randomSeed = 2;
   state.school.euros = 2_000;
@@ -37,4 +40,12 @@ export function createChallengeGame(arena = 16_000, style = 16_000, now = 1_000)
   }
   state.moments.seen = getReachedMomentKeys(state);
   return state;
+}
+
+/** Porta la squadra alla scena finale eseguendo davvero tutti i tocchi. */
+export function completeChallenge(state: GameState, ids: string[], now: number) {
+  let next = challengeCthulhu(state, ids, now);
+  if (next === state) return state;
+  for (let index = 0; index < SEAL_SIZE; index++) next = playCthulhuBeat(next, index, 0);
+  return resolveCthulhu(next, now);
 }

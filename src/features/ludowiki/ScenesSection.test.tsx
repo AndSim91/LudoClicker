@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
-import { challengeCthulhu, getChallengers } from "../../game/cthulhu";
-import { createChallengeGame } from "../../game/testing/finale";
+import { getChallengers } from "../../game/cthulhu";
+import { completeChallenge, createChallengeGame } from "../../game/testing/finale";
 import type { GameState } from "../../game/types";
 import { describeFoundation, getFoundationSceneNumbers } from "../moments/momentContent";
 import { ScenesSection } from "./ScenesSection";
@@ -26,7 +26,7 @@ describe("ScenesSection", () => {
     const onReplay = vi.fn();
     const { rerender } = render(<ScenesSection state={old} onReplay={onReplay} />);
     expect(screen.queryByText(/Titoli di coda/)).toBeNull();
-    const win = challengeCthulhu(old, getChallengers(old).slice(0, 6).map((athlete) => athlete.id), 1_000);
+    const win = completeChallenge(old, getChallengers(old).slice(0, 6).map((athlete) => athlete.id), 1_000);
     rerender(<ScenesSection state={win} onReplay={onReplay} />);
     fireEvent.click(screen.getByText(/Titoli di coda/).parentElement!.querySelector("button")!);
     expect(onReplay).toHaveBeenCalledWith(expect.objectContaining({ kind: "finale", secretLegendaries: 24 }));

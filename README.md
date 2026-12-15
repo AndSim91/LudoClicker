@@ -38,7 +38,9 @@ Il gioco non invia email e non accede a servizi esterni: destinatari, messaggi e
 
 ### Misurare il finale con il motore
 
-`--cthulhu` cerca ogni mese una squadra di sei che superi entrambe le soglie.
+`--cthulhu` cerca ogni mese una squadra di sei che possa superare entrambe
+le soglie con tutti i tocchi del sigillo riusciti. Anche i duelli di prova
+misurano questo potenziale massimo.
 In `cthulhu.json` distingue la prima squadra sopra le soglie, la prima con
 tutti i Segreti e la prima con costellazione completa e fondi sufficienti.
 Riporta le vittorie su 64 duelli di prova a parità di squadra, senza alterare

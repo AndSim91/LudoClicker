@@ -4351,10 +4351,23 @@ dei Leggendari Segreti del Ludodex. Per rivelare la sfida servono entrambe.
 Compare **Cthulhu** in **Tornei → Open** con un collegamento dal Network.
 La squadra comprende sei iscritti distinti con la Forma 1. Si sommano
 separatamente i valori da torneo dei sei, compresi Forme, titoli, esperienza
-e Reputazione. Le somme prima dell'arrotondamento devono superare la
-potenza di Cthulhu, **99.999 sia in Arena sia in Stile**. In partita il suo
-valore rimane nascosto dietro **?????**. Due barre colorate mostrano
-un'indicazione approssimativa della forza della squadra, senza percentuali.
+e Reputazione. Dopo il rituale entrambe le somme devono superare la
+potenza di Cthulhu, **999.999 sia in Arena sia in Stile**. In partita il suo
+valore rimane nascosto dietro **?????**. Le barre colorate stimano il
+potenziale della squadra con il sigillo completo, senza percentuali.
+
+Il **sigillo dei sei** prevede 20 prove di tempismo. I sei eseguono tre
+passaggi individuali, poi agiscono insieme due volte. Sul molo si alternano
+i movimenti delle finali di Arena, salti, doppi scambi, giravolte e gesti
+a due mani. Il titolo indica chi è in azione. Un gesto riuscito respinge
+il tentacolo, un errore
+interrompe l'azione. Si tocca, si clicca o si preme Spazio quando l'anello raggiunge il
+bordo dorato. In modalità Outlook e con animazioni ridotte compare «Ora!».
+Ogni successo aggiunge il 25% della preparazione iniziale a entrambe le
+discipline, ogni errore o tocco mancato ne sottrae il 5%. Gli effetti si
+sommano, da −100% a +500%. «Bene» e «Perfetto» hanno lo stesso valore.
+Nella partita restano nascosti gli incrementi e le penalità. Il confronto
+con la squadra precedente usa sempre la preparazione iniziale.
 
 L'Ordine gareggia come un solo partecipante con le Forme conosciute da
 almeno uno dei sei e la media delle loro esperienze individuali, ciascuna
@@ -4362,9 +4375,12 @@ limitata a 20. Il Grande Antico ha le Forme e l'esperienza delle Chronicles.
 Ogni tentativo disputa una finale Open con condizione di giornata, assalti
 al meglio dei cinque e quattro giudici di Stile. Per vincere bisogna anche
 prevalere sia negli assalti sia nel voto della giuria. Il pareggio è una
-sconfitta. La sequenza casuale avanza solo al lancio della sfida.
+sconfitta. La sequenza casuale avanza solo alla risoluzione della sfida.
 
-Ogni tentativo costa **666 €** disponibili. Le sfide sono illimitate, anche
+Ogni tentativo costa **666 €** all'ingresso. Il gestionale si ferma
+durante il rituale. Il salvataggio conserva i tocchi già risolti e al
+rientro si riprende dalla prova successiva senza pagare di nuovo.
+Le sfide sono illimitate, anche
 dopo una vittoria. Tra due tentativi passano almeno **sei mesi di gioco**,
 comprese le frazioni di mese. Una fondazione conserva l'attesa residua.
 

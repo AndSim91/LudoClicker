@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { TUTORIAL_SCENE_IDS } from "../../src/content/tutorialScenes";
-import { challengeCthulhu, getChallengers } from "../../src/game/cthulhu";
+import { getChallengers } from "../../src/game/cthulhu";
 import { getFinaleStats } from "../../src/game/finaleStats";
-import { createChallengeGame } from "../../src/game/testing/finale";
+import { completeChallenge, createChallengeGame } from "../../src/game/testing/finale";
 import { installGameSave } from "./support/gameSave";
 
 test("dalla vittoria alla replica in LudoWiki, il porto resta animato e il volume si conserva", async ({ page }) => {
-  const state = createChallengeGame(22_000, 22_000, Date.now());
+  const state = createChallengeGame(34_000, 34_000, Date.now());
   state.tutorial.skippedSceneIds = [...TUTORIAL_SCENE_IDS];
   const team = getChallengers(state).slice(0, 6).map(({ id }) => id);
-  const victory = challengeCthulhu(state, team, Date.now());
+  const victory = completeChallenge(state, team, Date.now());
   expect(victory.finale?.cthulhu?.wins).toBe(1);
   await installGameSave(page, victory);
   await page.emulateMedia({ reducedMotion: "no-preference" });

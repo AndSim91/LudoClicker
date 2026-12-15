@@ -3,21 +3,23 @@ import { BATTLE_FORMATION } from "./cthulhuPresentation";
 
 const [, , tipX, tipY] = athletePose(0, -1, "guard").blade!;
 
+export function Thread({ x, y, saber }: { x: number; y: number; saber: string }) {
+  const arc = `M${x} ${y}Q${x * .9} 254 0 295`;
+  return (
+    <g stroke={saber} style={{ color: saber }}>
+      <circle cx={x} cy={y} r="5" fill="white" />
+      <path d={arc} pathLength="1" strokeWidth="8" opacity=".34" />
+      <path d={arc} pathLength="1" strokeWidth="2.5" />
+    </g>
+  );
+}
+
 function Threads() {
   return (
     <g className="abyss-threads">
-      {BATTLE_FORMATION.map(({ saber, x, y, scale, side }) => {
-        const startX = x + side * tipX * scale;
-        const startY = y + (tipY - 150) * scale;
-        const arc = `M${startX} ${startY}Q${startX * .9} 254 0 295`;
-        return (
-          <g key={saber} stroke={saber} style={{ color: saber }}>
-            <circle cx={startX} cy={startY} r="5" fill="white" />
-            <path d={arc} pathLength="1" strokeWidth="8" opacity=".34" />
-            <path d={arc} pathLength="1" strokeWidth="2.5" />
-          </g>
-        );
-      })}
+      {BATTLE_FORMATION.map(({ saber, x, y, scale, side }) => (
+        <Thread key={saber} saber={saber} x={x + side * tipX * scale} y={y + (tipY - 150) * scale} />
+      ))}
     </g>
   );
 }

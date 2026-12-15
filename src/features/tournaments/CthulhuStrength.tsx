@@ -62,7 +62,7 @@ export function CthulhuStrength({ team, complete, last }: {
       </div>
       <p className="abyss-hint">
         {previous && "Variazioni rispetto all’ultima sfida. "}
-        Il verde indica più forza. Assalti e voti dei giudici possono cambiare l’esito.
+        Le barre indicano il potenziale dei sei con il sigillo completo. Ogni tocco conta.
       </p>
     </div>
   );

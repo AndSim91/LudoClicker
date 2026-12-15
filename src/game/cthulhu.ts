@@ -1,4 +1,5 @@
 import { getNumericFormCount } from "./athleteStats";
+import { SEAL_SIZE, TEAM_SIZE, sealFactor } from "./cthulhuRitual";
 import { getSpendableEuros } from "./debt";
 import { roundCurrency } from "./economy";
 import { applySwordDamage } from "./equipment";
@@ -9,12 +10,13 @@ import { CTHULHU_MOMENT, FINALE_MOMENT } from "./moments";
 import { getChallengers, type Challenger } from "./openRoster";
 import { addMessage } from "./stateUpdates";
 import { simulateOpenFinal } from "./tournamentSimulation";
-import type { CthulhuResult, GameState } from "./types";
+import type { CthulhuResult, CthulhuTiming, GameState } from "./types";
 import { discoverSecretUpgrade } from "./upgradeFlow";
 
-export const CTHULHU = { score: 99_999, cost: 666, teamSize: 6, months: 6 } as const;
+export const CTHULHU = { score: 999_999, cost: 666, teamSize: TEAM_SIZE, months: 6 } as const;
 
 export { getChallengers, type Challenger } from "./openRoster";
+export { playCthulhuBeat } from "./cthulhuRitual";
 
 export function scoreTeam(team: readonly Challenger[]) {
   // Si arrotonda solo la somma, per neutralizzare gli errori in virgola mobile sui pareggi.
@@ -26,8 +28,11 @@ export function scoreTeam(team: readonly Challenger[]) {
 }
 
 /** I sei gareggiano insieme. Le Forme sono condivise, l'esperienza è la media dei sei. */
-export function fightCthulhu(team: readonly Challenger[], seed: number) {
-  const { arena, style } = scoreTeam(team);
+export function fightCthulhu(team: readonly Challenger[], seed: number, timings: readonly CthulhuTiming[] = []) {
+  const base = scoreTeam(team);
+  const factor = sealFactor(timings);
+  const arena = Number((base.arena * factor).toFixed(8));
+  const style = Number((base.style * factor).toFixed(8));
   const forms = [...new Set(team.flatMap((person) => person.forms))];
   const experience = team.reduce((sum, person) => sum + Math.min(person.experience, 20), 0) / team.length;
   const { match, nextSeed } = simulateOpenFinal({
@@ -41,7 +46,8 @@ export function fightCthulhu(team: readonly Challenger[], seed: number) {
     arena: arena > CTHULHU.score && match.arenaScoreA > match.arenaScoreB,
     style: style > CTHULHU.score && match.styleScoreA > match.styleScoreB,
   };
-  return { result: { arena, style, fronts, won: fronts.arena && fronts.style }, nextSeed };
+  // Il resoconto e i confronti con la squadra precedente usano la preparazione di base.
+  return { result: { ...base, fronts, won: fronts.arena && fronts.style }, nextSeed };
 }
 
 export function monthsUntilChallenge(state: GameState, now: number): number {
@@ -52,7 +58,7 @@ export function monthsUntilChallenge(state: GameState, now: number): number {
 
 export function challengeCthulhu(state: GameState, ids: string[], now: number): GameState {
   if (!Number.isFinite(now) || !Array.isArray(ids) || ids.length !== CTHULHU.teamSize ||
-      state.moments.queue.length || !isOrdineCompletoUnlocked(state) ||
+      state.finale?.ritual || state.moments.queue.length || !isOrdineCompletoUnlocked(state) ||
       monthsUntilChallenge(state, now) > 1e-9 || getSpendableEuros(state) < CTHULHU.cost) return state;
 
   const unique = new Set(ids);
@@ -60,12 +66,31 @@ export function challengeCthulhu(state: GameState, ids: string[], now: number): 
   const team = getChallengers(state, state.contacts.filter((person) => unique.has(person.id)));
   if (team.length !== CTHULHU.teamSize || new Set(team.map((person) => person.id)).size !== team.length) return state;
 
-  const finale = getFinaleState(state);
+  return {
+    ...state,
+    school: { ...state.school, euros: roundCurrency(state.school.euros - CTHULHU.cost) },
+    finale: { ...getFinaleState(state), ritual: { teamIds: [...ids], timings: [] } },
+  };
+}
+
+export function resolveCthulhu(state: GameState, now: number): GameState {
+  const ritual = state.finale?.ritual;
+  if (!ritual || ritual.timings.length !== SEAL_SIZE || !Number.isFinite(now)) return state;
+  const team = getChallengers(state, state.contacts.filter((person) => ritual.teamIds.includes(person.id)));
+  if (team.length !== CTHULHU.teamSize) {
+    // Una formazione diventata indisponibile non deve bloccare la partita.
+    return {
+      ...state, finale: { ...getFinaleState(state), ritual: undefined },
+      school: { ...state.school, euros: roundCurrency(state.school.euros + CTHULHU.cost) },
+    };
+  }
+  const finale = { ...getFinaleState(state), ritual: undefined };
   const previous = finale.cthulhu;
-  const { result: score, nextSeed } = fightCthulhu(team, state.randomSeed);
+  const { result: score, nextSeed } = fightCthulhu(team, state.randomSeed, ritual.timings);
   const firstVictory = score.won && !previous?.wins;
   const last: CthulhuResult = {
     ...score,
+    timings: ritual.timings,
     team: team.map((person) => person.name),
     teamIds: team.map((person) => person.id),
     broken: score.won ? 0 : state.equipment.totalSwords - state.equipment.damagedSwords,
@@ -73,7 +98,6 @@ export function challengeCthulhu(state: GameState, ids: string[], now: number): 
   const next: GameState = {
     ...state,
     randomSeed: nextSeed,
-    school: { ...state.school, euros: roundCurrency(state.school.euros - CTHULHU.cost) },
     equipment: score.won ? state.equipment : applySwordDamage(state.equipment, state.equipment.totalSwords),
     finale: {
       ...finale,
@@ -88,7 +112,7 @@ export function challengeCthulhu(state: GameState, ids: string[], now: number): 
     moments: {
       seen: firstVictory && !state.moments.seen.includes(FINALE_MOMENT)
         ? [...state.moments.seen, FINALE_MOMENT] : state.moments.seen,
-      queue: firstVictory ? [CTHULHU_MOMENT, FINALE_MOMENT] : [CTHULHU_MOMENT],
+      queue: [CTHULHU_MOMENT, ...(firstVictory ? [FINALE_MOMENT] : []), ...state.moments.queue],
     },
   };
   if (!firstVictory || state.secretUpgradeDiscoveries.includes("divine-touch")) return next;

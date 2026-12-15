@@ -1,4 +1,5 @@
 import { getTrainingSlot } from "./trainingSlots";
+import { TEAM_SIZE, SEAL_SIZE, validTimings } from "./cthulhuRitual";
 import { COLLABORATOR_MASTERY_ROLES } from "../content/mastery";
 import { isUniqueFormIdList } from "../content/forms";
 import {
@@ -369,10 +370,17 @@ function hasValidReptileProgress(state: Partial<GameState>): boolean {
     Number.isSafeInteger(edition.teamCount) && edition.teamCount >= 16 && edition.teamCount <= 512;
 }
 
+function validCthulhuIds(ids: unknown) {
+  return Array.isArray(ids) && ids.length === TEAM_SIZE && new Set(ids).size === TEAM_SIZE &&
+    ids.every((id) => typeof id === "string" && id.length > 0);
+}
+
 function validFinale(finale: GameState["finale"]) {
   if (finale === undefined) return true;
   if (!finale || typeof finale.completato !== "boolean" ||
       (finale.sbloccatoAt !== undefined && !Number.isFinite(finale.sbloccatoAt))) return false;
+  const ritual = finale.ritual;
+  if (ritual !== undefined && (!validCthulhuIds(ritual?.teamIds) || !validTimings(ritual.timings))) return false;
   const battle = finale.cthulhu;
   if (battle === undefined) return true;
   return Boolean(battle && isNonNegativeSafeInteger(battle.attempts) && battle.attempts > 0 &&
@@ -383,10 +391,9 @@ function validFinale(finale: GameState["finale"]) {
     (battle.last.fronts === undefined || (typeof battle.last.fronts?.arena === "boolean" &&
       typeof battle.last.fronts.style === "boolean" &&
       battle.last.won === (battle.last.fronts.arena && battle.last.fronts.style))) &&
-    Array.isArray(battle.last.team) && battle.last.team.length === 6 &&
-    (battle.last.teamIds === undefined || (Array.isArray(battle.last.teamIds) &&
-      battle.last.teamIds.length === 6 && new Set(battle.last.teamIds).size === 6 &&
-      battle.last.teamIds.every((id) => typeof id === "string" && id.length > 0))) &&
+    Array.isArray(battle.last.team) && battle.last.team.length === TEAM_SIZE &&
+    (battle.last.teamIds === undefined || validCthulhuIds(battle.last.teamIds)) &&
+    (battle.last.timings === undefined || (validTimings(battle.last.timings) && battle.last.timings.length === SEAL_SIZE)) &&
     battle.last.team.every((name) => typeof name === "string"));
 }
 

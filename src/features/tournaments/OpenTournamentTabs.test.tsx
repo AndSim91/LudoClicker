@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { GAME_CONFIG } from "../../game/config";
-import { challengeCthulhu, getChallengers } from "../../game/cthulhu";
+import { getChallengers } from "../../game/cthulhu";
 import { GameTimeContext } from "../../game/GameTimeContext";
 import { organizeReptile } from "../../game/reptilePreparation";
-import { createChallengeGame } from "../../game/testing/finale";
+import { completeChallenge, createChallengeGame } from "../../game/testing/finale";
 import { TournamentsView } from "./TournamentsView";
 
 const tab = (name: string) => screen.getByRole("tab", { name });
@@ -61,7 +61,7 @@ it("mostra l’attesa di Cthulhu fino alla scadenza effettiva, anche a metà mes
   const state = createChallengeGame(100, 100);
   const team = getChallengers(state).slice(0, 6).map(({ id }) => id);
   const now = 1_000 + GAME_CONFIG.gameMonthMs / 2;
-  const lost = challengeCthulhu(state, team, now);
+  const lost = completeChallenge(state, team, now);
   const at = (time: number) => (
     <GameTimeContext.Provider value={{
       isPaused: true, getNow: () => time, getWallNow: () => time, speed: 1, updateIntervalMs: 500,
@@ -74,6 +74,7 @@ it("mostra l’attesa di Cthulhu fino alla scadenza effettiva, anche a metà mes
   lost.school.currentMonth += 6;
   lost.school.nextFeeAt += 6 * GAME_CONFIG.gameMonthMs;
   const deadline = now + 6 * GAME_CONFIG.gameMonthMs;
+  fireEvent.click(screen.getByRole("button", { name: "Prepara la rivincita" }));
   rerender(at(deadline - 1));
   expect(tab("Cthulhu")).toHaveAccessibleDescription("Tra 1 mese");
   expect(screen.getByRole("button", { name: "Riprova tra 1 mese" })).toBeDisabled();

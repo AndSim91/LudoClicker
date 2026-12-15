@@ -1,0 +1,48 @@
+.seal-performer { filter: drop-shadow(0 0 1.4px #a0ffef); }
+.seal-game .seal-performer .gym-saber {
+  animation: none;
+  stroke: currentColor;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+.seal-solo {
+  transform-origin: 0 150px;
+  animation: seal-enter .26s ease-out both;
+}
+.seal-tendril {
+  transform-origin: 185px 95px;
+  animation: seal-emerge .35s ease-out both;
+}
+.seal-tendril[data-reaction="repelled"] { animation: seal-banish .26s ease-in both; }
+.seal-tendril[data-reaction="surge"] { animation: seal-overrun .26s ease-out both; }
+.seal-contact {
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: seal-impact .3s ease-out both;
+}
+.seal-sparks {
+  filter: drop-shadow(0 0 2px currentColor);
+  animation: seal-impact .18s ease-out both;
+}
+.seal-landing { animation: seal-landing .25s ease-out both; }
+@keyframes seal-landing {
+  from { transform: scale(.35); }
+  to { transform: scale(1.35); opacity: 0; }
+}
+@keyframes seal-enter {
+  from { transform: translate(-48px, -12px) scale(.55); opacity: .3; }
+}
+@keyframes seal-emerge {
+  from { transform: scale(.2) translateY(10px); opacity: 0; }
+}
+@keyframes seal-banish {
+  40% { transform: translate(10px, -5px) rotate(9deg); }
+  to { transform: translate(24px, 0) rotate(30deg) scale(.45); opacity: 0; }
+}
+@keyframes seal-overrun {
+  40% { transform: translate(-35px, 8px); }
+  to { transform: translate(0, -6px); }
+}
+@keyframes seal-impact {
+  from { transform: scale(.25); }
+  35% { transform: scale(1.15); }
+  to { transform: scale(1.5); opacity: 0; }
+}

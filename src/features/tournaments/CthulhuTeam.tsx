@@ -36,11 +36,15 @@ function EscapePose() {
   );
 }
 
-export function CthulhuTeam({ victory }: { victory: boolean }) {
+export function CthulhuTeam({ victory, resting }: { victory?: boolean; resting?: number }) {
   return BATTLE_FORMATION.map(({ saber, x, y, side, scale }, i) => {
-    const pose = `scale(${side * scale} ${scale}) translate(0 -150)`;
+    if (i === resting) return null;
+    const supporting = resting !== undefined;
+    const size = supporting ? .9 : scale;
+    const pose = `scale(${side * size} ${size}) translate(0 -150)`;
+    const slot = supporting ? `translate(${side * (163 + Math.abs(x) * .6)} ${y - 10})` : `translate(${x} ${y})`;
     return (
-      <g key={saber} transform={`translate(${x} ${y})`}>
+      <g key={saber} transform={slot} opacity={supporting ? .76 : 1}>
         <g className="abyss-brace" style={{ "--lean": `${side * 3}deg` } as CSSProperties}>
           <g className="abyss-runner" style={{ "--flight": `${side * 558}px`, "--i": i } as CSSProperties}>
             <ellipse rx="25" ry="5" fill="#030f20" />
@@ -52,10 +56,10 @@ export function CthulhuTeam({ victory }: { victory: boolean }) {
                 <g className="abyss-salute">
                   <Fighter x={0} facing={1} saber={saber} body={WIN_BODIES[i % WIN_BODIES.length]} />
                 </g>
-              ) : <EscapePose />}
+              ) : victory === false && <EscapePose />}
             </g>
           </g>
-          {!victory && <g transform={pose}><DroppedSaber color={saber} tilt={landings[i]} /></g>}
+          {victory === false && <g transform={pose}><DroppedSaber color={saber} tilt={landings[i]} /></g>}
         </g>
       </g>
     );

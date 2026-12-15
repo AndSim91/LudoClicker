@@ -1,9 +1,12 @@
+import { MAX_SEAL_FACTOR, SEAL_SIZE } from "../game/cthulhuRitual";
 import { CTHULHU, fightCthulhu, getChallengers, scoreTeam, type Challenger } from "../game/cthulhu";
 import { getSpendableEuros } from "../game/debt";
 import { FINALE_REQUIRED_SECRET_LEGENDARIES, getFinaleRequirements } from "../game/finale";
 import type { GameState } from "../game/types";
 
-const { teamSize, score } = CTHULHU;
+const { teamSize } = CTHULHU;
+// Potenziale massimo con tutti i tocchi riusciti.
+const score = CTHULHU.score / MAX_SEAL_FACTOR;
 const total = (a: Challenger) => a.arena + a.style;
 
 const superaPotenza = (team: Challenger[]) => {
@@ -52,9 +55,10 @@ export function squadraPronta(athletes: Challenger[]): Challenger[] | undefined 
 /** Prove indipendenti dalla partita: la sequenza casuale del giocatore resta intatta. */
 function provaFinali(team: Challenger[], seed: number) {
   const prove = 64;
+  const timings = Array(SEAL_SIZE).fill("good");
   let vittorie = 0;
   for (let i = 0; i < prove; i++) {
-    const { result, nextSeed } = fightCthulhu(team, seed);
+    const { result, nextSeed } = fightCthulhu(team, seed, timings);
     if (result.won) vittorie++;
     seed = nextSeed;
   }

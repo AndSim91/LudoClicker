@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { GreatOldOne, OrderSeal, RlyehPaint } from "./CthulhuArt";
 import { Pier, Sea, StormSky, Tide } from "./CthulhuSea";
 import { CthulhuTeam } from "./CthulhuTeam";
@@ -32,28 +32,35 @@ function Roar({ id }: { id: string }) {
   );
 }
 
-export function CthulhuBattle({ victory }: { victory: boolean }) {
+type BattleProps = { victory: boolean; children?: never } | { victory?: never; children: ReactNode };
+
+export function CthulhuBattle({ victory, children }: BattleProps) {
   const id = useId();
+  const scene = victory === undefined ? "ritual" : victory ? "victory" : "defeat";
   return (
     <svg viewBox="0 0 960 500" aria-hidden="true"
-      className={`abyss-art abyss-battle is-${victory ? "victory" : "defeat"}`} fill="none">
+      className={`abyss-art abyss-battle is-${scene}`} fill="none">
       <RlyehPaint id={id} />
       <g transform="translate(480 0)">
         <g className="abyss-camera">
-          <StormSky id={id} victory={victory} />
+          <StormSky id={id} victory={!!victory} />
           <g transform="translate(0 -29) scale(1.32)">
             <GreatOldOne id={id} />
           </g>
           <Sea id={id} />
           {victory && <Tide id={id} />}
-          <Roar id={id} />
+          {victory !== undefined && <Roar id={id} />}
           {victory && <g className="abyss-triumph"><OrderSeal /></g>}
           <path className="abyss-rain" fill={`url(#${id}-spray)`} d="M-555-170H555V510H-555Z" />
           <OrderBanner />
           <Pier />
-          <CthulhuWard id={id} victory={victory} />
-          <CthulhuTeam victory={victory} />
-          {!victory && <Tide id={id} />}
+          {victory === undefined ? children : (
+            <>
+              <CthulhuWard id={id} victory={victory} />
+              <CthulhuTeam victory={victory} />
+            </>
+          )}
+          {victory === false && <Tide id={id} />}
         </g>
       </g>
     </svg>

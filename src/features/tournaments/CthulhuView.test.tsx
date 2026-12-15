@@ -1,14 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { challengeCthulhu, getChallengers, scoreTeam } from "../../game/cthulhu";
-import { createChallengeGame } from "../../game/testing/finale";
+import { getChallengers, scoreTeam } from "../../game/cthulhu";
+import { completeChallenge, createChallengeGame } from "../../game/testing/finale";
 import { TournamentsView } from "./TournamentsView";
 import { getOmen, previousTeam } from "./cthulhuPresentation";
 
 afterEach(cleanup);
 
 it("keeps the threshold inside a band and never fills the gradient", () => {
-  expect(getOmen(99998)).toEqual(getOmen(100000));
+  expect(getOmen(166666)).toEqual(getOmen(166667));
   expect(getOmen(70000).position).toBeLessThan(getOmen(110000).position);
   expect(getOmen(1_000_000).position).toBeLessThan(100);
 });
@@ -44,7 +44,7 @@ it("selects the same six on both fronts, lets the player replace one and shows t
   expect(rows[6]).toBeDisabled();
   expect(screen.getAllByText("?????")).toHaveLength(2);
   expect(document.querySelectorAll(".abyss-current i")).toHaveLength(2);
-  expect(document.querySelector(".abyss")?.outerHTML).not.toMatch(/99\.?999|Superato|Da superare|Pareggio|data-passed/);
+  expect(document.querySelector(".abyss")?.outerHTML).not.toMatch(/999\.?999|Superato|Da superare|Pareggio|data-passed/);
   fireEvent.click(screen.getAllByRole("button", { name: /Rimuovi/ })[0]);
   fireEvent.click(rows[6]);
   fireEvent.click(screen.getByRole("button", { name: "Sfida Cthulhu · 666 €" }));
@@ -81,7 +81,7 @@ it("opens the report after a battle, then previews and undoes a swap during the 
   roster().getAllByRole("button").slice(0, 6).forEach((row) => fireEvent.click(row));
   click("Sfida Cthulhu · 666 €");
   expect(challenge).toHaveBeenCalledWith(ids);
-  const lost = challengeCthulhu(state, ids, now);
+  const lost = completeChallenge(state, ids, now);
   rerender(<TournamentsView state={lost} focusCthulhu onChallengeCthulhu={challenge} />);
   expect(screen.getByText("Il ruggito di Cthulhu")).toBeVisible();
   const report = screen.getByRole("region", { name: "Resoconto della sfida" });
