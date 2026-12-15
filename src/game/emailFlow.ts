@@ -195,6 +195,13 @@ export function resolveEmailOutcome(
     ),
   };
 
+  const contact = state.contacts[indexById(state.contacts, outcome.contactId)];
+  if (contact?.status === "enrolled" || contact?.status === "trialScheduled") {
+    return {
+      ...nextState,
+      emails: replaceById(nextState.emails, outcome.emailId, (email) => ({ ...email, status: "trialBooked" })),
+    };
+  }
   if (outcome.result === "lost") {
     return {
       ...nextState,

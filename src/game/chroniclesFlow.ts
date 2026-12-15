@@ -1,15 +1,15 @@
 import { addLegendaryEncounter, addLegendaryEnrollment } from "./contacts";
-import {
-  SECRET_LEGENDARIES,
-  getChroniclesLegendaryIds,
-} from "../content/secretLegendaries";
+import { SECRET_LEGENDARIES } from "../content/secretLegendaries";
 import { recruitCollaborator } from "./collaboratorFlow";
 import { GAME_CONFIG } from "./config";
+import { getAvailableChroniclesLegendaryIds } from "./legendaryAvailability";
 import { nextRandom } from "./random";
 import { createSecretLegendaryContact } from "./secretLegendaryRoster";
+import { closeOrdinaryRecruitment, syncLegendaryForms } from "./tournamentRecruitment";
 import { addMessage } from "./stateUpdates";
 import type {
   ChroniclesChallenge,
+  ChroniclesDuelResult,
   GameState,
   RockPaperScissorsChoice,
   SecretLegendaryId,
@@ -30,9 +30,14 @@ function schoolWon(
 
 function selectNextLegendary(
   state: GameState,
+  previous?: ChroniclesDuelResult,
 ): { id?: SecretLegendaryId; randomSeed: number } {
-  const available = getChroniclesLegendaryIds()
-    .filter((id) => state.network.secretLegendaries[id]?.status === "external")
+  const candidates = getAvailableChroniclesLegendaryIds(state);
+  if (previous?.legendaryWins === 2 && candidates.includes(previous.legendaryId)) {
+    return { id: previous.legendaryId, randomSeed: state.randomSeed };
+  }
+  const available = candidates
+    .filter((id) => id !== previous?.legendaryId)
     .map((id) => ({
       id,
       strength: (SECRET_LEGENDARIES[id].tournament[0] + SECRET_LEGENDARIES[id].tournament[1]) / 2,
@@ -53,24 +58,12 @@ function createChallenge(
   state: GameState,
   tournamentResultId: string,
   disciplines: readonly TournamentDiscipline[],
-  legendaryId?: SecretLegendaryId,
+  previous?: ChroniclesDuelResult,
 ): GameState {
-  if (disciplines.length === 0) {
+  const selected = disciplines.length ? selectNextLegendary(state, previous) : undefined;
+  if (!selected?.id) {
     return {
       ...state,
-      tournaments: {
-        ...state.tournaments,
-        chronicles: { ...state.tournaments.chronicles, activeChallenge: undefined },
-      },
-    };
-  }
-  const selected = legendaryId
-    ? { id: legendaryId, randomSeed: state.randomSeed }
-    : selectNextLegendary(state);
-  if (!selected.id) {
-    return {
-      ...state,
-      randomSeed: selected.randomSeed,
       tournaments: {
         ...state.tournaments,
         chronicles: { ...state.tournaments.chronicles, activeChallenge: undefined },
@@ -101,6 +94,20 @@ function createChallenge(
       chronicles: { ...state.tournaments.chronicles, activeChallenge },
     },
   };
+}
+
+/** Repair only the pending challenge, without replaying a saved win or its rewards. */
+export function reconcileChroniclesChallenge(state: GameState): GameState {
+  const challenge = state.tournaments.chronicles.activeChallenge;
+  if (!challenge) return state;
+  const result = state.tournaments.results.find((entry) => entry.id === challenge.tournamentResultId);
+  const previous = result?.chroniclesDuels?.at(-1);
+  const repeatedWin = previous?.playerWins === 2 && previous.legendaryId === challenge.legendaryId;
+  if (!repeatedWin && challenge.hands.length > 0) return state;
+  if (!repeatedWin && getAvailableChroniclesLegendaryIds(state).includes(challenge.legendaryId)) return state;
+  return createChallenge(state, challenge.tournamentResultId, [
+    challenge.discipline, ...challenge.queuedDisciplines,
+  ], previous);
 }
 
 export function createChroniclesVictoryChallenge(
@@ -147,12 +154,13 @@ function enrollLegendary(
   now: number,
 ): GameState {
   const existing = state.contacts.find((contact) => contact.secretLegendaryId === id);
-  if (existing?.status === "enrolled") return state;
+  const alreadyEnrolled = existing?.status === "enrolled";
   const contact = {
     ...createSecretLegendaryContact(state, id, now, "enrolled"),
-    enrolledMonth: state.school.currentMonth,
+    enrolledMonth: alreadyEnrolled ? existing.enrolledMonth : state.school.currentMonth,
   };
-  const activeMembers = state.school.activeMembers + 1;
+  const newMembers = alreadyEnrolled ? 0 : 1;
+  const activeMembers = state.school.activeMembers + newMembers;
   const progress = state.network.secretLegendaries[id] ?? {
     status: "external" as const,
     defeats: 0,
@@ -167,8 +175,7 @@ function enrollLegendary(
       ...state.school,
       activeMembers,
       peakActiveMembers: Math.max(state.school.peakActiveMembers, activeMembers),
-      fame:
-        state.school.fame + 1 + GAME_CONFIG.chroniclesLegendaryFameReward,
+      fame: state.school.fame + newMembers + GAME_CONFIG.chroniclesLegendaryFameReward,
     },
     unlocks: {
       ...state.unlocks,
@@ -178,7 +185,7 @@ function enrollLegendary(
     statistics: {
       ...state.statistics,
       contactsAcquired: state.statistics.contactsAcquired + (existing ? 0 : 1),
-      membersEnrolled: state.statistics.membersEnrolled + 1,
+      membersEnrolled: state.statistics.membersEnrolled + newMembers,
     },
     legendaryCollaborators: addLegendaryEnrollment(
       addLegendaryEncounter(state.legendaryCollaborators, id),
@@ -192,7 +199,8 @@ function enrollLegendary(
       },
     },
   };
-  return recruitCollaborator(enrolled, contact, now);
+  const cleaned = closeOrdinaryRecruitment(enrolled, contact, now);
+  return alreadyEnrolled ? syncLegendaryForms(cleaned, contact) : recruitCollaborator(cleaned, contact, now);
 }
 
 export function playChroniclesHand(
@@ -238,9 +246,13 @@ export function playChroniclesHand(
   );
   const queued = challenge.queuedDisciplines;
   const profile = SECRET_LEGENDARIES[challenge.legendaryId];
+  nextState = createChallenge(
+    playerWins >= 2 ? enrollLegendary(nextState, challenge.legendaryId, now) : nextState,
+    challenge.tournamentResultId,
+    queued,
+    duel,
+  );
   if (playerWins >= 2) {
-    nextState = enrollLegendary(nextState, challenge.legendaryId, now);
-    nextState = createChallenge(nextState, challenge.tournamentResultId, queued);
     return addMessage(
       nextState,
       now,
@@ -252,12 +264,19 @@ export function playChroniclesHand(
     );
   }
 
-  nextState = createChallenge(
-    nextState,
-    challenge.tournamentResultId,
-    queued,
-    queued.length > 0 ? challenge.legendaryId : undefined,
-  );
+  const next = nextState.tournaments.chronicles.activeChallenge;
+  if (queued.length && next?.legendaryId !== challenge.legendaryId) {
+    return addMessage(
+      nextState,
+      now,
+      "Sfida di Arena persa",
+      next ? "Il titolo di Stile ti dà una sfida contro un altro Leggendario."
+        : "Non ci sono altri Leggendari disponibili.",
+      "neutral",
+      "focused",
+      "tournaments",
+    );
+  }
   return addMessage(
     nextState,
     now,

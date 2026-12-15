@@ -5,7 +5,6 @@ import {
   SECRET_LEGENDARIES,
   SECRET_LEGENDARY_APPEARANCE_CHANCE,
   SECOND_SECRET_LEGENDARY_APPEARANCE_CHANCE,
-  getChroniclesLegendaryIds,
   getSecretLegendaryExperience,
   getSecretLegendaryForms,
   getSecretLegendaryIdsForTournament,
@@ -29,6 +28,7 @@ import {
   hasCompletedFormOne,
   RARITY_BASE_RANGE,
 } from "./athleteStats";
+import { getAvailableChroniclesLegendaryIds } from "./legendaryAvailability";
 import { nextRandom } from "./random";
 import {
   countStyleForms,
@@ -1122,12 +1122,7 @@ export function simulateTournament(
           getOwnedAthleteRating(state),
         )
       : undefined;
-  const chroniclesLegendaryIds =
-    level === "chronicles"
-      ? getChroniclesLegendaryIds().filter(
-          (id) => state.network.secretLegendaries[id]?.status === "external",
-        )
-      : [];
+  const chroniclesLegendaryIds = level === "chronicles" ? getAvailableChroniclesLegendaryIds(state) : [];
   const entrants =
     level === "school"
       ? schoolSelection!.selectedContacts

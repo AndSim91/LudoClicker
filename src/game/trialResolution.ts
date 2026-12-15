@@ -9,7 +9,7 @@ import { recruitCollaborator } from "./collaboratorFlow";
 import { getFundsGainMultiplier, getUpgradeEffectTotal } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
 import { scaleCurrencyGain } from "./economy";
-import { completeEquipmentUse, getPlannedEquipmentWear } from "./equipment";
+import { completeEquipmentUse, getPlannedEquipmentWear, releaseSwords } from "./equipment";
 import { getEnrollmentChance } from "./formulas";
 import { updateLegendaryPityAfterTrial } from "./legendaryPity";
 import { nextRandom } from "./random";
@@ -72,7 +72,6 @@ export function resolveStartedTrialBatch(
   const contactUpdates = new Map<string, Contact>();
   const enrollmentBonus = scaleCurrencyGain(GAME_CONFIG.enrollmentBonus, gainMultiplier * getFundsGainMultiplier(state.upgrades));
   let nextState = state;
-  let resolvedCount = 0;
   // Porta un amico: new members who bring a contact, added once after the batch.
   const referralChance = getUpgradeEffectTotal(state.upgrades, "referralChance");
   let referrals = 0;
@@ -85,11 +84,18 @@ export function resolveStartedTrialBatch(
     if (!trial || trial.status !== "scheduled" || trial.equipmentUsed === undefined) continue;
 
     const stateBeforeTrial = nextState;
+    const trialContact = contactsById.get(trial.contactId);
+    if (trialContact?.status === "enrolled") {
+      const cancelled: ScheduledTrial = { ...trial, status: "cancelled" };
+      trialUpdates.set(trial.id, cancelled);
+      trialsById.set(trial.id, cancelled);
+      nextState = { ...nextState, equipment: releaseSwords(nextState.equipment, trial.equipmentUsed) };
+      continue;
+    }
     const [enrollmentRoll, retrySeed] = nextRandom(trial.resultSeed);
     const [retryRoll, referralSeed] = nextRandom(retrySeed);
     const [referralRoll, formOneSeed] = nextRandom(referralSeed);
     const [formOneRoll] = nextRandom(formOneSeed);
-    const trialContact = contactsById.get(trial.contactId);
     const specialProfileId = trialContact?.specialProfileId;
     const alreadyEnrolledLegendary = specialProfileId
       ? stateBeforeTrial.legendaryCollaborators.enrolledProfileIds.includes(specialProfileId)
@@ -188,15 +194,17 @@ export function resolveStartedTrialBatch(
       ),
     };
 
-    if (trial.secretLegendaryId) {
-      const progress = stateBeforeTrial.network.secretLegendaries[trial.secretLegendaryId];
+    // Returning Legendaries can enroll through an ordinary trial carrying no secret ID.
+    const secretId = trial.secretLegendaryId ?? (enrolled ? trialContact?.secretLegendaryId : undefined);
+    if (secretId) {
+      const progress = stateBeforeTrial.network.secretLegendaries[secretId];
       nextState = {
         ...nextState,
         network: {
           ...nextState.network,
           secretLegendaries: {
             ...nextState.network.secretLegendaries,
-            [trial.secretLegendaryId]: enrolled
+            [secretId]: enrolled
               ? { ...progress, status: "enrolled", enrolledContactId: trial.contactId }
               : {
                   ...progress,
@@ -253,10 +261,9 @@ export function resolveStartedTrialBatch(
       );
     }
 
-    resolvedCount += 1;
   }
 
-  if (resolvedCount === 0) return state;
+  if (trialUpdates.size === 0) return state;
   const resolved: GameState = {
     ...nextState,
     scheduledTrials: state.scheduledTrials.map((trial) => trialUpdates.get(trial.id) ?? trial),

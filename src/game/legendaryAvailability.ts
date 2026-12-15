@@ -1,8 +1,10 @@
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import {
+  getChroniclesLegendaryIds,
   SECRET_LEGENDARY_IDS as SECRET_LEGENDARY_CATALOG_IDS,
 } from "../content/secretLegendaries";
 import { GAME_CONFIG } from "./config";
+import { getEnrolledLegendaryContacts } from "./runtimeIndexes";
 import type {
   GameState,
   SecretLegendaryId,
@@ -38,6 +40,17 @@ export function createSecretLegendaryProgress(
 
 export function isCataloguedLegendaryId(value: unknown): value is SpecialCollaboratorId {
   return isStandardLegendaryId(value) || isSecretLegendaryId(value);
+}
+
+export function getAvailableChroniclesLegendaryIds(
+  state: Pick<GameState, "network" | "contacts">,
+): SecretLegendaryId[] {
+  // In older saves a return through an ordinary trial could leave the Network out of sync.
+  const enrolled = getEnrolledLegendaryContacts(state.contacts);
+  return getChroniclesLegendaryIds().filter((id) =>
+    state.network.secretLegendaries[id]?.status === "external" &&
+    !enrolled.some((contact) => contact.secretLegendaryId === id)
+  );
 }
 
 export function getReservedLegendaryProfileIds(

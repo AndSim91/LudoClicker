@@ -6,17 +6,15 @@ import { createChroniclesVictoryChallenge, playChroniclesHand } from "../../game
 import { createInitialState } from "../../game/initialState";
 import { nextRandom } from "../../game/random";
 import { getEligibleSchoolContacts, simulateTournament } from "../../game/tournamentSimulation";
-import type { GameState } from "../../game/types";
+import type { GameState, SecretLegendaryId } from "../../game/types";
 import { TournamentsView } from "./TournamentsView";
 import { CHOICE_LABELS } from "./chroniclesPresentation";
 
-function doubleWinner(sameAthlete: boolean, exhausted = false) {
+function doubleWinner(sameAthlete: boolean, enrolled: readonly SecretLegendaryId[] = []) {
   const state = addAdminMembers(createInitialState(1000, "Manager"), 6);
   state.tournaments.chronicles = { unlocked: true, keys: 0 };
   for (const contact of state.contacts) contact.forms = ["form-1"];
-  if (exhausted) {
-    for (const id of getChroniclesLegendaryIds()) state.network.secretLegendaries[id].status = "enrolled";
-  }
+  for (const id of enrolled) state.network.secretLegendaries[id].status = "enrolled";
   const { result } = simulateTournament(state, "chronicles", 1, 2000, getEligibleSchoolContacts(state));
   const owned = result.participants.filter((person) => person.ownedContactId);
   const promote = (ranking: string[], id: string) => [id, ...ranking.filter((other) => other !== id)];
@@ -72,8 +70,23 @@ describe("Chronicles recap", () => {
     expect(view.getByRole("button", { name: "Torna alla squadra" })).toBeVisible();
   });
 
+  it("offers Tonelli for Stile after a 2–1 Arena win over Rocchitelli", () => {
+    const initial = doubleWinner(false, ["debora-girelli", "andrea-pini"]);
+    const won = play(play(play(initial, true), false), true);
+    const { container } = render(<TournamentsView state={won} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole("tab", { name: "Open" }));
+    expect(view.getByText("Sfida vinta 2–1")).toBeVisible();
+    expect(view.getByText(/Antonio Rocchitelli entra nella scuola/)).toBeVisible();
+    expect(view.getByText("Prossima sfida")).toBeVisible();
+    expect(view.queryByText(/Rivincita/)).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: "Sfida Ugo Cesare Tonelli" }));
+    expect(view.getByText("Sfida 2 di 2 · Titolo di Stile")).toBeVisible();
+    expect(view.getByLabelText("Punteggio: tu 0, Ugo Cesare 0")).toBeVisible();
+  });
+
   it("names the double winner without offering a duel if all Legendaries have joined", () => {
-    const state = doubleWinner(true, true);
+    const state = doubleWinner(true, getChroniclesLegendaryIds());
     const { container } = render(<TournamentsView state={state} />);
     const view = within(container);
     fireEvent.click(view.getByRole("tab", { name: "Risultati" }));

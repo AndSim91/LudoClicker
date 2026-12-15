@@ -7,7 +7,8 @@ import {
   SECRET_LEGENDARIES,
   type SecretLegendaryProfile,
 } from "../content/secretLegendaries";
-import { TOURNAMENT_DEFINITIONS, getNextTournamentLevel } from "../content/tournaments";
+import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
+import { getCircuitQualification } from "./tournamentQualification";
 import { getGameYear } from "./calendar";
 import { createChroniclesVictoryChallenge } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
@@ -17,13 +18,14 @@ import { isAcademyTappaOpen } from "./tutorialProgress";
 import { unlockTournamentsIfEligible } from "./unlocks";
 import { nextRandom } from "./random";
 import { createSecretLegendaryContact } from "./secretLegendaryRoster";
+import { closeOrdinaryRecruitment } from "./tournamentRecruitment";
 import { addMessage } from "./stateUpdates";
 import { noteNarrativeEvent } from "./yearDigest";
 import { SECRET_DEFEAT_EVENTS } from "../content/narrativeEvents";
 import {
-  applyTournamentRewards,
+  creditTournamentRewards,
   describeTournamentRewardBonus,
-  resolveTournamentRewardFallbacks,
+  prepareTournamentRewards,
 } from "./tournamentRewardFlow";
 import { getEligibleSchoolContacts, simulateTournament } from "./tournamentSimulation";
 import type {
@@ -93,16 +95,15 @@ export function scheduleSecretLegendaryTrial(
   };
   if (progress.status !== "external") return state;
   const existingContact = state.contacts.find((contact) => contact.secretLegendaryId === id);
-  if (
-    existingContact?.status === "enrolled" ||
-    (existingContact && state.scheduledTrials.some(
-      (trial) => trial.contactId === existingContact.id && trial.status === "scheduled",
-    ))
-  ) return state;
-  const contactId = existingContact?.id ?? makeGameId("secret", now, id);
+  if (existingContact?.status === "enrolled") return state;
+  const existingTrial = existingContact && state.scheduledTrials.find(
+    (trial) => trial.contactId === existingContact.id && trial.status === "scheduled",
+  );
+  if (existingTrial?.secretLegendaryId) return state;
   const [resultSeed, nextSeed] = nextRandom(state.randomSeed);
   const contact = createSecretLegendaryContact(state, id, now, "trialScheduled");
-  return {
+  const contactId = contact.id;
+  const scheduled: GameState = {
     ...state,
     randomSeed: nextSeed,
     contacts: existingContact
@@ -130,8 +131,9 @@ export function scheduleSecretLegendaryTrial(
         [id]: { ...progress, status: "trial", defeats: progress.defeats + 1 },
       },
     },
-    statistics: { ...state.statistics, trialsBooked: state.statistics.trialsBooked + 1 },
+    statistics: { ...state.statistics, trialsBooked: state.statistics.trialsBooked + (existingTrial ? 0 : 1) },
   };
+  return existingContact ? closeOrdinaryRecruitment(scheduled, contact, now) : scheduled;
 }
 
 export function resolveSecretLegendaryDefeat(
@@ -229,11 +231,8 @@ export function applyTournamentResult(
   nextSeed: number,
   now: number,
 ): GameState {
-  const resolvedResult = resolveTournamentRewardFallbacks(state, result, now);
-  const nextLevel = getNextTournamentLevel(resolvedResult.level);
-  const ownedQualifierIds = resolvedResult.qualifiers.flatMap((qualifier) =>
-    qualifier.ownedContactId ? [qualifier.ownedContactId] : []
-  );
+  const resolvedResult = prepareTournamentRewards(state, result, now);
+  const qualification = getCircuitQualification(resolvedResult);
   const participatingOwnedIds = new Set(resolvedResult.participants.flatMap((participant) =>
     participant.ownedContactId ? [participant.ownedContactId] : []
   ));
@@ -272,17 +271,10 @@ export function applyTournamentResult(
         ...state.tournaments.results,
         resolvedResult,
       ]),
-      qualification: nextLevel && ownedQualifierIds.length > 0
-        ? {
-            level: nextLevel as Exclude<TournamentLevel, "school">,
-            season: resolvedResult.season,
-            contactIds: ownedQualifierIds,
-            slotCount: resolvedResult.qualificationAllocation?.slotCount,
-            activeMembersAtQualification:
-              resolvedResult.qualificationAllocation?.activeMembers,
-          }
-        : undefined,
-      immuneContactIds: nextLevel ? ownedQualifierIds : [],
+      ...(resolvedResult.level === "chronicles" ? {} : {
+        qualification,
+        immuneContactIds: qualification?.contactIds ?? [],
+      }),
       ordinaryVictoryAchieved:
         state.tournaments.ordinaryVictoryAchieved || ordinaryTournamentWon,
       championsVictoryCurrentSchool:
@@ -314,7 +306,7 @@ export function applyTournamentResult(
     now,
   );
   nextState = unlockReptileFromTournamentResult(nextState, resolvedResult, now);
-  nextState = applyTournamentRewards(nextState, resolvedResult, now);
+  nextState = creditTournamentRewards(nextState, resolvedResult, now);
   for (const id of resolvedResult.secretLegendaryDefeatedIds) {
     nextState = resolveSecretLegendaryDefeat(nextState, id, now);
   }
@@ -342,11 +334,11 @@ export function applyTournamentResult(
     nextState,
     now,
     `${label} completato`,
-    `${ownedQualifierIds.length === 1 ? "Uno dei nostri" : `${ownedQualifierIds.length} dei nostri`} in gara.` +
+    `${participatingOwnedIds.size === 1 ? "Uno dei nostri" : `${participatingOwnedIds.size} dei nostri`} in gara.` +
       (rewardEuros > 0 || rewardDetails.length > 0
         ? ` Si torna a casa con ${formatList([...(rewardEuros > 0 ? [formatCurrency(rewardEuros)] : []), ...rewardDetails])}.`
         : ""),
-    ownedQualifierIds.length > 0 || championOwned ? "positive" : "neutral",
+    qualification || championOwned || chroniclesOwned ? "positive" : "neutral",
     "focused",
     "tournaments",
   );

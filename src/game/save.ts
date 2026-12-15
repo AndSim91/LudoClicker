@@ -1,4 +1,5 @@
 import { createInitialState } from "./engine";
+import { reconcileChroniclesChallenge } from "./chroniclesFlow";
 import { recruitEnrolledLegendaryCollaborators } from "./collaboratorFlow";
 import { pauseGameState } from "./gamePause";
 import { normalizeStackedMessages } from "./messages";
@@ -7,6 +8,8 @@ import { isSaveCompatible, isValidGameState } from "./saveValidation";
 import { migrate as migrateSave } from "./saveMigrations";
 import { GAME_CONFIG } from "./config";
 import { compactTournamentHistory } from "./tournamentFlow";
+import { restoreCircuitQualification } from "./tournamentQualification";
+import { restoreTournamentRecruits } from "./tournamentRecruitment";
 import { createSaveFailure, type SaveGameResult, type SaveOperation } from "./saveDiagnostics";
 import { decodeStoredSave, normalizeStoredSave } from "./saveCodec";
 import { prepareStoredGameSave } from "./savePreparation";
@@ -38,6 +41,10 @@ interface ReadResult {
 // the same string is copied to the backup without decoding it again.
 let verifiedPrimarySave: string | null = null;
 
+function restoreTournamentState(state: GameState): GameState {
+  return reconcileChroniclesChallenge(restoreCircuitQualification(restoreTournamentRecruits(state)));
+}
+
 function parseStoredSave(raw: string): ReadResult {
   try {
     const rawParsed = decodeStoredSave(raw);
@@ -48,7 +55,7 @@ function parseStoredSave(raw: string): ReadResult {
     return isValidGameState(parsed)
       ? {
           state: {
-            ...parsed,
+            ...restoreTournamentState(parsed),
             messages: normalizeStackedMessages(
               parsed.messages.filter((message) => !isHiddenMessageSubject(message.subject)),
             ),
@@ -198,7 +205,7 @@ export function importGame(raw: string): GameState | null {
       ? pauseGameState(
           recruitEnrolledLegendaryCollaborators(
             {
-              ...parsed,
+              ...restoreTournamentState(parsed),
               messages: normalizeStackedMessages(parsed.messages),
             },
             now,

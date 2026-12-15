@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { TableSortResetButton } from "../../components/common/TableSortResetButton";
-import { getChroniclesLegendaryIds } from "../../content/secretLegendaries";
 import { getOfficialStatsVisibilityTier } from "../../content/upgrades";
 import { getHiddenStatsHint } from "../../game/athleteStats";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameStateSlices } from "../../game/GameStateContext";
+import { getAvailableChroniclesLegendaryIds } from "../../game/legendaryAvailability";
 import type { Challenger } from "../../game/openRoster";
 import type { GameState, TournamentResult } from "../../game/types";
 import { usePersistentTableSort } from "../../shared/usePersistentTableSort";
@@ -209,11 +209,9 @@ export function ChroniclesView({
   const state = useGameStateSlices(
     ["contacts", "collaborators", "upgrades", "network", "tournaments"], override,
   );
-  const { upgrades, network, tournaments } = state;
+  const { upgrades, tournaments } = state;
   const { keys } = tournaments.chronicles;
-  const canRecruit = getChroniclesLegendaryIds().some((id) =>
-    network.secretLegendaries[id]?.status === "external"
-  );
+  const canRecruit = getAvailableChroniclesLegendaryIds(state).length > 0;
   const { athletes, byId, team: selected, activeIds, toggle } = useOpenTeam(
     state, { selectedIds, onSelect }, teamSize,
   );

@@ -48,6 +48,10 @@ export function processScheduledTrialStarts(
   };
 
   for (const trial of trialsToStart) {
+    if (getContactsById(state.contacts).get(trial.contactId)?.status === "enrolled") {
+      trialUpdates.set(trial.id, { ...trial, status: "cancelled" });
+      continue;
+    }
     if (availableSwords > 0) {
       availableSwords -= 1;
       reservedSwordsCount += 1;

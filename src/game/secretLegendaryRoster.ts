@@ -16,9 +16,16 @@ export function createSecretLegendaryContact(
   status: Contact["status"],
 ): Contact {
   const existing = state.contacts.find((contact) => contact.secretLegendaryId === id);
-  if (existing) return { ...existing, status };
   const profile = SECRET_LEGENDARIES[id];
   const [arenaBase, styleBase] = getSecretLegendaryBase(id);
+  const forms = getSecretLegendaryForms(id, isCourseXUnlocked(state.upgrades));
+  if (existing) return {
+    ...existing,
+    status,
+    forms: [...new Set([...forms, ...existing.forms])],
+    arenaBase: Math.max(arenaBase, existing.arenaBase ?? 0),
+    styleBase: Math.max(styleBase, existing.styleBase ?? 0),
+  };
   // Won in a tournament: the Forms of their level and their own base values
   // (not the tournament ones), whatever an earlier school left.
   return {
@@ -32,7 +39,7 @@ export function createSecretLegendaryContact(
     rarity: "legendary",
     specialProfileId: id,
     secretLegendaryId: id,
-    forms: getSecretLegendaryForms(id, isCourseXUnlocked(state.upgrades)),
+    forms,
     formBranchPreferences: ["Spada Lunga", getSecretLegendarySecondWeapon(id) === "staff" ? "Staffa" : "Doppia spada corta"],
     arenaBase,
     styleBase,

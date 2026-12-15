@@ -166,15 +166,27 @@ function enrollRewardContact(state: GameState, contactId: string, now: number): 
     : nextState;
 }
 
+/** Freeze the actual amounts at award time for the inbox, recap and historical results. */
+export function prepareTournamentRewards(state: GameState, result: TournamentResult, now: number): TournamentResult {
+  const resolved = resolveTournamentRewardFallbacks(state, result, now);
+  const multiplier = getFundsGainMultiplier(state.upgrades) * getBusinessMultiplier(state);
+  if (multiplier === 1) return resolved;
+  return {
+    ...resolved,
+    rewards: resolved.rewards.map((reward) => ({ ...reward, euros: reward.euros * multiplier })),
+  };
+}
+
 export function applyTournamentRewards(
   state: GameState,
   result: TournamentResult,
   now: number,
 ): GameState {
-  const resolvedResult = resolveTournamentRewardFallbacks(state, result, now);
-  // Prizes are not members' fees: Business Strategy raises them too (15/10).
-  const euros = resolvedResult.rewards.reduce((total, reward) => total + reward.euros, 0) *
-    getFundsGainMultiplier(state.upgrades) * getBusinessMultiplier(state);
+  return creditTournamentRewards(state, prepareTournamentRewards(state, result, now), now);
+}
+
+export function creditTournamentRewards(state: GameState, resolvedResult: TournamentResult, now: number): GameState {
+  const euros = resolvedResult.rewards.reduce((total, reward) => total + reward.euros, 0);
   const followers = resolvedResult.rewards.reduce(
     (total, reward) => total + getTournamentRewardFollowers(reward),
     0,

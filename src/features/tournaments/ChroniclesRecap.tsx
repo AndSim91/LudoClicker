@@ -58,7 +58,8 @@ export function ChroniclesRecap({
   const challenge = activeChallenge?.tournamentResultId === result.id ? activeChallenge : undefined;
   const duels = result.chroniclesDuels ?? [];
   const remaining = challenge ? 1 + challenge.queuedDisciplines.length : 0;
-  const retry = challenge && duels.at(-1)?.legendaryId === challenge.legendaryId;
+  const previous = duels.at(-1);
+  const retry = challenge && previous?.legendaryWins === 2 && previous.legendaryId === challenge.legendaryId;
   const action = challenge?.hands.length ? "Riprendi la sfida con" : retry ? "Rivincita con" : "Sfida";
   const titles = Number(arena.position === 1) + Number(style.position === 1);
   return (

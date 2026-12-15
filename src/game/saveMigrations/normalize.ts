@@ -6,6 +6,8 @@ import {
   isSecretLegendaryId,
 } from "../legendaryAvailability";
 import { syncCourseXTitles } from "../courseXTitles";
+import { releaseSwords } from "../equipment";
+import { getEnrolledLegendaryContacts } from "../runtimeIndexes";
 import type { Contact } from "../types";
 import type { MigratableState } from "./types";
 
@@ -118,11 +120,17 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
       : []),
   );
   const activeTrialProfiles = new Set<string>();
+  const specialTrials = new Set(state.scheduledTrials?.flatMap((trial) =>
+    trial.status === "scheduled" && trial.secretLegendaryId ? [trial.contactId] : []));
+  let released = 0;
   const scheduledTrials = state.scheduledTrials?.filter((trial) => {
     if (trial.status !== "scheduled") return true;
     const profileId = legendaryProfileByContactId.get(trial.contactId);
     if (!profileId) return true;
-    if (activeTrialProfiles.has(profileId)) return false;
+    if (activeTrialProfiles.has(profileId) || (!trial.secretLegendaryId && specialTrials.has(trial.contactId))) {
+      released += trial.equipmentUsed ?? 0;
+      return false;
+    }
     activeTrialProfiles.add(profileId);
     return true;
   });
@@ -132,6 +140,7 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
     contacts,
     collaborators,
     scheduledTrials,
+    equipment: released && state.equipment ? releaseSwords(state.equipment, released) : state.equipment,
     legendaryCollaborators: state.legendaryCollaborators
       ? {
           ...state.legendaryCollaborators,
@@ -144,18 +153,6 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
 
 export function normalizeLegacySave(state: MigratableState): MigratableState {
   let migrated = state;
-
-  if (migrated.network) {
-    migrated = {
-      ...migrated,
-      network: {
-        ...migrated.network,
-        secretLegendaries: createSecretLegendaryProgress(
-          migrated.network.secretLegendaries,
-        ),
-      },
-    };
-  }
 
   if (migrated.contacts?.some((contact) => contact.email.endsWith(LEGACY_PROSPECT_EMAIL_DOMAIN))) {
     migrated = {
@@ -215,5 +212,16 @@ export function normalizeLegacySave(state: MigratableState): MigratableState {
     migrated = { ...migrated, upgrades: { ...createInitialUpgradeLevels(), ...migrated.upgrades } };
   }
 
-  return normalizeLegendaryAssignments(migrated);
+  migrated = normalizeLegendaryAssignments(migrated);
+  if (!migrated.network) return migrated;
+
+  // A return through an ordinary trial used to leave the athlete external in the Network.
+  const secretLegendaries = createSecretLegendaryProgress(migrated.network.secretLegendaries);
+  for (const contact of getEnrolledLegendaryContacts(migrated.contacts ?? [])) {
+    const id = contact.secretLegendaryId;
+    if (id && secretLegendaries[id].status === "external") {
+      secretLegendaries[id] = { ...secretLegendaries[id], status: "enrolled", enrolledContactId: contact.id };
+    }
+  }
+  return { ...migrated, network: { ...migrated.network, secretLegendaries } };
 }

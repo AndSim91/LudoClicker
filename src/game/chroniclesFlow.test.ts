@@ -11,8 +11,11 @@ import {
 } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
 import { createInitialState } from "./initialState";
+import { exportGame, importGame, loadGame } from "./save";
 import { isValidGameState } from "./saveValidation";
 import { nextRandom } from "./random";
+import { createSecretLegendaryContact } from "./secretLegendaryRoster";
+import { processScheduledTrialStarts, resolveTrial } from "./trialFlow";
 import {
   applyTournamentResult,
   didSchoolEarnChroniclesKey,
@@ -179,8 +182,7 @@ describe("Chronicles tournament", () => {
 });
 
 describe("Chronicles Legendary challenge", () => {
-  function challengeState(arena: boolean, style: boolean) {
-    const state = teamState();
+  function challengeState(arena: boolean, style: boolean, state = teamState()) {
     const result = ownedFirst(
       simulateTournament(state, "chronicles", 1, 10_000, getEligibleSchoolContacts(state)).result,
       arena,
@@ -189,6 +191,132 @@ describe("Chronicles Legendary challenge", () => {
     state.tournaments.results = [result];
     return createChroniclesVictoryChallenge(state, result, 10_000);
   }
+
+  function beforeRocchitelli() {
+    const state = teamState();
+    state.network.secretLegendaries["debora-girelli"].status = "enrolled";
+    state.network.secretLegendaries["andrea-pini"].status = "enrolled";
+    return state;
+  }
+
+  function enrollReturningRocchitelli(state: GameState, now: number) {
+    const contact = createSecretLegendaryContact(state, "antonio-rocchitelli", now, "trialScheduled");
+    const trial = {
+      id: "ordinary-trial", contactId: contact.id, startsAt: now, resolvesAt: now + 1_000,
+      resultSeed: 1, status: "scheduled" as const, equipmentUsed: 0,
+    };
+    return resolveTrial({
+      ...state, contacts: [...state.contacts, contact], scheduledTrials: [trial],
+    }, trial, trial.resolvesAt, 1);
+  }
+
+  it("skips a returning Rocchitelli in both the field and the duel, even with an outdated network", () => {
+    const id = "antonio-rocchitelli";
+    const returned = enrollReturningRocchitelli(beforeRocchitelli(), 2_000);
+    expect(returned.network.secretLegendaries[id]).toMatchObject({
+      status: "enrolled", enrolledContactId: returned.scheduledTrials[0].contactId,
+    });
+
+    returned.network.secretLegendaries[id] = { status: "external", defeats: 0, failedTrials: 0 };
+    const challenged = challengeState(true, true, returned);
+    expect(challenged.tournaments.results[0].participants.some((participant) =>
+      participant.secretLegendaryId === id && !participant.ownedContactId
+    )).toBe(false);
+    expect(challenged.tournaments.chronicles.activeChallenge?.legendaryId).toBe("ugo-cesare-tonelli");
+  });
+
+  it("advances after a 2–1 win even if Rocchitelli joined while the challenge was active", () => {
+    const initial = challengeState(true, true, beforeRocchitelli());
+    const id = "antonio-rocchitelli";
+    expect(initial.tournaments.chronicles.activeChallenge?.legendaryId).toBe(id);
+    const behind = playChroniclesHand(initial, counterChoice(initial.randomSeed, false), 15_000);
+    const returned = enrollReturningRocchitelli(behind, 16_000);
+    const won = playDecisiveMatch(returned, true);
+
+    expect(won.tournaments.chronicles.activeChallenge).toMatchObject({
+      discipline: "style", legendaryId: "ugo-cesare-tonelli", playerWins: 0, legendaryWins: 0,
+    });
+    expect(won.tournaments.results[0].chroniclesDuels).toMatchObject([
+      { discipline: "arena", legendaryId: id, playerWins: 2, legendaryWins: 1 },
+    ]);
+    expect(won.contacts.filter((person) => person.secretLegendaryId === id)).toHaveLength(1);
+    expect(won.school.activeMembers).toBe(returned.school.activeMembers);
+    expect(won.statistics.membersEnrolled).toBe(returned.statistics.membersEnrolled);
+    expect(won.school.fame).toBe(returned.school.fame + GAME_CONFIG.chroniclesLegendaryFameReward);
+  });
+
+  it("closes a running trial on victory and repairs an old late rejection without paying again", () => {
+    const state = teamState();
+    const id = "debora-girelli";
+    const contact = createSecretLegendaryContact(state, id, 2_000, "trialScheduled");
+    contact.forms = [];
+    state.contacts.push(contact);
+    state.scheduledTrials.push({
+      id: "ordinary", contactId: contact.id, startsAt: 3_000, resolvesAt: 30_000,
+      resultSeed: 11, status: "scheduled",
+    });
+    const started = processScheduledTrialStarts(state, 4_000);
+    const trial = started.scheduledTrials[0];
+    expect(trial.equipmentUsed).toBe(1);
+    const won = playDecisiveMatch(challengeState(true, true, started), true);
+    expect(won.scheduledTrials).toHaveLength(0);
+    expect(won.equipment.availableSwords).toBe(state.equipment.availableSwords);
+    expect(resolveTrial(won, trial, trial.resolvesAt, 1)).toBe(won);
+    expect(won.contacts.find((entry) => entry.id === contact.id)).toMatchObject({
+      status: "enrolled", forms: getSecretLegendaryForms(id),
+    });
+    expect(won.collaborators.find((person) => person.contactId === contact.id)?.forms)
+      .toEqual(getSecretLegendaryForms(id));
+    expect(won.school.activeMembers).toBe(state.school.activeMembers + 1);
+    const legacy = structuredClone(won);
+    Object.assign(legacy.contacts.find((entry) => entry.id === contact.id)!, { status: "lost", forms: [] });
+    legacy.collaborators.find((person) => person.contactId === contact.id)!.forms = [];
+    const repaired = importGame(exportGame(legacy))!;
+    expect(repaired.contacts.find((entry) => entry.id === contact.id)?.status).toBe("enrolled");
+    expect(repaired.collaborators.find((person) => person.contactId === contact.id)?.forms)
+      .toEqual(getSecretLegendaryForms(id));
+    expect(repaired.school.activeMembers).toBe(won.school.activeMembers);
+    expect(repaired.school.fame).toBe(won.school.fame);
+    expect(repaired.statistics.membersEnrolled).toBe(won.statistics.membersEnrolled);
+  });
+
+  it("ends the double after winning against the last available Legendary", () => {
+    const state = teamState();
+    for (const id of getChroniclesLegendaryIds()) {
+      if (id !== "lorenzo-ferrario") state.network.secretLegendaries[id].status = "enrolled";
+    }
+    const won = playDecisiveMatch(challengeState(true, true, state), true);
+    expect(won.tournaments.chronicles.activeChallenge).toBeUndefined();
+    expect(won.tournaments.results[0].chroniclesDuels).toMatchObject([
+      { discipline: "arena", legendaryId: "lorenzo-ferrario", playerWins: 2 },
+    ]);
+  });
+
+  it("repairs a saved rematch after a win without replaying the reward or consuming a key", () => {
+    const initial = challengeState(true, true, beforeRocchitelli());
+    const behind = playChroniclesHand(initial, counterChoice(initial.randomSeed, false), 15_000);
+    const won = playDecisiveMatch(behind, true);
+    const id = "antonio-rocchitelli";
+    won.tournaments.chronicles.keys = 1;
+    won.tournaments.chronicles.activeChallenge!.legendaryId = id;
+    won.network.secretLegendaries[id] = { status: "external", defeats: 0, failedTrials: 0 };
+    const raw = exportGame(won);
+    localStorage.setItem("ludoclicker.save", raw);
+    const loaded = loadGame(25_000);
+    localStorage.removeItem("ludoclicker.save");
+    for (const restored of [loaded, importGame(raw)!]) {
+      expect(restored.tournaments.chronicles.activeChallenge).toMatchObject({
+        discipline: "style", legendaryId: "ugo-cesare-tonelli", playerWins: 0, legendaryWins: 0,
+      });
+      expect(restored.tournaments.results[0].chroniclesDuels).toEqual(won.tournaments.results[0].chroniclesDuels);
+      expect(restored.network.secretLegendaries[id]).toMatchObject({
+        status: "enrolled", enrolledContactId: won.contacts.find((person) => person.secretLegendaryId === id)!.id,
+      });
+      expect(restored.tournaments.chronicles.keys).toBe(won.tournaments.chronicles.keys);
+      expect(restored.school.fame).toBe(won.school.fame);
+      expect(importGame(exportGame(restored))?.randomSeed).toBe(restored.randomSeed);
+    }
+  });
 
   it("starts from the weakest available Legendary and retries it with the second title", () => {
     const challenged = challengeState(true, true);
@@ -199,6 +327,7 @@ describe("Chronicles Legendary challenge", () => {
     });
 
     const retried = playDecisiveMatch(challenged, false);
+    expect(importGame(exportGame(retried))?.tournaments.chronicles).toEqual(retried.tournaments.chronicles);
     expect(retried.tournaments.chronicles.activeChallenge).toMatchObject({
       legendaryId: "debora-girelli",
       discipline: "style",
