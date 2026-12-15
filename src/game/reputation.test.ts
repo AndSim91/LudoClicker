@@ -75,6 +75,18 @@ it("earns 2 points for the Accademico, 3 for the National, Fama points at 120 do
   expect(getPrestigeReputationPreview(decorated)).toMatchObject({ points: 23, reptileWin: "superba" });
 });
 
+it.each([false, true])("does not award prestige for a visiting namesake (Superba %s)", (superba) => {
+  const state = readySchool();
+  const points = getPrestigeReputationPreview(state).points;
+  state.tournaments.reptile.hall = [{
+    teamId: "reptile-external-1", schoolName: state.school.name, schoolYear: 2,
+    athleteNames: ["A", "B"], home: false, superba,
+  }];
+  expect(getPrestigeReputationPreview(state).points).toBe(points);
+  delete state.tournaments.reptile.hall[0].home;
+  expect(getPrestigeReputationPreview(state).points).toBe(points);
+});
+
 it("spends points for good: permanent upgrades stay, rent points only lock this school's rent", () => {
   const first = foundSchool(readySchool(), details, 2_000, { upgrades: { writing: 2 }, rent: 4 });
   // 11 points earned (2 + 3 + 6 from 5.000 Fama), 6 spent.

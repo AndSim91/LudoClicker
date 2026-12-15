@@ -23,6 +23,7 @@ import { getReptileResa, projectReptileDay } from "./reptileSimulation";
 import {
   applyReptileResult,
   holdReptileTournamentIfDue,
+  processReptile,
   processReptileCalendarTransition,
 } from "./reptileFlow";
 import { simulateReptileTournament } from "./reptileSimulation";
@@ -84,6 +85,45 @@ function fillAndReachJuly(state: GameState): GameState {
 }
 
 describe("Torneo Reptile", () => {
+  it.each([false, true])("blocks only new bookings with overdue debt (Superba %s)", (superba) => {
+    const state = createOrganizedState();
+    state.network.superbaTournament = superba;
+    state.debt = { principal: 1_000, firstMonth: 1, monthsLeft: 0 };
+    const cancelled = cancelReptile(state);
+    expect(cancelled.school.euros).toBe(15_000);
+    expect(organizeReptile(cancelled, STARTED_AT)).toBe(cancelled);
+    expect(organizeReptile({ ...cancelled, debt: { ...state.debt, monthsLeft: 1 } }, STARTED_AT)
+      .school.euros).toBe(5_000);
+    const ready = fillAndReachJuly(state);
+    expect(holdReptileTournamentIfDue(ready, ready.automation.lastProcessedAt)
+      .tournaments.reptile.lastTournamentMonth).toBe(JULY);
+  });
+
+  it("uses the part of July left and reports only the effective Fame change", () => {
+    const state = createOrganizedState();
+    const edition = state.tournaments.reptile.activeEdition!;
+    state.school.currentMonth = JULY;
+    state.school.nextFeeAt = STARTED_AT + MONTH * 0.6;
+    edition.elapsedMs = MONTH * 10;
+    for (const bar of Object.values(edition.bars)) {
+      bar.completedAfterMs = edition.elapsedMs;
+      bar.progress = bar.required;
+    }
+    const events = edition.bars.events!;
+    delete events.completedAfterMs;
+    events.progress -= 0.1 * getReptileBarRates(state).events!.rate;
+    const outlook = getReptileOutlook(state);
+    expect(outlook.readyMonth).toBe(JULY);
+    expect(outlook.tournamentMonth).toBe(JULY);
+    expect(outlook.bars.find((bar) => bar.sector === "events")!.readyMonth).toBe(JULY);
+    const late = { ...state, school: { ...state.school, nextFeeAt: STARTED_AT + MONTH * 0.05 } };
+    expect(getReptileOutlook(late).tournamentMonth).toBe(JULY + 12);
+    const played = processReptile(state, STARTED_AT + MONTH * 0.11);
+    expect(played.tournaments.reptile.lastTournamentMonth).toBe(JULY);
+    expect(played.tournaments.reptile.latestRecap!.economy).toMatchObject({ fameBefore: 0, fameDelta: 0, fameAfter: 0 });
+    expect(played.messages.find((entry) => entry.subject === "Torneo Reptile completato")?.preview).toContain("Fama +0");
+  });
+
   it("si sblocca soltanto vincendo Arena e Stile nello stesso Nazionale", () => {
     const state = createInitialState(STARTED_AT, "Manager");
     const national = {

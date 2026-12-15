@@ -1,24 +1,31 @@
 import { getDiscoveredLegendaryIds } from "../features/ludowiki/ludodexPresentation";
 import { describe, expect, it } from "vitest";
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
+import { getSecretLegendaryForms } from "../content/secretLegendaries";
 import { getTournamentReward } from "../content/tournaments";
 import { addAdminMembers } from "./adminFlow";
 import { GAME_CONFIG } from "./config";
+import { finalizeEmail, resolveEmailOutcome, startNextCampaign } from "./emailFlow";
 import { createInitialState } from "./initialState";
 import { nextRandom } from "./random";
+import { exportGame, importGame } from "./save";
+import { isValidGameState } from "./saveValidation";
+import { createSecretLegendaryContact } from "./secretLegendaryRoster";
+import { getEligibleSchoolContacts } from "./tournamentSimulation";
 import {
   compactTournamentHistory,
   didSchoolWinOrdinaryTournament,
   processTournamentAtMonthEnd,
   resolveSecretLegendaryDefeat,
   scheduleSecretLegendaryTrial,
+  startChroniclesTournament,
 } from "./tournamentFlow";
 import {
   applyTournamentRewards,
   resolveTournamentRewardFallbacks,
 } from "./tournamentRewardFlow";
 import { getLegendaryEnrollmentChance, resolveTrial } from "./trialFlow";
-import type { SpecialCollaboratorId, TournamentResult } from "./types";
+import type { GameState, SpecialCollaboratorId, TournamentResult } from "./types";
 
 function findSeed(predicate: (roll: number) => boolean): number {
   for (let seed = 1; seed < 100_000; seed += 1) {
@@ -135,6 +142,65 @@ describe("dynamic tournament qualification", () => {
     };
   }
 
+  function circuitSchool(size: number): GameState {
+    const school = createSchool(size);
+    school.network.schoolCount = 1;
+    school.tournaments.chronicles = { unlocked: true, keys: 2 };
+    for (const contact of school.contacts) {
+      if (contact.status === "enrolled") contact.arenaBase = contact.styleBase = 4_200;
+    }
+    return school;
+  }
+
+  function playMonth(state: GameState, month: number) {
+    return processTournamentAtMonthEnd({
+      ...state, school: { ...state.school, currentMonth: month },
+    }, month, month * 1_000);
+  }
+
+  it.each([16, 18, 23])("preserves the delegation and immunity through Chronicles before month %i", (month) => {
+    let state = circuitSchool(month === 16 ? 12 : 501);
+    for (const source of [12, 16, 18]) {
+      if (source < month) state = playMonth(state, source);
+    }
+    const qualification = state.tournaments.qualification!;
+    expect(qualification.contactIds).toHaveLength(month === 16 ? 6 : 12);
+    state.school.currentMonth = month - 1;
+    const team = getEligibleSchoolContacts(state).slice(0, 6).map((contact) => contact.id);
+    const after = startChroniclesTournament(state, team, month * 1_000 - 100);
+    expect(after.tournaments.results.at(-1)?.level).toBe("chronicles");
+    expect(after.tournaments.qualification).toEqual(qualification);
+    expect(after.tournaments.immuneContactIds).toEqual(qualification.contactIds);
+    expect(after.messages.some((message) => message.preview.includes("6 dei nostri in gara"))).toBe(true);
+
+    const legacy = { ...after, tournaments: { ...after.tournaments, qualification: undefined, immuneContactIds: [] } };
+    const restored = importGame(exportGame(legacy))!;
+    expect(restored.tournaments.qualification).toEqual(qualification);
+    expect(restored.tournaments.immuneContactIds).toEqual(qualification.contactIds);
+    expect(restored.school.euros).toBe(after.school.euros);
+    const next = playMonth(restored, month);
+    expect(next.tournaments.results.at(-1)?.level).toBe(qualification.level);
+    expect(next.tournaments.missedTournaments).toHaveLength(0);
+    legacy.school.currentMonth = month + 1;
+    expect(importGame(exportGame(legacy))!.tournaments.qualification).toBeUndefined();
+  });
+
+  it("records the credited prize with Business Strategy and counts the actual finalists", () => {
+    let state = circuitSchool(12);
+    state.network.reputationUpgrades = { socialGadgets: 1 };
+    state = playMonth(state, 12);
+    for (const [month, prize] of [[16, 1_250], [18, 6_250], [23, 25_000]]) {
+      const before = state.school.euros;
+      state = playMonth(state, month);
+      const result = state.tournaments.results.at(-1)!;
+      expect(result.rewards.reduce((sum, reward) => sum + reward.euros, 0)).toBe(prize);
+      expect(state.school.euros - before).toBe(prize);
+      const notice = state.messages.find((entry) => entry.threadKey === "tournaments")!;
+      expect(notice.preview).toContain("6 dei nostri in gara");
+      expect(notice.preview.replace(/\D/g, "")).toContain(String(prize));
+    }
+  });
+
   it("captures slots at each source tournament without rewriting prior qualification", () => {
     const schoolResult = processTournamentAtMonthEnd(createSchool(100), 12, 10_000);
 
@@ -202,6 +268,52 @@ describe("dynamic tournament qualification", () => {
 });
 
 describe("secret legendary tournament trials", () => {
+  function invitePalena() {
+    const state = createInitialState(1_000, "Manager");
+    const contact = createSecretLegendaryContact(state, "marco-palena", 2_000, "available");
+    contact.forms = [];
+    contact.source = "event";
+    const writing = startNextCampaign({ ...state, emails: [], contacts: [contact, ...state.contacts] }, 3_000);
+    writing.emails[0].status = "sending";
+    return { contact, writing, sent: finalizeEmail(writing, writing.emails[0].id, 4_000) };
+  }
+
+  it.each(["trialBooked", "lost"] as const)("supersedes a pending %s with just the tournament trial", (result) => {
+    const { contact, sent } = invitePalena();
+    const reply = { ...sent.pendingEmailOutcomes[0], result };
+    const scheduled = scheduleSecretLegendaryTrial({ ...sent, pendingEmailOutcomes: [reply] }, "marco-palena", 5_000);
+    expect(scheduled.pendingEmailOutcomes).toEqual([]);
+    expect(resolveEmailOutcome(scheduled, reply, reply.resolvesAt)).toBe(scheduled);
+    expect(scheduled.scheduledTrials).toMatchObject([{ contactId: contact.id, secretLegendaryId: "marco-palena" }]);
+    expect(scheduled.contacts.find((entry) => entry.id === contact.id)?.forms).toEqual(getSecretLegendaryForms("marco-palena"));
+    expect(isValidGameState(scheduled)).toBe(true);
+    const restored = importGame(exportGame(scheduled))!;
+    expect(restored.scheduledTrials).toHaveLength(1);
+    const trial = restored.scheduledTrials[0];
+    const enrolled = resolveTrial({ ...restored, legendaryPity: 100 }, trial, trial.resolvesAt, 1);
+    expect(enrolled.collaborators.find((person) => person.contactId === contact.id)?.forms)
+      .toEqual(getSecretLegendaryForms("marco-palena"));
+  });
+
+  it("retires an outgoing invitation or upgrades an ordinary booking, preserving better progress", () => {
+    const { contact, writing, sent } = invitePalena();
+    const scheduled = scheduleSecretLegendaryTrial(writing, "marco-palena", 5_000);
+    expect(finalizeEmail(scheduled, writing.emails[0].id, 6_000)).toBe(scheduled);
+    const ordinary = resolveEmailOutcome(sent, sent.pendingEmailOutcomes[0], 6_000);
+    ordinary.contacts.find((entry) => entry.id === contact.id)!.forms = ["form-5-long"];
+    const replaced = scheduleSecretLegendaryTrial(ordinary, "marco-palena", 7_000);
+    expect(replaced.scheduledTrials).toMatchObject([{ contactId: contact.id, secretLegendaryId: "marco-palena" }]);
+    expect(replaced.statistics.trialsBooked).toBe(ordinary.statistics.trialsBooked);
+    expect(replaced.contacts.find((entry) => entry.id === contact.id)?.forms)
+      .toEqual([...getSecretLegendaryForms("marco-palena"), "form-5-long"]);
+    const legacy = structuredClone(replaced);
+    legacy.scheduledTrials.unshift({ ...ordinary.scheduledTrials[0], equipmentUsed: 1 });
+    legacy.equipment.availableSwords--;
+    const restored = importGame(exportGame(legacy))!;
+    expect(restored.scheduledTrials).toMatchObject([{ secretLegendaryId: "marco-palena" }]);
+    expect(restored.equipment.availableSwords).toEqual(replaced.equipment.availableSwords);
+  });
+
   it("keeps Daniele Maggi external and donates 3.000 euros after every defeat", () => {
     const initial = createInitialState(1_000, "Manager");
 

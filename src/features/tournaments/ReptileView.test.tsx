@@ -52,6 +52,15 @@ const handlers = () => ({
 });
 
 describe("ReptileView", () => {
+  it("spiega il blocco del debito anche con fondi sufficienti", () => {
+    const state = unlockedState();
+    state.debt = { principal: 1_000, monthsLeft: 0, firstMonth: 1 };
+    render(<ReptileView state={state} {...handlers()} />);
+    expect(screen.getByRole("button", { name: /Organizza comunque/ })).toBeDisabled();
+    expect(screen.getByText(/Salda il debito scaduto/)).toBeVisible();
+    expect(screen.queryByText(/Puoi già prenotare/)).not.toBeInTheDocument();
+  });
+
   it("mostra il requisito nazionale finché l'Open è bloccato", () => {
     render(<ReptileView state={createInitialState(1_000, "Manager")} {...handlers()} />);
     expect(screen.getByRole("heading", { name: "Torneo Reptile" })).toBeVisible();
