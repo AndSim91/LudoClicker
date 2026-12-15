@@ -132,12 +132,17 @@
   }
 }
 
-@media (max-width: 470px) {
-  .title-end .day-panel-toggle { margin-inline: 3px; padding-inline: 6px; }
+@media (max-width: 570px) {
+  .title-resources { container: funds / inline-size; flex-wrap: wrap; }
   .title-monthly-income-tooltip { left: -90px; }
   .title-monthly-income-trigger { flex-direction: column-reverse; gap: 3px; padding: 0; }
   .title-monthly-income-trigger strong { max-width: 100%; }
   .title-resources > .title-balance { min-width: 70px; }
+}
+
+@media (max-width: 470px) {
+  .title-end .day-panel-toggle { margin-inline: 3px; padding-inline: 6px; }
+  .day-panel-toggle > span:first-of-type { display: none; }
   .title-bar { grid-template-columns: 36px minmax(0, 1fr) auto 70px auto; }
   .folder-pane .folder {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -146,8 +151,21 @@
   .folder-pane .folder svg, .primary-command svg:last-child { display: none; }
 }
 
+/* Il conto alla rovescia e la velocità lasciano uno spazio variabile ai fondi. */
+@container funds (max-width: 126px) {
+  .title-resources > .title-balance { display: flex; min-width: 0; width: 100%; padding-inline: 2px; }
+  .title-monthly-income { flex-basis: 100%; height: auto; }
+  .title-monthly-income-tooltip { left: -24px; }
+  .title-monthly-income-trigger { flex-direction: row; }
+}
+
+@container funds (max-width: 95px) {
+  .title-monthly-income-trigger small, .title-balance small { display: none; }
+  .title-resources > .title-balance strong { min-width: 0; font-size: 13px; }
+}
+
 @media (max-width: 380px) {
-  .day-panel-toggle > span:first-of-type { display: none; }
+  .title-end .day-panel-toggle { gap: 3px; padding-inline: 3px; }
   .composer .mail-fields strong { white-space: normal; overflow-wrap: anywhere; }
   .command-bar .primary-command { padding-inline: 6px; }
 }
