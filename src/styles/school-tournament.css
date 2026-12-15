@@ -9,6 +9,7 @@
   gap: min(5.2dvh, 54px);
   align-content: center;
   overflow: clip;
+  animation: none;
   padding: 5dvh 0 4dvh;
   background:
     url("/assets/ander-games/grana.svg"),
@@ -66,10 +67,10 @@
 }
 :root[data-theme="dark"] .is-tappa .moment-skip:focus-visible { outline-color: #69e5e3; }
 
-.t1-print, .t1-paper, .t1-hall, .t1-flash { position: absolute; inset: 0; }
+.t1-print, .t1-paper, .t1-hall { position: absolute; inset: 0; }
 .t1-print {
   transform: rotate(-1.6deg);
-  animation: t1-print .88s cubic-bezier(.15,.83,.3,1.08) var(--photo-at) backwards;
+  animation: t1-develop .42s ease-out, t1-print .88s cubic-bezier(.15,.83,.3,1.08) var(--photo-at) backwards;
 }
 .t1-paper {
   border-radius: 2px;
@@ -114,6 +115,9 @@
 .t1-match, .t1-order, .t1-flash { opacity: 0; }
 .t1-match, .t1-order { animation: t1-clear .3s ease-in var(--podium-at) backwards; }
 .t1-order { filter: grayscale(1); }
+.t1-judge { transform: translate(calc(320px + var(--side) * var(--judge-distance, 174px)), 222px); }
+.t1-match .gym-fighter { transform-box: view-box; transform-origin: 0 150px; }
+.t1-match .fd-dropped { translate: 0 4px; }
 .t1-match .fd-oh { font-size: 15px; animation-duration: .9s; }
 .t1-match .gym-fighter .gym-saber { animation: none; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
 .t1-banner {
@@ -136,6 +140,7 @@
 .t1-flash {
   pointer-events: none;
   position: fixed;
+  inset: 0;
   background: radial-gradient(ellipse, #fffef4 20%, #ffefc0aa 54%, transparent 72%);
   animation: t1-exposure .52s ease-out 6.75s backwards;
 }
@@ -183,6 +188,7 @@
   :root[data-theme="dark"] .moment-layer.is-tappa { grid-template-rows: minmax(0, 72vw) auto; gap: 5vw; }
   :root[data-theme="dark"] .moment-layer.is-tappa .moment-art { aspect-ratio: 1.24; }
   .t1-crowd { width: 14%; }
+  .t1-judge { --judge-distance: 132px; }
   .t1-picture { inset: 2.6% 2.1% 6%; }
   .t1-paper svg { width: 13%; left: 43.5%; }
   .t1-tape { width: 21%; }

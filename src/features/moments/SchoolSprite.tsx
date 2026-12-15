@@ -8,11 +8,12 @@ const sheets = {
 
 const frames = {
   gold: ["gara", 78, 27, 360, 460],
-  blue: ["gara", 590, 27, 360, 460],
+  blue: ["gara", 559, 27, 360, 460],
   lunge: ["gara", 30, 575, 450, 430],
   handUp: ["gara", 636, 502, 266, 504],
   bow: ["gara", 1130, 558, 298, 448],
-  judge: ["gara", 1182, 8, 188, 480],
+  leftJudge: ["gara", 1052, 14, 188, 474],
+  rightJudge: ["gara", 1300, 14, 188, 474],
   first: ["podio", 530, 0, 476, 704],
   second: ["podio", 0, 60, 510, 644],
   third: ["podio", 1026, 60, 510, 644],

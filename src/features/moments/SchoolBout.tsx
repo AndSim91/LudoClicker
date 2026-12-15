@@ -28,22 +28,25 @@ function planBout() {
   return kept.sort((a, b) => a.t - b.t);
 }
 
+// Novizi in Forma 1. Il colore distingue le spade, la maglia è sempre nera.
 function SchoolFighter({ x, facing, pose = "attack", saber, tip, declare, unarmed, body }: ComponentProps<typeof Fighter>) {
   const [hand, y, tx, ty] = athletePose(x, facing, pose).blade!;
-  // Le due pose dell'oro hanno la stessa presa, anche quando il piede arretra.
-  const forward = tip && tip.x > hand + 9 && tip.y > 103;
   const end = tip ?? { x: tx, y: ty };
   const stance = body === "win-sky" ? " is-cheer" : body ? " is-sad" : "";
+  // Le due pose dell'oro hanno la stessa presa, anche quando il piede arretra.
+  function drawPose() {
+    if (body === "win-sky") return <SchoolSprite part="first" x={-29} y={65} width={58} height={85} />;
+    if (body) return <SchoolSprite part="bow" x={-20} y={92} width={39} height={58} />;
+    if (declare) return <SchoolSprite part="handUp" x={-17} y={85} width={34} height={65} />;
+    if (facing === -1) return <SchoolSprite part="blue" x={-20} y={90} width={47} height={60} />;
+    if (tip && tip.x > hand + 9 && tip.y > 103) return <SchoolSprite part="lunge" x={-39} y={94} width={58.6} height={56} />;
+    return <SchoolSprite part="gold" x={-26.5} y={90} width={47} height={60} />;
+  }
   return (
     <g transform={`translate(${x} 0)`}>
       <ellipse cy="150" rx="26" ry="3" fill="#060911" opacity=".72" />
       <g className={`gym-fighter${stance}`}>
-        {body === "win-sky" ? <SchoolSprite part="first" x={-29} y={65} width={58} height={85} />
-          : body ? <SchoolSprite part="bow" x={-20} y={92} width={39} height={58} />
-          : declare ? <SchoolSprite part="handUp" x={-17} y={85} width={34} height={65} />
-          : facing === -1 ? <SchoolSprite part="blue" x={-20} y={90} width={47} height={60} />
-          : forward ? <SchoolSprite part="lunge" x={-39} y={94} width={58.6} height={56} />
-          : <SchoolSprite part="gold" x={-26.5} y={90} width={47} height={60} />}
+        {drawPose()}
         {!unarmed && !body && (
           <g transform={`translate(${hand - x} ${y})`} color={saber}>
             <line className="gym-saber" x2={end.x - hand} y2={end.y - y} />
@@ -66,10 +69,10 @@ export function SchoolBout() {
 
   return (
     <g className="t1-match">
-      {[-1, 1].map((side) => (
-        <g key={side} transform={`translate(${320 + side * 177} 222) scale(${-side} 1)`}>
+      {(["leftJudge", "rightJudge"] as const).map((part) => (
+        <g key={part} className="t1-judge" style={{ "--side": part === "leftJudge" ? -1 : 1 } as CSSProperties}>
           <ellipse rx="15" ry="2" fill="#040a16" opacity=".7" />
-          <SchoolSprite part="judge" x={-12} y={-62} width={25} height={62} />
+          <SchoolSprite part={part} x={-14} y={-70} width={28} height={70} />
         </g>
       ))}
       <g className="gym-pair is-sparring" transform="translate(320 255) scale(1.7) translate(-320 -150)"
