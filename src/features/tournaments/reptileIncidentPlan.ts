@@ -1,4 +1,6 @@
 export const INCIDENT_DAY_MS = 30_000;
+// From 0.6 s through 9 s every event scores, and the longest interval is 0.9 × 1.3 s.
+export const MIN_FULL_DAY_POINTS = 8;
 export type IncidentKind = "normal" | "big" | "urgent" | "calm";
 
 export function multiplier(combo: number): number {

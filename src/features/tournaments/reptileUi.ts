@@ -1,6 +1,6 @@
 import type { IconName } from "../../components/common/Icon";
 import type { ReptileSector, ReptileTeam } from "../../game/types";
-import { planIncidentDay } from "./reptileIncidentPlan";
+import { MIN_FULL_DAY_POINTS, planIncidentDay } from "./reptileIncidentPlan";
 
 export const REPTILE_SECTOR_ICONS: Record<ReptileSector, IconName> = {
   social: "megaphone",
@@ -35,7 +35,7 @@ export function readIncidentsAttempt(editionId: string): { score: number; availa
     const score = Number(stored?.score) || 0;
     const available = Number(stored?.available) || 0;
     // Older attempts only counted resolved incidents. Use a standard day at the average pace.
-    if (score > 0 && !stored?.fullDay) {
+    if (score > 0 && (!stored?.fullDay || available < MIN_FULL_DAY_POINTS)) {
       return { score, available: Math.max(available, planIncidentDay(() => 0.5).available) };
     }
     return { score, available };

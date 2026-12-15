@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { calculateReptileMinigameBonus } from "../../game/reptilePreparation";
 import { ReptileIncidentsLayer } from "./ReptileIncidentsLayer";
 import { INCIDENT_DAY_MS, planIncidentDay } from "./reptileIncidentPlan";
-import { clearIncidentsAttempt, getIncidentsStorageKey, readIncidentsAttempt } from "./reptileUi";
+import { clearIncidentsAttempt, getIncidentsStorageKey, readIncidentsAttempt, storeIncidentsAttempt } from "./reptileUi";
 
 const editionId = "test-edition";
 
@@ -53,6 +53,8 @@ it("non assegna il massimo a una vecchia partita interrotta sul primo punto", ()
   const attempt = readIncidentsAttempt(editionId);
   expect(attempt.score).toBe(1);
   expect(calculateReptileMinigameBonus(attempt.score, attempt.available)).toBeLessThan(25);
+  storeIncidentsAttempt(editionId, 1, 1);
+  expect(readIncidentsAttempt(editionId)).toEqual(attempt);
 });
 
 it("il tutorial non apre un tentativo ufficiale", () => {

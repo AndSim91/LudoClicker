@@ -307,9 +307,10 @@ export function getNextReptileJuly(month: number, lastTournamentMonth?: number):
 export function getReptileOutlook(state: GameState): ReptileOutlook {
   const edition = state.tournaments.reptile.activeEdition ?? createEdition(state, state.automation.lastProcessedAt);
   const position = getGameMonthPosition(state, edition.lastProgressAt);
+  // The game fills bars and holds the tournament before advancing the calendar at month-end.
   const completionMonth = (months: number) => !Number.isFinite(months)
     ? undefined
-    : months === 0 ? state.school.currentMonth : Math.floor(position + months);
+    : Math.max(state.school.currentMonth, Math.ceil(position + months) - 1);
   const rates = getReptileBarRates(state.tournaments.reptile.activeEdition ? state : updateEdition(state, edition));
   const elapsedMonths = edition.elapsedMs / GAME_CONFIG.gameMonthMs;
   const bars = (Object.entries(edition.bars) as [ReptileSector, ReptileBar][]).map(([sector, bar]) => {

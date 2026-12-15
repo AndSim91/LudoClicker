@@ -116,6 +116,10 @@ describe("Torneo Reptile", () => {
     expect(outlook.readyMonth).toBe(JULY);
     expect(outlook.tournamentMonth).toBe(JULY);
     expect(outlook.bars.find((bar) => bar.sector === "events")!.readyMonth).toBe(JULY);
+    const deadline = STARTED_AT + MONTH * 0.1;
+    const onTime = { ...state, school: { ...state.school, nextFeeAt: deadline } };
+    expect(processReptile(onTime, deadline).tournaments.reptile.lastTournamentMonth).toBe(JULY);
+    expect(getReptileOutlook(onTime).tournamentMonth).toBe(JULY);
     const late = { ...state, school: { ...state.school, nextFeeAt: STARTED_AT + MONTH * 0.05 } };
     expect(getReptileOutlook(late).tournamentMonth).toBe(JULY + 12);
     const played = processReptile(state, STARTED_AT + MONTH * 0.11);
