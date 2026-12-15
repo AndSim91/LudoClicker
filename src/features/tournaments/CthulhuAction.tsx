@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useState } from "react";
 import { hitSeal, RECOVERY_MS } from "../../game/cthulhuRitual";
 import type { CthulhuTiming } from "../../game/types";
-import { CthulhuPerformer } from "./CthulhuPerformer";
+import { ActionAthlete } from "../people/ActionAthlete";
 import { actionPose, EXCHANGE_MS, firstContact, PREPARE_MS, ritualMove, type RitualMove } from "./cthulhuChoreography";
 import { BATTLE_FORMATION } from "./cthulhuPresentation";
 import { Thread } from "./CthulhuWard";
@@ -90,7 +90,7 @@ function Action({ turn, active, feedback }: Turn) {
             <Thread x={x - side * pose.tip.x} y={y + pose.tip.y - 150} saber={saber} />
           </g>
           <g transform={`translate(${x} ${y}) scale(${-side} 1) translate(0 -150)`}>
-            <CthulhuPerformer pose={pose} saber={saber} />
+            <ActionAthlete className="seal-performer" pose={pose} saber={saber} />
           </g>
         </Fragment>
       );
@@ -103,7 +103,7 @@ function Action({ turn, active, feedback }: Turn) {
     <g transform={`translate(0 471) scale(${-side * 2} 2) translate(-50 -150)`} color={saber}>
       <Tendril move={move} contact={pose.contact} feedback={feedback} elapsed={elapsed} />
       <g className="seal-solo">
-        <CthulhuPerformer pose={pose} saber={saber} />
+        <ActionAthlete className="seal-performer" pose={pose} saber={saber} />
       </g>
     </g>
   );

@@ -49,7 +49,8 @@ import { getFormActivity } from "./formActivity";
 import { InstructorCoverageTable } from "./InstructorCoverageTable";
 import { AgonistCourse, AthleticPreparation } from "./InstructorTrainingRow";
 import { InstructorScene } from "./InstructorScene";
-import { getSceneWeaponShares } from "./instructorLesson";
+import { getSceneStudentCount, getSceneWeaponShares } from "./instructorLesson";
+import { athleteProfile, type AthleteProfile } from "./athleteMotion";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions } from "./trainingOptions";
 import { AvailableCoursesButton } from "./AvailableCoursesButton";
 import { OndeSectorBody } from "./OndeSectorBody";
@@ -424,6 +425,16 @@ function InstructorSectorCard({
   const agonistStarred = isAgonistCourseUnlocked(state.upgrades);
   const agonistUnlocked = isTechnicalArenaUnlocked(state.upgrades);
   const studentCount = [...activity.values()].reduce((total, rings) => total + (rings.students?.count ?? 0), 0);
+  const maxVisible = getSceneStudentCount(studentCount, state.school.activeMembers, false);
+  const studentProfiles = useMemo(() => {
+    const kits: AthleteProfile[] = [];
+    for (const { id, training, forms } of entries) {
+      if (kits.length >= maxVisible) break;
+      const phase = getTrainingPhase(training);
+      if (phase === "athlete" || phase === "agonist") kits.push(athleteProfile(forms ?? [], id, training.formId));
+    }
+    return kits;
+  }, [entries, maxVisible]);
   const staffInTraining = instructors.filter((instructor) =>
     instructor.instructorCourse ||
     instructor.technicianCourse ||
@@ -576,6 +587,7 @@ function InstructorSectorCard({
             {/* G (13/10): the lesson in the gym, the data chips on it, the Ufficio formazione under it. */}
             <InstructorScene
               studentsInCourses={studentCount}
+              profiles={studentProfiles}
               activeMembers={state.school.activeMembers}
               rarityCounts={memberRarityCounts}
               weaponShares={memberWeaponShares}

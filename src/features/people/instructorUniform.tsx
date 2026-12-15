@@ -30,9 +30,9 @@ function Braid() {
 }
 
 /** Both steps use the same wide cuffs, soles and embroidered front leg. */
-export function Trousers({ x, f = 1, closed = false }: { x: number; f?: 1 | -1; closed?: boolean }) {
-  const front = closed ? -3 : -8;
-  const back = closed ? 3 : 9;
+export function Trousers({ x, f = 1, closed = false, stance = 8 }: { x: number; f?: 1 | -1; closed?: boolean; stance?: number }) {
+  const front = closed ? -3 : -stance;
+  const back = closed ? 3 : stance + 1;
   return (
     <g transform={`translate(${x} 0) scale(${f} 1)`} strokeLinejoin="round">
       <rect x={front - 4.4} y={148} width={7.8} height={3} rx={1.2} fill={WHITE} />
@@ -46,10 +46,10 @@ export function Trousers({ x, f = 1, closed = false }: { x: number; f?: 1 | -1; 
 }
 
 /** Mirror the whole outfit on the return walk, including the wrap and the belt knot. */
-export function Uniform({ x, f, color }: { x: number; f: 1 | -1; color: string }) {
+export function Uniform({ x, f, color, pupil = false, freeArm = !pupil }: { x: number; f: 1 | -1; color: string; pupil?: boolean; freeArm?: boolean }) {
   return (
     <g transform={`translate(${x} 0) scale(${f} 1)`} strokeLinejoin="round">
-      <Sleeve x={0} hand={[-16, 125]} back />
+      {freeArm && <Sleeve x={0} hand={[-16, 125]} back />}
       <path d="M-9 127 H9 L10.2 133 L5 135.2 H-5 L-10.2 133Z" fill={color} stroke={SEAM} strokeWidth={0.6} />
       <path d="M-8.5 104 Q-8 102 -4 102 H4 Q8 102 8.5 104 L7.8 119 L9.8 129 H-9.8 L-7.8 119Z" fill={KIMONO} stroke={EDGE} strokeWidth={0.6} />
       <path d="M-5.6 122 H5.6 L5.9 136.5 H-5.9Z" fill={KIMONO} stroke={SEAM} strokeWidth={0.8} />
@@ -60,7 +60,7 @@ export function Uniform({ x, f, color }: { x: number; f: 1 | -1; color: string }
       <path d="M-7.8 116.9 L-1 110.6" stroke={EDGE} strokeWidth={0.6} />
       <rect x={-8.5} y={118.5} width={17} height={3.5} rx={0.5} fill={BELT} stroke={SEAM} strokeWidth={0.6} />
       <path d="M-1 119 V121.6" stroke="#e8dcc5" strokeWidth={1.1} />
-      <Braid />
+      {!pupil && <Braid />}
       <path d="M2.3 118 H5.5 L5.2 131 Q4 133 2.8 131Z" fill={BELT} stroke="#54381f" strokeWidth={0.6} />
     </g>
   );

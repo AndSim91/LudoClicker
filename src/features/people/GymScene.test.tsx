@@ -34,6 +34,7 @@ describe("GymScene", () => {
     view.rerender(at(500));
     expect(view.container.querySelector(".gym-stage")).toHaveClass("is-hall");
     expect(view.container.querySelectorAll(".gym-judge")).toHaveLength(2);
+    expect(view.container.querySelectorAll(".gym-judge .judge-uniform")).toHaveLength(2);
     expect(view.container.querySelector(".gym-judge-card")).toBeNull();
     expect(view.container.querySelectorAll(".gym-rack")).toHaveLength(1);
     expect(screen.getByText(/^Prossimo traguardo: arena delle Onde, a 1.?000 iscritti$/)).toBeInTheDocument();
@@ -105,11 +106,13 @@ describe("GymScene", () => {
     let free = false;
     const rack = { claim: () => free, release: vi.fn() };
     const view = render(
-      <GymRackSwap id={7} homes={[170, 232]} sabers={[["#4aa8ff", "#ffd166"], ["#6bf0b0", "#d4aeff"]]} rack={rack} onDone={onDone} />,
+      <GymRackSwap id={7} homes={[170, 232]} profiles={[{ uniform: "initiate", form: 2 }, { uniform: "novice", form: 1 }]}
+        sabers={[["#4aa8ff", "#ffd166"], ["#6bf0b0", "#d4aeff"]]} rack={rack} onDone={onDone} />,
     );
     expect(view.container.querySelectorAll(".gym-walker")).toHaveLength(2);
     // It appears on its own spot, then walks: never drawn straight at the rack.
     const walker = () => view.container.querySelector<HTMLElement>(".gym-walker")!;
+    expect(walker().querySelector('[data-uniform="initiate"]')).not.toBeNull();
     expect(walker().style.getPropertyValue("--dx")).toBe("0");
     act(() => vi.advanceTimersByTime(100));
     expect(walker()).toHaveClass("is-walking");
@@ -123,6 +126,7 @@ describe("GymScene", () => {
     free = true;
     run(12);
     expect(onDone).toHaveBeenCalledWith(7);
+    expect(walker().querySelector('[data-uniform="initiate"]')).not.toBeNull();
     expect(rack.release).toHaveBeenCalledWith(7);
     const blades = view.container.querySelectorAll(".gym-saber-line");
     expect(blades[0]).toHaveStyle({ color: "#ffd166" });

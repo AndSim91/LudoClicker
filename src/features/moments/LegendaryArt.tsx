@@ -1,3 +1,4 @@
+import { POSES } from "../people/athletePoses";
 import type { CSSProperties } from "react";
 import { ATHLETE_HEAD_R } from "../people/athleteShape";
 
@@ -10,11 +11,7 @@ import { ATHLETE_HEAD_R } from "../people/athleteShape";
  * Base = ultimo fotogramma; moments.css anima dallo stato nascosto.
  */
 
-// L'atleta stilizzato dei combattimenti (athletePose(0, 1, "guard") di athleteShape.ts),
-// con le gambe divise in due passi per la camminata.
-const TORSO = "M0 104 L0 128 M0 110 L14 116";
-const STEPS = ["M0 128 L-8 150 M0 128 L9 150", "M0 128 L-3 150 M0 128 L4 150"] as const;
-const BLADE = { x1: 14, y1: 116, x2: 18, y2: 76 };
+const entry = POSES.entrance();
 
 /** Il fumo che esce: posizione finale [left, top, larghezza, altezza] in cqw; parte dalla soglia. */
 const THRESHOLD = [50, 39] as const;
@@ -43,9 +40,9 @@ function Athlete({ layer }: { layer: "lit" | "shade" }) {
     <g className={`lg-${layer}`}>
       {strokes.map((stroke, index) => (
         <g key={stroke} className={stroke}>
-          <circle cx={0} cy={96} r={index === 0 ? ATHLETE_HEAD_R + 2.5 : ATHLETE_HEAD_R} />
-          <path d={TORSO} />
-          {STEPS.map((step, stepIndex) => <path key={step} className={`lg-step-${stepIndex}`} d={step} />)}
+          <circle cx={entry.head[0]} cy={entry.head[1]} r={index === 0 ? ATHLETE_HEAD_R + 2.5 : ATHLETE_HEAD_R} />
+          <path d={entry.torso} />
+          {entry.legs.map((step, stepIndex) => <path key={step} className={`lg-step-${stepIndex}`} d={step} />)}
         </g>
       ))}
     </g>
@@ -72,9 +69,9 @@ export function LegendaryArt() {
             <Athlete layer="lit" />
             <Athlete layer="shade" />
             <g className="lg-saber">
-              <line className="is-glow" {...BLADE} />
-              <line className="is-color" {...BLADE} />
-              <line className="is-core" {...BLADE} />
+              <line className="is-glow" {...entry.blade} />
+              <line className="is-color" {...entry.blade} />
+              <line className="is-core" {...entry.blade} />
             </g>
             <line className="lg-hilt" x1={14} y1={116} x2={13.4} y2={122} />
           </svg>

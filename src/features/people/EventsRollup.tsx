@@ -1,19 +1,9 @@
 import { Athlete } from "./Athlete";
-import { athletePose, ponytail, type AthleteShape } from "./athleteShape";
+import { POSES } from "./athletePoses";
 
 // The school's poster, as a roll-up left of the gazebo (07/10): two athletes
 // back to back, the white band with title, text, logo and QR, an athlete at
 // sunset in the hanging guard. A roll-up stands still: nothing here moves.
-const back = (x: number, facing: 1 | -1): AthleteShape => ({ ...athletePose(x, facing, "guard"), tail: ponytail(x, facing) });
-
-/** Hands high, blade across the body and tip down (drawn facing left, mirrored on the poster). */
-const HANGING_GUARD: AthleteShape = {
-  head: [5, 98],
-  d: "M0 128 L3 105 M0 128 L-10 139 L-16 150 M0 128 L10 139 L15 150 M3 109 L14 93 L-1 80 M3 110 L17 99 L0 81",
-  blade: [-0.5, 80.5, -34, 130],
-  hilt: [4, 73, -0.5, 80.5],
-};
-
 const PAPER = "#fbfaf7";
 const ORANGE = "#ef6c1f";
 
@@ -37,8 +27,8 @@ export function EventsRollup() {
           <circle cx={142.6} cy={27} r={2.6} /><circle cx={121} cy={29} r={1.8} /><circle cx={145.6} cy={40} r={1.6} />
         </g>
         <g transform="translate(133 .72) scale(.28)">
-          <Athlete shape={back(-11, -1)} saber="#4fb3ff" />
-          <Athlete shape={back(11, 1)} saber="#ff4a3d" />
+          <Athlete shape={POSES.guardWithTail(-11, -1)} saber="#4fb3ff" />
+          <Athlete shape={POSES.guardWithTail(11, 1)} saber="#ff4a3d" />
         </g>
         {/* Title over the picture, then the white wave with text, logo, QR and contacts. */}
         <g fill={PAPER}>
@@ -63,7 +53,7 @@ export function EventsRollup() {
         <path d="M118 72 Q133 70 148 73" fill="none" stroke="#c9d6dc" strokeWidth={0.5} opacity={0.7} />
         <path d="M139.4 84 L141.6 77.6 L145.4 76 L148 78 V84 Z" fill="#5c4a3e" />
         <g transform="translate(131 36.9) scale(-.31 .31)">
-          <Athlete shape={HANGING_GUARD} saber="#ffbf2e" />
+          <Athlete shape={POSES.hangingGuard()} saber="#ffbf2e" />
         </g>
         <path d="M119.6 83.6 C125 77 136 73.4 147 75.6" fill="none" stroke={PAPER} strokeWidth={0.7} opacity={0.5} />
         <rect x={134.6} y={80.2} width={10.4} height={1.3} rx={0.3} fill={PAPER} transform="skewX(-12)" style={{ transformOrigin: "140px 80.8px" }} />

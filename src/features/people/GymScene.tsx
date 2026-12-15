@@ -11,7 +11,8 @@ import {
 import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
 import { GymBoutPair } from "./GymBoutPair";
-import { GymActor, GymPair } from "./GymPair";
+import { GymActor } from "./GymPair";
+import { NOVICE, athleteProfile, type AthleteProfile, type PairProfiles } from "./athleteMotion";
 import { GymLayer, SaberLayers } from "./GymLayers";
 import { GYM_JUDGE_STAND_CHANCE, GYM_JUDGE_STAND_MS, rollGymCard } from "./gymMatch";
 import { GymReferees, type RaisedCard } from "./GymReferees";
@@ -211,6 +212,25 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const contacts = useGameSelector((state) => state.contacts, stateOverride);
+  const groups = useGameSelector((state) => state.memberGroups, stateOverride);
+  const fighterCount = getGymFighterCount(activeMembers);
+  // La palestra mostra un campione di iscritti. Gli stessi posti mantengono
+  // la divisa a riposo, durante gli scambi e lungo il tragitto alla rastrelliera.
+  const profiles = useMemo(() => {
+    const kits: AthleteProfile[] = [];
+    for (const contact of contacts) {
+      if (kits.length >= fighterCount) break;
+      if (contact.status === "enrolled") kits.push(athleteProfile(contact.forms, contact.id, contact.training?.formId, contact.formBranchPreferences));
+    }
+    for (const group of groups ?? []) {
+      if (kits.length >= fighterCount) break;
+      for (let i = 0; i < group.count && kits.length < fighterCount; i++) {
+        kits.push(athleteProfile(group.forms, String(kits.length), undefined, group.formBranchPreferences));
+      }
+    }
+    return kits;
+  }, [contacts, groups, fighterCount]);
+  const pairProfiles = (pair: number): PairProfiles => [profiles[pair * 2] ?? NOVICE, profiles[pair * 2 + 1] ?? NOVICE];
   // Recounted only when the contacts array changes, not on every tick.
   const rarityCounts = useMemo(() => {
     const counts: GymRarityCounts = {};
@@ -221,8 +241,6 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
     }
     return counts;
   }, [contacts]);
-  const fighterCount = getGymFighterCount(activeMembers);
-
   const stage = getGymStageIndex(activeMembers);
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
@@ -339,6 +357,7 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
             id={walk.id}
             homes={[slotX[2 * walk.pair], slotX[2 * walk.pair + 1]]}
             sabers={walk.sabers}
+            profiles={pairProfiles(walk.pair)}
             rack={rack.racks[walk.side > 0 ? 0 : 1]}
             side={walk.side}
             onDone={rack.onDone}
@@ -369,23 +388,25 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
 
         {judges ? <GymReferees card={match.card} styleJudgeUp={match.judgeUp} reading={reading} xs={layout.judgeXs} /> : null}
 
-        {fighterCount === 1 ? <GymActor x={320} facing={1} saber={sabers[0]} pose="guard" /> : null}
+        {fighterCount === 1 ? <GymActor x={320} facing={1} saber={sabers[0]} pose="guard" profile={profiles[0]} /> : null}
         {fighterCount >= 2 ? (
           <GymBoutPair
             leftX={layout.pairSpots[0]}
             rightX={layout.pairSpots[0] + PAIR_GAP}
             sabers={[sabers[0], sabers[1]]}
+            profiles={pairProfiles(0)}
             onPoint={match.onPoint}
             hold={rack.holds[0]}
             away={[rack.away(0), rack.away(0)]}
           />
         ) : null}
         {layout.pairSpots.slice(1, Math.floor(fighterCount / 2)).map((x, index) => (
-          <GymPair
+          <GymBoutPair
             key={x}
             leftX={x}
             rightX={x + PAIR_GAP}
             sabers={[sabers[(index + 1) * 2], sabers[(index + 1) * 2 + 1]]}
+            profiles={pairProfiles(index + 1)}
             index={index + 1}
             hold={rack.holds[index + 1]}
             away={[rack.away(index + 1), rack.away(index + 1)]}

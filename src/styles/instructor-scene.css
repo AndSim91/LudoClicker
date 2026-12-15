@@ -38,6 +38,7 @@
 
 .iscene-box > svg,
 .iscene-box > div,
+.iscene-form > svg,
 .iscene-step > svg,
 .iscene-idle-arm > svg,
 .iscene-idle-spin > svg,
@@ -69,16 +70,6 @@
   transform-origin: 50% 90%;
 }
 
-.iscene-limb {
-  fill: none;
-  stroke: #021e33;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.iscene-limb.is-thin { stroke-width: 5; }
-
 /* ---- The kata: the arm turns at the shoulder (the box's centre) on the beats of the Form ----
    Forma 1: guard, raise, cut. Forma 2: also the high parry. Corso Y: also the thrust. */
 .iscene-arm {
@@ -90,7 +81,21 @@
 
 .iscene-arm.k2 { animation-name: iscene-k2; animation-duration: 4.2s; }
 .iscene-arm.k3 { animation-name: iscene-k3; animation-duration: 4.8s; }
-.iscene-arm.is-back { animation-direction: reverse; }
+.iscene-form .dual-arm {
+  --phase: var(--delay);
+  animation: lesson-arm 4.8s ease-in-out var(--phase) infinite;
+}
+.iscene-form .dual-arm[data-hand="far"] { --phase: calc(var(--delay) - 2.4s); }
+.iscene-form .dual-wrist { animation: lesson-wrist 4.8s ease-in-out var(--phase) infinite; }
+@keyframes lesson-arm {
+  0%, 4%, 50%, 100% { transform: var(--folded-arm); }
+  20%, 35% { transform: none; }
+}
+@keyframes lesson-wrist {
+  0%, 4%, 50%, 100% { transform: var(--lowered-wrist); }
+  21% { transform: rotate(calc(-16deg * var(--f))); }
+  32%, 35% { transform: var(--raised-wrist); }
+}
 
 @keyframes iscene-k1 {
   0%, 18% { transform: rotate(0deg); }
@@ -120,7 +125,7 @@
 .iscene-staff-pos {
   position: absolute;
   left: calc((var(--hx) - 35) * var(--s));
-  top: calc(20 * var(--s));
+  top: calc((var(--hy) - 35) * var(--s));
   width: calc(70 * var(--s));
   height: calc(70 * var(--s));
   transform: rotate(calc(var(--dir) * 25deg));
@@ -263,7 +268,6 @@
   inset: 0;
 }
 
-.is-instructor > .iscene-arm,
 .iscene-idle-arm { transform-origin: 56% 46%; }
 .iscene-idle-spin,
 .iscene-idle-ghost { transform-origin: 64% 56%; }
@@ -318,6 +322,50 @@
   0% { transform: rotate(0deg); opacity: 1; }
   66% { opacity: 1; }
   70%, 100% { transform: rotate(1080deg); opacity: 0; }
+}
+
+/* Stesso ciclo delle braccia per le tre specialità. Per la terza Forma
+   il baricentro resta fermo. Il ritardo è quello di ogni singolo allievo. */
+.iscene-form[data-form="5"] {
+  transform-origin: 50% 90%;
+  animation: lesson-drive 4.8s infinite;
+}
+.iscene-form[data-form="4"] {
+  transform-origin: 50% 62%;
+  animation: lesson-air 4.8s linear infinite;
+}
+.iscene-form[data-form="4"] :is(.lesson-legs, .athlete-tuck) {
+  animation: lesson-fold 4.8s linear var(--delay) infinite;
+}
+.iscene-form[data-form="4"] :is(.sport-glow, .lesson-beam) {
+  animation: lesson-light 4.8s linear var(--delay) infinite;
+}
+.iscene-form[data-form="4"] .athlete-tuck {
+  --standing: 0;
+  --folded: 1;
+}
+@keyframes lesson-drive {
+  0%, 19%, 48%, 65%, 100% { transform: none; }
+  24%, 69% { transform: translateX(calc(-3 * var(--s) * var(--f))) rotate(calc(-3deg * var(--f))); }
+  32%, 38%, 75%, 79% { transform: translateX(calc(9 * var(--s) * var(--f))) rotate(calc(8deg * var(--f))); }
+}
+@keyframes lesson-air {
+  0%, 10% { transform: none; animation-timing-function: ease-out; }
+  22% { transform: translateY(calc(-15 * var(--s))) rotate(calc(8deg * var(--f))); animation-timing-function: ease-in; }
+  34%, 57% { transform: none; }
+  62% { transform: translateY(calc(5 * var(--s))) rotate(calc(85deg * var(--f))); }
+  67% { transform: translateY(calc(-6 * var(--s))) rotate(calc(180deg * var(--f))); }
+  72% { transform: translateY(calc(9 * var(--s))) rotate(calc(270deg * var(--f))); }
+  75% { transform: translateY(calc(-2 * var(--s))) rotate(calc(325deg * var(--f))); }
+  78%, 100% { transform: rotate(calc(360deg * var(--f))); }
+}
+@keyframes lesson-fold {
+  0%, 58%, 76%, 100% { opacity: var(--standing, 1); }
+  60%, 74% { opacity: var(--folded, 0); }
+}
+@keyframes lesson-light {
+  0%, 57%, 78%, 100% { transform: none; }
+  60%, 74% { transform: scale(.38); }
 }
 
 /* Still off screen and with «Riduci animazioni»: without animation the layers leave the compositor. */

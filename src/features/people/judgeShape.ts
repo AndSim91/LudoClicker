@@ -8,9 +8,10 @@ export type JudgePose = "standing" | "seated";
 export type JudgeKind = "phone" | "shirt";
 
 export interface JudgeShape {
+  pose: JudgePose;
+  x: number;
+  facing: 1 | -1;
   head: [number, number];
-  /** Torso and legs, one stroked path. */
-  body: string;
   /** Arms that never move (the phone arm, the far arm). */
   arms: string;
   /** The arm that raises the card, at rest. */
@@ -37,59 +38,37 @@ export const judgeChair = (x: number, f: 1 | -1) =>
  * one in `tapArm`, so `cardArm` is empty.
  */
 export function judgeShape(kind: JudgeKind, pose: JudgePose, x: number, f: 1 | -1, reading = false): JudgeShape {
-  const reads = reading && kind === "phone";
-  if (pose === "seated") {
-    // Sits a little behind his spot, knees towards the Arena.
-    const hx = x - 3 * f;
-    if (reads) {
-      return {
-        head: [hx + 2.5 * f, 109.5],
-        headUp: [hx, 106],
-        body: `M${hx} 113 L${hx} 133 L${x + 10 * f} 133 L${x + 11 * f} 150`,
-        arms: `M${hx} 118 L${hx + 6 * f} 127 L${hx + 10 * f} 124`,
-        tapArm: `M${hx} 118 L${hx + 4 * f} 127 L${hx + 11 * f} 121`,
-        cardArm: "",
-        phone: [hx + (f > 0 ? 9 : -15), 115],
-        shoulder: [hx, 118],
-      };
-    }
+  const seated = pose === "seated";
+  const hx = seated ? x - 3 * f : x;
+  const hy = seated ? 106 : 100;
+  const left = hx - 9 * f;
+  const right = hx + 9 * f;
+  const sleeveY = hy + 15;
+  const base = {
+    x, pose, facing: f,
+    head: [hx, hy] as [number, number],
+    shoulder: [right, sleeveY] as [number, number],
+  };
+  if (reading && kind === "phone") {
+    const phoneX = hx + (seated ? 12 : 11) * f;
+    const phoneY = seated ? 115 : 110;
     return {
-      head: [hx, 106],
-      body: `M${hx} 113 L${hx} 133 L${x + 10 * f} 133 L${x + 11 * f} 150`,
-      arms: kind === "phone" ? `M${hx} 118 L${hx + 7 * f} 126 L${hx + 11 * f} 122` : "",
-      cardArm: `M${hx} 118 L${hx + 5 * f} 127 L${hx + 9 * f} 131`,
-      phone: kind === "phone" ? [hx + 10 * f, 115] : undefined,
-      shoulder: [hx, 118],
-    };
-  }
-  if (reads) {
-    return {
-      head: [x + 2 * f, 103.5],
-      headUp: [x, 100],
-      body: `M${x} 107 L${x} 128 M${x} 128 L${x - 7} 150 M${x} 128 L${x + 7} 150`,
-      arms: `M${x} 112 L${x + 6 * f} 121 L${x + 9 * f} 117`,
-      tapArm: `M${x} 112 L${x + 4 * f} 120 L${x + 10 * f} 114`,
+      ...base,
+      head: [hx + (seated ? 2.5 : 2) * f, hy + 3.5],
+      headUp: base.head,
+      arms: `M${right} ${sleeveY}L${hx + 11 * f} ${hy + 21}L${phoneX} ${phoneY + 9}`,
+      tapArm: `M${left} ${sleeveY}L${hx - 4 * f} ${hy + 21}L${phoneX - 2 * f} ${phoneY + 5}`,
+      phone: [phoneX - 3, phoneY],
       cardArm: "",
-      phone: [x + (f > 0 ? 8 : -14), 110],
-      shoulder: [x, 112],
     };
   }
-  if (kind === "phone") {
-    return {
-      head: [x, 100],
-      body: `M${x} 107 L${x} 128 M${x} 128 L${x - 7} 150 M${x} 128 L${x + 7} 150`,
-      arms: `M${x} 112 L${x - 8} 120 L${x - 5} 125`,
-      cardArm: `M${x} 112 L${x + 7 * f} 121 L${x + 8 * f} 128`,
-      phone: [x - 10, 119],
-      shoulder: [x, 112],
-    };
-  }
-  // The blue T-shirt: both arms hang from the sleeves, same length.
+  const phone = kind === "phone";
   return {
-    head: [x, 100],
-    body: `M${x} 107 L${x} 128 M${x} 128 L${x - 7} 150 M${x} 128 L${x + 7} 150`,
-    arms: `M${x - 9 * f} 115 L${x - 11 * f} 124`,
-    cardArm: `M${x + 9 * f} 115 L${x + 11 * f} 124`,
-    shoulder: [x + 9 * f, 115],
+    ...base,
+    arms: phone
+      ? `M${left} ${sleeveY}L${hx - 12 * f} ${hy + 21}L${hx - 5 * f} ${hy + 24}`
+      : `M${left} ${sleeveY}L${hx - 11 * f} ${hy + 24}`,
+    cardArm: `M${right} ${sleeveY}L${hx + 11 * f} ${hy + 24}`,
+    phone: phone ? [hx - 8 * f - 3, hy + 17] : undefined,
   };
 }

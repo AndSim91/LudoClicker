@@ -2,7 +2,10 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSPr
 import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
-import { ATHLETE_INK, athleteBody } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
+import { POSES } from "./athletePoses";
+import type { AthleteProfile } from "./athleteMotion";
+import { Blade, LessonAthlete } from "./LessonAthlete";
 import { Sleeve, Trousers, Uniform } from "./instructorUniform";
 import {
   ROUND_BACK_MS,
@@ -14,13 +17,11 @@ import {
   idlePauseMs,
   nextRoundDelayMs,
   pickIdleTrick,
-  pickStaffMove,
   planInstructorScene,
   type IdleTrick,
   type KataLevel,
   type SceneStudent,
   type SceneWeaponShares,
-  type StaffMove,
 } from "./instructorLesson";
 
 /*
@@ -34,16 +35,6 @@ import {
 
 const INSTRUCTOR_BLADE = GYM_SABER_COLORS.legendary;
 
-function Blade({ x1, y1, x2, y2, color, width = 4 }: { x1: number; y1: number; x2: number; y2: number; color: string; width?: number }) {
-  return (
-    <g strokeLinecap="round">
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width * 2} opacity={0.28} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth={width * 0.4} opacity={0.7} />
-    </g>
-  );
-}
-
 /** A box of the scene, 100 × 100 units around a figure standing on x (y 60–160). */
 function FigureBox({ x, className, style, children }: { x: number; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
@@ -55,117 +46,36 @@ function FigureBox({ x, className, style, children }: { x: number; className?: s
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
 
-/** The staff turns around its hilt (V1 Otto, V3 Mulino, V4 Spazzata e cavatappi), a new move at every loop. */
-function Staff({ x, f, color, level, delay }: { x: number; f: 1 | -1; color: string; level: KataLevel; delay: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const first = useMemo<StaffMove>(() => pickStaffMove(undefined), []);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const next = (event: AnimationEvent) => {
-      if (event.target !== element) return;
-      element.dataset.move = pickStaffMove(element.dataset.move as StaffMove);
-      // Restarted right at the loop's end, still in step with the arm.
-      element.style.animationDelay = "0s";
-    };
-    element.addEventListener("animationiteration", next);
-    return () => element.removeEventListener("animationiteration", next);
-  }, []);
-  const hx = x + 12 * f;
+function Pupil({ student, level, profile }: { student: SceneStudent; level: KataLevel; profile?: AthleteProfile }) {
   return (
-    <div className="iscene-staff-pos" style={{ "--hx": 50 + 12 * f, "--dir": f } as CSSProperties}>
-      <div ref={ref} className={`iscene-staff k${level}`} data-move={first} style={{ "--dir": f, animationDelay: `${delay}s` } as CSSProperties}>
-        <svg viewBox={`${hx - 35} 80 70 70`} aria-hidden="true">
-          <Blade x1={hx} y1={107} x2={hx} y2={84} color={color} width={3.4} />
-          <Blade x1={hx} y1={123} x2={hx} y2={146} color={color} width={3.4} />
-          <line x1={hx} y1={107} x2={hx} y2={123} stroke="#4a5866" strokeWidth={3.6} strokeLinecap="round" />
-          <line x1={hx} y1={112.5} x2={hx} y2={117.5} stroke="#8fa3b3" strokeWidth={3.9} />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-/** One arm with its weapon, turning at the shoulder on the kata's beats. */
-function Arm({ x, f, level, delay, children, back = false, amplitude = 1 }: {
-  x: number; f: 1 | -1; level: KataLevel; delay: number; children: ReactNode; back?: boolean; amplitude?: number;
-}) {
-  return (
-    <div className={`iscene-arm k${level}${back ? " is-back" : ""}`} style={{ "--dir": f * amplitude, animationDelay: `${delay}s` } as CSSProperties}>
-      <svg viewBox={boxView(x)} aria-hidden="true">{children}</svg>
-    </div>
-  );
-}
-
-/** An athlete of the game (athleteShape.ts) doing the Form: the body still, the arms moving. */
-function Pupil({ student, level }: { student: SceneStudent; level: KataLevel }) {
-  const { x, weapon, delay } = student;
-  const f = -1 as const;
-  const color = GYM_SABER_COLORS[student.rarity];
-  const hand = x + 14 * f;
-  return (
-    <FigureBox x={x} className={student.back ? "is-back-row" : undefined}>
-      {weapon === "dual" ? (
-        <Arm x={x} f={f} level={level} delay={delay} back>
-          <path className="iscene-limb" d={`M${x} 110 L${x + 11 * f} 118`} />
-          <Blade x1={x + 11 * f} y1={118} x2={x + 15 * f} y2={91} color={color} width={3.2} />
-        </Arm>
-      ) : null}
-      <svg viewBox={boxView(x)} aria-hidden="true">
-        <path className="iscene-limb" d={athleteBody(x)} />
-        <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-      </svg>
-      {weapon === "staff" ? (
-        <div className={`iscene-arm k${level}`} style={{ "--dir": f * 0.6, animationDelay: `${delay}s` } as CSSProperties}>
-          <svg viewBox={boxView(x)} aria-hidden="true"><path className="iscene-limb" d={`M${x} 110 L${x + 12 * f} 115`} /></svg>
-          <Staff x={x} f={f} color={color} level={level} delay={delay} />
-        </div>
-      ) : (
-        <Arm x={x} f={f} level={level} delay={delay}>
-          <path className="iscene-limb" d={`M${x} 110 L${hand} 116`} />
-          {weapon === "dual"
-            ? <Blade x1={hand} y1={116} x2={hand + 3 * f} y2={89} color={color} width={3.4} />
-            : <Blade x1={hand} y1={116} x2={hand + 4 * f} y2={77} color={color} />}
-        </Arm>
-      )}
+    <FigureBox x={student.x} className={student.back ? "is-back-row" : undefined}>
+      <LessonAthlete x={student.x} f={-1} level={level} delay={student.delay} profile={profile}
+        sample={student.weapon} color={GYM_SABER_COLORS[student.rarity]} />
     </FigureBox>
   );
 }
 
-function StandingInstructor({ x, tunic }: { x: number; tunic: string }) {
-  return (
-    <svg viewBox={boxView(x)} aria-hidden="true">
-      <Trousers x={x} />
-      <Uniform x={x} f={1} color={tunic} />
-      <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-    </svg>
-  );
-}
-
-function Instructor({ x, tunic, level }: { x: number; tunic: string; level: KataLevel }) {
-  const hand = x + 14;
+function Instructor({ x, tunic, level, profile }: { x: number; tunic: string; level: KataLevel; profile?: AthleteProfile }) {
   return (
     <FigureBox x={x} className="is-instructor">
-      <StandingInstructor x={x} tunic={tunic} />
-      <Arm x={x} f={1} level={level} delay={0}>
-        <Sleeve x={x} hand={[hand, 116]} />
-        <Blade x1={hand} y1={116} x2={hand + 4} y2={77} color={INSTRUCTOR_BLADE} />
-      </Arm>
+      <LessonAthlete x={x} f={1} level={level} delay={0} profile={profile ?? { form: level, uniform: "initiate" }}
+        sample="long" color={INSTRUCTOR_BLADE} tunic={tunic} />
     </FigureBox>
   );
 }
 
 /** Keep both steps behind the hanging front panel of the kimono. */
 function Walker({ x, f, tunic }: { x: number; f: 1 | -1; tunic: string }) {
+  const { head, hand, end } = POSES.carry(x, f);
   return (
     <FigureBox x={x} className="is-walking">
       <div className="iscene-step"><svg viewBox={boxView(x)} aria-hidden="true"><Trousers x={x} f={f} /></svg></div>
       <div className="iscene-step is-b"><svg viewBox={boxView(x)} aria-hidden="true"><Trousers x={x} f={f} closed /></svg></div>
       <svg viewBox={boxView(x)} aria-hidden="true">
         <Uniform x={x} f={f} color={tunic} />
-        <circle cx={x} cy={96} r={7} fill={ATHLETE_INK} />
-        <Sleeve x={x} hand={[x + 9 * f, 124]} />
-        <line x1={x + 9 * f} y1={124} x2={x + 12 * f} y2={132} stroke="#4a5866" strokeWidth={3.4} strokeLinecap="round" />
+        <circle cx={head[0]} cy={head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+        <Sleeve x={x} hand={hand} />
+        <line x1={hand[0]} y1={hand[1]} x2={end[0]} y2={end[1]} stroke="#4a5866" strokeWidth={3.4} strokeLinecap="round" />
       </svg>
     </FigureBox>
   );
@@ -196,7 +106,8 @@ const advanceTurn = (current: IdleTurn): IdleTurn => current.trick
  */
 function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
   const x = 36;
-  const hand = x + 14;
+  const pose = POSES.practice(x);
+  const [hand] = pose.hand;
   const [turn, setTurn] = useState<IdleTurn>({ n: 0 });
   // The trick ends with its arm animation (a busy page starts it late), the pause with a
   // timer; the timer also closes a trick whose animation never ran.
@@ -211,7 +122,11 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
   const trick = moving ? turn.trick : undefined;
   return (
     <FigureBox key={turn.n} x={x} className={trick ? `iscene-idle is-trick-${trick}` : "iscene-idle"}>
-      <StandingInstructor x={x} tunic={tunic} />
+      <svg viewBox={boxView(x)} aria-hidden="true">
+        <Trousers x={x} />
+        <Uniform x={x} f={1} color={tunic} />
+        <circle cx={pose.head[0]} cy={pose.head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+      </svg>
       <div
         className="iscene-idle-arm"
         onAnimationEnd={(event) => {
@@ -219,7 +134,7 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
         }}
       >
         <svg viewBox={boxView(x)} aria-hidden="true">
-          <Sleeve x={x} hand={[hand, 116]} />
+          <Sleeve x={x} hand={pose.hand} />
         </svg>
         {trick === "i" ? [20, 40, 60].map((angle, index) => (
           <div key={angle} className="iscene-idle-ghost" style={{ "--g": `${-angle}deg`, opacity: 0.36 - index * 0.12 } as CSSProperties}>
@@ -307,6 +222,7 @@ type RoundPhase = "lead" | "out" | "back";
 
 export const InstructorScene = memo(function InstructorScene({
   studentsInCourses,
+  profiles,
   activeMembers,
   rarityCounts,
   weaponShares,
@@ -317,6 +233,7 @@ export const InstructorScene = memo(function InstructorScene({
   children,
 }: {
   studentsInCourses: number;
+  profiles?: readonly AthleteProfile[];
   activeMembers: number;
   rarityCounts: GymRarityCounts;
   /** Members by weapon: with the rarities, the students drawn at every school year. */
@@ -410,8 +327,14 @@ export const InstructorScene = memo(function InstructorScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownPhase, scale]);
 
-  const front = plan.students.filter((student) => !student.back);
-  const back = plan.students.filter((student) => student.back);
+  const lessonLevel = (i: number): KataLevel => {
+    const form = profiles?.[i]?.form;
+    if (!form) return plan.level;
+    return form === 1 || form === 2 ? form : 3;
+  };
+  const pupils = (back: boolean) => plan.students.map((student, i) => student.back === back
+    ? <Pupil key={i} student={student} level={lessonLevel(i)} profile={profiles?.[i]} />
+    : null);
   return (
     <div
       ref={ref}
@@ -421,16 +344,16 @@ export const InstructorScene = memo(function InstructorScene({
     >
       <Gym width={width} stage={plan.stage} />
       {plan.stage < 2 ? <Bulb width={width} /> : null}
-      {back.map((student, index) => <Pupil key={`b${index}`} student={student} level={plan.level} />)}
+      {pupils(true)}
       {hasInstructors && !teaching && shownPhase === "lead" ? <Practicer tunic={tunic} moving={active} /> : null}
-      {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={plan.level} /> : null}
+      {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={lessonLevel(0)} profile={profiles?.[0]} /> : null}
       {/* A round already started ends even if the courses empty the rows meanwhile. */}
       {shownPhase !== "lead" ? (
         <div ref={walkerRef} className="iscene-walker">
           <Walker x={round.spot} f={shownPhase === "out" ? 1 : -1} tunic={tunic} />
         </div>
       ) : null}
-      {front.map((student, index) => <Pupil key={`f${index}`} student={student} level={plan.level} />)}
+      {pupils(false)}
       {children}
     </div>
   );

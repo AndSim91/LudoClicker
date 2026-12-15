@@ -1,5 +1,4 @@
-// Fotogrammi nello spazio del personaggio. Le coordinate sono proiettate
-// sul molo, così un movimento in profondità descrive un arco sullo schermo.
+// Fotogrammi nello spazio dell'atleta, indipendenti dalla scena e dai suoi tempi.
 type Key = [x: number, y: number, lightX: number, lightY: number, lean: number, dip: number];
 type Point = { x: number; y: number };
 

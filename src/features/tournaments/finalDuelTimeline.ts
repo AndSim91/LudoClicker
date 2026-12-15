@@ -2,14 +2,15 @@ import type { StyleSheet } from "../../game/types";
 import {
   addExchanges,
   applyBoutEvent,
+  startBoutView,
   decisive,
   decisiveMs,
   disarm,
   type AddBoutEvent,
   type BoutEffect,
   type BoutEvent,
+  type BoutView,
   type DistributiveOmit,
-  type DroppedSaber,
   type FighterPose,
 } from "../arena/boutChoreography";
 import type { DuelScript, DuelSide } from "./finalDuel";
@@ -53,7 +54,7 @@ export type DuelEvent = BoutEvent | ({ t: number } & (
   | { type: "end"; sheets: DuelSheets; score: Record<DuelSide, number>; history: DuelSide[]; poses: Record<DuelSide, FighterPose> }
 ));
 
-export interface DuelView {
+export interface DuelView extends BoutView {
   score: Record<DuelSide, number>;
   history: DuelSide[];
   /** Sanctions on each athlete's Style card (0 = no card). */
@@ -63,21 +64,15 @@ export interface DuelView {
   pressed: string[];
   done: boolean;
   fighting: boolean;
-  steps: [number, number];
-  moveMs: number;
-  poses: Record<DuelSide, FighterPose>;
-  hit: Record<DuelSide, number>;
-  effects: DuelEffect[];
   /** Bumps each time the judges raise a Style card. */
   carding: number;
-  dropped?: DroppedSaber;
-  nextId: number;
 }
 
 const blank = (sheets: StyleSheet[] | undefined) => sheets?.map((): StyleSheet => [0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
 export function startView(sheets: DuelSheets, penalty: Record<DuelSide, number> = { a: 0, b: 0 }): DuelView {
   return {
+    ...startBoutView(),
     score: { a: 0, b: 0 },
     history: [],
     penalty,
@@ -85,13 +80,8 @@ export function startView(sheets: DuelSheets, penalty: Record<DuelSide, number> 
     pressed: [],
     done: false,
     fighting: false,
-    steps: [0, 0],
-    moveMs: 0,
     poses: { a: { pose: "guard" }, b: { pose: "guard" } },
-    hit: { a: 0, b: 0 },
-    effects: [],
     carding: 0,
-    nextId: 1,
   };
 }
 
@@ -151,6 +141,8 @@ export function applyEvent(view: DuelView, event: DuelEvent): DuelView {
         ...view,
         done: true,
         fighting: false,
+        action: undefined,
+        recovery: undefined,
         sheets: event.sheets,
         score: event.score,
         history: event.history,
@@ -183,7 +175,7 @@ export function buildTimeline(
   script.assaults.forEach((assault) => {
     const disarming = assault.moment?.name === "Disarmo";
     const cutMs = decisiveMs(assault, disarming);
-    const at = addExchanges(addBout, STAGE, t, perAssault - cutMs, roll);
+    const at = addExchanges(addBout, t, perAssault - cutMs, roll);
     score[assault.winner] += 1;
     if (disarming) disarm(addBout, STAGE, at, assault);
     else decisive(addBout, STAGE, at, cutMs, assault);

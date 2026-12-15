@@ -1,7 +1,11 @@
 import type { CSSProperties } from "react";
 import type { CollaboratorMasteryRole } from "../../game/types";
 import { Athlete, StillSaber } from "./Athlete";
-import { athletePose, visitorShape } from "./athleteShape";
+import { POSES } from "./athletePoses";
+import { crossing } from "../arena/boutGeometry";
+import { NOVICE } from "./athleteMotion";
+import { visitorShape } from "./athleteShape";
+import { AthleteFigure } from "./AthleteFigure";
 import { EventsRollup } from "./EventsRollup";
 import { SceneLayer } from "./SceneLayer";
 
@@ -23,6 +27,18 @@ function Walker({ y, r, ground = 86 }: { y: number; r: number; ground?: number }
   );
 }
 
+// Lo stesso fotogramma per il gazebo e per le fotografie nel feed.
+const pair = crossing({ left: 0, right: 62 }, [NOVICE, NOVICE], [0, 0], 101);
+const pairLeft = POSES.stance(0, 1, "attack", { form: NOVICE.form, tip: pair.tips.a });
+const pairRight = POSES.stance(62, -1, "attack", { form: NOVICE.form, tip: pair.tips.b });
+
+function Athletes() {
+  return <>
+    <AthleteFigure x={0} facing={1} shape={pairLeft} uniform={NOVICE.uniform} />
+    <AthleteFigure x={62} facing={-1} shape={pairRight} uniform={NOVICE.uniform} />
+  </>;
+}
+
 /** Two athletes crossing blades, the picture of a post in the Social feed. */
 function Duel({ y, left, right }: { y: number; left: string; right: string }) {
   return (
@@ -30,15 +46,12 @@ function Duel({ y, left, right }: { y: number; left: string; right: string }) {
       <rect width={112} height={62} rx={6} fill="#0e4563" />
       <rect width={112} height={48} rx={6} fill="#03324d" />
       <rect y={40} width={112} height={8} fill="#0a3a57" />
-      <g fill={INK}>
-        <circle cx={42} cy={16} r={4.4} /><path d="M38.8 20.6h6.4l1.3 12h-9z" /><path d="M39.2 32.6l-4 8h3.4l2.6-6.6zM44.6 32.6l3.4 8h-3.4l-2-6.6z" />
-        <circle cx={70} cy={16} r={4.4} /><path d="M66.8 20.6h6.4l1.3 12h-9z" /><path d="M67.4 32.6l-3.4 8h3.4l2-6.6zM72.8 32.6l4 8h-3.4l-2.6-6.6z" />
+      <g transform="translate(56 41) scale(.54) translate(-31 -150)">
+        <Athletes />
+        <StillSaber line={pairLeft.blade} color={left} />
+        <StillSaber line={pairRight.blade} color={right} />
+        <circle cx={pair.contact.x} cy={pair.contact.y} r={4} fill="#fbf1dc" opacity={0.85} />
       </g>
-      <path d="M46 24 L63 7" stroke={left} strokeWidth={6} strokeLinecap="round" opacity={0.3} />
-      <path d="M66 24 L49 7" stroke={right} strokeWidth={6} strokeLinecap="round" opacity={0.3} />
-      <path d="M46 24 L63 7" stroke={left} strokeWidth={2.4} strokeLinecap="round" />
-      <path d="M66 24 L49 7" stroke={right} strokeWidth={2.4} strokeLinecap="round" />
-      <circle cx={56} cy={11.5} r={3} fill="#fbf1dc" opacity={0.85} />
       <rect x={8} y={53} width={74} height={3.5} rx={1.75} fill="#fbf1dc" opacity={0.5} />
       <rect x={88} y={52} width={14} height={5} rx={2.5} fill="#ffa39a" />
     </g>
@@ -87,8 +100,6 @@ const WAVE_B = "M0 14 Q50 6 100 14 T200 14 T300 14 T400 14 T500 14 T600 14 T700 
 
 // The athletes of the events are the game's (athleteShape.ts), at 0.62 of the gym.
 const GAZEBO_PAIR = "translate(231.8 -7) scale(.62)";
-const GAZEBO_LEFT = athletePose(0, 1, "attack");
-const GAZEBO_RIGHT = athletePose(62, -1, "attack");
 
 /** `rollupLevel` is the level of «Roll-up delle Onde»: the black roll-up from 1, the poster from 3. */
 function EventsScene({ rollupLevel }: { rollupLevel: number }) {
@@ -109,8 +120,7 @@ function EventsScene({ rollupLevel }: { rollupLevel: number }) {
         <path d="M186 40 V86 M314 40 V86" stroke="#c8d3dc" strokeOpacity={0.7} strokeWidth={3} />
         {/* Under the gazebo two athletes of the game cross blades (the blades hum in their layer). */}
         <g transform={GAZEBO_PAIR}>
-          <Athlete shape={GAZEBO_LEFT} />
-          <Athlete shape={GAZEBO_RIGHT} />
+          <Athletes />
         </g>
         {rollupLevel >= 3 ? <EventsRollup /> : null}
         {/* Roll-up of the school: black, the Ordine's emblem in white. */}
@@ -126,8 +136,8 @@ function EventsScene({ rollupLevel }: { rollupLevel: number }) {
       </svg>
       <SceneLayer box={{ x: 236, y: 44, w: 30, h: 25 }} className="scene-saber">
         <g transform={GAZEBO_PAIR}>
-          <StillSaber line={GAZEBO_LEFT.blade!} color="#c9a7ff" />
-          <StillSaber line={GAZEBO_RIGHT.blade!} color="#6cd3d6" />
+          <StillSaber line={pairLeft.blade} color="#c9a7ff" />
+          <StillSaber line={pairRight.blade} color="#6cd3d6" />
         </g>
       </SceneLayer>
       <SceneLayer box={{ x: -30, y: 54, w: 12, h: 34 }} className="scene-walker">

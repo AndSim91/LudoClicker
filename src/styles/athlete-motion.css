@@ -1,0 +1,131 @@
+/* Ogni gesto segue il tempo dello scambio, senza un secondo orologio.
+   Le sei pose di fine gara e i festeggiamenti restano indipendenti. */
+.gym-pair [data-form] {
+  --stride: min(1, calc(abs(var(--step, 0)) / 12));
+  --lean: 3deg;
+  --spread: .16;
+  --swing: 17deg;
+  --pace: ease-in-out;
+}
+.gym-pair [data-form="2"] { --lean: 6deg; --spread: .23; --swing: 36deg; --pace: ease-out; }
+.gym-pair [data-form="3"] { --lean: 2deg; --spread: .08; }
+.gym-pair [data-form="4"] { --lean: 5deg; --spread: .2; --swing: 52deg; }
+.gym-pair [data-form="5"] { --lean: 7deg; --spread: .24; --swing: 24deg; --pace: cubic-bezier(.68,0,.55,1.15); }
+.gym-pair [data-form="6"] { --lean: 1deg; --spread: .05; --pace: ease; }
+.gym-pair [data-form="7"] { --lean: 8deg; --spread: .26; --pace: cubic-bezier(.12,.95,.25,1.25); }
+
+.gym-pair :is(.athlete-step, .athlete-torso, .athlete-free-arm, .athlete-twin-arm) {
+  transition: transform var(--gym-move, 300ms) var(--pace);
+}
+.gym-pair .athlete-step {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: scaleX(calc(1 + var(--spread) * var(--stride)));
+}
+.gym-pair .athlete-torso {
+  transform-origin: calc(var(--actor-x) * 1px) 128px;
+  transform: rotate(calc(var(--lean) * var(--stride) * var(--facing)));
+}
+.gym-pair .athlete-free-arm {
+  transform-origin: -5.5px 107px;
+  transform: rotate(calc(var(--swing) * var(--stride)));
+}
+.gym-pair .athlete-twin-arm {
+  transform-origin: -5.5px 107px;
+  transform: rotate(calc(var(--swing) * var(--stride) * .68));
+}
+
+/* Durante gli scambi il respiro sposterebbe la figura rispetto alla scintilla. */
+.gym-pair.is-sparring .gym-step > g:not(.fd-hit) > .gym-fighter:not([data-motion], .is-cheer, .is-sad) {
+  animation: none;
+}
+.staff-ends {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .gym-pair .staff-ends[data-turning] {
+    transition: transform var(--gym-move) cubic-bezier(.36,.03,.43,1);
+  }
+  :root:not(.reduce-motion) .gym-pair .gym-step:not([data-contact]) .dual-arm,
+  :root:not(.reduce-motion) .gym-pair .gym-step:not([data-contact], [data-scripted]) .dual-wrist {
+    transition: transform 110ms ease-in-out;
+  }
+}
+
+/* Forma 4. In Arena il perno è nelle coordinate del disegno, in palestra
+   è nello spazio della sala. All'atterraggio le due figure coincidono. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .gym-pair [data-motion] {
+    animation: form-jump var(--gym-move) linear;
+  }
+  .gym-pair .gym-fighter[data-motion] {
+    --unit: 1px;
+    transform-box: view-box;
+    transform-origin: calc(var(--actor-x) * 1px) 122px;
+  }
+  .gym-pair .gym-breath[data-motion] {
+    --unit: var(--s);
+    transform-origin: calc(50% + (var(--actor-x) - var(--vb-cx)) * var(--s)) calc(85px + (122 - var(--vb-cy)) * var(--s));
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] { animation-name: form-roll; }
+  :root:not(.reduce-motion) .gym-pair [data-motion] .athlete-step {
+    transform-box: view-box;
+    transform-origin: calc(var(--actor-x) * 1px) 128px;
+    animation: form-tuck var(--gym-move) ease-in-out;
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion] :is(.athlete-free-arm, .athlete-twin-arm) {
+    animation: form-balance var(--gym-move) ease-in-out;
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion] .athlete-twin-arm { --balance: 32deg; }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.athlete-free-arm, .athlete-twin-arm) { --balance: -48deg; }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] .athlete-step {
+    animation: form-legs var(--gym-move) linear;
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] .athlete-tuck {
+    animation: form-legs var(--gym-move) linear;
+    --open: 0;
+    --closed: 1;
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] .athlete-head {
+    transform-origin: calc(var(--actor-x) * 1px) 106px;
+    animation: form-nod var(--gym-move) ease-in-out;
+  }
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.sport-glow, .gym-saber-core, .gym-saber-glow-soft, .gym-saber-glow-strong, .gym-fighter > line) {
+    transform-origin: var(--light-origin);
+    animation: form-turn-light var(--gym-move) linear;
+  }
+}
+@keyframes form-jump {
+  0%, 100% { transform: none; }
+  8% { transform: rotate(calc(var(--facing) * -3deg)); animation-timing-function: ease-out; }
+  45% { transform: translateY(calc(-17 * var(--unit))) rotate(calc(var(--facing) * 9deg)); animation-timing-function: ease-in; }
+  90% { transform: rotate(calc(var(--facing) * 4deg)); }
+}
+@keyframes form-tuck {
+  0%, 95%, 100% { transform: none; }
+  34%, 62% { transform: rotate(calc(var(--facing) * 32deg)); }
+}
+@keyframes form-balance {
+  40%, 55% { transform: rotate(var(--balance, 62deg)); }
+}
+@keyframes form-nod {
+  25%, 65% { transform: rotate(calc(var(--facing) * 51deg)); }
+}
+@keyframes form-legs {
+  0%, 9%, 88%, 100% { opacity: var(--open, 1); }
+  14%, 83% { opacity: var(--closed, 0); }
+}
+@keyframes form-roll {
+  0% { transform: none; }
+  22% { transform: translateY(calc(5 * var(--unit))) rotate(calc(var(--facing) * 77deg)); }
+  42% { transform: translateY(calc(-3 * var(--unit))) rotate(calc(var(--facing) * 151deg)); }
+  52% { transform: translateY(calc(-2 * var(--unit))) rotate(calc(var(--facing) * 186deg)); }
+  73% { transform: translateY(calc(11 * var(--unit))) rotate(calc(var(--facing) * 261deg)); }
+  85% { transform: translateY(calc(-2 * var(--unit))) rotate(calc(var(--facing) * 315deg)); }
+  100% { transform: rotate(calc(var(--facing) * 360deg)); }
+}
+@keyframes form-turn-light {
+  0%, 100% { transform: none; }
+  12%, 74% { transform: scale(.38); }
+}

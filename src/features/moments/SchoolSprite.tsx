@@ -1,22 +1,10 @@
-// Coordinate nelle tre tavole degli Ander Games. Ogni ritaglio è un livello
-// autonomo: ad esempio le scarpe devono poggiare sul gradino, non sulla sua ombra.
+// I ritagli sono riservati alla scenografia. Le figure sono quelle della palestra.
 const sheets = {
-  gara: [1536, 1024],
   podio: [1536, 1024],
   tribuna: [1254, 1254],
 } as const;
 
 const frames = {
-  gold: ["gara", 78, 27, 360, 460],
-  blue: ["gara", 559, 27, 360, 460],
-  lunge: ["gara", 30, 575, 450, 430],
-  handUp: ["gara", 636, 502, 266, 504],
-  bow: ["gara", 1130, 558, 298, 448],
-  leftJudge: ["gara", 1052, 14, 188, 474],
-  rightJudge: ["gara", 1300, 14, 188, 474],
-  first: ["podio", 530, 0, 476, 704],
-  second: ["podio", 0, 60, 510, 644],
-  third: ["podio", 1026, 60, 510, 644],
   goldStep: ["podio", 548, 748, 446, 248],
   silverStep: ["podio", 73, 805, 416, 191],
   bronzeStep: ["podio", 1050, 835, 412, 161],

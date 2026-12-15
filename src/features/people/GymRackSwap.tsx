@@ -1,5 +1,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { athleteWalk } from "./athleteShape";
+import { POSES } from "./athletePoses";
+import { ATHLETE_HEAD_R, ATHLETE_INK, visibleBlade } from "./athleteShape";
+import { AthleteArms, AthleteTop } from "./AthleteFigure";
+import { Trousers } from "./instructorUniform";
+import { NOVICE, type PairProfiles } from "./athleteMotion";
+import { SpecialtyLight } from "./AthleteLights";
 import { GymLayer, SaberLayers } from "./GymLayers";
 import { mirrorX, type RackSide } from "./gymHall";
 
@@ -96,6 +101,7 @@ export function GymRackSwap({
   id,
   homes,
   sabers,
+  profiles,
   rack,
   onDone,
   side = 1,
@@ -105,6 +111,7 @@ export function GymRackSwap({
   homes: number[];
   /** For each athlete, the blade going to the rack and the one coming back. */
   sabers: Array<[string, string]>;
+  profiles?: PairProfiles;
   rack: RackTurns;
   onDone: (id: number) => void;
   /** Which rack the pair walks to. */
@@ -141,8 +148,12 @@ export function GymRackSwap({
   return (
     <>
       {homes.map((homeX, index) => {
-        const shape = athleteWalk(homeX, look.facing);
-        const box = { x: homeX - 34, y: 84, w: 68, h: 72 };
+        const profile = profiles?.[index] ?? NOVICE;
+        const { uniform } = profile;
+        const shape = POSES.walk(homeX, look.facing, profile, look.blade);
+        const { arms, joined, special } = shape;
+        const color = sabers[index][second ? 1 : 0];
+        const box = { x: homeX - 38, y: 84, w: 76, h: 72 };
         return (
           <div
             key={index}
@@ -157,14 +168,19 @@ export function GymRackSwap({
             } as CSSProperties}
           >
             <div className="gym-walker-lane" style={{ opacity: back ? BACK_LANE.dim : 1 }}>
+              <GymLayer box={box} className="gym-body gym-walk-a"><Trousers x={homeX} /></GymLayer>
+              <GymLayer box={box} className="gym-body gym-walk-b"><Trousers x={homeX} closed /></GymLayer>
               <GymLayer box={box} className="gym-body">
-                <circle cx={shape.head[0]} cy={shape.head[1]} r={7} />
-                <path d={shape.d} />
+                <AthleteArms shape={{ arms, joined }} uniform={uniform}>
+                  <AthleteTop x={homeX} facing={look.facing} uniform={uniform} freeArm={!joined}
+                    twinColor={special === "dual" && look.blade ? color : undefined} />
+                </AthleteArms>
+                <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
               </GymLayer>
-              <GymLayer box={box} className="gym-body gym-walk-a"><path d={shape.legs[0]} /></GymLayer>
-              <GymLayer box={box} className="gym-body gym-walk-b"><path d={shape.legs[1]} /></GymLayer>
               <div className="gym-walker-blade" style={{ opacity: look.blade ? 1 : 0 }}>
-                <SaberLayers box={box} lines={[[...shape.blade, sabers[index][second ? 1 : 0]]]} />
+                {special ? (
+                  <GymLayer box={box}><SpecialtyLight kind={special} shape={{ arms, blade: shape.blade }} color={color} /></GymLayer>
+                ) : <SaberLayers box={box} lines={[[...visibleBlade(shape.blade), color]]} />}
               </div>
             </div>
           </div>

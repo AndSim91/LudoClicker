@@ -23,7 +23,7 @@ export interface GymLayout {
   hallLevel: number;
   /** Left athlete's x of each pair, central pair first (the refereed bout). */
   pairSpots: number[];
-  /** The Style judge (seated, phone) and the one in the blue T-shirt. */
+  /** The Style judge (seated, phone) and the standing referee. */
   judgeXs: [number, number];
   mat: { x: number; w: number };
   /** The row of fans right behind the mat (from the Arena e giudici). */

@@ -2,29 +2,33 @@ import type { CSSProperties } from "react";
 import { seededRoll } from "../tournaments/finalDuel";
 import { SchoolBout } from "./SchoolBout";
 import { SchoolSprite } from "./SchoolSprite";
+import { Fighter } from "../people/GymPair";
+import { NOVICE } from "../people/athleteMotion";
 import "../../styles/school-tournament.css";
 
 export const TAPPA_ONE_DURATION_MS = 8_000;
 
 // Il podio occupa gli ultimi tre secondi, indipendentemente dal numero di scambi.
 const places = [
-  { step: "silverStep", athlete: "second", x: 233, height: 36, left: -70, top: -132, order: 1 },
-  { step: "bronzeStep", athlete: "third", x: 407, height: 29, left: -37, top: -132, order: 0 },
-  { step: "goldStep", athlete: "first", x: 320, height: 52, left: -49, top: -144, order: 2 },
+  { step: "silverStep", x: 233, height: 36, body: "win-v", facing: -1, saber: "#20acff", order: 1 },
+  { step: "bronzeStep", x: 407, height: 29, body: "win-fist", facing: 1, saber: "#ff3329", order: 0 },
+  { step: "goldStep", x: 320, height: 52, body: "win-sky", facing: 1, saber: "#ffb521", order: 2 },
 ] as const;
 
 function Podium() {
   return (
     <>
       <ellipse className="t1-shadow" cx="320" cy="272" rx="151" ry="9" fill="#190c11" opacity=".7" />
-      {places.map(({ step, athlete, x, height, left, top, order }) => (
+      {places.map(({ step, body, facing, saber, x, height, order }) => (
         <g key={step} transform={`translate(${x} ${274 - height})`} style={{ "--order": order } as CSSProperties}>
           <g className="t1-step">
             <SchoolSprite part={step} x={-44} y={0} width={88} height={height} />
           </g>
           <g className="t1-land">
             <ellipse cy="4" rx="34" ry="2.5" fill="#431d0b" opacity=".75" />
-            <SchoolSprite part={athlete} x={left} y={top + 5} width={athlete === "first" ? 98 : 105} height={-top} />
+            <g transform="translate(0 3) scale(1.36) translate(0 -150)">
+              <Fighter x={0} facing={facing} profile={NOVICE} body={body} saber={saber} />
+            </g>
           </g>
         </g>
       ))}
@@ -58,8 +62,8 @@ function SchoolHall({ still }: { still: boolean }) {
           <image href="/assets/orders/onde.webp" x="296" y="10" width="48" height="64" />
         </g>
         <g className="t1-banner">
-          <SchoolSprite part="banner" x={262} y={2} width={116} height={113} />
-          <image href="/assets/ordine-emblem.webp" x="290" y="13" width="60" height="79" />
+          <SchoolSprite part="banner" x={275} y={-9} width={90} height={80} />
+          <image href="/assets/ordine-emblem.webp" x="300" y="4" width="40" height="52" />
         </g>
         {confetti}
         {!still && <SchoolBout />}

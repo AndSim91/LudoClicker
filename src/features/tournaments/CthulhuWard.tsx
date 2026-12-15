@@ -1,7 +1,7 @@
-import { athletePose } from "../people/athleteShape";
+import { POSES } from "../people/athletePoses";
 import { BATTLE_FORMATION } from "./cthulhuPresentation";
 
-const [, , tipX, tipY] = athletePose(0, -1, "guard").blade!;
+const [, , tipX, tipY] = POSES.stance(0, -1, "guard").blade!;
 
 export function Thread({ x, y, saber }: { x: number; y: number; saber: string }) {
   const arc = `M${x} ${y}Q${x * .9} 254 0 295`;

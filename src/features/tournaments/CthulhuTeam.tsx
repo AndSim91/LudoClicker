@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
-import { athletePose, athleteWalk, ATHLETE_HEAD_R } from "../people/athleteShape";
+import { POSES } from "../people/athletePoses";
+import { ATHLETE_HEAD_R } from "../people/athleteShape";
 import { WIN_BODIES } from "../people/fighterBodies";
 import { BATTLE_FORMATION } from "./cthulhuPresentation";
 
 const landings = [-6, 8, -9, 5, -4, 3];
-const [handX, handY, tipX, tipY] = athletePose(0, -1, "guard").blade!;
+const [handX, handY, tipX, tipY] = POSES.stance(0, -1, "guard").blade!;
 const guardAngle = Math.atan2(tipY - handY, tipX - handX);
 
 // Parte dalla mano in guardia, ma rimane sul posto quando l'atleta fugge.
@@ -22,7 +23,7 @@ function DroppedSaber({ color, tilt }: { color: string; tilt: number }) {
 
 // Il passo della palestra, accelerato e con il braccio libero alzato per la fuga.
 function EscapePose() {
-  const shape = athleteWalk(0, 1);
+  const shape = POSES.escape();
   return (
     <g className="gym-fighter abyss-escape">
       <g className="abyss-stride">
@@ -30,7 +31,7 @@ function EscapePose() {
       </g>
       <g transform="rotate(15 0 128)">
         <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} />
-        <path d={shape.d + " M0 110 L-15 101 L-14 90 M12 119 L20 109"} />
+        <path d={shape.d} />
       </g>
     </g>
   );

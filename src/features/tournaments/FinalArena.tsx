@@ -5,6 +5,7 @@ import type { DuelSide } from "./finalDuel";
 import { FinalArenaBackdrop } from "./FinalArenaBackdrop";
 import { DUEL_LEFT, DUEL_RIGHT, type DuelView } from "./finalDuelTimeline";
 import { JudgeFigure } from "../people/JudgeFigure";
+import type { PairProfiles } from "../people/athleteMotion";
 import { judgeShape } from "../people/judgeShape";
 import { useBriefFlag, useJudgeReading } from "../people/useJudgeReading";
 
@@ -48,11 +49,13 @@ export function FinalArena({
   view,
   judges,
   sabers,
+  profiles,
 }: {
   level: TournamentLevel;
   view: DuelView;
   judges: number;
   sabers: Record<DuelSide, string>;
+  profiles: PairProfiles;
 }) {
   const checker = `fd-checker-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const reading = useJudgeReading(view.history.length);
@@ -74,7 +77,7 @@ export function FinalArena({
         transform="translate(-112 33) scale(1.35)"
         style={{ "--gym-move": `${view.moveMs}ms` } as CSSProperties}
       >
-        <BoutPair view={view} stage={STAGE} sabers={sabers} />
+        <BoutPair view={view} stage={STAGE} sabers={sabers} profiles={profiles} />
       </g>
     </svg>
   );

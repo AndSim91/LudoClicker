@@ -1,10 +1,11 @@
 import { memo, useState, type CSSProperties } from "react";
-import { ATHLETE_HEAD_R, ATHLETE_INK, athletePose, ponytail } from "../people/athleteShape";
+import { POSES } from "../people/athletePoses";
+import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail } from "../people/athleteShape";
 import { Sleeve, Trousers, Uniform } from "../people/instructorUniform";
+import { TUNICS } from "../people/athleteUniform";
 
-const TUNICS = ["#32b87c", "#ef4545", "#ffda37", "#ff892b", "#45cdff"];
 const BLADES = ["#298aff", "#37f080", "#ffe32e", "#ff283b", "#ff34cf"];
-const [handX, handY, tipX, tipY] = athletePose(0, 1, "guard").blade!;
+const [handX, handY, tipX, tipY] = POSES.stance(0, 1, "guard").blade!;
 
 // Un'estrazione per scogliera e per proiezione, indipendente dal caso della partita.
 function drawBlades() {

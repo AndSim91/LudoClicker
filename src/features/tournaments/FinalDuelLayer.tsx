@@ -1,16 +1,22 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import { getStyleJudgeCount } from "../../game/styleJudging";
-import type { TournamentResult } from "../../game/types";
+import type { TournamentParticipant, TournamentResult } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { FinalArena } from "./FinalArena";
-import { getDuelScript, getOwnedFinal, type DuelScript, type DuelSide } from "./finalDuel";
+import { formsOf, getDuelScript, getOwnedFinal, type DuelScript, type DuelSide } from "./finalDuel";
+import { athleteProfile } from "../people/athleteMotion";
 import { FinalDuelBoard } from "./FinalDuelBoard";
 import { FinalDuelReport } from "./FinalDuelReport";
 import { applyEvent, buildTimeline, endView, startView, type DuelSheets } from "./finalDuelTimeline";
 import { FinalServizioPhone } from "./FinalServizioPhone";
 import { participantName } from "./tournamentPresentation";
+
+function finalistProfile(athlete: TournamentParticipant) {
+  const profile = athleteProfile(formsOf(athlete), athlete.ownedContactId ?? athlete.id);
+  return { ...profile, branch: athlete.weapon ?? profile.branch };
+}
 
 /**
  * The fight plays on its own clock (max 30 s). It keeps running under the
@@ -99,7 +105,8 @@ export function FinalDuelLayer({
               <FinalDuelReport script={script} participants={participants} />
             ) : (
               <div className={`fd-arena-frame${view.fighting ? " is-fighting" : ""}`}>
-                <FinalArena level={result.level} view={view} judges={judges} sabers={sabers} />
+                <FinalArena level={result.level} view={view} judges={judges} sabers={sabers}
+                  profiles={[finalistProfile(a), finalistProfile(b)]} />
               </div>
             )}
           </div>

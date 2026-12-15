@@ -1,7 +1,7 @@
-import { ATHLETE_HEAD_R } from "../people/athleteShape";
-import type { actionPose } from "./cthulhuChoreography";
+import { ATHLETE_HEAD_R } from "./athleteShape";
+import type { gesturePose } from "./athleteGestures";
 
-type Pose = ReturnType<typeof actionPose>;
+type Pose = ReturnType<typeof gesturePose> & { step: number; strength: number; jump: number };
 
 function Arms({ pose }: { pose: Pose }) {
   const { tilt, dip, hand, other, strength } = pose;
@@ -26,7 +26,7 @@ function Arms({ pose }: { pose: Pose }) {
   );
 }
 
-export function CthulhuPerformer({ pose, saber }: { pose: Pose; saber: string }) {
+export function ActionAthlete({ pose, saber, className }: { pose: Pose; saber: string; className?: string }) {
   const { step, tip, tilt, dip, strength, trail, hand, jump } = pose;
   const hip = 128 + dip;
   const foot = 9 + strength * 7;
@@ -34,7 +34,7 @@ export function CthulhuPerformer({ pose, saber }: { pose: Pose; saber: string })
   const frontLift = Math.max(0, 1 - strength * 1.6) * stride * 9;
   const backLift = Math.max(0, strength * 1.6 - .6) * stride * 9;
   return (
-    <g transform={`translate(${step} 0)`} color={saber} className="seal-performer">
+    <g transform={`translate(${step} 0)`} color={saber} className={className}>
       <ellipse cx={-tilt} cy="151" rx={(foot + 12) * (1 - jump * .44)} ry="3" fill="#02111e" opacity={1 - jump * .65} />
       <g transform={`translate(0 ${-jump * 29})`}>
         {trail && <path d={trail} fill="currentColor" fillOpacity=".42" stroke="currentColor" strokeWidth=".7" />}

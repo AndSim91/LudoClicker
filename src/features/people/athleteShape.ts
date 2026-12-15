@@ -1,3 +1,5 @@
+import { attackWrist, FORM_MOTION, joinedHands, poseArms, type MotionForm } from "./athleteMotion";
+
 /**
  * The stick athlete of the game (07/10): the same figure fights the Arena
  * finals, trains in the gym and goes to the events. Units of the gym: feet at
@@ -5,6 +7,32 @@
  */
 export const ATHLETE_INK = "#021e33";
 export const ATHLETE_HEAD_R = 7;
+
+export type Point = [number, number];
+/** La spalla, poi la mano oppure il gomito e la mano. */
+export type Arm = [Point, Point, Point?];
+export const armPath = (arm: Arm) => `M${arm.join(" L")}`;
+
+/** Nelle vecchie pose in silhouette le braccia partono dal centro del busto. */
+export function atShoulder([[x, y], elbow, wrist]: Arm): Arm {
+  return [[x + Math.sign(elbow[0] - x) * 5.5, y - 3], elbow, wrist];
+}
+
+/** L'alone inizia appena oltre la mano, senza coprire le dita. */
+export function visibleBlade([x, y, tx, ty]: AthletePose["blade"]): AthletePose["blade"] {
+  const k = 4 / (Math.hypot(tx - x, ty - y) || 1);
+  return [x + k * (tx - x), y + k * (ty - y), tx, ty];
+}
+
+export interface AthletePose extends AthleteShape {
+  arms: Arm[];
+  joined?: boolean;
+  blade: [number, number, number, number];
+  /** Distanza tra il centro e il piede sinistro, in unità della palestra. */
+  stance?: number;
+  off?: boolean;
+  fist?: Point;
+}
 
 export interface AthleteShape {
   head: [number, number];
@@ -19,13 +47,35 @@ export interface AthleteShape {
 }
 
 /** Torso and legs, standing on x. */
-export const athleteBody = (x: number) => `M${x} 104 L${x} 128 M${x} 128 L${x - 8} 150 M${x} 128 L${x + 9} 150`;
+export const athleteBody = (x: number, stance = 8, neck = 104) =>
+  `M${x} ${neck} L${x} 128 M${x} 128 L${x - stance} 150 M${x} 128 L${x + stance + 1} 150`;
 
 /** Guard holds the blade upright, attack reaches a partner 62 units away. */
-export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack"): AthleteShape {
-  const hand = x + 14 * facing;
-  const tip = pose === "guard" ? [hand + 4 * facing, 76] : [hand + 30 * facing, 90];
-  return { head: [x, 96], d: `${athleteBody(x)} M${x} 110 L${hand} 116`, blade: [hand, 116, tip[0], tip[1]] };
+export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack", options: {
+  form?: MotionForm;
+  special?: "staff" | "dual";
+  tip?: { x: number; y: number };
+  targetY?: number;
+  unarmed?: boolean;
+  declare?: boolean;
+} = {}): AthletePose {
+  const { form, unarmed, declare } = options;
+  const guard = pose === "guard";
+  const joined = !!form && !options.special && !unarmed && !declare && joinedHands(form, guard);
+  // La punta resta sul punto previsto dalla coreografia. In guardia le due
+  // mani si avvicinano al busto senza distendere del tutto il gomito.
+  const [offset, height] = !form ? [14, 116] : guard && (joined || options.special)
+    ? [11.5, 112] : attackWrist(form, options.special === "dual", options.targetY);
+  const hand: Point = [x + offset * facing, height];
+  const tip: Point = options.tip ? [options.tip.x, options.tip.y]
+    : guard ? [x + (options.special === "staff" ? offset : 18) * facing, 76] : [x + 44 * facing, 90];
+  const stance = form ? FORM_MOTION[form].stance : 8;
+  const arms: Arm[] = unarmed
+    ? [atShoulder([[x, 110], [x + 12 * facing, 108], [x + 14 * facing, 98]])]
+    : form ? poseArms(x, facing, form, hand, tip, joined) : [[[x, 110], hand]];
+  if (declare) arms.push(atShoulder([[x, 110], [x - 10 * facing, 96], [x - 10 * facing, 84]]));
+  const blade: AthletePose["blade"] = [...hand, ...tip];
+  return { head: [x, 96], arms, joined, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade: form ? visibleBlade(blade) : blade };
 }
 
 /** Someone walking past, arms by the sides and no blade. */

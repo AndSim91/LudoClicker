@@ -836,11 +836,9 @@
 
 
 /* The two judges: the card exists only while it is raised. */
-.gym-judge-ink { fill: #021e33; }
+.gym-judge-ink { fill: #021e33; stroke: var(--kit-light, #508198); stroke-width: .55; }
 .gym-judge-limb { fill: none; stroke: #021e33; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .gym-judge-phone { fill: #021e33; stroke: #6cd3d6; stroke-width: 1; filter: drop-shadow(0 0 2px #6cd3d6); }
-.gym-judge-shirt { fill: #2f8fe0; stroke: #1d6cb8; stroke-width: 1; stroke-linejoin: round; }
-.gym-judge-mark { stroke: #e9f3ff; stroke-width: 1.4; stroke-linecap: round; }
 .gym-judge-cardface { stroke: #111417; stroke-width: 1; }
 .gym-judge-card { transform-box: view-box; animation: gym-card-up 1.8s ease-out forwards; }
 .gym-judge-chair { fill: none; stroke: #2a6f8f; stroke-width: 3; stroke-linecap: round; }
@@ -893,10 +891,8 @@
 .gym-firework { opacity: 0; transform-origin: 50% 50%; animation: gym-burst 5.2s ease-out infinite; }
 .gym-firework.is-b { animation-duration: 6.4s; animation-delay: -2.6s; }
 .gym-firework.is-c { animation-duration: 7.3s; animation-delay: -4.9s; }
-.gym-fighter circle,
-.gym-body circle { fill: #021e33; }
-.gym-fighter path,
-.gym-body path { fill: none; stroke: #021e33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.gym-fighter:where(:not(.has-uniform)) circle { fill: #021e33; }
+.gym-fighter:where(:not(.has-uniform)) path { fill: none; stroke: #021e33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 
 .gym-saber {
   stroke: currentcolor;

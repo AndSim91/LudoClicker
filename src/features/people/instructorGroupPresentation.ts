@@ -8,6 +8,7 @@ import type { Collaborator, FormId, FormTraining, GameState } from "../../game/t
 
 export interface InstructorTeachingEntry {
   id: string;
+  forms?: readonly FormId[];
   displayName: string;
   training: FormTraining;
   instructorId: string;
@@ -75,6 +76,7 @@ export function getInstructorTeachingEntries(
       if (!instructorId) continue;
       all.push({
         id: contact.id,
+        forms: contact.forms,
         displayName: `${contact.firstName} ${contact.lastName}`,
         training: contact.training,
         instructorId,
@@ -86,6 +88,7 @@ export function getInstructorTeachingEntries(
       if (!instructorId) continue;
       all.push({
         id: collaborator.id,
+        forms: collaborator.forms,
         displayName: collaborator.displayName,
         training: collaborator.training,
         instructorId,

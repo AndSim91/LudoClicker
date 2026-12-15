@@ -97,7 +97,7 @@ const SAPD_FORMS: Record<string, readonly FormId[]> = {
   Armonica: ["form-3-long"],
 };
 
-function formsOf(participant: TournamentParticipant): readonly FormId[] {
+export function formsOf(participant: TournamentParticipant): readonly FormId[] {
   return participant.knownFormIds ?? getNpcStyleForms(participant.id, participant.numericForms);
 }
 

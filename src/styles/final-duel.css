@@ -551,15 +551,16 @@
 
 .fd-ring.is-epic { filter: drop-shadow(0 0 10px rgb(213 168 75 / 55%)); }
 
-.fd-judge circle,
-.fd-judge path {
+.fd-judge-ink,
+.fd-judge-limb,
+.fd-judge-card path {
   fill: none;
   stroke: #9fb4c0;
   stroke-width: 4;
   stroke-linecap: round;
 }
 
-.fd-judge circle { fill: #9fb4c0; }
+.fd-judge-ink { fill: #9fb4c0; }
 
 .fd-judge-phone {
   fill: #6cd3d6;
@@ -593,7 +594,7 @@
   animation: fd-saber-fly 820ms ease-in forwards;
 }
 
-.fd-dropped .gym-saber { animation: fd-flicker 2s ease-out forwards; }
+.fd-dropped :is(.gym-saber, .sport-glow) { animation: fd-flicker 2s ease-out forwards; }
 
 .fd-hilt {
   stroke: #c9d3d8;

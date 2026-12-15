@@ -1,6 +1,7 @@
 import { getGymStageIndex, type GymRarity, type GymRarityCounts } from "../../content/gymStages";
 import { nextRandom } from "../../game/random";
 import type { FormBranch, FormId } from "../../game/types";
+import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
 
 /**
  * «Lezione degli Istruttori» (13/10, Andrea): the scene of the Instructors card
@@ -19,7 +20,7 @@ export const SCENE_TOP = 50;
 export const ROLE_COLORS = { instructor: "#2f8a64", technician: "#a68ad6" } as const;
 export const SCENE_HEIGHT = 128;
 
-export type SceneWeapon = "long" | "staff" | "dual";
+export type { SceneWeapon } from "./athleteEquipment";
 export type KataLevel = 1 | 2 | 3;
 
 export interface SceneStudent {
@@ -54,12 +55,6 @@ export function getSceneStudentCount(studentsInCourses: number, activeMembers: n
 }
 
 export type SceneWeaponShares = Record<SceneWeapon, number>;
-
-const BRANCH_WEAPON: Record<FormBranch, SceneWeapon> = {
-  "Spada Lunga": "long",
-  Staffa: "staff",
-  "Doppia spada corta": "dual",
-};
 
 /**
  * How many members hold each weapon: a member counts for his preferred weapons (shared

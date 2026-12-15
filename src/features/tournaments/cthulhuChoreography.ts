@@ -1,13 +1,15 @@
 import { hitSeal, RECOVERY_MS } from "../../game/cthulhuRitual";
 import type { CthulhuTiming } from "../../game/types";
-import { decisive, decisiveMs, STRIKES, type BoutStrike } from "../arena/boutChoreography";
-import { athletePose } from "../people/athleteShape";
-import { gestureDistance, gesturePose, type Gesture } from "./cthulhuGestures";
+import { applyBoutEvent, decisive, decisiveMs, startBoutView, STRIKES, type BoutStrike } from "../arena/boutChoreography";
+import { boutLayout } from "../arena/boutGeometry";
+import { NOVICE } from "../people/athleteMotion";
+import { POSES } from "../people/athletePoses";
+import type { Gesture } from "../people/athleteGestures";
 import { DUEL_LEFT, DUEL_RIGHT } from "./finalDuelTimeline";
 
 type Point = { x: number; y: number };
 const stage = { left: 0, right: DUEL_RIGHT - DUEL_LEFT };
-const [hx, hy, gx, gy] = athletePose(0, 1, "guard").blade!;
+const [hx, hy, gx, gy] = POSES.stance(0, 1, "guard").blade!;
 export const PREPARE_MS = 320;
 
 // Le stesse pose, lo stesso passo e lo stesso punto di contatto di «Guarda la finale».
@@ -18,9 +20,14 @@ function recordMove(strike: BoutStrike) {
   const frames: Point[] = [];
   let distance = 0;
   let contact: Point = { x: 0, y: 0 };
-  decisive((_, event) => {
-    if (event.type === "move" && event.steps[0]) distance = event.steps[0];
-    if (event.type === "pose" && event.side === "a" && event.pose.tip) frames.push(event.pose.tip);
+  let view = startBoutView();
+  decisive((t, event) => {
+    view = applyBoutEvent(view, { t, ...event });
+    if (event.type === "pose" && event.side === "a" && event.pose.sweep !== undefined) {
+      const { steps, tips } = boutLayout(stage, [NOVICE, NOVICE], view);
+      distance = steps[0];
+      frames.push(tips.a!);
+    }
     if (event.type === "effect" && event.effect.kind === "touch") contact = event.effect;
   }, stage, 0, duration, assault);
   return { frames, distance, contact, duration };
@@ -32,7 +39,7 @@ const moves = STRIKES.map(recordMove);
 const leap = (move: Motion): RitualMove => ({ ...move, leap: true, duration: 390 });
 const exchange = (move: Motion): RitualMove => ({ ...move, opening: moves[2], duration: 420 });
 function variation(gesture: Gesture, motion: Motion, duration = 400): RitualMove {
-  return { ...motion, gesture, duration, distance: gestureDistance(gesture, motion.contact) };
+  return { ...motion, gesture, duration, distance: POSES.gestureDistance(gesture, motion.contact) };
 }
 
 const overhead = variation("overhead", moves[4], 420);
@@ -119,7 +126,7 @@ export function actionPose(move: RitualMove, timing: CthulhuTiming | undefined, 
   const step = together ? 0 : frame.step * (1 - reset);
   const strength = frame.step / move.distance * (1 - reset);
   if (move.gesture) {
-    const pose = gesturePose(move.gesture, frame.progress, reset, balance, together ? 0 : frame.distance, !!success);
+    const pose = POSES.gesture(move.gesture, frame.progress, reset, balance, together ? 0 : frame.distance, !!success);
     return { ...pose, strength, step, jump: 0, contact: frame.contact };
   }
   const target = rotate({ x: gx, y: gy }, frame.target, timing ? 1 - reset : smooth(elapsed / PREPARE_MS));

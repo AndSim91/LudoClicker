@@ -110,15 +110,30 @@ describe("Guarda la finale (4.3)", () => {
     const base = result(true);
     const bestOfFive: TournamentResult = {
       ...base,
+      participants: [{ ...base.participants[0], knownFormIds: ["form-1", "form-2"] }, base.participants[1]],
       matches: [{ ...base.matches[0], arenaScoreA: 3, arenaScoreB: 2, assaults: "ababa" }],
     };
     render(<FinalDuelLayer result={bestOfFive} onClose={vi.fn()} />);
     expect(document.querySelector(".fd-arena")).not.toBeNull();
+    const uniforms = () => [...document.querySelectorAll(".fd-arena [data-uniform]")].map((node) => node.getAttribute("data-uniform"));
+    expect(uniforms()).toEqual(["initiate", "academic"]);
+    expect(document.querySelector(".fd-judge .judge-uniform")).not.toBeNull();
     expect(screen.getByText("al meglio dei 5")).toBeVisible();
     expect(screen.queryByText(/vince la finale/)).toBeNull();
     act(() => vi.advanceTimersByTime(30_000));
+    expect(uniforms()).toEqual(["initiate", "academic"]);
     expect(screen.getByText("Niccolò Prova vince la finale 3 a 2")).toBeVisible();
     vi.useRealTimers();
+  });
+
+  it("usa il ramo registrato per la finale anche a parità di Forme conseguite", () => {
+    const final = result(true);
+    const knownFormIds = ["form-4-long", "form-4-double", "form-4-staff"] as const;
+    final.participants[0] = { ...final.participants[0], knownFormIds: [...knownFormIds], weapon: "Doppia spada corta" };
+    final.participants[1] = { ...final.participants[1], knownFormIds: [...knownFormIds], weapon: "Staffa" };
+    const { container } = render(<FinalDuelLayer result={final} onClose={vi.fn()} />);
+    expect(container.querySelectorAll('.fd-arena [data-form="4"] .sport-light.is-dual')).toHaveLength(2);
+    expect(container.querySelectorAll('.fd-arena [data-form="4"] .sport-light.is-staff')).toHaveLength(1);
   });
 
   it("closes with Esc or Chiudi and leads to the results", () => {

@@ -14,8 +14,8 @@ const CARD_FILL: Record<GymCard, string> = { style: "url(#gym-checker)", white: 
 
 /**
  * One of the two judges at the edge of the Arena (from 500 iscritti). The one
- * with the phone sits on a chair and raises the chequered Style card, the one
- * in the Order's blue T-shirt stands and raises the white or the yellow card; a
+ * with the phone sits on a chair and raises the chequered Style card, the other
+ * stands and raises the white or the yellow card. Both wear blue. A
  * card exists only while it is raised. The figure comes from judgeShape.ts.
  */
 function GymJudge({
@@ -54,12 +54,6 @@ function GymJudge({
           prefix="gym-judge"
           reading={reads}
           cardArm={!raised}
-          wear={kind === "shirt" ? (
-            <>
-              <path className="gym-judge-shirt" d={`M${x - 6} 106 H${x + 6} L${x + 12} 113 L${x + 8} 116 L${x + 6} 114 V128 H${x - 6} V114 L${x - 8} 116 L${x - 12} 113 Z`} />
-              <path className="gym-judge-mark" d={`M${x + 2} 110 V115`} />
-            </>
-          ) : null}
         />
       </g>
       {raised ? (

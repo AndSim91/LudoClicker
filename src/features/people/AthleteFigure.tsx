@@ -1,0 +1,187 @@
+import type { CSSProperties, ReactNode } from "react";
+import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose } from "./athleteShape";
+import type { AthleteUniform } from "./athleteUniform";
+import type { FighterBody } from "./fighterBodies";
+import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
+import { SportLight } from "./AthleteLights";
+
+const SHIRT = "#211f25";
+const SEAM = "#11131d";
+const EDGE = "var(--kit-edge, #596372)";
+
+/** La maglietta e la giacca hanno lo stesso punto di appoggio delle spalle dell'omino. */
+export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
+  x: number;
+  uniform: AthleteUniform;
+  facing: 1 | -1;
+  freeArm?: boolean;
+  twinColor?: string;
+}) {
+  return (
+    <g transform={`translate(${x} 0) scale(${facing} 1)`} data-uniform={uniform === "novice" || uniform === "initiate" ? uniform : "academic"}>
+      {freeArm && (
+        <g className={twinColor ? "athlete-twin-arm" : "athlete-free-arm"}>
+          <AthleteArm arm={[[-5.5, 107], [-11, 115], [-12, 124]]} uniform={uniform} back />
+          {twinColor && <SportLight kind="dual" x={-12} y={124} angle={-39} color={twinColor} />}
+        </g>
+      )}
+      {uniform === "novice" ? (
+        <g strokeLinejoin="round">
+          <path d="M-7 106 Q-7 103 -3.4 103 L0 106.8 3.4 103 Q7 103 7 106 L6 118 7.6 129 H-7.6 L-6 118Z"
+            stroke={EDGE} strokeWidth=".65" fill={SHIRT} />
+          <path d="M-4 103L0 108L4 103 M-7 127H7" stroke={SEAM} strokeWidth=".95" fill="none" />
+          <path d="M-5 119L-1 116L-4 121M6 124L2 122L6 126" fill="#34313b" />
+        </g>
+      ) : (
+        <g transform="scale(.84 1)">
+          <Uniform x={0} f={1} color={uniform === "initiate" ? "#a08e80" : uniform} pupil />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** La manica segue il primo tratto del braccio. Polso e gomito restano quelli della posa. */
+export function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole" }: {
+  arm: Arm;
+  uniform: AthleteUniform;
+  back?: boolean;
+  joined?: boolean;
+  part?: "whole" | "upper" | "lower";
+}) {
+  const [[sx, sy], [ex, ey], end] = arm;
+  const long = uniform !== "novice";
+  const length = Math.hypot(ex - sx, ey - sy);
+  const angle = Math.atan2(sx - ex, ey - sy) * 180 / Math.PI;
+  const cuff = Math.min(long ? 9.5 : 5, length * (end ? .89 : .58));
+  const width = long ? 4 : 3.25;
+  const [hx, hy] = end ?? arm[1];
+  const upper = `M${sx} ${sy} L${ex} ${ey}`;
+  const lower = `M${ex} ${ey} L${hx} ${hy}`;
+  const path = !end || part === "upper" ? upper : part === "lower" ? lower
+    : `M${sx} ${sy} L${ex + (sx - ex) * .28} ${ey + (sy - ey) * .28} Q${ex} ${ey} ${ex + (hx - ex) * .28} ${ey + (hy - ey) * .28} L${hx} ${hy}`;
+  return (
+    <g className={back ? "athlete-arm is-far" : "athlete-arm is-near"} strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} stroke={back ? "#35566a" : "#54738a"} strokeWidth="5.45" fill="none" />
+      <path d={path} stroke={ATHLETE_INK} strokeWidth="4.65" fill="none" />
+      {part !== "lower" && <g className="athlete-sleeve" transform={`translate(${sx} ${sy}) rotate(${angle})`}>
+        <path d={`M-3.1 0 C-3.1 -4.5 3.1 -4.5 3.1 0 L${width} ${cuff} Q0 ${cuff + .9} ${-width} ${cuff}Z`}
+          fill={back ? "#191820" : "#2b2830"} stroke={back ? "#555867" : EDGE} strokeWidth=".6" />
+        <path d={`M${.4 - width} ${cuff - 1} q${width - .4} .8 ${2 * width - .8} 0`} fill="none" stroke={SEAM} strokeWidth=".55" />
+        {long && !back && <LudoLogo x={0} y={cuff / 2 - .7} h={Math.min(6.8, cuff - .5)} />}
+      </g>}
+      {part !== "upper" && <circle className="athlete-hand" cx={hx} cy={hy} r="2.7" fill={ATHLETE_INK}
+        stroke={joined ? "var(--kit-light, #8198a8)" : "#68889d"} strokeWidth=".52" />}
+    </g>
+  );
+}
+
+/** Ogni mano porta sempre la sua luce. Una rientra mentre l'altra avanza. */
+export function DualArm({ arm, uniform, back, active, color, angle, facing }: {
+  arm: Arm; uniform: AthleteUniform; back: boolean; active: boolean; color: string; angle: number; facing: number;
+}) {
+  const [sx, sy] = arm[0];
+  const [hx, hy] = arm[2]!;
+  const folded = `translateX(${-10 * facing}px) rotate(${70 * facing}deg)`;
+  const raised = `rotate(${angle}deg)`;
+  const lowered = `rotate(${-112 * facing}deg)`;
+  return (
+    <g className="dual-arm" data-active={active} data-hand={back ? "far" : "near"}
+      style={{ transformOrigin: `${sx}px ${sy}px`, transform: active ? "none" : folded,
+        "--folded-arm": folded, "--raised-wrist": raised, "--lowered-wrist": lowered } as CSSProperties}>
+      <AthleteArm arm={arm} uniform={uniform} back={back} />
+      <g transform={`translate(${hx} ${hy})`}>
+        <g className="dual-wrist" style={{ transform: active ? raised : lowered }}>
+          <SportLight kind="dual" x={0} y={0} angle={0} color={color} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** Il busto copre la spalla lontana. La manica in primo piano porta il simbolo. */
+export function AthleteArms({ shape, uniform, children, twin }: {
+  shape: Pick<AthletePose, "arms" | "joined">;
+  uniform: AthleteUniform;
+  children?: ReactNode;
+  twin?: { color: string; facing: number; alternate: boolean; angle: number };
+}) {
+  const [near, far] = shape.joined ? [shape.arms[1], shape.arms[0]] : shape.arms;
+  if (twin) return (
+    <g className="athlete-arms">
+      <DualArm arm={near} uniform={uniform} {...twin} back active={twin.alternate} />
+      {children}
+      <DualArm arm={near} uniform={uniform} {...twin} back={false} active={!twin.alternate} />
+    </g>
+  );
+  return (
+    <g className="athlete-arms" data-joined={shape.joined || undefined}>
+      {far && <AthleteArm arm={far} uniform={uniform} back joined={shape.joined} />}
+      {children}
+      <AthleteArm arm={near} uniform={uniform} joined={shape.joined} />
+    </g>
+  );
+}
+
+/** Variante della stessa gamba quando il piede arretrato è appoggiato a terra. */
+function KneelingTrousers({ x, facing }: { x: number; facing: 1 | -1 }) {
+  return (
+    <g transform={`translate(${x} 0) scale(${facing} 1)`}>
+      <path d="M-15 150H-4L0 134L10 137L9 150" fill="none" stroke={SHIRT} strokeWidth="8" strokeLinejoin="round" />
+      <path d="M-15 147V153M6 150H13" stroke="#eef3f6" strokeWidth="2.4" strokeLinecap="round" />
+      <LudoLogo x={9.5} y={144} h={7} />
+    </g>
+  );
+}
+
+/** Durante la rotolata si vedono le ginocchia raccolte e i talloni sotto il bacino. */
+export function TuckedTrousers({ x, facing }: { x: number; facing: 1 | -1 }) {
+  return (
+    <g className="athlete-tuck" opacity="0" transform={`translate(${x} 0) scale(${facing} 1)`} strokeLinejoin="round">
+      <path d="M-5 129 L9 126 L3 140" fill="none" stroke="#15151c" strokeWidth="8" />
+      <path d="M0 129 L14 123 L10 137" fill="none" stroke={SHIRT} strokeWidth="8" />
+      <path d="M-1 139 L6 142 M7 136 L14 138" stroke="#eef3f6" strokeWidth="2.4" strokeLinecap="round" />
+      <LudoLogo x={12} y={131} h={7} angle={16} />
+    </g>
+  );
+}
+
+/** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
+export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinColor, alternate }: {
+  x: number;
+  facing: 1 | -1;
+  shape: AthletePose;
+  uniform: AthleteUniform;
+  body?: FighterBody;
+  rolling?: boolean;
+  twinColor?: string;
+  alternate?: boolean;
+}) {
+  const [hx, hy] = shape.head;
+  const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
+  const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
+  const [bx, by, tx, ty] = shape.blade;
+  const twin = twinColor && alternate !== undefined
+    ? { color: twinColor, facing, alternate, angle: Math.atan2(tx - bx, by - ty) * 180 / Math.PI } : undefined;
+  return (
+    <g className="athlete-figure">
+      {body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
+        <g className={body ? undefined : "athlete-step"}>
+          <Trousers x={x} stance={shape.stance} />
+        </g>
+      )}
+      {rolling && <TuckedTrousers x={x} facing={facing} />}
+      <AthleteArms shape={shape} uniform={uniform} twin={twin}>
+        <g className={body ? undefined : "athlete-torso"}>
+          <g transform={`translate(0 ${dip}) rotate(${tilt} ${x} 128)`}>
+            <path d={`M${x} 100V106`} stroke={ATHLETE_INK} strokeWidth="5" />
+            <AthleteTop x={x} uniform={uniform} facing={facing} freeArm={!twin && shape.arms.length === 1} twinColor={twinColor} />
+          </g>
+        </g>
+      </AthleteArms>
+      <g className={body ? undefined : "athlete-torso"}>
+        <circle className="athlete-head" cx={hx} cy={hy} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".55" />
+      </g>
+    </g>
+  );
+}

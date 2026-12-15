@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { InstructorScene } from "./InstructorScene";
+import { athleteProfile, NOVICE } from "./athleteMotion";
 
 const props = {
   activeMembers: 600,
@@ -13,6 +14,36 @@ const props = {
 };
 
 describe("InstructorScene", () => {
+  it("in Forma 1 allievi e istruttore muovono insieme le due mani", () => {
+    const { container } = render(<InstructorScene {...props} studentsInCourses={2}
+      weaponShares={{ long: 0, staff: 5, dual: 5 }} profiles={[NOVICE, NOVICE]} />);
+    expect(container.querySelectorAll('.iscene-arm.k1[data-joined="true"] .athlete-hand')).toHaveLength(6);
+    expect(container.querySelector(".iscene-staff, .athlete-free-arm")).toBeNull();
+  });
+
+  it("mantiene il braccio libero a lezione di Forma 4 lunga anche se il campione della scuola è misto", () => {
+    const profile = athleteProfile(["form-3-long"], "a", "form-4-long");
+    const { container } = render(<InstructorScene {...props} studentsInCourses={1}
+      weaponShares={{ long: 0, staff: 0, dual: 5 }} profiles={[profile]} />);
+    expect(container.querySelector(".iscene-arm.is-back, .iscene-arm[data-joined]")).toBeNull();
+    expect(container.querySelectorAll(".athlete-free-arm")).toHaveLength(1);
+  });
+
+  it("il ramo scelto vale per allievi e istruttore senza cambiare la Forma", () => {
+    const profiles = [
+      athleteProfile([], "a", "form-4-staff"),
+      athleteProfile([], "b", "form-3-double"),
+      athleteProfile([], "c", "form-5-double"),
+    ];
+    const { container } = render(<InstructorScene {...props} studentsInCourses={3} profiles={profiles}
+      weaponShares={{ long: 1, staff: 0, dual: 0 }} />);
+    expect(container.querySelectorAll('[data-form="4"] .iscene-staff .sport-glow')).toHaveLength(4);
+    for (const form of [3, 5]) {
+      expect(container.querySelectorAll(`[data-form="${form}"] .sport-light.is-dual`)).toHaveLength(2);
+    }
+    expect(container.querySelectorAll(".athlete-tuck")).toHaveLength(2);
+  });
+
   it("draws up to eight students on two rows, with the members' weapons, and the instructor in green", () => {
     const { container } = render(<InstructorScene {...props} studentsInCourses={30} />);
     expect(container.querySelectorAll(".iscene-box:not(.iscene-bulb)")).toHaveLength(9);
