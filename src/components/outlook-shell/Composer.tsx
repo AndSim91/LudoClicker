@@ -32,7 +32,7 @@ function InvitationProgress({ state }: { state?: GameState }) {
   return (
     <p className="invitation-progress" role="status">
       <Icon name="flag" />
-      <span>Invia {remaining === 1 ? "l’ultimo invito" : `altri ${remaining} inviti`} per aprire <strong>Eventi</strong>. Le risposte arriveranno dopo il volantinaggio guidato.</span>
+      <span>{remaining === 1 ? "Invia l'ultima email" : `Invia altre ${remaining} email`}</span>
     </p>
   );
 }

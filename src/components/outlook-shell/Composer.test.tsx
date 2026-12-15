@@ -7,7 +7,7 @@ import { Composer } from "./Composer";
 afterEach(() => cleanup());
 
 describe("Composer", () => {
-  it("guides the two remaining invitations in the first school, then leaves room for Events", () => {
+  it("shows only the remaining emails in the first school without revealing what comes next", () => {
     const initial = createInitialState(1_000);
     const draft = (sent: number, schools = 0) => <Composer
       state={{
@@ -19,13 +19,13 @@ describe("Composer", () => {
       onWrite={() => undefined} onSend={() => undefined} onAutomaticSendingChange={() => undefined}
     />;
     const { rerender } = render(draft(1));
-    expect(screen.getByText(/Invia altri 2 inviti/)).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(/^Invia altre 2 email$/);
     rerender(draft(2));
-    expect(screen.getByText(/Invia l’ultimo invito/)).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(/^Invia l'ultima email$/);
     rerender(draft(3));
-    expect(screen.queryByText(/Le risposte arriveranno/)).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
     rerender(draft(1, 1));
-    expect(screen.queryByText(/Le risposte arriveranno/)).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("shows the Redazione pace instead of the draft when emails fly out", () => {
