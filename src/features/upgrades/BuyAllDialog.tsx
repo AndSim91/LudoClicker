@@ -1,6 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
+import type { UpgradeLevels } from "../../game/types";
+import type { getBuyAllPreview } from "../../game/upgradeFlow";
 import { formatCurrency } from "../../shared/formatters";
+import { getBuyAllBenefits } from "./buyAllBenefits";
+
+const VISIBLE_BENEFITS = 4;
+
+function BenefitList({ items }: { items: ReturnType<typeof getBuyAllBenefits> }) {
+  return (
+    <ul>
+      {items.map(({ label, value }) => (
+        <li key={label}><span>{label}</span> <b>{value}</b></li>
+      ))}
+    </ul>
+  );
+}
 
 /**
  * Conferma di «Compra tutto»: il pulsante da solo spenderebbe quasi tutti i
@@ -8,18 +23,28 @@ import { formatCurrency } from "../../shared/formatters";
  * comprare. «Annulla» (o Esc, o un clic sullo sfondo) chiude senza fare nulla.
  */
 export function BuyAllDialog({
-  count,
-  total,
+  plan: { count, total, levels },
+  currentLevels,
+  schoolCount,
+  note,
   remaining,
   onClose,
   onConfirm,
 }: {
-  count: number;
-  total: number;
+  plan: ReturnType<typeof getBuyAllPreview>;
+  currentLevels: UpgradeLevels;
+  schoolCount: number;
+  note: string;
   remaining: number;
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const benefits = useMemo(
+    () => getBuyAllBenefits(currentLevels, levels, schoolCount),
+    [currentLevels, levels, schoolCount],
+  );
+  const extra = benefits.slice(VISIBLE_BENEFITS);
+  const moreRef = useRef<HTMLElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -34,12 +59,14 @@ export function BuyAllDialog({
       }
       if (event.key !== "Tab") return;
 
-      if (event.shiftKey && document.activeElement === cancelButtonRef.current) {
+      const first = moreRef.current ?? cancelButtonRef.current;
+      const last = confirmButtonRef.current?.disabled ? cancelButtonRef.current : confirmButtonRef.current;
+      if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        confirmButtonRef.current?.focus();
-      } else if (!event.shiftKey && document.activeElement === confirmButtonRef.current) {
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        cancelButtonRef.current?.focus();
+        first?.focus();
       }
     };
 
@@ -59,7 +86,7 @@ export function BuyAllDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="buy-all-title"
-        aria-describedby="buy-all-description"
+        aria-describedby={benefits.length ? "buy-all-description buy-all-benefits" : "buy-all-description"}
       >
         <header>
           <span className="buy-all-icon" aria-hidden="true">
@@ -77,9 +104,23 @@ export function BuyAllDialog({
             <strong>{formatCurrency(total)}</strong>. Restano{" "}
             <strong>{formatCurrency(remaining)}</strong>.
           </p>
-          <p className="buy-all-warning">
-            Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.
-          </p>
+          {benefits.length > 0 && (
+            <section className="buy-all-benefits" aria-labelledby="buy-all-benefits-title">
+              <div id="buy-all-benefits">
+                <h3 id="buy-all-benefits-title">Cosa ottieni</h3>
+                <BenefitList items={benefits.slice(0, VISIBLE_BENEFITS)} />
+              </div>
+              {extra.length > 0 && (
+                <details>
+                  <summary ref={moreRef}>
+                    {extra.length === 1 ? "Un altro bonus" : `Altri ${extra.length} bonus`}
+                  </summary>
+                  <BenefitList items={extra} />
+                </details>
+              )}
+            </section>
+          )}
+          <p className="buy-all-warning">{note}</p>
         </div>
 
         <footer>
@@ -95,6 +136,7 @@ export function BuyAllDialog({
             ref={confirmButtonRef}
             type="button"
             className="primary"
+            disabled={count === 0}
             onClick={onConfirm}
           >
             Compra {count} {count === 1 ? "livello" : "livelli"}

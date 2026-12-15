@@ -20,6 +20,7 @@ import {
 } from "./upgradeStatus";
 import { Icon, type IconName } from "../../components/common/Icon";
 import {
+  PERMANENT_UPGRADE_IDS,
   UPGRADE_CATEGORIES,
   UPGRADE_DEFINITIONS,
   areAllFormBranchesUnlocked,
@@ -697,6 +698,7 @@ export function UpgradesView({
     anchor: HTMLButtonElement;
   } | null>(null);
   const [showBuyAllDialog, setShowBuyAllDialog] = useState(false);
+  const closeBuyAllDialog = useCallback(() => setShowBuyAllDialog(false), []);
   const selectedDefinition = selection
     ? UPGRADE_DEFINITIONS.find((definition) => definition.id === selection.upgradeId) ?? null
     : null;
@@ -742,7 +744,10 @@ export function UpgradesView({
     }
   }
   const upgradeBenefits = getUpgradeBenefitsSummary(state);
-  const buyAllPlan = onBuyAllUpgrades ? getBuyAllPreview(state) : { count: 0, total: 0 };
+  const buyAllPlan = onBuyAllUpgrades ? getBuyAllPreview(state) : null;
+  const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
+    ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
+    : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
   const buyCheapest = recommendedUpgrade
     ? () => onBuyUpgrade(recommendedUpgrade.definition.id)
     : undefined;
@@ -753,14 +758,14 @@ export function UpgradesView({
         <Icon name="spark" />
         <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
         <div className="upgrade-header-actions">
-          {onBuyAllUpgrades ? (
+          {buyAllPlan ? (
             <button
               type="button"
               className="upgrade-buy-all"
               onClick={() => setShowBuyAllDialog(true)}
               disabled={buyAllPlan.count === 0}
               aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
-              title={`Dal più economico in su, finché i fondi bastano. Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}. I percorsi segreti restano a te.`}
+              title={`${buyAllNote} Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}.`}
             >
               <Icon name="spark" />
               <span className="upgrade-buy-all-text">
@@ -779,14 +784,16 @@ export function UpgradesView({
           ) : null}
         </div>
       </header>
-      {showBuyAllDialog && onBuyAllUpgrades ? (
+      {showBuyAllDialog && buyAllPlan && onBuyAllUpgrades ? (
         <BuyAllDialog
-          count={buyAllPlan.count}
-          total={buyAllPlan.total}
+          plan={buyAllPlan}
+          currentLevels={state.upgrades}
+          schoolCount={state.network.schoolCount}
+          note={buyAllNote}
           remaining={state.school.euros - buyAllPlan.total}
-          onClose={() => setShowBuyAllDialog(false)}
+          onClose={closeBuyAllDialog}
           onConfirm={() => {
-            setShowBuyAllDialog(false);
+            closeBuyAllDialog();
             onBuyAllUpgrades();
           }}
         />

@@ -64,6 +64,8 @@ export function buyUpgrade(state: GameState, upgradeId: UpgradeId): GameState {
 export interface BuyAllPlan {
   /** Purchases in order, as «Compra tutto» makes them. */
   purchases: UpgradeId[];
+  /** Final levels for the preview, without replaying the purchases. */
+  levels: GameState["upgrades"];
   /** Euros spent. */
   total: number;
   /** The same purchases happen for any balance in [minEuros, maxEuros). */
@@ -85,19 +87,23 @@ export function findCheapestPurchase(
   state: GameState,
   funds = Infinity,
 ): { id: UpgradeId; cost: number } | undefined {
+  return getPurchaseOptions(state, funds).next;
+}
+
+function getPurchaseOptions(state: GameState, funds: number) {
   let cheapest: { id: UpgradeId; cost: number } | undefined;
   let permanent: { id: UpgradeId; cost: number } | undefined;
   for (const definition of BUY_ALL_DEFINITIONS) {
     const cost = getUpgradeCost(definition, state.upgrades[definition.id], state.upgrades);
     // Strictly cheaper: on a tie the earlier node in the catalogue wins, as before.
     const takesCheapest = !cheapest || cost < cheapest.cost;
-    const takesPermanent = isPermanentUpgrade(definition.id) && cost <= funds &&
+    const takesPermanent = isPermanentUpgrade(definition.id) &&
       (!permanent || cost < permanent.cost);
     if (!(takesCheapest || takesPermanent) || !canBuyIgnoringFunds(state, definition)) continue;
     if (takesCheapest) cheapest = { id: definition.id, cost };
     if (takesPermanent) permanent = { id: definition.id, cost };
   }
-  return permanent ?? cheapest;
+  return { next: permanent && permanent.cost <= funds ? permanent : cheapest, permanent };
 }
 
 /** «Il tempo è denaro»: the chosen speed, never above what its level allows. */
@@ -121,17 +127,23 @@ export function getPlayerGameSpeed(state: GameState): number {
 export function planBuyAllUpgrades(state: GameState): BuyAllPlan {
   let levels = state.upgrades;
   let euros = state.school.euros;
+  let maxEuros = Infinity;
   const purchases: UpgradeId[] = [];
   for (;;) {
     const view: GameState = levels === state.upgrades ? state : { ...state, upgrades: levels };
-    const next = findCheapestPurchase(view, euros);
+    const { next, permanent } = getPurchaseOptions(view, euros);
+    const total = state.school.euros - euros;
+    // A permanent level can take priority before the next cheap level fits.
+    if (permanent && permanent.cost > euros) {
+      maxEuros = Math.min(maxEuros, total + permanent.cost);
+    }
     if (!next || next.cost > euros) {
-      const total = state.school.euros - euros;
       return {
         purchases,
+        levels,
         total,
         minEuros: total,
-        maxEuros: total + (next?.cost ?? Infinity),
+        maxEuros: Math.min(maxEuros, total + (next?.cost ?? Infinity)),
       };
     }
     purchases.push(next.id);
@@ -152,6 +164,7 @@ interface CachedBuyAllPlan {
   plan: BuyAllPlan;
   unlocks: GameState["unlocks"];
   schoolCount: number;
+  peakActiveMembers: number;
   secretUpgradeDiscoveries: GameState["secretUpgradeDiscoveries"];
   gadgetProducts: string;
   fameTier: number;
@@ -177,7 +190,7 @@ function getUnlockedGadgetProducts(state: GameState): string {
  * every tick, the plan only when they cross its range or a rule input changes.
  * Keyed on the levels object, which is never modified in place.
  */
-export function getBuyAllPreview(state: GameState): { count: number; total: number } {
+function getCachedBuyAllPlan(state: GameState): BuyAllPlan {
   const euros = state.school.euros;
   const gadgetProducts = getUnlockedGadgetProducts(state);
   const cached = buyAllPlanCache.get(state.upgrades);
@@ -187,20 +200,27 @@ export function getBuyAllPreview(state: GameState): { count: number; total: numb
     euros < cached.plan.maxEuros &&
     cached.unlocks === state.unlocks &&
     cached.schoolCount === state.network.schoolCount &&
+    cached.peakActiveMembers === state.school.peakActiveMembers &&
     cached.secretUpgradeDiscoveries === state.secretUpgradeDiscoveries &&
     cached.gadgetProducts === gadgetProducts &&
     cached.fameTier === getFameTier(state.school.fame)
   ) {
-    return { count: cached.plan.purchases.length, total: cached.plan.total };
+    return cached.plan;
   }
   const plan = planBuyAllUpgrades(state);
   buyAllPlanCache.set(state.upgrades, {
     plan,
     unlocks: state.unlocks,
     schoolCount: state.network.schoolCount,
+    peakActiveMembers: state.school.peakActiveMembers,
     secretUpgradeDiscoveries: state.secretUpgradeDiscoveries,
     gadgetProducts,
     fameTier: getFameTier(state.school.fame),
   });
-  return { count: plan.purchases.length, total: plan.total };
+  return plan;
+}
+
+export function getBuyAllPreview(state: GameState) {
+  const { purchases, total, levels } = getCachedBuyAllPlan(state);
+  return { count: purchases.length, total, levels };
 }

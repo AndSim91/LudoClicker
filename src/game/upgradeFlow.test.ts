@@ -247,6 +247,7 @@ describe("Compra tutto", () => {
     const expected = legacyBuyAll(state);
     const actual = buyAllAffordableUpgrades(state);
     expect(actual.upgrades).toEqual(expected.upgrades);
+    expect(getBuyAllPreview(state).levels).toEqual(actual.upgrades);
     expect(actual.school.euros).toBe(expected.school.euros);
     expect(actual.player.writingPower).toBe(expected.player.writingPower);
   });
@@ -258,8 +259,31 @@ describe("Compra tutto", () => {
     for (const euros of [plan.minEuros, 75_000, plan.maxEuros - 1, plan.maxEuros, plan.minEuros - 1, 1e7]) {
       state = { ...state, school: { ...state.school, euros } };
       const fresh = planBuyAllUpgrades(state);
-      expect(getBuyAllPreview(state)).toEqual({ count: fresh.purchases.length, total: fresh.total });
+      expect(getBuyAllPreview(state)).toEqual({
+        count: fresh.purchases.length,
+        total: fresh.total,
+        levels: fresh.levels,
+      });
     }
+  });
+
+  it("updates the preview as soon as a permanent level takes priority", () => {
+    const initial = funded(24_999);
+    const state = { ...initial, network: { ...initial.network, schoolCount: 1 } };
+    expect(getBuyAllPreview(state).levels["time-is-money"]).toBe(0);
+    const richer = { ...state, school: { ...state.school, euros: 25_000 } };
+    expect(getBuyAllPreview(richer)).toEqual({
+      count: 1,
+      total: 25_000,
+      levels: { ...initial.upgrades, "time-is-money": 1 },
+    });
+  });
+
+  it("includes new sponsors when the school reaches the membership requirement", () => {
+    const state = funded(1e10);
+    expect(getBuyAllPreview(state).levels["sponsor-contracts"]).toBe(0);
+    const larger = { ...state, school: { ...state.school, peakActiveMembers: 1_000 } };
+    expect(getBuyAllPreview(larger).levels["sponsor-contracts"]).toBeGreaterThan(0);
   });
 });
 

@@ -332,9 +332,43 @@ describe("UpgradesView", () => {
     });
     fireEvent.click(button);
     expect(onBuyAllUpgrades).not.toHaveBeenCalled();
-    expect(screen.getByRole("alertdialog", { name: "Comprare tutto?" })).toBeInTheDocument();
+    const dialog = screen.getByRole("alertdialog", { name: "Comprare tutto?" });
+    const benefits = within(dialog).getByRole("region", { name: "Cosa ottieni" });
+    expect(within(benefits).getByText("Caratteri per tasto")).toBeVisible();
+    expect(within(benefits).getByText("+0,8")).toBeVisible();
+    expect(dialog).not.toHaveTextContent("Tastiera comoda");
+    const more = within(benefits).getByText(/^Altri \d+ bonus/);
+    const extra = within(benefits).getByText("Usura delle spade");
+    expect(extra).not.toBeVisible();
+    fireEvent.click(more);
+    expect(extra).toBeVisible();
+    expect(onBuyAllUpgrades).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: `Compra ${count} livelli` }));
     expect(onBuyAllUpgrades).toHaveBeenCalledTimes(1);
+  });
+
+  it("updates the benefits while the dialog is open and lets the player cancel", () => {
+    const initial = createInitialState(1_000);
+    const onBuyAllUpgrades = vi.fn();
+    const view = (euros: number) => (
+      <UpgradesView
+        state={{ ...initial, school: { ...initial.school, euros } }}
+        onBuyUpgrade={() => undefined}
+        onBuyAllUpgrades={onBuyAllUpgrades}
+      />
+    );
+    const { rerender } = render(view(5));
+    fireEvent.click(screen.getByRole("button", { name: /^Compra tutto:/ }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(1);
+    expect(dialog).not.toHaveTextContent("Creatività delle email");
+    rerender(view(11));
+    expect(dialog).toHaveTextContent("Creatività delle email");
+    expect(dialog).not.toHaveTextContent("Controllo ortografico");
+    expect(dialog.querySelector("summary")).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dialog).not.toBeInTheDocument();
+    expect(onBuyAllUpgrades).not.toHaveBeenCalled();
   });
 
   it("disables the recommendation when the balance is insufficient", () => {

@@ -1232,6 +1232,7 @@ svg {
   z-index: var(--z-dialog);
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 20px;
   background: rgb(20 32 46 / 46%);
@@ -1239,7 +1240,10 @@ svg {
 }
 
 .buy-all-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(430px, 100%);
+  max-height: calc(100dvh - 40px);
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
@@ -1285,6 +1289,8 @@ svg {
 }
 
 .buy-all-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px 20px 4px;
 }
 
@@ -1297,6 +1303,51 @@ svg {
 
 .buy-all-content strong {
   color: var(--ink);
+}
+
+.buy-all-benefits {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.buy-all-benefits h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.buy-all-benefits ul {
+  display: grid;
+  gap: 6px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buy-all-benefits li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-muted);
+}
+
+.buy-all-benefits b {
+  flex: none;
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-all-benefits summary {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  color: var(--blue-700);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .buy-all-content .buy-all-warning {
@@ -1338,9 +1389,28 @@ svg {
   background: var(--blue-600);
 }
 
-.buy-all-dialog footer .primary:hover,
+.buy-all-dialog footer .primary:hover:not(:disabled),
 .buy-all-dialog footer .primary:focus-visible {
   background: #115ea3;
+}
+
+@media (max-width: 400px), (max-height: 480px) {
+  .buy-all-backdrop {
+    padding: 10px;
+  }
+
+  .buy-all-dialog {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .buy-all-dialog > header,
+  .buy-all-dialog > footer {
+    padding: 10px 14px;
+  }
+
+  .buy-all-content {
+    padding: 12px 14px 0;
+  }
 }
 
 @keyframes buy-all-backdrop-enter {
