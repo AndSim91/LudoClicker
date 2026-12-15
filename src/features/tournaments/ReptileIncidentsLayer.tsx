@@ -5,6 +5,9 @@ import { findIncidentSlot, INCIDENT_LOCATIONS, INCIDENT_SLOTS } from "./reptileI
 import { calculateReptileMinigameBonus, getReptileBaseResa, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
 import type { ReptileSector } from "../../game/types";
 import { storeIncidentsAttempt as storeAttempt } from "./reptileUi";
+import { ReptileZoneArt } from "./ReptileZoneArt";
+import type { SuperbaEdition } from "../../content/superbaEditions";
+import { superbaTheme } from "./superbaTheme";
 
 /*
  * «La giornata degli imprevisti»: the preside walks the palazzetto from 9 to 19
@@ -122,7 +125,7 @@ export function ReptileIncidentsLayer({
   onPlay,
 }: {
   mode: "play" | "tutorial";
-  superba: boolean;
+  superba?: SuperbaEdition;
   editionId: string;
   sectors: readonly ReptileSector[];
   /** Real collaborators per sector, for the reports. */
@@ -392,6 +395,7 @@ export function ReptileIncidentsLayer({
   return (
     <div
       className={`reptile-view reptile-incidents-layer${superba ? " is-superba" : ""}`}
+      {...superbaTheme(superba)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="reptile-incidents-title"
@@ -402,7 +406,7 @@ export function ReptileIncidentsLayer({
             <small id="reptile-incidents-title">{mode === "tutorial" ? "Tutorial" : mode === "practice" ? "Allenamento" : phase}</small>
             <strong>{formatClock(share)}</strong>
           </div>
-          <div className="reptile-incidents-middle">
+          <div className={`reptile-incidents-middle${run && run.combo >= 5 ? " has-multiplier" : ""}`}>
             <span className="reptile-incidents-time"><i style={{ width: `${timeShare * 100}%` }} /></span>
             <span className="reptile-incidents-combo" aria-hidden="true">
               {Array.from({ length: 15 }, (_, index) => (
@@ -434,10 +438,11 @@ export function ReptileIncidentsLayer({
             return (
               <div
                 key={slot}
-                className={`reptile-incidents-zone${item ? " is-hot" : ""}${hurt ? " is-hurt" : ""}`}
+                className={`reptile-incidents-zone${item && item.kind !== "calm" ? " is-hot" : ""}${hurt ? " is-hurt" : ""}`}
               >
                 {sector ? (
                   <>
+                    <ReptileZoneArt sector={sector} />
                     <span>{REPTILE_SECTOR_LABELS[sector]}</span>
                     <em>{INCIDENT_LOCATIONS[sector]}</em>
                   </>
@@ -453,7 +458,9 @@ export function ReptileIncidentsLayer({
                       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); hit(item.id); }
                     }}
                   >
-                    <span className="reptile-incident-ring"><b>{item.kind === "big" ? item.hp : item.kind === "calm" ? "ok" : "!"}</b></span>
+                    <span className="reptile-incident-ring">
+                      <b>{item.kind === "big" ? item.hp : item.kind === "calm" ? "ok" : item.kind === "urgent" ? "!!" : "!"}</b>
+                    </span>
                     <span>{item.label}<small>{item.who}</small></span>
                   </button>
                 )}

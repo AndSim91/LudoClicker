@@ -11,6 +11,7 @@ import {
 } from "../../game/reptilePreparation";
 import type { GameState, ReptileSector } from "../../game/types";
 import { REPTILE_SECTOR_ICONS, REPTILE_SECTOR_ROLES, formatReptileEuros } from "./reptileUi";
+import { ReptileAssignment, type AssignReptileStaff } from "./ReptileAssignment";
 
 function LoadMeter({ sector }: { sector: ReptileSector }) {
   const maximum = Math.max(...Object.values(REPTILE_BASE_LOADS));
@@ -23,6 +24,7 @@ function LoadMeter({ sector }: { sector: ReptileSector }) {
 }
 
 export function ReptileStaff({ outlook }: { outlook: ReptileOutlook }) {
+  const staffed = outlook.bars.filter((entry) => !entry.stuck).length;
   return (
     <section className="reptile-panel reptile-staff" aria-labelledby="reptile-staff-title">
       <header className="reptile-panel-heading">
@@ -30,6 +32,7 @@ export function ReptileStaff({ outlook }: { outlook: ReptileOutlook }) {
           <span className="reptile-section-kicker">Carico di lavoro</span>
           <h3 id="reptile-staff-title">I settori della scuola</h3>
         </div>
+        <span className="reptile-count-mark">{staffed} / {outlook.bars.length} coperti</span>
       </header>
       <div className="reptile-bars">
         {outlook.bars.map(({ sector, rate, stuck }) => (
@@ -53,12 +56,13 @@ export function ReptileStaff({ outlook }: { outlook: ReptileOutlook }) {
 }
 
 export function ReptilePlanning({
-  state, outlook, onOrganize, onOpenSchool,
+  state, outlook, onOrganize, onOpenSchool, onAssign,
 }: {
   state: GameState;
   outlook: ReptileOutlook;
   onOrganize: () => void;
   onOpenSchool?: () => void;
+  onAssign?: AssignReptileStaff;
 }) {
   const stuck = outlook.bars.filter((entry) => entry.stuck);
   const missing = stuck.map((entry) => REPTILE_SECTOR_LABELS[entry.sector]).join(", ");
@@ -72,7 +76,7 @@ export function ReptilePlanning({
       <header className="reptile-panel-heading">
         <div>
           <span className="reptile-section-kicker">Nuova edizione</span>
-          <h3 id="reptile-organize-title">Prima di prenotare il palazzetto</h3>
+          <h3 id="reptile-organize-title">Prenota il palazzetto</h3>
         </div>
       </header>
       <div className={`reptile-check${stuck.length ? " is-blocked" : ""}`}>
@@ -81,12 +85,10 @@ export function ReptilePlanning({
           <strong>{stuck.length ? `Senza incaricati · ${missing}` : "Tutti i settori sono coperti"}</strong>
           <p>
             {month === undefined
-              ? "Puoi prenotare ora. Il torneo resterà in sospeso finché ci saranno settori scoperti."
-              : `Al ritmo attuale la gara è prevista a luglio dell’anno scolastico ${getSchoolYear(month)}. Se la preparazione ritarda, si passa al luglio successivo.`}
+              ? "Puoi già prenotare. La data resta in sospeso finché ci sono settori scoperti."
+              : `Al ritmo attuale la gara è prevista a luglio dell’anno scolastico ${getSchoolYear(month)}. Se ritardi, slitta di un anno.`}
           </p>
-          {stuck.length > 0 && onOpenSchool && (
-            <button type="button" className="text-button" onClick={onOpenSchool}>Gestisci collaboratori</button>
-          )}
+          {stuck.length > 0 && <ReptileAssignment state={state} missing={stuck} onAssign={onAssign} onOpenSchool={onOpenSchool} />}
         </div>
       </div>
       <div className={`reptile-check${free < required ? " is-warning" : ""}`}>
@@ -94,12 +96,15 @@ export function ReptilePlanning({
         <div>
           <strong>Spade libere oggi · {free} su {required}</strong>
           <p>{free < required
-            ? `${free + 1 === required ? "Ne manca una" : `Ne mancano ${required - free}`}. La gara può svolgersi, ma se mancheranno anche a luglio la resa sarà più bassa.`
+            ? `${free + 1 === required ? "Ne manca una" : `Ne mancano ${required - free}`}. La resa cala solo se il giorno della gara le spade non bastano.`
             : "Hai abbastanza spade per tutte le coppie. Conta la disponibilità il giorno della gara."}</p>
         </div>
       </div>
       <footer className="reptile-booking">
-        <p>Affitto <b>{formatReptileEuros(cost)}</b> · Rimborso in caso di annullamento <b>{formatReptileEuros(refund)}</b></p>
+        <div className="reptile-budget">
+          {state.school.euros >= cost && <span>Dopo l’affitto <b>{formatReptileEuros(state.school.euros - cost)}</b></span>}
+          <span>Se annulli recuperi <b>{formatReptileEuros(refund)}</b></span>
+        </div>
         <button type="button" className="primary" disabled={!canOrganizeReptile(state)} onClick={onOrganize}>
           {stuck.length ? "Organizza comunque" : "Organizza"} · {formatReptileEuros(cost)}
         </button>

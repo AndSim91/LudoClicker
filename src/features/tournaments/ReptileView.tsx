@@ -6,18 +6,21 @@ import { getAvailableSwords } from "../../game/equipment";
 import { useGameSelector } from "../../game/GameStateContext";
 import {
   REPTILE_SECTOR_LABELS,
-  getReptileFameLevel,
   getReptileOutlook,
   getReptileQualityLabel,
-  getReptileTeamCount,
   type ReptileBarOutlook,
   type ReptileOutlook,
 } from "../../game/reptilePreparation";
 import { ReptilePlanning, ReptileStaff } from "./ReptilePlanning";
+import { ReptileDayRewards, ReptileHomeResults } from "./ReptileDayPodium";
 import { ReptileMinigameCard } from "./ReptileMinigameCard";
 import { getReptileWinner } from "../../game/reptileFlow";
-import { getReptileDifficultyMultiplier } from "../../game/reptileSimulation";
+import { ReptileHero } from "./ReptileHero";
+import { OpenTournamentCrest } from "./OpenTournamentCrest";
+import { ReptileAssignment, type AssignReptileStaff } from "./ReptileAssignment";
 import { getReptileTournamentName, isSuperbaTournament } from "../../game/reptileUnlock";
+import { currentSuperbaEdition, getReptileArchive } from "../../game/superbaHistory";
+import { superbaTheme } from "./superbaTheme";
 import type {
   GameState,
   ReptileActiveEdition,
@@ -40,93 +43,16 @@ function whenLabel(currentMonth: number, month: number): string {
   return months > 11 ? `tra ${months} mesi` : `a ${monthLabel(month)}`;
 }
 
-function signed(value: number): string {
-  return `${value >= 0 ? "+" : "−"}${Math.abs(value).toLocaleString("it-IT")}`;
-}
-
-/** One line on where the tournament stands, for the Outlook header. */
-function getHeroStatus(
-  state: GameState,
-  outlook: ReptileOutlook,
-): { label: string; alert?: boolean } | undefined {
-  const reptile = state.tournaments.reptile;
-  if (!reptile.unlocked) return undefined;
-  if (!reptile.activeEdition) return { label: reptile.latestRecap ? "Edizione conclusa" : "Da organizzare" };
-  const stuck = outlook.bars.filter((entry) => entry.stuck);
-  if (stuck.length > 0) {
-    return {
-      label: "In sospeso",
-      alert: true,
-    };
-  }
-  return { label: outlook.complete ? "Pronto per luglio" : "In preparazione" };
-}
-
-function ReptileHero({ state, outlook }: { state: GameState; outlook: ReptileOutlook }) {
-  const reptile = state.tournaments.reptile;
-  const superba = isSuperbaTournament(state);
-  const tournamentName = getReptileTournamentName(state);
-  const level = getReptileFameLevel(reptile.fameXp);
-  const teamCount = reptile.activeEdition?.teamCount ?? getReptileTeamCount(reptile.fameXp);
-  const difficulty = GAME_CONFIG.reptileStandard * getReptileDifficultyMultiplier(state);
-  const { tournamentMonth } = outlook;
-  const dateStatus = !reptile.unlocked ? "Bloccato"
-    : tournamentMonth !== undefined ? "Luglio"
-    : reptile.activeEdition ? "Sospeso" : "Da fissare";
-  const status = getHeroStatus(state, outlook);
-  return (
-    <section className="reptile-hero" aria-labelledby="reptile-title" data-tutorial-region="reptile-hero">
-      {/* Outlook only (06/10): icon tile and status chip of the plain header; hidden in Onde. */}
-      <span className="reptile-hero-tile" aria-hidden="true"><Icon name="trophy" /></span>
-      {status ? <span className={`reptile-hero-status${status.alert ? " is-alert" : ""}`}>{status.label}</span> : null}
-      <div className="reptile-hero-copy">
-        {superba ? (
-          <img className="superba-hero-logo" src="/assets/superba-logo.webp" alt="Logo del Torneo della Superba" />
-        ) : null}
-        <span className="reptile-hero-kicker">Open · {state.school.city}{superba ? " · la Superba" : ""}</span>
-        <h2 id="reptile-title">{tournamentName}</h2>
-        <p>
-          {superba
-            ? "Il Reptile di sempre, con un nome nuovo. Chi la vince scopre un segreto."
-            : "Un torneo a coppie con gironi svizzeri, migliori 16 alla fase finale e sfide alla meglio dei cinque."}
-        </p>
-      </div>
-      <div className="reptile-hero-stats" aria-label={`Metriche del ${tournamentName}`}>
-        <div>
-          <Icon name="spark" />
-          <span>Fama</span>
-          <strong>{reptile.fameXp.toLocaleString("it-IT")}</strong>
-          <small>livello {level}{level < 5 ? ` · prossimo a ${((level + 1) * 500).toLocaleString("it-IT")}` : " · massimo"}</small>
-        </div>
-        <div>
-          <Icon name="people" />
-          <span>Squadre</span>
-          <strong>{teamCount}</strong>
-          <small>{reptile.victories} vittorie della scuola · difficoltà {Math.round(difficulty)}</small>
-        </div>
-        <div data-tutorial-region="reptile-month">
-          <Icon name="calendar" />
-          <span>Torneo</span>
-          <strong>{dateStatus}</strong>
-          <small>
-            {!reptile.unlocked ? "vinci il Nazionale" : tournamentMonth === undefined
-              ? "settori scoperti"
-              : `anno scolastico ${getSchoolYear(tournamentMonth)}${outlook.complete ? "" : " · stima"}`}
-          </small>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function describePeople(entry: ReptileBarOutlook): string {
   if (entry.bar.completedAfterMs !== undefined) {
     return entry.rate.assigned > 0 ? "tornati al lavoro normale" : "completata";
   }
   if (entry.rate.assigned === 0) return "Nessuno assegnato";
-  const parts = [`${entry.rate.assigned} al lavoro`];
-  if (entry.rate.idle > 0) parts.push(`${entry.rate.idle} ${entry.rate.idle === 1 ? "fermo dà" : "fermi danno"} tutto`);
-  if (entry.rate.helpers > 0) parts.push(`${entry.rate.helpers} senza incarico ${entry.rate.helpers === 1 ? "aiuta" : "aiutano"}`);
+  const { assigned, idle, helpers } = entry.rate;
+  const parts = [];
+  if (assigned > idle) parts.push(`${assigned - idle} a metà tempo`);
+  if (idle) parts.push(`${idle} a tempo pieno`);
+  if (helpers) parts.push(`${helpers} in aiuto`);
   return parts.join(" · ");
 }
 
@@ -164,12 +90,14 @@ function PreparationPanel({
   edition,
   outlook,
   onOpenSchool,
+  onAssign,
   onCancel,
 }: {
   state: GameState;
   edition: ReptileActiveEdition;
   outlook: ReptileOutlook;
   onOpenSchool?: () => void;
+  onAssign?: AssignReptileStaff;
   onCancel: () => void;
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -193,7 +121,7 @@ function PreparationPanel({
       </header>
       <div className="reptile-summary">
         <div>
-          <small>{outlook.complete ? "Settori" : "Barre piene"}</small>
+          <small>{outlook.complete ? "Settori" : "Fine preparazione"}</small>
           <strong>
             {outlook.complete
               ? "tornati al lavoro normale"
@@ -224,7 +152,7 @@ function PreparationPanel({
         <div className="reptile-alert is-bad">
           Settori scoperti · {stuck.map((entry) => REPTILE_SECTOR_LABELS[entry.sector]).join(", ")}.
           Assegna almeno un collaboratore a ciascuno per far avanzare la preparazione.
-          {onOpenSchool && <button type="button" className="text-button" onClick={onOpenSchool}>Gestisci collaboratori</button>}
+          <ReptileAssignment state={state} missing={stuck} onAssign={onAssign} onOpenSchool={onOpenSchool} />
         </div>
       )}
       {freeSwords < requiredSwords ? (
@@ -249,15 +177,20 @@ function PreparationPanel({
   );
 }
 
-function RecapPanel({ result, onReplay }: { result: ReptileTournamentResult; onReplay: () => void }) {
+function RecapPanel({ result, logoYear, onReplay }: {
+  result: ReptileTournamentResult;
+  logoYear?: number;
+  onReplay: () => void;
+}) {
   const winner = getReptileWinner(result);
   const teamsById = new Map(result.teams.map((team) => [team.id, team]));
-  const homeCount = result.teams.filter((team) => team.home).length;
   return (
     <section className="reptile-panel" aria-labelledby="reptile-recap-title">
       <header className="reptile-panel-heading">
         <div>
-          <span className="reptile-section-kicker">Edizione dell&apos;anno {result.schoolYear} · conclusa</span>
+          <span className="reptile-section-kicker">
+            {logoYear ? `Superba ${logoYear}` : "Reptile"} · Anno {result.schoolYear} · Edizione conclusa
+          </span>
           <h3 id="reptile-recap-title">Vince {winner.schoolName}</h3>
           <p className="reptile-podium-line">
             {result.podiumTeamIds.slice(0, 3).map((id, index) => {
@@ -271,14 +204,9 @@ function RecapPanel({ result, onReplay }: { result: ReptileTournamentResult; onR
           </p>
         </div>
       </header>
-      <div className="reptile-tiles">
-        <div><small>Resa</small><strong>{result.resa}</strong></div>
-        <div><small>Fama</small><strong>{signed(result.economy.fameDelta)}</strong></div>
-        <div><small>Banchetto</small><strong>{formatCurrency(result.economy.gadgetGross)}</strong></div>
-        <div><small>Follower</small><strong>+{result.economy.followersGained}</strong></div>
-        <div><small>Coppie di casa</small><strong>{homeCount}</strong></div>
-        {result.economy.missingSwords > 0 ? <div><small>Spade mancanti</small><strong>{result.economy.missingSwords}</strong></div> : null}
-      </div>
+      <ReptileHomeResults result={result} />
+      <ReptileDayRewards result={result} />
+      {result.economy.missingSwords > 0 && <p>Spade mancanti · {result.economy.missingSwords}</p>}
       <footer className="reptile-panel-actions">
         <button type="button" className="secondary" onClick={onReplay}>Rivedi il giorno del torneo</button>
       </footer>
@@ -286,19 +214,20 @@ function RecapPanel({ result, onReplay }: { result: ReptileTournamentResult; onR
   );
 }
 
-function HallPanel({ reptile }: { reptile: GameState["tournaments"]["reptile"] }) {
+function HallPanel({ archive }: { archive: ReturnType<typeof getReptileArchive> }) {
   return (
     <section className="reptile-hall-panel" aria-labelledby="reptile-hall-title">
       <header className="reptile-panel-heading">
         <div><span className="reptile-section-kicker">Memoria del torneo</span><h3 id="reptile-hall-title">Albo d&apos;oro</h3></div>
-        <span className="reptile-count-mark">{reptile.hall.length} {reptile.hall.length === 1 ? "edizione" : "edizioni"}</span>
+        <span className="reptile-count-mark">{archive.length} {archive.length === 1 ? "edizione" : "edizioni"}</span>
       </header>
       <div className="reptile-hall-list">
-        {[...reptile.hall].reverse().slice(0, 12).map((entry) => (
-          <div key={`${entry.schoolYear}-${entry.teamId}`}>
-            <b>Anno {entry.schoolYear} · {entry.superba ? "Superba" : "Reptile"}</b>
+        {archive.slice(-12).reverse().map(({ entry, home, edition }) => (
+          <div key={`${entry.schoolYear}-${entry.teamId}`} className={home ? "is-home" : undefined}>
+            <OpenTournamentCrest theme={edition ?? "reptile"} />
+            <b>Anno {entry.schoolYear} · {edition ? `Superba ${edition.year}` : "Reptile"}</b>
             <span>{entry.athleteNames.join(" / ")}</span>
-            <small>{entry.schoolName}</small>
+            <small>{home ? "Casa · " : ""}{entry.schoolName}</small>
           </div>
         ))}
       </div>
@@ -313,6 +242,9 @@ function selectReptileViewState(state: GameState): GameState {
 function haveSameReptileViewState(left: GameState, right: GameState): boolean {
   return left.tournaments.reptile === right.tournaments.reptile &&
     left.network.superbaTournament === right.network.superbaTournament &&
+    left.statistics.career?.previousSuperbaWins === right.statistics.career?.previousSuperbaWins &&
+    left.school.name === right.school.name &&
+    left.school.city === right.school.city &&
     left.school.currentMonth === right.school.currentMonth &&
     left.school.euros === right.school.euros &&
     left.equipment === right.equipment &&
@@ -330,6 +262,7 @@ export function ReptileView({
   state: stateOverride,
   onOrganize,
   onOpenSchool,
+  onAssign,
   onCancel,
   onPlayMinigame,
   onOpenTutorial,
@@ -338,6 +271,7 @@ export function ReptileView({
   state?: GameState;
   onOrganize: () => void;
   onOpenSchool?: () => void;
+  onAssign?: AssignReptileStaff;
   onCancel: () => void;
   onPlayMinigame: () => void;
   onOpenTutorial: () => void;
@@ -347,10 +281,11 @@ export function ReptileView({
   const reptile = state.tournaments.reptile;
   const edition = reptile.activeEdition;
   const outlook = getReptileOutlook(state);
-  const superba = isSuperbaTournament(state);
+  const superba = isSuperbaTournament(state) ? currentSuperbaEdition(state) : undefined;
+  const archive = getReptileArchive(state);
   return (
-    <div className={superba ? "reptile-view is-superba" : "reptile-view"}>
-      <ReptileHero state={state} outlook={outlook} />
+    <div className={superba ? "reptile-view is-superba" : "reptile-view"} {...superbaTheme(superba)}>
+      <ReptileHero state={state} outlook={outlook} superba={superba} />
       <div className="reptile-page">
         {!reptile.unlocked ? (
           <section className="reptile-step-locked">
@@ -363,16 +298,18 @@ export function ReptileView({
         ) : (
           <div className="reptile-page-grid">
             <div className="reptile-column">
-              {!edition && reptile.latestRecap ? <RecapPanel result={reptile.latestRecap} onReplay={onReplayDay} /> : null}
+              {!edition && reptile.latestRecap && (
+                <RecapPanel result={reptile.latestRecap} logoYear={archive.at(-1)?.edition?.year} onReplay={onReplayDay} />
+              )}
               {edition
-                ? <PreparationPanel state={state} edition={edition} outlook={outlook} onOpenSchool={onOpenSchool} onCancel={onCancel} />
-                : <ReptilePlanning state={state} outlook={outlook} onOrganize={onOrganize} onOpenSchool={onOpenSchool} />}
+                ? <PreparationPanel state={state} edition={edition} outlook={outlook} onOpenSchool={onOpenSchool} onAssign={onAssign} onCancel={onCancel} />
+                : <ReptilePlanning state={state} outlook={outlook} onOrganize={onOrganize} onAssign={onAssign} onOpenSchool={onOpenSchool} />}
             </div>
             <div className="reptile-column">
               {edition
                 ? <ReptileMinigameCard state={state} edition={edition} outlook={outlook} onPlay={onPlayMinigame} onTutorial={onOpenTutorial} />
                 : <ReptileStaff outlook={outlook} />}
-              {reptile.hall.length > 0 && <HallPanel reptile={reptile} />}
+              {archive.length > 0 && <HallPanel archive={archive} />}
             </div>
           </div>
         )}

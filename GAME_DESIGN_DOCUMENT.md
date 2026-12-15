@@ -4973,10 +4973,24 @@ terzo posto.
 Risultati e premi si applicano **subito**, all'inizio di luglio o quando
 l'ultima barra si riempie a luglio, anche a gioco chiuso. La scena «il giorno
 del torneo» parte alla prima apertura e si rivede dalla pagina: apertura con un
-timbro per settore e la resa, gironi svizzeri turno per turno, tabellone dai
-quarti al vincitore, podio con resa, Fama, banchetto e follower. «Salta» porta
-al podio; il gioco è in pausa mentre la scena è aperta, e le scene «Momenti»
-aspettano che finisca.
+timbro per settore e la resa, gironi svizzeri turno per turno, tabellone dagli
+ottavi alle finali per il bronzo e per il titolo, poi podio. La classifica
+provvisoria usa gli stessi criteri della simulazione e solo gli incontri già
+disputati. Il filtro «Solo casa» conserva il piazzamento assoluto delle coppie.
+Ogni turno svela i propri punteggi. Nelle due finali si vede anche il percorso
+delle coppie dagli ottavi.
+
+La giornata avanza da sola, salvo con movimento ridotto. Scorrere i risultati,
+filtrare o scegliere una fase mette in pausa la riproduzione. «Indietro» e
+«Avanti» (anche con le frecce) spostano di un turno. «Salta» o Esc portano
+al podio. Il gioco è in pausa mentre la scena è aperta e le scene «Momenti»
+aspettano che finisca. Rivedere la giornata non assegna di nuovo i premi.
+
+Sul podio e nel riepilogo si leggono i piazzamenti e la crescita degli atleti
+di casa, la resa, la variazione effettiva di Fama, i follower e l’incasso del
+banchetto al netto del palazzetto. Le nuove edizioni conservano anche l’importo
+accreditato con i bonus (`economy.gadgetEarned`). Per i salvataggi precedenti
+si indica il saldo di base calcolato dall’importo disponibile (`gadgetGross`).
 
 Ogni atleta di casa nei migliori 16 riceve +1 Arena e +1 Stile permanenti; il
 bonus non si somma: quarto, terzo, secondo e vincitore ricevono +2, +3, +4 e +5
@@ -5031,18 +5045,23 @@ scende e resta anche nelle scuole fondate dopo (`network.superbaTournament`):
 lì, una volta sbloccato l'Open con la vittoria nazionale in Arena e Stile, è già
 la Superba.
 
-La Superba segue tutte le regole del Reptile (barre, giornata degli imprevisti,
-fase svizzera, tabellone, premi, fama e difficoltà) con due differenze:
+La Superba mantiene le regole del Reptile per preparazione, imprevisti, fase
+svizzera, tabellone, premi, fama e difficoltà. Cambiano i seguenti aspetti.
 
 - nome «Torneo della Superba» nella scheda Tornei, nei messaggi e nel recap;
   nell'albo d'oro ogni edizione indica se era Reptile o Superba;
-- grafica completamente diversa in Onde (in Outlook vedi § 20.6.1): il verde del Reptile lascia il posto alla
-  vetrata del logo del torneo (rossi e arancioni del tramonto, blu notte e teal
-  del mare di Genova, sabbia della Lanterna, oro), con il logo nell'intestazione,
-  lo sfondo a vetrata (`public/assets/superba-glass.svg`, logo
-  `superba-logo.webp`), bordi neri a piombo e titoli con carattere classico
-  (`.reptile-view.is-superba` in `tournaments.css`, che vale anche per la
-  giornata degli imprevisti e il giorno del torneo);
+- grafica in Onde tratta dallo [storico ufficiale](https://torneodellasuperba.vercel.app/#storia).
+  La vittoria al Reptile apre **La Superba Stellata 2024**. La prima vittoria
+  alla Superba sblocca **Mosaico 2025**, la seconda **Vetrata 2026**.
+  Il logo resta sull’ultima edizione disponibile. Contano i titoli della
+  scuola e di quelle precedenti, anche dopo una fondazione. L’anno del logo
+  è indipendente dall’anno scolastico. «Storia dei loghi» permette di
+  sfogliare tutti i disegni senza cambiare quello in uso.
+  La scheda Open e gli imprevisti usano il logo corrente. L’albo e il replay
+  conservano quello della gara giocata (`logoYear`). Per i salvataggi che
+  ne sono privi il gioco ricostruisce la sequenza dalle vittorie registrate.
+  Le edizioni sono in `src/content/superbaEditions.ts`. Outlook conserva
+  la testata sobria descritta al § 20.6.1.
 - se vince un team di Genova, si scopre il Percorso Segreto **Corso X** (10.9),
   acquistabile a 1 €.
 

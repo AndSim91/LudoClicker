@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "../../components/common/Icon";
+import { SUPERBA_EDITIONS, type SuperbaEdition } from "../../content/superbaEditions";
+import { superbaTheme } from "./superbaTheme";
 import { getReptileQualityLabel, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
-import type { ReptileSector, ReptileTeam, ReptileTournamentResult } from "../../game/types";
-import { formatReptileEuros as formatCurrency, reptileTeamLabel } from "./reptileUi";
+import type { ReptileSector, ReptileTournamentResult } from "../../game/types";
+import { motionReduced } from "../../shared/motion";
+import { KnockoutScene, SwissScene } from "./ReptileDayMatches";
+import { ReptileDayPodium } from "./ReptileDayPodium";
+import { dayFrames } from "./reptileDay";
+import { formatReptileEuros as formatCurrency } from "./reptileUi";
 
-/*
- * The tournament day, already played: four short scenes (opening with the
- * sector stamps and the resa, the Swiss rounds, the bracket, the podium).
- * «Salta» jumps to the podium; nothing here changes the game.
- */
-
-const SCENE_MS = [5_200, 4_600, 4_400];
 const STAMP_SECTORS: readonly ReptileSector[] = ["social", "events", "equipment", "instructors", "gadget"];
 
 function stampLine(sector: ReptileSector, result: ReptileTournamentResult): string {
@@ -22,197 +22,151 @@ function stampLine(sector: ReptileSector, result: ReptileTournamentResult): stri
       : `${result.economy.usedSchoolSwords} spade cariche, arene col nastro nuovo`;
   }
   if (sector === "instructors") return quality >= 60 ? "Arbitri pronti, nessun ricorso serio" : "Arbitri presi all'ultimo momento";
-  return `${formatCurrency(result.economy.gadgetGross)} al banchetto`;
+  return `${formatCurrency(result.economy.gadgetEarned ?? result.economy.gadgetGross)} al banchetto`;
 }
 
-function SwissScene({ result, teamsById }: { result: ReptileTournamentResult; teamsById: Map<string, ReptileTeam> }) {
-  const [round, setRound] = useState(1);
-  useEffect(() => {
-    if (round >= result.swissRounds) return;
-    const timer = window.setTimeout(() => setRound((value) => value + 1), 3_800 / result.swissRounds);
-    return () => window.clearTimeout(timer);
-  }, [round, result.swissRounds]);
-  const shown = useMemo(() => {
-    const final = result.standings.slice(0, 8).map((entry) => entry.teamId);
-    const home = result.standings.filter((entry) => teamsById.get(entry.teamId)?.home).slice(0, 3).map((entry) => entry.teamId);
-    return [...new Set([...final, ...home])].slice(0, 10);
-  }, [result.standings, teamsById]);
-  const wins = new Map<string, number>(shown.map((id) => [id, 0]));
-  for (const match of result.matches) {
-    if (match.phase !== "swiss" || match.round > round || !wins.has(match.winnerId)) continue;
-    wins.set(match.winnerId, (wins.get(match.winnerId) ?? 0) + 1);
-  }
-  const ordered = [...shown].sort((left, right) => (wins.get(right) ?? 0) - (wins.get(left) ?? 0));
+function Opening({ result, city }: { result: ReptileTournamentResult; city: string }) {
+  const homeCount = result.teams.filter((team) => team.home).length;
+  const sectors = STAMP_SECTORS.filter((sector) => result.sectorQualities[sector] !== undefined);
   return (
     <>
-      <span className="reptile-section-kicker">Gironi svizzeri</span>
-      <h3>Turno {round} di {result.swissRounds}</h3>
-      <ol className="reptile-day-standings">
-        {ordered.map((id, index) => {
-          const team = teamsById.get(id);
-          return (
-            <li key={id} className={team?.home ? "is-home" : ""}>
-              <b>{index + 1}</b>
-              <span>{reptileTeamLabel(team)} <small>{team?.schoolName}</small></span>
-              <span>{wins.get(id)}–{round - (wins.get(id) ?? 0)}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </>
-  );
-}
-
-function BracketScene({ result, teamsById }: { result: ReptileTournamentResult; teamsById: Map<string, ReptileTeam> }) {
-  const [revealed, setRevealed] = useState(1);
-  useEffect(() => {
-    if (revealed >= 4) return;
-    const timer = window.setTimeout(() => setRevealed((value) => value + 1), 950);
-    return () => window.clearTimeout(timer);
-  }, [revealed]);
-  const quarterfinals = result.matches.filter((match) => match.phase === "quarterfinal");
-  const semifinals = result.matches.filter((match) => match.phase === "semifinal");
-  const final = result.matches.find((match) => match.phase === "final");
-  const columns: string[][] = [
-    quarterfinals.flatMap((match) => [match.teamAId, match.teamBId]),
-    semifinals.flatMap((match) => [match.teamAId, match.teamBId]),
-    final ? [final.teamAId, final.teamBId] : [],
-    [result.podiumTeamIds[0]],
-  ];
-  const labels = ["Quarti di finale", "Semifinali", "Finale", "Vincitori"];
-  return (
-    <>
-      <span className="reptile-section-kicker">Fase finale</span>
-      <h3>{labels[revealed - 1]}</h3>
-      <div className="reptile-day-bracket">
-        {columns.map((ids, column) => (
-          <div key={labels[column]} className="reptile-day-bracket-column">
-            {ids.map((id) => {
-              const team = teamsById.get(id);
-              return (
-                <span key={`${column}-${id}`} className={`${column < revealed ? "is-in" : ""}${team?.home ? " is-home" : ""}`}>
-                  {reptileTeamLabel(team)}
-                </span>
-              );
-            })}
-          </div>
-        ))}
+      <div className="reptile-round-heading">
+        <h3>Palazzetto di {city}</h3>
+        <span>{result.teamCount} coppie in gara · {homeCount} di casa</span>
       </div>
+      <div className="reptile-day-stamps">
+        {sectors.map((sector) => (
+          <span key={sector} className="reptile-day-stamp">
+            <b>{REPTILE_SECTOR_LABELS[sector]} · {getReptileQualityLabel(result.sectorQualities[sector] ?? 0)}</b>
+            <small>{stampLine(sector, result)}</small>
+          </span>
+        ))}
+        {result.minigameBonusPercent > 0 && (
+          <span className="reptile-day-stamp is-gold">
+            <b>Imprevisti +{result.minigameBonusPercent}%</b>
+            <small>Il preside ha tenuto il palazzetto</small>
+          </span>
+        )}
+      </div>
+      <strong className="reptile-day-resa">
+        {result.resa}<small>resa del torneo · {getReptileQualityLabel(result.resa)}</small>
+      </strong>
     </>
   );
 }
 
-export function ReptileDayLayer({
-  result,
-  superba,
-  city,
-  onClose,
-}: {
+const SECTIONS = ["Apertura", "Gironi", "Finali", "Podio"] as const;
+
+/** Only the replay cursor changes. Prizes were paid when the tournament ended. */
+export function ReptileDayLayer({ result, superba = result.superba ? SUPERBA_EDITIONS[0] : undefined, city, onClose }: {
   result: ReptileTournamentResult;
-  superba: boolean;
+  superba?: SuperbaEdition;
   city: string;
   onClose: () => void;
 }) {
-  const [scene, setScene] = useState(0);
-  const [stamps, setStamps] = useState(0);
-  const teamsById = useMemo(() => new Map(result.teams.map((team) => [team.id, team])), [result.teams]);
-  const name = result.superba ? "Torneo della Superba" : "Torneo Reptile";
-  const homeCount = result.teams.filter((team) => team.home).length;
-  const sectors = STAMP_SECTORS.filter((sector) => result.sectorQualities[sector] !== undefined);
-  const winner = teamsById.get(result.podiumTeamIds[0]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const frames = useMemo(() => dayFrames(result.swissRounds), [result.swissRounds]);
+  const teams = useMemo(() => new Map(result.teams.map((team) => [team.id, team])), [result.teams]);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(motionReduced);
+  const [homeOnly, setHomeOnly] = useState(false);
+  const last = frames.length - 1;
+  const frame = frames[index];
+  const podium = index === last;
+  const name = superba ? "Torneo della Superba" : "Torneo Reptile";
+  const pause = () => setPaused(true);
+
+  function seek(target: number) {
+    setIndex(Math.max(0, Math.min(last, target)));
+    pause();
+  }
 
   useEffect(() => {
-    if (scene >= SCENE_MS.length) return;
-    const timer = window.setTimeout(() => setScene((value) => value + 1), SCENE_MS[scene]);
-    return () => window.clearTimeout(timer);
-  }, [scene]);
-
-  useEffect(() => {
-    if (scene !== 0 || stamps > sectors.length + 1) return;
-    const timer = window.setTimeout(() => setStamps((value) => value + 1), stamps === 0 ? 300 : 380);
-    return () => window.clearTimeout(timer);
-  }, [scene, sectors.length, stamps]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (scene >= 3) onClose();
-      else setScene(3);
+    const element = dialog.current!;
+    element.showModal();
+    const onVisibility = () => { if (document.hidden) setPaused(true); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      element.close();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, scene]);
+  }, []);
+
+  useEffect(() => {
+    if (paused || podium) return;
+    const timer = window.setTimeout(() => setIndex(index + 1), frame.ms);
+    return () => window.clearTimeout(timer);
+  }, [frame.ms, index, paused, podium]);
 
   return (
-    <div
+    <dialog
+      ref={dialog}
       className={`reptile-view reptile-day-layer${superba ? " is-superba" : ""}`}
-      role="dialog"
-      aria-modal="true"
+      {...superbaTheme(superba)}
       aria-labelledby="reptile-day-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (podium) onClose();
+        else seek(last);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        seek(index + (event.key === "ArrowRight" ? 1 : -1));
+      }}
     >
-      <div className="reptile-day-stage">
+      <div className="reptile-day-stage" data-paused={paused}>
         <header className="reptile-day-top">
-          <span className="reptile-day-dots" aria-hidden="true">
-            {[0, 1, 2, 3].map((index) => <i key={index} className={index <= scene ? "is-on" : ""} />)}
-          </span>
-          <span id="reptile-day-title" className="reptile-section-kicker">{name} · luglio, anno {result.schoolYear}</span>
-          {scene < 3
-            ? <button type="button" className="secondary" onClick={() => setScene(3)}>Salta</button>
-            : <button type="button" className="primary" onClick={onClose}>Torna al gioco</button>}
+          <div id="reptile-day-title">
+            {superba && <img src={superba.logo} alt="" />}
+            <Icon name="trophy" />
+            <b>{name}{superba && ` ${superba.year}`}</b>
+            <span>Luglio · Anno {result.schoolYear}</span>
+          </div>
+          {podium
+            ? <button type="button" className="primary" onClick={onClose}>Torna al gioco</button>
+            : <button type="button" className="secondary" onClick={() => seek(last)}>Salta <Icon name="fast-forward" /></button>}
         </header>
-        <div key={scene} className="reptile-day-scene">
-          {scene === 0 ? (
-            <>
-              <span className="reptile-section-kicker">Palazzetto di {city}</span>
-              <h3>{result.teamCount} squadre, {homeCount === 0 ? "nessuna" : homeCount} di {city}</h3>
-              <div className="reptile-day-stamps">
-                {sectors.map((sector, index) => (
-                  <span key={sector} className={`reptile-day-stamp${index < stamps ? " is-in" : ""}`}>
-                    <b>{REPTILE_SECTOR_LABELS[sector]} · {getReptileQualityLabel(result.sectorQualities[sector] ?? 0)}</b>
-                    <small>{stampLine(sector, result)}</small>
-                  </span>
-                ))}
-                {result.minigameBonusPercent > 0 ? (
-                  <span className={`reptile-day-stamp is-gold${stamps > sectors.length ? " is-in" : ""}`}>
-                    <b>Imprevisti +{result.minigameBonusPercent}%</b>
-                    <small>Il preside ha tenuto il palazzetto</small>
-                  </span>
-                ) : null}
-              </div>
-              <strong className={`reptile-day-resa${stamps > sectors.length ? " is-in" : ""}`}>
-                {result.resa}<small>resa del torneo · {getReptileQualityLabel(result.resa)}</small>
-              </strong>
-            </>
-          ) : scene === 1 ? (
-            <SwissScene result={result} teamsById={teamsById} />
-          ) : scene === 2 ? (
-            <BracketScene result={result} teamsById={teamsById} />
+        <nav className="reptile-day-sections" aria-label="Fasi della giornata">
+          {SECTIONS.map((section) => (
+            <button type="button" key={section} aria-current={section === frame.section ? "step" : undefined}
+              onClick={() => seek(frames.findIndex((entry) => entry.section === section))}>
+              {section}
+              <span aria-hidden="true">
+                {frames.map((step, i) => step.section === section && <i key={i} className={i <= index ? "is-on" : ""} />)}
+              </span>
+            </button>
+          ))}
+        </nav>
+        <div key={index} className="reptile-day-scene" onScrollCapture={pause}>
+          {frame.section === "Apertura" && <Opening result={result} city={city} />}
+          {frame.section === "Gironi" && (
+            <SwissScene result={result} teams={teams} round={frame.round} homeOnly={homeOnly}
+              onFilter={() => { pause(); setHomeOnly((value) => !value); }} />
+          )}
+          {frame.section === "Finali" && <KnockoutScene result={result} teams={teams} frame={frame} />}
+          {frame.section === "Podio" && <ReptileDayPodium result={result} teams={teams} superba={superba} />}
+        </div>
+        <footer className="reptile-day-controls">
+          <button type="button" className="text-button" disabled={index === 0} onClick={() => seek(index - 1)}>
+            <Icon name="arrowRight" />Indietro
+          </button>
+          {podium ? (
+            <button type="button" className="secondary" onClick={() => { setIndex(0); setPaused(false); }}>
+              <Icon name="play" />Rivedi dall’inizio
+            </button>
           ) : (
             <>
-              <span className="reptile-section-kicker">Podio</span>
-              <h3>{reptileTeamLabel(winner)} vincono il {name}</h3>
-              <div className="reptile-day-podium">
-                {[1, 0, 2].map((place) => {
-                  const team = teamsById.get(result.podiumTeamIds[place]);
-                  return (
-                    <div key={place} className={team?.home ? "is-home" : ""}>
-                      <small>{reptileTeamLabel(team)}<br />{team?.schoolName}</small>
-                      <i style={{ height: `${[110, 80, 60][place]}px` }}>{place + 1}</i>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="reptile-tiles">
-                <div><small>Resa</small><strong>{result.resa}</strong></div>
-                <div><small>Fama</small><strong>{result.economy.fameDelta >= 0 ? "+" : "−"}{Math.abs(result.economy.fameDelta)}</strong></div>
-                <div><small>Banchetto</small><strong>{formatCurrency(result.economy.gadgetGross)}</strong></div>
-                <div><small>Follower</small><strong>+{result.economy.followersGained}</strong></div>
-              </div>
-              {result.superba && winner?.home ? <p className="reptile-inline-note">Battuta la Superba: negli Upgrade c&apos;è qualcosa di nuovo.</p> : null}
+              <button type="button" className="secondary" onClick={() => setPaused((value) => !value)}>
+                <Icon name={paused ? "play" : "pause"} />{paused ? "Riprendi" : "Pausa"}
+              </button>
+              <button type="button" className="text-button" onClick={() => seek(index + 1)}>
+                Avanti<Icon name="arrowRight" />
+              </button>
             </>
           )}
-        </div>
+        </footer>
       </div>
-    </div>
+    </dialog>
   );
 }

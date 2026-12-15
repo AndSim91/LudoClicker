@@ -73,6 +73,7 @@ import type { LudoWikiSection } from "../features/ludowiki/LudoWikiView";
 import type { MomentContent } from "../features/moments/momentContent";
 import { clearIncidentsAttempt, readIncidentsAttempt } from "../features/tournaments/reptileUi";
 import { getReptileSectorForRole } from "../game/reptileSectors";
+import { currentSuperbaEdition, getReptileArchive } from "../game/superbaHistory";
 import { getTickStepMs, useAppPreferences } from "./useAppPreferences";
 import { isAdminMode } from "./adminMode";
 import { getMaxGameSpeed } from "../content/upgrades";
@@ -857,6 +858,7 @@ export function App() {
               onReptileShownChange={setReptileOpen}
               gameSpeed={gameSpeed}
               onOpenAthletes={openMembers}
+              onAssignCollaborator={assignCollaborator}
               onStartChronicles={startChronicles}
               onPlayChroniclesHand={playChroniclesHand}
               onOrganizeReptile={organizeReptile}
@@ -949,7 +951,7 @@ export function App() {
         <ReptileIncidentsLayer
           key={reptileMinigameRunning ? "play" : "tutorial"}
           mode={reptileMinigameRunning ? "play" : "tutorial"}
-          superba={state.network.superbaTournament === true}
+          superba={state.network.superbaTournament ? currentSuperbaEdition(state) : undefined}
           editionId={reptileEdition.id}
           sectors={Object.keys(reptileEdition.bars) as ReptileSector[]}
           names={reptileNames}
@@ -961,7 +963,7 @@ export function App() {
       {reptileDayResult ? (
         <ReptileDayLayer
           result={reptileDayResult}
-          superba={reptileDayResult.superba === true}
+          superba={reptileDayResult.superba ? getReptileArchive(state).at(-1)?.edition : undefined}
           city={state.school.city}
           onClose={closeReptileDay}
         />

@@ -73,6 +73,59 @@ describe("ReptileView", () => {
     expect(actions.onOrganize).toHaveBeenCalledOnce();
   });
 
+  it("mostra il saldo previsto e le conseguenze prima di spostare un collaboratore", () => {
+    const state = unlockedState();
+    state.unlocks.forms = true;
+    state.collaborators.push(collaborator("C", null));
+    const actions = handlers();
+    const onAssign = vi.fn();
+    render(<ReptileView state={state} {...actions} onAssign={onAssign} />);
+
+    expect(screen.getByText(/Dopo l’affitto/)).toHaveTextContent("10.000 €");
+    fireEvent.click(screen.getByRole("button", { name: "Assegna qui" }));
+    const confirm = screen.getByRole("button", { name: "Conferma incarico" });
+    expect(confirm).toBeDisabled();
+    const person = screen.getByRole("combobox", { name: "Collaboratore da assegnare" });
+    fireEvent.change(person, { target: { value: "D" } });
+    expect(screen.getByText(/Eventi resterà scoperto/)).toBeVisible();
+    expect(screen.getByText(/evento automatico in corso/)).toBeVisible();
+    expect(onAssign).not.toHaveBeenCalled();
+    fireEvent.change(person, { target: { value: "C" } });
+    expect(screen.queryByText(/resterà scoperto/)).not.toBeInTheDocument();
+    fireEvent.click(confirm);
+    expect(onAssign).toHaveBeenCalledWith("C", "instructor");
+    expect(actions.onOrganize).not.toHaveBeenCalled();
+  });
+
+  it("permette di scegliere il settore anche dopo la prenotazione", () => {
+    const state = unlockedState();
+    state.unlocks.forms = true;
+    state.collaborators[1].assignment = null;
+    const onAssign = vi.fn();
+    render(<ReptileView state={organizeReptile(state, 1_000)} {...handlers()} onAssign={onAssign} />);
+    fireEvent.click(screen.getByRole("button", { name: "Assegna qui" }));
+    fireEvent.change(screen.getByLabelText("Settore da coprire"), { target: { value: "instructors" } });
+    fireEvent.change(screen.getByLabelText("Collaboratore da assegnare"), { target: { value: "B" } });
+    fireEvent.click(screen.getByRole("button", { name: "Conferma incarico" }));
+    expect(onAssign).toHaveBeenCalledWith("B", "instructor");
+  });
+
+  it("rispetta i ruoli bloccati e rimanda alla Scuola per le quote automatiche", () => {
+    const state = unlockedState();
+    const actions = handlers();
+    const onAssign = vi.fn();
+    const { rerender } = render(<ReptileView state={state} {...actions} onAssign={onAssign} />);
+    expect(screen.queryByRole("button", { name: "Assegna qui" })).toBeNull();
+    state.unlocks.forms = true;
+    state.collaboratorManagement.automaticShares = { events: 1 };
+    rerender(<ReptileView state={{ ...state }} {...actions} onAssign={onAssign} />);
+    expect(screen.getByText(/Assegnazione automatica attiva/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Assegna qui" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Gestisci collaboratori" }));
+    expect(actions.onOpenSchool).toHaveBeenCalledOnce();
+    expect(onAssign).not.toHaveBeenCalled();
+  });
+
   it("distingue il personale dal materiale e mantiene il limite di spesa", () => {
     const state = unlockedState();
     state.school.euros = 9999;
@@ -83,6 +136,8 @@ describe("ReptileView", () => {
     expect(screen.getByText(/Al ritmo attuale la gara/)).toBeVisible();
     expect(screen.getByText("Spade libere oggi · 23 su 32")).toBeVisible();
     expect(screen.getByText(/Ne mancano 9/)).toBeVisible();
+    expect(screen.queryByText(/Dopo l’affitto/)).toBeNull();
+    expect(screen.getByText(/Fondi insufficienti/)).toBeVisible();
     expect(screen.getByRole("button", { name: /^Organizza ·/ })).toBeDisabled();
   });
 

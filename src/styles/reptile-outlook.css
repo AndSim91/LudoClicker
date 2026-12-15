@@ -123,7 +123,7 @@
   background: #fde7e9;
 }
 
-:root[data-theme="light"] .superba-hero-logo {
+:root[data-theme="light"] .reptile-hero-art {
   display: none;
 }
 
@@ -773,22 +773,7 @@
   border-bottom: 1px solid var(--reptile-line);
 }
 
-:root[data-theme="light"] .reptile-day-dots {
-  gap: 4px;
-}
-
-:root[data-theme="light"] .reptile-day-dots i {
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
-}
-
-:root[data-theme="light"] .reptile-day-dots i.is-on {
-  background: var(--blue-600);
-}
-
 :root[data-theme="light"] .reptile-day-scene {
-  min-height: 360px;
   align-content: start;
   gap: 12px;
   padding: 18px 22px 22px;
@@ -802,15 +787,16 @@
 /* I timbri diventano le righe di una tabella, tutte visibili da subito. */
 :root[data-theme="light"] .reptile-day-stamps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
   gap: 0;
   border: 1px solid var(--reptile-line);
   border-radius: 4px;
 }
 
-:root[data-theme="light"] .reptile-day-stamp,
-:root[data-theme="light"] .reptile-day-stamp.is-in {
+:root[data-theme="light"] .reptile-day-stamp {
   display: grid;
-  max-width: none;
+  background: none;
   grid-template-columns: minmax(180px, 16em) minmax(0, 1fr);
   gap: 12px;
   padding: 7px 10px;
@@ -840,8 +826,7 @@
   color: var(--reptile-accent-ink);
 }
 
-:root[data-theme="light"] .reptile-day-resa,
-:root[data-theme="light"] .reptile-day-resa.is-in {
+:root[data-theme="light"] .reptile-day-resa {
   color: var(--reptile-accent-ink);
   font-size: 28px;
   font-weight: 600;
@@ -854,53 +839,15 @@
   font-weight: 400;
 }
 
-:root[data-theme="light"] .reptile-day-standings {
-  gap: 0;
-  border: 1px solid var(--reptile-line);
+:root[data-theme="light"] .reptile-scoreboard {
   border-radius: 4px;
+  background: var(--reptile-surface-soft);
 }
 
-:root[data-theme="light"] .reptile-day-standings li {
-  padding: 6px 10px;
-  background: #fff;
-  font-size: 12px;
-}
-
-:root[data-theme="light"] .reptile-day-standings li + li {
-  border-top: 1px solid var(--reptile-line);
-}
-
-:root[data-theme="light"] .reptile-day-standings small {
-  color: var(--reptile-muted);
-}
-
-:root[data-theme="light"] .reptile-day-standings li.is-home {
-  border-left: 0;
-  box-shadow: inset 3px 0 0 var(--reptile-accent);
-  color: var(--reptile-ink);
-  font-weight: 600;
-}
-
-:root[data-theme="light"] .reptile-day-bracket {
-  font-size: 12px;
-}
-
-:root[data-theme="light"] .reptile-day-bracket-column span {
-  border: 1px solid var(--reptile-line);
-  border-radius: 3px;
-  color: var(--reptile-ink);
-  background: #fff;
-  opacity: .35;
-  transition: none;
-}
-
-:root[data-theme="light"] .reptile-day-bracket-column span.is-in {
-  opacity: 1;
-}
-
-:root[data-theme="light"] .reptile-day-bracket-column span.is-home {
-  border-color: var(--reptile-accent);
-  color: var(--reptile-accent-ink);
+:root[data-theme="light"] .reptile-day-stamp,
+:root[data-theme="light"] .reptile-day-resa,
+:root[data-theme="light"] .reptile-score {
+  animation: none;
 }
 
 :root[data-theme="light"] .reptile-day-podium small {
@@ -1024,8 +971,8 @@
     grid-row: 3;
   }
 
-  :root[data-theme="light"] .reptile-day-stamp,
-  :root[data-theme="light"] .reptile-day-stamp.is-in {
+  :root[data-theme="light"] .reptile-day-scene { padding: 14px; }
+  :root[data-theme="light"] .reptile-day-stamp {
     grid-template-columns: 1fr;
     gap: 2px;
   }

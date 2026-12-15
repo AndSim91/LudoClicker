@@ -20,6 +20,7 @@ import { TournamentOverview } from "./TournamentOverview";
 import { TournamentResults } from "./TournamentResults";
 import type { TournamentTab } from "./tournamentPresentation";
 import { ReptileView } from "./ReptileView";
+import type { AssignReptileStaff } from "./ReptileAssignment";
 import { isOrdineCompletoUnlocked } from "../../game/finale";
 import { CthulhuView } from "./CthulhuView";
 import { OpenTournamentTabs, type OpenTournamentTab } from "./OpenTournamentTabs";
@@ -81,6 +82,7 @@ export function TournamentsView({
   state: stateOverride,
   gameSpeed = 1,
   onOpenAthletes = () => undefined,
+  onAssignCollaborator,
   onStartChronicles = () => undefined,
   focusCthulhu,
   onChallengeCthulhu,
@@ -103,6 +105,7 @@ export function TournamentsView({
   onReptileShownChange?: (shown: boolean) => void;
   gameSpeed?: number;
   onOpenAthletes?: () => void;
+  onAssignCollaborator?: AssignReptileStaff;
   onStartChronicles?: (contactIds: string[]) => void;
   focusCthulhu?: boolean;
   onChallengeCthulhu?: (contactIds: string[]) => void;
@@ -288,6 +291,7 @@ export function TournamentsView({
             <ReptileView
               state={stateOverride}
               onOpenSchool={onOpenAthletes}
+              onAssign={onAssignCollaborator}
               onOrganize={onOrganizeReptile}
               onCancel={onCancelReptile}
               onPlayMinigame={onPlayReptileMinigame}

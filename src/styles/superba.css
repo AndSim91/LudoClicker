@@ -1,0 +1,222 @@
+/* I colori e gli ingrandimenti provengono dal logo di ciascuna edizione. */
+[data-superba] {
+  --superba-night: 9 23 37;
+  --superba-sea: 20 40 56;
+  --superba-gold: 255 194 23;
+  --superba-sun: 255 142 30;
+  --superba-detail: 52% 66%;
+  --superba-sky:
+    linear-gradient(118deg, #bb241747 14%, transparent 14%),
+    linear-gradient(157deg, #de9e2530 31%, transparent 31%),
+    linear-gradient(114deg, #0b111c, #172b39 54%, #215659);
+}
+
+[data-superba="2024"] {
+  --superba-night: 5 19 42;
+  --superba-sea: 12 38 62;
+  --superba-gold: 255 207 103;
+  --superba-sun: 255 147 74;
+  --superba-detail: 68% 56%;
+  --superba-sky:
+    linear-gradient(102deg, #120e24ed, #061631d9 35%, #03122a33 82%),
+    var(--superba-logo) 78% 54% / 146% auto no-repeat;
+}
+
+[data-superba="2025"] {
+  --superba-night: 4 25 37;
+  --superba-sea: 12 47 57;
+  --superba-gold: 255 216 122;
+  --superba-sun: 237 165 61;
+  --superba-detail: 67% 63%;
+  --superba-sky:
+    linear-gradient(103deg, #151017f5, #031725d9 38%, #00171c4a 78%),
+    var(--superba-logo) 78% 55% / 134% auto no-repeat;
+}
+
+:root[data-theme="dark"] .reptile-view.is-superba {
+  --reptile-bg-rgb: var(--superba-night);
+  --reptile-surface-rgb: var(--superba-sea);
+  --reptile-accent-rgb: var(--superba-sun);
+  --reptile-acid-rgb: var(--superba-gold);
+  --reptile-line-rgb: 176 211 228;
+  --reptile-bg: rgb(var(--superba-night));
+  --reptile-surface: rgb(var(--superba-sea));
+  --reptile-surface-soft: color-mix(in srgb, var(--reptile-surface), white 5%);
+  --reptile-ink: #fff;
+  --reptile-muted: #c3d9e3;
+  --reptile-soft: #a0becd;
+  --reptile-accent: rgb(var(--superba-sun));
+  --reptile-acid: rgb(var(--superba-gold));
+  --reptile-on-accent: #081522;
+  --reptile-backdrop: var(--superba-logo);
+  background:
+    linear-gradient(rgb(var(--reptile-bg-rgb) / 77%), rgb(var(--reptile-bg-rgb) / 92%)),
+    var(--superba-logo) var(--superba-detail) / max(138%, 145vh) auto no-repeat var(--reptile-bg);
+}
+
+:root[data-theme="dark"] .is-superba button.primary:enabled {
+  background: linear-gradient(112deg, var(--reptile-acid), var(--reptile-accent));
+  border-color: transparent;
+}
+
+:root[data-theme="dark"] .is-superba button.primary:enabled:hover { filter: brightness(1.09); }
+:root[data-theme="dark"] .is-superba h3 { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 750; }
+:root[data-theme="dark"] .is-superba .reptile-scoreboard {
+  background:
+    linear-gradient(95deg, rgb(var(--superba-night) / 90%), rgb(var(--superba-night) / 63%), rgb(var(--superba-night) / 90%)),
+    var(--superba-logo) var(--superba-detail) / 145% auto;
+}
+
+#reptile-day-title img,
+:root[data-theme="light"] .superba-unlock img,
+:root[data-theme="light"] .superba-heading > img { display: none; }
+:root[data-theme="dark"] .is-superba #reptile-day-title svg { display: none; }
+@media (min-width: 521px) {
+  :root[data-theme="dark"] #reptile-day-title img {
+    display: block;
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+}
+.superba-unlock { display: flex; align-items: center; gap: 12px; margin-top: 0; }
+.superba-unlock img { border-radius: 50%; }
+.superba-unlock b { display: block; color: var(--reptile-acid); }
+
+:root[data-theme="dark"] .superba-heading {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(14px, 1.22cqw, 26px) 5cqw;
+  background: var(--superba-sky);
+}
+
+:root[data-theme="dark"] [data-superba="2026"] .superba-heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--superba-logo) left 59cqw top -4cqw / 46cqw auto no-repeat;
+  clip-path: circle(23cqw at 82% 19cqw);
+  opacity: .14;
+  z-index: -1;
+}
+
+:root[data-theme="dark"] .is-superba .superba-heading h2 {
+  font: 800 clamp(32px, 3.55cqw, 57px)/1.01 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -.032em;
+  text-transform: none;
+  margin: 0 0 6px;
+}
+
+:root[data-theme="dark"] .superba-heading h2 span { display: block; }
+.superba-heading em { font-style: normal; color: var(--reptile-acid); }
+:root[data-theme="dark"] .superba-heading > div > strong {
+  display: block;
+  width: min(100%, 24em);
+  border-top: 2px solid currentColor;
+  padding: 6px 0 4px;
+  color: var(--reptile-acid);
+  font: 800 13px/1.3 "Segoe UI", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .065em;
+}
+
+:root[data-theme="dark"] .superba-heading > img {
+  width: clamp(146px, 14.6cqw, 248px);
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 50%;
+  outline: 1px solid rgb(var(--superba-gold) / 70%);
+  outline-offset: 7px;
+  box-shadow: 0 0 0 6px #ffffff20, 0 6px 36px #000b;
+}
+
+.superba-heading button.superba-history-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-top: 7px;
+  min-height: 34px;
+  font-weight: 700;
+  border: 1px solid var(--reptile-line-strong);
+  border-radius: 5px;
+  color: var(--reptile-ink);
+  background: rgb(var(--reptile-surface-rgb) / 72%);
+}
+.superba-history-button:hover { border-color: var(--reptile-acid); color: var(--reptile-acid); }
+.superba-history-button svg { width: 15px; height: 15px; }
+:root[data-theme="light"] .superba-heading { grid-area: 1 / 2; }
+:root[data-theme="light"] .superba-heading > div > strong { color: var(--reptile-acid); }
+@container (max-width: 560px) {
+  :root[data-theme="dark"] .superba-heading { padding: 16px; grid-template-columns: 1fr; gap: 16px; text-align: center; }
+  :root[data-theme="dark"] .superba-heading > img { grid-row: 1; width: clamp(88px, 32cqw, 118px); outline-offset: 4px; }
+  :root[data-theme="dark"] .superba-heading > div > strong { width: fit-content; margin-inline: auto; font-size: 11px; }
+  :root[data-theme="dark"] .is-superba .superba-heading h2 { font-size: clamp(21px, 8cqw, 30px); }
+  :root[data-theme="dark"] .superba-heading > div > p { text-wrap: balance; }
+  :root[data-theme="dark"] .superba-heading {
+    background-size: cover, auto max(160%, 560px);
+    background-position: center;
+    box-shadow: inset 0 -130px 82px -40px rgb(var(--superba-night) / 78%);
+  }
+  :root[data-theme="dark"] [data-superba="2026"] .superba-heading::after {
+    background-position: left 32cqw top 16cqw;
+    background-size: 112cqw auto;
+    clip-path: circle(56cqw at 88% 72cqw);
+  }
+  .superba-heading button.superba-history-button { min-height: 40px; }
+}
+
+/* L'archivio segue la grafica chiara delle schede storiche sul sito del torneo. */
+.superba-gallery {
+  width: min(720px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  border: 0;
+  padding: clamp(14px, 3vw, 26px);
+  border-radius: 12px;
+  color: #071829;
+  background: #f7fbfc;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  --reptile-acid: #005b83;
+}
+.superba-gallery::backdrop { background: #010a16cb; }
+.superba-gallery header, .superba-years, .superba-years button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.superba-gallery header { justify-content: space-between; }
+.superba-gallery header h3 { margin: 0; font-size: 22px; color: inherit; }
+.superba-gallery header button { font-size: 26px; width: 40px; height: 40px; background: none; color: inherit; }
+.superba-gallery img { border-radius: 50%; }
+.superba-years { margin: 14px 0 20px; }
+.superba-years button {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #aac2cb;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.superba-years button:hover { background: #e4f0f3; }
+.superba-years button[aria-pressed="true"] { background: #0c2434; color: #fff; box-shadow: inset 0 -3px #ffc217; }
+.superba-years img { width: 30px; height: 30px; }
+.superba-gallery section { display: grid; align-items: center; grid-template-columns: 42% 1fr; gap: 24px; }
+.superba-gallery section img { width: 100%; aspect-ratio: 1; }
+.superba-gallery section span { color: #b31b25; font-weight: 800; font-size: 15px; }
+.superba-gallery section h4 { margin: 5px 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
+:root[data-theme] .reptile-hero .superba-gallery p { color: #253e4b; font-size: 15px; line-height: 1.55; }
+@media (max-width: 590px) {
+  .superba-gallery section { grid-template-columns: 1fr; gap: 14px; text-align: center; }
+  .superba-gallery section img { width: min(60vw, 32dvh); justify-self: center; }
+  .superba-years, .superba-years button { gap: 5px; }
+  .superba-years img { width: 24px; height: 24px; }
+  .superba-years button { font-size: 14px; padding: 2px; }
+}
