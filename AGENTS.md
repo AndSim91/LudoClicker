@@ -11,6 +11,18 @@
 - Considerare sempre la sicurezza e verificare criticamente le soluzioni
   generate dall'AI.
 
+## Atleti LudoSport
+
+- Ogni scena usa il motore comune in `src/features/people`. Il profilo
+  (`athleteMotion.ts`) determina Forma, divisa e specialità. Per le luci usa
+  `athleteEquipment.ts` e `AthleteLights.tsx`.
+- Scegli le pose dal vocabolario `POSES` in `athletePoses.ts`. Se manca un
+  gesto, aggiungilo lì con un nome legato al movimento e rendilo riutilizzabile
+  nelle scene compatibili. Lascia alla scena tempi, inquadratura e scenografia.
+- Per i duelli usa `BoutPair` e la geometria condivisa in `src/features/arena`.
+  Le scintille seguono l'incrocio delle luci. Le doppie spade alternano le
+  mani per atleta e il saberstaff inverte le estremità durante i recuperi.
+
 ## Test
 
 - Per impostazione predefinita, limitarsi al controllo minimo sufficiente: test

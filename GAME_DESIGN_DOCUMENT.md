@@ -2853,17 +2853,19 @@ livelli della Palestra, niente rastrelliera) l'Istruttore a sinistra guida la
 Forma e gli allievi, su due file sfalsate da 4 rivolte verso di lui, la
 ripetono un attimo dopo. In scena ci sono gli allievi dei corsi in corso, fino
 a un tetto per livello della Palestra: 1, 2, 3, 4, 6 e 8 (al massimo 4 se la
-colonna è stretta). Armi e colori delle lame si estraggono di nuovo a ogni
-anno scolastico (13/10, rivisto il 14/10): finché i posti bastano, in scena c'è
+colonna è stretta). La specialità del corso prevale sul campione annuale
+per gli allievi identificati, e il docente segue il primo della fila
+(15/12/2026). I colori e le specialità dei posti senza un profilo si
+estraggono a ogni anno scolastico. Nel campione, finché i posti bastano, c'è
 almeno un allievo per ogni rarità presente tra gli iscritti (archivio compreso,
 prima le più rare) e per ogni arma usata (staffa, doppia, spada lunga); gli
 altri posti seguono le proporzioni degli iscritti (per le armi conta l'arma
 preferita, divisa in parti uguali se sono più d'una, e la spada lunga per chi
 non ne ha), in un ordine nuovo ogni anno. Il primo posto, il più vicino
 all'Istruttore, ha la spada lunga se qualcuno la usa.
-La staffa e le due spade corte hanno entrambe le lame dello stesso colore. La
-sequenza si allunga con le Forme insegnabili (Forma 1 guardia e fendente,
-Forma 2 anche la parata alta, Corso Y anche l'affondo); la staffa ha l'elsa
+La staffa e le due spade corte hanno entrambe le lame dello stesso colore.
+La sequenza segue la Forma dell'allievo. In assenza di un profilo, si
+allunga con le Forme insegnabili dalla scuola. La staffa ha l'elsa
 lunga al centro e i movimenti Otto, Mulino e Spazzata e cavatappi scelti a
 caso a ogni giro. L'Istruttore indossa un kimono nero con il collo incrociato
 a V e le maniche larghe fino al gomito. La sottotunica si vede al collo e ai
@@ -3249,8 +3251,7 @@ Un'unica pagina, in quest'ordine:
   - **Vessillo dell'Ordine** (50): lo stendardo e due fari al posto della lampadina;
   - **Allenamento di gruppo** (100): tre coppie sul tappeto;
   - **Arena e giudici** (250): tribuna, trofei, il cerchio dell'Arena al centro e
-    due giudici a bordo Arena, uno con il cellulare e uno con la maglietta blu
-    dell'Ordine;
+    due giudici in maglietta blu a bordo Arena, uno dei quali usa il cellulare;
   - **Palazzetto** (500, «Luci da evento»): la scena resta alta 170 px ma la
     telecamera si allontana: capriate, gradinate ai lati e una sala buia, senza
     finestra, porta, trofei né tabellone. Il pubblico è fermo, in controluce
@@ -3300,7 +3301,8 @@ Un'unica pagina, in quest'ordine:
   (14/10). Dopo il taglio, a volte,
   un cartellino (`gymMatch.ts`): nel 10% dei casi quello di Stile a scacchi dal
   giudice con il cellulare; in un altro 10% il bianco o il
-  giallo dal giudice in maglietta blu. I cartellini si vedono solo mentre
+  giallo dal secondo giudice. Entrambi indossano la maglietta blu.
+  I cartellini si vedono solo mentre
   vengono alzati; non c'è più un tabellone che conti i punti (14/10). Le altre
   coppie fanno solo scambi;
 - Collaboratori (dal primo Collaboratore delle Onde): elenco individuale con
@@ -3320,8 +3322,9 @@ Un'unica pagina, in quest'ordine:
   bianca con titolo, logo e QR, l'atleta al tramonto in guardia appesa con la
   spada dorata; `EventsRollup.tsx`). Atleti e passanti dell'evento sono lo
   stesso atleta stilizzato delle finali di torneo e della palestra
-  (`athleteShape.ts`, `Athlete.tsx` per le figure ferme, `Fighter` per
-  quelle animate); Attrezzatura la rastrelliera e una lama
+  (`athleteShape.ts`, `AthleteFigure.tsx` per gli atleti in divisa,
+  `Athlete.tsx` per passanti e locandine, `Fighter` per i duelli);
+  Attrezzatura la rastrelliera e una lama
   che si riaccende sul banco (non segue i dati); Gadget il banchetto con i
   gadget disegnati e la pastiglia delle entrate del mese. Sotto la scena il
   lavoro in corso (gli eventi in corso uno per riga), nel piede Maestria e
@@ -3679,8 +3682,11 @@ l'avanzamento.
    «Arena e Stile», «Il primo Istruttore»; poi due obiettivi, assegnare un
    Collaboratore (Andrea Simonazzi, che a 10 iscritti c'è sempre) all'Area
    Istruttore e fargli imparare la Forma 1 da Istruttore, gratis per la borsa
-   di studio di Todaro (vale una volta sola, finché la scena non è conclusa);
-   infine «Gli Ander Games» dà la prima tappa (8 atleti con almeno la Forma 1)
+   di studio di Todaro (vale una volta sola, finché la scena non è conclusa).
+   Se non ci sono spade libere, la borsa include una spada in prestito per
+   la fase da allievo. Il corso parte subito e il prestito lascia invariati
+   l'inventario e l'usura della scuola.
+   Infine «Gli Ander Games» dà la prima tappa (8 atleti con almeno la Forma 1)
    e indica «La mia giornata». I salvataggi già oltre i 10 iscritti o la
    prima scuola la segnano come vista (migrazione v106).
    Dalla v108 i salvataggi sotto i 10 iscritti di picco che avevano ancora
@@ -5638,6 +5644,51 @@ suo inizio non c'è una spada disponibile.
 
 ### 25.1 Momenti animati
 
+**Divise LudoSport nelle scene (15/12/2026).** Il percorso tecnico dell'atleta
+determina la divisa. Tutti indossano pantaloni neri lunghi e larghi con il
+simbolo bianco LudoSport in basso sulla gamba. Il Novizio (Forma 1) porta
+una maglietta nera a maniche corte con scollo a V, senza cintura. L'Iniziato
+(Corso X, Forma 2, Corso Y) porta la giacca nera con collo incrociato,
+maniche al gomito, cintura marrone e pannello anteriore nero. La sottotunica
+grigio-tortora si vede al collo e ai lati del pannello. Dopo il Corso Y,
+l'Accademico indossa la stessa divisa con sottotunica arancione, gialla,
+verde, azzurra o rossa. I giudici portano una maglietta blu a girocollo e
+gli stessi pantaloni degli atleti.
+
+Le divise si applicano alle pose esistenti di atleti e giudici. Testa,
+articolazioni e tempi restano quelli del motore condiviso. La stessa
+figura veste la divisa in palestra, a lezione, nelle finali e negli Ander
+Games. In palestra si usa un campione degli iscritti, a lezione il corso
+in svolgimento, in finale le Forme registrate per quel torneo. Durante il
+Corso Y si resta Iniziati. Una volta superato, il colore della sottotunica
+è stabile per atleta e indipendente da rarità e piazzamento.
+
+**Movimento degli atleti (15/12/2026).** Divisa e Forma sono indipendenti.
+La scena usa la Forma in studio se il corso è numerato, altrimenti la più
+avanzata tra quelle registrate per l'atleta. I corsi X e Y non costituiscono
+nuove Forme. Ad esempio, chi inizia il Corso X indossa già la giacca da
+Iniziato e si muove ancora in Forma 1.
+
+Riferimenti visivi per gli animatori del gioco
+
+- **Forma 1** — due mani insieme durante gli scambi, come nel kendo.
+  Un braccio si libera per la dichiarazione del punto.
+- **Forma 2** — gesti fluidi ispirati alla sciabola.
+- **Forma 3** — stabile ed equilibrata, con una postura raccolta.
+- **Forma 4** — salti e rotolate. Con la spada lunga si usa una mano.
+- **Forma 5** — aggressiva, con movimenti decisi e di forza, spesso a una mano.
+- **Forma 6** — gesti rilassati, essenziali ed efficaci.
+- **Forma 7** — ritmo brusco e movimenti impetuosi.
+
+Le Forme 3, 4 e 5 conservano il proprio carattere in tutti e tre i rami
+(spada lunga, doppie spade corte e saberstaff). Il ramo cambia il disegno
+dell'atleta e le animazioni delle braccia. In palestra conta il percorso
+più avanzato, a parità la preferenza dell'atleta. A lezione prevale il
+ramo del corso, in finale quello registrato per la gara.
+
+Le differenze sono visive. Le animazioni rispettano i tempi e l'esito
+dello scambio decisi dal gioco.
+
 Decisione del 03/10 (piano 4.2). Scene a schermo che celebrano i momenti
 chiave, **una sola volta per salvataggio** (anche dopo il prestigio), tranne la
 costellazione dell'Ordine e l'Inflazione di Luce:
@@ -5659,19 +5710,21 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   #005» (o «Leggendario Segreto · #014»), il nome, «Si unisce alla nostra
   Scuola!». Oro per i Leggendari; per i Segreti oro → rosso su stendardi, lama,
   fumo, controluce e ombra. Codice: `LegendaryArt.tsx`;
-- **Tappa 1 · il primo Torneo Scolastico** (dall'08/10, concept «Podio»
-  v4): al primo Scolastico giocato, prima del tutorial `first-tournament`. Nell'Arena
-  dello Scolastico due allievi si scambiano uno o due attacchi con la vera
-  coreografia, poi quello d'oro vince con un Disarmo (senza etichetta);
-  pose finali, sale il podio 2-1-3, scende lo stendardo della scuola sopra
-  quello dell'Ordine, atterrano il terzo (rosso), il secondo (blu) e il primo
-  (oro), scintille, flash e la scritta «PRIMO TORNEO SCOLASTICO». Al massimo
-  8 s; con «Riduci animazioni» l'ultimo fotogramma. Testi: «Tappa 1 · Ander
-  Games» / «Il primo Torneo Scolastico» / «Il primo podio della scuola: tre
-  atleti, tre spade accese, una foto da appendere in palestra.» (da rivedere
-  con Andrea). In Outlook la scheda ha il trofeo e tre barre 2-1-3. Codice:
-  `TappaOneArt.tsx`, `SCHOOL_TOURNAMENT_MOMENT` in `moments.ts`; dalla v107 chi
-  ha già giocato uno Scolastico o fondato una scuola la segna come vista;
+- **Tappa 1 · il primo Torneo Scolastico** (aggiornato il 15/12/2026).
+  Al primo Scolastico giocato, prima del tutorial `first-tournament`, due
+  Novizi si affrontano nella sala affacciata sul porto di Genova, sotto
+  gli occhi di due giudici. Dopo uno o due scambi l'allievo con la spada
+  d'oro vince con un Disarmo. La coreografia è quella dell'Arena.
+  Scende lo stendardo della scuola e sul podio 2-1-3 salgono tre Novizi,
+  dal terzo al primo, con spade rossa, blu e oro. Il flash ferma i
+  coriandoli e la scena diventa una foto fissata al muro. Dura 8 secondi.
+  Con «Riduci animazioni» si vede subito la foto. In Outlook rimangono
+  il trofeo e le tre barre 2-1-3. Testi da rivedere con Andrea — «Tappa 1 ·
+  Ander Games» / «Il primo Torneo Scolastico» / «Il primo podio della scuola:
+  tre atleti, tre spade accese, una foto da appendere in palestra.»
+  La scena usa `TappaOneArt.tsx` e `SchoolBout.tsx`. Dalla v107 chi ha
+  già giocato uno Scolastico o fondato una scuola ha
+  `SCHOOL_TOURNAMENT_MOMENT` tra le scene viste;
 - **prima vittoria** di Torneo Nazionale, Champion's Arena, Reptile (o
   Superba) e Chronicles of Ludosport;
 - **la porta delle Chronicles si apre** (dal 05/10, concept A): alla prima
