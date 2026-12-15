@@ -97,9 +97,7 @@
   overflow: visible;
   filter: drop-shadow(0 0 18px #ffa72b55);
 }
-.ending-emblem image { filter: brightness(1.25) saturate(.76); animation: ending-logo 1.2s 1.65s both; }
-.ending-stars { opacity: 0; animation: ending-trace 2.7s both; }
-.ending-stars circle { animation: ending-appear .25s backwards; }
+.ending-emblem image { filter: brightness(1.25) saturate(.76); }
 .ending-spark { animation: ending-glint 3s 2s infinite both; }
 .ending-beam { animation: ending-beam 8s linear infinite; }
 .ending-lamp { filter: drop-shadow(0 0 12px #ffda7c); animation: ending-glint 4s infinite; }
@@ -148,10 +146,6 @@
 :root[data-theme="dark"] .ending-caption p {
   margin: 6px auto 0;
   font: 500 clamp(15px, min(1.45vw, 2.4vh), 24px)/1.35 "Barlow", sans-serif;
-}
-:root[data-theme="dark"] .is-finale:not(.is-static) .ending-farewell {
-  opacity: 1;
-  animation: ending-appear 1s var(--start) both;
 }
 :root[data-theme="dark"] .ending-farewell dd {
   color: var(--ending-gold);
@@ -221,12 +215,11 @@
 }
 :root[data-theme="dark"] .is-finale.is-static .ending-caption h3 { font-size: 22px; }
 :root[data-theme="dark"] .is-finale.is-static .ending-caption p { font-size: 15px; }
-.is-finale.is-finished * { animation: none !important; }
+.is-finale.is-static * { animation: none !important; }
+:root[data-theme="dark"] .is-finale.is-finished:not(.is-static) :is(.ending-credits, .ending-signature) { display: none; }
 .is-finale.is-static { cursor: auto; }
 
 @keyframes ending-appear { from { opacity: 0; } }
-@keyframes ending-trace { 0%, 100% { opacity: 0; } 30%, 72% { opacity: 1; } }
-@keyframes ending-logo { from { opacity: 0; } 68% { filter: brightness(1.6) drop-shadow(0 0 6px #fff3cd); } }
 @keyframes ending-glint { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes ending-beam {
   0%, 100% { transform: scaleX(1); opacity: .7; }

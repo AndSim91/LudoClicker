@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 // Le coordinate seguono la Lanterna e i riflessi del porto nell'illustrazione.
 const lightColumns = [278, 316, 405, 463, 528, 668, 705, 826, 1008, 1114, 1214, 1295, 1376, 1428, 1520];
@@ -21,7 +21,7 @@ function Firework({ x, y, delay, color }: { x: number; y: number; delay: number;
   );
 }
 
-export function FinaleHarbor() {
+export function FinaleHarbor({ water, children }: { water?: ReactNode; children?: ReactNode }) {
   const beamId = useId();
   return (
     <svg className="ending-harbor" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -35,12 +35,16 @@ export function FinaleHarbor() {
         <path className="ending-beam" fill={`url(#${beamId})`} d="M-470-93L0-4V4L-470 32Z" />
         <circle className="ending-lamp" r="10" fill="#ffefae" />
       </g>
-      {bursts.map(([x, y, delay, color]) => <Firework key={x} x={x} y={y} delay={delay} color={color} />)}
+      <g className="ending-fireworks">
+        {bursts.map(([x, y, delay, color]) => <Firework key={x} x={x} y={y} delay={delay} color={color} />)}
+      </g>
+      {water}
       {lightColumns.map((x, i) => (
         <path key={x} transform={`translate(${x} ${765 + i % 4 * 13})`} stroke={i % 3 ? "#ffe39b" : "#79f2ff"}
           strokeWidth="3" className="ending-ripple" style={{ animationDelay: `${i * -.37}s` }}
           d="M-12 0h19M-3 8h19M-15 17h23M-3 31h9M-21 50h20M4 54h13" />
       ))}
+      {children}
     </svg>
   );
 }

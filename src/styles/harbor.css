@@ -1,0 +1,159 @@
+/* L'illustrazione resta intera. Su schermi alti il cielo prosegue sopra il porto. */
+.ending-art {
+  background: linear-gradient(#010b24, #011235 63%);
+  isolation: isolate;
+}
+.ending-art .ending-harbor {
+  left: 50%;
+  translate: -50% 0;
+  width: min(100%, 177.68dvh);
+  height: auto;
+  mask-image: none;
+}
+@media (max-aspect-ratio: 17/10) {
+  .ending-art .ending-harbor { mask-image: linear-gradient(transparent, black 6%); }
+}
+@media (min-aspect-ratio: 18/10) {
+  .ending-art::before {
+    content: "";
+    position: absolute;
+    inset: -22px;
+    background: url("/assets/porto-genova.webp") center bottom / 100% 100% no-repeat;
+    filter: blur(17px) brightness(.6);
+  }
+  .ending-art .ending-harbor { mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent); }
+}
+.ending-signature {
+  position: absolute;
+  inset: 0;
+  animation: ending-clear 1.7s ease-in-out calc(var(--harbor-start) - 1.7s) both;
+}
+.is-finale.is-static :is(.harbor-water, .harbor-team, .harbor-meteor, .harbor-order) { display: none; }
+.harbor-sky {
+  position: absolute;
+  inset: 0 0 min(41%, 23vw);
+  background: radial-gradient(ellipse at 50% 40%, #21558625, transparent 56%);
+}
+.harbor-firmament {
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(black 63%, transparent);
+  opacity: .8;
+  animation: ending-starlight 3s var(--harbor-start) backwards;
+}
+.harbor-firmament path { animation: ending-twinkle 7s ease-in-out infinite alternate; }
+.harbor-order {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  translate: -50% -50%;
+  width: min(49vw, 29dvh);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px #56bdffab);
+}
+.harbor-order line {
+  stroke-dasharray: 1;
+  opacity: .61;
+  animation: ending-connect 4.2s ease-out calc(var(--harbor-start) + 3.2s) backwards;
+}
+.harbor-star { animation: ending-appear 1.8s both; }
+.harbor-star path { animation: ending-twinkle 3s ease-in-out infinite alternate; }
+.harbor-meteor {
+  position: absolute;
+  left: 75%;
+  top: 14%;
+  width: min(12vw, 170px);
+  height: 2px;
+  background: linear-gradient(90deg, #fffcdf, #61cfff88 24%, transparent);
+  rotate: -26deg;
+  opacity: 0;
+  animation: ending-meteor 25s ease-in calc(var(--harbor-start) + 9.5s) infinite;
+}
+.harbor-meteor + .harbor-meteor { left: 32%; top: 21%; animation-delay: calc(var(--harbor-start) + 47.5s); }
+
+@keyframes ending-clear { to { opacity: 0; } }
+@keyframes ending-starlight { from { opacity: .31; } }
+@keyframes ending-twinkle { from { opacity: .26; } to { opacity: 1; } }
+@keyframes ending-connect { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; } }
+@keyframes ending-meteor {
+  0% { transform: translateX(40%) scaleX(.1); }
+  1.15%, 3.1% { opacity: .96; }
+  5%, 100% { opacity: 0; transform: translateX(-235%); }
+}
+
+.harbor-boat {
+  opacity: 0;
+  animation: ending-crossing 61s linear calc(var(--harbor-start) + 1s) infinite;
+}
+.harbor-sails { animation: ending-swell 3.2s ease-in-out infinite alternate; }
+.harbor-wake { stroke-dasharray: 12 4 7 11 3 8; animation: ending-water 1.2s steps(9) infinite alternate; }
+.harbor-reflection { animation: ending-glint 2s steps(8) infinite; }
+.harbor-shadow {
+  opacity: 0;
+  animation: ending-depth 59s linear var(--harbor-start) infinite;
+}
+.harbor-wings { animation: ending-fin 4.5s ease-in-out infinite alternate; }
+.harbor-tendrils { animation: ending-drift 2.7s ease-in-out infinite alternate; }
+@keyframes ending-crossing {
+  0% { transform: translate(412px, 773px) scale(.8); }
+  6%, 92% { opacity: 1; }
+  52% { transform: translate(912px, 785px) scale(.97); }
+  100% { transform: translate(1380px, 776px) scale(.82); }
+}
+@keyframes ending-swell { from { transform: translateY(2px) rotate(2deg); } to { transform: translateY(-2px) rotate(-2deg); } }
+@keyframes ending-fin { from { transform: scaleY(.66); } to { transform: scaleY(1.11); } }
+@keyframes ending-drift { from { transform: skewY(-5deg); } to { transform: skewY(4deg); } }
+@keyframes ending-depth {
+  0%, 6% { opacity: 0; transform: translate(380px, -21px) scale(.56); }
+  15% { opacity: .49; transform: translate(575px, -13px) scale(.84); }
+  26% { opacity: .83; transform: translate(852px, 9px) scale(1.16); }
+  39% { opacity: .52; transform: translate(1151px, -4px) scale(.92); }
+  47% { opacity: 0; transform: translate(1310px, -28px) scale(.6); }
+  53% { opacity: 0; transform: translate(1260px, -23px) scale(-.65, .65); }
+  66% { opacity: .62; transform: translate(1050px, 3px) scale(-.96, .96); }
+  79% { opacity: .87; transform: translate(809px, 20px) scale(-1.32, 1.19); }
+  94% { opacity: .53; transform: translate(517px, -10px) scale(-.86, .86); }
+  100% { opacity: 0; transform: translate(425px, -23px) scale(-.55, .55); }
+}
+
+/* Ultimo arrivo a +26 s. Entrambi i gruppi accendono le lame sullo stesso accento musicale. */
+.harbor-team { --ignition: calc(var(--harbor-start) + 28.18s); }
+
+/* Ogni quinto del percorso corrisponde a un appoggio sulla scogliera.
+   Gli atleti seguono il primo, fermandosi ogni volta un appoggio prima. */
+.harbor-lookout { animation: ending-left-shore 7.5s linear var(--arrival) var(--route) both; }
+.harbor-team.is-right .harbor-lookout { animation-name: ending-right-shore; }
+.harbor-athlete { filter: drop-shadow(0 0 1.1px #bce3ff); }
+.harbor-torso { animation: ending-step .75s ease-in-out var(--arrival) var(--steps); }
+.harbor-steps > g { animation: ending-stride .75s steps(1) var(--arrival) var(--steps); }
+.harbor-steps > g + g { opacity: 0; animation-direction: reverse; }
+.harbor-guard {
+  transform-origin: 6px 106px;
+  animation: ending-guard 1.4s ease-in-out calc(var(--ignition) - 1.2s) backwards;
+}
+.harbor-ignite {
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: ending-ignite .46s cubic-bezier(.15,.55,.49,1) var(--ignition) backwards;
+}
+.harbor-rock-light { opacity: .45; filter: blur(3px); animation: ending-appear .6s var(--ignition) backwards; }
+@keyframes ending-left-shore {
+  0% { transform: translate(-30px, 834px); }
+  20% { transform: translate(38px, 847px); }
+  40% { transform: translate(102px, 864px); }
+  60% { transform: translate(164px, 881px); }
+  80% { transform: translate(226px, 897px); }
+  100% { transform: translate(288px, 891px); }
+}
+@keyframes ending-right-shore {
+  0% { transform: translate(-30px, 821px); }
+  20% { transform: translate(36px, 834px); }
+  40% { transform: translate(95px, 853px); }
+  60% { transform: translate(155px, 885px); }
+  80% { transform: translate(215px, 898px); }
+  100% { transform: translate(275px, 902px); }
+}
+@keyframes ending-stride { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: 0; } }
+@keyframes ending-step { 25%, 75% { transform: translateY(-1.7px); } }
+@keyframes ending-guard { from { transform: rotate(41deg); } }
+@keyframes ending-ignite { 0% { transform: scaleY(0); opacity: 0; } 14% { opacity: 1; } }

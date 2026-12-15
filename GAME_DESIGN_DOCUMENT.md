@@ -4380,23 +4380,30 @@ spade sopra lo stemma dell’Ordine disegnato a terra. Il saluto resta
 in posa fino al clic su **Avanti**. Con le animazioni ridotte e in modalità
 Outlook il tasto è subito disponibile.
 
-All’apertura dei titoli le 25 stelle diventano lo stemma dell’Ordine. I titoli
+Con **Avanti** parte «A Story of LudoClicker» (2 minuti e 34,92 secondi).
+Il pulsante dell’altoparlante regola il volume, inizialmente al 40%.
+Il browser ricorda l’ultima scelta, compreso lo zero, anche per le repliche
+da LudoWiki → Scene. Se la musica non è disponibile i titoli proseguono
+in silenzio. Saltare la scena interrompe anche il brano.
+
+All’apertura dei titoli lo stemma dell’Ordine è già visibile al centro. I titoli
 di coda ringraziano i sette tester, gli otto Leggendari e i 24 Leggendari
 segreti in ordine di Ludodex, compresi quelli che non si iscrivono.
 Per i segreti il titolo e il ringraziamento restano fermi mentre scorrono
-tre gruppi di otto nomi. Con la rosa attuale i titoli durano 55 secondi.
+tre gruppi di otto nomi.
 
-Dopo due secondi di apertura e cinque pagine da sei secondi, i **Ringraziamenti
-speciali** occupano nove secondi. Ai lati compaiono i loghi di
+Dopo quattro secondi di apertura, i tester rimangono in scena per 10,8 secondi.
+Le quattro pagine dei Leggendari e dei Leggendari segreti durano 6,8 secondi
+ciascuna. Al secondo 42 iniziano i **Ringraziamenti speciali**, che durano
+13,5 secondi. Ai lati compaiono i loghi di
 [Lama di Luce](https://lamadiluce.it/wp-content/uploads/2025/10/lamadiluce-wield-your-imagination_MOD.png)
 e della Society of LudoSport Masters. Al centro lo stemma delle Onde lascia
 il posto al logo dei vent’anni di LudoSport, poi ritorna per le statistiche.
 I tre file sono inclusi nel gioco e non richiedono collegamenti a siti esterni.
 
-Gli ultimi quattordici secondi sono dedicati al saluto al giocatore. A partire da «Grazie
+Seguono 28 secondi dedicati alle statistiche e al saluto al giocatore. A partire da «Grazie
 per aver giocato a LudoClicker» compaiono quattro frasi ben distanziate,
 ciascuna in un corpo più piccolo della precedente.
-La schermata resta leggibile fino a quando il giocatore decide di proseguire.
 
 Ai lati dello stemma appaiono gli anni di gioco completati (i mesi se è passato
 meno di un anno), le scuole aperte compresa la prima, l’atleta più forte
@@ -4408,6 +4415,20 @@ La prima vittoria al Reptile sblocca la Superba ed è esclusa dal
 conteggio. A ogni prestigio si conservano i mesi trascorsi, frazioni comprese,
 e le vittorie registrate nell’albo. Se il salvataggio precede questi contatori,
 per tempo e vittorie si indica la prima scuola di cui si dispone dello storico.
+
+Al minuto 1:23,5 le scritte lasciano il posto al porto di Genova per intero.
+Le 25 stelle della costellazione si accendono nell’ordine delle scuole. Una barca
+attraversa il porto e sotto i riflessi si muove l’ombra di Cthulhu. Dieci atleti
+in divisa da istruttore raggiungono gli scogli, cinque per lato, con sottotuniche
+verdi, rosse, gialle, arancioni e azzurre. I riflessi del mare rimangono dietro
+gli atleti. Su ciascun lato le spade blu, verdi, gialle, rosse e fucsia vengono
+distribuite in ordine casuale all’apertura della scena. Quando tutti sono in
+posizione, le dieci lame si accendono insieme al minuto 1:51,68.
+
+Finito il primo ascolto, il brano si ripete fino alla chiusura della scena.
+La barca, l’ombra, il cielo, la Lanterna, i riflessi e i fuochi d’artificio
+continuano a muoversi. Gli atleti restano fermi con le spade accese.
+I titoli non ricominciano e il volume si può sempre regolare.
 
 Dopo la vittoria si può rivedere il finale in **LudoWiki → Scene** con i dati
 aggiornati all’apertura dei titoli. In modalità Outlook e con animazioni ridotte

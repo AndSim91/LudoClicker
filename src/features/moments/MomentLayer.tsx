@@ -4,11 +4,8 @@ import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
 import { ChroniclesArt } from "./ChroniclesArt";
-import { FinaleArt } from "./FinaleArt";
-import { FinaleCredits } from "./FinaleCredits";
-import { FINALE_DURATION_MS, SPECIAL_THANKS_DURATION_MS, SPECIAL_THANKS_START_MS } from "./endingSequence";
+import { FinaleScene } from "./FinaleScene";
 import { CthulhuArt } from "../tournaments/CthulhuArt";
-import { OrderSalute } from "./OrderSalute";
 import { FoundationArt } from "./FoundationArt";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
@@ -20,9 +17,11 @@ import { COUNCIL_SEATS, describeMoment, type MomentContent } from "./momentConte
 /** How long a moment's animation lasts; then it stays still until the player closes it. */
 export const MOMENT_DURATION_MS = 6_500;
 
-export { FINALE_DURATION_MS };
+export { FINALE_DURATION_MS } from "./endingSequence";
 
-const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
+type TimedContent = Exclude<MomentContent, { kind: "finale" }>;
+
+const OUTLOOK_ICONS: Record<TimedContent["kind"], IconName> = {
   council: "people",
   legendary: "spark",
   victory: "trophy",
@@ -33,7 +32,6 @@ const OUTLOOK_ICONS: Record<MomentContent["kind"], IconName> = {
   social: "megaphone",
   gadget: "gift",
   tappa: "trophy",
-  finale: "trophy",
   cthulhu: "trophy",
 };
 
@@ -77,7 +75,7 @@ const SECTORS = Array.from({ length: 5 }, (_, index) => {
 });
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
-function MomentArt({ content }: { content: MomentContent }) {
+function MomentArt({ content }: { content: TimedContent }) {
   if (content.kind === "cthulhu") return <CthulhuArt mode={content.battle.won ? "victory" : "defeat"} />;
   if (content.kind === "council") {
     const seats = getCouncilSeats(COUNCIL_SEATS);
@@ -158,7 +156,6 @@ function MomentArt({ content }: { content: MomentContent }) {
   if (content.kind === "social") return <SocialArt followers={content.followers} />;
   if (content.kind === "gadget") return <GadgetArt />;
   if (content.kind === "tappa") return <TappaOneArt still={motionReduced()} />;
-  if (content.kind === "finale") return <FinaleArt />;
   if (content.kind === "superba") return <SuperbaArt city={content.city} fameLabel={content.fameLabel} />;
   if (content.kind === "victory") {
     return (
@@ -203,8 +200,7 @@ function MomentArt({ content }: { content: MomentContent }) {
  * Outlook skin (the CSS decides); «Riduci animazioni» leaves them static.
  * While it plays only «Salta» (or Esc) closes it; once still, after
  * MOMENT_DURATION_MS, the button reads «Chiudi» and any click closes it.
- * The finale (§ 17.7) lasts FINALE_DURATION_MS and its finished button reads
- * «Continua in modalità libera» instead of «Chiudi».
+ * The finale (§ 17.7) follows its soundtrack instead of this timer.
  */
 export function MomentLayer({
   state,
@@ -219,15 +215,13 @@ export function MomentLayer({
   onDismiss: () => void;
 }) {
   const content = replayed ?? describeMoment(state, momentKey ?? "council");
-  const [creditsStarted, setCreditsStarted] = useState(false);
-  if (content.kind === "finale" && !creditsStarted) {
-    return <OrderSalute onNext={() => setCreditsStarted(true)} />;
+  if (content.kind === "finale") {
+    return <FinaleScene state={state} content={content} onDismiss={onDismiss} />;
   }
-  // Il cronometro dei titoli parte solo al clic su «Avanti».
-  return <TimedMoment state={state} content={content} onDismiss={onDismiss} />;
+  return <TimedMoment content={content} onDismiss={onDismiss} />;
 }
 
-function TimedMoment({ state, content, onDismiss }: { state: GameState; content: MomentContent; onDismiss: () => void }) {
+function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss: () => void }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Static scenes («Riduci animazioni») are finished from the start.
   const [finished, setFinished] = useState(motionReduced);
@@ -236,11 +230,7 @@ function TimedMoment({ state, content, onDismiss }: { state: GameState; content:
     buttonRef.current?.focus();
     const timer = window.setTimeout(
       () => setFinished(true),
-      content.kind === "tappa"
-        ? TAPPA_ONE_DURATION_MS
-        : content.kind === "finale"
-          ? FINALE_DURATION_MS
-          : MOMENT_DURATION_MS,
+      content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS,
     );
     const handleKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -257,12 +247,7 @@ function TimedMoment({ state, content, onDismiss }: { state: GameState; content:
   const secret = content.kind === "legendary" && content.secret;
   return (
     <div
-      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${finished ? " is-finished" : ""}${content.kind === "finale" && motionReduced() ? " is-static" : ""}`}
-      style={content.kind === "finale" ? {
-        "--ending-time": `${FINALE_DURATION_MS}ms`,
-        "--thanks-start": `${SPECIAL_THANKS_START_MS}ms`,
-        "--thanks-time": `${SPECIAL_THANKS_DURATION_MS}ms`,
-      } as CSSProperties : undefined}
+      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${finished ? " is-finished" : ""}`}
       onClick={finished ? onDismiss : undefined}
       role="dialog"
       aria-modal="true"
@@ -317,14 +302,9 @@ function TimedMoment({ state, content, onDismiss }: { state: GameState; content:
             <span>{content.battle.team.join(" · ")}</span>
           </div>
         )}
-        {content.kind === "finale" && <FinaleCredits state={state} />}
         <div className="moment-actions">
           <button ref={buttonRef} type="button" className="moment-skip" onClick={(event) => { event.stopPropagation(); onDismiss(); }}>
-            {finished
-              ? content.kind === "finale"
-                ? "Continua in modalità libera"
-                : "Chiudi"
-              : <>Salta<span className="moment-skip-onde" aria-hidden="true"> ▸</span></>}
+            {finished ? "Chiudi" : <>Salta<span className="moment-skip-onde" aria-hidden="true"> ▸</span></>}
           </button>
         </div>
       </div>

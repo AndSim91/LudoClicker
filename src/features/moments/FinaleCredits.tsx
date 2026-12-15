@@ -3,7 +3,7 @@ import { getFinaleStats } from "../../game/finaleStats";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 import { getRarityClassName } from "../../shared/rarityPresentation";
-import { CREDIT_GROUPS, CREDIT_MS, creditStart, FAREWELL_MS } from "./endingSequence";
+import { CREDIT_GROUPS, creditStart, FAREWELL_MS, HARBOR_MS } from "./endingSequence";
 import "../../styles/specialThanks.css";
 
 function legendaryNameClass(secret: boolean) {
@@ -49,7 +49,9 @@ function Farewell({ state }: { state: GameState }) {
   const athleteClass = strongestRarity === "legendary" ? legendaryNameClass(Boolean(strongestSecretId)) : undefined;
   const since = firstTrackedSchool > 1 ? <small>Dalla scuola n. {firstTrackedSchool}</small> : null;
   return (
-    <section className="ending-page ending-farewell" style={{ "--start": `${FAREWELL_MS}ms` } as CSSProperties}>
+    <section className="ending-page ending-farewell" style={{
+      "--start": `${FAREWELL_MS}ms`, "--group-time": `${HARBOR_MS - FAREWELL_MS}ms`,
+    } as CSSProperties}>
       <div className="ending-message">
         <h3>Grazie per aver giocato a LudoClicker</h3>
         <p>Iscrivetevi al Torneo della Superba!</p>
@@ -78,17 +80,16 @@ function Farewell({ state }: { state: GameState }) {
 
 export function FinaleCredits({ state }: { state: GameState }) {
   return (
-    <div className="ending-credits" role="region" aria-label="Titoli di coda" onClick={(event) => event.stopPropagation()}
-      style={{ "--page-time": `${CREDIT_MS}ms` } as CSSProperties}>
-      {CREDIT_GROUPS.map(({ title, caption, kind, pages, duration }, index) => {
+    <div className="ending-credits" role="region" aria-label="Titoli di coda" onClick={(event) => event.stopPropagation()}>
+      {CREDIT_GROUPS.map(({ title, caption, kind, pages, pageMs }, index) => {
         const start = creditStart(index);
         const nameClass = kind === "testers" ? undefined : legendaryNameClass(kind === "secret");
         return (
           <section className="ending-page" key={title}
-            style={{ "--start": `${start}ms`, "--group-time": `${duration}ms` } as CSSProperties}>
+            style={{ "--start": `${start}ms`, "--page-time": `${pageMs}ms`, "--group-time": `${pages.length * pageMs}ms` } as CSSProperties}>
             <div className="ending-caption"><h3>{title}</h3><p>{caption}</p></div>
             {pages.map((names, page) => (
-              <CreditNames key={names[0]} names={names} start={start + page * CREDIT_MS} nameClass={nameClass} />
+              <CreditNames key={names[0]} names={names} start={start + page * pageMs} nameClass={nameClass} />
             ))}
           </section>
         );

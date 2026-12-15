@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
   memberView: `${PREFIX}member-view`,
   dayPanelOpen: `${PREFIX}day-panel-open`,
   tournamentSpotlight: `${PREFIX}tournament-spotlight`,
+  creditsVolume: `${PREFIX}credits-volume`,
   crashSession: `${PREFIX}crash-session`,
   crashReport: `${PREFIX}crash-report`,
 } as const;

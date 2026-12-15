@@ -1,7 +1,10 @@
 import { useId } from "react";
-import { CONSTELLATION_SLOTS, EDGES } from "../../content/constellation";
 import { FinaleHarbor } from "./FinaleHarbor";
+import { HarborSky } from "./HarborSky";
+import { HarborTeam } from "./HarborTeam";
+import { HarborWater } from "./HarborWater";
 import "../../styles/finale.css";
+import "../../styles/harbor.css";
 
 // Scritta a pixel della schermata finale, con la stella al posto del puntino sulla i.
 function GameTitle() {
@@ -30,16 +33,6 @@ function GameTitle() {
 function Emblem() {
   return (
     <svg viewBox="0 0 184 240" className="ending-emblem">
-      <g className="ending-stars">
-        {EDGES.map(([a, b]) => {
-          const [key, x, y] = CONSTELLATION_SLOTS[a];
-          const [to, x2, y2] = CONSTELLATION_SLOTS[b];
-          return <line key={key + to} x1={x} y1={y} x2={x2} y2={y2} stroke="#78cfff" strokeWidth="1.5" />;
-        })}
-        {CONSTELLATION_SLOTS.map(([key, x, y], i) => (
-          <circle key={key} cx={x} cy={y} r="3" fill="#fff6ca" style={{ animationDelay: `${.25 + .056 * i}s` }} />
-        ))}
-      </g>
       <image href="/assets/ordine-emblem.webp" width="184" height="240" />
       <path className="ending-spark" d="M92-11l3 12 9 3-9 3-3 12-3-12-9-3 9-3Z" fill="#fff9db" />
     </svg>
@@ -49,9 +42,15 @@ function Emblem() {
 export function FinaleArt() {
   return (
     <div className="ending-art" aria-hidden="true">
-      <FinaleHarbor />
-      <GameTitle />
-      <Emblem />
+      <FinaleHarbor water={<HarborWater />}>
+        <HarborTeam />
+        <HarborTeam right />
+      </FinaleHarbor>
+      <HarborSky />
+      <div className="ending-signature">
+        <GameTitle />
+        <Emblem />
+      </div>
     </div>
   );
 }
