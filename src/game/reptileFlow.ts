@@ -1,6 +1,7 @@
 import { getFundsGainMultiplier } from "../content/upgrades";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { addCareer } from "./career";
+import { currentSuperbaEdition } from "./superbaHistory";
 import { getContactBaseStats } from "./athleteStats";
 import { getCalendarMonth } from "./calendar";
 import { applyEquipmentWear } from "./equipment";
@@ -66,24 +67,25 @@ export function processReptileCalendarTransition(state: GameState, now: number):
   return holdReptileTournamentIfDue(nextState, now);
 }
 
+/** Permanent Arena and Stile increase for each athlete of a home pair. */
+export function getReptileAthleteBonus(result: ReptileTournamentResult, teamId: string): number {
+  const place = result.podiumTeamIds.indexOf(teamId);
+  if (place >= 0) return 5 - place;
+  return result.top16TeamIds.includes(teamId) ? 1 : 0;
+}
+
 function getHomeAthleteBonusByContactId(
   result: ReptileTournamentResult,
 ): Map<string, number> {
   const bonuses = new Map<string, number>();
-  const teamsById = new Map(result.teams.map((team) => [team.id, team]));
-  const award = (teamId: string, bonus: number) => {
-    const team = teamsById.get(teamId);
-    if (!team?.home) return;
-    for (const athlete of team.athletes) {
-      if (!athlete.ownedContactId) continue;
-      bonuses.set(athlete.ownedContactId, Math.max(bonuses.get(athlete.ownedContactId) ?? 0, bonus));
+  for (const team of result.teams) {
+    if (!team.home) continue;
+    const bonus = getReptileAthleteBonus(result, team.id);
+    if (!bonus) continue;
+    for (const { ownedContactId } of team.athletes) {
+      if (ownedContactId) bonuses.set(ownedContactId, Math.max(bonuses.get(ownedContactId) ?? 0, bonus));
     }
-  };
-  result.top16TeamIds.forEach((teamId) => award(teamId, 1));
-  award(result.podiumTeamIds[3], 2);
-  award(result.podiumTeamIds[2], 3);
-  award(result.podiumTeamIds[1], 4);
-  award(result.podiumTeamIds[0], 5);
+  }
   return bonuses;
 }
 
@@ -154,7 +156,7 @@ export function applyReptileResult(
         victories: state.tournaments.reptile.victories + (schoolWon ? 1 : 0),
         lastTournamentMonth: state.school.currentMonth,
         activeEdition: undefined,
-        latestRecap: result,
+        latestRecap: { ...result, economy: { ...result.economy, gadgetEarned } },
         unseenRecap: true,
         hall: [...state.tournaments.reptile.hall, {
           schoolYear: result.schoolYear,
@@ -164,7 +166,7 @@ export function applyReptileResult(
           athleteNames: winner.athletes.map(
             (athlete) => `${athlete.firstName} ${athlete.lastName}`,
           ) as [string, string],
-          ...(result.superba ? { superba: true } : {}),
+          ...(result.superba ? { superba: true, logoYear: currentSuperbaEdition(state).year } : {}),
         }],
       },
     },

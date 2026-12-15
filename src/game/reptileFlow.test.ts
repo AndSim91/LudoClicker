@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import { addAdminMembers } from "./adminFlow";
 import { getSchoolHistory } from "./career";
+import { currentSuperbaEdition, getReptileArchive } from "./superbaHistory";
 import { GAME_CONFIG } from "./config";
 import { createInitialState } from "./engine";
 import {
@@ -290,6 +291,8 @@ describe("Torneo Reptile", () => {
     }, STARTED_AT);
     expect(completed.network.superbaTournament).toBe(true);
     expect(getSchoolHistory(completed, STARTED_AT).superbaWins).toBe(0);
+    expect(currentSuperbaEdition(completed).year).toBe(2024);
+    expect(getReptileArchive(completed).at(-1)?.edition).toBeUndefined();
     expect(completed.messages.some((message) => message.subject === "Nasce il Torneo della Superba!")).toBe(true);
   });
 
@@ -305,8 +308,35 @@ describe("Torneo Reptile", () => {
         .slice(0, 4) as typeof result.podiumTeamIds,
     }, STARTED_AT);
     expect(completed.secretUpgradeDiscoveries).toContain("project-x");
-    expect(completed.tournaments.reptile.hall.at(-1)).toMatchObject({ superba: true, home: true });
+    expect(completed.tournaments.reptile.hall.at(-1)).toMatchObject({ superba: true, home: true, logoYear: 2024 });
+    expect(currentSuperbaEdition(completed).year).toBe(2025);
     expect(getSchoolHistory(completed, STARTED_AT).superbaWins).toBe(1);
+  });
+
+  it("cambia grafica solo dopo un titolo della Superba e conserva il logo di ogni gara", () => {
+    let state = fillAndReachJuly(createOrganizedState());
+    state.network.superbaTournament = true;
+    const { result } = simulateReptileTournament(state, STARTED_AT)!;
+    const expected = [2024, 2025, 2025, 2026, 2026];
+    for (const [index, home] of [false, true, false, true, true].entries()) {
+      const winner = result.teams.find((team) => team.home === home)!;
+      state = applyReptileResult(state, {
+        ...result,
+        schoolYear: index + 1,
+        podiumTeamIds: [winner.id, ...result.podiumTeamIds.filter((id) => id !== winner.id)].slice(0, 4) as typeof result.podiumTeamIds,
+      }, STARTED_AT + index);
+      expect(currentSuperbaEdition(state).year).toBe(expected[index]);
+    }
+    expect(getReptileArchive(state).map(({ edition }) => edition?.year)).toEqual([2024, 2024, 2025, 2025, 2026]);
+  });
+
+  it("conserva nel riepilogo quanto è entrato davvero al banchetto, inclusi gli upgrade", () => {
+    const july = fillAndReachJuly(createOrganizedState());
+    july.upgrades["time-is-money"] = 5;
+    const done = holdReptileTournamentIfDue(july, STARTED_AT);
+    const { gadgetEarned, gadgetGross } = done.tournaments.reptile.latestRecap!.economy;
+    expect(gadgetEarned).toBeCloseTo(gadgetGross * 1.1);
+    expect(done.school.euros - july.school.euros).toBeCloseTo(gadgetEarned!);
   });
 
   it("scala fino a 512 squadre con nove turni svizzeri", () => {

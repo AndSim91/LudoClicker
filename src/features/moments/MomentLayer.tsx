@@ -11,6 +11,7 @@ import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
 import { SocialArt } from "./SocialArt";
 import { SuperbaArt } from "./SuperbaArt";
+import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
 import { TAPPA_ONE_DURATION_MS, TappaOneArt } from "./TappaOneArt";
 import { COUNCIL_SEATS, describeMoment, type MomentContent } from "./momentContent";
 
@@ -260,7 +261,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
         <div className="moment-heading">
           <span className="moment-icon" aria-hidden="true">
             {content.kind === "superba"
-              ? <img src="/assets/superba-logo.webp" alt="" />
+              ? <img src={SUPERBA_EDITIONS[0].logo} alt="" />
               : <Icon name={OUTLOOK_ICONS[content.kind]} />}
           </span>
           <div>

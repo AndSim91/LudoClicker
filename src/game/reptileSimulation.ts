@@ -12,6 +12,7 @@ import { GAME_CONFIG } from "./config";
 import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
 import { getSchoolYear } from "./calendar";
 import { getReptileBarQuality, getReptileBaseResa } from "./reptilePreparation";
+import { createSwissTable, rankSwissTeams, recordSwissMatch, type SwissTable } from "./reptileStandings";
 import { nextRandom } from "./random";
 import type {
   Contact,
@@ -21,7 +22,6 @@ import type {
   ReptileBar,
   ReptileMatch,
   ReptileSector,
-  ReptileStanding,
   ReptileTeam,
   ReptileTournamentResult,
   TournamentParticipant,
@@ -29,15 +29,6 @@ import type {
 
 interface RandomCursor {
   seed: number;
-}
-
-interface MutableStanding {
-  teamId: string;
-  wins: number;
-  losses: number;
-  pointsFor: number;
-  pointsAgainst: number;
-  opponents: string[];
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -307,8 +298,7 @@ function simulateMatch(
 
 function pairSwissRound(
   teams: readonly ReptileTeam[],
-  standings: Map<string, MutableStanding>,
-  played: ReadonlySet<string>,
+  { standings, directWinner: played }: SwissTable,
   cursor: RandomCursor,
   firstRound: boolean,
 ): [ReptileTeam, ReptileTeam][] {
@@ -374,42 +364,6 @@ function pairSwissRound(
     fallbackPairs.push([first, remaining.splice(bestIndex, 1)[0]]);
   }
   return fallbackPairs;
-}
-
-function compareFinalStandings(
-  a: MutableStanding,
-  b: MutableStanding,
-  standings: ReadonlyMap<string, MutableStanding>,
-  directWinner: ReadonlyMap<string, string>,
-  teamsById: ReadonlyMap<string, ReptileTeam>,
-): number {
-  const buchholzA = a.opponents.reduce((total, id) => total + standings.get(id)!.wins, 0);
-  const buchholzB = b.opponents.reduce((total, id) => total + standings.get(id)!.wins, 0);
-  const direct = directWinner.get([a.teamId, b.teamId].sort().join("|"));
-  return b.wins - a.wins ||
-    buchholzB - buchholzA ||
-    (b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst) ||
-    (direct === a.teamId ? -1 : direct === b.teamId ? 1 : 0) ||
-    teamsById.get(b.teamId)!.tieBreaker - teamsById.get(a.teamId)!.tieBreaker;
-}
-
-function buildStandings(
-  mutable: ReadonlyMap<string, MutableStanding>,
-  directWinner: ReadonlyMap<string, string>,
-  teamsById: ReadonlyMap<string, ReptileTeam>,
-): ReptileStanding[] {
-  return [...mutable.values()]
-    .sort((a, b) => compareFinalStandings(a, b, mutable, directWinner, teamsById))
-    .map((entry, index) => ({
-      rank: index + 1,
-      teamId: entry.teamId,
-      wins: entry.wins,
-      losses: entry.losses,
-      pointsFor: entry.pointsFor,
-      pointsAgainst: entry.pointsAgainst,
-      opponentsWins: entry.opponents.reduce((total, id) => total + mutable.get(id)!.wins, 0),
-      qualified: index < 16,
-    }));
 }
 
 const BRACKET_SEED_ORDER = [1, 16, 8, 9, 4, 13, 5, 12, 2, 15, 7, 10, 3, 14, 6, 11];
@@ -504,39 +458,18 @@ export function simulateReptileTournament(
   const externalTeams = createExternalTeams(state, edition.teamCount - homeTeams.length, cursor);
   const teams = shuffle(cursor, [...homeTeams, ...externalTeams]);
   const teamsById = new Map(teams.map((team) => [team.id, team]));
-  const standings = new Map<string, MutableStanding>(teams.map((team) => [team.id, {
-    teamId: team.id,
-    wins: 0,
-    losses: 0,
-    pointsFor: 0,
-    pointsAgainst: 0,
-    opponents: [],
-  }] as [string, MutableStanding]));
-  const played = new Set<string>();
-  const directWinner = new Map<string, string>();
+  const table = createSwissTable(teams);
   const matches: ReptileMatch[] = [];
   const swissRounds = Math.max(5, Math.log2(edition.teamCount));
   for (let round = 1; round <= swissRounds; round += 1) {
-    const pairs = pairSwissRound(teams, standings, played, cursor, round === 1);
+    const pairs = pairSwissRound(teams, table, cursor, round === 1);
     for (const [teamA, teamB] of pairs) {
       const match = simulateMatch(teamA, teamB, "swiss", round, cursor, matches.length);
       matches.push(match);
-      const standingA = standings.get(teamA.id)!;
-      const standingB = standings.get(teamB.id)!;
-      standingA.pointsFor += match.scoreA;
-      standingA.pointsAgainst += match.scoreB;
-      standingB.pointsFor += match.scoreB;
-      standingB.pointsAgainst += match.scoreA;
-      standingA.opponents.push(teamB.id);
-      standingB.opponents.push(teamA.id);
-      standings.get(match.winnerId)!.wins += 1;
-      standings.get(match.winnerId === teamA.id ? teamB.id : teamA.id)!.losses += 1;
-      const pairingKey = [teamA.id, teamB.id].sort().join("|");
-      played.add(pairingKey);
-      directWinner.set(pairingKey, match.winnerId);
+      recordSwissMatch(table, match);
     }
   }
-  const finalStandings = buildStandings(standings, directWinner, teamsById);
+  const finalStandings = rankSwissTeams(table, teamsById);
   const top16TeamIds = finalStandings.slice(0, 16).map((entry) => entry.teamId);
   const bracket = BRACKET_SEED_ORDER.map((seed) => top16TeamIds[seed - 1]);
   const round16 = playKnockoutRound(bracket, "round16", swissRounds + 1, teamsById, cursor, matches);

@@ -132,7 +132,7 @@ describe("MomentLayer", () => {
     expect(screen.getByRole("dialog", { name: "Nasce il Torneo della Superba!" })).toBeVisible();
     expect(screen.getByText("Il Torneo Reptile si evolve")).toBeVisible();
     expect(container.querySelector(".superba-tower .superba-lamp")).not.toBeNull();
-    expect(container.querySelector(".superba-medal")?.getAttribute("src")).toBe("/assets/superba-logo.webp");
+    expect(container.querySelector(".superba-medal")?.getAttribute("src")).toBe("/assets/superba/2024.webp");
     expect(container.querySelector(".superba-plaque")?.textContent).toContain("Fama 1.040 · livello 2");
   });
 

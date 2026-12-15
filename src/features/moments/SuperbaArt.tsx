@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
 
 /*
  * «Nasce il Torneo della Superba»: the green Reptile plaque fades in the smoke,
@@ -108,7 +109,7 @@ export function SuperbaArt({ city, fameLabel }: { city: string; fameLabel: strin
       </svg>
       <span className="superba-pillar" />
       {SPARKS.map((spark) => <span key={spark} className={`superba-spark is-${spark}`} />)}
-      <img className="superba-medal" src="/assets/superba-logo.webp" alt="" />
+      <img className="superba-medal" src={SUPERBA_EDITIONS[0].logo} alt="" />
       <div className="superba-plaque">
         <small>Open · {city}</small>
         <strong>TORNEO REPTILE</strong>

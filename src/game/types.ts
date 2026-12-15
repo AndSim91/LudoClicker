@@ -889,6 +889,8 @@ export interface ReptileStanding {
 export interface ReptileEconomyResult {
   venueCost: number;
   gadgetGross: number;
+  /** Actual payout including upgrades. Older replays only recorded the base amount. */
+  gadgetEarned?: number;
   requiredSwords: number;
   usedSchoolSwords: number;
   missingSwords: number;
@@ -945,6 +947,8 @@ export interface ReptileHallEntry {
   athleteNames: [string, string];
   /** Edition played as Torneo della Superba. */
   superba?: boolean;
+  /** Logo effettivamente usato, anche se in futuro si aggiungono altre edizioni. */
+  logoYear?: number;
 }
 
 export interface ReptileProgress {

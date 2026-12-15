@@ -1,5 +1,5 @@
 import { getGameMonthPosition } from "./eventCooldowns";
-import type { CareerStatistics, GameState } from "./types";
+import type { CareerStatistics, GameState, ReptileHallEntry } from "./types";
 
 /*
  * Career counters (4.4): cumulative values the achievements need and the game
@@ -26,18 +26,26 @@ export function getCareer(state: Pick<GameState, "statistics">): CareerStatistic
   return state.statistics.career ?? createInitialCareerStatistics();
 }
 
+/** Anche una scuola ospite può avere il nostro stesso nome nei vecchi albi. */
+export function isHomeWinner(entry: ReptileHallEntry, schoolName: string) {
+  if (entry.home !== undefined) return entry.home;
+  if (entry.teamId.startsWith("reptile-external-")) return false;
+  return entry.teamId.startsWith("reptile-home-") || entry.schoolName === schoolName;
+}
+
 /** Il primo Reptile vinto sblocca la Superba, ma non è una vittoria alla Superba. */
+export function getSchoolSuperbaWins(state: GameState) {
+  let count = 0;
+  for (const entry of state.tournaments.reptile.hall) {
+    if (entry.superba && isHomeWinner(entry, state.school.name)) count++;
+  }
+  return count;
+}
+
 export function getSchoolHistory(state: GameState, now: number) {
-  const wins = state.tournaments.reptile.hall.filter((entry) => {
-    if (!entry.superba) return false;
-    if (entry.home !== undefined) return entry.home;
-    // Anche una scuola ospite può avere il nostro stesso nome.
-    if (entry.teamId.startsWith("reptile-external-")) return false;
-    return entry.teamId.startsWith("reptile-home-") || entry.schoolName === state.school.name;
-  });
   return {
     months: getGameMonthPosition(state, now) - 1, // Si parte a gennaio del primo anno.
-    superbaWins: wins.length,
+    superbaWins: getSchoolSuperbaWins(state),
   };
 }
 
