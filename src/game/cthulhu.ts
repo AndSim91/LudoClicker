@@ -67,6 +67,7 @@ export function challengeCthulhu(state: GameState, ids: string[], now: number): 
   const last: CthulhuResult = {
     ...score,
     team: team.map((person) => person.name),
+    teamIds: team.map((person) => person.id),
     broken: score.won ? 0 : state.equipment.totalSwords - state.equipment.damagedSwords,
   };
   const next: GameState = {

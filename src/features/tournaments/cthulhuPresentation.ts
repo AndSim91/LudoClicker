@@ -1,4 +1,22 @@
-import { CTHULHU } from "../../game/cthulhu";
+import { CTHULHU, type Challenger } from "../../game/cthulhu";
+import type { CthulhuResult } from "../../game/types";
+
+export const FRONTS = { arena: "Arena", style: "Stile" } as const;
+export type Front = keyof typeof FRONTS;
+
+export function waitingLabel(months: number) {
+  return `Riprova tra ${months} ${months === 1 ? "mese" : "mesi"}`;
+}
+
+/** I risultati storici contengono solo i nomi. Non scegliere tra omonimi. */
+export function previousTeam(athletes: Challenger[], last: CthulhuResult) {
+  if (last.teamIds) return last.teamIds.filter((id) => athletes.some((person) => person.id === id));
+  return last.team.flatMap((name) => {
+    const matches = athletes.filter((athlete) => athlete.name === name);
+    return matches.length === 1 && last.team.indexOf(name) === last.team.lastIndexOf(name)
+      ? [matches[0].id] : [];
+  });
+}
 
 export const TEAM_COLORS = ["#6ad5ff", "#ffae6d", "#8effd6", "#f5cf72", "#d9b3ff", "#63ceff"];
 

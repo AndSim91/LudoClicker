@@ -384,6 +384,9 @@ function validFinale(finale: GameState["finale"]) {
       typeof battle.last.fronts.style === "boolean" &&
       battle.last.won === (battle.last.fronts.arena && battle.last.fronts.style))) &&
     Array.isArray(battle.last.team) && battle.last.team.length === 6 &&
+    (battle.last.teamIds === undefined || (Array.isArray(battle.last.teamIds) &&
+      battle.last.teamIds.length === 6 && new Set(battle.last.teamIds).size === 6 &&
+      battle.last.teamIds.every((id) => typeof id === "string" && id.length > 0))) &&
     battle.last.team.every((name) => typeof name === "string"));
 }
 

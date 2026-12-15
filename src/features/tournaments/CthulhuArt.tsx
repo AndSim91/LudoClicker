@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 import { CthulhuTeam } from "./CthulhuTeam";
 import "../../styles/cthulhu.css";
 
-type Scene = "idle" | "defeat" | "victory";
+type Scene = "idle" | "submerged" | "defeat" | "victory";
 const sides = [-1, 1];
 const tendrils = [
   "M16 191 C92 206 39 296 118 278 S152 200 198 224",
@@ -121,10 +121,33 @@ function OrderBanner() {
   );
 }
 
+function OrderSeal() {
+  return (
+    <g transform="translate(0 145)">
+      {sides.map((side) => (
+        <g key={side} transform={`scale(${side} 1)`} fill="#70e1c2" stroke="#beffe9">
+          <path d="M75-2Q174-12 276-104Q228-9 85 11Z" fillOpacity=".42" />
+          <path d="M84 23Q169 13 231-34Q193 29 85 36Z" fillOpacity=".3" />
+          <path d="M76 45Q137 50 177 24Q142 67 70 56Z" fillOpacity=".2" />
+        </g>
+      ))}
+      <circle r="104" fill="#061c29" stroke="#90ecd0" />
+      <circle r="97" stroke="#edd79f" strokeDasharray="1 7" strokeWidth="4" />
+      <path d="M0-120 120 0 0 120-120 0Z" stroke="#ffd889" strokeWidth="2" />
+      <image className="abyss-emblem" href="/assets/ordine-emblem.webp" x="-49" y="-63" width="98" height="128" />
+      {Array.from({ length: 6 }, (_, index) => (
+        <path key={index} transform={`rotate(${index * 60}) translate(0 -105)`}
+          fill="#fff5c3" d="M0-13 3-3 10 0 3 3 0 13-3 3-10 0-3-3Z" />
+      ))}
+    </g>
+  );
+}
+
 export function CthulhuArt({ mode }: { mode: Scene }) {
   const id = useId();
+  const battle = mode === "defeat" || mode === "victory";
   return (
-    <svg viewBox="0 0 720 380" aria-hidden="true" className={`abyss-art is-${mode}`} fill="none">
+    <svg viewBox={battle ? "0 0 720 380" : "0 0 720 326"} aria-hidden="true" className={`abyss-art is-${mode}`} fill="none">
       <defs>
         <radialGradient id={id + "-sky"} cx=".5" cy=".45" r=".55">
           <stop stopColor="#92ecd2" /><stop offset=".48" stopColor="#267978" /><stop offset="1" stopColor="#051924" />
@@ -139,23 +162,23 @@ export function CthulhuArt({ mode }: { mode: Scene }) {
       </defs>
       <path fill={`url(#${id}-sky)`} d="M0 0H720V380H0Z" />
       <g transform="translate(360 0)">
-        <Eclipse />
+        {mode !== "submerged" && <Eclipse />}
         {Array.from({ length: 75 }, (_, i) =>
           <circle key={i} cx={(i * 73 % 676) - 338} cy={i * i * 19 % 206} r={i % 5 ? .7 : 1.5} fill="#e1fff0" />)}
         <SunkenCity id={id} />
-        <g className="abyss-ancient">
+        {mode === "submerged" ? <OrderSeal /> : <g className="abyss-ancient">
           {sides.map((side) => <g key={side} transform={`scale(${side} 1)`}><Wing /></g>)}
           <Face id={id} />
-        </g>
-        {mode !== "idle" && [0, 1, 2].map((i) => (
+        </g>}
+        {battle && [0, 1, 2].map((i) => (
           <ellipse key={i} className="abyss-roar" cx="0" cy="205" rx="70" ry="62" strokeWidth="5"
             stroke={mode === "defeat" ? "#ffc677" : "#cbfff1"} style={{ "--i": i } as CSSProperties} />
         ))}
         <path d="M-360 276L-225 298L-153 288L-48 314L96 293L172 296L244 281L360 288V380H-360Z" fill="#12505b" />
         {Array.from({ length: 19 }, (_, i) => <path key={i} d={`M${(i * 157 % 674) - 355} ${302 + i * 3}h${27 + i % 4 * 13}`} stroke="#559e97" strokeWidth="1.5" />)}
         <path d="M-360 364L-247 355L-89 333L111 333L227 353L360 364V380H-360Z" fill="#24535b" stroke="#7abaaa" />
-        <OrderBanner />
-        {mode !== "idle" && <CthulhuTeam victory={mode === "victory"} />}
+        {battle && <OrderBanner />}
+        {battle && <CthulhuTeam victory={mode === "victory"} />}
       </g>
     </svg>
   );

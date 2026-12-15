@@ -589,6 +589,8 @@ export type MomentKey = string;
 
 export interface CthulhuResult {
   team: string[];
+  /** Stesso ordine dei nomi. I salvataggi precedenti conservano soltanto i nomi. */
+  teamIds?: string[];
   arena: number;
   style: number;
   /** Assente nei risultati salvati prima dell'introduzione del duello. */

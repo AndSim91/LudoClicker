@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 220" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="storm" cx=".5" cy=".72" r=".55">
+      <stop stop-color="#4ddbb9"/><stop offset=".48" stop-color="#0e595e"/>
+      <stop offset=".78" stop-color="#08333f"/><stop offset="1" stop-color="#051b27"/>
+    </radialGradient>
+    <linearGradient id="tide" x2="0" y2="1">
+      <stop stop-color="#0e5e61"/><stop offset=".5" stop-color="#083846"/><stop offset="1" stop-color="#061826"/>
+    </linearGradient>
+    <linearGradient id="dark">
+      <stop stop-color="#030e1c" stop-opacity=".85"/><stop offset=".16" stop-color="#031420" stop-opacity=".74"/>
+      <stop offset=".4" stop-color="#031420" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="stars" width="151" height="73" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <path d="M24 13h1m56 40h1m-28 3h1m56-38h1m26 5h1M12 48h1M64 7h1M103 32h1" stroke="#88efde" stroke-linecap="round"/>
+      <path d="M39 36h.1M135 57h.1" stroke="#f9de9d" stroke-linecap="round" stroke-width="2"/>
+    </pattern>
+    <g id="ruin">
+      <path d="M-50 0V-21H-38V-32H-29L-19-67H-8L0-127 8-67H19L29-32H38V-21H50V0" fill="#062733"/>
+      <path d="M0-124 8-67H19L29-32H38V-21H50V0M-29-32H30M-38-21H38" stroke="#459e90" fill="none"/>
+      <path d="M-15-45H16" stroke="#57c6b1" stroke-width="9" stroke-dasharray="2 7"/>
+    </g>
+    <g id="coast">
+      <path d="M0 106 86 118 105 109 160 145 252 132 289 142 300 140 370 150 489 156V188H0Z" fill="#0b414a"/>
+      <use href="#ruin" transform="translate(395 163) rotate(-8) scale(.74)"/>
+      <use href="#ruin" transform="translate(341 174) rotate(6) scale(.53)"/>
+      <use href="#ruin" transform="translate(90 173) rotate(6) scale(1.2)"/>
+      <use href="#ruin" transform="translate(453 167) rotate(6) scale(.4)"/>
+      <path d="M0 150 102 146 199 160 272 154 346 167 461 160 582 168V220H0Z" fill="url(#tide)"/>
+      <path d="M275 171Q360 169 426 176M358 181H490M254 188H334M309 192H432M425 201H540M187 207H465M92 166H233" stroke="#59b5a8" opacity=".53"/>
+      <path d="M0 170 130 188 230 180 295 199 426 206 530 220H0Z" fill="#041624"/>
+      <path d="M0 184Q90 148 189 185T359 205Q306 215 204 202T0 214" fill="#184447" stroke="#439680" stroke-width="2"/>
+      <path d="M0 186Q90 150 189 187T338 208" stroke="#a9dbc0" stroke-dasharray="2 9" stroke-width="3" fill="none"/>
+      <path d="M0 26 258 9 432 35 516 12M364 53 512 41" stroke="#59ceb6" stroke-width=".6" opacity=".32"/>
+      <path d="M0 0H640V220H0Z" fill="url(#dark)"/>
+    </g>
+  </defs>
+  <path fill="url(#storm)" d="M0 0H1280V220H0Z"/>
+  <path fill="url(#stars)" opacity=".55" d="M0 0H1280V153H0Z"/>
+  <use href="#coast"/><use href="#coast" transform="translate(1280 0) scale(-1 1)"/>
+</svg>

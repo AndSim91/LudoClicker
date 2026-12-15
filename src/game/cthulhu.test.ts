@@ -95,4 +95,17 @@ describe("Cthulhu", () => {
     expect(monthsUntilChallenge(founded, later)).toBeCloseTo(5.75);
     expect(founded.finale?.cthulhu?.attempts).toBe(1);
   });
+
+  it("saves the six identities in name order and still accepts results with names only", () => {
+    const state = createChallengeGame(1200);
+    const ids = roster(state);
+    const played = challengeCthulhu(state, [...ids].reverse(), now);
+    const last = played.finale!.cthulhu!.last;
+    expect(last.teamIds).toEqual(ids);
+    expect(isValidGameState(played)).toBe(true);
+    last.teamIds = Array(6).fill(ids[0]);
+    expect(isValidGameState(played)).toBe(false);
+    delete last.teamIds;
+    expect(isValidGameState(played)).toBe(true);
+  });
 });

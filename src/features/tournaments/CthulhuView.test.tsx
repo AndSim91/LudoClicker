@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { challengeCthulhu, getChallengers, scoreTeam } from "../../game/cthulhu";
 import { createChallengeGame } from "../../game/testing/finale";
 import { TournamentsView } from "./TournamentsView";
-import { getOmen } from "./cthulhuPresentation";
+import { getOmen, previousTeam } from "./cthulhuPresentation";
 
 afterEach(cleanup);
 
@@ -63,4 +64,69 @@ it("keeps independent lineups when switching between Cthulhu and Chronicles", ()
   expect(screen.getAllByRole("button", { name: /^Rimuovi / })).toHaveLength(6);
   fireEvent.click(screen.getByRole("tab", { name: "Chronicles" }));
   expect(screen.getByText("1 / 6")).toBeVisible();
+});
+
+it("opens the report after a battle, then previews and undoes a swap during the wait", () => {
+  const now = Date.now();
+  const state = createChallengeGame(16_003, 100, now);
+  const people = state.contacts.filter((person) => person.status === "enrolled");
+  Object.assign(people[6], { firstName: "Gaia", lastName: "Cambio", arenaBase: 16_005, styleBase: 99 });
+  const ids = people.slice(0, 6).map(({ id }) => id);
+  const challenge = vi.fn();
+  const { rerender } = render(<TournamentsView state={state} focusCthulhu onChallengeCthulhu={challenge} />);
+  const roster = () => within(screen.getByRole("region", { name: "Atleti disponibili" }));
+  const button = (name: string) => screen.getByRole("button", { name });
+  const click = (name: string) => fireEvent.click(button(name));
+  fireEvent.change(roster().getByRole("combobox"), { target: { value: "style" } });
+  roster().getAllByRole("button").slice(0, 6).forEach((row) => fireEvent.click(row));
+  click("Sfida Cthulhu · 666 €");
+  expect(challenge).toHaveBeenCalledWith(ids);
+  const lost = challengeCthulhu(state, ids, now);
+  rerender(<TournamentsView state={lost} focusCthulhu onChallengeCthulhu={challenge} />);
+  expect(screen.getByText("Il ruggito di Cthulhu")).toBeVisible();
+  const report = screen.getByRole("region", { name: "Resoconto della sfida" });
+  expect(within(report).getByText("Spade distrutte")).toBeVisible();
+  expect(within(report).getByText(String(lost.finale!.cthulhu!.last.broken))).toBeVisible();
+  click("Prepara la rivincita");
+  expect(button("Riprova tra 6 mesi")).toBeDisabled();
+  fireEvent.click(screen.getAllByRole("button", { name: /^Cambia / })[0]);
+  const options = roster().getAllByRole("button", { pressed: false });
+  expect(options).toHaveLength(2);
+  const candidate = roster().getByRole("button", { name: /Gaia Cambio/ });
+  // 105619,8 → 105622. Arrotondando gli atleti prima della somma si otterrebbe invece +3.
+  expect(within(candidate).getByText("+2")).toBeVisible();
+  fireEvent.click(candidate);
+  const team = within(screen.getByRole("region", { name: "Squadra" }));
+  expect(team.getByText("+2")).toBeVisible();
+  click("Ripristina i sei");
+  expect(team.getAllByText("±0")).toHaveLength(2);
+  expect(challenge).toHaveBeenCalledTimes(1);
+});
+
+it.each([[true, false], [false, true], [false, false]])("keeps discipline outcomes secret after defeat (%s, %s)", (arena, style) => {
+  const state = createChallengeGame();
+  const team = getChallengers(state).slice(0, 6).map((person) => person.name);
+  const last = { team, won: false, broken: 12, arena: 12345, style: 56789, fronts: { arena, style } };
+  state.finale = { completato: false, cthulhu: { last, wins: 0, attempts: 1, retryAtMonth: 0 } };
+  render(<TournamentsView state={state} focusCthulhu />);
+  const report = screen.getByRole("region", { name: "Resoconto della sfida" });
+  expect(report).toHaveTextContent("6 su 6");
+  expect(report).not.toHaveTextContent(/Arena|Stile|Vinta|Persa|12\.?345|56\.?789/);
+  expect(report.querySelector("[data-front]")).toBeNull();
+});
+
+it("restores eligible IDs, skips ambiguous legacy names and never invents old discipline outcomes", () => {
+  const state = createChallengeGame();
+  const athletes = getChallengers(state);
+  const six = athletes.slice(0, 6);
+  const last = { ...scoreTeam(six), team: six.map(({ name }) => name), won: false, broken: 0 };
+  const teamIds = six.map(({ id }) => id);
+  const namesakes = athletes.map((person, i) => ({ ...person, name: i === 6 ? six[0].name : person.name }));
+  expect(previousTeam(namesakes, last)).not.toContain(six[0].id);
+  expect(previousTeam(namesakes.slice(1), { ...last, teamIds })).toEqual(teamIds.slice(1));
+  state.finale = { completato: false, cthulhu: { last, wins: 0, attempts: 1, retryAtMonth: 0 } };
+  render(<TournamentsView state={state} focusCthulhu />);
+  expect(screen.getByText("Sconfitta")).toBeVisible();
+  expect(screen.queryByText(/^(Vinta|Persa)$/)).toBeNull();
+  expect(screen.getByText("Nessuna spada distrutta")).toBeVisible();
 });
