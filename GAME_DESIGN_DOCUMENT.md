@@ -4360,9 +4360,9 @@ Il **sigillo dei sei** prevede 20 prove di tempismo. I sei eseguono tre
 passaggi individuali, poi agiscono insieme due volte. Sul molo si alternano
 i movimenti delle finali di Arena, salti, doppi scambi, giravolte e gesti
 a due mani. Il titolo indica chi è in azione. Un gesto riuscito respinge
-il tentacolo, un errore
-interrompe l'azione. Si tocca, si clicca o si preme Spazio quando l'anello raggiunge il
-bordo dorato. In modalità Outlook e con animazioni ridotte compare «Ora!».
+il tentacolo, un errore interrompe l'azione. Si tocca, si clicca o si preme
+Spazio quando l'anello raggiunge il bordo dorato. In modalità Outlook e
+con animazioni ridotte compare «Ora!».
 Ogni successo aggiunge il 25% della preparazione iniziale a entrambe le
 discipline, ogni errore o tocco mancato ne sottrae il 5%. Gli effetti si
 sommano, da −100% a +500%. «Bene» e «Perfetto» hanno lo stesso valore.

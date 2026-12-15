@@ -5,7 +5,7 @@ type Point = { x: number; y: number };
 
 const sequences = {
   overhead: [
-    [4, 80, -23, 48, -3, 0], [8, 79, -1, 38, -2, 0], [15, 85, 35, 48, 1, 0],
+    [10, 80, -17, 48, -4, 0], [13, 79, 4, 38, -2, 0], [17, 85, 37, 48, 1, 0],
     [20, 96, 59, 77, 4, 3], [24, 112, 67, 115, 6, 6], [24, 121, 64, 137, 7, 9],
   ],
   sweep: [
@@ -31,9 +31,19 @@ export type Gesture = keyof typeof sequences;
 
 function sample(keys: Key[], t: number) {
   const pos = t * (keys.length - 1);
-  const a = Math.floor(pos);
-  const b = Math.ceil(pos);
-  return keys[a].map((n, i) => n + (keys[b][i] - n) * (pos - a));
+  const i = Math.floor(pos);
+  if (pos === i) return keys[i];
+  const u = pos - i;
+  const a = keys[Math.max(0, i - 1)];
+  const b = keys[i];
+  const c = keys[i + 1];
+  const d = keys[Math.min(keys.length - 1, i + 2)];
+  // Catmull-Rom mantiene la curva continua anche nei cambi di direzione.
+  return b.map((v, j) => {
+    const m = (c[j] - a[j]) / 2;
+    const n = (d[j] - v) / 2;
+    return v + u * (1 - u) * ((1 - u) * m - u * n) + u * u * (3 - 2 * u) * (c[j] - v);
+  });
 }
 
 export function gestureDistance(gesture: Gesture, contact: Point) {
@@ -43,8 +53,8 @@ export function gestureDistance(gesture: Gesture, contact: Point) {
 // La scia segue le posizioni precedenti nello spazio della scena, compreso
 // lo spostamento del personaggio. Si assottiglia verso la coda.
 function ribbon(keys: Key[], progress: number, distance: number) {
-  const outside = [];
-  const inside = [];
+  const outside: string[] = [];
+  const inside: string[] = [];
   for (let i = 0; i <= 10; i++) {
     const t = progress - Math.min(progress, .55) * (1 - i / 10);
     const [x, y, tx, ty] = sample(keys, t);

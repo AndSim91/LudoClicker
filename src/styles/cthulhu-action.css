@@ -4,6 +4,11 @@
   stroke: currentColor;
   filter: drop-shadow(0 0 2px currentColor);
 }
+.seal-performer .gym-fighter .seal-grip {
+  stroke: currentColor;
+  stroke-width: .8;
+  stroke-opacity: .8;
+}
 .seal-solo {
   transform-origin: 0 150px;
   animation: seal-enter .26s ease-out both;

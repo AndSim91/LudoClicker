@@ -13,14 +13,15 @@ function Arms({ pose }: { pose: Pose }) {
         M${x} ${y}L${(x + hand.x) / 2} ${hand.y + 1 + dip * .7}L${hand.x} ${hand.y}`} />
     );
   }
-  const farElbow = (x + other.x) / 2 - 9;
-  const nearElbow = (x + hand.x) / 2 + 5;
+  const raised = Math.max(0, Math.min(1, (110 - other.y) / 20));
+  const farElbow = (x + other.x) / 2 - 9 + 8 * raised;
+  const nearElbow = (x + hand.x) / 2 + 5 + 6 * raised;
   return (
     <>
       <path d={`M${x - 3} ${y}L${farElbow} ${(y + other.y) / 2 + 8}L${other.x} ${other.y}
         M${x + 2} ${y}L${nearElbow} ${(y + hand.y) / 2 + 6}L${hand.x} ${hand.y}`} />
       <line x1={hand.x} y1={hand.y} x2={other.x} y2={other.y} stroke="currentColor" strokeWidth="2" />
-      <circle cx={other.x} cy={other.y} r="3.7" />
+      <circle className="seal-grip" cx={other.x} cy={other.y} r="3.6" />
     </>
   );
 }
@@ -45,7 +46,7 @@ export function CthulhuPerformer({ pose, saber }: { pose: Pose; saber: string })
             M${-tilt} ${hip}L${-foot * .72 - jump * 4} ${hip + 11}L${-foot - 2 - stride * 4 - jump * 12} ${150 - backLift - jump * 9}`} />
           <Arms pose={pose} />
           <line x1={hand.x} y1={hand.y} x2={tip.x} y2={tip.y} className="gym-saber" />
-          {pose.other && <circle cx={hand.x} cy={hand.y} r="3.7" />}
+          {pose.other && <circle className="seal-grip" cx={hand.x} cy={hand.y} r="3.6" />}
         </g>
       </g>
     </g>
