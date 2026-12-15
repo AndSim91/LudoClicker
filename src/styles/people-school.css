@@ -360,18 +360,6 @@
   background: color-mix(in srgb, var(--school-page-accent) 3.5%, var(--surface));
 }
 
-.people-view .rarity-overview {
-  overflow: hidden;
-  margin-top: 20px;
-  border-color: color-mix(in srgb, var(--school-page-accent) 20%, var(--line));
-  border-radius: 10px;
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--school-page-ink) 5%, transparent);
-}
-
-.people-view .rarity-overview > div {
-  background: color-mix(in srgb, var(--school-page-accent) 6%, var(--surface));
-}
-
 @media (min-width: 1181px) {
   .people-view .member-row.people-head {
     display: grid;
@@ -528,10 +516,6 @@
     transform: none;
   }
 
-  .people-view .rarity-overview {
-    border-radius: 8px;
-  }
-
   .people-view .member-row:not(.people-head) > .member-name {
     grid-column: 1 / -1;
     padding-right: 30px;
@@ -554,8 +538,7 @@
 :root[data-theme="dark"] .people-view > .people-hero,
 :root[data-theme="dark"] .people-view .instructor-sector-card,
 :root[data-theme="dark"] .people-view .collaborator-sector-card,
-:root[data-theme="dark"] .people-view .people-table,
-:root[data-theme="dark"] .people-view .rarity-overview {
+:root[data-theme="dark"] .people-view .people-table {
   box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
 }
 

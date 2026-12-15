@@ -1805,6 +1805,7 @@ describe("PeopleView", () => {
     const initial = createInitialState(1_000);
     const state = {
       ...initial,
+      statistics: { ...initial.statistics, emailsSent: 10 },
       collaborators: [
         {
           id: "collaborator-1",
@@ -1825,23 +1826,7 @@ describe("PeopleView", () => {
 
     expect(screen.getByRole("heading", { name: "Scuola" })).toBeVisible();
     expect(screen.queryByRole("tab", { name: /Potenziali interessati/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Sistema di rarità" })).toHaveTextContent(
-      "ComuneComparsa: 72,5%Prova dopo l'email: 40%",
-    );
-    expect(screen.getByRole("region", { name: "Sistema di rarità" })).toHaveTextContent(
-      "Ultra RaroComparsa: 7,5%Prova dopo l'email: 75%",
-    );
-    expect(screen.getByRole("region", { name: "Sistema di rarità" })).toHaveTextContent(
-      "LeggendarioComparsa: 5%Prova dopo l'email: 100%",
-    );
-    expect(screen.getByRole("region", { name: "Sistema di rarità" })).toHaveTextContent(
-      "Effettiva base email → iscritto: 25%",
-    );
-    expect(screen.getByRole("region", { name: "Sistema di rarità" })).toHaveTextContent(
-      "Effettiva base email → iscritto: 17,5%",
-    );
-    expect(screen.getByRole("region", { name: "Sistema di rarità" }))
-      .not.toHaveTextContent("Pity");
+    expect(screen.queryByRole("region", { name: "Sistema di rarità" })).not.toBeInTheDocument();
     const collaboratorsHeading = screen.getByRole("heading", { name: "Collaboratori" });
     const membersHeading = screen.getByRole("heading", { name: "Iscritti attivi" });
     expect(collaboratorsHeading.compareDocumentPosition(membersHeading)).toBe(

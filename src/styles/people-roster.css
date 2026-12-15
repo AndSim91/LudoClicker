@@ -86,8 +86,7 @@
 
 .people-view .people-tabs,
 .people-view .people-table,
-.people-view .collaborator-list,
-.people-view .rarity-overview {
+.people-view .collaborator-list {
   width: 100%;
   max-width: none;
 }
@@ -110,52 +109,6 @@
 
 .overview-view.people-view {
   overflow-x: hidden;
-}
-
-.rarity-overview {
-  display: grid;
-  grid-template-columns: minmax(170px, 1.1fr) repeat(4, minmax(150px, 1fr));
-  max-width: 1100px;
-  margin-top: 18px;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-}
-
-.rarity-overview > div,
-.rarity-overview article {
-  display: flex;
-  min-height: 88px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  padding: 14px 16px;
-}
-
-.rarity-overview article {
-  border-left: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.rarity-overview span {
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.rarity-overview .common > strong {
-  color: var(--rarity-common-name);
-}
-
-.rarity-overview .legendary > strong {
-  color: var(--rarity-legendary-name);
-}
-
-.rarity-overview .rare > strong {
-  color: var(--rarity-rare-name);
-}
-
-.rarity-overview .ultra-rare > strong {
-  color: var(--rarity-ultra-rare-name);
 }
 
 .people-row {
@@ -673,11 +626,6 @@
 .member-row.rarity-ultra-rare { box-shadow: inset 3px 0 var(--rarity-ultra-rare-accent); }
 .member-row.rarity-legendary { box-shadow: inset 3px 0 var(--rarity-legendary-accent); }
 .member-row.rarity-secret-legendary { box-shadow: inset 3px 0 var(--rarity-secret-legendary-accent); }
-
-.rarity-overview article { border-top: 3px solid var(--rarity-common-accent); }
-.rarity-overview article.rare { border-top-color: var(--rarity-rare-accent); }
-.rarity-overview article.ultra-rare { border-top-color: var(--rarity-ultra-rare-accent); }
-.rarity-overview article.legendary { border-top-color: var(--rarity-legendary-accent); }
 
 /* «Schede» view of the roster (4.7): same facts as a row, as cards. */
 .member-table-rows {

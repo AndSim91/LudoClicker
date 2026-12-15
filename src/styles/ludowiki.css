@@ -729,6 +729,84 @@
   font-weight: 600;
 }
 
+.rarity-overview {
+  container-type: inline-size;
+  font-size: 12px;
+}
+
+.rarity-overview > p {
+  margin: 0 0 12px;
+  color: var(--ink-muted);
+}
+
+.rarity-overview > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--line);
+}
+
+.rarity-overview article {
+  padding: 12px;
+  border-top: 3px solid var(--rarity-common-accent);
+  background: var(--surface);
+}
+
+.rarity-overview article.rarity-rare { border-top-color: var(--rarity-rare-accent); }
+.rarity-overview article.rarity-ultra-rare { border-top-color: var(--rarity-ultra-rare-accent); }
+.rarity-overview article.rarity-legendary { border-top-color: var(--rarity-legendary-accent); }
+
+.rarity-overview header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rarity-overview h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.rarity-overview dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 4px;
+  margin: 12px 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rarity-overview dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.rarity-overview dd + dd,
+.rarity-overview span {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.rarity-overview dd + dd {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+  font-weight: 400;
+  text-align: left;
+}
+
+@container (width < 800px) {
+  .rarity-overview > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (width < 400px) {
+  .rarity-overview > div { grid-template-columns: 1fr; }
+}
+
 .ludowiki-rules {
   margin-top: 22px;
 }

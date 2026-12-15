@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LUDODEX_LEGENDARIES } from "../../content/ludowiki";
 import { createInitialState } from "../../game/engine";
+import { GameStateProvider } from "../../game/GameStateContext";
 import type { Contact } from "../../game/types";
 import { LudoWikiView } from "./LudoWikiView";
 import { getLegendaryDossier } from "./ludodexPresentation";
@@ -146,6 +147,38 @@ describe("LudoWikiView", () => {
       target: { value: "Gadget" },
     });
     expect(screen.getByRole("button", { name: /Gadget/ })).toBeVisible();
+  });
+
+  it("shows base and current chances only in the searchable rarity chapter", () => {
+    const state = createInitialState(4_000, "Verifica UI");
+    const { rerender } = render(
+      <GameStateProvider state={state}><LudoWikiView initialSection="manual" /></GameStateProvider>,
+    );
+    expect(screen.queryByRole("region", { name: "Sistema di rarità" })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Cerca nel manuale" }), {
+      target: { value: "Probabilità e rarità" },
+    });
+    const overview = screen.getByRole("region", { name: "Sistema di rarità" });
+    const [common, rare, ultraRare, legendary] = within(overview).getAllByRole("article");
+    expect(common).toHaveTextContent("Comune72,5% in codaProva dopo l'email40%");
+    expect(rare).toHaveTextContent("Raro15% in codaProva dopo l'email50%");
+    expect(ultraRare).toHaveTextContent("Ultra Raro7,5% in codaProva dopo l'email75%");
+    expect(ultraRare).toHaveTextContent("Email → iscritto (base)17,5%");
+    expect(ultraRare).toHaveTextContent("Diventa collaboratore completando il Corso Y");
+    expect(legendary).toHaveTextContent("Leggendario5% in codaProva dopo l'email100%");
+    expect(legendary).toHaveTextContent("Collaboratore dall'iscrizione");
+    expect(overview).not.toHaveTextContent("Pity");
+
+    const upgrades = { ...state.upgrades, "spell-check": 1, "welcome-procedure": 1 };
+    rerender(
+      <GameStateProvider state={{ ...state, upgrades }}>
+        <LudoWikiView initialSection="manual" />
+      </GameStateProvider>,
+    );
+    expect(common).toHaveTextContent("Prova dopo l'email41,29%Base 40%");
+    expect(common).toHaveTextContent("Iscrizione dopo la prova62,88%Base 62,5% · max 100%");
+    expect(common).toHaveTextContent("Email → iscritto (base)25%");
   });
 
   it("lists the non-recruitable opponents too, as external entries", () => {

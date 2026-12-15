@@ -2670,7 +2670,6 @@ L'interfaccia non mostra tutti i sistemi dall'inizio. La sequenza attuale è:
 | Primo iscritto                             | Euro e quote associative, pagine Scuola e Upgrade (tutti i rami pubblici) |
 | 10 iscritti di picco (in ogni scuola)      | Forme e Area Istruttore dei Collaboratori                                |
 | 8 atleti con la Forma 1 (in ogni scuola)   | pagina Tornei e messaggio «Si apre la stagione dei tornei»               |
-| 10 email inviate                           | riepilogo delle rarità nella pagina Scuola (compare prima se c'è già un iscritto non Comune o un Collaboratore) |
 | 10° contatto della scuola iniziale         | Andrea Simonazzi e, dal contatto successivo, le rarità avanzate         |
 | potenziamento Fornitore ufficiale (500 €)  | fornitore ufficiale di spade                                             |
 | Primo Collaboratore delle Onde             | sezione Collaboratori e assegnazioni                                     |
@@ -3355,9 +3354,7 @@ Un'unica pagina, in quest'ordine:
   sono accese, le altre in ombra (`FormPathMap.tsx`); sopra la mappa non c'è più
   il nome dell'ultima Forma (resta nel tooltip e nel filtro «Percorso») e la mappa
   è centrata nella riga, in tabella e nelle schede; in tabella l'email va a
-  capo dopo la «@» e «Servono…» sta sotto il nome della prossima Forma;
-- riepilogo delle rarità (dopo 10 email inviate, un iscritto non Comune o il
-  primo Collaboratore).
+  capo dopo la «@» e «Servono…» sta sotto il nome della prossima Forma.
 
 La scheda di un collaboratore presenta statistiche e Forme come informazioni di
 profilo e formazione.
@@ -3392,7 +3389,7 @@ Presentate come report di campagna:
 - rendimento collaboratori;
 - andamento nel tempo.
 
-> **Da implementare:** non esiste una pagina Statistiche; i dati sono raccolti internamente, ma all'interfaccia arrivano solo pochi riepiloghi sparsi (conteggio della Posta inviata, riepilogo rarità e indicatori dei settori nella pagina Scuola).
+> **Da implementare:** non esiste una pagina Statistiche. I dati sono raccolti internamente, ma all'interfaccia arrivano solo pochi riepiloghi sparsi (conteggio della Posta inviata, probabilità per rarità nella LudoWiki e indicatori dei settori nella pagina Scuola).
 
 ### 12.6 LudoWiki
 
@@ -3425,6 +3422,10 @@ Contiene tre aree: Ludodex, Traguardi (§ 26) e Manuale di gioco.
   spiegazioni introdotte dai tutorial. Usa numeri correnti, esempi e schemi
   visivi, ma non espone identificativi interni, dettagli di implementazione o
   protezioni dalla sfortuna intenzionalmente nascoste.
+  Nel capitolo **Rarità e Leggendari**, «Probabilità e rarità» mostra per ogni
+  rarità la frequenza base in coda, le probabilità di prova e iscrizione
+  (di base e attuali), il limite di iscrizione, la probabilità base di passare
+  dall'email all'iscrizione e come diventare Collaboratore.
 
 Il completamento del Ludodex considera soltanto Leggendari che possono davvero
 iscriversi: un avversario dichiaratamente non reclutabile non può rendere

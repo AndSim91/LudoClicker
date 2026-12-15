@@ -9,7 +9,6 @@ export const GAME_CONFIG = {
   initialContacts: 5,
   initialSwords: 6,
   profileNameMaxLength: 80,
-  rarityOverviewEmailsSent: 10,
   socialUnlockCollaborators: 15,
   // Forme, Area Istruttore and Tornei open together at 10 members of peak, in every school (08/10/2026).
   formsUnlockMembers: 10,

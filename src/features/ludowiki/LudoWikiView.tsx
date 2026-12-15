@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { formatStat } from "../../shared/formatters";
@@ -15,6 +15,7 @@ import { useGameState } from "../../game/GameStateContext";
 import { useOfficialStatsTier } from "../../game/useOfficialStatsTier";
 import { getHiddenStatsHint } from "../../game/athleteStats";
 import { AchievementsSection } from "./AchievementsSection";
+import { RarityOverview } from "./RarityOverview";
 import { ScenesSection } from "./ScenesSection";
 import { describeMoment, type MomentContent } from "../moments/momentContent";
 import type { GameState, SpecialCollaboratorId } from "../../game/types";
@@ -349,9 +350,11 @@ function ChapterDiagram({ chapter }: { chapter: LudoWikiChapter }) {
 
 function ManualArticle({
   chapter,
+  state,
   onOpenChapter,
 }: {
   chapter: LudoWikiChapter;
+  state?: GameState;
   onOpenChapter: (chapterId: string) => void;
 }) {
   return (
@@ -362,18 +365,22 @@ function ManualArticle({
         <p><KeywordText text={chapter.introduction} /></p>
       </header>
       <ChapterDiagram chapter={chapter} />
-      <section aria-labelledby={`${chapter.id}-numbers`}>
-        <h3 id={`${chapter.id}-numbers`}>Numeri chiave</h3>
-        <div className="ludowiki-numbers">
-          {chapter.numbers.map((number) => (
-            <div key={`${number.label}-${number.value}`}>
-              <span>{number.label}</span>
-              <strong>{number.value}</strong>
-              <small><KeywordText text={number.detail} /></small>
-            </div>
-          ))}
-        </div>
-      </section>
+      {chapter.numbers === "rarity-overview" ? (
+        <RarityOverview state={state} />
+      ) : (
+        <section aria-labelledby={`${chapter.id}-numbers`}>
+          <h3 id={`${chapter.id}-numbers`}>Numeri chiave</h3>
+          <div className="ludowiki-numbers">
+            {chapter.numbers.map((number) => (
+              <div key={`${number.label}-${number.value}`}>
+                <span>{number.label}</span>
+                <strong>{number.value}</strong>
+                <small><KeywordText text={number.detail} /></small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="ludowiki-rules" aria-labelledby={`${chapter.id}-rules`}>
         <h3 id={`${chapter.id}-rules`}>Come funziona</h3>
         <ul>{chapter.rules.map((rule) => <li key={rule}><KeywordText text={rule} /></li>)}</ul>
@@ -396,7 +403,7 @@ function ManualArticle({
   );
 }
 
-function ManualSection() {
+const ManualSection = memo(function ManualSection({ state }: { state?: GameState }) {
   const [query, setQuery] = useState("");
   const [selectedChapterId, setSelectedChapterId] = useState("prove-iscrizioni");
   const normalizedQuery = query.trim().toLocaleLowerCase("it-IT");
@@ -442,10 +449,10 @@ function ManualSection() {
         </nav>
         {visibleChapters.length === 0 ? <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun capitolo trovato</strong><span>Prova con un termine più generale.</span></div> : null}
       </aside>
-      {selectedChapter ? <ManualArticle chapter={selectedChapter} onOpenChapter={openChapter} /> : <div />}
+      {selectedChapter ? <ManualArticle chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
     </div>
   );
-}
+});
 
 export function LudoWikiView({
   state: stateOverride,
@@ -480,7 +487,7 @@ export function LudoWikiView({
             ? <AchievementsSection state={state} />
             : section === "scenes"
               ? <ScenesSection state={state} onReplay={onReplayMoment} />
-              : <ManualSection />}
+              : <ManualSection state={stateOverride} />}
       </div>
     </main>
   );

@@ -181,7 +181,7 @@ export interface LudoWikiChapter {
   summary: string;
   introduction: string;
   steps: readonly LudoWikiStep[];
-  numbers: readonly LudoWikiNumber[];
+  numbers: readonly LudoWikiNumber[] | "rarity-overview";
   rules: readonly string[];
   example?: {
     title: string;
@@ -196,12 +196,6 @@ const percentage = (value: number) => `${(value * 100).toLocaleString("it-IT", {
 })}%`;
 
 const seconds = (milliseconds: number) => `${milliseconds / 1_000} s`;
-
-const rarityNumbers = Object.values(PERSON_RARITIES).map((rarity) => ({
-  label: rarity.label,
-  value: `${percentage(rarity.queueAppearanceChance)} in coda`,
-  detail: `${percentage(rarity.baseTrialBookingChance)} prova · ${percentage(rarity.baseEnrollmentChance)} iscrizione base`,
-}));
 
 export const LUDOWIKI_CHAPTER_GROUPS: readonly LudoWikiChapterGroup[] = [
   "Primi passi",
@@ -298,7 +292,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     id: "rarita-leggendari",
     group: "Primi passi",
     title: "Rarità e Leggendari",
-    summary: "Frequenza, prove, iscrizioni e accesso ai Collaboratori.",
+    summary: "Probabilità e rarità, prove, iscrizioni e Collaboratori.",
     introduction: "La rarità descrive quanto spesso una persona compare e come affronta il reclutamento. I [[r:Leggendari]] hanno nome e cognome fissi, sono unici e vengono registrati permanentemente nel Ludodex dopo la prima iscrizione.",
     steps: [
       { icon: "contact", label: "Comune", detail: "Frequente" },
@@ -306,7 +300,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       { icon: "spark", label: "Ultra Raro", detail: "Corso Y per collaborare" },
       { icon: "book", label: "Leggendario", detail: "Unico e permanente" },
     ],
-    numbers: rarityNumbers,
+    numbers: "rarity-overview",
     rules: [
       "Le percentuali di coda indicano la distribuzione base dei nuovi contatti.",
       `Gli [[r:Ultra Rari]] si fanno più rari con la squadra: dal ${percentage(PERSON_RARITIES["ultra-rare"].queueAppearanceChance)} fino a ${GAME_CONFIG.ultraRareDeclineStartCollaborators} collaboratori, poi in calo fino all'${percentage(GAME_CONFIG.ultraRareMinimumAppearanceChance)} con ${GAME_CONFIG.ultraRareFloorCollaborators} collaboratori o più; la differenza va a [[r:Comuni]] e [[r:Rari]].`,

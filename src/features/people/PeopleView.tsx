@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { Icon } from "../../components/common/Icon";
-import { GAME_CONFIG } from "../../game/config";
 import { getGroupedMemberCount } from "../../game/memberGroups";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type {
@@ -18,7 +17,6 @@ import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { GymScene } from "./GymScene";
 import { MemberCompositionBar } from "./MemberCompositionBar";
 import { MemberList } from "./MemberList";
-import { RarityOverview } from "./RarityOverview";
 
 const ignoreFavoriteToggle = () => undefined;
 const ignoreCollaboratorAssignmentChange = () => undefined;
@@ -69,7 +67,6 @@ export function PeopleView({
       "collaborators",
       "contacts",
       "memberGroups",
-      "statistics",
       "unlocks",
     ],
     stateOverride,
@@ -93,10 +90,6 @@ export function PeopleView({
   const availableCollaborators = state.collaborators.filter(
     (collaborator) => collaborator.assignment === null,
   ).length;
-  const showRarityOverview =
-    state.statistics.emailsSent >= GAME_CONFIG.rarityOverviewEmailsSent ||
-    members.some((contact) => contact.rarity !== "common") ||
-    showCollaborators;
 
   return (
     <main className="overview-view people-view">
@@ -190,8 +183,6 @@ export function PeopleView({
           onCancelEnrollment={onCancelEnrollment ?? ignoreFavoriteToggle}
         />
       </section>
-
-      {showRarityOverview ? <RarityOverview state={stateOverride} /> : null}
     </main>
   );
 }
