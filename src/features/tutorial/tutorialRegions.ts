@@ -26,6 +26,7 @@ export const REGION_SELECTORS: Record<TutorialRegionId, string> = {
   "day-panel": ".day-panel",
   "first-trial-row": '[data-tutorial-region="first-trial-row"]',
   "collaborator-section": '[data-tutorial-region="collaborator-section"]',
+  "instructor-course": '[data-tutorial-region="instructor-course"]',
   "collaborator-social-assignment": '[data-tutorial-region="collaborator-social-assignment"]',
   "collaborator-sectors": '[data-tutorial-region="collaborator-sectors"]',
   "tournaments-navigation": '[data-tutorial-region="tournaments-navigation"]',
@@ -55,6 +56,30 @@ export const REGION_SELECTORS: Record<TutorialRegionId, string> = {
 };
 
 export type TutorialTreatment = "focus" | "muted" | "hidden";
+
+export function scrollToTutorialRegion(region: TutorialRegionId, card: HTMLElement | null): boolean {
+  const target = document.querySelector<HTMLElement>(REGION_SELECTORS[region]);
+  if (!target) return false;
+  const main = target.closest<HTMLElement>("main");
+  if (!main?.scrollTo) {
+    target.scrollIntoView?.({ block: "start", inline: "nearest" });
+    return true;
+  }
+
+  const bounds = main.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  let targetTop = bounds.top;
+  // Keep an action in the larger gap above or below the tutorial card.
+  if (target instanceof HTMLButtonElement && card) {
+    const hint = card.getBoundingClientRect();
+    const center = hint.top - bounds.top > bounds.bottom - hint.bottom
+      ? (bounds.top + hint.top) / 2
+      : (hint.bottom + bounds.bottom) / 2;
+    targetTop = center - rect.height / 2;
+  }
+  main.scrollTo({ top: main.scrollTop + rect.top - targetTop, left: main.scrollLeft, behavior: "auto" });
+  return true;
+}
 
 export function applyTutorialTreatments(
   focusRegionIds: readonly TutorialRegionId[],

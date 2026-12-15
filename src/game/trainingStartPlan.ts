@@ -46,7 +46,12 @@ import type {
   FormTrainingStartMode,
   GameState,
 } from "./types";
-import { getQualifyingCourseCost } from "./tutorialScholarship";
+import {
+  getQualifyingCourseCost,
+  isTutorialInstructorScholarship,
+  isWaitingForTutorialCourse,
+  reserveFormSwords,
+} from "./tutorialScholarship";
 
 export interface TrainingStartResult {
   training: FormTraining;
@@ -97,6 +102,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
   private readonly annualTrainingLimit: number;
   private equipment: GameState["equipment"];
   private euros: number;
+  private scholarshipAvailable: boolean;
   private changed = false;
   private refreshDurationsOnCommit = false;
   /** Instructors who know each Forma, built on first use: a pass starts many courses. */
@@ -122,6 +128,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     this.annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
     this.equipment = state.equipment;
     this.euros = state.school.euros;
+    this.scholarshipAvailable = isTutorialInstructorScholarship(state);
   }
 
   get availableEuros(): number {
@@ -168,7 +175,10 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     }
 
     const requiredSwords = waiting.equipmentUsed ?? 1;
-    if (getAvailableSwords(this.equipment) < requiredSwords) return undefined;
+    if (
+      getAvailableSwords(this.equipment) < requiredSwords &&
+      !(this.scholarshipAvailable && isWaitingForTutorialCourse(collaborator))
+    ) return undefined;
 
     this.updateTeachingCount(previousInstructorId, -1);
     if (collaborator) this.updateCollaborator({ ...collaborator, training: undefined });
@@ -408,6 +418,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         this.state,
         getInstructorQualificationCost(definition.cost),
         formId,
+        this.scholarshipAvailable,
       );
       if (collaborator.instructorCourse || this.spendable() < qualificationCost) return undefined;
       const training = scheduleTraining(
@@ -428,6 +439,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         },
       );
       this.euros = roundCurrency(this.euros - qualificationCost);
+      this.scholarshipAvailable = false;
       this.updateCollaborator({ ...collaborator, instructorCourse: training });
       return { training };
     }
@@ -440,11 +452,13 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       !studentOnly &&
       instructorSelf && !instructor && hasOwnInstructorCourse(formId),
     );
+    const scholarship = instructorTrack && this.scholarshipAvailable;
     const trainingCost = instructorTrack
       ? getQualifyingCourseCost(
           this.state,
           getInstructorFormCost(definition?.cost ?? 0),
           formId,
+          scholarship,
         )
       : instructor
         ? getStudentFormCost(definition?.cost ?? 0)
@@ -481,7 +495,9 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       this.spendable() < trainingCost
     ) return undefined;
 
-    const reservedEquipment = reserveSwords(this.equipment, definition.requiredSwords);
+    const { reservedEquipment, equipmentUsed, wearPerSword } = reserveFormSwords(
+      this.equipment, definition, scholarship,
+    );
     if (!reservedEquipment) {
       const training: FormTraining = {
         formId,
@@ -489,8 +505,8 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         completesAt: this.now,
         status: "waitingForEquipment",
         requestedInstructorId: instructor?.id,
-        equipmentUsed: definition.requiredSwords,
-        wearPerSword: definition.loadPerSword,
+        equipmentUsed,
+        wearPerSword,
         trainingTrack: studentOnly ? "athlete" : undefined,
       };
       if (member) this.updateContact({ ...member, training });
@@ -515,14 +531,15 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         formId,
         instructorId: instructor?.id,
         status: "running",
-        equipmentUsed: definition.requiredSwords,
-        wearPerSword: definition.loadPerSword,
+        equipmentUsed,
+        wearPerSword,
         includesInstructorCertification: instructorTrack || undefined,
         trainingTrack: instructorTrack ? "combined-instructor" : "athlete",
         trainingPhase: "athlete",
       },
     );
     const formTrainingYearCount = getFormTrainingCount(student, this.trainingYear) + 1;
+    if (instructorTrack) this.scholarshipAvailable = false;
     this.equipment = reservedEquipment;
     this.euros = roundCurrency(this.euros - trainingCost);
     if (member) {

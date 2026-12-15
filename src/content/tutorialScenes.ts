@@ -40,6 +40,7 @@ export const TUTORIAL_REGION_IDS = [
   "day-panel",
   "first-trial-row",
   "collaborator-section",
+  "instructor-course",
   "collaborator-social-assignment",
   "collaborator-sectors",
   "tournaments-navigation",
@@ -552,11 +553,12 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         id: "instructor-form-1",
         kind: "objective",
         title: "Fagli imparare la Forma 1 da Istruttore",
+        navigateTo: "contacts",
         body: [
           "La prima fase è apprendere la Forma da allievo, poi da istruttore, ma è tutto automatico. Di norma il corso Istruttori ha un costo, ma per questa volta offre Todaro con una bella borsa di studio.",
         ],
-        focusRegions: ["main", "collaborator-section"],
-        scrollToRegion: "collaborator-section",
+        focusRegions: ["main", "collaborator-section", "instructor-course"],
+        scrollToRegion: "instructor-course",
         isComplete: ({ state }) => state.collaborators.length === 0 ||
           state.collaborators.some((collaborator) =>
             collaborator.instructorForms.includes("form-1") ||

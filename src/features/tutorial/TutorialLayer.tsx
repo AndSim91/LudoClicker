@@ -7,7 +7,7 @@ import {
   type TutorialSceneDefinition,
   type TutorialStep,
 } from "../../content/tutorialScenes";
-import { applyTutorialTreatments } from "./tutorialRegions";
+import { applyTutorialTreatments, scrollToTutorialRegion } from "./tutorialRegions";
 import { getStepVoice } from "./tutorialVoices";
 import { TutorialSignal } from "./TutorialSignal";
 import { KeywordText } from "../../components/common/KeywordText";
@@ -51,15 +51,24 @@ export function TutorialLayer({
     const hidden = hiddenRegionKey
       ? hiddenRegionKey.split(",") as TutorialRegionId[]
       : [];
+    // A lazy view can mount after its step. Scroll once, as soon as the target exists.
+    let pendingScroll = step.scrollToRegion;
+    const apply = () => {
+      const restore = applyTutorialTreatments(focused, hidden);
+      if (pendingScroll && scrollToTutorialRegion(pendingScroll, cardRef.current)) {
+        pendingScroll = undefined;
+      }
+      return restore;
+    };
     let isObserving = true;
-    let restoreTreatments = applyTutorialTreatments(focused, hidden);
+    let restoreTreatments = apply();
     const observer = new MutationObserver((mutations) => {
       if (!isObserving || typeof document === "undefined") return;
       if (!mutations.some(({ addedNodes, removedNodes }) =>
         addedNodes.length > 0 || removedNodes.length > 0
       )) return;
       restoreTreatments();
-      restoreTreatments = applyTutorialTreatments(focused, hidden);
+      restoreTreatments = apply();
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -68,26 +77,7 @@ export function TutorialLayer({
       observer.disconnect();
       restoreTreatments();
     };
-  }, [focusRegionKey, hiddenRegionKey]);
-
-  useEffect(() => {
-    if (!step.scrollToRegion) return;
-    const target = document.querySelector<HTMLElement>(
-      `[data-tutorial-region="${step.scrollToRegion}"]`,
-    );
-    const scrollContainer = target?.closest<HTMLElement>("main");
-    if (target && scrollContainer?.scrollTo) {
-      const targetRect = target.getBoundingClientRect();
-      const containerRect = scrollContainer.getBoundingClientRect();
-      scrollContainer.scrollTo({
-        top: scrollContainer.scrollTop + targetRect.top - containerRect.top,
-        left: scrollContainer.scrollLeft,
-        behavior: "auto",
-      });
-      return;
-    }
-    target?.scrollIntoView?.({ block: "start", inline: "nearest" });
-  }, [step.scrollToRegion]);
+  }, [focusRegionKey, hiddenRegionKey, step.scrollToRegion]);
 
   useEffect(() => {
     if (step.kind === "dialog") continueButtonRef.current?.focus();

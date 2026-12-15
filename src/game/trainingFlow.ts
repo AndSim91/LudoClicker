@@ -56,7 +56,12 @@ import {
 } from "./trainingResolution";
 import { getWaitingTrainingsByPriority } from "./runtimeIndexes";
 import { isCollaboratorAssignmentAvailable } from "./unlocks";
-import { getQualifyingCourseCost } from "./tutorialScholarship";
+import {
+  getQualifyingCourseCost,
+  isTutorialInstructorScholarship,
+  isWaitingForTutorialCourse,
+  reserveFormSwords,
+} from "./tutorialScholarship";
 
 export {
   chooseFormBranchPreferences,
@@ -329,11 +334,13 @@ export function startFormTraining(
     !studentOnly &&
     instructorSelf && !instructor && hasOwnInstructorCourse(formId),
   );
+  const scholarship = instructorTrack && isTutorialInstructorScholarship(state);
   const trainingCost = instructorTrack
     ? getQualifyingCourseCost(
         state,
         getInstructorFormCost(definition?.cost ?? 0),
         formId,
+        scholarship,
       )
     : instructor
       ? getStudentFormCost(definition?.cost ?? 0)
@@ -370,7 +377,9 @@ export function startFormTraining(
     !initialBranchCompatible ||
     getSpendableEuros(state) < trainingCost
   ) return state;
-  const reservedEquipment = reserveSwords(state.equipment, definition.requiredSwords);
+  const { reservedEquipment, equipmentUsed, wearPerSword } = reserveFormSwords(
+    state.equipment, definition, scholarship,
+  );
   if (!reservedEquipment) {
     const waitingTraining = {
       formId,
@@ -378,8 +387,8 @@ export function startFormTraining(
       completesAt: now,
       status: "waitingForEquipment" as const,
       requestedInstructorId: instructor?.id,
-      equipmentUsed: definition.requiredSwords,
-      wearPerSword: definition.loadPerSword,
+      equipmentUsed,
+      wearPerSword,
       trainingTrack: studentOnly ? "athlete" as const : undefined,
     };
     return {
@@ -413,8 +422,8 @@ export function startFormTraining(
       formId,
       instructorId: instructor?.id,
       status: "running" as const,
-      equipmentUsed: definition.requiredSwords,
-      wearPerSword: definition.loadPerSword,
+      equipmentUsed,
+      wearPerSword,
       includesInstructorCertification: instructorTrack || undefined,
       trainingTrack: instructorTrack ? "combined-instructor" : "athlete",
       trainingPhase: "athlete",
@@ -450,6 +459,17 @@ export function startFormTraining(
       : state.collaborators,
   };
   return refreshTrainingDurations(nextState, now);
+}
+
+/** A save can reopen on the paused tutorial, before the next tick can process the queue. */
+export function restoreTutorialTraining(state: GameState): GameState {
+  if (!isTutorialInstructorScholarship(state)) return state;
+  const instructor = state.collaborators.find(isWaitingForTutorialCourse);
+  if (!instructor) return state;
+
+  const plan = createTrainingStartPlan(state, state.lastSavedAt);
+  plan.restartWaitingTraining(instructor.id);
+  return plan.commit();
 }
 
 export function processWaitingTrainings(

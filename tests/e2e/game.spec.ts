@@ -155,6 +155,28 @@ test("in Modalità Onde le card del tutorial prendono il colore di chi parla", a
   await expect(card).toHaveCSS("border-left-color", "rgb(232, 18, 28)");
 });
 
+test("il tutorial della Forma 1 riapre Scuola se l'Istruttore è già assegnato", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const state = createProgressedGameSave();
+  state.tutorial.skippedSceneIds = state.tutorial.skippedSceneIds.filter((id) => id !== "forms-teaching");
+  state.collaborators[0].assignment = "instructor";
+  await installGameSave(page, state);
+  await page.goto("/");
+
+  await expect(page.getByRole("dialog", { name: "Dieci iscritti" })).toBeVisible();
+  for (let step = 0; step < 4; step += 1) {
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+  }
+
+  await expect(page.getByRole("status", { name: "Fagli imparare la Forma 1 da Istruttore" })).toBeVisible();
+  const staff = page.getByRole("region", { name: "Collaboratori delle Onde" });
+  const course = staff.getByRole("button", { name: "Impara e abilita · Gratis" });
+  await expect(course).toBeInViewport({ ratio: 1 });
+  await expect(course).toHaveAttribute("data-tutorial-pointer", "true");
+  await course.click();
+  await expect(page.getByRole("dialog", { name: "Gli Ander Games" })).toBeVisible();
+});
+
 test("carica il salvataggio predefinito e apre tutte le aree sbloccate", async ({ page }) => {
   await openProgressedGame(page);
 

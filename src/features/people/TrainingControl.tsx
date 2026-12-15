@@ -792,6 +792,7 @@ export function TrainingControl({
     return {
       definition,
       qualification,
+      scholarship,
       costLabel: formatCurrency(cost),
       coverage: qualification
         ? instructorCounts.has(definition.id) ? "covered" as const : "uncovered" as const
@@ -831,7 +832,7 @@ export function TrainingControl({
     ? "Seleziona una Forma"
     : state.school.euros < selectedCost
       ? `Servono ${formatCurrency(selectedCost)}`
-      : selectedOption?.contextLabel === "Borsa di studio"
+      : selectedOption?.scholarship
         ? selectedIsQualification ? "Abilita · Gratis" : "Impara e abilita · Gratis"
       : selectedIsQualification
         ? `Abilita · ${formatCurrency(selectedCost)}`
@@ -862,6 +863,7 @@ export function TrainingControl({
       <button
         type="button"
         className="training-start-button"
+        data-tutorial-region={selectedOption?.scholarship ? "instructor-course" : undefined}
         disabled={!selected || state.school.euros < selectedCost}
         onClick={() => {
           if (!selected) return;

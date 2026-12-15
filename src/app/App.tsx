@@ -266,9 +266,10 @@ export function App() {
     crashReporter.updateView(activeView);
   }, [activeView]);
   const navigateForTutorial = useCallback((targetView: string) => {
-    if (targetView !== "mail") return;
+    if (targetView !== "mail" && targetView !== "contacts") return;
     setShowMailList(false);
-    setView("mail");
+    setView(targetView);
+    if (targetView !== "mail") return;
     setMailFolder("inbox");
     setSelectedMessageId(null);
     setSelectedSentEmailId(null);

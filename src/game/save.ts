@@ -8,6 +8,7 @@ import { isSaveCompatible, isValidGameState } from "./saveValidation";
 import { migrate as migrateSave } from "./saveMigrations";
 import { GAME_CONFIG } from "./config";
 import { compactTournamentHistory } from "./tournamentFlow";
+import { restoreTutorialTraining } from "./trainingFlow";
 import { restoreCircuitQualification } from "./tournamentQualification";
 import { restoreTournamentRecruits } from "./tournamentRecruitment";
 import { createSaveFailure, type SaveGameResult, type SaveOperation } from "./saveDiagnostics";
@@ -41,8 +42,9 @@ interface ReadResult {
 // the same string is copied to the backup without decoding it again.
 let verifiedPrimarySave: string | null = null;
 
-function restoreTournamentState(state: GameState): GameState {
-  return reconcileChroniclesChallenge(restoreCircuitQualification(restoreTournamentRecruits(state)));
+function restoreSavedProgress(state: GameState): GameState {
+  const tournaments = reconcileChroniclesChallenge(restoreCircuitQualification(restoreTournamentRecruits(state)));
+  return restoreTutorialTraining(tournaments);
 }
 
 function parseStoredSave(raw: string): ReadResult {
@@ -55,7 +57,7 @@ function parseStoredSave(raw: string): ReadResult {
     return isValidGameState(parsed)
       ? {
           state: {
-            ...restoreTournamentState(parsed),
+            ...restoreSavedProgress(parsed),
             messages: normalizeStackedMessages(
               parsed.messages.filter((message) => !isHiddenMessageSubject(message.subject)),
             ),
@@ -205,7 +207,7 @@ export function importGame(raw: string): GameState | null {
       ? pauseGameState(
           recruitEnrolledLegendaryCollaborators(
             {
-              ...restoreTournamentState(parsed),
+              ...restoreSavedProgress(parsed),
               messages: normalizeStackedMessages(parsed.messages),
             },
             now,
