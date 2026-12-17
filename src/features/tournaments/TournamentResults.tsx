@@ -485,7 +485,7 @@ export function TournamentResults({
           </button>
         ) : null}
         {highlightOwned ? (
-          <label className="results-spotlight">
+          <label className="results-spotlight" title="Gli avversari restano visibili con colori attenuati.">
             <input
               type="checkbox"
               role="switch"
@@ -495,7 +495,7 @@ export function TournamentResults({
                 storeSpotlight(event.target.checked);
               }}
             />
-            <span>Solo la nostra scuola</span>
+            <span>Evidenzia la nostra scuola</span>
           </label>
         ) : null}
         {(result.level !== "chronicles" || results.length > 1) && (
@@ -805,7 +805,7 @@ export function TournamentResults({
                   {result.qualificationAllocation ? (
                     <small>
                       {result.qualificationAllocation.slotCount} posti disponibili con{" "}
-                      {result.qualificationAllocation.activeMembers} iscritti attivi
+                      {result.qualificationAllocation.activeMembers} iscritti attivi al momento del torneo
                     </small>
                   ) : null}
                   <button type="button" onClick={onViewQualified}>

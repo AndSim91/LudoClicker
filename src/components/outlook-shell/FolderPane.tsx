@@ -20,17 +20,34 @@ export function FolderPane({
   onOpenMembers: () => void;
 }) {
   const state = useGameStateSlices(
-    ["contacts", "messages", "network", "school", "statistics"],
+    ["contacts", "availableContactPool", "messages", "network", "school", "statistics", "unlocks"],
     stateOverride,
   );
   const unread = selectUnreadMessages(state);
+  const unreadLabel = unread === 1 ? "1 messaggio non letto" : `${formatExactNumber(unread)} messaggi non letti`;
   const contactsAwaitingEmail = selectContactsAwaitingEmail(state);
   const activeMembers = state.school.activeMembers;
   // Fase 8: funds and monthly income live in the title bar only; the sent count was noise.
   return (
     <aside className="folder-pane">
       <div className="pane-heading"><strong>Cartelle</strong><Icon name="plus" /><Icon name="search" /></div>
-      <button type="button" aria-label={`Posta in arrivo ${formatExactNumber(unread)}`} className={folder === "inbox" ? "folder active" : "folder"} onClick={() => onSelectFolder("inbox")}><Icon name="mail" /><span>Posta in arrivo</span><b title={formatExactNumber(unread)}>{unread > 0 ? formatCompactNumber(unread) : ""}</b></button>
+      <button
+        type="button"
+        aria-label={`Posta in arrivo, ${unreadLabel}`}
+        title={`${unreadLabel}. Le schede contano anche i messaggi letti. Evidenziata include la bozza, se presente.`}
+        className={folder === "inbox" ? "folder active" : "folder"}
+        onClick={() => onSelectFolder("inbox")}
+      >
+        <Icon name="mail" />
+        <span>
+          Posta in arrivo
+          {unread > 0 && (
+            <small className="folder-unread">
+              <b>{formatCompactNumber(unread)}</b> {unread === 1 ? "non letto" : "non letti"}
+            </small>
+          )}
+        </span>
+      </button>
       <button type="button" className={folder === "sent" ? "folder active" : "folder"} onClick={() => onSelectFolder("sent")}><Icon name="send" /><span>Posta inviata</span><b /></button>
       <div className="folder-rule" />
       <button type="button" className="folder resource-row" aria-label={`Contatti ${formatExactNumber(contactsAwaitingEmail)}`} onClick={onOpenContacts}><Icon name="contact" /><span>Contatti</span><b title={formatExactNumber(contactsAwaitingEmail)}>{formatCompactNumber(contactsAwaitingEmail)}</b></button>

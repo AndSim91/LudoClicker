@@ -24,8 +24,9 @@ describe("FolderPane", () => {
       />,
     );
 
-    expect(within(container).getByRole("button", { name: "Posta in arrivo 1" }))
-      .toBeVisible();
+    const inbox = within(container).getByRole("button", { name: "Posta in arrivo, 1 messaggio non letto" });
+    expect(inbox).toHaveTextContent("non letto");
+    expect(inbox.title).toContain("Evidenziata include la bozza");
 
     rerender(
       <FolderPane
@@ -45,8 +46,8 @@ describe("FolderPane", () => {
       />,
     );
 
-    expect(within(container).getByRole("button", { name: "Posta in arrivo 2" }))
-      .toBeVisible();
+    expect(within(container).getByRole("button", { name: "Posta in arrivo, 2 messaggi non letti" }))
+      .toHaveTextContent("non letti");
   });
 
   it("includes the active draft in the contacts still to email", () => {

@@ -23,7 +23,6 @@ import { FoundationDialog } from "./FoundationDialog";
 import { NetworkMap } from "./NetworkMap";
 import { CareerProgress } from "./CareerProgress";
 
-const points = (value: number) => `${value} ${value === 1 ? "punto" : "punti"}`;
 const DIAL = 2 * Math.PI * 22;
 
 export function NetworkView({
@@ -85,7 +84,7 @@ export function NetworkView({
         </div>
         <div className="network-reputation">
           <b>{formatStat(network.reputation)}</b>
-          <small>Reputazione</small>
+          <small>Reputazione non spesa</small>
         </div>
       </header>
 
@@ -102,17 +101,24 @@ export function NetworkView({
       <div className="network-columns">
         <section className="network-panel network-ready" aria-labelledby="network-ready-title" data-tutorial-region="network-ready">
           <h2 id="network-ready-title">Se fondi ora</h2>
-          <p className="network-big">
-            <b>+{formatStat(preview.points)}</b>
-            <span>{titled ? `punti, ${formatStat(network.reputation + preview.points)} in tutto` : "serve prima un titolo all'Accademico"}</span>
-          </p>
+          {titled ? (
+            <dl className="network-balance">
+              <div><dt>Punti non spesi</dt><dd>{formatStat(network.reputation)}</dd></div>
+              <div><dt>Nuovi punti alla fondazione</dt><dd>+{formatStat(preview.points)}</dd></div>
+              <div><dt>Totale da spendere</dt><dd>{formatStat(network.reputation + preview.points)}</dd></div>
+            </dl>
+          ) : (
+            <p className="network-note">Per fondare serve prima un titolo all'Accademico con questa scuola.</p>
+          )}
           <ul className="network-points">
             <li className={titled ? "is-done" : undefined}>
               <span>Titolo all'Accademico<small>{titled ? "Arena o Stile, vinto" : "Vinci un Torneo Accademico con questa scuola"}</small></span>
               <b>+{GAME_CONFIG.reputationAcademyTitlePoints}</b>
             </li>
             <li className={preview.nationalWin ? "is-done" : "is-open"}>
-              <span>Titolo nazionale<small>Arena o Stile</small></span>
+              <span>Titolo nazionale<small>{preview.nationalWin
+                ? "Bonus incluso per la vittoria in Arena o Stile"
+                : "Per il bonus, vinci il Nazionale in Arena o Stile prima di fondare."}</small></span>
               <b>{preview.nationalWin ? `+${GAME_CONFIG.reputationNationalTitlePoints}` : `+${GAME_CONFIG.reputationNationalTitlePoints} possibili`}</b>
             </li>
             <li className={preview.famePoints > 0 ? "is-done" : undefined}>
@@ -179,7 +185,7 @@ export function NetworkView({
           <ul className="network-keeps">
             {keeps.map(([name, value]) => <li key={name}>{name}{value ? <b> {value}</b> : null}</li>)}
           </ul>
-          <small className="network-note">Tutto il resto riparte da zero, Fama compresa. {points(network.reputation)} da spendere alla prossima fondazione.</small>
+          <small className="network-note">Conservi anche i punti di Reputazione non spesi. La Fama riparte da zero.</small>
         </section>
       </div>
 

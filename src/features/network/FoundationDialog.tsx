@@ -17,6 +17,14 @@ import { formatCurrency, formatStat } from "../../shared/formatters";
 
 const points = (value: number) => `${formatStat(value)} ${value === 1 ? "punto" : "punti"}`;
 
+function foundationHint(name: string, city: string, validSpending: boolean) {
+  if (!name && !city) return "Nome e città sono obbligatori. Puoi usare la città attuale.";
+  if (!name) return "Inserisci il nome della scuola.";
+  if (!city) return "Inserisci la città. Puoi usare quella attuale.";
+  if (!validSpending) return "Riduci i punti assegnati per rientrare nel totale disponibile.";
+  return "La fondazione è definitiva. Conservi i punti non spesi.";
+}
+
 export function FoundationDialog({
   state,
   preview,
@@ -45,7 +53,8 @@ export function FoundationDialog({
   const left = available - getSpentReputation(spending);
   const name = details.name.trim();
   const city = details.city.trim();
-  const valid = name !== "" && city !== "" && isValidReputationSpending(state, spending, available);
+  const validSpending = isValidReputationSpending(state, spending, available);
+  const valid = name !== "" && city !== "" && validSpending;
   // Points spent in earlier schools are the floor: only the ones added now can be taken back.
   const change = (key: ReputationUpgradeId | "rent", delta: number) =>
     setAdded((current) => ({ ...current, [key]: Math.max(0, (current[key] ?? 0) + delta) }));
@@ -68,21 +77,21 @@ export function FoundationDialog({
       >
         <header>
           <h2 id="foundation-title">Fonda una nuova scuola</h2>
-          <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola riparte da zero; restano la Reputazione e i suoi potenziamenti.</p>
+          <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola parte con Fama zero. Conservi la Reputazione e i suoi potenziamenti.</p>
         </header>
 
         <div className="foundation-body">
           <div className="foundation-names">
             <label>Nome della scuola
-              <input name="name" required maxLength={60} autoFocus placeholder="Ordine delle Onde" value={details.name} onChange={(event) => setDetails({ ...details, name: event.target.value })} />
+              <input name="name" required maxLength={60} autoFocus placeholder="Es. Ordine delle Onde" value={details.name} onChange={(event) => setDetails({ ...details, name: event.target.value })} />
             </label>
             <label>Città
-              <input name="city" required maxLength={40} placeholder="Genova" value={details.city} onChange={(event) => setDetails({ ...details, city: event.target.value })} />
+              <input name="city" required maxLength={40} placeholder="Es. Genova" value={details.city} onChange={(event) => setDetails({ ...details, city: event.target.value })} />
             </label>
           </div>
 
           <p className="foundation-budget">
-            <span>{formatStat(state.network.reputation)} in tasca + {formatStat(preview.points)} da {state.school.name}</span>
+            <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>
             <b className={left < 0 ? "is-over" : undefined}>{points(left)} da spendere su {formatStat(available)}</b>
           </p>
           {REPUTATION_UPGRADE_IDS.map((id) => {
@@ -105,8 +114,8 @@ export function FoundationDialog({
 
         <footer>
           <button type="button" className="secondary" onClick={onCancel}>Annulla</button>
-          <span>Non si torna indietro. I punti non spesi restano per la prossima volta.</span>
-          <button type="submit" className="danger" disabled={!valid}>{name ? `Fonda ${name}` : "Fonda la scuola"}</button>
+          <span id="foundation-hint" role="status">{foundationHint(name, city, validSpending)}</span>
+          <button type="submit" className="danger" disabled={!valid} aria-describedby="foundation-hint">{name ? `Fonda ${name}` : "Fonda la scuola"}</button>
         </footer>
       </form>
     </div>

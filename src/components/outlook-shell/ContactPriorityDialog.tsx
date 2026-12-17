@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 import { PersonName } from "../../features/people/PersonPresentation";
 import { getEmailQueue } from "../../game/contactEmailPriority";
+import { getPooledContactCount } from "../../game/historyArchive";
+import { selectActiveContact, selectContactsAwaitingEmail } from "../../game/selectors";
 import type { Contact, GameState } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
+import { formatExactNumber } from "./resourceFormatting";
 
 function ContactLabel({ contact }: { contact: Contact }) {
   const secret = Boolean(contact.secretLegendaryId);
@@ -45,7 +48,13 @@ export function ContactPriorityDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
+  const total = selectContactsAwaitingEmail(state);
+  const draft = selectActiveContact(state);
+  // Il contatto resta in scrittura fino alla consegna, anche se la bozza successiva è già aperta.
+  const sending = state.contacts.filter((contact) => contact.status === "writing" && contact.id !== draft?.id);
   const waiting = getEmailQueue(state);
+  const pooled = getPooledContactCount(state);
+  const queueSize = waiting.length + pooled;
 
   return (
     <div
@@ -63,7 +72,7 @@ export function ContactPriorityDialog({
         <header>
           <div>
             <span>Posta in arrivo</span>
-            <h2 id="contact-priority-title">Contatti da contattare</h2>
+            <h2 id="contact-priority-title">Contatti · {formatExactNumber(total)}</h2>
           </div>
           <button ref={closeButtonRef} type="button" className="secondary" onClick={onClose}>
             Chiudi
@@ -71,16 +80,30 @@ export function ContactPriorityDialog({
         </header>
 
         <div className="contact-priority-content">
-          {waiting.length === 0 ? (
-            <p>
-              Nessun contatto in attesa. Le prossime fonti arrivano dalle attività esterne.
-            </p>
+          {draft && (
+            <div className="contact-priority-row">
+              <ContactLabel contact={draft} />
+              <span className="contact-priority-next">Bozza in corso</span>
+            </div>
+          )}
+          {sending.map((contact) => (
+            <div className="contact-priority-row" key={contact.id}>
+              <ContactLabel contact={contact} />
+              <span className="contact-priority-next">In uscita</span>
+            </div>
+          ))}
+          {queueSize === 0 ? (
+            <p>{total > 0 ? "Nessun altro contatto in coda." : "Nessun contatto in attesa. Organizza un evento per trovarne altri."}</p>
           ) : (
             <>
-              <p>
-                Clicca su un nome per portarlo in cima alla coda. La bozza in corso resta invariata.
-              </p>
-              <ul>
+              <h3 id="contact-queue-title">In coda · {formatExactNumber(queueSize)}</h3>
+              {pooled > 0 && (
+                <p>{pooled === 1
+                  ? "Il nome dell’ultimo contatto apparirà al suo turno."
+                  : `I nomi degli ultimi ${formatExactNumber(pooled)} contatti appariranno al loro turno.`}</p>
+              )}
+              {waiting.length > 1 && <p>Seleziona un nome per portarlo in cima alla coda.</p>}
+              <ul aria-labelledby="contact-queue-title">
                 {/* Il posto resta fermo durante il riordino, anche per il focus da tastiera. */}
                 {waiting.map((contact, index) => (
                   <li key={index} aria-current={index === 0 ? "true" : undefined}>

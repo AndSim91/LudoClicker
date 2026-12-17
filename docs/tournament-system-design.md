@@ -785,6 +785,8 @@ Il pannello a destra del calendario segue la riga selezionata (13/10/2026):
 all'apertura è selezionato l'ultimo torneo disputato e il pannello ne mostra un
 resoconto rapido (miglior risultato dei nostri in Arena e in Stile, squadra,
 vincitori, nostri qualificati, premi) con «Apri dettagli» verso i Risultati.
+Gli ori riportano la disciplina. Chi vince in entrambe compare una sola
+volta con la dicitura «Oro Arena e Stile».
 Selezionando il torneo in arrivo il pannello mostra i Qualificati.
 
 Stati previsti:
@@ -811,9 +813,11 @@ Per gli atleti della scuola mostra:
 
 Gli atleti della nostra scuola sono evidenziati (righe, tabellone e podio con
 velo e filo nel colore della scuola, pastiglia piena, segno sulle lettere dei
-gironi in cui giocano); l'interruttore «Solo la nostra scuola» attenua gli altri
-senza nasconderli e si ricorda tra le sessioni. Se tutti i partecipanti sono
-nostri (Scolastico) non si evidenzia nulla.
+gironi in cui giocano). L'interruttore «Evidenzia la nostra scuola» attenua
+gli avversari senza nasconderli e conserva la scelta tra le sessioni.
+Compare solo quando gareggiano sia atleti nostri sia avversari.
+Il riepilogo delle qualificazioni specifica che il numero di iscritti attivi
+usato per stabilire i posti disponibili si riferisce al momento del torneo.
 
 Il torneo viene simulato e salvato automaticamente. I dettagli completi restano
 consultabili per le ultime due stagioni competitive. Un nuovo risultato

@@ -594,11 +594,16 @@
 }
 
 .contact-priority-content {
-  padding: 16px 20px 20px;
+  padding: 6px 20px 20px;
+}
+
+.contact-priority-content h3 {
+  margin: 10px 0 6px;
+  font-size: 15px;
 }
 
 .contact-priority-content > p {
-  margin: 0 0 12px;
+  margin: 6px 0 12px;
   color: var(--ink-muted);
   line-height: 1.45;
 }

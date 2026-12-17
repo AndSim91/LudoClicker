@@ -37,6 +37,46 @@ it("tracks stars and secrets and only reveals the last opponent when ready", () 
   expect(onOpenCthulhu).toHaveBeenCalledOnce();
 });
 
+it("separates saved points from new ones and only includes the national bonus after a win", () => {
+  const base = ready();
+  const state = { ...base, school: { ...base.school, fame: 960 } };
+  const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("Punti non spesi").nextElementSibling).toHaveTextContent(/^0$/);
+  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+6$/);
+  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^6$/);
+  expect(screen.getByText(/vinci il Nazionale in Arena o Stile/).closest("li")).toHaveTextContent("+3 possibili");
+
+  const won = {
+    ...state,
+    network: { ...state.network, reputation: 4 },
+    tournaments: { ...state.tournaments, nationalTitlesCurrentSchool: 2 },
+  };
+  rerender(<NetworkView state={won} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("Punti non spesi").nextElementSibling).toHaveTextContent(/^4$/);
+  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+9$/);
+  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^13$/);
+  expect(screen.getByText(/Bonus incluso/).closest("li")).toHaveTextContent(/\+3$/);
+  fireEvent.click(screen.getByRole("button", { name: "Fonda una nuova scuola…" }));
+  expect(screen.getByText("13 punti da spendere su 13")).toBeVisible();
+});
+
+it("explains incomplete details and allows the current city without spending points", () => {
+  const state = ready();
+  const onFoundSchool = vi.fn();
+  render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
+  fireEvent.click(screen.getByRole("button", { name: "Fonda una nuova scuola…" }));
+  const submit = screen.getByRole("button", { name: "Fonda la scuola" });
+  expect(submit).toHaveAccessibleDescription(/Nome e città sono obbligatori/);
+  fireEvent.change(screen.getByLabelText("Nome della scuola"), { target: { value: "Faro" } });
+  fireEvent.change(screen.getByLabelText("Città"), { target: { value: "  " } });
+  expect(submit).toBeDisabled();
+  expect(submit).toHaveAccessibleDescription(/Inserisci la città. Puoi usare quella attuale/);
+  fireEvent.change(screen.getByLabelText("Città"), { target: { value: state.school.city } });
+  expect(submit).toBeEnabled();
+  fireEvent.click(submit);
+  expect(onFoundSchool).toHaveBeenCalledWith({ name: "Faro", city: state.school.city }, expect.anything());
+});
+
 it("founds a new school from one page: name and city, old points white and fixed, new ones as a gold +n", () => {
   const onFoundSchool = vi.fn();
   const onFoundationOpenChange = vi.fn();
@@ -52,8 +92,8 @@ it("founds a new school from one page: name and city, old points white and fixed
   expect(onFoundationOpenChange).toHaveBeenLastCalledWith(true);
 
   expect(screen.queryByLabelText("Colore")).not.toBeInTheDocument();
-  expect(screen.getByLabelText("Nome della scuola")).toHaveAttribute("placeholder", "Ordine delle Onde");
-  expect(screen.getByLabelText("Città")).toHaveAttribute("placeholder", "Genova");
+  expect(screen.getByLabelText("Nome della scuola")).toHaveAttribute("placeholder", "Es. Ordine delle Onde");
+  expect(screen.getByLabelText("Città")).toHaveAttribute("placeholder", "Es. Genova");
 
   // The 3 points spent in an earlier school show, white, and cannot be taken back.
   expect(screen.getByLabelText("Genetica: 3")).toHaveTextContent(/^3$/);

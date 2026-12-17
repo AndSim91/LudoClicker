@@ -2,12 +2,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { setContactEmailPriority } from "../../game/contactEmailPriority";
+import { sendEmail } from "../../game/writingFlow";
 import { ContactPriorityDialog } from "./ContactPriorityDialog";
 
 afterEach(() => cleanup());
 
 describe("ContactPriorityDialog", () => {
-  it("hides the current draft and uses rarity colors for the entire queue", () => {
+  it("shows the draft outside the reorderable queue and keeps rarity colors", () => {
     const state = createInitialState(1_000);
     const [writing, next, waiting] = state.contacts;
     state.contacts = [
@@ -25,7 +26,9 @@ describe("ContactPriorityDialog", () => {
 
     render(<ContactPriorityDialog state={state} onPrioritize={vi.fn()} onClose={vi.fn()} />);
 
-    expect(screen.queryByText("Giulia Neri")).not.toBeInTheDocument();
+    const draft = screen.getByText("Giulia Neri");
+    expect(draft.closest(".contact-priority-row")).toHaveTextContent("Bozza in corso");
+    expect(draft.closest("button, li")).toBeNull();
     expect(screen.getByText("Silvio Longo")).toHaveClass("rarity-name", "rarity-ultra-rare");
     expect(screen.getByText("Ultra Raro")).toHaveClass("rarity-name", "rarity-ultra-rare");
     expect(screen.getByText("Marco Palena")).toHaveClass("rarity-name", "rarity-secret-legendary");
@@ -41,7 +44,8 @@ describe("ContactPriorityDialog", () => {
     );
 
     const [, first] = initial.contacts;
-    expect(screen.getByText("Contatti da contattare")).toBeInTheDocument();
+    expect(screen.getByText("Contatti · 5")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "In coda · 4" })).toBeVisible();
     expect(screen.getByText(`${first.firstName} ${first.lastName}`)).toBeInTheDocument();
     expect(screen.getByText("Prossima email")).toBeInTheDocument();
     expect(screen.getAllByText("Metti per primo")).toHaveLength(initial.contacts.length - 2);
@@ -56,6 +60,30 @@ describe("ContactPriorityDialog", () => {
     );
     expect(chosen).toBeDefined();
     expect(onPrioritize).toHaveBeenCalledWith(chosen!.id);
+  });
+
+  it("accounts for outgoing emails and contacts waiting for a name", () => {
+    const state = createInitialState(1_000);
+    state.emails[0].status = "readyToSend";
+    state.availableContactPool = [{ source: "event", rarity: "common", count: 10 }];
+    const sending = sendEmail(state, 2_000);
+    render(<ContactPriorityDialog state={sending} onPrioritize={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByText("Contatti · 15")).toBeVisible();
+    expect(screen.getByText("In uscita").parentElement).toHaveTextContent(state.contacts[0].firstName);
+    expect(screen.getByText("Bozza in corso").parentElement).toHaveTextContent(state.contacts[1].firstName);
+    expect(screen.getByRole("list", { name: "In coda · 13" })).toBeVisible();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText(/ultimi 10 contatti/)).toBeVisible();
+  });
+
+  it("keeps the only draft visible when the queue is empty", () => {
+    const state = createInitialState(1_000);
+    state.contacts = state.contacts.slice(0, 1);
+    render(<ContactPriorityDialog state={state} onPrioritize={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByText("Contatti · 1")).toBeVisible();
+    expect(screen.getByText("Bozza in corso")).toBeVisible();
+    expect(screen.getByText("Nessun altro contatto in coda.")).toBeVisible();
+    expect(screen.queryByText("Prossima email")).toBeNull();
   });
 
   it("moves clicked names to the front while the scroll position and focused row stay put", () => {

@@ -152,7 +152,7 @@
 }
 
 /* ---------- Se fondi ora ---------- */
-:root[data-theme="light"] .network-big b {
+:root[data-theme="light"] .network-balance > div:last-child dd {
   color: var(--ink);
   font-family: inherit;
   font-size: 24px;

@@ -31,6 +31,12 @@ export function TournamentRecapPanel({
           `${summary.onPodium} sul podio`,
         ].filter(Boolean).join(" · ");
   const extraQualifiers = summary.ownedQualifierIds.length - MAX_QUALIFIER_PILLS;
+  const winner = (discipline: string, id: string | undefined) => (
+    <div>
+      <dt>Oro {discipline}</dt>
+      <dd><TournamentParticipantIdentity participant={id ? byId.get(id) : undefined} /></dd>
+    </div>
+  );
   const best = (title: string, entry: OwnedBest | undefined) => (
     <div>
       <span>{title}</span>
@@ -54,13 +60,9 @@ export function TournamentRecapPanel({
       </div>
       <dl className="tournament-recap-facts">
         <div><dt>Squadra</dt><dd>{team}</dd></div>
-        <div>
-          <dt>Vincitori</dt>
-          <dd>
-            <TournamentParticipantIdentity participant={summary.arenaWinnerId ? byId.get(summary.arenaWinnerId) : undefined} />
-            <TournamentParticipantIdentity participant={summary.styleWinnerId ? byId.get(summary.styleWinnerId) : undefined} />
-          </dd>
-        </div>
+        {summary.arenaWinnerId && summary.arenaWinnerId === summary.styleWinnerId
+          ? winner("Arena e Stile", summary.arenaWinnerId)
+          : <>{winner("Arena", summary.arenaWinnerId)}{winner("Stile", summary.styleWinnerId)}</>}
         {summary.hasNextLevel ? (
           <div>
             <dt>Qualificati</dt>

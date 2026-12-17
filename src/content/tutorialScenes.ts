@@ -1130,7 +1130,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Fondare è ricominciare",
         body: [
           "Aprendo una nuova scuola ripartiremo da zero: **Fondi**, **Iscritti**, collaboratori, [[Upgrade]] e **Fama**.",
-          `Porti con te la **Reputazione**: ${GAME_CONFIG.reputationAcademyTitlePoints} punto per il titolo all'Accademico, ${GAME_CONFIG.reputationNationalTitlePoints} per ogni altro Torneo vinto, più quelli che vengono dalla **Fama**. Più aspetti e più punti di Reputazione potresti guadagnare.`,
+          `Quando fondi, ai punti di **Reputazione** non spesi aggiungi ${GAME_CONFIG.reputationAcademyTitlePoints} punti per l'Accademico e quelli della **Fama**. Se prima vinci anche il Nazionale in Arena o Stile, guadagni altri ${GAME_CONFIG.reputationNationalTitlePoints} punti una sola volta.`,
         ],
         focusRegions: ["main", "network-ready"],
         cardPlacement: "right",

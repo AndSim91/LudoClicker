@@ -148,7 +148,7 @@ describe("TournamentsView", () => {
     fireEvent.click(view.getByRole("tab", { name: "Torneo" }));
     expect(view.getByRole("heading", { name: "Gironi" })).toBeVisible();
     expect(container.querySelector(".result-qualifiers small"))
-      .toHaveTextContent("6 posti disponibili con 80 iscritti attivi");
+      .toHaveTextContent("6 posti disponibili con 80 iscritti attivi al momento del torneo");
   });
 
   it("shows a qualified absence as a bye without listing the departed athlete", () => {
@@ -239,6 +239,23 @@ describe("TournamentsView", () => {
     ).toBeVisible();
     expect(qualifiedTeam.getByText("In attesa del prossimo Torneo Scolastico.")).toBeVisible();
     expect(within(container).queryByText("Forma della delegazione")).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])("labels both disciplines and groups a double winner (same athlete: %s)", (same) => {
+    const { state, result } = createCompletedTournamentState();
+    const [arena, other] = result.participants;
+    const style = same ? arena : other;
+    result.arenaPodium[0].participantId = arena.id;
+    result.stylePodium[0].participantId = style.id;
+    const { container } = render(<TournamentsView state={state} />);
+    const facts = within(container.querySelector<HTMLElement>(".tournament-recap-facts")!);
+    if (same) {
+      expect(facts.getByText("Oro Arena e Stile").nextElementSibling).toHaveTextContent(arena.lastName);
+      expect(facts.getAllByText(`${arena.firstName} ${arena.lastName}`, { selector: "strong" })).toHaveLength(1);
+    } else {
+      expect(facts.getByText("Oro Arena").nextElementSibling).toHaveTextContent(arena.lastName);
+      expect(facts.getByText("Oro Stile").nextElementSibling).toHaveTextContent(other.lastName);
+    }
   });
 
   it("shows the selected tournament's recap and opens its details", () => {
@@ -429,6 +446,24 @@ describe("TournamentsView", () => {
 
     expect(onOpenAthletes).toHaveBeenCalledTimes(1);
     expect(view.queryByRole("tab", { name: "Atleti" })).not.toBeInTheDocument();
+  });
+
+  it("highlights our school without removing opponents from the group", () => {
+    const initial = createStateWithForms();
+    const { result } = simulateTournament(initial, "academy", 1, 181_000, getEligibleSchoolContacts(initial));
+    const state = { ...initial, tournaments: { ...initial.tournaments, results: [result] } };
+    const { container } = render(<TournamentsView state={state} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole("tab", { name: "Risultati" }));
+    const toggle = view.getByRole("switch", { name: "Evidenzia la nostra scuola" });
+    const opponents = container.querySelectorAll(".group-table tbody tr:not(.is-owned)");
+    expect(opponents.length).toBeGreaterThan(0);
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(opponents[0].closest(".is-spotlight")).not.toBeNull();
+    expect(container.querySelectorAll(".group-table tbody tr:not(.is-owned)")).toHaveLength(opponents.length);
+    fireEvent.click(toggle);
+    expect(opponents[0].closest(".is-spotlight")).toBeNull();
   });
 
   it("highlights school athletes in the podium and group table", () => {

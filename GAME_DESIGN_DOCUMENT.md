@@ -2964,7 +2964,9 @@ inviate e ne mostra il contenuto. Iscritti e Collaboratori sono nella pagina
 Scuola, le opzioni reali (profilo, tema, riduzione animazioni, esportazione,
 importazione, azzeramento e aggiornamento) in Impostazioni, i rami di
 potenziamento nella pagina Upgrade. Il conteggio accanto a Posta in arrivo
-mostra i messaggi non letti.
+mostra quanti messaggi restano da leggere. Al passaggio del mouse spiega
+che i totali delle schede includono anche i messaggi letti e, in Evidenziata,
+l'eventuale bozza.
 
 > **Da implementare:** cartelle Bozze, Posta indesiderata, Archivio e cartelle personalizzate, le pagine Calendario e Attività/To Do e una Ricerca funzionante (il pulsante Cerca non fa nulla); oggi prove ed eventi del giorno compaiono in La mia giornata.
 
@@ -2972,12 +2974,14 @@ mostra i messaggi non letti.
 
 I numeri del gioco vengono nascosti in elementi plausibili:
 
-- Il contatore **Contatti** nella barra del titolo include anche la bozza in
-  corso. La voce **Contatti** sotto le cartelle apre la coda delle prossime
-  email. Un clic sul nome porta il destinatario in cima senza far scorrere
-  la finestra. Le scelte precedenti scalano di un posto e mantengono la
-  precedenza sulle priorità automatiche. Quando si apre la sua bozza, il
-  destinatario esce dalla lista e non si può più spostare.
+- Il contatore **Contatti** nella barra del titolo e nelle cartelle comprende
+  il destinatario della bozza, quelli delle email in uscita e la coda.
+  La finestra Contatti mostra il totale e distingue le tre situazioni.
+  Indica anche quanti nomi appariranno al loro turno nelle code molto lunghe.
+  Un clic su un nome in coda lo porta in cima senza far scorrere la finestra.
+  Le scelte precedenti scalano di un posto e mantengono la precedenza sulle
+  priorità automatiche. Quando si apre la sua bozza, il destinatario rimane
+  visibile fuori dalla coda e non si può più spostare.
 - Esiti in attesa: prove prenotate e notifiche nella colonna La mia giornata;
 - Euro disponibili: contatore **Fondi** nella barra del titolo, seguito da
   **Al mese** con le entrate mensili (il dettaglio al passaggio del mouse);
@@ -4213,13 +4217,13 @@ La pagina contiene, dall'alto:
   lasciate la mappa sta nella fascia; dalla 7ª scorre in orizzontale e si apre
   sulla scuola in corso. La riga sotto la mappa mostra numero, nome, città e
   Fama del nodo scelto, con i pulsanti «« Sede madre» e «Oggi »»;
-- **Se fondi ora**: i punti voce per voce (titolo all'Accademico, titolo
-  nazionale, Fama con la soglia del punto successivo, Champion's Arena,
-  Reptile/Superba, Chronicles; le vittorie mancanti restano visibili come
-  «+2 possibili») e il pulsante «Fonda una nuova scuola…», disabilitato senza
-  titolo all'Accademico o con una
-  prova di Leggendario Segreto in corso (in Outlook è il pulsante blu della
-  pagina e i punti sono in nero, senza l'oro);
+- **Se fondi ora** distingue la Reputazione non spesa dai nuovi punti della
+  fondazione e mostra il totale da spendere. Seguono le singole voci
+  (Accademico, Nazionale, Fama con la soglia successiva, Champion's Arena,
+  Reptile/Superba, Chronicles). I bonus possibili restano fuori dal totale.
+  Il Nazionale aggiunge 3 punti una sola volta per scuola se si vince in
+  Arena o Stile prima di fondare. «Fonda una nuova scuola…» resta disabilitato
+  senza titolo all'Accademico o con una prova di Leggendario Segreto in corso.
 - **Potenziamenti**: i sei rami con il livello su 50 (quadranti in Onde; in
   Outlook una riga per ramo con descrizione, livello su 50, percentuale e una
   barra sottile blu) e la rendita del Network;
@@ -4228,8 +4232,9 @@ La pagina contiene, dall'alto:
 
 La fondazione avviene in una finestra di una sola pagina (`FoundationDialog.tsx`),
 con il gioco in pausa finché è aperta (motivo di pausa `foundation`): nome e
-città obbligatori, con i segnaposto «Ordine delle Onde» e «Genova»; sotto, i
-sei rami e la rendita con pulsanti − e +. Ogni ramo mostra il livello intero:
+città obbligatori, con esempi preceduti da «Es.». Accanto al pulsante di
+conferma compare il campo mancante. Si può usare la stessa città.
+Seguono i sei rami e la rendita con pulsanti − e +. Ogni ramo mostra il livello intero:
 i punti già spesi nelle scuole precedenti sono in bianco e non si possono
 togliere (il − si ferma lì), quelli aggiunti adesso lo fanno diventare oro
 (in Outlook blu su azzurro). In

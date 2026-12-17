@@ -232,7 +232,9 @@ describe("App profile and navigation", () => {
     expect(screen.getByRole("heading", { name: "Nessuna email inviata" })).toBeVisible();
 
     fireEvent.click(folders.getByRole("button", { name: /Contatti/ }));
-    const contacts = screen.getByRole("dialog", { name: "Contatti da contattare" });
+    const contacts = screen.getByRole("dialog", { name: "Contatti · 5" });
+    expect(within(contacts).getByText("Bozza in corso")).toBeVisible();
+    expect(within(contacts).getByText("In coda · 4")).toBeVisible();
     expect(within(contacts).getByText("Prossima email")).toBeVisible();
     fireEvent.click(within(contacts).getByRole("button", { name: "Chiudi" }));
     expect(screen.getByRole("heading", { name: "Nessuna email inviata" })).toBeVisible();
