@@ -18,13 +18,10 @@ export function albumOffer(album: Album, purchased: string[], albums = MUSIC_ALB
   const required = albums.find((entry) => entry.id === album.requiresAlbum);
   const completed = required?.tracks.length && required.tracks.every((track) => ownsTrack(purchased, track));
   const lockedBy = missing.length && album.requiresAlbum && !completed ? required?.title ?? album.requiresAlbum : undefined;
-  const sum = (tracks: Track[]) => tracks.reduce((total, track) => total + track.price, 0);
-  const total = sum(album.tracks);
-  const paid = total - sum(missing);
-  return { missing, lockedBy, remaining: Math.max(0, Math.round(total * 0.8) - paid) };
+  const remaining = missing.reduce((total, track) => total + track.price, 0);
+  return { missing, lockedBy, remaining };
 }
 
-/** L'ultimo acquisto che raggiunge il prezzo scontato completa anche l'album. */
 export function buyMusic(state: GameState, albumId: string, trackId?: string, albums = MUSIC_ALBUMS): GameState {
   if (!state.upgrades.jukebox) return state;
   const album = albums.find((entry) => entry.id === albumId);
@@ -33,10 +30,9 @@ export function buyMusic(state: GameState, albumId: string, trackId?: string, al
   if (lockedBy) return state;
   const track = missing.find((entry) => entry.id === trackId);
   if (!missing.length || (trackId !== undefined && !track)) return state;
-  const complete = !track || track.price >= remaining;
-  const cost = complete ? remaining : track.price;
+  const cost = track?.price ?? remaining;
   if (state.school.euros < cost) return state;
-  const ids = complete ? missing.map((entry) => entry.id) : [track.id];
+  const ids = track ? [track.id] : missing.map((entry) => entry.id);
   return {
     ...state,
     school: { ...state.school, euros: roundCurrency(state.school.euros - cost) },

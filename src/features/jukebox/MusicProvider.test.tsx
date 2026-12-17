@@ -397,7 +397,7 @@ it("aggiorna solo l'album selezionato", () => {
   expect(buy).toHaveBeenCalledWith("secondo", "secondo:b");
   state = buyMusic(state, "secondo", "secondo:b");
   ui.rerender(view());
-  expect(screen.getByRole("button", { name: /Completa album · 600/ })).toBeEnabled();
+  expect(screen.getByRole("button", { name: /Completa album · 1\.000/ })).toBeEnabled();
   fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "0" } });
   expect(screen.getByText("Album completo")).toBeVisible();
   expect(screen.queryByText("Brano B")).toBeNull();

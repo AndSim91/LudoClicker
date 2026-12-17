@@ -5711,12 +5711,12 @@ Il primo album acquistabile è **LudoClicker Vol. 1** di Ordine delle Onde.
 Quando tutti e cinque i brani sono in libreria si sbloccano gli acquisti
 di **The Muse** di MAGI, sia per i singoli sia per l'album. Le anteprime
 rimangono disponibili. Chi aveva già acquistato brani di MAGI può continuare
-ad ascoltarli e conserva lo sconto sul completamento dell'album.
+ad ascoltarli senza doverli ricomprare.
 Dal titolo di un brano in libreria si può avviare, mettere in pausa o riprendere
 l’ascolto. Per gli altri brani le anteprime durano al massimo 15 secondi e sospendono
-l'ascolto in corso. L'album costa il 20% in meno della somma dei singoli.
-Ogni singolo già comprato viene scalato per intero. Se un singolo raggiunge
-il costo residuo, si paga soltanto il residuo e si riceve l'intero album.
+l'ascolto in corso. L'acquisto dell'album costa esattamente la somma
+dei prezzi dei brani mancanti, senza sconti. Acquistare un singolo
+aggiunge alla libreria solo quel brano.
 Gli acquisti e i preferiti seguono la carriera anche tra scuole e salvataggi
 esportati (versione 121). La partita conserva anche la coda, la modalità
 casuale, la ripetizione, il brano e i secondi ascoltati. Se il browser
@@ -5744,11 +5744,10 @@ durata in secondi (`seconds`) e prezzo intero in euro di gioco (`price`).
 L'ordine del catalogo determina l'ordine del negozio. Il campo facoltativo
 `requiresAlbum` indica l'ID di un album precedente da completare per
 sbloccare gli acquisti. `shortTitle` abbrevia il titolo nei menu.
-Il Jukebox non include brani. I singoli costano 2.500 € ciascuno.
-LudoClicker Vol. 1 (`vol-2`) costa 10.000 € per tutti e 5 i brani e
-The Muse (`vol-1`) costa 24.000 € per tutti e 12. Ogni singolo già
-in libreria riduce il prezzo dell'album di 2.500 €, anche se acquistato
-al prezzo precedente.
+Il Jukebox non include brani. LudoClicker Vol. 1 (`vol-2`) costa 2.500 €
+a brano e 12.500 € per tutti e 5. The Muse (`vol-1`) costa 5.000 € a brano
+e 60.000 € per tutti e 12. I brani già in libreria restano acquisiti,
+anche se acquistati al prezzo precedente.
 Salvare la copertina `cover.webp` e i file `<id-brano>.mp3` nella cartella
 `public/assets/audio/albums/<id-album>/`. Gli identificativi devono essere
 univoci nel rispettivo elenco e stabili nel tempo. Usare da 1 a 60 caratteri

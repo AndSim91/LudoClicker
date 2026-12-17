@@ -13,7 +13,7 @@ afterEach(() => {
 
 it("mostra prima Ordine delle Onde e sblocca gli acquisti di The Muse senza perdere i brani già comprati", () => {
   let state = createInitialState(1000, "Alex");
-  state.school.euros = 50_000;
+  state.school.euros = 67_500;
   state.upgrades.jukebox = 1;
   state.music.purchased = ["vol-1:02-the-first-note"];
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
@@ -31,17 +31,23 @@ it("mostra prima Ordine delle Onde e sblocca gli acquisti di The Muse senza perd
   expect(screen.getAllByRole("listitem")).toHaveLength(5);
   fireEvent.change(album, { target: { value: "1" } });
   expect(screen.getByText("Completa LudoClicker Vol. 1 per sbloccare gli acquisti.")).toBeVisible();
-  expect(button(/Completa album · 21.500/)).toBeDisabled();
-  expect(button(/Compra · The Quiet Law/)).toBeDisabled();
+  expect(button(/Completa album · 55\.000/)).toBeDisabled();
+  expect(button(/Compra · The Quiet Law · 5\.000/)).toBeDisabled();
   fireEvent.click(button(/Riproduci · The First Note/));
   expect((play.mock.contexts[0] as HTMLMediaElement).src).toContain("vol-1/02-the-first-note.mp3");
   expect(buy).not.toHaveBeenCalled();
   fireEvent.change(album, { target: { value: "0" } });
-  fireEvent.click(button(/Album · 10.000/));
+  fireEvent.click(button(/Album · 12\.500/));
   ui.rerender(view());
   fireEvent.click(button(/Vai a The Muse/));
   expect(album).toHaveDisplayValue("The Muse");
-  expect(button(/Completa album · 21.500/)).toBeEnabled();
-  expect(button(/Compra · The Quiet Law/)).toBeEnabled();
+  expect(button(/Completa album · 55\.000/)).toBeEnabled();
+  fireEvent.click(button(/Compra · The Quiet Law · 5\.000/));
+  ui.rerender(view());
+  expect(state.school.euros).toBe(50_000);
+  fireEvent.click(button(/Completa album · 50\.000/));
+  ui.rerender(view());
+  expect(state.school.euros).toBe(0);
+  expect(screen.getByText("Album completo")).toBeVisible();
   expect(play).toHaveBeenCalledTimes(1);
 });

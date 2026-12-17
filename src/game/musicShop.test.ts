@@ -17,7 +17,7 @@ const album = makeAlbum({
 });
 function funded() {
   const state = createInitialState(1000, "Alex");
-  state.school.euros = 50_000;
+  state.school.euros = 100_000;
   return state;
 }
 const unlocked = () => buyUpgrade(buyUpgrade(funded(), "official-supplier"), "jukebox");
@@ -30,32 +30,36 @@ describe("Jukebox", () => {
     expect(first.tracks).toHaveLength(5);
     expect(first.tracks.every((track) => track.price === 2500)).toBe(true);
     expect(musicLibrary(initial.music.purchased, false)).toEqual([]);
-    expect(albumOffer(first, []).remaining).toBe(10000);
+    expect(albumOffer(first, []).remaining).toBe(12_500);
     let state = initial;
-    for (const track of first.tracks.slice(0, 4)) {
+    for (const track of first.tracks) {
       expect(buyMusic(state, magi.id)).toBe(state);
       expect(buyMusic(state, magi.id, magi.tracks[0].id)).toBe(state);
       state = buyMusic(state, first.id, track.id);
     }
     expect(state.music.purchased).toEqual(first.tracks.map((track) => track.id));
-    expect(initial.school.euros - state.school.euros).toBe(10000);
-    expect(buyMusic(state, magi.id).music.purchased).toHaveLength(17);
+    expect(initial.school.euros - state.school.euros).toBe(12_500);
+    const complete = buyMusic(state, magi.id);
+    expect(complete.music.purchased).toHaveLength(17);
+    expect(state.school.euros - complete.school.euros).toBe(60_000);
   });
 
-  it("scala i singoli dai 24.000 € di The Muse dopo l'acquisto del primo album", () => {
+  it("fa pagare lo stesso prezzo per l'album e per i dodici singoli di The Muse", () => {
     const [first, magi] = MUSIC_ALBUMS;
     const initial = buyMusic(unlocked(), first.id);
     expect(magi.id).toBe("vol-1");
     expect(magi.tracks).toHaveLength(12);
-    expect(magi.tracks.every((track) => track.price === 2500)).toBe(true);
+    expect(magi.tracks.every((track) => track.price === 5000)).toBe(true);
     expect(musicLibrary(initial.music.purchased, false, [magi])).toEqual([]);
-    expect(albumOffer(magi, initial.music.purchased).remaining).toBe(24000);
+    expect(albumOffer(magi, initial.music.purchased).remaining).toBe(60_000);
     let state = initial;
-    for (const track of magi.tracks.slice(0, 9)) state = buyMusic(state, magi.id, track.id);
-    expect(albumOffer(magi, state.music.purchased).remaining).toBe(1500);
-    const complete = buyMusic(state, magi.id, magi.tracks[9].id);
-    expect(initial.school.euros - complete.school.euros).toBe(24000);
-    expect(musicLibrary(complete.music.purchased, false, [magi])).toEqual(magi.tracks);
+    for (const [index, track] of magi.tracks.entries()) {
+      state = buyMusic(state, magi.id, track.id);
+      expect(albumOffer(magi, state.music.purchased).remaining).toBe((11 - index) * 5000);
+    }
+    expect(initial.school.euros - state.school.euros).toBe(60_000);
+    expect(state.school.euros).toBe(buyMusic(initial, magi.id).school.euros);
+    expect(musicLibrary(state.music.purchased, false, [magi])).toEqual(magi.tracks);
   });
 
   it("riconosce i singoli già salvati e scala il loro prezzo attuale dal costo dell'album", () => {
@@ -65,14 +69,16 @@ describe("Jukebox", () => {
     const restored = importGame(exportGame(state))!;
     expect(musicLibrary(restored.music.purchased, false, [magi])).toEqual([magi.tracks[0]]);
     expect(buyMusic(restored, magi.id, magi.tracks[0].id)).toBe(restored);
-    expect(albumOffer(magi, restored.music.purchased).remaining).toBe(21500);
+    expect(albumOffer(magi, restored.music.purchased).remaining).toBe(55_000);
     expect(buyMusic(restored, magi.id, magi.tracks[1].id)).toBe(restored);
     expect(buyMusic(restored, magi.id)).toBe(restored);
     const ready = buyMusic(restored, MUSIC_ALBUMS[0].id);
-    expect(albumOffer(magi, ready.music.purchased)).toMatchObject({ remaining: 21500, lockedBy: undefined });
-    ready.school.euros = 2499;
+    expect(albumOffer(magi, ready.music.purchased)).toMatchObject({ remaining: 55_000, lockedBy: undefined });
+    ready.school.euros = 54_999;
+    expect(buyMusic(ready, magi.id)).toBe(ready);
+    ready.school.euros = 4999;
     expect(buyMusic(ready, magi.id, magi.tracks[1].id)).toBe(ready);
-    ready.school.euros = 2500;
+    ready.school.euros = 5000;
     expect(buyMusic(ready, magi.id, magi.tracks[1].id).school.euros).toBe(0);
   });
 
@@ -90,23 +96,23 @@ describe("Jukebox", () => {
     expect(buyUpgrade(after, "jukebox")).toBe(after);
   });
 
-  it("applica lo sconto al residuo, completa anche dai singoli e impedisce addebiti duplicati", () => {
+  it("addebita solo i brani mancanti, esclude quelli inclusi e impedisce addebiti duplicati", () => {
     const initial = unlocked();
     let state = initial;
     expect(musicLibrary([], false, [album])).toHaveLength(2);
-    for (let i = 2; i < 10; i++) {
+    for (let i = 2; i < album.tracks.length; i++) {
       const song = album.tracks[i];
       state = buyMusic(state, album.id, song.id, [album]);
       expect(buyMusic(state, album.id, song.id, [album])).toBe(state);
       if (i === 3) {
-        expect(albumOffer(album, state.music.purchased).remaining).toBe(6000);
+        expect(albumOffer(album, state.music.purchased).remaining).toBe(8000);
         const all = buyMusic(state, album.id, undefined, [album]);
-        expect(all.school.euros).toBe(initial.school.euros - 8000);
+        expect(all.school.euros).toBe(initial.school.euros - 10000);
         expect(all.music.purchased).toHaveLength(10);
       }
     }
     expect(state.music.purchased).toHaveLength(10);
-    expect(state.school.euros).toBe(initial.school.euros - 8000);
+    expect(state.school.euros).toBe(initial.school.euros - 10000);
     expect(buyMusic(state, album.id, undefined, [album])).toBe(state);
   });
 
