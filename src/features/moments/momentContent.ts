@@ -83,12 +83,11 @@ export function describeFinale(state: GameState): MomentContent {
   };
 }
 
-/** «La porta delle Chronicles si apre» (concept A, 05/10/2026). */
 const CHRONICLES_KEY_CONTENT: MomentContent = {
   kind: "chronicles",
-  kicker: "Arena e Stile nella stessa Champion's Arena",
+  kicker: "Prima Chiave",
   title: "La porta delle Chronicles si apre",
-  body: "Una Chiave, sei atleti, avversari che non perdono mai. Vinci in Arena o in Stile e un Leggendario Segreto ti sfiderà.",
+  body: "Le Leggende di LudoSport hanno deciso che sei degno di sfidarle",
 };
 
 /** «Il telefono» (concept S1, 06/10/2026): the counter runs to the followers of the unlock. */

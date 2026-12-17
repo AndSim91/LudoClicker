@@ -3,7 +3,7 @@ import { motionReduced } from "../../shared/motion";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
-import { ChroniclesArt } from "./ChroniclesArt";
+import { ChroniclesArt } from "./chronicles/ChroniclesArt";
 import { CouncilArt } from "./council/CouncilArt";
 import { FinaleScene } from "./FinaleScene";
 import { CthulhuBattle } from "../tournaments/CthulhuBattle";
@@ -77,7 +77,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
       </div>
     );
   }
-  if (content.kind === "chronicles") return <ChroniclesArt />;
+  if (content.kind === "chronicles") return <ChroniclesArt finished={finished} />;
   if (content.kind === "social") return <SocialArt followers={content.followers} finished={finished} />;
   if (content.kind === "gadget") return <GadgetArt finished={finished} />;
   if (content.kind === "tappa") return <TappaOneArt still={motionReduced()} />;

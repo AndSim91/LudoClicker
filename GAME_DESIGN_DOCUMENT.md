@@ -5880,17 +5880,17 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   si vede subito il podio completo (`ChampionsArt.tsx`).
 - **prima vittoria** di Reptile (o
   Superba) e Chronicles of Ludosport;
-- **la porta delle Chronicles si apre** (dal 05/10, concept A): alla prima
-  Chiave della partita (Arena e Stile nella stessa Champion's Arena), dopo la
-  scena della Champion's Arena. La Chiave scende e gira nella serratura di una
-  porta ad arco con la scritta «CHRONICLES OF LUDOSPORT», le porte si aprono
-  sulla luce e su sei sagome senza nome, una per atleta della squadra. Testi:
-  «Arena e Stile nella stessa Champion's Arena» / «La porta delle Chronicles si
-  apre» / «Una Chiave, sei atleti, avversari che non perdono mai. Vinci in
-  Arena o in Stile e un Leggendario Segreto ti sfiderà.» In Outlook l'avviso ha
-  le righe Chiavi disponibili 0 → 1, Squadra 6 atleti, Dove Tornei › Open.
-  Codice: `ChroniclesArt.tsx`, `CHRONICLES_KEY_MOMENT` in `moments.ts`; dalla
-  v102 chi ha già avuto una Chiave la segna come vista;
+- **La porta delle Chronicles si apre** alla prima Chiave della partita,
+  dopo la premiazione per Arena e Stile nella stessa Champion's Arena.
+  La Chiave dorata con il simbolo delle Onde gira nella serratura. Due scie,
+  una azzurra e una dorata, percorrono l’arco «CHRONICLES OF LUDOSPORT».
+  I battenti si aprono su sei atleti anonimi in controluce, uno per posto
+  in squadra, nelle pose del motore comune. Sotto «Prima Chiave» e il titolo
+  appare «Le Leggende di LudoSport hanno deciso che sei degno di sfidarle».
+  In Outlook l'avviso mostra Chiavi disponibili 0 → 1, Squadra 6 atleti e
+  Dove Tornei › Open. La scena è in `moments/chronicles/ChroniclesArt.tsx`
+  e usa `CHRONICLES_KEY_MOMENT` in `moments.ts`. Dalla v102 chi ha già avuto
+  una Chiave la segna come vista;
 - **nasce il Torneo della Superba** (dal 04/10): quando il Reptile diventa per
   sempre la Superba, dopo la scena della vittoria se c'è. La targa verde
   «Torneo Reptile» (Open, città, Fama e livello) svanisce nel fumo dell'arena,

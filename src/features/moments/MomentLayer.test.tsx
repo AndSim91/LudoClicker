@@ -91,13 +91,22 @@ describe("MomentLayer", () => {
     expect(container.querySelector(".lg-arrival [data-joined]")).toBeNull();
   });
 
-  it("opens the Chronicles door: six nameless figures, and the key in the Outlook notice", () => {
+  it("apre il portale della prima Chiave su sei atleti e conserva l'invito delle Leggende nella replica", () => {
+    vi.useFakeTimers();
+    const state = createInitialState(1_000, "Verifica UI");
     const { container } = render(
-      <MomentLayer state={createInitialState(1_000, "Verifica UI")} momentKey={CHRONICLES_KEY_MOMENT} onDismiss={vi.fn()} />,
+      <MomentLayer state={state} momentKey={CHRONICLES_KEY_MOMENT} onDismiss={vi.fn()} />,
     );
-    expect(screen.getByRole("dialog", { name: "La porta delle Chronicles si apre" })).toBeVisible();
-    expect(screen.getByText(/un Leggendario Segreto ti sfiderà/)).toBeVisible();
-    expect(container.querySelectorAll(".chronicles-figure")).toHaveLength(6);
+    const body = "Le Leggende di LudoSport hanno deciso che sei degno di sfidarle";
+    expect(screen.getByRole("dialog", { name: "La porta delle Chronicles si apre", description: body })).toBeVisible();
+    expect(describeGenericMoment(state, CHRONICLES_KEY_MOMENT)).toMatchObject({ kicker: "Prima Chiave", body });
+    expect(container.querySelector(".chronicles-key")).toBeInTheDocument();
+    const figures = container.querySelectorAll(".chronicles-figure");
+    expect(container.querySelectorAll(".chronicles-figure .athlete-figure")).toHaveLength(6);
+    figures.forEach(figure => expect(figure).toHaveAttribute("opacity", "0"));
+    act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS); });
+    figures.forEach(figure => expect(figure).toHaveAttribute("opacity", "1"));
+    expect(container.querySelector(".chronicles-key")).toBeNull();
     expect(screen.getByText("Chiavi disponibili")).toBeInTheDocument();
     expect(screen.getByText("6 atleti")).toBeInTheDocument();
   });
