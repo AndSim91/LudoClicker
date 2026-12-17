@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Music, Pause, Play, Square, Volume2 } from "lucide-react";
+import { Lock, Music, Pause, Play, Square, Volume2 } from "lucide-react";
 import { MUSIC_ALBUMS, musicTime, type Album, type Track } from "../../content/musicCatalog";
 import { albumOffer, ownsTrack } from "../../game/musicShop";
 import type { GameState } from "../../game/types";
@@ -12,9 +12,9 @@ interface Props {
   onBuy: (albumId: string, trackId?: string) => void;
 }
 
-function TrackRow({ track, album, owned, price, completes, onBuy, available, funds }: {
+function TrackRow({ track, album, owned, price, completes, onBuy, available, funds, lockMessage }: {
   track: Track; album: Album; owned: boolean; price: number;
-  completes: boolean; onBuy: Props["onBuy"]; available: Track[]; funds: number;
+  completes: boolean; onBuy: Props["onBuy"]; available: Track[]; funds: number; lockMessage?: string;
 }) {
   const { player, previewId, playing, current, elapsed } = usePlayback();
   const preview = !owned && previewId === track.id;
@@ -39,10 +39,11 @@ function TrackRow({ track, album, owned, price, completes, onBuy, available, fun
     </button>
     <span>{musicTime(track.seconds)}</span>
     {owned ? <strong>In libreria</strong> :
-      <button type="button" className="music-purchase" disabled={funds < price}
-        title={funds < price ? `Mancano ${formatStat(price - funds)} €` : undefined}
+      <button type="button" className="music-purchase" disabled={!!lockMessage || funds < price}
+        title={lockMessage ?? (funds < price ? `Mancano ${formatStat(price - funds)} €` : undefined)}
         aria-label={`${label} · ${track.title} · ${formatStat(price)} €`}
         onClick={() => onBuy(album.id, track.id)}>
+        {lockMessage && <Lock size={13} aria-hidden="true" />}
         {label} {formatStat(price)} €
       </button>}
   </li>;
@@ -52,7 +53,10 @@ export function MusicShop({ state, onBuy }: Props) {
   const [albumIndex, setAlbumIndex] = useState(0);
   const album = MUSIC_ALBUMS[albumIndex];
   const { purchased } = state.music;
-  const { missing, remaining } = albumOffer(album, purchased);
+  const { missing, remaining, lockedBy } = albumOffer(album, purchased);
+  const lockMessage = lockedBy ? `Completa ${lockedBy} per sbloccare gli acquisti.` : undefined;
+  const next = MUSIC_ALBUMS.find((entry) => entry.requiresAlbum === album.id &&
+    entry.tracks.some((track) => !ownsTrack(purchased, track)));
   const available = album.tracks.filter((track) => ownsTrack(purchased, track));
   const { player, error, output, previewId } = usePlayback();
   const loaded = album.tracks.length > 0;
@@ -63,17 +67,24 @@ export function MusicShop({ state, onBuy }: Props) {
         <img src={album.cover} alt={`Copertina di ${album.title}`} />
         <div>
           {MUSIC_ALBUMS.length > 1 ?
-            <select aria-label="Album" value={albumIndex} onChange={(event) => setAlbumIndex(Number(event.target.value))}>
-              {MUSIC_ALBUMS.map((entry, i) => <option key={entry.id} value={i}>{entry.title}</option>)}
+            <select aria-label="Album" title={album.title} value={albumIndex} onChange={(event) => setAlbumIndex(Number(event.target.value))}>
+              {MUSIC_ALBUMS.map((entry, i) => <option key={entry.id} value={i}>{entry.shortTitle ?? entry.title}</option>)}
             </select> : <strong>{album.title}</strong>}
           <h2>{album.artist}</h2>
           {loaded && <span>{album.tracks.length === 1 ? "1 brano" : album.tracks.length + " brani"} · {available.length} in libreria</span>}
           {!loaded ? <span>In arrivo</span> : missing.length ?
-            <button type="button" className="music-purchase" disabled={state.school.euros < remaining}
-              title={state.school.euros < remaining ? `Mancano ${formatStat(remaining - state.school.euros)} €` : "Sconto del 20% sul totale, al netto dei brani acquistati"}
+            <button type="button" className="music-purchase" disabled={!!lockedBy || state.school.euros < remaining}
+              title={lockMessage ?? (state.school.euros < remaining ? `Mancano ${formatStat(remaining - state.school.euros)} €` : "Sconto del 20% sul totale, al netto dei brani acquistati")}
               onClick={() => onBuy(album.id)}>
+              {lockedBy && <Lock size={15} aria-hidden="true" />}
               {missing.length === album.tracks.filter((t) => t.price > 0).length ? "Album" : "Completa album"} · {formatStat(remaining)} €
             </button> : <strong>Album completo</strong>}
+          {lockMessage ? <small className="music-unlock">{lockMessage}</small> : next && (
+            missing.length ? <small className="music-unlock">Completa l’album per sbloccare {next.shortTitle ?? next.title}.</small> :
+              <button type="button" className="music-next" onClick={() => setAlbumIndex(MUSIC_ALBUMS.indexOf(next))}>
+                Vai a {next.shortTitle ?? next.title}
+              </button>
+          )}
         </div>
       </div>
       {loaded ? <div className="music-catalog">
@@ -87,7 +98,7 @@ export function MusicShop({ state, onBuy }: Props) {
         </div>
         {error && <p role="status">{error}</p>}
         <ol>{album.tracks.map((track) =>
-          <TrackRow key={track.id} track={track} album={album} owned={ownsTrack(purchased, track)}
+          <TrackRow key={track.id} track={track} album={album} owned={ownsTrack(purchased, track)} lockMessage={lockMessage}
             price={Math.min(track.price, remaining)} completes={track.price >= remaining && missing.length > 1}
             onBuy={onBuy} available={available} funds={state.school.euros} />)}
         </ol>

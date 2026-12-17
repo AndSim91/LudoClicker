@@ -17,6 +17,8 @@ export interface Track extends Song {
 export interface Album {
   id: string;
   title: string;
+  shortTitle?: string;
+  requiresAlbum?: string;
   artist: string;
   cover: string;
   tracks: Track[];

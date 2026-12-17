@@ -44,7 +44,9 @@
 .music-album-info { display: flex; gap: 24px; align-items: center; padding-right: 14px; }
 .music-album-info > img { width: min(15cqw, 170px); aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--ink-muted); }
 .music-album-info > div { display: grid; min-width: 0; justify-items: start; gap: 6px; }
-.music-album-info select { max-width: 100%; }
+.music-album-info select { max-width: 100%; font-size: 17px; font-weight: 600; border-radius: 6px; }
+.music-unlock { color: var(--ink-muted); font-size: 15px; line-height: 1.25; max-width: 30ch; }
+.music-shop .music-next { color: var(--music-accent); padding: 5px 0; font-size: 16px; text-decoration: underline; }
 .music-album-info strong, .music-album-info span { font-size: 17px; }
 .music-album-info h2 { margin: 0; font-family: var(--font-display, inherit); font-size: clamp(21px, 2.4cqw, 29px); }
 .music-album-info .music-purchase { margin-top: 7px; }

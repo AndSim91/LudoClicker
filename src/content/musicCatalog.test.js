@@ -9,6 +9,11 @@ it("il negozio usa identificativi stabili e file presenti nella repository", () 
   for (const album of MUSIC_ALBUMS) {
     expect(album.id).toMatch(/^[a-z0-9-]{1,60}$/);
     expect(albums.has(album.id)).toBe(false);
+    if (album.requiresAlbum) {
+      const required = MUSIC_ALBUMS.find((entry) => entry.id === album.requiresAlbum);
+      expect(required?.tracks.length, album.id).toBeGreaterThan(0);
+      expect(albums.has(album.requiresAlbum), album.id).toBe(true);
+    }
     albums.add(album.id);
     expect(existsSync("public" + album.cover), album.cover).toBe(true);
     for (const track of album.tracks) {

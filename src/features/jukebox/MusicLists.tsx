@@ -13,7 +13,7 @@ function Library() {
       <select aria-label="Playlist" value={list} onChange={(event) => setList(event.target.value)}>
         <option value="all">Tutta la mia musica</option>
         <option value="favorites">Preferiti</option>
-        {MUSIC_ALBUMS.map((album) => <option key={album.id} value={album.id}>{album.title}</option>)}
+        {MUSIC_ALBUMS.map((album) => <option key={album.id} value={album.id}>{album.shortTitle ?? album.title}</option>)}
         {completed && <option value="finale">Titoli di coda</option>}
       </select>
       <button type="button" disabled={!tracks.length} aria-label="Riproduci playlist"
