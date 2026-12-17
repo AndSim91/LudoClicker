@@ -44,7 +44,7 @@ export function Fighter({
   /** Negative offset (s) of the idle loops, so no two athletes breathe in step. */
   delay?: number;
   /** Blade tip mid-cut (the Arena final); overrides the pose. */
-  tip?: { x: number; y: number };
+  tip?: { x: number; y: number; projected?: boolean };
   hand?: Point;
   feet?: ReturnType<typeof POSES.fencingStep>;
   targetY?: number;
@@ -88,6 +88,7 @@ export function Fighter({
       {!unarmed && !pair && (
         <g className="guard-weapon">
           <AthleteLight kind={special ?? "long"} shape={shape} color={saber} held={body !== "lose-knee"}
+            projected={blade?.projected}
             turns={body ? 0 : (turns ?? 0) * facing} turning={turning} />
         </g>
       )}

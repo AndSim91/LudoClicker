@@ -81,9 +81,10 @@ export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutP
   const dir = side === "a" ? 1 : -1;
   const base = side === "a" ? stage.left : stage.right;
   const arm = light(profiles[index], action.kind === "finish" ? action.y : undefined);
-  // Sul punto finale la lunghezza rimane costante. È il passo a coprire la distanza.
+  // Il laterale tocca con il tratto finale della lama, lasciando la punta oltre il fianco.
+  const reach = action.lateral ? arm.length * .88 : arm.length;
   const dy = action.y - arm.y;
-  const dx = Math.sqrt(arm.length ** 2 - dy ** 2);
+  const dx = Math.sqrt(reach ** 2 - dy ** 2);
   const start = action.from * Math.PI / 180;
   const angle = start + (Math.atan2(dy, dx) - start) * (poses[side].sweep ?? 0);
   const landed: [number, number] = [...steps];

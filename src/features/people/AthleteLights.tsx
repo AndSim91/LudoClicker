@@ -83,6 +83,7 @@ export function DirectedLight({ line, projected, ...props }: LightProps & { line
 /** Nelle esultanze cambia la mano che il motore associa al primo colore. */
 export function AthleteLight({ shape, ...props }: LightProps & {
   shape: Pick<AthletePose, "arms" | "blade" | "off" | "joined">;
+  projected?: boolean;
 }) {
   const [x, y] = shape.blade;
   const wrist = (arm: Arm) => arm[2] ?? arm[1];

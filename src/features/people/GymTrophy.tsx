@@ -4,14 +4,14 @@ import type { GymPrize } from "./gymHonours";
 type Cup = Exclude<GymPrize, "reptile">;
 type MetalCup = Exclude<Cup, "champions">;
 const METALS = {
-  silver: ["#465571", "#adc9e8", "#fff"],
+  bronze: ["#65311e", "#c4733e", "#ffe1aa"],
   jade: ["#076861", "#3ed6a3", "#deffde"],
   gold: ["#ad5916", "#ffcd48", "#fffccc"],
   ice: ["#20378c", "#438fff", "#b2f6ff"],
   ruby: ["#781136", "#eb4164", "#ffd9bc"],
 };
 const FINISH: Record<MetalCup, keyof typeof METALS> = {
-  school: "silver",
+  school: "bronze",
   academy: "jade",
   national: "gold",
   chronicles: "ice",
@@ -37,7 +37,7 @@ function Bowl({ prize, finish }: { prize: MetalCup; finish: string }) {
     case "school": return (
       <>
         <path d="M-7 -24H7Q6 -16 1 -13V-8L5 -5H-5L-1 -8V-13Q-6 -16 -7 -24" />
-        <path d="M-7 -24H7M-3 -13H3" stroke="#e0fbff" strokeWidth="1.3" />
+        <path d="M-7 -24H7M-3 -13H3" stroke="#ffce91" strokeWidth="1.3" />
       </>
     );
     case "academy": return (

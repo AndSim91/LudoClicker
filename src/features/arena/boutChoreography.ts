@@ -28,7 +28,9 @@ export const STRIKES = [
   { name: "Taglio alla gamba", from: -40, y: 137 },
 ] as const;
 
-export type BoutStrike = (typeof STRIKES)[number];
+// Taglio orizzontale scelto dalla scena, fuori dal sorteggio degli altri duelli.
+export const LATERAL_CUT = { name: "Laterale al fianco", from: -118, y: 121, lateral: true } as const;
+export type BoutStrike = (typeof STRIKES)[number] | typeof LATERAL_CUT;
 
 export interface BoutAssault {
   winner: BoutSide;
@@ -70,7 +72,7 @@ export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omi
 type Action = { attacker: BoutSide; singleStaff?: boolean } & (
   | { kind: "cross"; height: number }
   | { kind: "feint" }
-  | { kind: "finish"; from: number; x: number; y: number }
+  | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean }
 );
 
 export type BoutEvent = { t: number } & (
@@ -230,7 +232,7 @@ export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: nu
 
   if (assault.moment) add(at, { type: "effect", effect: { kind: "tech", x: base, y: 60, moment: assault.moment } });
   add(at, { type: "move", ms, steps: attacker === "a" ? [0, defShift] : [defShift, 0],
-    action: { kind: "finish", attacker, from: strike.from, ...contact } });
+    action: { kind: "finish", attacker, from: strike.from, lateral: "lateral" in strike, ...contact } });
   const frames = assault.moment ? 10 : 7;
   for (let frame = 0; frame <= frames; frame += 1) {
     add(at + (ms * frame) / frames, { type: "pose", side: attacker, pose: { pose: "attack", sweep: frame / frames } });

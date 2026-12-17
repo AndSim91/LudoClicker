@@ -30,6 +30,7 @@ function Certificate({ at, ink }: { at: string; ink: string }) {
 export function GymTrophies({ won, x, y, scale = 1, medalLogo }: {
   won: ReadonlySet<GymPrize>; x: number; y: number; scale?: number; medalLogo?: string;
 }) {
+  const firstPodium = won.has("school") && won.size === 1;
   return (
     <g className="gym-trophies" transform={`translate(${x} ${y}) scale(${scale})`}>
       <defs>
@@ -52,12 +53,19 @@ export function GymTrophies({ won, x, y, scale = 1, medalLogo }: {
           <path d={`M${x - 4} 6.5h8`} stroke="#fff2b0" strokeWidth="1.7" strokeLinecap="round" />
         </g>
       ))}
-      {won.has("school") && <Certificate at="translate(9 12) rotate(-5)" ink="#763434" />}
-      {won.has("academy") && <Photo at="translate(29 10) rotate(7)" src="/assets/porto-genova.webp" />}
-      {won.has("national") && <Certificate at="translate(55 9) rotate(2)" ink="#30486e" />}
-      {won.has("champions") && <Photo at="translate(73 12) rotate(-7)" src="/assets/ander-games/palestra.webp" />}
+      {won.has("school") && (
+        <>
+          <Certificate at={firstPodium ? "translate(94 13) rotate(7) scale(1.14)" : "translate(30 12) rotate(6) scale(.8)"} ink="#763434" />
+          {/* Stampa del fotogramma finale di TappaOneArt, senza rimontare la scena in palestra. */}
+          <image className="gym-photo" href="/assets/ander-games/primo-podio.webp" width="70" height="37"
+            transform={firstPodium ? "translate(9 16) rotate(-3)" : "translate(5 13) rotate(-5) scale(.41)"} />
+          <GymTrophy prize="school" x={firstPodium ? 86 : 15} y={60} />
+        </>
+      )}
+      {won.has("academy") && <Photo at="translate(44 10) rotate(7) scale(.8)" src="/assets/porto-genova.webp" />}
+      {won.has("national") && <Certificate at="translate(63 10) rotate(2) scale(.83)" ink="#30486e" />}
+      {won.has("champions") && <Photo at="translate(76 13) rotate(-7) scale(.8)" src="/assets/ander-games/palestra.webp" />}
       {won.has("chronicles") && <Certificate at="translate(100 11) rotate(5)" ink="#7f2924" />}
-      {won.has("school") && <GymTrophy prize="school" x={15} y={60} />}
       {won.has("academy") && <GymTrophy prize="academy" x={31} y={60} />}
       {won.has("national") && <GymTrophy prize="national" x={51} y={60} />}
       {won.has("champions") && <GymTrophy prize="champions" x={76} y={60} />}

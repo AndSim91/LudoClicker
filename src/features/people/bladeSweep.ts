@@ -19,10 +19,32 @@ const ease = (p: number) => p * p * (3 - 2 * p);
 const degrees = Math.PI / 180;
 
 export type BladeTarget =
-  | { kind: "cut" | "parry"; tip: { x: number; y: number }; from?: number; targetY?: number }
+  | { kind: "cut" | "parry"; tip: { x: number; y: number }; from?: number; targetY?: number; lateral?: boolean }
   | { kind: "feint" | "evade" | "guard" };
 
-/** Il polso guida l'elsa. Si interpola l'angolo, mai la distanza tra elsa e punta. */
+type Grip = { x: number; y: number; angle: number };
+
+/** La lama ruota verso chi guarda, poi attraversa il fianco. La vista appena
+ * rialzata proietta il cerchio in un'ellisse. Al contatto la luce è di profilo. */
+function lateralSweep(a: Grip, b: Grip, facing: 1 | -1, length: number, from: number, p: number) {
+  const load = ease(Math.min(1, p / .44));
+  const cut = ease(Math.max(0, (p - .44) / .56));
+  const hand: Point = [
+    mix(a.x, b.x, load) - facing * 6 * load * (1 - cut),
+    mix(a.y, b.y, load) - 3 * load * (1 - cut),
+  ];
+  const pitch = mix(a.angle, 0, load) + b.angle * cut;
+  const yaw = from * degrees * load * (1 - cut);
+  const across = length * Math.cos(yaw);
+  const depth = -length * .32 * Math.sin(yaw);
+  return { hand, tip: {
+    projected: true,
+    x: hand[0] + facing * (across * Math.cos(pitch) - depth * Math.sin(pitch)),
+    y: hand[1] + across * Math.sin(pitch) + depth * Math.cos(pitch),
+  } };
+}
+
+/** Il polso guida l'elsa. Le rotazioni mantengono la lunghezza reale dell'arma. */
 export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
   start: BladeTarget, end: BladeTarget, progress: number) {
   const { form, branch } = profile;
@@ -43,6 +65,10 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
   }
   const a = grip(start);
   const b = grip(end);
+  const length = LIGHT_LENGTH[special ?? "long"];
+  if (end.kind === "cut" && end.lateral && end.from !== undefined) {
+    return lateralSweep(a, b, facing, length, end.from, progress);
+  }
   const { pace, wind } = CUT[form];
   const p = end.kind === "cut" ? progress ** pace :
     end.kind === "parry" ? Math.min(1, progress * 1.24) : progress;
@@ -54,7 +80,6 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
     const loaded = end.from * degrees;
     angle = p < .3 ? mix(a.angle, loaded, ease(p / .3)) : mix(loaded, b.angle, ease((p - .3) / .7));
   }
-  const length = LIGHT_LENGTH[special ?? "long"];
   // Durante un montante il polso si alza per tenere la punta sopra il campo.
   const dy = length * Math.sin(angle);
   hand[1] = Math.min(hand[1], 148 - dy);

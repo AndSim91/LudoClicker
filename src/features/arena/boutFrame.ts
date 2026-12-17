@@ -26,7 +26,7 @@ function target({ action }: BoutPosition, layout: Layout, side: BoutSide): Blade
   const attack = action.attacker === side;
   if (action.kind === "feint") return { kind: attack ? "feint" : "guard" };
   if (action.kind === "finish") return attack
-    ? { kind: "cut", from: action.from, targetY: action.y, tip: layout.tips[side]! }
+    ? { kind: "cut", from: action.from, targetY: action.y, tip: layout.tips[side]!, lateral: action.lateral }
     : { kind: "evade" };
   return { kind: attack ? "cut" : "parry", tip: layout.tips[side]! };
 }

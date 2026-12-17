@@ -2,9 +2,13 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { athleteProfile, NOVICE, specialty, type PairProfiles } from "../people/athleteMotion";
 import { POSES } from "../people/athletePoses";
-import { LIGHT_LENGTH } from "../people/athleteEquipment";
+import { HILT_FRONT, LIGHT_LENGTH } from "../people/athleteEquipment";
 import { BoutPair } from "./BoutPair";
-import { addExchange, applyBoutEvent, CONTACT_MS, decisive, disarm, planWeaponMoves, startBoutView, STRIKES, type AddBoutEvent, type BoutEvent } from "./boutChoreography";
+import {
+  addExchange, applyBoutEvent, CONTACT_MS, decisive, disarm, DISARM_MS, LATERAL_CUT,
+  planWeaponMoves, startBoutView, STRIKES, type AddBoutEvent, type BoutEvent,
+} from "./boutChoreography";
+import { boutFrame } from "./boutFrame";
 import { boutLayout, crossing, dropLayout } from "./boutGeometry";
 
 const gym = { left: 290, right: 352 };
@@ -163,6 +167,34 @@ describe("Geometria dei duelli", () => {
       expect(tips[winner]!.x + steps[winner === "a" ? 0 : 1]).toBeCloseTo(touch.x);
       expect(tips[winner]!.y).toBeCloseTo(touch.y);
     }
+  });
+
+  it("dopo il disarmo esegue un laterale a due mani e tocca il fianco con il tratto finale della lama", () => {
+    const { add, events } = plan();
+    disarm(add, gym, 0, { winner: "a", strike: LATERAL_CUT });
+    const pair: PairProfiles = [NOVICE, NOVICE];
+    const cut = events.findIndex(e => e.type === "move" && e.action?.kind === "finish");
+    const start = events.slice(0, cut + 1).reduce(applyBoutEvent, startBoutView());
+    const loaded = boutFrame(gym, pair, start, .44);
+    const [hx, hy] = loaded.hands!.a!;
+    const tip = loaded.tips.a!;
+    expect(tip.x).toBeLessThan(hx);
+    const { container } = render(<svg><BoutPair stage={gym} profiles={pair} view={start} progress={.44}
+      sabers={{ a: "blue", b: "blue" }} /></svg>);
+    expect(container.querySelectorAll('[data-joined="true"] .athlete-hand')).toHaveLength(2);
+    const projected = Math.hypot(tip.x - hx, tip.y - hy);
+    expect(container.querySelector(".sport-glow path")).toHaveAttribute("d", `M0 -${HILT_FRONT.long}V${-projected}`);
+
+    const hit = events.filter(e => e.t <= DISARM_MS).reduce(applyBoutEvent, startBoutView());
+    const contact = hit.effects.find(e => e.kind === "touch");
+    if (contact?.kind !== "touch") throw Error("Punto mancante");
+    const { steps, tips, hands } = boutFrame(gym, pair, hit, .9);
+    const [x, y] = hands!.a!;
+    const along = (contact.x - steps[0] - x) / (tips.a!.x - x);
+    expect(along).toBeGreaterThan(.75);
+    expect(along).toBeLessThan(1);
+    expect(y + along * (tips.a!.y - y)).toBeCloseTo(contact.y);
+    expect(contact.y).toBe(121);
   });
 
   it("fa iniziare il disarmo dalla posizione effettiva del polso", () => {

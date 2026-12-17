@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { GYM_SABER_COLORS } from "../../content/gymStages";
 import { TappaOneArt } from "../moments/TappaOneArt";
 import { athleteUniform, TUNICS } from "./athleteUniform";
 import { LOSE_BODIES, WIN_BODIES, bodyShape } from "./fighterBodies";
@@ -42,8 +43,14 @@ describe("Divise LudoSport", () => {
     expect(view.container.querySelector(".t1-match .athlete-free-arm")).toBeNull();
     expect(view.container.querySelectorAll(".t1-judge .judge-uniform")).toHaveLength(2);
     expect(view.container.querySelectorAll(".t1-crowd .athlete-hand")).toHaveLength(8);
+    const blue = `.sport-light.is-long[color="${GYM_SABER_COLORS.common}"] .sport-glow`;
+    expect(view.container.querySelectorAll(`.t1-match ${blue}`)).toHaveLength(2);
+    expect(view.container.querySelectorAll(`.t1-land ${blue}`)).toHaveLength(3);
     view.rerender(<TappaOneArt still />);
     expect(view.container.querySelector(".t1-match")).toBeNull();
+    expect(view.container.querySelector('.t1-showcase [data-prize="school"]')).toBeInTheDocument();
+    expect(view.container.querySelector(".t1-print")).toHaveTextContent("Il nostro primo podio");
+    expect(view.container.querySelectorAll(`.t1-print ${blue}`)).toHaveLength(3);
     expect(view.container.querySelectorAll('.t1-land .gym-fighter [data-uniform="novice"]')).toHaveLength(3);
     for (const side of ["left", "right"]) {
       const crowd = view.container.querySelector(`.t1-crowd.is-${side}`)!;

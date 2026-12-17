@@ -100,7 +100,7 @@ describe("GymScene", () => {
     expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(3);
     expect(gym.querySelector(".gym-mat, .gym-crowd-front")).toBeNull();
     expect(gym.querySelector(".gym-trophies")).not.toBeNull();
-    expect(gym.querySelector(".gym-trophy, .gym-medal")).toBeNull();
+    expect(gym.querySelector(".gym-trophy, .gym-medal, .gym-photo")).toBeNull();
     const sides = gym.querySelectorAll(".gym-waiting");
     expect(sides).toHaveLength(2);
     sides.forEach((side) => {
@@ -124,8 +124,10 @@ describe("GymScene", () => {
     const tournaments = { ...initial.tournaments, firstSchoolTournamentMonth: 12 };
     const view = render(<GymScene state={{ ...initial, tournaments, school }} />);
     const gym = screen.getByRole("region", { name: "Panorama della palestra" });
+    const firstPhoto = '.gym-photo[href="/assets/ander-games/primo-podio.webp"]';
     expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(1);
     expect(gym.querySelector('[data-prize="school"]')).not.toBeNull();
+    expect(gym.querySelectorAll(firstPhoto)).toHaveLength(1);
 
     const titles = {
       ...tournaments, academyTitlesCurrentSchool: 4, nationalTitlesCurrentSchool: 5,
@@ -145,7 +147,8 @@ describe("GymScene", () => {
     for (const members of [500, 3000, 10000]) {
       view.rerender(at(members, 2));
       expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(6);
-      expect(gym.querySelectorAll(".gym-photo")).toHaveLength(2);
+      expect(gym.querySelectorAll(".gym-photo")).toHaveLength(3);
+      expect(gym.querySelectorAll(firstPhoto)).toHaveLength(1);
       expect(gym.querySelectorAll(".gym-certificate")).toHaveLength(3);
       expect(gym.querySelectorAll(".gym-medal")).toHaveLength(1);
       expect(gym.querySelector('[data-prize="cthulhu"]')).not.toBeNull();

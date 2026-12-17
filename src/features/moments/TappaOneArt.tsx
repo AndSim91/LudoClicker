@@ -1,14 +1,17 @@
 import type { CSSProperties } from "react";
 import { seededRoll } from "../tournaments/finalDuel";
 import { SchoolBout } from "./SchoolBout";
+import { SchoolShowcase } from "./SchoolShowcase";
 import { SchoolSprite } from "./SchoolSprite";
 import { AthleteFigure } from "../people/AthleteFigure";
 import { Fighter } from "../people/GymPair";
+import { trainingBlade } from "../people/athleteEquipment";
 import { NOVICE } from "../people/athleteMotion";
 import { POSES } from "../people/athletePoses";
 import "../../styles/school-tournament.css";
 
 export const TAPPA_ONE_DURATION_MS = 8_000;
+const schoolBlade = trainingBlade(NOVICE.uniform, "common", "school");
 
 // Entrambi i gruppi guardano il podio. Il ritmo è in secondi per battito.
 const applause = POSES.clap();
@@ -40,16 +43,16 @@ function SchoolCrowd({ side }: { side: keyof typeof audience }) {
 
 // Il podio occupa gli ultimi tre secondi, indipendentemente dal numero di scambi.
 const places = [
-  { step: "silverStep", x: 233, height: 36, body: "win-v", facing: -1, saber: "#20acff", order: 1 },
-  { step: "bronzeStep", x: 407, height: 29, body: "win-fist", facing: 1, saber: "#ff3329", order: 0 },
-  { step: "goldStep", x: 320, height: 52, body: "win-sky", facing: 1, saber: "#ffb521", order: 2 },
+  { step: "silverStep", x: 233, height: 36, body: "win-v", facing: -1, medal: "#d0eafa", order: 1 },
+  { step: "bronzeStep", x: 407, height: 29, body: "win-fist", facing: 1, medal: "#e3894d", order: 0 },
+  { step: "goldStep", x: 320, height: 52, body: "win-sky", facing: 1, medal: "#ffd055", order: 2 },
 ] as const;
 
 function Podium() {
   return (
     <>
       <ellipse className="t1-shadow" cx="320" cy="272" rx="151" ry="9" fill="#190c11" opacity=".7" />
-      {places.map(({ step, body, facing, saber, x, height, order }) => (
+      {places.map(({ step, body, facing, medal, x, height, order }) => (
         <g key={step} transform={`translate(${x} ${274 - height})`} style={{ "--order": order } as CSSProperties}>
           <g className="t1-step">
             <SchoolSprite part={step} x={-44} y={0} width={88} height={height} />
@@ -57,7 +60,10 @@ function Podium() {
           <g className="t1-land">
             <ellipse cy="4" rx="34" ry="2.5" fill="#431d0b" opacity=".75" />
             <g transform="translate(0 3) scale(1.36) translate(0 -150)">
-              <Fighter x={0} facing={facing} profile={NOVICE} body={body} saber={saber} />
+              <Fighter x={0} facing={facing} profile={NOVICE} body={body} saber={schoolBlade} />
+              <path d="M-4.2 104L0 113L4.2 104" fill="none" stroke="#be4d32" strokeWidth="1.55" />
+              <circle cy="113" r="2.65" fill={medal} stroke="#713c1d" strokeWidth=".48" />
+              <path d="M-1.6 112l1.1 -1" stroke="#fff6dd" strokeWidth=".57" />
             </g>
           </g>
         </g>
@@ -96,7 +102,7 @@ function SchoolHall({ still }: { still: boolean }) {
           <image href="/assets/ordine-emblem.webp" x="300" y="4" width="40" height="52" />
         </g>
         {confetti}
-        {!still && <SchoolBout />}
+        {!still && <SchoolBout saber={schoolBlade} />}
         <Podium />
       </g>
     </svg>
@@ -106,10 +112,14 @@ function SchoolHall({ still }: { still: boolean }) {
 export function TappaOneArt({ still }: { still: boolean }) {
   return (
     <div className="moment-art moment-tappa" aria-hidden="true">
+      <SchoolShowcase />
       <div className="t1-print">
         <div className="t1-paper">
-          <svg viewBox="0 0 64 10" fill="none" stroke="#b57c27" strokeWidth="1.5">
-            <path d="M3 7C22 -4 24 15 42 5Q51 0 61 6M9 7C22 0 25 15 45 7Q52 4 58 7" />
+          <svg viewBox="0 0 640 36" fill="#ad7c3d">
+            <path d="M45 17H136M504 17H595" stroke="#ad7c3d" strokeWidth="1.3" />
+            <path d="M145 17l7 -4 7 4 -7 4ZM481 17l7 -4 7 4 -7 4Z" />
+            <text x="320" y="26" textAnchor="middle" fill="#412627" fontFamily="Georgia, serif"
+              fontSize="26" fontStyle="italic" fontWeight="bold">Il nostro primo podio</text>
           </svg>
         </div>
         <div className="t1-picture">

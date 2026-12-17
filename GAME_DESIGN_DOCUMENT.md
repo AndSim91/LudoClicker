@@ -3307,6 +3307,8 @@ Un'unica pagina, in quest'ordine:
   La bacheca appare alla prima vittoria o da 250 iscritti, anche vuota.
   Scolastico, Accademico, Nazionale, Champion’s Arena, Chronicles e Cthulhu
   assegnano una coppa ciascuno. Per i tornei basta vincere in Arena o in Stile.
+  La foto del primo podio è esposta accanto alla coppa dello Scolastico.
+  Quando arriva un altro premio, la foto si riduce per lasciare spazio.
   Reptile / Superba assegna una medaglia a parte. I premi si mostrano una volta
   sola e seguono la scuola in ogni sede. Fondando una nuova scuola si conserva
   la coppa di Cthulhu, legata alla carriera (`gymHonours.ts`).
@@ -5849,19 +5851,19 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   i progressi tecnici dell'iscritto. Compaiono rarità, numero del Ludodex,
   nome e «Si unisce alla nostra Scuola!». La LudoWiki riproduce la stessa
   scena (`LegendaryArt.tsx`).
-- **Tappa 1 · il primo Torneo Scolastico** (aggiornato il 15/12/2026).
+- **Tappa 1 · il primo Torneo Scolastico** (aggiornato il 17/12/2026).
   Al primo Scolastico giocato, prima del tutorial `first-tournament`, due
   Novizi si affrontano nella sala affacciata sul porto di Genova, sotto
-  gli occhi di due giudici. Dopo uno o due scambi l'allievo con la spada
-  d'oro vince con un Disarmo. La coreografia è quella dell'Arena.
+  gli occhi di due giudici. Dopo uno o due scambi e un Disarmo, il Novizio
+  segna con un laterale a due mani al fianco e rientra in guardia.
   Scende lo stendardo della scuola e sul podio 2-1-3 salgono tre Novizi,
-  dal terzo al primo, con spade rossa, blu e oro. Il flash ferma i
-  coriandoli e la scena diventa una foto fissata al muro. Dura 8 secondi.
-  Con «Riduci animazioni» si vede subito la foto. In Outlook rimangono
-  il trofeo e le tre barre 2-1-3. Testi da rivedere con Andrea — «Tappa 1 ·
-  Ander Games» / «Il primo Torneo Scolastico» / «Il primo podio della scuola:
-  tre atleti, tre spade accese, una foto da appendere in palestra.»
-  La scena usa `TappaOneArt.tsx` e `SchoolBout.tsx`. Dalla v107 chi ha
+  dal terzo al primo. Hanno la stessa divisa e la stessa spada lunga blu
+  del duello. Le medaglie distinguono i piazzamenti. Il flash ferma
+  i coriandoli e gli applausi dei quattro compagni. La foto «Il nostro
+  primo podio» finisce in bacheca, accanto alla coppa di bronzo.
+  La scena dura 8 secondi. Con «Riduci animazioni» si vede subito la teca.
+  In Outlook rimangono il trofeo e le tre barre 2-1-3.
+  La scena usa `TappaOneArt.tsx`, `SchoolBout.tsx` e `SchoolShowcase.tsx`. Dalla v107 chi ha
   già giocato uno Scolastico o fondato una scuola ha
   `SCHOOL_TOURNAMENT_MOMENT` tra le scene viste;
 - **Campioni d’Italia** (17/12/2026). Alla prima vittoria al Nazionale

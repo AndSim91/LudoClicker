@@ -1,5 +1,5 @@
-/* Tappa 1 · La prima foto. In Modalità Onde la scena si ferma sullo scatto.
-   Il duello occupa 5 s, il podio e lo sviluppo della foto gli ultimi 3 s. */
+/* Tappa 1 · 5 s di duello, poi il podio. Il flash ferma il gruppo a 6,85 s.
+   La stessa foto si posa in bacheca entro la fine degli 8 s. */
 :root[data-theme="dark"] .moment-layer.is-tappa {
   --moment-accent: #ffda90;
   --podium-at: 5s;
@@ -67,19 +67,47 @@
 }
 :root[data-theme="dark"] .is-tappa .moment-skip:focus-visible { outline-color: #69e5e3; }
 
-.t1-print, .t1-paper, .t1-hall { position: absolute; inset: 0; }
+.t1-showcase, .t1-print, .t1-paper, .t1-hall { position: absolute; inset: 0; }
+.t1-showcase {
+  border-radius: 1.4% / 2.8%;
+  background: url("/assets/ander-games/bacheca.svg") center / 100% 100% no-repeat;
+  box-shadow: 0 14px 36px #0009;
+  animation: t1-reveal .93s ease-out var(--photo-at) backwards;
+}
+.t1-diploma, .t1-prize {
+  position: absolute;
+  height: auto;
+}
+.t1-diploma {
+  width: 15%;
+  right: 8.3%;
+  top: 17%;
+  transform: rotate(7deg);
+  box-shadow: 3px 6px 4px #06061699;
+}
+.t1-prize {
+  width: 22%;
+  bottom: 10%;
+  right: 12.5%;
+  overflow: visible;
+}
+.t1-glint {
+  opacity: 0;
+  animation: t1-glint .38s ease-in-out calc(var(--photo-at) + .75s);
+}
 .t1-print {
-  transform: rotate(-1.6deg);
-  animation: t1-develop .42s ease-out, t1-print .88s cubic-bezier(.15,.83,.3,1.08) var(--photo-at) backwards;
+  transform: translate(-15%, -2%) rotate(-2.8deg) scale(.565);
+  animation: t1-develop .42s ease-out, t1-print .97s ease-in-out var(--photo-at) backwards;
 }
 .t1-paper {
+  bottom: -5%;
   border-radius: 2px;
   background: url("/assets/ander-games/grana.svg"), linear-gradient(110deg, #efd4ae, #fff1d9 23%, #f8e6ca 59%, #e8c79e);
   background-blend-mode: multiply;
   box-shadow: inset 0 0 1px 1px #fffae5, 0 14px 26px #000a, 0 2px 4px #0009;
   animation: t1-develop .16s var(--photo-at) backwards;
 }
-.t1-paper svg { position: absolute; width: 9%; height: auto; bottom: 1.9%; left: 45.5%; }
+.t1-paper svg { position: absolute; width: 96%; height: 11%; bottom: 0; left: 2%; }
 .t1-tape {
   position: absolute;
   width: 15%;
@@ -87,10 +115,10 @@
   top: 1.4%;
   opacity: .84;
   filter: drop-shadow(0 1px 1px #27160080);
-  animation: t1-develop .2s 7.39s backwards;
+  animation: t1-stick .19s ease-out calc(var(--photo-at) + .82s) backwards;
 }
 .t1-tape.is-left { left: -1.7%; transform: rotate(-22deg); }
-.t1-tape.is-right { right: -1.7%; transform: rotate(25deg); animation-delay: 7.53s; }
+.t1-tape.is-right { right: -1.7%; transform: rotate(25deg); animation-delay: calc(var(--photo-at) + .92s); }
 .t1-picture {
   position: absolute;
   inset: 3% 1.515% 6.65%;
@@ -116,8 +144,8 @@
   overflow: visible;
   animation: t1-applause var(--photo-at) ease-in-out backwards;
 }
-.t1-crowd.is-left { left: -1.8%; --side: -1; }
-.t1-crowd.is-right { right: -1%; --side: 1; }
+.t1-crowd.is-left { left: 1.5%; --side: -1; }
+.t1-crowd.is-right { right: 1.5%; --side: 1; }
 /* Quattro battiti a ritmi diversi. Allo scatto le mani tornano a contatto. */
 .t1-crowd .athlete-arm {
   animation: t1-clap var(--beat) ease-in-out calc(var(--photo-at) - 4 * var(--beat)) 4;
@@ -171,8 +199,8 @@
   }
 }
 @keyframes t1-applause {
-  0% { transform: translateX(0); }
-  36%, 65% { transform: translateX(calc(var(--side) * 62%)); }
+  0% { transform: translateX(calc(var(--side) * 16%)); }
+  36%, 65% { transform: translateX(calc(var(--side) * 78%)); }
   86%, 92%, 98% { transform: translateY(3%); }
   89%, 95% { transform: translateY(-2%); }
 }
@@ -195,7 +223,21 @@
   68% { transform: translateY(-21px) scale(.95,1); }
 }
 @keyframes t1-exposure { 0%, 100% { opacity: 0; } 19% { opacity: .95; } }
-@keyframes t1-print { from { transform: translateY(1.2%) scale(1.07); } }
+@keyframes t1-reveal {
+  0% { opacity: 0; transform: scale(1.18); }
+  46% { opacity: .7; }
+}
+@keyframes t1-print {
+  0% { transform: translate(0, 1.2%) rotate(0) scale(1.07); }
+  28% { transform: translate(0, -2%) rotate(-1.6deg) scale(.91); }
+  68% { transform: translate(-10%, -4%) rotate(-5deg) scale(.65); }
+}
+@keyframes t1-stick { from { opacity: 0; translate: 0 -70%; } }
+@keyframes t1-glint {
+  0% { opacity: 0; transform: translate(-34px, -140px) scale(0); }
+  45% { opacity: 1; transform: translate(-10px, -140px) rotate(45deg) scale(1.5); }
+  100% { opacity: 0; transform: translate(29px, -140px) rotate(90deg) scale(0); }
+}
 @keyframes t1-develop { from { opacity: 0; } }
 
 @media (max-aspect-ratio: 3/2) {
@@ -207,7 +249,8 @@
   .t1-crowd { width: 16%; }
   .t1-judge { --judge-distance: 132px; }
   .t1-picture { inset: 2.6% 2.1% 6%; }
-  .t1-paper svg { width: 13%; left: 43.5%; }
+  .t1-diploma { width: 18%; top: 20%; }
+  .t1-prize { width: 25%; right: 11%; }
   .t1-tape { width: 21%; }
   .t1-tape.is-left { left: -3%; }
   .t1-tape.is-right { right: -3%; }
