@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { PersonName } from "../../features/people/PersonPresentation";
 import { getNextEmailContact } from "../../game/emailFlow";
 import type { Contact, GameState } from "../../game/types";
-import { getPresentedRarityLabel } from "../../shared/rarityPresentation";
+import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
 
 /**
  * La lista dei contatti da contattare: «Contatti» nella Posta non è più
@@ -70,7 +71,12 @@ export function ContactPriorityDialog({
         <div className="contact-priority-content">
           {writing ? (
             <p className="contact-priority-writing">
-              In scrittura ora: <strong>{writing.firstName} {writing.lastName}</strong>
+              In scrittura ora:{" "}
+              <PersonName
+                displayName={`${writing.firstName} ${writing.lastName}`}
+                rarity={writing.rarity}
+                secretLegendary={Boolean(writing.secretLegendaryId)}
+              />
             </p>
           ) : null}
           {waiting.length === 0 ? (
@@ -85,12 +91,17 @@ export function ContactPriorityDialog({
               <ul>
                 {waiting.map((contact) => {
                   const isNext = next?.id === contact.id;
+                  const secret = Boolean(contact.secretLegendaryId);
                   return (
                     <li key={contact.id} aria-current={isNext ? "true" : undefined}>
                       <span className="contact-priority-name">
-                        <strong>{contact.firstName} {contact.lastName}</strong>
-                        <small>
-                          {getPresentedRarityLabel(contact.rarity, Boolean(contact.secretLegendaryId))}
+                        <PersonName
+                          displayName={`${contact.firstName} ${contact.lastName}`}
+                          rarity={contact.rarity}
+                          secretLegendary={secret}
+                        />
+                        <small className={`rarity-name ${getRarityClassName(contact.rarity, secret)}`}>
+                          {getPresentedRarityLabel(contact.rarity, secret)}
                         </small>
                       </span>
                       {isNext ? (

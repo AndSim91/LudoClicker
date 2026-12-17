@@ -7,6 +7,31 @@ import { ContactPriorityDialog } from "./ContactPriorityDialog";
 afterEach(() => cleanup());
 
 describe("ContactPriorityDialog", () => {
+  it("uses rarity colors for the draft, next recipient and waiting contacts", () => {
+    const state = createInitialState(1_000);
+    const [writing, next, waiting] = state.contacts;
+    state.contacts = [
+      { ...writing, firstName: "Giulia", lastName: "Neri", rarity: "rare" },
+      { ...next, firstName: "Silvio", lastName: "Longo", rarity: "ultra-rare", prioritizedForEmail: true },
+      {
+        ...waiting,
+        firstName: "Marco",
+        lastName: "Palena",
+        rarity: "legendary",
+        specialProfileId: "marco-palena",
+        secretLegendaryId: "marco-palena",
+      },
+    ];
+
+    render(<ContactPriorityDialog state={state} onPrioritize={vi.fn()} onClose={vi.fn()} />);
+
+    expect(screen.getByText("Giulia Neri")).toHaveClass("rarity-name", "rarity-rare");
+    expect(screen.getByText("Silvio Longo")).toHaveClass("rarity-name", "rarity-ultra-rare");
+    expect(screen.getByText("Ultra Raro")).toHaveClass("rarity-name", "rarity-ultra-rare");
+    expect(screen.getByText("Marco Palena")).toHaveClass("rarity-name", "rarity-secret-legendary");
+    expect(screen.getByText("Leggendario Segreto")).toHaveClass("rarity-name", "rarity-secret-legendary");
+  });
+
   it("lists the waiting contacts and marks the next email", () => {
     const initial = createInitialState(1_000);
     const onPrioritize = vi.fn();
