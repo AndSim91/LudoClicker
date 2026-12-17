@@ -6,6 +6,7 @@ import { useOptionalGameState } from "../../game/GameStateContext";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { CourseRings } from "./CourseRings";
+import { FormBranchMark, FormPathFork } from "./FormBranchMark";
 import type { CourseRing, FormActivity } from "./formActivity";
 import type { FormCoverageCount } from "./instructorGroupPresentation";
 import { FormLogoStrip } from "./PersonPresentation";
@@ -30,18 +31,15 @@ function FormPathSkeleton({
   ariaLabel,
   title,
   node,
-  isLaneActive,
-  trunkAbove,
-  trunkBelow,
+  isActive,
+  instructorCard,
 }: {
   className?: string;
   ariaLabel: string;
   title?: string;
   node: (formId: FormId) => ReactNode;
-  isLaneActive: (ids: readonly FormId[]) => boolean;
-  /** Over and under the first stretch (Forma 1 to Corso Y), aligned with the weapons box (13/10). */
-  trunkAbove?: ReactNode;
-  trunkBelow?: ReactNode;
+  isActive: (formId: FormId) => boolean;
+  instructorCard?: { above: ReactNode; below: ReactNode };
 }) {
   const state = useOptionalGameState();
   const courseX = state ? isCourseXUnlocked(state.upgrades) : true;
@@ -50,25 +48,29 @@ function FormPathSkeleton({
     : ["form-1", "form-2", "course-y"];
   return (
     <div className={`form-path-map${className ? ` ${className}` : ""}`} aria-label={ariaLabel} title={title}>
-      {trunkAbove || trunkBelow ? (
-        <span className="form-path-trunk">
-          <span className="form-path-trunk-slot is-above">{trunkAbove}</span>
+      {instructorCard ? (
+        <span className="form-path-trunk" style={{ flexGrow: trunk.length }}>
+          <span className="form-path-trunk-slot is-above">{instructorCard.above}</span>
           <span className="form-path-segment">{trunk.map(node)}</span>
-          <span className="form-path-trunk-slot is-below">{trunkBelow}</span>
+          <span className="form-path-trunk-slot is-below">{instructorCard.below}</span>
         </span>
       ) : <span className="form-path-segment">{trunk.map(node)}</span>}
+      {instructorCard ? <FormPathFork isActive={isActive} /> : null}
       <span className="form-path-lanes">
         {FORM_BRANCHES.map((branch) => {
           const ids = BRANCH_FORM_IDS[branch];
           const mark = BRANCH_MARKS[branch];
           return (
-            <span key={branch} className={`form-path-lane ${mark.className}${isLaneActive(ids) ? " is-active" : ""}`}>
-              <span className="form-path-lane-mark" title={branch} aria-hidden="true">{mark.letter}</span>
+            <span key={branch} className={`form-path-lane ${mark.className}${ids.some(isActive) ? " is-active" : ""}`}>
+              {instructorCard ? <FormBranchMark branch={branch} /> : (
+                <span className="form-path-lane-mark" title={branch} aria-hidden="true">{mark.letter}</span>
+              )}
               {ids.map(node)}
             </span>
           );
         })}
       </span>
+      {instructorCard ? <FormPathFork isActive={isActive} merge /> : null}
       <span className="form-path-segment">{TAIL.map(node)}</span>
     </div>
   );
@@ -124,7 +126,7 @@ export function FormPathMap({
       ariaLabel={names.length > 0 ? `Forme conosciute: ${names.join(", ")}` : "Forme conosciute: nessuna"}
       title={names.length > 0 ? `Forme conosciute: ${names.join(", ")}` : undefined}
       node={node}
-      isLaneActive={(ids) => ids.some((formId) => learned.has(formId))}
+      isActive={(formId) => learned.has(formId)}
     />
   );
 }
@@ -146,9 +148,9 @@ const MEDAL_SIZE = 46;
 const MEDAL_RADII = [16, 19, 22] as const;
 
 /**
- * Copertura didattica in Modalità Onde (concept C5, 06/10): the same map, with
- * a column of numbers left of every logo. Gold on top for the Istruttori, lilac
- * below for the Tecnici; whoever is still studying adds a lighter «+1».
+ * Copertura didattica in Modalità Onde: numeri sotto gli emblemi nella scheda
+ * Istruttori, a sinistra nella pianificazione. Oro per gli Istruttori, lilla
+ * per i Tecnici e «+1» più chiaro per chi sta studiando.
  * K2 «Quadranti» (06/10): around every logo the courses running on it, and in
  * the gap at the bottom how many athletes follow it.
  */
@@ -174,6 +176,7 @@ export function FormCoverageMap({
   trunkAbove?: ReactNode;
   trunkBelow?: ReactNode;
 }) {
+  const instructorCard = trunkAbove || trunkBelow ? { above: trunkAbove, below: trunkBelow } : undefined;
   const at = (formId: FormId) => counts.get(formId);
   const covered = (formId: FormId) => (at(formId)?.instructors ?? 0) > 0;
   const number = (value: number, studying: number, className: string) => (
@@ -183,6 +186,9 @@ export function FormCoverageMap({
     </span>
   );
   const node = (formId: FormId) => {
+    const form = getFormDefinition(formId);
+    // L'arma è già indicata a inizio corsia, ad esempio F3L diventa F3.
+    const label = form?.branch ? form.shortName.slice(0, -1) : form?.shortName;
     const count = at(formId);
     const instructors = count?.instructors ?? 0;
     const technicians = showTechnicians ? count?.technicians ?? 0 : 0;
@@ -196,7 +202,7 @@ export function FormCoverageMap({
     const people = (value: number, one: string, many: string, studying: number) =>
       `${value} ${value === 1 ? one : many}${studying ? ` (+${studying} in corso)` : ""}`;
     const running = activity.get(formId);
-    const title = `${formName(formId)} · ${people(instructors, "Istruttore", "Istruttori", studyingInstructors)}${
+    const title = `${form?.longName ?? formId} · ${people(instructors, "Istruttore", "Istruttori", studyingInstructors)}${
       showTechnicians ? ` · ${people(technicians, "Tecnico", "Tecnici", studyingTechnicians)}` : ""}${activityTitle(running)}`;
     const Node = onSelect ? "button" : "span";
     return (
@@ -207,6 +213,7 @@ export function FormCoverageMap({
         {...(onSelect ? { type: "button" as const, "aria-pressed": selected === formId, onClick: () => onSelect(formId) } : {})}
       >
         <span className={`form-cover-numbers${showTechnicians ? " has-technicians" : ""}`} aria-hidden="true">
+          {instructorCard ? <span className="form-cover-label">{label}</span> : null}
           {number(instructors, studyingInstructors, "is-instructor")}
           {showTechnicians ? number(technicians, studyingTechnicians, "is-technician") : null}
         </span>
@@ -227,9 +234,8 @@ export function FormCoverageMap({
       className="is-coverage"
       ariaLabel={coveredNames.length > 0 ? `Forme insegnabili: ${coveredNames.join(", ")}` : "Forme insegnabili: nessuna"}
       node={node}
-      isLaneActive={(ids) => ids.some((formId) => counts.has(formId))}
-      trunkAbove={trunkAbove}
-      trunkBelow={trunkBelow}
+      isActive={instructorCard ? covered : (formId) => counts.has(formId)}
+      instructorCard={instructorCard}
     />
   );
 }

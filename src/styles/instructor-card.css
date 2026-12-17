@@ -1,3 +1,5 @@
+@import "./instructor-form-path.css";
+
 /*
  * Scheda Istruttori (06/10, Tavola 11): in Onde la mappa delle Forme con i
  * quadranti K2, in Outlook la tabella O2. Regola per entrambe: altezza fissa,
@@ -39,25 +41,6 @@
   padding: 14px 16px 12px;
   overflow: hidden;
 }
-
-.instructor-sector-map .form-path-map.is-coverage {
-  --form-node: 26px;
-  justify-self: center;
-  flex-wrap: nowrap;
-}
-
-.instructor-sector-map .form-path-map.is-coverage .form-path-segment { gap: 4px; }
-
-.instructor-sector-map .form-path-map.is-coverage .form-path-lanes {
-  gap: 2px 4px;
-  margin: 0 8px;
-  padding: 3px 6px;
-  border-radius: 12px;
-  background: rgb(2 30 51 / 22%);
-}
-
-.instructor-sector-map .form-cover-node { gap: 1px; }
-.instructor-sector-map .form-cover-numbers { min-width: 15px; font-size: 11px; }
 
 /* K2: 46 px di quadranti attorno al logo, gli allievi nel varco in basso. */
 .form-cover-medal {
@@ -101,7 +84,9 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px 14px;
-  margin: 10px 0 0;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: 12px;
 }
@@ -120,7 +105,8 @@
 .instructor-ring-legend .is-students::before { color: var(--ring-students); }
 .instructor-ring-legend .is-instructor-course::before { color: var(--ring-instructor); }
 .instructor-ring-legend .is-technician-course::before { color: var(--ring-technician); }
-.instructor-ring-legend b { font-weight: 600; }
+.instructor-ring-legend-counts { padding-left: 14px; border-left: 1px solid var(--line-strong); }
+.instructor-ring-legend b { font: 600 14px/1 var(--font-display); }
 .instructor-ring-legend b.is-instructor { color: var(--onde-gold-bright, #b7791f); }
 .instructor-ring-legend b.is-technician { color: #d4aeff; }
 
@@ -218,41 +204,53 @@
 
 /* Disposizione G (13/10, Andrea): la mappa a sinistra con Corso Agonisti sopra e
    Preparazione atletica sotto il primo tratto; a destra la scena della lezione e
-   l'Ufficio formazione. La colonna destra prende lo spazio che avanza, da 276 a
-   620 px; la mappa si ingrandisce di 1,2× solo se a destra restano 520 px. */
-.instructor-sector-card.is-quadrants .instructor-sector-body {
-  container: instructor-body / inline-size;
+   l'Ufficio formazione. La scena conserva almeno 276 px. */
+.instructor-sector-card.is-quadrants {
+  container: instructor-card / inline-size;
 }
 
-@media (min-width: 1101px) {
-  .instructor-sector-card.is-quadrants .instructor-sector-body {
-    grid-template-columns: minmax(max-content, 1fr) minmax(276px, 620px);
-  }
+.instructor-sector-card.is-quadrants .instructor-sector-body {
+  grid-template-columns: minmax(0, 1fr) clamp(276px, 100% - 666px, 620px);
 }
 
 .instructor-sector-card.is-quadrants .instructor-sector-map {
+  container: instructor-map / inline-size;
+  position: relative;
+  isolation: isolate;
   grid-template-rows: minmax(0, 1fr) auto;
-  padding-inline: 12px;
+  padding: 4px 14px 10px;
+  background:
+    radial-gradient(ellipse at 48% 50%, rgb(31 125 155 / 16%), transparent 72%),
+    linear-gradient(160deg, #072c46, #04243a);
 }
 
-@container instructor-body (min-width: 1280px) {
-  .instructor-sector-map .form-path-map.is-coverage { zoom: 1.2; }
+.instructor-sector-map::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/assets/onde-wave-pixel.webp") left bottom / min(320px, 82%) auto no-repeat;
+  mask-image: linear-gradient(90deg, black, transparent min(320px, 82%));
+  transform: scaleX(-1);
+  opacity: 0.13;
+  pointer-events: none;
+  content: "";
 }
 
-/* Il primo tratto in colonna: sopra e sotto le due righe, allineate ai bordi del
-   riquadro delle Forme a 3 armi; larghe quanto il tratto, senza allargarlo. */
+/* La prima e l'ultima corsia restano allineate ai due allenamenti. */
 .form-path-trunk {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
   align-self: stretch;
-  gap: 10px;
+  flex-basis: 0;
+  min-width: 0;
 }
 
 .form-path-trunk-slot {
   display: flex;
-  width: 0;
-  min-width: 100%;
-  min-height: 0;
+  height: 46px;
+  min-width: 0;
+  margin-inline: 5px;
 }
 
 .form-path-trunk-slot.is-above { align-items: flex-start; }
@@ -266,7 +264,8 @@
   min-height: 0;
   align-content: center;
   padding: 2px 8px 7px;
-  font-size: 11.5px;
+  font-size: 13px;
+  background: rgb(16 75 106 / 36%);
   line-height: 1.25;
 }
 
@@ -308,7 +307,7 @@
   margin: 0;
   padding: 0;
   color: var(--ink-soft);
-  font-size: 10.5px;
+  font-size: 11.5px;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -593,19 +592,25 @@
   .instructor-sector-side .instructor-quick-training > .instructor-quick-slot { flex: 1 1 0; min-width: 0; }
 }
 
-/* Stretta: tutto in colonna, altezza naturale. */
-@media (max-width: 1100px) {
-  .instructor-sector-card .instructor-sector-body,
-  .instructor-sector-card.is-table .instructor-sector-body {
+/* «La mia giornata» può restringere la scheda anche su desktop. */
+@container instructor-card (width < 942px) {
+  .instructor-sector-card.is-quadrants .instructor-sector-body {
     height: auto;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .instructor-sector-map .form-path-map.is-coverage {
-    max-width: 100%;
-    justify-self: start;
-    padding-bottom: 4px;
-    overflow-x: auto;
+  .instructor-sector-side {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .instructor-sector-side > .iscene { min-height: 150px; }
+}
+
+@media (max-width: 1100px) {
+  .instructor-sector-card.is-table .instructor-sector-body {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .instructor-sector-foot { flex-wrap: wrap; }
@@ -618,15 +623,21 @@
   .instructor-training-row .athletic-preparation-course > small { grid-column: 2 / -1; }
   .instructor-table-scroll { max-height: 340px; }
 
-  .instructor-sector-side {
+  .instructor-sector-card.is-table .instructor-sector-side {
     border-top: 1px solid var(--line);
     border-left: 0;
   }
 
-  .instructor-sector-side > .iscene { min-height: 150px; }
-
   .instructor-training-row { grid-template-columns: minmax(0, 1fr); }
   .instructor-training-cell.is-locked { display: none; }
+}
+
+@media (max-width: 370px) {
+  .people-view .instructor-sector-card.is-quadrants .instructor-auto-teaching-toggle {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
 }
 
 /* ---------- B2 «Fascia di pausa» (13/10): tutti hanno già fatto il corso dell'anno ---------- */
@@ -642,22 +653,30 @@
 .instructor-annual-pause b { color: var(--annual-pause, #f0a35a); }
 
 /* Onde: la fascia sta sopra la mappa, che resta visibile ma attenuata (altezza fissa). */
-.instructor-sector-card.is-quadrants .instructor-sector-map { position: relative; }
+.instructor-sector-card.is-quadrants .is-annual-pause .instructor-sector-map {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
 
 .instructor-sector-card.is-quadrants .instructor-annual-pause {
-  position: absolute;
-  z-index: 1;
-  top: 6px;
-  right: 14px;
-  left: 14px;
   padding: 5px 10px;
   font-size: 12.5px;
   background: rgb(240 163 90 / 14%);
-  backdrop-filter: blur(2px);
 }
 
-.instructor-sector-card.is-quadrants .is-annual-pause .instructor-sector-map > :not(.instructor-annual-pause) {
-  opacity: 0.45;
+.instructor-sector-card.is-quadrants .is-annual-pause .form-path-map {
+  opacity: 0.7;
+}
+
+@container instructor-card (min-width: 942px) {
+  .is-annual-pause .instructor-sector-map .form-path-map.is-coverage {
+    --form-node: 24px;
+    --medal: 43px;
+    --lane: 58px;
+  }
+  .is-annual-pause .instructor-sector-map .form-path-lane-mark svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 /* Outlook: barra messaggio sobria, ferma in cima alla tabella. */

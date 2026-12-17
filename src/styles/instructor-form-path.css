@@ -1,0 +1,238 @@
+/* Solo la mappa grande degli Istruttori. Le schede personali e il Report
+   annuale usano lo stesso percorso con una rappresentazione più compatta. */
+.instructor-sector-map .form-path-map.is-coverage {
+  --form-node: 31px;
+  --medal: 52px;
+  --lane: 68px;
+  --weapon: 52px;
+  --route: var(--onde-wave);
+  --track: #436880;
+  isolation: isolate;
+  width: 100%;
+  max-width: 990px;
+  justify-self: center;
+  flex-wrap: nowrap;
+}
+
+/* La larghezza disponibile si distribuisce fra le Forme, una quota per
+   emblema. Il primo tratto prende tre o quattro quote secondo il Corso X. */
+.instructor-sector-map .form-path-map.is-coverage .form-path-segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+  flex: 2 1 0;
+}
+
+.instructor-sector-map .form-path-map.is-coverage .form-path-lanes {
+  flex: 3 1 var(--weapon);
+  min-width: 0;
+  grid-template-columns: var(--weapon) repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.instructor-sector-map .form-path-lane.is-long,
+.form-path-fork .is-long { --route: #8cc4ff; }
+.instructor-sector-map .form-path-lane.is-staff,
+.form-path-fork .is-staff { --route: #c9a7ff; }
+.instructor-sector-map .form-path-lane.is-double,
+.form-path-fork .is-dual { --route: #7fdcae; }
+
+.instructor-sector-map .form-path-map.is-coverage .form-path-lane-mark {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 100%;
+  transform: translateY(calc((var(--medal) - var(--lane)) / 2));
+  padding: 4px 0;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 10px;
+  color: var(--route);
+  background: linear-gradient(150deg, color-mix(in srgb, currentColor 15%, var(--onde-groove)), var(--onde-abyss));
+  font: 600 11.5px/1 var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.instructor-sector-map .form-path-lane-mark svg {
+  width: 29px;
+  height: 29px;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+.form-path-fork {
+  flex: none;
+  width: clamp(26px, 5cqi, 50px);
+  height: calc(2 * var(--lane));
+  margin-bottom: calc(var(--lane) - var(--medal));
+  overflow: visible;
+  fill: none;
+  --route: var(--track);
+  stroke-width: 2px;
+}
+
+.form-path-fork path {
+  stroke: var(--route);
+  vector-effect: non-scaling-stroke;
+}
+.form-path-fork path[class] { filter: drop-shadow(0 0 3px var(--route)); }
+.form-path-fork.is-merge { transform: scaleX(-1); }
+
+/* I collegamenti terminano al centro degli emblemi, anche se cambia la larghezza. */
+.instructor-sector-map .form-path-map.is-coverage .form-cover-node {
+  position: relative;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0;
+  height: var(--lane);
+  min-width: 0;
+}
+
+.instructor-sector-map .form-cover-node::before,
+.instructor-sector-map .form-cover-node:last-child::after {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--medal) / 2 - 1px);
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--track);
+  content: "";
+}
+
+.instructor-sector-map .form-cover-node:first-child::before,
+.instructor-sector-map .form-path-lane-mark + .form-cover-node::before,
+.instructor-sector-map .form-cover-node:last-child::after { width: 50%; }
+.instructor-sector-map .form-cover-node:last-child::after { right: 0; }
+.instructor-sector-map .form-path-trunk .form-cover-node:first-child::before,
+.instructor-sector-map .form-path-map > .form-path-segment .form-cover-node:last-child::after {
+  content: none;
+}
+
+.instructor-sector-map .form-cover-node:has(.is-learned)::before,
+.instructor-sector-map .form-cover-node:has(.is-learned):last-child::after {
+  background: var(--route);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--route) 60%, transparent);
+}
+
+.instructor-sector-map .form-cover-medal {
+  width: var(--medal);
+  height: var(--medal);
+}
+
+.instructor-sector-map .form-path-node {
+  border-radius: 50%;
+  background: #123952;
+  box-shadow: 0 0 0 3px var(--onde-abyss), 0 0 0 4px var(--track);
+}
+
+.instructor-sector-map .form-path-node:not(.is-learned, .is-pending) img { opacity: 0.34; }
+
+.instructor-sector-map .form-path-node.is-learned {
+  box-shadow:
+    0 0 0 3px var(--onde-abyss), 0 0 0 4px var(--route),
+    0 0 14px 1px color-mix(in srgb, var(--route) 36%, transparent);
+}
+
+.instructor-sector-map .course-rings {
+  z-index: 1;
+  filter: drop-shadow(0 0 2px var(--onde-abyss));
+}
+
+.instructor-sector-map .course-rings + .form-path-node {
+  box-shadow: 0 0 0 4px var(--onde-abyss);
+}
+
+.instructor-sector-map .form-cover-students {
+  z-index: 1;
+  bottom: 0;
+  background: var(--onde-abyss);
+  font-size: 12px;
+}
+
+.instructor-sector-map .form-cover-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.instructor-sector-map .form-cover-numbers > :is(.is-instructor, .is-technician) {
+  min-width: 15px;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  text-align: center;
+}
+
+.instructor-sector-map .form-cover-numbers > :empty { display: none; }
+.instructor-sector-map .form-cover-studying { font-size: 0.9em; opacity: 0.9; }
+.instructor-sector-map .form-cover-label { margin-right: 2px; }
+.instructor-sector-map .form-cover-node:has(.is-learned) .form-cover-label { color: var(--ink); }
+
+@media (hover: hover) {
+  .instructor-sector-map .form-cover-node:hover .form-path-node {
+    outline: 1px solid var(--route);
+    outline-offset: 3px;
+  }
+}
+
+@container instructor-map (max-width: 770px) {
+  .instructor-sector-map .form-path-map.is-coverage {
+    --form-node: 27px;
+    --medal: 48px;
+    --weapon: 44px;
+  }
+  .instructor-sector-map .form-cover-numbers { gap: 2px; font-size: 12px; }
+  .instructor-sector-map .form-cover-numbers > :is(.is-instructor, .is-technician) {
+    padding-inline: 2px;
+    min-width: 13px;
+  }
+  .instructor-sector-map .form-path-lane-mark svg { width: 26px; height: 26px; }
+  /* Le due qualifiche possono essere in corso sulla stessa Forma. */
+  .instructor-sector-map .form-cover-numbers:has(.form-cover-studying) {
+    font-size: 11px;
+    gap: 1px;
+  }
+  .instructor-sector-map .form-cover-numbers > :has(.form-cover-studying) { padding-inline: 1px; }
+}
+
+@container instructor-map (max-width: 240px) {
+  .instructor-sector-map .form-cover-numbers { font-size: 11px; gap: 1px; }
+  .instructor-sector-map .form-cover-label { margin-right: 1px; }
+}
+
+@container instructor-map (max-width: 605px) {
+  .instructor-sector-map .form-path-map.is-coverage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 10px;
+    row-gap: 12px;
+  }
+  .instructor-sector-map .form-path-trunk { display: contents; }
+  .instructor-sector-map .form-path-trunk-slot.is-below { order: 1; }
+  .instructor-sector-map .form-path-trunk-slot:has(.is-locked),
+  .instructor-sector-map .form-path-fork { display: none; }
+  .instructor-sector-map .form-path-map.is-coverage .form-path-lanes {
+    padding-block: 8px;
+    border-block: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .instructor-sector-map .form-cover-node:last-child::after,
+  .instructor-sector-map .form-cover-node:first-child::before { content: none; }
+  .instructor-sector-map .form-path-map > .form-path-segment {
+    width: 60%;
+    justify-self: center;
+  }
+  .instructor-sector-map .instructor-ring-legend-counts {
+    flex-basis: 100%;
+    text-align: center;
+    padding-left: 0;
+    border: 0;
+  }
+}
