@@ -7,7 +7,8 @@ import { ChroniclesArt } from "./chronicles/ChroniclesArt";
 import { CouncilArt } from "./council/CouncilArt";
 import { FinaleScene } from "./FinaleScene";
 import { CthulhuBattle } from "../tournaments/CthulhuBattle";
-import { FoundationArt } from "./FoundationArt";
+import { FoundationArt } from "./foundation/FoundationArt";
+import { foundationDuration } from "./foundation/sequence";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
 import { NationalArt } from "./national/NationalArt";
@@ -111,23 +112,14 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
       </svg>
     );
   }
-  return (
-    <FoundationArt
-      number={content.number}
-      stars={content.stars}
-      dropped={content.dropped}
-      previousCity={content.previousCity}
-      newcomerName={content.newcomerName}
-      newcomerCity={content.newcomerCity}
-    />
-  );
+  return <FoundationArt content={content} finished={finished} />;
 }
 
 /**
  * Animated moments (4.2). Spectacular in Modalità Onde, an office notice in the
  * Outlook skin (the CSS decides); «Riduci animazioni» leaves them static.
- * While it plays only «Salta» (or Esc) closes it; once still, after
- * MOMENT_DURATION_MS, the button reads «Chiudi» and any click closes it.
+ * While it plays only «Salta» (or Esc) closes it. At the end of the scene
+ * the button reads «Chiudi» and any click closes it.
  * The finale (§ 17.7) follows its soundtrack instead of this timer.
  */
 export function MomentLayer({
@@ -158,6 +150,8 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
   // Dopo il rituale il Grande Antico è già emerso. Riparti dal sigillo
   // acceso, prima del ruggito, mantenendo la scena intera per i vecchi salvataggi.
   const offset = content.kind === "cthulhu" && content.battle.timings ? 2100 : 0;
+  const duration = content.kind === "foundation" ? foundationDuration(content.number)
+    : content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS - offset;
   useLayoutEffect(() => {
     if (!offset || !layer.current?.getAnimations) return;
     for (const animation of layer.current.getAnimations({ subtree: true })) animation.currentTime = offset;
@@ -165,10 +159,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
 
   useEffect(() => {
     buttonRef.current?.focus();
-    const timer = window.setTimeout(
-      () => setFinished(true),
-      content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS - offset,
-    );
+    const timer = window.setTimeout(() => setFinished(true), duration);
     const handleKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
@@ -179,7 +170,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleKey);
     };
-  }, [onDismiss, content.kind, offset]);
+  }, [onDismiss, content.kind, duration]);
 
   const secret = content.kind === "legendary" && content.secret;
   const victory = content.kind === "victory" && (content.level === "national" || content.level === "champions" || content.level === "reptile")
@@ -196,7 +187,9 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
     >
       <MomentArt content={content} finished={finished} />
       <div className="moment-card">
-        <span className="moment-progress" aria-hidden="true"><span /></span>
+        <span className="moment-progress" aria-hidden="true">
+          <span style={content.kind === "foundation" ? { animationDuration: `${duration}ms` } : undefined} />
+        </span>
         <div className="moment-heading">
           <span className="moment-icon" aria-hidden="true">
             {content.kind === "superba"

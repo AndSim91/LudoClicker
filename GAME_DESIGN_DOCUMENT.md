@@ -5925,16 +5925,20 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   settore aperto, o ne ha già visto il tutorial in una scuola precedente, le
   segna come viste. Entrambe sono anche nella galleria della LudoWiki;
 - **la costellazione dell'Ordine**, che torna **a ogni fondazione**.
-  La sede madre accende la punta. Ogni nuova sede illumina in oro una
+  Una scia dorata parte dalla Lanterna di Genova e sale fino alla stella
+  della sede madre. Ogni nuova sede illumina in oro una
   sezione simmetrica del simbolo, lungo la lama, la fiamma interna e le
   onde. La Fama della sede determina la luminosità dei suoi punti. Le
-  stelle da accendere si vedono in filigrana. L'undicesima sede chiude
-  il simbolo con tutte le 25 stelle. Da quel momento la sede nuova si
+  stelle da accendere si vedono in filigrana. La fondazione dura 7,5
+  secondi. Solo all'undicesima sede dura 9,1 secondi. Si vedono tutte
+  le 25 stelle prima che un impulso dorato salga dalle onde alla punta
+  e riveli lo stemma dell'Ordine. Dalla dodicesima sede la nuova stella si
   illumina sopra la punta, conservando il simbolo completo. La mappa
-  mantiene il limite di 50 sedi. La scena riporta l'ordinale, la Fama
-  della scuola lasciata e il Leggendario che segue. In Outlook compare
+  mantiene il limite di 50 sedi. La scena riporta l'ordinale, i nomi e
+  le città delle due sedi, la Fama della scuola lasciata se registrata
+  e il Leggendario che segue. In Outlook compare
   il conteggio delle stelle, ad esempio «23 → 25 di 25». La geometria è in
-  `src/content/constellation.ts`, la scena in `FoundationArt.tsx`.
+  `src/content/constellation.ts`, la scena in `src/features/moments/foundation/`.
 - **Inflazione di Luce**, che torna **a ogni aumento** (al massimo una
   volta l'anno, a settembre): in Modalità Onde cade dall'alto un decreto su carta
   bollata con la testata di Lama di Luce (tre spade incrociate verde, bianca e
@@ -5944,7 +5948,7 @@ vero («+10%» … «+100%») e uno
   scossone. In Outlook è una «Comunicazione ai rivenditori» con la stessa riga
   del prezzo. Non compare più in La mia giornata.
 
-L'animazione dura 6,5 secondi e il gioco resta in pausa; la scena non si
+Di norma l'animazione dura 6,5 secondi e il gioco resta in pausa. La scena non si
 chiude da sola. Mentre si anima si chiude solo con «Salta» o Esc (un clic sulla
 scena non fa nulla); finita, resta ferma sull'ultimo fotogramma, il pulsante
 diventa «Chiudi» e un clic ovunque la chiude. Stile adattivo: spettacolare in

@@ -43,9 +43,12 @@ export type MomentContent =
       number: number;
       stars: FoundationStar[];
       dropped: number;
+      previousName: string;
       previousCity: string;
+      previousFame?: number;
       newcomerName: string;
       newcomerCity: string;
+      follower: string | null;
       tally: string;
     }
   | { kind: "superba"; kicker: string; title: string; body: string; city: string; fameLabel: string }
@@ -196,16 +199,18 @@ export function describeFoundation(
   number: number,
   { follower = null, generic = false }: { follower?: string | null; generic?: boolean } = {},
 ): MomentContent {
-  const numbered = getNumberedMap(state);
-  const map = numbered.filter((entry) => entry.number < number).map((entry) => entry.school);
-  const newcomer = number > state.network.schoolCount
-    ? state.school
-    : numbered.find((entry) => entry.number === number)?.school ?? state.school;
-  const previous = map.at(-1);
+  const map = new Map(getNumberedMap(state).map(({ number, school }) => [number, school]));
+  const newcomer = number === state.network.schoolCount + 1 ? state.school : map.get(number);
+  const anonymous = generic || !newcomer;
+  const previous = map.get(number - 1);
   // Ogni sede illumina l'intera sezione con la propria Fama.
   const capacity = CONSTELLATION_PRESTIGES + 1;
-  const starred = map.length <= capacity ? map : [map[0], ...map.slice(-CONSTELLATION_PRESTIGES)];
-  const brightest = Math.max(1, ...starred.map((school) => school.fame ?? 0));
+  // La sede madre resta alla punta. Un vuoto nella mappa storica non deve
+  // spostare la Fama della sede successiva sulle stelle sbagliate.
+  const dropped = Math.max(0, number - 1 - capacity);
+  const starred = Array.from({ length: Math.min(number - 1, capacity) },
+    (_, i) => map.get(i === 0 ? 1 : i + 1 + dropped));
+  const brightest = Math.max(1, ...starred.map((school) => school?.fame ?? 0));
   const fame = previous?.fame === undefined ? "" : ` con ${formatStat(previous.fame)} di Fama`;
   const before = getLitStars(number - 2);
   const lit = getLitStars(number - 1);
@@ -213,7 +218,7 @@ export function describeFoundation(
     kind: "foundation",
     kicker: `Network delle Onde · Sede n° ${number}${number === capacity ? " · Simbolo completo" : ""}`,
     title: getFoundationTitle(number),
-    body: generic
+    body: anonymous
       ? "Una nuova scuola entra nel Network delle Onde e illumina la costellazione."
       : `${previous?.name ?? "La scuola"} entra nel Network${fame}; ${newcomer.name} apre a ${newcomer.city}.` +
         (follower ? ` Ti segue ${follower}.` : ""),
@@ -222,10 +227,13 @@ export function describeFoundation(
       const fame = starred[index]?.fame;
       return { light: fame === undefined ? null : Math.sqrt(fame / brightest) };
     }),
-    dropped: number - 1 - starred.length,
-    previousCity: generic ? "" : previous?.city ?? "",
-    newcomerName: generic ? "Nuova sede" : newcomer.name,
-    newcomerCity: generic ? "" : newcomer.city,
+    dropped,
+    previousName: anonymous ? "" : previous?.name ?? "",
+    previousCity: anonymous ? "" : previous?.city ?? "",
+    previousFame: anonymous ? undefined : previous?.fame,
+    newcomerName: anonymous ? "Nuova sede" : newcomer.name,
+    newcomerCity: anonymous ? "" : newcomer.city,
+    follower: anonymous ? null : follower,
     tally: number > capacity ? `Simbolo completo · ${number} sedi` : `${before} → ${lit} di ${CONSTELLATION_SIZE}`,
   };
 }
@@ -233,8 +241,8 @@ export function describeFoundation(
 /** Sedi whose scene can be shown by name: the previous school must still be on the map. */
 export function getFoundationSceneNumbers(state: GameState): number[] {
   const known = new Set(getNumberedMap(state).map((entry) => entry.number));
-  return Array.from({ length: state.network.schoolCount }, (_, index) => state.network.schoolCount + 1 - index)
-    .filter((number) => known.has(number - 1));
+  return [...known].reverse().map(number => number + 1)
+    .filter(number => number === state.network.schoolCount + 1 || known.has(number));
 }
 
 /** The scenes of LudoWiki › Scene: the same moments with generic data. */
