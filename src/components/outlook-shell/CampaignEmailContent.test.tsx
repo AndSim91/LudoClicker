@@ -124,6 +124,61 @@ describe("CampaignEmailContent", () => {
     expect(screen.queryByLabelText("Composizione HTML dell'email")).not.toBeInTheDocument();
   });
 
+  it("only highlights the portion of the professional signature already typed", () => {
+    const body = EMAIL_TEMPLATES[0].body("Nome", "Andrea Ungaro", 2);
+    const email = {
+      ...createInitialState(1_000).emails[0],
+      body,
+      presentationLevel: 2 as const,
+    };
+    const start = body.indexOf("Andrea Ungaro");
+    const { container, rerender } = render(
+      <CampaignEmailContent email={email} revealedCharacters={start} showCaret />,
+    );
+    expect(container.querySelector(".typed-signature")).toBeNull();
+
+    rerender(<CampaignEmailContent email={email} revealedCharacters={start + 3} showCaret />);
+    expect(container.querySelector(".typed-signature")).toHaveTextContent(/^And$/);
+    expect(container.querySelector(".typed-copy")?.textContent).toBe(body.slice(0, start + 3));
+  });
+
+  it.each([
+    [3, 0, "onde"],
+    [4, 0, "arena"],
+    [5, 1, "prova"],
+    [6, 2, "scuola"],
+    [7, 3, "onde"],
+    [7, 0, "arena"],
+  ] as const)("keeps level %i, template %i (%s) after sending", (level, index, layout) => {
+    const template = EMAIL_TEMPLATES[index];
+    const email = {
+      ...createInitialState(1_000).emails[0],
+      templateId: template.id,
+      body: template.body("Nome", "Andrea Ungaro", level),
+      presentationLevel: level,
+    };
+    const { container, rerender } = render(<CampaignEmailContent email={email} showHtmlEditor />);
+    const sections = () => Array.from(
+      container.querySelectorAll(`.campaign-email-final-stage-${level} [class^="final-email-"]`),
+      element => element.className,
+    );
+    const images = () => Array.from(container.querySelectorAll("img"), image => image.src);
+    const preview = sections();
+    const photos = images();
+    expect(container.firstElementChild).toHaveAttribute("data-mail-layout", layout);
+    expect(preview).toContain("final-email-title");
+    expect(preview.includes("final-email-hero")).toBe(level >= 4);
+    expect(preview.includes("final-email-contacts")).toBe(level >= 5);
+    expect(preview.includes("final-email-video-image")).toBe(level >= 6);
+    expect(preview.includes("final-email-footer")).toBe(level === 7);
+    expect(screen.queryByLabelText("Codice HTML scritto")).not.toBeInTheDocument();
+
+    rerender(<CampaignEmailContent email={email} />);
+    expect(container.firstElementChild).toHaveAttribute("data-mail-layout", layout);
+    expect(sections()).toEqual(preview);
+    expect(images()).toEqual(photos);
+  });
+
   it("keeps the HTML preview silent while only the first source characters are written", () => {
     const initial = createInitialState(1_000, "Andrea Ungaro");
     const levelSevenCopy = EMAIL_TEMPLATES[0].body("Nome", "Andrea Ungaro", 7);

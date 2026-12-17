@@ -1,4 +1,5 @@
 import { MAIL_SENDER_ADDRESS } from "./emailAddresses";
+import { getEmailLayout } from "./emailLayouts";
 
 export const FINAL_EMAIL_TITLE = "Scopri il prossimo passo";
 
@@ -192,13 +193,16 @@ export function buildEmailHtmlSource({
   subject,
   body,
   presentationLevel = 7,
+  templateId,
 }: {
   subject: string;
   body: string;
   presentationLevel?: number;
+  templateId?: string;
 }): string {
   if (presentationLevel <= 2) return body;
 
+  const layout = getEmailLayout(presentationLevel, templateId);
   const sections = getFinalEmailTextSections(body, presentationLevel);
   const title = textSection(sections, "title") || subject || FINAL_EMAIL_TITLE;
   const details = textSection(sections, "details");
@@ -217,7 +221,7 @@ export function buildEmailHtmlSource({
     </header>
     <section class="final-email-card final-email-main-card">
       ${renderParagraph("final-email-category", textSection(sections, "mainLabel"))}
-      ${presentationLevel >= 4 ? '<img class="final-email-hero" src="/email-assets/lezione-prova.jpg" alt="Attività LudoSport">' : ""}
+      ${presentationLevel >= 4 ? `<img class="final-email-hero" src="/email-assets/${layout.hero}" alt="Attività LudoSport">` : ""}
       <div class="final-email-copy">
         ${renderParagraph("final-email-greeting", textSection(sections, "greeting"))}
         ${renderParagraph("final-email-intro", textSection(sections, "intro"))}
@@ -240,7 +244,7 @@ export function buildEmailHtmlSource({
     <section class="final-email-card final-email-video-card">
       ${renderParagraph("final-email-category", textSection(sections, "videoLabel"))}
       ${renderParagraph("final-email-video-title", textSection(sections, "videoTitle"))}
-      <img class="final-email-video-image" src="/email-assets/video-demo.jpg" alt="Video dimostrativo LudoSport">
+      <img class="final-email-video-image" src="/email-assets/${layout.video}" alt="Video dimostrativo LudoSport">
       ${renderParagraph("final-email-video-caption", textSection(sections, "videoCaption"))}
     </section>` : ""}
     ${presentationLevel >= 7 ? `

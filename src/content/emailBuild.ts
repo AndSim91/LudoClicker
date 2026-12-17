@@ -3,11 +3,7 @@ import { buildEmailHtmlSource } from "./finalEmail";
 
 export function getEmailBuildSource(email: CampaignEmail): string {
   if (email.presentationLevel <= 2) return email.body;
-  return buildEmailHtmlSource({
-    subject: email.subject,
-    body: email.body,
-    presentationLevel: email.presentationLevel,
-  });
+  return buildEmailHtmlSource(email);
 }
 
 export function getEmailBuildLength(email: CampaignEmail): number {

@@ -3,22 +3,13 @@ import {
   getEmailTextRevealCount,
 } from "../../content/emailBuild";
 import { EMAIL_PRESENTATION_LEVELS } from "../../content/emailPresentation";
+import { getEmailLayout } from "../../content/emailLayouts";
+import { getFinalEmailTextSections } from "../../content/finalEmail";
 import type { CampaignEmail } from "../../game/types";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 import { FinalEmailDocument } from "./campaign-email/FinalEmailDocument";
+import { followDraft } from "./campaign-email/followDraft";
 import { HtmlEmailSourcePreview } from "./campaign-email/HtmlEmailSourcePreview";
-
-// Segui le nuove righe e i cambi di dimensione senza misurare il testo a ogni tasto.
-function followDraft(text: HTMLDivElement | null) {
-  const editor = text?.parentElement;
-  if (!text || !editor || typeof ResizeObserver === "undefined") return;
-  const observer = new ResizeObserver(() => {
-    editor.scrollTop = editor.scrollHeight;
-  });
-  observer.observe(text);
-  observer.observe(editor);
-  return () => observer.disconnect();
-}
 
 export function CampaignEmailContent({
   email,
@@ -33,30 +24,33 @@ export function CampaignEmailContent({
 }) {
   const level = email.presentationLevel;
   const format = EMAIL_PRESENTATION_LEVELS[level];
-  const progressEmail = { ...email, revealedCharacters };
-  const textRevealedCharacters = getEmailTextRevealCount(progressEmail);
-
-  if (level >= 3 && showHtmlEditor) {
-    return (
-      <HtmlEmailSourcePreview
-        email={email}
-        revealedCharacters={revealedCharacters}
-        showCaret={showCaret}
-      />
-    );
-  }
 
   if (level >= 3) {
+    const layout = getEmailLayout(level, email.templateId);
     return (
-      <FinalEmailDocument
-        email={email}
-        revealedCharacters={email.body.length}
-        showCaret={showCaret}
-      />
+      <div data-mail-layout={layout.name}>
+        {showHtmlEditor ? (
+          <HtmlEmailSourcePreview
+            email={email}
+            revealedCharacters={revealedCharacters}
+            showCaret={showCaret}
+          />
+        ) : (
+          <FinalEmailDocument
+            email={email}
+            revealedCharacters={email.body.length}
+            showCaret={showCaret}
+          />
+        )}
+      </div>
     );
   }
 
+  const textRevealedCharacters = getEmailTextRevealCount({ ...email, revealedCharacters });
   const visible = email.body.slice(0, textRevealedCharacters);
+  const signature = level === 2
+    ? getFinalEmailTextSections(email.body, level).find(section => section.key === "signature")
+    : undefined;
   return (
     <div
       ref={showHtmlEditor ? followDraft : undefined}
@@ -73,7 +67,12 @@ export function CampaignEmailContent({
         />
       ) : (
         <>
-          <span>{visible}</span>
+          {signature && visible.length > signature.start ? (
+            <>
+              {visible.slice(0, signature.start)}
+              <span className="typed-signature">{visible.slice(signature.start)}</span>
+            </>
+          ) : visible}
           {showCaret ? <i className="text-caret" /> : null}
         </>
       )}

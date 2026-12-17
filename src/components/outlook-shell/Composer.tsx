@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
 import { getEmailBuildLength } from "../../content/emailBuild";
+import { EMAIL_PRESENTATION_LEVELS } from "../../content/emailPresentation";
 import { getShortGoalProgress } from "../../content/shortGoals";
 import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialSceneFinished } from "../../game/tutorialProgress";
 import { useGameSelector } from "../../game/GameStateContext";
@@ -99,7 +100,7 @@ export function Composer({
   return (
     <main className="composer" data-email-status={email.status}>
       <div className="composer-toolbar">
-        <strong>Messaggio</strong>
+        <strong>{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
         {plainText && (
           <>
             <select
@@ -117,6 +118,11 @@ export function Composer({
               {COMPOSER_SIZES.map((size) => <option key={size} value={size}>{size} px</option>)}
             </select>
           </>
+        )}
+        {!rush && (
+          <span className="composer-format">
+            Liv. {email.presentationLevel} · {EMAIL_PRESENTATION_LEVELS[email.presentationLevel].label}
+          </span>
         )}
         <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>
       </div>

@@ -4,6 +4,7 @@ import {
   type FinalEmailTextSection,
 } from "../../../content/finalEmail";
 import { EMAIL_PRESENTATION_LEVELS } from "../../../content/emailPresentation";
+import { getEmailLayout } from "../../../content/emailLayouts";
 import type { CampaignEmail } from "../../../game/types";
 import { RevealedText } from "./RevealedText";
 
@@ -84,11 +85,8 @@ export function FinalEmailDocument({
 }) {
   const sections = getFinalEmailTextSections(email.body, email.presentationLevel);
   const section = (key: FinalEmailTextSection["key"]) => sections.find((candidate) => candidate.key === key);
-  const htmlSource = buildEmailHtmlSource({
-    subject: email.subject,
-    body: email.body,
-    presentationLevel: email.presentationLevel,
-  });
+  const htmlSource = buildEmailHtmlSource(email);
+  const layout = getEmailLayout(email.presentationLevel, email.templateId);
   const signoff = section("signoff");
   const level = email.presentationLevel;
   const format = EMAIL_PRESENTATION_LEVELS[level];
@@ -125,7 +123,7 @@ export function FinalEmailDocument({
           {level >= 4 ? (
             <img
               className="final-email-hero"
-              src="/email-assets/lezione-prova.jpg"
+              src={`/email-assets/${layout.hero}`}
               alt="Light Saber Combat LudoSport"
             />
           ) : null}
@@ -138,6 +136,7 @@ export function FinalEmailDocument({
             />
             <TypedFinalBlock
               section={section("intro")}
+              className="final-email-intro"
               revealedCharacters={revealedCharacters}
               showCaret={showCaret}
             />
@@ -151,6 +150,7 @@ export function FinalEmailDocument({
             ) : null}
             <TypedFinalBlock
               section={section("booking")}
+              className="final-email-booking"
               revealedCharacters={revealedCharacters}
               showCaret={showCaret}
             />
@@ -209,7 +209,7 @@ export function FinalEmailDocument({
             />
             <img
               className="final-email-video-image"
-              src="/email-assets/video-demo.jpg"
+              src={`/email-assets/${layout.video}`}
               alt="Video dimostrativo LudoSport"
             />
             <TypedFinalBlock
