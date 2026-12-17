@@ -4,8 +4,8 @@ import { musicTime } from "../../content/musicCatalog";
 import { usePlayback } from "./usePlayback";
 
 export function PlayerControls() {
-  const { current, playing, player, elapsed, duration, queue, output, favorites, favorite, previewId, error } = usePlayback();
-  const { shuffle, repeat, index, order } = queue;
+  const { current, playing, player, elapsed, duration, queue, output, favorites, favorite, previewId, error, canSkipNext } = usePlayback();
+  const { shuffle, repeat } = queue;
   const length = duration || current?.seconds || 0;
   const loop = repeat === "one" ? "Ripeti brano" : repeat === "all" ? "Ripeti coda" : "Ripetizione disattivata";
   const liked = !!current && favorites.includes(current.id);
@@ -33,7 +33,7 @@ export function PlayerControls() {
         <button type="button" aria-label="Brano precedente" onClick={() => player.skip(-1)}><SkipBack fill="currentColor" /></button>
         <button type="button" className="jukebox-play" aria-label={previewId ? "Ferma anteprima" : playing ? "Pausa musica" : "Riproduci"}
           onClick={() => player.toggle()}>{playing || previewId ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</button>
-        <button type="button" aria-label="Brano successivo" disabled={index === order.length - 1 && repeat !== "all"}
+        <button type="button" aria-label="Brano successivo" disabled={!canSkipNext}
           onClick={() => player.skip(1)}><SkipForward fill="currentColor" /></button>
         <button type="button" aria-label={loop} title={loop} aria-pressed={repeat !== "off"}
           onClick={() => player.cycleRepeat()}>{repeat === "one" ? <Repeat1 /> : <Repeat />}</button>

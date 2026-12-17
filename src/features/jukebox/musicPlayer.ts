@@ -4,6 +4,7 @@ import { nextSong, readQueue, refreshQueue, saveQueue, startList, toggleShuffle,
 
 interface Playback {
   queue: MusicQueue;
+  started: boolean;
   playing: boolean;
   elapsed: number;
   duration: number;
@@ -24,7 +25,7 @@ export class MusicPlayer {
   private library: Track[];
   constructor(library: Track[], favorites: string[]) {
     this.library = library;
-    this.snapshot = { queue: readQueue(library, favorites), playing: false, elapsed: 0, duration: 0 };
+    this.snapshot = { queue: readQueue(library, favorites), started: false, playing: false, elapsed: 0, duration: 0 };
   }
 
   getSnapshot = () => this.snapshot;
@@ -35,7 +36,8 @@ export class MusicPlayer {
 
   private update(patch: Partial<Playback>) {
     if (patch.queue) saveQueue(patch.queue);
-    this.snapshot = { ...this.snapshot, ...patch };
+    // Una coda ripristinata ha già un titolo, ma il lettore si attiva solo al primo ascolto.
+    this.snapshot = { ...this.snapshot, ...patch, started: !!this.main };
     this.listeners.forEach((listener) => listener());
   }
 

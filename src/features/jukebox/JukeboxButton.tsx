@@ -3,13 +3,16 @@ import { ChevronRight, Music, Store, X } from "lucide-react";
 import { usePlayback } from "./usePlayback";
 import { PlayerControls } from "./PlayerControls";
 import { MusicLists } from "./MusicLists";
+import { MiniPlayer } from "./MiniPlayer";
 
 export function JukeboxButton() {
-  const { openShop, darkMode, blocked, playing, previewId } = usePlayback();
+  const playback = usePlayback();
+  const { openShop, darkMode, blocked, playing, previewId, started } = playback;
   const [themeWhenOpened, setOpen] = useState<boolean | null>(null);
   const open = themeWhenOpened !== null && darkMode === themeWhenOpened && !blocked;
   if (!open && themeWhenOpened !== null) setOpen(null);
   const anchor = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -40,12 +43,16 @@ export function JukeboxButton() {
       }
     }
     position();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(position);
+    observer?.observe(anchor.current!);
+    observer?.observe(bar.current!);
     panel.current?.focus({ preventScroll: true });
     window.addEventListener("resize", position);
     window.addEventListener("keydown", handleKey, true);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
     return () => {
+      observer?.disconnect();
       window.removeEventListener("resize", position);
       window.removeEventListener("keydown", handleKey, true);
       document.removeEventListener("pointerdown", outside);
@@ -54,11 +61,14 @@ export function JukeboxButton() {
   }, [open]);
 
   return <div ref={anchor} className="jukebox-anchor">
-    <button ref={trigger} type="button" className="jukebox-trigger" aria-expanded={open} aria-controls="jukebox-panel"
-      aria-label="Jukebox delle Onde" title="Jukebox delle Onde" disabled={blocked}
-      data-playing={playing || !!previewId} onClick={() => setOpen(open ? null : darkMode)}>
-      <Music size={20} aria-hidden="true" />
-    </button>
+    <div className="jukebox-bar" ref={bar}>
+      <button ref={trigger} type="button" className="jukebox-trigger" aria-expanded={open} aria-controls="jukebox-panel"
+        aria-label="Jukebox delle Onde" title="Jukebox delle Onde" disabled={blocked}
+        data-playing={playing || !!previewId} onClick={() => setOpen(open ? null : darkMode)}>
+        <Music size={20} aria-hidden="true" />
+      </button>
+      {!blocked && (started || previewId) && <MiniPlayer playback={playback} />}
+    </div>
     {open && <div ref={panel} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
       style={{ "--note-x": "90%" } as CSSProperties}>
       <div className="jukebox-body">

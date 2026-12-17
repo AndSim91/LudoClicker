@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/initialState";
 import { buyMusic } from "../../game/musicShop";
@@ -84,6 +84,7 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   const buy = vi.fn();
   render(<MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <JukeboxButton />
     <MusicShop state={state} onBuy={buy} />
   </MusicProvider>);
   const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
@@ -100,9 +101,51 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   expect(song.currentTime).toBe(23);
   click("Anteprima di 15 secondi · Brano C");
   expect(screen.getByRole("button", { name: "Ferma anteprima · Brano C" })).toBeVisible();
+  const preview = within(screen.getByRole("group", { name: "Lettore rapido · Anteprima" }));
+  expect(preview.getByRole("button", { name: "Ferma anteprima" })).toBeVisible();
+  expect(preview.queryByRole("button", { name: "Brano successivo" })).toBeNull();
   act(() => { vi.advanceTimersByTime(15_000); });
+  expect(screen.getByRole("group", { name: "Lettore rapido · Brano B" })).toBeVisible();
   expect(play.mock.contexts[3]).toBe(song);
   expect(buy).not.toHaveBeenCalled();
+});
+
+it("mostra i comandi rapidi dal primo ascolto alla fine della coda, anche in pausa", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const state = createInitialState(1000, "Alex");
+  state.music.purchased = ["secondo:b", "secondo:c"];
+  render(<MusicProvider collection={state.music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <JukeboxButton />
+    <MusicShop state={state} onBuy={vi.fn()} />
+  </MusicProvider>);
+  const quick = () => screen.queryByRole("group", { name: /^Lettore rapido/ });
+  const button = (name: string) => within(quick()!).getByRole("button", { name });
+  expect(quick()).toBeNull();
+  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Riproduci · Brano B" }));
+  expect(quick()).toHaveTextContent("Brano B");
+  const song = play.mock.contexts[0] as HTMLMediaElement;
+  song.currentTime = 20;
+  fireEvent.timeUpdate(song);
+  expect(within(quick()!).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "0:20 / 1:00");
+  fireEvent.click(button("Pausa musica"));
+  fireEvent.click(button("Riprendi musica"));
+  expect(play.mock.contexts[1]).toBe(play.mock.contexts[0]);
+  fireEvent.click(button("Silenzia musica"));
+  expect(screen.getByRole("slider", { name: "Volume della musica nel negozio" })).toHaveValue("0");
+  fireEvent.click(button("Riattiva musica"));
+  fireEvent.click(button("Brano successivo"));
+  expect(quick()).toHaveTextContent("Brano C");
+  expect(button("Brano successivo")).toBeDisabled();
+  fireEvent.click(button("Brano precedente"));
+  expect(quick()).toHaveTextContent("Brano B");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(button("Brano successivo"));
+  fireEvent.ended(play.mock.contexts.at(-1) as HTMLMediaElement);
+  expect(quick()).toBeNull();
+  expect(screen.getByRole("button", { name: "Jukebox delle Onde" })).toBeVisible();
 });
 
 it("aggiorna solo l'album selezionato", () => {
@@ -158,6 +201,7 @@ it("condivide il volume con i titoli, rispetta F9 e riprende dal punto lasciato,
   ui.rerender(view());
   expect(song.volume).toBe(.62);
   ui.rerender(view(true, true));
+  expect(screen.queryByRole("group", { name: /^Lettore rapido/ })).toBeNull();
   act(() => { vi.advanceTimersByTime(160); });
   expect(song.volume).toBeCloseTo(.31);
   act(() => { vi.advanceTimersByTime(3840); });

@@ -25,7 +25,8 @@ export function usePlayback() {
   const music = useContext(MusicContext)!;
   const { player, library } = music;
   const playback = useSyncExternalStore(player.subscribe, player.getSnapshot);
-  const { order, index } = playback.queue;
+  const { order, index, repeat } = playback.queue;
   const current = library.find((entry) => entry.id === order[index]);
-  return { ...music, ...playback, current };
+  const canSkipNext = index < order.length - 1 || repeat === "all";
+  return { ...music, ...playback, current, canSkipNext };
 }

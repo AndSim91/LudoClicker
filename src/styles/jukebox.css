@@ -2,7 +2,7 @@
 .title-bar:has(.jukebox-anchor) .title-menu { display: none; }
 .jukebox-anchor { order: -1; display: grid; place-items: center; }
 @media (min-width: 1240px) {
-  .title-bar:has(.jukebox-anchor) { grid-template-columns: 52px minmax(0, max-content) minmax(38px, 1fr) auto auto auto auto auto; }
+  .title-bar:has(.jukebox-anchor) { grid-template-columns: 52px minmax(0, max-content) minmax(var(--jukebox-min-width, 38px), 1fr) auto auto auto auto auto; }
   .title-bar:has(.jukebox-anchor) .title-menu { display: grid; }
   .jukebox-anchor { order: 0; }
 }

@@ -89,3 +89,25 @@ comparse soltanto dopo l'acquisto da 2.500 €. La pagina è rimasta su
 Potenziamenti fino al clic sulla nuova scheda.
 
 final result: passed
+
+## Mini player senza bordo · 17 dicembre 2026
+
+Confrontato il concept 2 senza bordo con la barra del gioco a 1280 × 720 px
+in tema Onde. Il riferimento è un ingrandimento della barra. Alla scala
+di gioco l'altezza resta di 45 px. Fra fondi e spade compaiono la nota
+dorata, il titolo bianco, l'avanzamento turchese e i comandi direttamente
+sullo sfondo blu. Nessuna cornice o ombra attorno al lettore.
+
+Al primo controllo il titolo spariva a 1400 px. Riducendo lo spazio per
+i contatori e la lama, «The Quiet Law» ora si legge per intero a 1280 e
+1400 px. Le icone di cambio brano e pausa sono state ridimensionate per
+rispettare le proporzioni del concept. Verificate larghezze da 320 a
+1600 px. Sotto 1240 px il lettore usa lo spazio a sinistra. Quando la
+barra si restringe, restano accessibili la nota e il comando centrale.
+
+In una partita locale la nota ha aperto la tendina anche a lettore
+attivo. Verificati avanzamento, brano successivo e precedente, pausa,
+ripresa, muto e ripristino del volume. La tendina è rimasta allineata
+alla nota. Nessun errore o avviso nella console durante la prova.
+
+final result: passed

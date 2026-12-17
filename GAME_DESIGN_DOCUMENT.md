@@ -5642,8 +5642,12 @@ suo inizio non c'è una spada disponibile.
 - la musica parte solo su richiesta, anche dopo aver ricaricato la partita.
 
 **Jukebox delle Onde.** Dopo l'acquisto in Attrezzatura compare la nota nella
-barra in alto. Apre il lettore senza cambiare pagina. Dalla libreria si può
-avviare tutta la musica, un album o i preferiti. Si può scorrere il brano,
+barra in alto. Apre il lettore senza cambiare pagina. Durante l'ascolto
+accanto alla nota appaiono il titolo, l'avanzamento e i comandi per cambiare
+brano, mettere in pausa, riprendere e silenziare la musica. Sulle barre
+strette hanno priorità i comandi. A fine coda resta solo la nota.
+Dalla libreria si può avviare tutta la musica, un album o i preferiti.
+Si può scorrere il brano,
 mettere in pausa, saltare, riordinare la coda trascinando o con le frecce,
 aggiungere un brano in fondo o subito dopo quello corrente e rimuoverlo.
 La modalità casuale evita doppioni. La ripetizione può riguardare la coda
