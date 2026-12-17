@@ -35,15 +35,21 @@ describe("Divise LudoSport", () => {
     }
   });
 
-  it("usa gli stessi Novizi nel duello e sul podio, e i due giudici della palestra", () => {
+  it("usa gli stessi Novizi nel duello, sul podio e nel pubblico, e i due giudici della palestra", () => {
     const view = render(<TappaOneArt still={false} />);
     expect(view.container.querySelectorAll('.t1-match .gym-fighter [data-uniform="novice"]')).toHaveLength(2);
     expect(view.container.querySelectorAll('.t1-match [data-joined="true"] .athlete-hand')).toHaveLength(4);
     expect(view.container.querySelector(".t1-match .athlete-free-arm")).toBeNull();
     expect(view.container.querySelectorAll(".t1-judge .judge-uniform")).toHaveLength(2);
+    expect(view.container.querySelectorAll(".t1-crowd .athlete-hand")).toHaveLength(8);
     view.rerender(<TappaOneArt still />);
     expect(view.container.querySelector(".t1-match")).toBeNull();
     expect(view.container.querySelectorAll('.t1-land .gym-fighter [data-uniform="novice"]')).toHaveLength(3);
+    for (const side of ["left", "right"]) {
+      const crowd = view.container.querySelector(`.t1-crowd.is-${side}`)!;
+      expect(crowd.querySelectorAll('.athlete-figure [data-uniform="novice"]')).toHaveLength(2);
+      expect(crowd.querySelector("image, .sport-light")).toBeNull();
+    }
     view.unmount();
   });
 });

@@ -114,7 +114,7 @@ const SCHOOL_TOURNAMENT_CONTENT: MomentContent = {
   kind: "tappa",
   kicker: "Tappa 1 · Ander Games",
   title: "Il primo Torneo Scolastico",
-  body: "Il primo podio della scuola: tre atleti, tre spade accese, una foto da appendere in palestra.",
+  body: "Il primo podio della scuola: Gli atleti festeggiano assieme ai propri compagni",
 };
 
 const VICTORY_COPY: Record<VictoryMomentLevel, { kicker: string; title: string; note: string }> = {

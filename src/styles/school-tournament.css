@@ -96,13 +96,13 @@
   inset: 3% 1.515% 6.65%;
   overflow: hidden;
   background: #071724;
+  --kit-light: #ffd794;
+  --kit-edge: #ae8a5f;
   animation: t1-lens var(--photo-at) step-end;
 }
 .t1-hall {
   width: 100%;
   height: 100%;
-  --kit-light: #ffd794;
-  --kit-edge: #ae8a5f;
 }
 .t1-camera {
   transform-origin: 320px 144px;
@@ -113,15 +113,22 @@
   bottom: -1px;
   width: 17.5%;
   height: auto;
+  overflow: visible;
   animation: t1-applause var(--photo-at) ease-in-out backwards;
 }
 .t1-crowd.is-left { left: -1.8%; --side: -1; }
 .t1-crowd.is-right { right: -1%; --side: 1; }
+/* Quattro battiti a ritmi diversi. Allo scatto le mani tornano a contatto. */
+.t1-crowd .athlete-arm {
+  animation: t1-clap var(--beat) ease-in-out calc(var(--photo-at) - 4 * var(--beat)) 4;
+}
+.t1-crowd .athlete-arm.is-near { transform-origin: -5.5px 107px; --open: 21deg; }
+.t1-crowd .athlete-arm.is-far { transform-origin: 5.5px 107px; --open: -17deg; }
 .t1-match, .t1-order, .t1-flash { opacity: 0; }
 .t1-match, .t1-order { animation: t1-clear .3s ease-in var(--podium-at) backwards; }
 .t1-order { filter: grayscale(1); }
 .t1-judge { transform: translate(calc(320px + var(--side) * var(--judge-distance, 174px)), 222px); }
-.t1-hall .athlete-figure, .t1-judge { filter: drop-shadow(0 -.65px .35px #ffbd62) drop-shadow(0 1px 1.5px #090915); }
+.t1-picture .athlete-figure, .t1-judge { filter: drop-shadow(0 -.65px .35px #ffbd62) drop-shadow(0 1px 1.5px #090915); }
 .t1-land .gym-fighter { animation: none; }
 .t1-match .fd-oh { font-size: 15px; animation-duration: .9s; }
 .t1-hall .gym-fighter .sport-glow { animation: none; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
@@ -169,6 +176,10 @@
   86%, 92%, 98% { transform: translateY(3%); }
   89%, 95% { transform: translateY(-2%); }
 }
+@keyframes t1-clap {
+  0%, 90%, 100% { transform: none; }
+  51% { transform: rotate(var(--open)); }
+}
 @keyframes t1-clear { from { opacity: 1; } }
 @keyframes t1-unfurl { from { transform: translateY(-117px); } }
 @keyframes t1-rise { from { transform: scaleY(0); } }
@@ -193,7 +204,7 @@
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="dark"] .moment-layer.is-tappa { grid-template-rows: minmax(0, 72vw) auto; gap: 5vw; }
   :root[data-theme="dark"] .moment-layer.is-tappa .moment-art { aspect-ratio: 1.24; }
-  .t1-crowd { width: 14%; }
+  .t1-crowd { width: 16%; }
   .t1-judge { --judge-distance: 132px; }
   .t1-picture { inset: 2.6% 2.1% 6%; }
   .t1-paper svg { width: 13%; left: 43.5%; }

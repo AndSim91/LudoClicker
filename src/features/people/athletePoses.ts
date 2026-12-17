@@ -132,6 +132,17 @@ function foldArms(): FigurePose {
   };
 }
 
+/** Mani a contatto davanti al petto, con i gomiti piegati. */
+function clap(): FigurePose {
+  return {
+    head: [1.5, 96], stance: 7,
+    arms: [
+      [[-5.5, 107], [1, 115], [11.4, 104]],
+      [[5.5, 107], [15, 114], [16.5, 102.2]],
+    ],
+  };
+}
+
 function sitCrossLegged(): FigurePose {
   return {
     head: [1, 96], seat: "crossed",
@@ -157,6 +168,7 @@ export const POSES = {
   standRelaxed,
   restAtTable,
   foldArms,
+  clap,
   sitCrossLegged,
   sitKneeUp,
   typeAtDesk,

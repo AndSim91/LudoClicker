@@ -2,11 +2,41 @@ import type { CSSProperties } from "react";
 import { seededRoll } from "../tournaments/finalDuel";
 import { SchoolBout } from "./SchoolBout";
 import { SchoolSprite } from "./SchoolSprite";
+import { AthleteFigure } from "../people/AthleteFigure";
 import { Fighter } from "../people/GymPair";
 import { NOVICE } from "../people/athleteMotion";
+import { POSES } from "../people/athletePoses";
 import "../../styles/school-tournament.css";
 
 export const TAPPA_ONE_DURATION_MS = 8_000;
+
+// Entrambi i gruppi guardano il podio. Il ritmo è in secondi per battito.
+const applause = POSES.clap();
+const audience = {
+  left: [
+    { x: 15, y: 24, scale: 2.04, gender: "male", beat: .39 },
+    { x: 70, y: 58, scale: 1.77, gender: "female", beat: .32 },
+  ],
+  right: [
+    { x: 12, y: 27, scale: 2.13, gender: "male", beat: .35 },
+    { x: 70, y: 53, scale: 1.85, gender: "female", beat: .42 },
+  ],
+} as const;
+
+function SchoolCrowd({ side }: { side: keyof typeof audience }) {
+  return (
+    <svg className={`t1-crowd is-${side}`} viewBox="0 0 105 100">
+      <g transform={side === "right" ? "translate(105 0) scale(-1 1)" : undefined}>
+        {audience[side].map(({ x, y, scale, gender, beat }) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${scale}) translate(0 -96)`}
+            style={{ "--beat": `${beat}s` } as CSSProperties}>
+            <AthleteFigure x={0} facing={1} shape={applause} uniform={NOVICE.uniform} gender={gender} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
 
 // Il podio occupa gli ultimi tre secondi, indipendentemente dal numero di scambi.
 const places = [
@@ -84,11 +114,8 @@ export function TappaOneArt({ still }: { still: boolean }) {
         </div>
         <div className="t1-picture">
           <SchoolHall still={still} />
-          {(["left", "right"] as const).map((side) => (
-            <svg key={side} className={`t1-crowd is-${side}`} viewBox="0 0 105 100">
-              <SchoolSprite part={side} x={0} y={0} width={105} height={100} />
-            </svg>
-          ))}
+          <SchoolCrowd side="left" />
+          <SchoolCrowd side="right" />
         </div>
         {["left", "right"].map((side) => (
           <svg key={side} className={`t1-tape is-${side}`} viewBox="0 0 100 29">

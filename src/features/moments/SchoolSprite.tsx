@@ -9,8 +9,6 @@ const frames = {
   silverStep: ["podio", 73, 805, 416, 191],
   bronzeStep: ["podio", 1050, 835, 412, 161],
   banner: ["tribuna", 83, 72, 462, 529],
-  left: ["tribuna", 665, 65, 526, 496],
-  right: ["tribuna", 21, 665, 515, 490],
   tape: ["tribuna", 632, 852, 592, 171],
 } as const;
 
