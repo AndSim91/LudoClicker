@@ -16,6 +16,7 @@ describe("Lezione degli Istruttori", () => {
     expect(getSceneStudentCount(30, 120, false)).toBe(4);
     expect(getSceneStudentCount(30, 300, false)).toBe(6);
     expect(getSceneStudentCount(30, 900, false)).toBe(8);
+    expect(getSceneStudentCount(30, 10_000, false)).toBe(8);
     expect(getSceneStudentCount(3, 900, false)).toBe(3);
     expect(getSceneStudentCount(30, 900, true)).toBe(4);
     expect(getSceneStudentCount(0, 900, false)).toBe(0);

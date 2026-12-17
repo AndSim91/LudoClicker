@@ -3,12 +3,13 @@ import { BoutPair } from "../arena/BoutPair";
 import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
 import { GymActor } from "./GymPair";
-import { specialty, type PairProfiles } from "./athleteMotion";
+import { specialty } from "./athleteMotion";
+import type { GymPair } from "./gymRoster";
 import { POSES } from "./athletePoses";
 import { GYM_DISARM_CHANCE } from "./gymMatch";
 import { CENTRAL_PACE, SIDE_PACE, canSpar, nextIdleMs, planBout, rollsBout, type RackHold } from "./gymSparring";
 
-/** Le coppie laterali fanno solo scambi, senza punti né disarmi. */
+/** Sulle arene senza arbitri si fanno solo scambi, senza punti né disarmi. */
 function sideBout() {
   const events: BoutEvent[] = [];
   const wiggle = () => Math.round((Math.random() * 4 - 2) * 10) / 10;
@@ -19,9 +20,9 @@ function sideBout() {
 }
 
 /**
- * The central pair of the gym (06/10): it breathes like the others, but its
- * bouts are the Arena final's (boutChoreography.ts) and always end with a cut,
- * sometimes after a Disarmo. While a bout runs the pair is one small SVG layer
+ * The main bout and all refereed bouts use the Arena final's choreography.
+ * They end with a cut, sometimes after a Disarmo.
+ * While a bout runs the pair is one small SVG layer
  * drawn by BoutPair; at rest it goes back to the compositor-only GymActors.
  * The point goes out with the «OH!» (onPoint), the only written call: no
  * technique names in the Scuola (14/10).
@@ -29,7 +30,6 @@ function sideBout() {
 export function GymBoutPair({
   leftX,
   rightX,
-  sabers,
   profiles,
   index = 0,
   onPoint,
@@ -38,8 +38,7 @@ export function GymBoutPair({
 }: {
   leftX: number;
   rightX: number;
-  sabers: [string, string];
-  profiles: PairProfiles;
+  profiles: GymPair;
   index?: number;
   onPoint?: (side: BoutSide) => void;
   /** Shared with the scene: whether one athlete is at the rack, whether the pair spars. */
@@ -50,6 +49,7 @@ export function GymBoutPair({
 
   const [view, setView] = useState<BoutView | { idle: BoutView["attacks"] }>(() => ({ idle: startBoutView().attacks }));
   const usesDual = useEffectEvent((side: BoutSide) => specialty(profiles[side === "a" ? 0 : 1].branch) === "dual");
+  const match = !index || !!onPoint;
   const award = useEffectEvent((side: BoutSide) => onPoint?.(side));
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function GymBoutPair({
         return;
       }
       if (rack) rack.busy = true;
-      const bout = index ? sideBout() : planCutBout(stage, Math.random, GYM_DISARM_CHANCE);
+      const bout = match ? planCutBout(stage, Math.random, GYM_DISARM_CHANCE) : sideBout();
       // Monta la coppia prima del primo passo, anche se il primo evento è a t=0.
       setView(current);
       const first = bout.events.find((event) => event.type === "move")?.action?.attacker;
@@ -91,13 +91,13 @@ export function GymBoutPair({
       timers.forEach((timer) => window.clearTimeout(timer));
       if (rack) rack.busy = false;
     };
-  }, [leftX, rightX, hold, index]);
+  }, [leftX, rightX, hold, index, match]);
 
   if ("idle" in view) {
     return (
       <div className="gym-pair">
-        {away[0] ? null : <GymActor x={leftX} facing={1} saber={sabers[0]} profile={profiles[0]} delay={index * 1.3} guard={POSES.readyGuard(profiles[0], view.idle.a)} />}
-        {away[1] ? null : <GymActor x={rightX} facing={-1} saber={sabers[1]} profile={profiles[1]} delay={index * 1.3 + 1.7} guard={POSES.readyGuard(profiles[1], view.idle.b)} />}
+        {away[0] ? null : <GymActor x={leftX} facing={1} saber={profiles[0].saber} profile={profiles[0]} delay={index * 1.3} guard={POSES.readyGuard(profiles[0], view.idle.a)} />}
+        {away[1] ? null : <GymActor x={rightX} facing={-1} saber={profiles[1].saber} profile={profiles[1]} delay={index * 1.3 + 1.7} guard={POSES.readyGuard(profiles[1], view.idle.b)} />}
       </div>
     );
   }
@@ -106,7 +106,7 @@ export function GymBoutPair({
   return (
     <GymLayer box={box} className="gym-bout">
       <g className="gym-pair is-sparring" style={{ "--gym-move": `${view.moveMs}ms` } as CSSProperties}>
-        <BoutPair view={view} stage={{ left: leftX, right: rightX }} sabers={{ a: sabers[0], b: sabers[1] }} profiles={profiles} techniqueNames={false} />
+        <BoutPair view={view} stage={{ left: leftX, right: rightX }} sabers={{ a: profiles[0].saber, b: profiles[1].saber }} profiles={profiles} techniqueNames={false} />
       </g>
     </GymLayer>
   );

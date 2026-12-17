@@ -2342,16 +2342,16 @@ Follower in tutto. Ogni Follower vale anche 1 Fama: il nodo sta in fondo
 alla catena perché non acceleri troppo il prestigio.
 
 **Contratti di sponsorizzazione** (15/10, nono nodo: 35 punti di Creatività e
-1.000 iscritti di record nella scuola, cioè quando in Palestra c'è la fascia LED
-dell'Arena delle Onde; 10.000 / 30.000 / 80.000 / 200.000 € di catalogo, con
-la curva di Creatività come gli altri nodi dal bilanciamento del 15/10). Ogni livello firma uno sponsor, che
-compare sulla fascia LED al posto di un «ORDINE DELLE ONDE» e paga ogni mese in
-base alla **Fama** della scuola: Sartoria Cruna dell'Ago 1 €, F4 Basito 2 €,
+1.000 iscritti di record nella scuola, 10.000 / 30.000 / 80.000 / 200.000 €
+di catalogo, con la curva di Creatività come gli altri nodi dal bilanciamento
+del 15/10). Ogni livello firma uno sponsor. Il marchio compare sui teli da
+2.000 iscritti attivi e passa alla fascia LED da 5.000. Dal momento della
+firma lo sponsor paga ogni mese in base alla **Fama** della scuola. Sartoria Cruna dell'Ago 1 €, F4 Basito 2 €,
 Focacceria Inquartata di Strutto 3 € e, per ultimo e più prestigioso, Lama di
 Luce 5 € per punto di Fama (`getSponsorIncome`). Le entrate passano per
 `getMonthlyOperationalIncome` (con il +10% di «Il tempo è denaro» 5, senza
-Business Strategy), il riepilogo mensile le mostra come «Sponsor della fascia
-LED» e il Report annuale come fonte «sponsor». Gli sponsor cambieranno anche
+Business Strategy), il riepilogo mensile le mostra come «Sponsor della
+palestra» e il Report annuale come fonte «sponsor». Gli sponsor cambieranno anche
 altre schermate, una alla volta.
 
 ### 10.3 Carisma
@@ -3247,69 +3247,59 @@ Creare un evento usa un modulo simile a un vero appuntamento Outlook.
 
 Un'unica pagina, in quest'ordine:
 
-- la palestra illustrata, che cresce con la scuola (solo Modalità Onde; decisioni
-  di Andrea del 06/10, soglie del 07/10, `gymStages.ts`, `GymScene.tsx`; dal
-  palazzetto in poi concept del 14/10, `gymHall.ts`, `GymHallScenery.tsx`). Dieci
-  livelli, ognuno con il suo nome nella didascalia e il prossimo traguardo:
-  - **Sala in affitto** (0 iscritti): porta, finestra, una lampadina che oscilla;
-  - **Prima rastrelliera** (25): tappeto e rastrelliera con le spade che ronzano;
-  - **Vessillo dell'Ordine** (50): lo stendardo e due fari al posto della lampadina;
-  - **Allenamento di gruppo** (100): tre coppie sul tappeto;
-  - **Arena e giudici** (250): tribuna, trofei, il cerchio dell'Arena al centro e
-    due giudici in maglietta blu a bordo Arena, uno dei quali usa il cellulare;
-  - **Palazzetto** (500, «Luci da evento»): la scena resta alta 170 px ma la
-    telecamera si allontana: capriate, gradinate ai lati e una sala buia, senza
-    finestra, porta, trofei né tabellone. Il pubblico è fermo, in controluce
-    (sagome con un filo di luce sulla testa; la fila dietro il tappeto senza,
-    perché si leggano prima gli atleti). Due fari dal fascio stretto spazzano
-    l'Arena, una pozza di luce sul tappeto e una nebbiolina azzurra ferma;
-  - **Arena delle Onde** (1.000): due stendardi neri con il logo bianco
-    dell'Ordine delle Onde ai lati del traliccio, una seconda rastrelliera
-    speculare a sinistra e una fascia LED a tutta larghezza dietro il tappeto
-    che scorre verso sinistra (concept C del 15/10, 24 LED al secondo, ferma con
-    «Riduci animazioni»), alta 24 unità (dal 15/10 pomeriggio, prima 15) e con
-    28 LED spenti tra un pannello e l'altro. Ha uno slot per sponsor: dove lo
-    sponsor non è ancora sotto contratto (upgrade «Contratti di
-    sponsorizzazione», § 10.2) compare «ORDINE DELLE ONDE», con tutti gli
-    sponsor l'Ordine non si vede. È pixel-art di 24 LED d'altezza, con un font a 5 righe
-    (`ledPixels.ts`, `ledSponsors.ts`): «ORDINE DELLE ONDE», Lama di Luce (L1:
-    stella a otto lame, «LAMA·DI·LUCE» con il «DI» arancio e la barretta
-    tricolore) e tre sponsor inventati, ognuno con il suo disegno: Sartoria Cruna
-    dell'Ago (A1, l'ago illuminato con il filo rosso), F4 Basito · Solo Basilico
-    Genovese (B2b, il mortaio genovese basito con pesto, basilico e pestello) e
-    Focacceria Inquartata di Strutto (C2, la spada nella focaccia). Solo
-    scenografia, senza effetti di gioco; l'ironia è solo sugli sponsor inventati;
-  - **Arena da Campionato** (2.000): cinque coppie su un tappeto più lungo, con
-    l'incontro arbitrato al centro e i giudici accanto all'Arena; un anello di
-    luci sul bordo dell'Arena, bandierine lungo il traliccio, un piano di
-    gradinate in più con il pubblico che alza le spade accese (ferme, in tutti i
-    colori di spada del gioco);
-  - **Palasport** (5.000): una gradinata di fondo dietro l'Arena (anche lì con le
-    spade accese) e quattro fari; tutti gli stendardi, anche
-    quello della scuola, scendono piccoli sul muro in lontananza, appesi alla
-    balaustra della gradinata di fondo sotto il pubblico;
-  - **Stadio delle Onde** (10.000): all'aperto, di sera, cielo stellato e torri
-    faro al posto del traliccio, curve che salgono fino al cielo, due
-    telecamere, una per lato; lontano la Lanterna con il fascio che gira e ogni
-    tanto un fuoco d'artificio.
+- la palestra illustrata cresce con la scuola in Modalità Onde. Gli undici
+  livelli seguono gli iscritti attivi (`gymStages.ts`, `gymHall.ts`). La
+  didascalia mostra il nome della sede e il prossimo traguardo.
+  - **Sala in affitto** (0 iscritti) con porta, finestra e lampadina che
+    oscilla e sfarfalla.
+  - **Prima rastrelliera** (25) con l'arena di nastro carta sul pavimento.
+  - **Vessillo dell'Ordine** (50) con pareti e porta rinnovate, luci stabili
+    e lo stendardo nero con il logo bianco.
+  - **Allenamento di gruppo** (100) con tre arene e due condizionatori.
+  - **Arena e giudici** (250) con due giudici in maglietta blu e gli iscritti
+    in attesa ai lati, in piedi o seduti.
+  - **Palestra con parquet** (500) con grandi finestre, luci calde, tre arene
+    di nastro nero e il simbolo delle Onde dipinto al centro.
+  - **Arena delle Onde** (1.000) con il doppio degli spettatori ai lati,
+    seconda rastrelliera e stemma della scuola su ogni arena. Gli stendardi
+    mostrano una volta ciascuna le Forme che gli istruttori in servizio
+    sono abilitati a insegnare, anche con più specialità.
+  - **Arena da Campionato** (2.000) con quattro arene, due giudici per arena
+    e striscioni degli sponsor sotto le finestre (§ 10.2).
+  - **Palazzetto** (3.000) con copertura ad arco, gradinate in penombra, fari,
+    le quattro arene illuminate e gli sponsor ancora sui teli.
+  - **Palasport** (5.000) con sei file di pubblico, telecamere, stendardi e
+    fascia LED a scorrimento. Gli spazi liberi mostrano «ORDINE DELLE ONDE».
+    I pannelli in pixel art (`ledPixels.ts`, `ledSponsors.ts`) scorrono a 24 LED
+    al secondo e restano fermi con «Riduci animazioni».
+  - **Palazzetto delle Onde** (10.000) con la cupola aperta sul porto di
+    Genova. Il cielo occupa un quarto dell'altezza della scena. Tra la
+    Lanterna e i fuochi d'artificio si muove il segnale delle Onde.
 
-  Gli atleti seguono gli iscritti: 1 da 1 iscritto, una coppia da 25, tre coppie
-  da 100, cinque da 2.000, con le spade del colore delle rarità. Ogni coppia
-  cambia spada alla rastrelliera dopo 120–180 s, una coppia alla volta per
-  rastrelliera; dall'Arena da Campionato ognuna va a quella dalla sua parte (le
-  due coppie di sinistra a sinistra, il centro e la destra a destra). La coppia
-  centrale combatte come
-  nella finale dei tornei (`boutChoreography.ts`, la stessa coreografia):
-  qualche scambio e poi un taglio, nel 5% dei casi dopo un **Disarmo**; il
-  toccato chiama «OH!», l'unica scritta: nella Scuola non compaiono i nomi delle
-  tecniche («Disarmo», «SAPD»), che restano solo nei combattimenti dei tornei
-  (14/10). Dopo il taglio, a volte,
-  un cartellino (`gymMatch.ts`): nel 10% dei casi quello di Stile a scacchi dal
-  giudice con il cellulare; in un altro 10% il bianco o il
-  giallo dal secondo giudice. Entrambi indossano la maglietta blu.
-  I cartellini si vedono solo mentre
-  vengono alzati; non c'è più un tabellone che conti i punti (14/10). Le altre
-  coppie fanno solo scambi;
+  La bacheca appare alla prima vittoria o da 250 iscritti, anche vuota.
+  Scolastico, Accademico, Nazionale, Champion’s Arena, Chronicles e Cthulhu
+  assegnano una coppa ciascuno. Per i tornei basta vincere in Arena o in Stile.
+  Reptile / Superba assegna una medaglia a parte. I premi si mostrano una volta
+  sola e seguono la scuola in ogni sede. Fondando una nuova scuola si conserva
+  la coppa di Cthulhu, legata alla carriera (`gymHonours.ts`).
+
+  Il motore comune veste gli iscritti in campo e tra il pubblico in proporzione
+  ai gradi della scuola. Le preferenze guidano Forma e arma. Fino al superamento
+  del Corso Y la lama è blu. Poi è gialla per i Leggendari, rossa per i
+  Leggendari Segreti, blu, verde, fucsia o bianca per gli altri.
+  Si passa dal primo atleta a una coppia a 25 iscritti, tre coppie a 100
+  e quattro a 2.000. Ogni coppia cambia alla rastrelliera dopo 120–180 s,
+  una coppia alla volta per rastrelliera. Da 1.000 iscritti le coppie a
+  sinistra usano la rastrelliera di sinistra, le altre quella di destra.
+
+  Fino a 1.999 iscritti solo l'incontro centrale usa la coreografia delle
+  finali (`boutChoreography.ts`). Da 2.000 ogni arena ha il proprio incontro
+  con arbitri e cartellini indipendenti. Dopo alcuni scambi arriva un taglio,
+  nel 5% dei casi preceduto da un **Disarmo**. L'atleta toccato chiama «OH!».
+  I nomi delle tecniche appaiono solo nei tornei. Dopo il taglio il giudice
+  con il cellulare può alzare il cartellino a scacchi di Stile (10%) oppure
+  il secondo può alzare quello bianco o giallo (un altro 10%). Entrambi
+  indossano la maglietta blu. I cartellini si vedono solo mentre vengono alzati.
 - Collaboratori (dal primo Collaboratore delle Onde): elenco individuale con
   assegnazioni, che dall'ottavo Collaboratore diventa una gestione aggregata per
   settore con i tasti + e −, i settori secondari e le priorità operative;

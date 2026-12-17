@@ -1,4 +1,4 @@
-import { athletePose, athleteWalk, ponytail, type AthleteShape, type Point } from "./athleteShape";
+import { athletePose, athleteWalk, ponytail, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
 import { bodyShape } from "./fighterBodies";
@@ -80,8 +80,53 @@ function hangingGuard(): AthleteShape {
   };
 }
 
+// Coordinate locali rivolte a destra, con l'appoggio a y=150 anche da seduti.
+function standRelaxed(): FigurePose {
+  return {
+    head: [1, 96], stance: 6,
+    arms: [
+      [[-5, 107], [-11, 117], [-8, 128]],
+      [[5, 107], [11, 116], [8, 127]],
+    ],
+  };
+}
+
+function foldArms(): FigurePose {
+  return {
+    head: [2, 96], stance: 7,
+    arms: [
+      [[-5, 107], [-8, 117], [6, 112]],
+      [[5, 107], [10, 116], [-5, 111]],
+    ],
+  };
+}
+
+function sitCrossLegged(): FigurePose {
+  return {
+    head: [1, 96], seat: "crossed",
+    arms: [
+      [[-5, 107], [-9, 117], [-12, 126]],
+      [[5, 107], [10, 118], [13, 126]],
+    ],
+  };
+}
+
+function sitKneeUp(): FigurePose {
+  return {
+    head: [3, 97], seat: "knee-up",
+    arms: [
+      [[-5, 107], [1, 116], [13, 118]],
+      [[5, 107], [13, 117], [19, 124]],
+    ],
+  };
+}
+
 /** Vocabolario comune. Le pose sono locali, senza colori, timer o dipendenze dalle scene. */
 export const POSES = {
+  standRelaxed,
+  foldArms,
+  sitCrossLegged,
+  sitKneeUp,
   stance: athletePose,
   readyGuard,
   result: bodyShape,

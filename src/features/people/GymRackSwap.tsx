@@ -3,7 +3,7 @@ import { POSES } from "./athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
 import { AthleteArms, AthleteTop } from "./AthleteFigure";
 import { Trousers } from "./instructorUniform";
-import { NOVICE, type PairProfiles } from "./athleteMotion";
+import type { GymPair } from "./gymRoster";
 import { AthleteLight } from "./AthleteLights";
 import { GymLayer } from "./GymLayers";
 import { mirrorX, type RackSide } from "./gymHall";
@@ -93,15 +93,15 @@ function phaseLook(phase: Phase, homes: number[], side: RackSide): Look {
 /**
  * Concepts R1 «Dietro la rastrelliera» + V2 «Corsia di fondo» (13/10): a pair
  * walks behind the other pairs to the rack, rests the blades and goes behind
- * it; a new pair comes out, takes blades of other colours and walks back to the
+ * it; a new pair comes out, takes its own blades and walks back to the
  * same spots. If the rack is taken, they wait a few steps before it. Compositor
  * layers only: the walk is a transform, the legs and the blades cross-fade.
  */
 export function GymRackSwap({
   id,
   homes,
-  sabers,
-  profiles,
+  from,
+  to,
   rack,
   onDone,
   side = 1,
@@ -109,9 +109,8 @@ export function GymRackSwap({
   id: number;
   /** The spots of the athletes walking together (a pair). */
   homes: number[];
-  /** For each athlete, the blade going to the rack and the one coming back. */
-  sabers: Array<[string, string]>;
-  profiles?: PairProfiles;
+  from: GymPair;
+  to: GymPair;
   rack: RackTurns;
   onDone: (id: number) => void;
   /** Which rack the pair walks to. */
@@ -148,11 +147,10 @@ export function GymRackSwap({
   return (
     <>
       {homes.map((homeX, index) => {
-        const profile = profiles?.[index] ?? NOVICE;
-        const { uniform } = profile;
+        const profile = (second ? to : from)[index];
+        const { uniform, saber: color } = profile;
         const shape = POSES.walk(homeX, look.facing, profile, look.blade);
         const { joined, special } = shape;
-        const color = sabers[index][second ? 1 : 0];
         const box = { x: homeX - 52, y: 84, w: 104, h: 72 };
         return (
           <div

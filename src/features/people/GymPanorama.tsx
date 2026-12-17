@@ -1,0 +1,87 @@
+import { memo, useCallback, type CSSProperties, type ReactNode } from "react";
+import type { GymAthlete } from "./gymRoster";
+import { PAIR_GAP, type GymLayout } from "./gymHall";
+import { GymAcademy } from "./GymAcademy";
+import { GymHall } from "./GymHallScenery";
+import type { GymPrize } from "./gymHonours";
+import { GymTrophies } from "./GymTrophies";
+import { GymLights } from "./GymLights";
+import { RoomBackdrop, RoomFront } from "./GymRoom";
+
+// Keep the main bout in frame on entry, rotation and a change of venue.
+// A scroll alone never re-centres the picture.
+function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
+  if (!viewport || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => {
+    const overflow = viewport.scrollWidth - viewport.clientWidth;
+    viewport.toggleAttribute("data-scroll", overflow > 1);
+    // Su un telefono stretto inquadra un incontro intero, con i suoi due giudici.
+    const scale = viewport.scrollWidth / layout.frame.w;
+    const shift = (layout.pairSpots[0] + PAIR_GAP / 2 - 320) * scale;
+    viewport.scrollLeft = overflow / 2 + (viewport.clientWidth < 4 * Math.abs(shift) ? shift : 0);
+  });
+  observer.observe(viewport);
+  if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
+  return () => observer.disconnect();
+}
+
+interface Venue {
+  stage: number;
+  won: ReadonlySet<GymPrize>;
+  layout: GymLayout;
+  sponsorContracts: number;
+  formLogos: string[];
+  audience: GymAthlete[];
+}
+
+// A card or a new pairing changes the foreground only.
+const Scenery = memo(function Scenery({ stage, layout, won, sponsorContracts, formLogos, audience }: Venue) {
+  const { frame, venue, threshold } = layout;
+  const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
+  const hall = venue === "hall";
+  return (
+    <>
+      {venue === "room" && (
+        <>
+          <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
+            <RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} />
+          </svg>
+          <GymLights pendant={stage < 2} />
+        </>
+      )}
+      <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
+        {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
+        {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
+        {hall && <GymHall layout={layout} formLogos={formLogos} audience={audience} contracts={sponsorContracts} />}
+        {(threshold >= 250 || won.size > 0) && (
+          <GymTrophies won={won} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
+            y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
+        )}
+      </svg>
+    </>
+  );
+});
+
+export function GymPanorama({ children, ...venue }: Venue & { children: ReactNode }) {
+  const { frame: view, threshold } = venue.layout;
+  const hall = venue.layout.venue === "hall";
+  const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
+  return (
+    <div className="gym-pan" ref={ref} role="region" aria-label="Panorama della palestra">
+      <div
+        data-multiple-judges={venue.layout.judgeXs.length > 1 || undefined}
+        data-wings={!hall && threshold >= 1_000 || undefined}
+        className={hall ? "gym-stage is-hall" : threshold >= 100 ? "gym-stage is-group" : "gym-stage"}
+        style={{
+          "--vb-cx": view.x + view.w / 2,
+          "--vb-cy": view.y + view.h / 2,
+          "--vb-w": view.w,
+          "--vb-h": view.h,
+        } as CSSProperties}
+      >
+        <Scenery {...venue} />
+        {children}
+      </div>
+    </div>
+  );
+}

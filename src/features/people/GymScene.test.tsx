@@ -1,21 +1,38 @@
-import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getGymFighterCount, getGymSaberRarities, getGymStageIndex, GYM_STAGES } from "../../content/gymStages";
+import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { createInitialState } from "../../game/engine";
+import type { GymPair } from "./gymRoster";
 import { GymRackSwap } from "./GymRackSwap";
 import { BoutPair } from "../arena/BoutPair";
 import { startBoutView } from "../arena/boutChoreography";
 import { GymReferees } from "./GymReferees";
-import { getGymLayout, getRackSide } from "./gymHall";
+import { getGymLayout, getRackSide, PAIR_GAP, TAPE_RADIUS } from "./gymHall";
 import { GymScene } from "./GymScene";
 
+const from: GymPair = [
+  { id: "a", uniform: "initiate", form: 2, saber: "#6fb6ff" },
+  { id: "b", uniform: "novice", form: 1, saber: "#6fb6ff" },
+];
+const to: GymPair = [
+  { id: "c", uniform: "#32b87c", form: 3, branch: "Staffa", saber: "#ffd166" },
+  { id: "d", uniform: "#ef4545", form: 4, branch: "Doppia spada corta", saber: "#ff52cc" },
+];
+
 describe("GymScene", () => {
+  afterEach(cleanup);
+
   it("picks the highest stage whose threshold is reached", () => {
     expect(GYM_STAGES[getGymStageIndex(0)].name).toBe("Sala in affitto");
     expect(GYM_STAGES[getGymStageIndex(49)].name).toBe("Prima rastrelliera");
     expect(GYM_STAGES[getGymStageIndex(100)].name).toBe("Allenamento di gruppo");
-    expect(GYM_STAGES[getGymStageIndex(999)].name).toBe("Palazzetto");
-    expect(GYM_STAGES[getGymStageIndex(10_000)].name).toBe("Stadio delle Onde");
+    expect(GYM_STAGES[getGymStageIndex(999)].name).toBe("Palestra con parquet");
+    expect(GYM_STAGES[getGymStageIndex(2_999)].name).toBe("Arena da Campionato");
+    expect(GYM_STAGES[getGymStageIndex(3_000)].name).toBe("Palazzetto");
+    expect(GYM_STAGES[getGymStageIndex(4_999)].name).toBe("Palazzetto");
+    expect(GYM_STAGES[getGymStageIndex(5_000)].name).toBe("Palasport");
+    expect(GYM_STAGES[getGymStageIndex(10_000)].name).toBe("Palazzetto delle Onde");
   });
 
   it("names the current stage and the next milestone", () => {
@@ -26,22 +43,219 @@ describe("GymScene", () => {
     expect(screen.getByText("Prossimo traguardo: prima rastrelliera, a 25 iscritti")).toBeInTheDocument();
   });
 
-  it("puts three pairs on the mat from 100 members, five and two racks at the championship", () => {
+  it("replaces the single bulb and restores the room after marking the first ring", () => {
+    const initial = createInitialState(1_000);
+    const at = (activeMembers: number) => <GymScene state={{ ...initial, school: { ...initial.school, activeMembers } }} />;
+    const view = render(at(0));
+    const gym = screen.getByRole("region", { name: "Panorama della palestra" });
+    expect(gym.querySelector(".gym-bulb")).not.toBeNull();
+    expect(gym.querySelector(".gym-mat, .gym-tape-ring, .gym-actor, .gym-rack")).toBeNull();
+
+    view.rerender(at(1));
+    expect(gym.querySelectorAll(".gym-actor")).toHaveLength(1);
+    view.rerender(at(25));
+    expect(gym.querySelector(".gym-mat, .gym-renovation")).toBeNull();
+    expect(gym.querySelector(".gym-bulb .gym-emission")).not.toBeNull();
+    expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(1);
+    expect(gym.querySelectorAll(".gym-rack-lights .sport-light")).toHaveLength(5);
+    expect(gym.querySelector(".gym-banner")).toBeNull();
+
+    view.rerender(at(50));
+    expect(gym.querySelector(".gym-bulb")).toBeNull();
+    expect(gym.querySelectorAll(".gym-light")).toHaveLength(2);
+    expect(gym.querySelector(".gym-banner image")).toHaveAttribute("href", "/assets/orders/onde.webp");
+    expect(gym.querySelector(".gym-banner image")).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
+    expect(gym.querySelector(".gym-renovation")).not.toBeNull();
+    expect(gym.querySelector(".gym-ac")).toBeNull();
+    expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(1);
+  });
+
+  it("spaces out three rings, seats the waiting athletes along the sides and keeps the central pair at 500", () => {
     const initial = createInitialState(1_000);
     const at = (activeMembers: number) => <GymScene state={{ ...initial, school: { ...initial.school, activeMembers } }} />;
     const view = render(at(100));
+    const gym = screen.getByRole("region", { name: "Panorama della palestra" });
+    expect(gym.querySelectorAll(".gym-ac")).toHaveLength(2);
+    expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(3);
+    const { pairSpots, judgeXs } = getGymLayout(getGymStageIndex(100));
+    const centres = pairSpots.map((x) => x + PAIR_GAP / 2).sort((a, b) => a - b);
+    judgeXs[0].forEach((judge, i) => {
+      expect(judge).toBeGreaterThan(centres[i] + TAPE_RADIUS);
+      expect(judge).toBeLessThan(centres[i + 1] - TAPE_RADIUS);
+    });
+    expect(gym.querySelector(".gym-waiting, .gym-trophies")).toBeNull();
+    const fighters = [...gym.querySelectorAll<HTMLElement>(".gym-actor")];
+    expect(fighters).toHaveLength(6);
+
+    view.rerender(at(250));
+    fighters.forEach((fighter) => expect(gym).toContainElement(fighter));
+    expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(3);
+    expect(gym.querySelector(".gym-mat, .gym-crowd-front")).toBeNull();
+    expect(gym.querySelector(".gym-trophies")).not.toBeNull();
+    expect(gym.querySelector(".gym-trophy, .gym-medal")).toBeNull();
+    const sides = gym.querySelectorAll(".gym-waiting");
+    expect(sides).toHaveLength(2);
+    sides.forEach((side) => {
+      expect(side.querySelector('[data-waiting="standing"] [data-uniform]')).not.toBeNull();
+      expect(side.querySelector('[data-waiting="crossed"] [data-uniform]')).not.toBeNull();
+      expect(side.querySelector('[data-waiting="knee-up"] [data-uniform]')).not.toBeNull();
+      expect(side.querySelector(".sport-light")).toBeNull();
+    });
+
+    view.rerender(at(500));
+    expect(gym.querySelector(".gym-light, .gym-mat, .gym-ac, .gym-palace")).toBeNull();
+    expect(gym.querySelectorAll('.gym-parquet [data-tape="black"]')).toHaveLength(3);
+    expect(gym.querySelector(".gym-parquet .gym-floor-crest")).not.toBeNull();
+    expect(gym.querySelector(".gym-trophies")).not.toBeNull();
+    fighters.slice(0, 2).forEach((fighter) => expect(gym).toContainElement(fighter));
+  });
+
+  it("exposes one cup per title, one separate Reptile medal and preserves the cabinet across venues", () => {
+    const initial = createInitialState(1_000);
+    const school = { ...initial.school, activeMembers: 120 };
+    const tournaments = { ...initial.tournaments, firstSchoolTournamentMonth: 12 };
+    const view = render(<GymScene state={{ ...initial, tournaments, school }} />);
+    const gym = screen.getByRole("region", { name: "Panorama della palestra" });
+    expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(1);
+    expect(gym.querySelector('[data-prize="school"]')).not.toBeNull();
+
+    const titles = {
+      ...tournaments, academyTitlesCurrentSchool: 4, nationalTitlesCurrentSchool: 5,
+      championsVictoryCurrentSchool: true, chroniclesVictoryCurrentSchool: true,
+      reptile: { ...tournaments.reptile, victories: 3 },
+    };
+    const at = (activeMembers: number, wins: number) => <GymScene state={{
+      ...initial, tournaments: titles, school: { ...school, activeMembers },
+      finale: { completato: true, cthulhu: {
+        wins, attempts: 4, retryAtMonth: 0, last: { won: false, team: ["A", "B", "C", "D", "E", "F"], arena: 0, style: 0, broken: 0 },
+      } },
+    }} />;
+    view.rerender(at(250, 0));
+    expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(5);
+    expect(gym.querySelectorAll(".gym-medal")).toHaveLength(1);
+    expect(gym.querySelector('[data-prize="cthulhu"]')).toBeNull();
+    for (const members of [500, 3000, 10000]) {
+      view.rerender(at(members, 2));
+      expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(6);
+      expect(gym.querySelectorAll(".gym-photo")).toHaveLength(2);
+      expect(gym.querySelectorAll(".gym-certificate")).toHaveLength(3);
+      expect(gym.querySelectorAll(".gym-medal")).toHaveLength(1);
+      expect(gym.querySelector('[data-prize="cthulhu"]')).not.toBeNull();
+    }
+  });
+
+  it("updates the uniforms of fighters and spectators and the blades they hold as the school advances", () => {
+    const initial = createInitialState(1_000);
+    const school = (count: number, advanced: boolean) => <GymScene state={{
+      ...initial,
+      school: { ...initial.school, activeMembers: count },
+      memberGroups: [{
+        source: "event", count, rarity: "ultra-rare", formBranchPreferences: ["Staffa"],
+        forms: advanced ? ["course-y", "form-3-staff", "form-5-long"] : ["form-2"],
+      }],
+    }} />;
+    const view = render(school(250, false));
+    const gym = screen.getByRole("region", { name: "Panorama della palestra" });
+    expect(gym.querySelectorAll('.gym-waiting [data-uniform="initiate"]')).toHaveLength(14);
+    expect(gym.querySelectorAll('.gym-pair .is-long[color="#6fb6ff"]')).toHaveLength(6);
+    view.rerender(school(250, true));
+    expect(gym.querySelectorAll('.gym-waiting [data-uniform="academic"]')).toHaveLength(14);
+    expect(gym.querySelectorAll('.gym-actor[data-form="3"] .is-staff')).toHaveLength(6);
+    view.rerender(school(5_000, false));
+    const lights = gym.querySelectorAll(".gym-cheer .sport-light");
+    expect(lights.length).toBeGreaterThan(0);
+    lights.forEach((sword) => expect(sword).toHaveAttribute("color", "#6fb6ff"));
+    view.rerender(school(5_000, true));
+    const fans = [...gym.querySelectorAll(".gym-cheer")];
+    expect(fans.length).toBeGreaterThan(0);
+    for (const fan of fans) {
+      expect(fan.querySelector('[data-uniform="academic"]')).not.toBeNull();
+      expect(fan.querySelector('.is-staff [data-staff-hands="2"]')).not.toBeNull();
+    }
+  });
+
+  it("introduces printed sponsors at 2000, a new hall at 3000, LED at 5000 and the harbor at 10000", () => {
+    const initial = createInitialState(1_000);
+    const at = (activeMembers: number) => <GymScene state={{
+      ...initial, school: { ...initial.school, activeMembers }, upgrades: { ...initial.upgrades, "sponsor-contracts": 2 },
+    }} />;
+    const view = render(at(100));
+    const gym = screen.getByRole("region", { name: "Panorama della palestra" });
     expect(getGymFighterCount(100)).toBe(6);
     view.rerender(at(500));
-    expect(view.container.querySelector(".gym-stage")).toHaveClass("is-hall");
+    expect(gym.querySelector(".gym-stage")).not.toHaveClass("is-hall");
     expect(view.container.querySelectorAll(".gym-judge")).toHaveLength(2);
     expect(view.container.querySelectorAll(".gym-judge .judge-uniform")).toHaveLength(2);
     expect(view.container.querySelector(".gym-judge-card")).toBeNull();
     expect(view.container.querySelectorAll(".gym-rack")).toHaveLength(1);
     expect(screen.getByText(/^Prossimo traguardo: arena delle Onde, a 1.?000 iscritti$/)).toBeInTheDocument();
+    view.rerender(at(1_000));
+    expect(gym.querySelector(".gym-balcony, .gym-gallery")).toBeNull();
+    expect(gym.querySelectorAll("[data-waiting]")).toHaveLength(28);
+    expect(gym.querySelectorAll(".gym-floor-crest")).toHaveLength(3);
+    expect(gym.querySelector(".gym-ad, .gym-led")).toBeNull();
     view.rerender(at(2_000));
-    expect(getGymFighterCount(2_000)).toBe(10);
+    expect(getGymFighterCount(2_000)).toBe(8);
     expect(view.container.querySelectorAll(".gym-rack")).toHaveLength(2);
-    expect(view.container.querySelector(".gym-led")).not.toBeNull();
+    expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(4);
+    expect(gym.querySelectorAll(".gym-ad")).toHaveLength(2);
+    expect(gym.querySelector(".gym-led, .gym-palace")).toBeNull();
+    view.rerender(at(3_000));
+    expect(gym.querySelector(".gym-palace .gym-roof")).not.toBeNull();
+    expect(gym.querySelectorAll(".gym-ad")).toHaveLength(2);
+    expect(gym.querySelector(".gym-led, .gym-parquet")).toBeNull();
+    view.rerender(at(5_000));
+    expect(gym.querySelector(".gym-led")).not.toBeNull();
+    expect(gym.querySelector(".gym-ad, .gym-night")).toBeNull();
+    view.rerender(at(10_000));
+    expect(gym.querySelector(".gym-roof")).toBeNull();
+    for (const selector of [".gym-led", ".gym-dome", ".gym-lanterna", ".gym-signal", ".gym-firework"]) {
+      expect(gym.querySelector(selector)).not.toBeNull();
+    }
+  });
+
+  it("shows each qualified Form once, leaving out students, courses and departing instructors", () => {
+    const state = createInitialState(1_000);
+    state.school.activeMembers = 1_000;
+    state.collaborators = [{
+      id: "teacher", contactId: "c", displayName: "Teacher", joinedAt: 0,
+      assignment: "instructor", mastery: createInitialCollaboratorMastery(), rarity: "rare",
+      forms: ["form-1", "course-x", "form-2", "course-y", "form-3-long", "form-3-staff", "form-4-long"],
+      instructorForms: ["form-1", "form-2", "course-x", "course-y", "form-3-staff", "form-3-long"],
+    }];
+    const view = render(<GymScene state={state} />);
+    const logos = () => [...view.container.querySelectorAll(".gym-form-standard image")].map(el => el.getAttribute("href"));
+    expect(logos()).toEqual([1, 2, 3].map(n => `/form-assets/logos/form-${n}.png`));
+    view.rerender(<GymScene state={{ ...state, collaboratorManagement: {
+      ...state.collaboratorManagement, automaticPendingMoves: { teacher: "events" },
+    } }} />);
+    expect(logos()).toEqual([]);
+  });
+
+  it("keeps four separate, branded and refereed courts from 2000 to the final dome", () => {
+    const state = createInitialState(1_000);
+    const view = render(<GymScene state={state} />);
+    for (const activeMembers of [2_000, 3_000, 5_000, 10_000]) {
+      view.rerender(<GymScene state={{ ...state, school: { ...state.school, activeMembers } }} />);
+      const { container } = view;
+      for (const selector of [".gym-arena", ".gym-pair", ".gym-floor-crest", ".gym-judge.is-shirt", ".gym-judge.is-phone"]) {
+        expect(container.querySelectorAll(selector)).toHaveLength(4);
+      }
+      const patterns = [...container.querySelectorAll(".gym-judge pattern")].map(el => el.id);
+      expect(new Set(patterns).size).toBe(4);
+      const layout = getGymLayout(getGymStageIndex(activeMembers));
+      layout.pairSpots.forEach((x, i) => {
+        const cx = x + PAIR_GAP / 2;
+        const [left, right] = layout.judgeXs[i];
+        expect(left).toBeLessThan(cx - TAPE_RADIUS);
+        expect(right).toBeGreaterThan(cx + TAPE_RADIUS);
+      });
+      const judges = layout.judgeXs.flat().sort((a, b) => a - b);
+      judges.slice(1).forEach((x, i) => expect(x - judges[i]).toBeGreaterThan(30));
+    }
+    const { frame } = getGymLayout(getGymStageIndex(10_000));
+    const aperture = view.container.querySelector("#gym-aperture")!;
+    expect(Number(aperture.getAttribute("ry")) * 2).toBe(frame.h / 4);
   });
 
   it("writes only the «OH!» in the Scuola's bouts, the technique names in the tournaments", () => {
@@ -61,18 +275,18 @@ describe("GymScene", () => {
     expect(school.container.querySelector(".fd-oh")).toHaveTextContent("OH!");
   });
 
-  it("sends each pair to the rack on its own side from the championship", () => {
+  it("sends pairs to the nearest rack as soon as the second one is installed", () => {
     const onde = getGymLayout(GYM_STAGES.findIndex((stage) => stage.name === "Arena delle Onde"));
     expect(onde.racks).toEqual([1, -1]);
-    expect(onde.pairSpots.map((_, pair) => getRackSide(onde, pair))).toEqual([1, 1, 1]);
+    expect(onde.pairSpots.map((_, pair) => getRackSide(onde, pair))).toEqual([1, -1, 1]);
     const championship = getGymLayout(GYM_STAGES.findIndex((stage) => stage.name === "Arena da Campionato"));
-    // Central, inner left, inner right, outer left, outer right.
-    expect(championship.pairSpots.map((_, pair) => getRackSide(championship, pair))).toEqual([1, -1, 1, -1, 1]);
+    expect(championship.pairSpots.map((_, pair) => getRackSide(championship, pair))).toEqual([-1, 1, -1, 1]);
   });
 
   it("raises the chequered card on the phone judge, white and yellow on the one in the blue T-shirt", () => {
     const view = render(<GymReferees card={{ id: 1, card: "style" }} />);
-    expect(view.container.querySelector(".gym-judge.is-phone .gym-judge-card rect")).toHaveAttribute("fill", "url(#gym-checker)");
+    const pattern = view.container.querySelector(".gym-judge.is-phone pattern")!;
+    expect(view.container.querySelector(".gym-judge.is-phone .gym-judge-card rect")).toHaveAttribute("fill", `url(#${pattern.id})`);
     expect(view.container.querySelector(".gym-judge.is-shirt .gym-judge-card")).toBeNull();
     view.rerender(<GymReferees card={{ id: 2, card: "yellow" }} />);
     expect(view.container.querySelector(".gym-judge.is-shirt .gym-judge-card rect")).toHaveAttribute("fill", "#ffd166");
@@ -106,8 +320,7 @@ describe("GymScene", () => {
     let free = false;
     const rack = { claim: () => free, release: vi.fn() };
     const view = render(
-      <GymRackSwap id={7} homes={[170, 232]} profiles={[{ uniform: "initiate", form: 2 }, { uniform: "novice", form: 1 }]}
-        sabers={[["#4aa8ff", "#ffd166"], ["#6bf0b0", "#d4aeff"]]} rack={rack} onDone={onDone} />,
+      <GymRackSwap id={7} homes={[170, 232]} from={from} to={to} rack={rack} onDone={onDone} />,
     );
     expect(view.container.querySelectorAll(".gym-walker")).toHaveLength(2);
     // It appears on its own spot, then walks: never drawn straight at the rack.
@@ -126,11 +339,12 @@ describe("GymScene", () => {
     free = true;
     run(12);
     expect(onDone).toHaveBeenCalledWith(7);
-    expect(walker().querySelector('[data-uniform="initiate"]')).not.toBeNull();
+    expect(walker().querySelector('[data-uniform="academic"]')).not.toBeNull();
     expect(rack.release).toHaveBeenCalledWith(7);
-    const blades = view.container.querySelectorAll(".gym-walker-blade .sport-light.is-long");
-    expect(blades[0]).toHaveAttribute("color", "#ffd166");
-    expect(blades[1]).toHaveAttribute("color", "#d4aeff");
+    expect(walker().querySelector(".sport-light.is-staff")).toHaveAttribute("color", "#ffd166");
+    const twins = view.container.querySelectorAll(".sport-light.is-dual");
+    expect(twins).toHaveLength(2);
+    twins.forEach((sword) => expect(sword).toHaveAttribute("color", "#ff52cc"));
     vi.useRealTimers();
   });
 
@@ -138,7 +352,7 @@ describe("GymScene", () => {
     vi.useFakeTimers();
     const rack = { claim: () => true, release: vi.fn() };
     const view = render(
-      <GymRackSwap id={8} homes={[-50, 12]} sabers={[["#4aa8ff", "#ffd166"], ["#6bf0b0", "#d4aeff"]]} rack={rack} onDone={vi.fn()} side={-1} />,
+      <GymRackSwap id={8} homes={[-50, 12]} from={from} to={to} rack={rack} onDone={vi.fn()} side={-1} />,
     );
     const walkers = () => [...view.container.querySelectorAll<HTMLElement>(".gym-walker")].map((walker) => Number(walker.style.getPropertyValue("--dx")));
     for (let step = 0; step < 5; step += 1) act(() => vi.advanceTimersByTime(7_000));

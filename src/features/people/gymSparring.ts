@@ -27,8 +27,8 @@ export interface SparPace {
 }
 
 // 13/10: between concepts A2 «Moderato» and A1 «Vivace», a little livelier than A2.
-// The central pair (the real bouts, with the cut) spars a little over 40% of the
-// time, the side pairs (soft exchanges) about a fifth.
+// Even with four refereed arenas, the main bout has the shorter rest.
+// The longer pauses on the other courts keep the foreground readable.
 export const CENTRAL_PACE: SparPace = { idleMinMs: 2_500, idleSpanMs: 3_000, chance: 0.65 };
 export const SIDE_PACE: SparPace = { idleMinMs: 4_000, idleSpanMs: 5_000, chance: 0.4 };
 const BOUT_MIN_MS = 2_500;

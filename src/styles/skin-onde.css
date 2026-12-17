@@ -743,6 +743,8 @@
 
 :root[data-theme="dark"] .gym-scene {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   margin: 14px 0 4px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -750,23 +752,41 @@
   background: var(--surface-muted);
 }
 
-:root[data-theme="dark"] .gym-scene {
-  container-type: inline-size;
+/* Narrow screens pan over the same stage. All the layers scale together,
+   so the centre of a clash still lands on the two blades. */
+.gym-pan {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3a7389 #020915;
+  background: #020915;
 }
 
-/* --s: CSS px per scene unit, the scale of the backdrops' viewBox (-180 0 1000 180)
-   with xMidYMid meet in a 170 px band. Layers (GymLayers.tsx) are placed with it. */
 .gym-stage {
-  /* The frame (GymScene sets it): the palestra is -180 0 1000 180, the
-     palazzetto -420 -40 1480 230 in the same band, so everything gets smaller. */
-  --vb-cx: 320;
-  --vb-cy: 90;
-  --vb-w: 1000;
-  --vb-h: 180;
-  --s: min(calc(100cqw / var(--vb-w)), calc(170px / var(--vb-h)));
+  --kit-edge: #8d9297;
+  --kit-light: #ffd798;
+  --s: clamp(var(--min-unit, 1px), 100cqw / var(--vb-w), 1.45px);
   position: relative;
-  height: 170px;
+  min-width: calc(var(--vb-w) * var(--s));
+  height: calc(var(--vb-h) * var(--s));
   overflow: hidden;
+}
+
+.gym-stage[data-wings] {
+  --min-unit: .9px;
+}
+
+/* On phones open on an entire bout and its two judges. */
+@container (max-width: 380px) {
+  .gym-stage.is-group {
+    --min-unit: clamp(.9px, 100cqw / 277, 1.1px);
+  }
+}
+
+.gym-stage.is-hall {
+  --min-unit: .85px;
+  --kit-light: #9ce7fc;
+  --kit-edge: #87a7be;
 }
 
 .gym-backdrop {
@@ -780,7 +800,7 @@
 .gym-layer {
   position: absolute;
   left: calc(50% + (var(--x) - var(--vb-cx)) * var(--s));
-  top: calc(85px + (var(--y) - var(--vb-cy)) * var(--s));
+  top: calc(50% + (var(--y) - var(--vb-cy)) * var(--s));
   width: calc(var(--w) * var(--s));
   height: calc(var(--h) * var(--s));
   pointer-events: none;
@@ -813,29 +833,66 @@
   font-size: 12px;
 }
 
-.gym-window { fill: rgb(108 211 214 / 18%); }
-.gym-window-frame { fill: none; stroke: #0a3a57; stroke-width: 3; }
-.gym-door { fill: #04263f; }
-.gym-floor { fill: #06283f; }
-.gym-floor-lines { fill: none; stroke: #0e4563; stroke-width: 1.5; }
-.gym-mat { fill: #177c89; }
+.gym-pan-hint { display: none; }
+.gym-pan[data-scroll] + figcaption .gym-pan-hint {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 5px;
+  color: #a4d5e0;
+  font-size: 12px;
+}
+.gym-pan[data-scroll] + figcaption span { flex-basis: 100%; }
 
-.gym-arena { fill: #1b8f9b; stroke: #e6f4f1; stroke-width: 1.6; }
-
-/* Sala in affitto: one bulb swaying on its wire. */
 .gym-bulb { transform-origin: 50% 0; animation: gym-bulb 5s ease-in-out infinite alternate; }
-.gym-bulb-wire { fill: none; stroke: #021e33; stroke-width: 1.5; }
-.gym-bulb-shade { fill: #021e33; }
-.gym-bulb-glow { fill: #fff3d0; filter: drop-shadow(0 0 5px #ffe2a8); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .gym-bulb .gym-emission {
+    animation: gym-flicker 8.7s linear infinite;
+  }
+}
+@keyframes gym-flicker {
+  0%, 15%, 17.1%, 19.7%, 22%, 72%, 75.5%, 100% { opacity: 1; }
+  15.8% { opacity: .73; }
+  20.4% { opacity: .88; }
+  73% { opacity: .79; }
+}
+
+.gym-glint { animation: gym-glint 6s ease-in-out infinite; }
+@keyframes gym-glint {
+  0%, 42%, 65%, 100% { opacity: .14; }
+  52% { opacity: .95; }
+}
+.gym-exit { filter: drop-shadow(0 0 3px #19ff80); }
+.gym-waiting { --kit-edge: #94a5ad; --kit-light: #92c3d6; }
+.gym-onlooker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gym-watch 5.3s ease-in-out infinite;
+}
+@keyframes gym-watch {
+  45% { transform: rotate(1.3deg) scaleY(.988); }
+}
+.gym-motes { opacity: .8; animation: gym-dust 9s ease-in-out infinite alternate; }
+.gym-motes + .gym-motes { animation-duration: 13s; animation-delay: -8s; }
+@keyframes gym-dust {
+  from { transform: translate(-4px, -6px); opacity: .42; }
+  to { transform: translate(7px, 10px); opacity: .94; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gym-stage * { animation: none !important; transition: none !important; }
+}
 
 /* Palazzetto: trusses, side stands, two lamps sweeping the Arena. */
-.gym-truss { fill: none; stroke: #2a6f8f; stroke-width: 2.5; }
-.gym-tiers rect { fill: #05304b; stroke: #0b4565; stroke-width: 1; }
-.gym-lamp { fill: #fbf1dc; filter: drop-shadow(0 0 6px #fbf1dc); }
-.gym-sweep { animation: gym-sweep 9s ease-in-out infinite alternate; }
+.gym-sweep { transform-origin: 0 0; animation: gym-sweep 9s ease-in-out infinite alternate; }
 
 
 /* The two judges: the card exists only while it is raised. */
+.gym-stage[data-multiple-judges] .gym-judge {
+  transform: scale(.87);
+  transform-origin: 50% calc(100% - 4 * var(--s));
+  opacity: .9;
+}
 .gym-judge-ink { fill: #021e33; stroke: var(--kit-light, #508198); stroke-width: .55; }
 .gym-judge-limb { fill: none; stroke: #021e33; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .gym-judge-phone { fill: #021e33; stroke: #6cd3d6; stroke-width: 1; filter: drop-shadow(0 0 2px #6cd3d6); }
@@ -849,7 +906,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform-origin: calc(50% + (var(--home-x) - var(--vb-cx)) * var(--s)) calc(85px + (150 - var(--vb-cy)) * var(--s));
+  transform-origin: calc(50% + (var(--home-x) - var(--vb-cx)) * var(--s)) calc(50% + (150 - var(--vb-cy)) * var(--s));
   transform: translate(calc(var(--dx, 0) * var(--s)), calc(var(--dy, 0) * var(--s))) scale(var(--k, 1));
   transition: transform var(--walk-ms, 0ms) linear, opacity 0.8s linear;
 }
@@ -865,32 +922,20 @@
 .judge-head-up { opacity: 0; animation: judge-head-up 2.5s steps(1, end) both; }
 .judge-finger { animation: judge-finger 2.5s linear both; }
 .judge-screen { animation: judge-screen 2.5s linear both; }
-.gym-rack rect { fill: #04263f; }
-.gym-crowd { fill: #04263f; }
-.gym-trophies { fill: #f0b85a; }
-.gym-banner path { fill: #0a1f33; stroke: #f0b85a; stroke-width: 2; stroke-linejoin: round; }
-
-/* The hall (GymHallScenery.tsx, 14/10 «Luci da evento»): darker, the fans a still
-   silhouette with a rim of light; the row behind the mat without rim, so the
-   athletes read first. */
-.gym-stage.is-hall .gym-tiers rect { fill: #03192a; stroke: #082f48; }
-.gym-stage.is-hall .gym-crowd { fill: #010c16; }
-.gym-stage.is-hall .gym-crowd circle { stroke: #164a68; stroke-width: 0.8; }
-.gym-stage.is-hall .gym-crowd-front circle { stroke: none; }
-.gym-stage.is-hall .gym-floor { fill: #041f33; }
-.gym-stage.is-hall .gym-truss { stroke: #1f5a78; }
-.gym-order-banner path { fill: #07090b; stroke: #d9e2e8; stroke-linejoin: round; }
 .gym-led-band { fill: #021220; }
 /* The band scrolls by one strip and loops; «Riduci animazioni» stops it on the first frame. */
 .gym-led-scroll { animation: gym-led-scroll linear infinite; }
 @keyframes gym-led-scroll { to { transform: translateX(var(--led-shift)); } }
-.gym-camera path { fill: none; stroke: #2a6f8f; stroke-width: 1.4; }
-.gym-camera rect { fill: #021e33; stroke: #2a6f8f; stroke-width: 0.8; }
-/* Stadio delle Onde: the Lanterna turns, fireworks now and then. */
-.gym-lantern-beam { transform-origin: 50% 50%; animation: gym-lantern 6s linear infinite; }
-.gym-firework { opacity: 0; transform-origin: 50% 50%; animation: gym-burst 5.2s ease-out infinite; }
-.gym-firework.is-b { animation-duration: 6.4s; animation-delay: -2.6s; }
-.gym-firework.is-c { animation-duration: 7.3s; animation-delay: -4.9s; }
+/* Il faro ruota sul proprio asse. I fuochi ricadono oltre il bordo della tribuna. */
+.gym-lantern-beam { transform-origin: 0 0; animation: gym-lantern 7s linear infinite; }
+.gym-firework { opacity: .8; transform-origin: 0 0; animation: gym-burst 8s linear infinite; }
+.gym-signal, .gym-projection {
+  transform-origin: 0 0;
+  animation: gym-signal 6.5s ease-in-out infinite alternate;
+}
+/* Compensa l'inclinazione del fascio per mantenere lo stemma in proporzione. */
+.gym-projection { animation-direction: alternate-reverse; }
+@keyframes gym-signal { from { transform: skewX(50deg); } to { transform: skewX(-50deg); } }
 .gym-fighter:where(:not(.has-uniform)) circle:where(:not(.sport-light *)) { fill: #021e33; }
 .gym-fighter:where(:not(.has-uniform)) path:where(:not(.sport-light *)) { fill: none; stroke: #021e33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -913,25 +958,28 @@
   transition: transform var(--gym-move, 300ms) ease-out;
 }
 
+.gym-actor::before {
+  content: "";
+  position: absolute;
+  left: calc(50% + (var(--actor-x) - var(--vb-cx) - 19) * var(--s));
+  top: calc(50% + (147.6 - var(--vb-cy)) * var(--s));
+  width: calc(38 * var(--s));
+  height: calc(4.8 * var(--s));
+  border-radius: 50%;
+  background: #06091185;
+}
+
 /* Weight shift on the bottom centre of the figure, as the old fill-box pivot. */
 .gym-breath {
   position: absolute;
   inset: 0;
-  transform-origin: calc(50% + (var(--pivot-x) - var(--vb-cx)) * var(--s)) calc(85px + (150 - var(--vb-cy)) * var(--s));
+  transform-origin: calc(50% + (var(--pivot-x) - var(--vb-cx)) * var(--s)) calc(50% + (150 - var(--vb-cy)) * var(--s));
   animation: gym-breathe-layer 3.4s ease-in-out infinite;
-}
-
-.gym-light {
-  animation: gym-beam 6s ease-in-out infinite alternate;
 }
 
 /* The Arena final (FinalArena) still draws its athletes in one SVG. */
 .gym-step {
   transition: transform var(--gym-move, 300ms) ease-out;
-}
-
-.gym-light + .gym-light {
-  animation-delay: -3s;
 }
 
 /* In a bout the stance is set by the footwork, and the blades burn brighter. */
@@ -954,7 +1002,7 @@
 }
 
 @keyframes gym-bulb { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
-@keyframes gym-sweep { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes gym-sweep { from { transform: skewX(-19deg); } to { transform: skewX(19deg); } }
 @keyframes gym-lantern {
   0% { transform: scaleX(1); opacity: 1; }
   25% { transform: scaleX(0.05); opacity: 0.2; }
@@ -963,10 +1011,12 @@
   100% { transform: scaleX(1); opacity: 1; }
 }
 @keyframes gym-burst {
-  0% { opacity: 0; transform: scale(0.2); }
-  4% { opacity: 1; }
-  22% { opacity: 0.9; transform: scale(1); }
-  34%, 100% { opacity: 0; transform: scale(1.12); }
+  0% { opacity: 0; transform: translateY(36px) scale(.03); }
+  3% { opacity: 1; transform: scale(.13); }
+  9% { opacity: 1; transform: scale(.83); }
+  18% { opacity: .93; transform: translateY(5px) scale(1.09); }
+  25% { opacity: .58; transform: translateY(11px) scale(1.19); }
+  36%, 100% { opacity: 0; transform: translateY(28px) scale(1.28); }
 }
 @keyframes gym-walk {
   0% { opacity: 1; }
@@ -1014,11 +1064,6 @@
 
 @keyframes gym-saber-core {
   from { opacity: 0.82; }
-  to { opacity: 1; }
-}
-
-@keyframes gym-beam {
-  from { opacity: 0.75; }
   to { opacity: 1; }
 }
 

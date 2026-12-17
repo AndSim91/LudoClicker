@@ -1,58 +1,46 @@
 import { GYM_STAGES } from "../../content/gymStages";
+import type { GymBox } from "./gymBox";
 
-/**
- * Layout of the gym by stage (concepts of 14/10). From the Palazzetto on the scene is
- * the hall; `hallLevel` counts the hall's stages: 0 Palazzetto («Luci da evento»),
- * 1 Arena delle Onde, 2 Arena da Campionato, 3 Palasport, 4 Stadio delle Onde.
- * Each level keeps everything of the one before.
- */
-
-export const HALL_STAGE = GYM_STAGES.findIndex((stage) => stage.name === "Palazzetto");
-
-export const HALL_LEVEL = { palazzetto: 0, onde: 1, championship: 2, palasport: 3, stadium: 4 } as const;
-
-/** The rack on the right (1, as always) or its mirror on the left (-1), x → 640 − x. */
 export type RackSide = 1 | -1;
 export const mirrorX = (x: number, side: RackSide) => (side > 0 ? x : 640 - x);
-
-/** Lamp x and aim x of the lights sweeping the Arena. */
-type Sweep = [number, number];
+export const PAIR_GAP = 62;
+export const TAPE_RADIUS = 78;
 
 export interface GymLayout {
-  /** -1 below the Palazzetto. */
-  hallLevel: number;
-  /** Left athlete's x of each pair, central pair first (the refereed bout). */
+  threshold: number;
+  venue: "room" | "academy" | "hall";
+  frame: GymBox;
   pairSpots: number[];
-  /** The Style judge (seated, phone) and the standing referee. */
-  judgeXs: [number, number];
-  mat: { x: number; w: number };
-  /** The row of fans right behind the mat (from the Arena e giudici). */
-  front: { x: number; heads: number };
-  sweeps: Sweep[];
+  judgeXs: [number, number][];
   racks: RackSide[];
 }
 
-export const PAIR_GAP = 62;
-const SWEEPS: Sweep[] = [[60, 300], [580, 340]];
+// La scala è comune a tribune, pavimento, atleti e scintille. Il centro
+// dell'inquadratura resta sull'arena principale anche a tetto aperto.
+function frame(width: number, top: number, bottom = 200): GymBox {
+  return { x: 320 - width / 2, y: top, w: width, h: bottom - top };
+}
 
 export function getGymLayout(stage: number): GymLayout {
-  const hallLevel = stage >= HALL_STAGE ? stage - HALL_STAGE : -1;
-  const championship = hallLevel >= HALL_LEVEL.championship;
+  const { threshold } = GYM_STAGES[stage];
+  const hall = threshold >= 3_000;
+  const academy = threshold >= 500;
+  const wide = threshold >= 2_000;
+  // Due arene per lato. I giudici distano 7 unità dal nastro, lasciando
+  // libero il passaggio tra campi adiacenti e quello alle rastrelliere.
+  const centres = wide ? [215, 425, 5, 635] : threshold >= 100 ? [320, 120, 520] : [320];
   return {
-    hallLevel,
-    pairSpots: championship ? [290, 110, 470, -50, 630] : [290, 170, 408],
-    judgeXs: championship ? [225, 418] : [100, 550],
-    mat: championship ? { x: -80, w: 810 } : { x: 140, w: 360 },
-    front: championship ? { x: -96, heads: 35 } : { x: 56, heads: 22 },
-    sweeps: hallLevel >= HALL_LEVEL.stadium
-      ? [[-395, 300], [1035, 340], [-395, 200], [1035, 440]]
-      : hallLevel >= HALL_LEVEL.palasport ? [...SWEEPS, [-200, 230], [840, 410]] : SWEEPS,
-    racks: hallLevel >= HALL_LEVEL.onde ? [1, -1] : [1],
+    threshold,
+    venue: hall ? "hall" : academy ? "academy" : "room",
+    frame: threshold >= 10_000 ? frame(1440, -154, 210)
+      : hall ? frame(1440, threshold >= 5_000 ? -110 : -84, 210)
+        : threshold >= 1_000 ? frame(1340, -34) : academy ? frame(1120, -34) : frame(1000, 0, 192),
+    pairSpots: centres.map((cx) => cx - PAIR_GAP / 2),
+    judgeXs: wide ? centres.map((cx) => [cx - 85, cx + 85]) : [[220, 420]],
+    racks: threshold >= 1_000 ? [1, -1] : [1],
   };
 }
 
-/** From the championship each pair changes blades at the rack on its own side; before, all go right. */
 export function getRackSide(layout: GymLayout, pair: number): RackSide {
-  const spot = layout.pairSpots[pair] ?? 0;
-  return layout.hallLevel >= HALL_LEVEL.championship && spot + PAIR_GAP / 2 < 320 ? -1 : 1;
+  return layout.racks.length > 1 && layout.pairSpots[pair] + PAIR_GAP / 2 < 320 ? -1 : 1;
 }

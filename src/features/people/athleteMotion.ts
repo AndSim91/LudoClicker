@@ -1,4 +1,4 @@
-import { getFormDefinition } from "../../content/forms";
+import { BRANCH_FORM_IDS, getFormDefinition } from "../../content/forms";
 import { getAthleteWeapon } from "../../game/athleteStats";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { getHighestFormLevel } from "../../game/formulas";
@@ -14,6 +14,15 @@ export interface AthleteProfile {
 }
 export type PairProfiles = [AthleteProfile, AthleteProfile];
 export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };
+
+// In allenamento libero si usa la Forma più avanzata conosciuta sul primo
+// ramo preferito praticabile. Le Forme 6 e 7 sono comuni ai tre rami.
+export function practiceProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences: readonly FormBranch[] = []): AthleteProfile {
+  const preferred = preferences.find((branch) => BRANCH_FORM_IDS[branch]?.some((form) => forms.includes(form)));
+  if (!preferred) return athleteProfile(forms, id, course, preferences);
+  const known = forms.filter((form) => form === "form-6" || form === "form-7" || BRANCH_FORM_IDS[preferred].includes(form));
+  return { uniform: athleteUniform(forms, id, course), form: getHighestFormLevel(known) as MotionForm, branch: preferred };
+}
 
 // X e Y cambiano il percorso, ma non sono Forme numeriche. A lezione prevale
 // la Forma in studio, anche quando si riparte da un altro ramo.

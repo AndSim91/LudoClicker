@@ -11,8 +11,8 @@ import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
  * Scene units: a band 128 tall (y 50–178, feet at 150), as wide as the panel.
  */
 
-/** Students on the mat by gym stage (gymStages.ts): 1, 2, 3, 4, 6, then 8 from the palazzetto on. */
-export const INSTRUCTOR_SCENE_CAPS = [1, 2, 3, 4, 6, 8, 8, 8, 8, 8] as const;
+/** Students on the mat by gym stage (gymStages.ts): 1, 2, 3, 4, 6, then 8 from 500 members on. */
+export const INSTRUCTOR_SCENE_CAPS = [1, 2, 3, 4, 6, 8] as const;
 /** In a narrow panel (under 400 units) two rows of two at most. */
 export const NARROW_SCENE_UNITS = 400;
 export const SCENE_TOP = 50;
@@ -50,7 +50,7 @@ export function getKataLevel(coverage: readonly FormId[]): KataLevel {
 }
 
 export function getSceneStudentCount(studentsInCourses: number, activeMembers: number, narrow: boolean): number {
-  const cap = INSTRUCTOR_SCENE_CAPS[getGymStageIndex(activeMembers)];
+  const cap = INSTRUCTOR_SCENE_CAPS[Math.min(getGymStageIndex(activeMembers), INSTRUCTOR_SCENE_CAPS.length - 1)];
   return Math.max(0, Math.min(studentsInCourses, cap, narrow ? 4 : 8));
 }
 

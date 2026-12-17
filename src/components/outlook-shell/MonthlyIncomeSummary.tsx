@@ -105,7 +105,7 @@ export function MonthlyIncomeSummary({ state: stateOverride }: { state?: GameSta
           ) : null}
           {sponsors > 0 ? (
             <div>
-              <dt>Sponsor della fascia LED</dt>
+              <dt>Sponsor della palestra</dt>
               <dd>{formatWholeCurrency(sponsors)}</dd>
             </div>
           ) : null}

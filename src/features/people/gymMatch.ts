@@ -1,5 +1,5 @@
 /**
- * The match on the gym's central Arena (Modalità Onde, decisions of 06/10). After
+ * Each refereed match in the gym (Modalità Onde). After
  * a cut, now and then, a judge raises a card: the chequered Style card (10%), the
  * white or the yellow one (10% together). The scoreboard left the hall on 14/10, so
  * the cards no longer move a score.

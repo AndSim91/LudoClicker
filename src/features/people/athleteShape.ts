@@ -40,6 +40,12 @@ export interface AthleteShape {
   tail?: string;
 }
 
+/** Un atleta in attesa può stare a mani libere, anche seduto a terra. */
+export type FigurePose = Pick<AthletePose, "head" | "arms" | "joined" | "staffCenter" | "stance"> & {
+  blade?: AthletePose["blade"];
+  seat?: "crossed" | "knee-up";
+};
+
 /** Torso and legs, standing on x. */
 export const athleteBody = (x: number, stance = 8, neck = 104) =>
   `M${x} ${neck} L${x} 128 M${x} 128 L${x - stance} 150 M${x} 128 L${x + stance + 1} 150`;

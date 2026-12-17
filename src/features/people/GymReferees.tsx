@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { GymLayer } from "./GymLayers";
 import type { GymCard } from "./gymMatch";
 import { JudgeFigure } from "./JudgeFigure";
@@ -10,10 +10,10 @@ export interface RaisedCard {
   card: GymCard;
 }
 
-const CARD_FILL: Record<GymCard, string> = { style: "url(#gym-checker)", white: "#f5f3ee", yellow: "#ffd166" };
+const CARD_FILL = { white: "#f5f3ee", yellow: "#ffd166" };
 
 /**
- * One of the two judges at the edge of the Arena (from 500 iscritti). The one
+ * One of the two judges at the edge of the Arena (from 250 iscritti). The one
  * with the phone sits on a chair and raises the chequered Style card, the other
  * stands and raises the white or the yellow card. Both wear blue. A
  * card exists only while it is raised. The figure comes from judgeShape.ts.
@@ -31,6 +31,7 @@ function GymJudge({
   reading?: boolean;
   raised?: RaisedCard;
 }) {
+  const checker = `gym-checker-${useId()}`;
   // Both face the Arena: the phone judge is on the left, the other on the right.
   const f = kind === "phone" ? 1 : -1;
   // A raised Style card wins: the judge reads Servizio again once it is down.
@@ -40,7 +41,7 @@ function GymJudge({
   return (
     <GymLayer box={{ x: x - 26, y: 66, w: 52, h: 88 }} className={`gym-judge is-${kind}`}>
       {kind === "phone" ? (
-        <pattern id="gym-checker" width={6} height={6} patternUnits="userSpaceOnUse">
+        <pattern id={checker} width={6} height={6} patternUnits="userSpaceOnUse">
           <rect width={6} height={6} fill="#ffd166" />
           <rect width={3} height={3} fill="#111417" />
           <rect x={3} y={3} width={3} height={3} fill="#111417" />
@@ -63,7 +64,7 @@ function GymJudge({
           style={{ transformOrigin: `${sx}px ${sy}px`, "--down": `${75 * f}deg` } as CSSProperties}
         >
           <path className="gym-judge-limb" d={`M${sx} ${sy} L${sx + 12 * f} ${sy - 14} L${sx + 14 * f} ${sy - 26}`} />
-          <rect x={sx + (f > 0 ? 7 : -21)} y={sy - 39} width={14} height={13} fill={CARD_FILL[raised.card]} className="gym-judge-cardface" />
+          <rect x={sx + (f > 0 ? 7 : -21)} y={sy - 39} width={14} height={13} fill={raised.card === "style" ? `url(#${checker})` : CARD_FILL[raised.card]} className="gym-judge-cardface" />
         </g>
       ) : null}
     </GymLayer>
@@ -76,7 +77,7 @@ export function GymReferees({
   reading = false,
   xs = [100, 550],
 }: {
-  /** Where the two judges stand: next to the central Arena, closer at the championship. */
+  /** Where the two judges stand: on either side of this Arena. */
   xs?: [number, number];
   card?: RaisedCard;
   styleJudgeUp?: boolean;

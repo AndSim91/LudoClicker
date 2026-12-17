@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose, type Point } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose, type FigurePose, type Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
@@ -150,11 +150,25 @@ export function TuckedTrousers({ x, facing }: { x: number; facing: 1 | -1 }) {
   );
 }
 
+/** Le ginocchia passano davanti all'orlo della tunica, sotto le mani. */
+function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: NonNullable<FigurePose["seat"]> }) {
+  const raised = seat === "knee-up";
+  return (
+    <g transform={`translate(${x} 0) scale(${facing} 1)`} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-5 129L-13 128L6 133" fill="none" stroke="#15151c" strokeWidth="7" />
+      <path d={raised ? "M4 132L13 121L21 133" : "M5 129L13 128L-6 133"}
+        fill="none" stroke={SHIRT} strokeWidth="7" />
+      <path d={raised ? "M3 134l5 1M20 135h6" : "M-9 134l-4-1M8 134l4-1"} stroke="#eef3f6" strokeWidth="2.2" />
+      <LudoLogo x={raised ? 18 : 1} y={raised ? 128 : 131} h={6.5} angle={raised ? -33 : 76} />
+    </g>
+  );
+}
+
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
 export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinColor, alternate }: {
   x: number;
   facing: 1 | -1;
-  shape: AthletePose;
+  shape: FigurePose;
   uniform: AthleteUniform;
   body?: FighterBody;
   rolling?: boolean;
@@ -164,12 +178,12 @@ export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinCo
   const [hx, hy] = shape.head;
   const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
-  const [bx, by, tx, ty] = shape.blade;
-  const twin = twinColor && alternate !== undefined
-    ? { color: twinColor, facing, alternate, angle: Math.atan2(tx - bx, by - ty) * 180 / Math.PI } : undefined;
+  const blade = shape.blade;
+  const twin = twinColor && alternate !== undefined && blade
+    ? { color: twinColor, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
   return (
-    <g className="athlete-figure">
-      {body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
+    <g className="athlete-figure" transform={shape.seat ? "translate(0 14)" : undefined}>
+      {shape.seat ? null : body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
         <g className={body ? undefined : "athlete-step"}>
           <Trousers x={x} stance={shape.stance} />
         </g>
@@ -182,6 +196,7 @@ export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinCo
             <AthleteTop x={x} uniform={uniform} facing={facing} freeArm={!twin && shape.arms.length === 1} twinColor={twinColor} />
           </g>
         </g>
+        {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}
       </AthleteArms>
       <g className={body ? undefined : "athlete-torso"}>
         <circle className="athlete-head" cx={hx} cy={hy} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".55" />

@@ -121,7 +121,7 @@
   }
   .gym-pair .gym-breath[data-motion] {
     --unit: var(--s);
-    transform-origin: calc(50% + (var(--actor-x) - var(--vb-cx)) * var(--s)) calc(85px + (122 - var(--vb-cy)) * var(--s));
+    transform-origin: calc(50% + (var(--actor-x) - var(--vb-cx)) * var(--s)) calc(50% + (122 - var(--vb-cy)) * var(--s));
   }
   :root:not(.reduce-motion) .gym-pair [data-motion="roll"] { animation-name: form-roll; }
   :root:not(.reduce-motion) .gym-pair [data-motion] .athlete-step {

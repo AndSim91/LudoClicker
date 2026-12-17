@@ -1,4 +1,18 @@
 import type { FormBranch } from "../../game/types";
+import { GYM_SABER_COLORS, type GymRarity } from "../../content/gymStages";
+import type { AthleteUniform } from "./athleteUniform";
+
+const STUDENT_BLADES = [GYM_SABER_COLORS.common, GYM_SABER_COLORS.rare, "#ff52cc", "#f7fcff"];
+
+/** La precedenza è della divisa. Anche un leggendario prima di Y ha la luce blu. */
+export function trainingBlade(uniform: AthleteUniform, rarity: GymRarity, id: string): string {
+  if (uniform === "novice" || uniform === "initiate") return GYM_SABER_COLORS.common;
+  if (rarity === "legendary" || rarity === "secret-legendary") return GYM_SABER_COLORS[rarity];
+  // Indipendente dal colore della tunica, stabile durante scambi e cambi di turno.
+  let seed = 0;
+  for (const char of id) seed = (Math.imul(seed, 16777619) ^ char.charCodeAt(0)) >>> 0;
+  return STUDENT_BLADES[seed % STUDENT_BLADES.length];
+}
 
 // Dal centro della presa alla punta, in unità della palestra. Sul bastone
 // la misura vale per ciascuna estremità. La luce inizia oltre l'elsa.
