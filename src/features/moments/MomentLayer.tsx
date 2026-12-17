@@ -10,6 +10,8 @@ import { FinaleScene } from "./FinaleScene";
 import { CthulhuBattle } from "../tournaments/CthulhuBattle";
 import { FoundationArt } from "./foundation/FoundationArt";
 import { foundationDuration } from "./foundation/sequence";
+import { InflationArt } from "./inflation/InflationArt";
+import { inflationImpact } from "./inflation/sequence";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
 import { NationalArt } from "./national/NationalArt";
@@ -41,8 +43,6 @@ const OUTLOOK_ICONS: Record<TimedContent["kind"], IconName> = {
   cthulhu: "trophy",
 };
 
-/** Lama di Luce letterhead: three crossed blades, green, white and red. */
-const DECREE_BLADES = [["is-green", -32], ["is-red", 32], ["is-white", 0]] as const;
 const SPORT_SWORD_LABEL = "Spada per combattimento sportivo";
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
@@ -50,35 +50,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
   if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} />;
   if (content.kind === "council") return <CouncilArt content={content} finished={finished} />;
   if (content.kind === "legendary") return <LegendaryArt content={content} finished={finished} />;
-  if (content.kind === "inflation") {
-    return (
-      <div className="moment-art moment-decree" aria-hidden="true">
-        <div className="moment-decree-sheet">
-          <span className="moment-decree-logo">
-            <svg viewBox="0 0 80 80">
-              {DECREE_BLADES.map(([color, angle]) => (
-                <g key={color} className={color} transform={`rotate(${angle} 40 46)`}>
-                  <rect className="moment-decree-blade" x="37" y="5" width="6" height="41" rx="3" />
-                  <rect className="moment-decree-guard" x="32" y="46" width="16" height="3.5" rx="1.5" />
-                  <rect className="moment-decree-grip" x="37.5" y="49.5" width="5" height="15" rx="1.5" />
-                  <circle className="moment-decree-guard" cx="40" cy="66" r="2.6" />
-                </g>
-              ))}
-            </svg>
-            LAMA DI LUCE
-          </span>
-          <strong className="moment-decree-title">{content.title}</strong>
-          <p className="moment-decree-body">{content.body}</p>
-          <div className="moment-decree-price">
-            <span>{SPORT_SWORD_LABEL}</span>
-            <s>{content.oldPrice}</s>
-            <b>{content.newPrice}</b>
-          </div>
-          <span className="moment-decree-stamp">{content.increase}</span>
-        </div>
-      </div>
-    );
-  }
+  if (content.kind === "inflation") return <InflationArt content={content} finished={finished} />;
   if (content.kind === "chronicles") return <ChroniclesArt finished={finished} />;
   if (content.kind === "social") return <SocialArt followers={content.followers} finished={finished} />;
   if (content.kind === "gadget") return <GadgetArt finished={finished} />;
@@ -129,6 +101,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
   // acceso, prima del ruggito, mantenendo la scena intera per i vecchi salvataggi.
   const offset = content.kind === "cthulhu" && content.battle.timings ? 2100 : 0;
   const duration = content.kind === "foundation" ? foundationDuration(content.number)
+    : content.kind === "inflation" ? inflationImpact(content.rate).durationMs
     : content.kind === "tappa" ? TAPPA_ONE_DURATION_MS : MOMENT_DURATION_MS - offset;
   useLayoutEffect(() => {
     if (!offset || !layer.current?.getAnimations) return;
@@ -165,7 +138,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       <MomentArt content={content} finished={finished} />
       <div className="moment-card">
         <span className="moment-progress" aria-hidden="true">
-          <span style={content.kind === "foundation" ? { animationDuration: `${duration}ms` } : undefined} />
+          <span style={content.kind === "foundation" || content.kind === "inflation" ? { animationDuration: `${duration}ms` } : undefined} />
         </span>
         <div className="moment-heading">
           <span className="moment-icon" aria-hidden="true">

@@ -5953,14 +5953,16 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   e il Leggendario che segue. In Outlook compare
   il conteggio delle stelle, ad esempio «23 → 25 di 25». La geometria è in
   `src/content/constellation.ts`, la scena in `src/features/moments/foundation/`.
-- **Inflazione di Luce**, che torna **a ogni aumento** (al massimo una
-  volta l'anno, a settembre): in Modalità Onde cade dall'alto un decreto su carta
-  bollata con la testata di Lama di Luce (tre spade incrociate verde, bianca e
-  rossa), titolo, causa dell'anno, prezzo della «Spada per combattimento
-  sportivo» barrato e sostituito dal nuovo, poi un timbro rosso con l'aumento
-vero («+10%» … «+100%») e uno
-  scossone. In Outlook è una «Comunicazione ai rivenditori» con la stessa riga
-  del prezzo. Non compare più in La mia giornata.
+- **Inflazione di Luce** torna **a ogni aumento**, al massimo una volta
+  l'anno a settembre. In Modalità Onde si apre una busta di Lama di Luce
+  sulla scrivania affacciata sul porto di Genova. La lettera riporta la causa
+  dell'anno. Una penna barra il vecchio prezzo della spada, il timbro imprime
+  il rincaro e appare il nuovo prezzo. Il colpo e il sobbalzo della tazzina
+  crescono con la percentuale di quel settembre, dal +10% al +100%.
+  Fino al +99% la tazzina ricade sul piattino (7,24 secondi). Solo al +100%
+  scivola oltre il bordo e rovescia il caffè (8,24 secondi). In Outlook resta
+  la «Comunicazione ai rivenditori» con la stessa riga del prezzo.
+  Non compare più in La mia giornata.
 
 Di norma l'animazione dura 6,5 secondi e il gioco resta in pausa. La scena non si
 chiude da sola. Mentre si anima si chiude solo con «Salta» o Esc (un clic sulla

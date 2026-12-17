@@ -75,7 +75,7 @@ export type MomentContent =
       stars: number;
       secretLegendaries: number;
     }
-  | { kind: "inflation"; kicker: string; title: string; body: string; oldPrice: string; newPrice: string; increase: string };
+  | { kind: "inflation"; kicker: string; title: string; body: string; oldPrice: string; newPrice: string; increase: string; rate: number };
 
 /** The line under the name in the Leggendario scene. */
 const LEGENDARY_BODY = "Si unisce alla nostra Scuola!";
@@ -256,6 +256,20 @@ export function getFoundationSceneNumbers(state: GameState): number[] {
     .filter(number => number === state.network.schoolCount + 1 || known.has(number));
 }
 
+/** Il rincaro di settembre muove il timbro. Il prezzo incorpora anche gli anni precedenti. */
+function describeInflation(price: number, rate: number, cause: string): MomentContent {
+  return {
+    kind: "inflation",
+    kicker: "Lama di Luce · Comunicazione ai rivenditori",
+    title: LIGHT_INFLATION_EVENT_TITLE,
+    body: getLightInflationEventDescription(cause),
+    oldPrice: formatCurrency(price / (1 + rate)),
+    newPrice: formatCurrency(price),
+    rate,
+    increase: `+${Math.round(rate * 100)}%`,
+  };
+}
+
 /** The scenes of LudoWiki › Scene: the same moments with generic data. */
 export function describeGenericMoment(state: GameState, key: MomentKey): MomentContent {
   if (key === FINALE_MOMENT) return describeFinale(state);
@@ -274,16 +288,8 @@ export function describeGenericMoment(state: GameState, key: MomentKey): MomentC
   if (key === SCHOOL_TOURNAMENT_MOMENT) return SCHOOL_TOURNAMENT_CONTENT;
   if (key === GADGET_MOMENT) return GADGET_CONTENT;
   if (key === LIGHT_INFLATION_MOMENT) {
-    return {
-      kind: "inflation",
-      kicker: "Lama di Luce · Comunicazione ai rivenditori",
-      title: LIGHT_INFLATION_EVENT_TITLE,
-      // A random cause every time, like the real September scene.
-      body: getLightInflationEventDescription(LIGHT_INFLATION_CAUSES[Math.floor(Math.random() * LIGHT_INFLATION_CAUSES.length)]),
-      oldPrice: formatCurrency(GAME_CONFIG.officialSwordCost),
-      newPrice: formatCurrency(GAME_CONFIG.officialSwordCost * 1.1),
-      increase: "+10%",
-    };
+    const cause = LIGHT_INFLATION_CAUSES[Math.floor(Math.random() * LIGHT_INFLATION_CAUSES.length)];
+    return describeInflation(GAME_CONFIG.officialSwordCost * 1.1, 0.1, cause);
   }
   if (key.startsWith("victory:")) {
     const level = key.slice("victory:".length) as VictoryMomentLevel;
@@ -340,17 +346,8 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
     };
   }
   if (key === LIGHT_INFLATION_MOMENT) {
-    const price = getOfficialSwordUnitCost(state);
-    const increase = state.lightInflation.event?.increase ?? 0.1;
-    return {
-      kind: "inflation",
-      kicker: "Lama di Luce · Comunicazione ai rivenditori",
-      title: LIGHT_INFLATION_EVENT_TITLE,
-      body: getLightInflationEventDescription(state.lightInflation.event?.cause ?? LIGHT_INFLATION_CAUSES[0]),
-      oldPrice: formatCurrency(price / (1 + increase)),
-      newPrice: formatCurrency(price),
-      increase: `+${Math.round(increase * 100)}%`,
-    };
+    const event = state.lightInflation.event;
+    return describeInflation(getOfficialSwordUnitCost(state), event?.increase ?? 0.1, event?.cause ?? LIGHT_INFLATION_CAUSES[0]);
   }
   if (key.startsWith("victory:")) {
     const level = key.slice("victory:".length) as VictoryMomentLevel;
