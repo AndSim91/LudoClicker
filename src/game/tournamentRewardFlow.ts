@@ -199,7 +199,11 @@ export function creditTournamentRewards(state: GameState, resolvedResult: Tourna
       followers: state.school.followers + followers,
       fame: state.school.fame + followers,
     },
-    statistics: { ...recordIncomeBySource(state.statistics, { prizes: euros }), eurosEarned: state.statistics.eurosEarned + euros },
+    statistics: {
+      ...recordIncomeBySource(state.statistics, { prizes: euros }),
+      eurosEarned: state.statistics.eurosEarned + euros,
+      socialFollowersGained: state.statistics.socialFollowersGained + followers,
+    },
   };
 
   for (const reward of resolvedResult.rewards) {

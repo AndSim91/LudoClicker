@@ -57,12 +57,14 @@ describe("Pianificazione delle Onde", () => {
     const plan = { courses: [], repair: true, swords: 2 };
     const simulated = simulateAnnualPlan(state, plan, 0);
     expect(simulated.items.map((item) => item.label)).toEqual(["Riparazione spade", "Spade nuove acquistate ×2"]);
+    expect(state.statistics.maintenanceCompleted).toBe(0);
 
     const confirmed = confirmAnnualPlan(state, plan, 0);
     expect(confirmed.annual?.planningOpen).toBe(false);
     expect(confirmed.school.euros).toBeCloseTo(10_000 - simulated.cost, 2);
     expect(confirmed.equipment.totalSwords).toBe(state.equipment.totalSwords + 2);
     expect(confirmed.equipment.damagedSwords).toBe(0);
+    expect(confirmed.statistics.maintenanceCompleted).toBe(1);
     expect(confirmed.lightInflation.purchasedSwords).toBe(2);
     expect(confirmed.annual?.report?.plan).toMatchObject({ repaired: true, swordsBought: 2, borrowed: 0 });
     expect(confirmed.debt).toBeUndefined();

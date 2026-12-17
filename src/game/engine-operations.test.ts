@@ -313,7 +313,8 @@ describe("game engine: operations", () => {
 
     expect(maintained.school.euros).toBe(20);
     expect(maintained.equipment.wear).toBe(0);
-    expect(maintained.statistics.maintenanceCompleted).toBe(1);
+    expect(maintained.statistics.maintenanceCompleted).toBe(0);
+    expect(maintained.achievements).not.toContain("maintenance:bronze");
     expect(repeated).toBe(maintained);
   });
 
@@ -360,11 +361,29 @@ describe("game engine: operations", () => {
     );
 
     expect(maintained.school.euros).toBe(0);
+    expect(maintained.statistics.maintenanceCompleted).toBe(1);
+    expect(maintained.achievements).toContain("maintenance:bronze");
     expect(maintained.equipment).toMatchObject({
       availableSwords: 6,
       damagedSwords: 0,
       wear: 0,
     });
+  });
+
+  it.each([0, 1])("credits a Sabersmith repair only when a sword was broken (damaged: %i)", (damagedSwords) => {
+    const initial = createInitialState(1_000);
+    const state = gameReducer({
+      ...initial,
+      randomSeed: 4,
+      school: { ...initial.school, activeMembers: 10 },
+      equipment: { ...initial.equipment, damagedSwords, availableSwords: initial.equipment.totalSwords - damagedSwords },
+      narrative: { ...initial.narrative, nextEventAt: 2_000 },
+    }, { type: "TICK", now: 2_000 });
+    const event = state.narrative.history[0];
+    expect(event.definitionId).toBe("new-sabersmith");
+    expect(event.effects?.repairedSwords ?? 0).toBe(damagedSwords);
+    expect(event.summary.includes("1 spada riparata")).toBe(damagedSwords === 1);
+    expect(state.statistics.maintenanceCompleted).toBe(damagedSwords);
   });
 
   it("does not start an event when full wear has broken every sword", () => {

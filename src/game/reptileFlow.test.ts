@@ -243,6 +243,7 @@ describe("Torneo Reptile", () => {
     expect(reptile.hall).toHaveLength(1);
     expect(done.school.euros).toBe(july.school.euros + result.economy.gadgetGross);
     expect(done.school.followers).toBe(july.school.followers + result.economy.followersGained);
+    expect(done.statistics.socialFollowersGained).toBe(july.statistics.socialFollowersGained + result.economy.followersGained);
     expect(done.statistics.eventsCompleted).toBe(july.statistics.eventsCompleted + 1);
     expect(result.swissRounds).toBe(5);
     expect(new Set(result.podiumTeamIds).size).toBe(4);

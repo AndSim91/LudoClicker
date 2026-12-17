@@ -1,5 +1,6 @@
 import { getDiscoveredLegendaryIds } from "../features/ludowiki/ludodexPresentation";
 import { describe, expect, it } from "vitest";
+import { getNewAchievementKeys } from "../content/achievements";
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { getSecretLegendaryForms } from "../content/secretLegendaries";
 import { getTournamentReward } from "../content/tournaments";
@@ -498,7 +499,7 @@ describe("tournament reward effects", () => {
     };
   }
 
-  it("adds tournament followers to both the audience and Fame", () => {
+  it("adds tournament followers from both disciplines to the audience, Fame and career", () => {
     const state = rewardState();
     const rewarded = applyTournamentRewards(state, resultWithRewards([
       getTournamentReward("academy", "arena", 1),
@@ -509,7 +510,21 @@ describe("tournament reward effects", () => {
     expect(rewarded.school.followers).toBe(state.school.followers + 7);
     expect(rewarded.school.fame).toBe(state.school.fame + 7);
     expect(rewarded.statistics.socialFollowersGained)
-      .toBe(state.statistics.socialFollowersGained);
+      .toBe(state.statistics.socialFollowersGained + 7);
+  });
+
+  it("can reach the first Virale medal with a tournament prize before opening Social", () => {
+    const state = rewardState();
+    const rewarded = applyTournamentRewards({
+      ...state,
+      school: { ...state.school, followers: 900, fame: 900 },
+      statistics: { ...state.statistics, socialFollowersGained: 900 },
+    }, resultWithReward({
+      discipline: "arena", position: 1, euros: 0, followers: 100, contacts: 0,
+    }), 2_000);
+    expect(rewarded.unlocks.social).toBe(false);
+    expect(rewarded.statistics.socialFollowersGained).toBe(1_000);
+    expect(getNewAchievementKeys(rewarded)).toContain("followers:bronze");
   });
 
   it("puts random tournament contacts into the email queue", () => {

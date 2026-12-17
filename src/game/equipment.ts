@@ -3,7 +3,7 @@ import { getSpendableEuros } from "./debt";
 import { getUpgradeEffectTotal } from "../content/upgrades";
 import { roundCurrency } from "./economy";
 import { getOfficialSwordUnitCost, recordLightInflationPurchase } from "./lightInflation";
-import type { GameState, UpgradeLevels } from "./types";
+import type { GameState, Statistics, UpgradeLevels } from "./types";
 
 type EquipmentState = GameState["equipment"];
 export type EquipmentAutomaticRepairTarget = "wear" | "sword";
@@ -276,6 +276,13 @@ export function repairEquipment(
   };
 }
 
+/** Una spada rotta tornata disponibile vale un punto. La sola usura è prevenzione. */
+export function recordSwordRepairs(statistics: Statistics, repairedSwords: number): Statistics {
+  return repairedSwords > 0
+    ? { ...statistics, maintenanceCompleted: statistics.maintenanceCompleted + repairedSwords }
+    : statistics;
+}
+
 export function maintainEquipment(state: GameState): GameState {
   if (state.equipment.wear <= 0 && state.equipment.damagedSwords <= 0) return state;
 
@@ -302,10 +309,7 @@ export function maintainEquipment(state: GameState): GameState {
     ...state,
     school: { ...state.school, euros: roundCurrency(remainingEuros) },
     equipment,
-    statistics: {
-      ...state.statistics,
-      maintenanceCompleted: state.statistics.maintenanceCompleted + 1,
-    },
+    statistics: recordSwordRepairs(state.statistics, repairedSwords),
   };
 }
 

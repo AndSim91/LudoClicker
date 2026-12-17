@@ -47,7 +47,7 @@ function buildCards(state: GameState): AchievementCard[] {
       progressLabel: next === undefined
         ? "Completato"
         : `${formatAchievementAmount(Math.min(value, next), definition)} / ${formatAchievementAmount(next, definition)}`,
-      flavor: definition.measure,
+      flavor: definition.description ?? definition.measure,
       steps: ACHIEVEMENT_TIERS.map((stepTier, index) => {
         const reached = unlocked.has(getTierKey(definition.id, stepTier));
         return {

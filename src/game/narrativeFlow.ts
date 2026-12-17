@@ -11,6 +11,7 @@ import { startNextCampaign } from "./emailFlow";
 import {
   applyEquipmentWear,
   applySwordDamage,
+  recordSwordRepairs,
   repairDamagedSwords,
 } from "./equipment";
 import { makeGameId } from "./ids";
@@ -152,6 +153,10 @@ export function processNarrativeEvent(
     ? `${definition.description} Contributo ricevuto: ${formatCurrency(euroDelta)}.`
     : definition.description;
   const wearDelta = getNarrativeWearPoints(state, wearPercent);
+  const equipmentAfterLoad = applyEquipmentWear(rewardState.state.equipment, wearDelta);
+  const equipmentAfterDamage = applySwordDamage(equipmentAfterLoad, definition.damagedSwordsDelta ?? 0);
+  const equipment = repairDamagedSwords(equipmentAfterDamage, definition.repairedSwordsDelta ?? 0);
+  const repairedSwords = equipmentAfterDamage.damagedSwords - equipment.damagedSwords;
   const equipmentEffects = [
     wearPercent
       ? `${wearPercent > 0 ? "+" : ""}${wearPercent}% usura`
@@ -159,8 +164,8 @@ export function processNarrativeEvent(
     definition.damagedSwordsDelta
       ? `+${definition.damagedSwordsDelta} spada rotta`
       : undefined,
-    definition.repairedSwordsDelta
-      ? `${definition.repairedSwordsDelta} spada riparata`
+    repairedSwords
+      ? `${repairedSwords} spada riparata`
       : undefined,
     courseBoostPercent ? `+${courseBoostPercent}% a tutti i corsi` : undefined,
     departureShieldYear !== undefined ? "nessun abbandono quest'anno" : undefined,
@@ -168,14 +173,6 @@ export function processNarrativeEvent(
   const summary = equipmentEffects.length > 0
     ? `${baseSummary} Effetto: ${equipmentEffects.join(", ")}.`
     : baseSummary;
-  const equipmentAfterLoad = applyEquipmentWear(
-    rewardState.state.equipment,
-    wearDelta,
-  );
-  const equipmentAfterDamage = applySwordDamage(
-    equipmentAfterLoad,
-    definition.damagedSwordsDelta ?? 0,
-  );
   let nextState: GameState = {
     ...rewardState.state,
     network: definition.doublesEveryTime
@@ -190,10 +187,7 @@ export function processNarrativeEvent(
       ...rewardState.state.school,
       euros: Math.max(0, rewardState.state.school.euros + euroDelta),
     },
-    equipment: repairDamagedSwords(
-      equipmentAfterDamage,
-      definition.repairedSwordsDelta ?? 0,
-    ),
+    equipment,
     contacts: mergeAcquiredContacts(rewardState.state.contacts, contacts),
     narrative: {
       ...rewardState.state.narrative,
@@ -215,13 +209,15 @@ export function processNarrativeEvent(
             courseBoostPercent,
             departureShieldYear,
             damagedSwords: definition.damagedSwordsDelta,
-            repairedSwords: definition.repairedSwordsDelta,
+            repairedSwords: repairedSwords || undefined,
           },
         },
       ].slice(-GAME_CONFIG.narrativeHistoryLimit),
     },
     statistics: {
-      ...recordIncomeBySource(rewardState.state.statistics, { events: Math.max(0, euroDelta) }),
+      ...recordIncomeBySource(recordSwordRepairs(rewardState.state.statistics, repairedSwords), {
+        events: Math.max(0, euroDelta),
+      }),
       contactsAcquired: rewardState.state.statistics.contactsAcquired + contacts.length,
       narrativeEvents: rewardState.state.statistics.narrativeEvents + 1,
       eurosEarned: rewardState.state.statistics.eurosEarned + Math.max(0, euroDelta),

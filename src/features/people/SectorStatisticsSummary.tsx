@@ -106,7 +106,7 @@ function getSectorStatistics(
         ))),
       },
       {
-        label: "Manutenzioni",
+        label: "Spade riparate",
         value: formatCount(state.statistics.maintenanceCompleted),
       },
     ];

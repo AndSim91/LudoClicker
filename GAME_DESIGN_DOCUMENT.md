@@ -6069,6 +6069,15 @@ e il dettaglio dei tre livelli. I segreti non sbloccati mostrano solo
 «Traguardo segreto». La LudoWiki compare nella barra laterale col primo
 traguardo sbloccato (prima era visibile solo in sviluppo).
 
+**Virale** somma i follower di tutte le scuole. Include i contenuti Social e i
+premi dei tornei. All'apertura dei Social conta solo i nuovi follower ottenuti
+grazie alla Fama, così quelli già vinti ai tornei valgono una sola volta.
+**Spade sempre funzionanti** conta ogni spada rotta rimessa in servizio,
+anche dai collaboratori, nella pianificazione annuale o grazie a un evento.
+Ridurre la sola usura non dà punti. Per i vecchi salvataggi si conservano le
+medaglie e i punti manutenzione già ottenuti. Il totale dei follower in
+carriera viene portato almeno a quello della scuola attuale.
+
 | Categoria | Traguardo | Misura | Bronzo | Argento | Oro |
 | --- | --- | --- | --- | --- | --- |
 | Posta | La tastiera chiede pietà | Email inviate | 1 | 1.000 | 10.000 |
@@ -6082,8 +6091,8 @@ traguardo sbloccato (prima era visibile solo in sviluppo).
 | Scuola | Strette di mano | Persone incontrate agli eventi | 1.000 | 100.000 | 10 milioni |
 | Scuola | Sempre in piazza | Eventi completati | 1 | 500 | 10.000 |
 | Scuola | Bilancio in attivo | Euro guadagnati | 10.000 € | 10 milioni € | 10 miliardi € |
-| Scuola | Virale | Follower guadagnati | 1.000 | 100.000 | 10 milioni |
-| Scuola | Spade sempre funzionanti | Manutenzioni | 1 | 5.000 | 100.000 |
+| Scuola | Virale | Follower in carriera | 1.000 | 100.000 | 10 milioni |
+| Scuola | Spade sempre funzionanti | Spade riparate | 1 | 100 | 1.000 |
 | Formazione | Dalla Forma 1 alla 7 | Forme completate | 1 | 1.000 | 25.000 |
 | Formazione | Il cerchio si chiude | Iscritti con Forma 7 in una scuola | 1 | 50 | 500 |
 | Formazione | Spirito agonistico | Corsi Agonisti completati | 10 | 500 | 10.000 |

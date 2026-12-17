@@ -47,11 +47,59 @@ describe("achievements", () => {
     expect(getNewAchievementKeys(broken)).toContain("abandoned-armory");
   });
 
+  it.each(["MAINTAIN_EQUIPMENT", "TICK"] as const)("credits all 13 repaired swords exactly once via %s", (type) => {
+    const base = createInitialState(1_000);
+    const state: GameState = {
+      ...base,
+      achievements: ["maintenance:bronze"],
+      statistics: { ...base.statistics, maintenanceCompleted: 87 },
+      school: { ...base.school, euros: 10_000 },
+      equipment: { ...base.equipment, totalSwords: 20, damagedSwords: 13, availableSwords: 7 },
+      automation: { ...base.automation, equipmentBuffer: 13 * GAME_CONFIG.equipmentSwordRepairWork },
+    };
+    const repaired = gameReducer(state, { type, now: 2_000 });
+    expect(repaired.equipment.damagedSwords).toBe(0);
+    expect(repaired.statistics.maintenanceCompleted).toBe(100);
+    expect(repaired.achievements).toContain("maintenance:silver");
+    expect(repaired.achievements).not.toContain("maintenance:gold");
+    expect(gameReducer(repaired, { type, now: 3_000 }).statistics.maintenanceCompleted).toBe(100);
+  });
+
+  it("counts only the repairs the school can afford", () => {
+    const base = createInitialState(1_000);
+    const repaired = gameReducer({
+      ...base,
+      statistics: { ...base.statistics, maintenanceCompleted: 998 },
+      school: { ...base.school, euros: 2 * GAME_CONFIG.equipmentDamagedSwordRepairCost },
+      equipment: { ...base.equipment, damagedSwords: 3, availableSwords: 3 },
+    }, { type: "MAINTAIN_EQUIPMENT", now: 2_000 });
+    expect(repaired.equipment.damagedSwords).toBe(1);
+    expect(repaired.statistics.maintenanceCompleted).toBe(1_000);
+    expect(repaired.achievements).toContain("maintenance:gold");
+  });
+
+  it.each([[73, 469], [1_500, 1_500]])("reconciles %i career followers with the current school only once", (previous, expected) => {
+    const base = createInitialState(1_000);
+    const saved = {
+      ...base,
+      school: { ...base.school, followers: 469, fame: 469 },
+      statistics: { ...base.statistics, socialFollowersGained: previous, maintenanceCompleted: 15 },
+      achievements: ["maintenance:bronze"],
+    };
+    const restored = migrate(saved) as GameState;
+    expect(restored.statistics.socialFollowersGained).toBe(expected);
+    expect(restored.statistics.maintenanceCompleted).toBe(15);
+    expect(restored.achievements).toEqual(saved.achievements);
+    expect((migrate(restored) as GameState).statistics.socialFollowersGained).toBe(expected);
+  });
+
   it("carries the career counters across the prestige", () => {
     const base = addAdminMembers(createInitialState(1_000), 125);
     const ready: GameState = {
       ...base,
-      school: { ...base.school, fame: 5_000 },
+      school: { ...base.school, fame: 5_000, followers: 1_200 },
+      statistics: { ...base.statistics, socialFollowersGained: 1_200, maintenanceCompleted: 15 },
+      achievements: ["followers:bronze", "maintenance:bronze"],
       player: { ...base.player, perfectPhrases: 7 },
       tournaments: { ...base.tournaments, nationalTitlesCurrentSchool: 1 },
     };
@@ -63,6 +111,9 @@ describe("achievements", () => {
       earliestFoundationYear: 0,
     });
     expect(founded.player.perfectPhrases).toBeUndefined();
+    expect(founded.school.followers).toBe(0);
+    expect(founded.statistics).toMatchObject({ socialFollowersGained: 1_200, maintenanceCompleted: 15 });
+    expect(founded.achievements).toEqual(expect.arrayContaining(ready.achievements));
   });
 
   it("drops the old achievements except the two secrets and rebuilds the counters (v87)", () => {

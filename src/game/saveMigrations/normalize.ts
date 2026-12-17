@@ -207,6 +207,17 @@ export function normalizeLegacySave(state: MigratableState): MigratableState {
     };
   }
 
+  // Nei vecchi salvataggi mancavano i premi e il pubblico iniziale. I due totali
+  // si sovrappongono: la scuola attuale è un minimo certo, non un importo da sommare.
+  if (typeof migrated.school?.followers === "number" &&
+      typeof migrated.statistics?.socialFollowersGained === "number" &&
+      migrated.statistics.socialFollowersGained < migrated.school.followers) {
+    migrated = {
+      ...migrated,
+      statistics: { ...migrated.statistics, socialFollowersGained: migrated.school.followers },
+    };
+  }
+
   // A new upgrade starts at level 0 in every save, also one already at the current version.
   if (migrated.upgrades) {
     migrated = { ...migrated, upgrades: { ...createInitialUpgradeLevels(), ...migrated.upgrades } };

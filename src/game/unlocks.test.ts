@@ -25,13 +25,16 @@ describe("game unlock rules", () => {
     const eligible = {
       ...initial,
       collaborators,
-      school: { ...initial.school, activeMembers: 5, fame: 47 },
+      school: { ...initial.school, activeMembers: 5, fame: 47, followers: 7 },
+      statistics: { ...initial.statistics, socialFollowersGained: 7 },
     };
 
     expect(unlockSocialIfEligible({ ...eligible, collaborators: collaborators.slice(1) }, 2_000).unlocks.social).toBe(false);
     const unlocked = unlockSocialIfEligible(eligible, 2_000);
     expect(unlocked.unlocks.social).toBe(true);
     expect(unlocked.school.followers).toBe(47);
+    expect(unlocked.school.fame).toBe(47);
+    expect(unlocked.statistics.socialFollowersGained).toBe(47);
     expect(unlocked.messages.filter((message) => message.subject === "La Redazione diventa Social")).toHaveLength(1);
 
     const withMoreFollowers = {

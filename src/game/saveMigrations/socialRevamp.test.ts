@@ -82,7 +82,7 @@ describe("Social revamp save migration", () => {
     expect(migrated.statistics).not.toHaveProperty("socialCampaigns");
     expect(migrated.statistics.socialContacts).toBe(0);
     expect(migrated.statistics.socialContentCycles).toBe(0);
-    expect(migrated.statistics.socialFollowersGained).toBe(0);
+    expect(migrated.statistics.socialFollowersGained).toBe(123);
   });
 
   it("keeps Social locked and followers at zero below 35 active members", () => {

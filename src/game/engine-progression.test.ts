@@ -368,6 +368,8 @@ describe("game engine: progression", () => {
     expect(repairedAtTick).toBeGreaterThan(200);
     expect(repairedAtTick).toBeLessThan(260);
     expect(state.equipment).toMatchObject({ availableSwords: 6, damagedSwords: 0, wear: 0 });
+    expect(state.statistics.maintenanceCompleted).toBe(1);
+    expect(state.achievements).toContain("maintenance:bronze");
     expect(state.automation.equipmentBuffer).toBe(0);
     expect(state.school.euros).toBe(0);
   });
@@ -412,6 +414,7 @@ describe("game engine: progression", () => {
       wear: 1,
     });
     expect(repaired.automation.equipmentBuffer).toBeCloseTo(1 / 3);
+    expect(repaired.statistics.maintenanceCompleted).toBe(0);
     expect(repaired.school.euros).toBe(0);
   });
 

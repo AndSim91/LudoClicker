@@ -562,11 +562,13 @@ export interface Statistics {
   peopleMet: number;
   demonstrationsGiven: number;
   eventsCompleted: number;
+  /** Spade rotte rimesse in servizio. I vecchi salvataggi contavano gli interventi manuali. */
   maintenanceCompleted: number;
   collaboratorsRecruited: number;
   automatedCharacters: number;
   socialContacts: number;
   socialContentCycles: number;
+  /** Follower guadagnati in tutte le scuole, compresi lo sblocco Social e i premi. */
   socialFollowersGained: number;
   formsCompleted: number;
   narrativeEvents: number;

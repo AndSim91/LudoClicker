@@ -14,14 +14,18 @@ export function unlockSocialIfEligible(state: GameState, now: number): GameState
     return state;
   }
 
+  // I premi dei tornei possono aver già portato follower e Fama prima dei Social.
+  // Accreditiamo solo la differenza, senza generare altra Fama.
+  const newFollowers = Math.max(0, state.school.fame - state.school.followers);
   return addMessage({
     ...state,
     school: {
       ...state.school,
-      // I follower iniziali fotografano la Fama gia ottenuta. Non generano
-      // nuova Fama, altrimenti lo sblocco conterebbe due volte lo stesso
-      // progresso.
-      followers: state.school.fame,
+      followers: state.school.followers + newFollowers,
+    },
+    statistics: {
+      ...state.statistics,
+      socialFollowersGained: state.statistics.socialFollowersGained + newFollowers,
     },
     unlocks: {
       ...state.unlocks,

@@ -35,6 +35,7 @@ import { roundCurrency } from "./economy";
 import {
   getEquipmentAutomaticRepairTarget,
   getEquipmentAutomaticRepairUnitCost,
+  recordSwordRepairs,
   repairEquipment,
 } from "./equipment";
 import { getAthleteImmunityStatus, isAthleteImmuneFromDeparture } from "./athleteImmunity";
@@ -565,6 +566,7 @@ export function processAutomaticEquipmentRepair(state: GameState): GameState {
       equipmentBuffer: nextBufferedWork,
     },
     equipment: repaired.equipment,
+    statistics: recordSwordRepairs(state.statistics, repaired.repairedSwords),
     school: repaired.eurosSpent > 0
       ? {
           ...state.school,
