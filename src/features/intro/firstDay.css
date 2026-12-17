@@ -1,18 +1,5 @@
-/* Original pixel lettering for the two captions on the loading screen. */
-@font-face {
-  font-family: "Onde Pixel";
-  src: url("/assets/intro/onde-pixel.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* Outside the shot the four wrappers have no layout box or stacking context. */
-.first-day,
-.pov-camera,
-.pov-monitor,
-.pov-live {
-  display: contents;
-}
+/* Il gioco resta montato nello stesso punto dall'inserimento del nome al tutorial. */
+.first-day, .pov-camera, .pov-monitor, .pov-live { display: contents; }
 
 .first-day.is-playing {
   position: fixed;
@@ -25,25 +12,22 @@
 
 .is-playing > .pov-camera {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   display: block;
-  width: 0;
-  height: 0;
+}
+
+.is-playing .pov-camera > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 .is-playing .pov-monitor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  width: calc(560px / var(--screen-scale));
-  height: calc(315px / var(--screen-scale));
-  place-items: center;
+  display: block;
   overflow: hidden;
-  background: #000;
-  transform-origin: 0 0;
-  transform: scale(var(--screen-scale)) translate(-50%, -50%);
+  background: #061423;
   container-type: size;
 }
 
@@ -67,106 +51,11 @@
   animation: pov-fade 350ms both;
 }
 
-.pov-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  background: #000;
-  animation: pov-arrive 260ms 140ms backwards, pov-fade 260ms 10.2s forwards;
-}
-
-.pov-loading::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(133deg, #c0dfff0b 0 34%, transparent 34%),
-    linear-gradient(#030714, #01020a);
-  animation: pov-reflection 10.1s both;
-}
-
-@keyframes pov-reflection {
-  0%, 9%, 100% { opacity: 0; }
-  25%, 84% { opacity: 1; }
-}
-
-.pov-loader {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin-bottom: 10cqw;
-  gap: 2.65cqw;
-  color: #fff6de;
-  text-shadow: 0 .32cqw #d88628, 0 .67cqw #02091e;
-  font: 700 4.9cqw/1 "Onde Pixel", var(--font-display);
-  /* The loading text only appears while the screen underneath is fully black. */
-  animation: pov-arrive 230ms 400ms backwards, pov-expand 1.04s 680ms ease-in-out backwards,
-    pov-fade 150ms 10.05s forwards;
-}
-
-.pov-crest {
-  position: relative;
-  width: 9.64cqw;
-  height: 12.5cqw;
-}
-
-.pov-crest img {
-  width: 100%;
-  filter: brightness(1.7) saturate(.35) drop-shadow(0 .3cqw #c67919);
-}
-
-.pov-crest::after,
-.pov-crest::before {
-  content: "";
-  position: absolute;
-  width: 2.1cqw;
-  height: 2.7cqw;
-  top: 16%;
-  left: 123%;
-  background: #ffe198;
-  clip-path: polygon(40% 0,60% 0,60% 23%,75% 23%,75% 40%,100% 40%,100% 60%,75% 60%,75% 77%,60% 77%,60% 100%,40% 100%,40% 77%,25% 77%,25% 60%,0 60%,0 40%,25% 40%,25% 23%,40% 23%);
-  animation: pov-twinkle 2.4s steps(5) infinite alternate;
-}
-
-.pov-crest::before {
-  top: 46%;
-  left: -51%;
-  scale: .65;
-  animation-delay: -2s;
-}
-
-.pov-loader strong {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.pov-meter {
-  width: 52%;
-  height: 2.9cqw;
-  padding: .36cqw;
-  background: #040e24;
-  border: .35cqw solid #bbd5e5;
-  box-shadow: 0 0 0 .3cqw #02091e;
-}
-
-.pov-meter span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(#fff4b8 0 24%, #ffc04a 24% 76%, #e07e19 76%);
-  transform-origin: left center;
-  animation: pov-fill 9.45s 550ms steps(15) both;
-}
-
-@keyframes pov-twinkle { from { opacity: .22; } to { opacity: 1; } }
-@keyframes pov-expand { from { transform: scale(var(--loader-scale)); } }
-
 .pov-controls {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 55%, #01091c40 100%);
-  animation: pov-arrive 900ms ease-out backwards, pov-fade 420ms 10s forwards;
+  animation: pov-arrive 900ms ease-out backwards, pov-fade 420ms 10.1s forwards;
 }
 
 .pov-skip {
@@ -202,10 +91,3 @@
 @keyframes pov-hide { to { visibility: hidden; } }
 @keyframes pov-fade { to { opacity: 0; } }
 @keyframes pov-arrive { from { opacity: 0; } }
-@keyframes pov-fill {
-  0% { transform: scaleX(0); }
-  22% { transform: scaleX(.32); }
-  52% { transform: scaleX(.54); }
-  86% { transform: scaleX(.79); }
-  100% { transform: scaleX(1); }
-}

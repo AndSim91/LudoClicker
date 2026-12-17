@@ -1,0 +1,87 @@
+.pov-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff3c9;
+  background: radial-gradient(ellipse at 50% 40%, #10516a, transparent 56%),
+    linear-gradient(118deg, #061323, #0b2338, #021727, #03101d);
+  animation: pov-arrive .38s .2s backwards, pov-fade .41s 10.21s forwards;
+}
+
+.pov-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pov-waves path { stroke: #97eed144; stroke-width: 4; animation: pov-wave linear infinite; }
+
+.pov-loader {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5.7em;
+  margin-bottom: 6.7em;
+  font: 600 min(1cqw, 1.9vw)/1 var(--font-display);
+}
+
+.pov-loader strong {
+  white-space: nowrap;
+  font: inherit;
+  font-size: 4.65em;
+  text-shadow: 0 .06em #0a1427;
+}
+
+.pov-crest {
+  position: relative;
+  width: 10em;
+  height: 13em;
+  animation: pov-float 2.1s ease-in-out infinite alternate;
+}
+
+.pov-crest::before {
+  content: "";
+  position: absolute;
+  inset: -50% -90%;
+  background: radial-gradient(ellipse closest-side, #ffb2354c, transparent);
+}
+
+.pov-crest img { width: 100%; position: relative; }
+.pov-crest i {
+  position: absolute;
+  width: 1.25em;
+  height: 1.6em;
+  background: #ffe7a4;
+  clip-path: polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);
+  animation: pov-twinkle 2.1s ease-in-out infinite;
+}
+
+.pov-meter {
+  width: 43.6em;
+  height: 1.53em;
+  margin-top: -1.65em;
+  padding: .35em;
+  background: #05101f;
+  border-radius: 2em;
+}
+
+.pov-meter span {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e78d35, #ffce68, #fff6ab);
+  animation: pov-fill 9.8s .3s linear both;
+}
+
+.pov-meter span::after {
+  content: "";
+  position: absolute;
+  right: -3.7em;
+  top: -1.7em;
+  width: 7.4em;
+  height: 4.2em;
+  background: radial-gradient(ellipse closest-side, #ffdc73a3, transparent);
+}
+
+@keyframes pov-wave { to { translate: -720px; } }
+@keyframes pov-float { from { translate: 0 -.36em; } to { translate: 0 .36em; } }
+@keyframes pov-twinkle { 0%, 100% { scale: .2; } 50% { scale: 1; } }
+@keyframes pov-fill { from { width: 5%; } to { width: 100%; } }

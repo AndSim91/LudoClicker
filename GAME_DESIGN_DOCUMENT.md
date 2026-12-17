@@ -3032,6 +3032,15 @@ accennate; tutto fermo e in solo CSS. In entrambe le modalità una nota a piè d
 pagina (concept H3) ricorda che **F9** cambia modalità in qualsiasi momento, e
 dice in quale si passa.
 
+**Il primo giorno in palestra.** Al primo avvio, dopo «Inizia», la Modalità
+Onde mostra per 12 secondi la sala in affitto in prima persona. Lo sguardo
+si allontana dal portatile, passa dalla panca alla lampadina tremolante e
+alla finestra su Genova all'alba, poi torna alla scrivania. Sul portatile
+appare già il saluto di A.N.D.E.R. con il nome scelto. Lo stesso dialogo
+diventa interattivo a schermo intero. «Salta» ed Esc interrompono solo
+la ripresa. Con F9 si passa a Outlook conservando il tutorial. In Outlook
+o con «Riduci animazioni» si arriva direttamente al saluto.
+
 Avvisi, riepiloghi e traguardi nella Posta li firma **A.N.D.E.R.**, l'assistente
 della scuola; le email della campagna e il benvenuto mantengono i loro mittenti.
 La voce è ironica per circa il 60% e asciutta per il 40%; i messaggi di sistema

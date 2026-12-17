@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ProfileNameDialog } from "../../components/ProfileNameDialog";
 import { motionReduced } from "../../shared/motion";
-import { playFirstDay } from "./firstDayCamera";
+import { playFirstDay } from "./playFirstDay";
+import { firstDayTextures } from "./roomLayout";
+import { LoadingScreen } from "./LoadingScreen";
 import { RentedRoom } from "./RentedRoom";
 import "./firstDay.css";
 
@@ -23,9 +25,7 @@ export function FirstDay({ needsName, enabled, onSubmit, children }: Props) {
   // Warm the textures while the player types, without a time-sensitive preload.
   useEffect(() => {
     if (!needsName || !enabled || motionReduced()) return;
-    for (const texture of ["sala", "parquet", "scrivania"]) {
-      new Image().src = `/assets/intro/${texture}.webp`;
-    }
+    for (const src of firstDayTextures) new Image().src = src;
   }, [needsName, enabled]);
 
   function start(name: string) {
@@ -69,15 +69,7 @@ export function FirstDay({ needsName, enabled, onSubmit, children }: Props) {
             {children}
             {(needsName || playing) && <ProfileNameDialog onSubmit={start} />}
           </div>
-          {playing && (
-            <div className="pov-loading">
-              <div className="pov-loader">
-                <div className="pov-crest"><img src="/assets/ordine-emblem.webp" alt="" /></div>
-                <strong>Caricamento in corso</strong>
-                <div className="pov-meter"><span /></div>
-              </div>
-            </div>
-          )}
+          {playing && <LoadingScreen />}
         </div>
       </div>
       {playing && (
