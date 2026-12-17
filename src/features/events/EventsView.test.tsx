@@ -4,6 +4,7 @@ import { ACQUISITION_EVENTS } from "../../content/events";
 import { createInitialState } from "../../game/engine";
 import { createFinaleGame } from "../../game/testing/finale";
 import type { AcquisitionEvent } from "../../game/types";
+import { EventArt } from "./EventArt";
 import { EventsView } from "./EventsView";
 
 afterEach(() => {
@@ -14,20 +15,20 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
-  it("has a dedicated illustration for every event, including secret ones", () => {
-    const artwork = import.meta.glob("/public/assets/events/*.webp");
-    for (const event of ACQUISITION_EVENTS) {
-      expect(artwork[`/public/assets/events/${event.id}.webp`], event.title).toBeDefined();
-    }
+  it("has a distinct symbol for every event, including secret ones", () => {
+    const { container } = render(
+      <>{ACQUISITION_EVENTS.map(({ id }) => <EventArt key={id} id={id} />)}</>,
+    );
+    const symbols = Array.from(container.querySelectorAll("svg"), (svg) => svg.innerHTML);
+    expect(symbols).not.toContain("");
+    expect(new Set(symbols).size).toBe(ACQUISITION_EVENTS.length);
   });
 
   it("illustrates only visible events in Onde and removes the images in Outlook", async () => {
     const { container } = render(<EventsView state={createInitialState(1_000)} onStart={vi.fn()} />);
-    const images = () => Array.from(container.querySelectorAll(".event-row img"));
-    expect(images().map((img) => img.getAttribute("src"))).toEqual([
-      "/assets/events/park-sparring.webp",
-      "/assets/events/kata-sea-waves.webp",
-    ]);
+    const images = () => container.querySelectorAll(".event-row .event-art");
+    expect(images()).toHaveLength(2);
+    for (const image of images()) expect(image).toHaveAttribute("aria-hidden", "true");
 
     document.documentElement.dataset.theme = "light";
     await waitFor(() => expect(images()).toHaveLength(0));
