@@ -65,6 +65,19 @@ describe("PlanningLayer", () => {
     return onConfirm;
   }
 
+  it.each(["Enter", " "])("does not add an instructor when pressing %j on the minus button", (key) => {
+    openInstructorPlan();
+    const course = screen.getByRole("button", { name: "Iscrivi un candidato al Corso Istruttori" });
+    fireEvent.keyDown(course, { key });
+    const minus = screen.getByRole("button", { name: "Un partecipante in meno" });
+    expect(minus).toBeEnabled();
+    // jsdom does not synthesize the native button click after keydown.
+    expect(fireEvent.keyDown(minus, { key })).toBe(true);
+    fireEvent.click(minus);
+    expect(minus).toBeDisabled();
+    expect(screen.getByText("Nessuna spesa in programma.")).toBeVisible();
+  });
+
   it("retains the instructor course in the draft when the pagella is revisited", () => {
     const onConfirm = openInstructorPlan();
     fireEvent.click(screen.getByRole("button", { name: "Iscrivi un candidato al Corso Istruttori" }));

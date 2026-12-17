@@ -111,6 +111,7 @@ function CourseCard({ context, formId, track }: { context: PlanContext; formId: 
         "aria-label": `Iscrivi un candidato al ${name}`,
         onClick: add,
         onKeyDown: (event: KeyboardEvent) => {
+          if (event.target !== event.currentTarget) return;
           if (event.key === "Enter" || event.key === " ") { event.preventDefault(); add(); }
         },
       } : {})}
