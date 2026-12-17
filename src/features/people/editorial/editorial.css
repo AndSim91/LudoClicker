@@ -1,0 +1,167 @@
+/* Mantieni il monitor e la Lanterna in quadro anche nella colonna più stretta. */
+.editorial-scene {
+  position: absolute;
+  left: 60%;
+  top: 50%;
+  width: clamp(332cqh, 100cqw, 470cqh);
+  height: auto;
+  transform: translate(-60%, -50%);
+  --kit-edge: #6d8490;
+  --kit-light: #87cbde;
+}
+
+/* Il video avanza un fotogramma alla volta. Senza interpolazioni della
+   palestra le due copie conservano il contatto fra le lame. */
+.social-clip {
+  --kit-edge: #abbed5;
+  --kit-light: #ffe6a5;
+}
+
+.social-clip .gym-fighter,
+.social-clip .gym-clash {
+  animation: none;
+}
+
+.social-clip .gym-step {
+  transition: none;
+}
+.social-clip g.gym-clash {
+  /* L'origine locale coincide già con l'incrocio calcolato da BoutPair. */
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(1.45) rotate(36deg);
+}
+
+.editorial-scene.is-social {
+  width: clamp(332cqh, 100cqw, 550cqh);
+}
+
+.sector-scene.is-writing {
+  background: #061327;
+}
+
+/* La seconda barra di attività riduce l'altezza disponibile per il video.
+   Gli indicatori rimangono ai lati del telefono e delle cuffie. */
+.sector-scene.is-writing .sector-scene-chip {
+  font-size: clamp(9px, 2.8cqw, 11px);
+  padding: 2px clamp(4px, 1.65cqw, 8px);
+}
+
+.sector-scene.is-writing .is-top-left {
+  left: clamp(4px, 4cqw - 6px, 12px);
+}
+
+.sector-scene.is-writing .is-top-right {
+  right: clamp(4px, 4cqw - 6px, 12px);
+}
+.desk-steam,
+.desk-dust {
+  opacity: 0.21;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-beam {
+    animation: rd-beam 9.6s ease-in-out infinite;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-boats {
+    animation: rd-bob 1.92s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-sailboat {
+    transform-origin: 917px 203px;
+    animation: rd-sail 4.8s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-curtain {
+    transform-origin: 1174px 126px;
+    animation: rd-draft 2.4s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-basil {
+    transform-origin: 1039px 194px;
+    animation: rd-draft 2.4s ease-in-out -0.6s infinite alternate;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-steam {
+    animation: rd-steam 3.2s linear infinite;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-ripples {
+    animation: rd-ripple 1.7s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-dust {
+    animation: rd-dust 6s ease-in-out infinite;
+  }
+}
+
+@keyframes rd-beam {
+  0%,
+  100% {
+    transform: skewY(-4deg) scale(1, 0.9);
+  }
+  25% {
+    transform: scale(0, 0.9);
+  }
+  50% {
+    transform: skewY(-4deg) scale(-1, 0.9);
+  }
+  75% {
+    transform: skewY(-8deg) scale(0, 0.9);
+  }
+}
+@keyframes rd-bob {
+  from {
+    transform: translate(-1px, -1px);
+  }
+  to {
+    transform: translate(1px, 1px);
+  }
+}
+@keyframes rd-sail {
+  0% {
+    transform: translateX(-7px) rotate(3deg);
+  }
+  40% {
+    transform: translate(-2px, 2px) rotate(-3deg);
+  }
+  70% {
+    transform: translate(4px, -1px) rotate(3deg);
+  }
+  100% {
+    transform: translateX(7px) rotate(-3deg);
+  }
+}
+@keyframes rd-ripple {
+  to {
+    opacity: 0.05;
+    transform: translateX(6px);
+  }
+}
+@keyframes rd-draft {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+@keyframes rd-steam {
+  0% {
+    opacity: 0;
+  }
+  47% {
+    opacity: 0.42;
+    transform: translate(6px, -18px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-4px, -42px);
+  }
+}
+@keyframes rd-dust {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.57;
+  }
+  100% {
+    transform: translate(12px, -38px);
+  }
+}

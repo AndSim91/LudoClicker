@@ -2,8 +2,8 @@
  * Scuola in Modalità Onde, card dei settori (Tavola 4, 06/10): stessa altezza
  * per tutti, una scena animata per settore (SectorScene.tsx, sectorSceneArt.tsx),
  * poi il lavoro in corso e il piede con Maestria e Gestisci.
- * Le scene muovono solo transform e opacity di livelli HTML; si fermano senza
- * collaboratori, con «Riduci animazioni» e fuori schermo.
+ * La Redazione anima anche la figura e le ali dell'aeroplano in SVG.
+ * Le scene si fermano senza collaboratori, con «Riduci animazioni» e fuori schermo.
  */
 
 :root[data-theme="dark"] .people-view .collaborator-sector-card.has-scene {
@@ -68,17 +68,13 @@
    animazione i livelli non restano nel compositore (in pausa ci resterebbero).
    Il fotogramma fermo è la scena di base: passanti, cuori e scintille spariscono. */
 .sector-scene.is-idle .sector-scene-layer,
-.sector-scene.is-idle .scene-feed,
 .sector-scene.is-offscreen .sector-scene-layer,
-.sector-scene.is-offscreen .scene-feed,
-:root.reduce-motion .sector-scene-layer,
-:root.reduce-motion .scene-feed {
+:root.reduce-motion .sector-scene-layer {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sector-scene-layer,
-  .scene-feed {
+  .sector-scene-layer {
     animation: none;
   }
 }
@@ -107,39 +103,6 @@
   border-color: rgb(108 211 214 / 35%);
   color: var(--onde-wave);
 }
-
-/* ---- Social: il feed dei duelli ---- */
-.scene-feed-window {
-  overflow: hidden;
-  border-radius: calc(8 * var(--s));
-}
-
-.scene-feed {
-  height: calc(var(--h) * var(--s));
-  animation: scene-feed 14s linear infinite;
-}
-
-.scene-feed > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.scene-heart {
-  opacity: 0;
-  animation: scene-heart 3.6s ease-out infinite;
-}
-
-.scene-heart.is-2 { animation-delay: -1.8s; }
-
-/* ---- Redazione: l'email che si scrive e vola via (R1) ---- */
-.scene-type-line { transform-origin: 0 50%; animation: scene-type 6s steps(14) infinite; }
-.scene-type-line.is-2 { animation-name: scene-type-2; }
-.scene-type-line.is-3 { animation-name: scene-type-3; }
-.scene-plane { opacity: 0; animation: scene-plane 6s ease-in infinite; }
-.scene-steam { opacity: 0; transform-origin: 50% 100%; animation: scene-steam 3s ease-in-out infinite; }
-.scene-steam.is-late { animation-delay: -1.5s; }
-.scene-typist { transform-origin: 50% 100%; animation: scene-typist 0.5s steps(2) infinite; }
 
 /* ---- Eventi: gazebo, mare, passanti ---- */
 .scene-sea { animation: scene-drift 20s linear infinite; }
@@ -179,26 +142,6 @@
   animation: scene-sway 3.4s ease-in-out infinite alternate;
 }
 
-@keyframes scene-type { 0% { transform: scaleX(0); } 25%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes scene-type-2 { 0%, 25% { transform: scaleX(0); } 50%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes scene-type-3 { 0%, 50% { transform: scaleX(0); } 75%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes scene-plane {
-  0%, 76% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-  80% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(940%, -280%) scale(0.8); }
-}
-@keyframes scene-steam {
-  0% { opacity: 0; transform: translateY(20%) scaleY(0.7); }
-  40% { opacity: 0.7; }
-  100% { opacity: 0; transform: translateY(-40%) scaleY(1.1); }
-}
-@keyframes scene-typist { 50% { transform: translateY(2.5%); } }
-@keyframes scene-feed { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-@keyframes scene-heart {
-  0% { opacity: 0; transform: translateY(0) scale(0.6); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-450%) scale(1.1); }
-}
 @keyframes scene-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes scene-hum { from { opacity: 0.45; } to { opacity: 1; } }
 /* Walkers are 12 units wide: 4700% is the whole band. */

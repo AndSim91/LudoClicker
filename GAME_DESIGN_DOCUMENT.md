@@ -3322,9 +3322,14 @@ Un'unica pagina, in quest'ordine:
   scheda Istruttori è la mappa con i quadranti K2 ad altezza fissa (vedi
   sopra). Sempre in Onde le schede dei
   settori sono tutte alte uguali e hanno una scena animata (Tavola 4 del
-  06/10): la Redazione, finché non diventa Social, una scrivania con il portatile dove un'email si scrive riga per riga e parte come aeroplanino di carta, accanto a una tazza che fuma (descrizione «Scrivono le email della scuola. Le virgole sono un dettaglio.»); Social un telefono con il feed dei duelli e le pastiglie di follower,
-  rendita e bonus Eventi; Eventi il gazebo blu militare con due atleti che
-  incrociano le spade, il mare e i passanti; con l'upgrade «Roll-up delle Onde»
+  06/10): in Redazione un'atleta scrive un'email alla scrivania di un piccolo
+  ufficio affacciato sul porto di Genova. All'invio, un aeroplanino di carta
+  vola verso la Lanterna. A 15 collaboratori la stessa scrivania diventa la
+  postazione Social, con cuffie, webcam, luce circolare e telefono. L'atleta
+  monta un duello e l'aeroplanino lo porta sul telefono. Le reazioni sono
+  decorative. Follower, rendita e bonus Eventi mostrano i dati della partita.
+  In Eventi due atleti incrociano le spade sotto il gazebo blu militare,
+  tra il mare e i passanti. Con l'upgrade «Roll-up delle Onde» compaiono
   il roll-up nero della scuola (dal livello 1) e un secondo roll-up fermo con il manifesto LudoSport ridisegnato (dal livello 3)
   (due atlete schiena contro schiena con le spade blu e rossa, la fascia
   bianca con titolo, logo e QR, l'atleta al tramonto in guardia appesa con la
@@ -3336,9 +3341,11 @@ Un'unica pagina, in quest'ordine:
   che si riaccende sul banco (non segue i dati); Gadget il banchetto con i
   gadget disegnati e la pastiglia delle entrate del mese. Sotto la scena il
   lavoro in corso (gli eventi in corso uno per riga), nel piede Maestria e
-  Gestisci. Le scene muovono solo trasformazioni e trasparenze di livelli
-  HTML e restano ferme senza collaboratori, con «Riduci animazioni» e fuori
-  schermo (`SectorScene.tsx`, `sectorSceneArt.tsx`, `src/styles/sector-scenes.css`);
+  Gestisci. La Redazione e i Social usano la posa condivisa `typeAtDesk`
+  e un unico fondale. Il video di `BoutPair` alimenta entrambi gli schermi
+  (`editorial/EditorialScene.tsx`). Le scene restano ferme senza collaboratori,
+  con «Riduci animazioni» e fuori schermo (`SectorScene.tsx`,
+  `sectorSceneArt.tsx`, `src/styles/sector-scenes.css`);
 - Iscritti attivi, in due viste a scelta (piano 4.7, la scelta resta salvata
   nel browser): **Tabella**, 25 righe per pagina con le colonne ordinabili, e
   **Schede**, 24 riquadri per pagina con gli stessi dati (rarità, percorso e

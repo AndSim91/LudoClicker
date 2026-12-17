@@ -42,7 +42,9 @@ export function SectorScene({
       ref={ref}
       className={`sector-scene is-${role}${idle ? " is-idle" : ""}${onScreen ? "" : " is-offscreen"}`}
     >
-      <div className="sector-scene-art" aria-hidden="true"><SectorSceneArt role={role} social={social} rollupLevel={rollupLevel} /></div>
+      <div className="sector-scene-art" aria-hidden="true">
+        <SectorSceneArt role={role} social={social} rollupLevel={rollupLevel} active={onScreen && !idle} />
+      </div>
       {children}
     </div>
   );
