@@ -1,9 +1,6 @@
-import { getNpcSchoolPool } from "../../../content/tournamentSchools";
 import { ArenaFlag } from "../ArenaFlag";
+import { CHAMPIONS_NATIONS as nations } from "../championsNations";
 import { seededRoll } from "../finalDuel";
-
-const nations = getNpcSchoolPool("champions").map(school => school.nation);
-nations.splice(Math.floor(nations.length / 2), 0, "Italia");
 
 function Tricolour({ id }: { id: string }) {
   return (

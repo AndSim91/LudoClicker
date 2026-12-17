@@ -2,19 +2,18 @@ import { useId } from "react";
 import type { GymPrize } from "./gymHonours";
 
 type Cup = Exclude<GymPrize, "reptile">;
+type MetalCup = Exclude<Cup, "champions">;
 const METALS = {
   silver: ["#465571", "#adc9e8", "#fff"],
   jade: ["#076861", "#3ed6a3", "#deffde"],
   gold: ["#ad5916", "#ffcd48", "#fffccc"],
-  copper: ["#722b25", "#f78949", "#ffddb7"],
   ice: ["#20378c", "#438fff", "#b2f6ff"],
   ruby: ["#781136", "#eb4164", "#ffd9bc"],
 };
-const FINISH: Record<Cup, keyof typeof METALS> = {
+const FINISH: Record<MetalCup, keyof typeof METALS> = {
   school: "silver",
   academy: "jade",
   national: "gold",
-  champions: "copper",
   chronicles: "ice",
   cthulhu: "ruby",
 };
@@ -33,7 +32,7 @@ export function TrophyMetal({ id, metal }: { id: string; metal: keyof typeof MET
   );
 }
 
-function Bowl({ prize, finish }: { prize: Cup; finish: string }) {
+function Bowl({ prize, finish }: { prize: MetalCup; finish: string }) {
   switch (prize) {
     case "school": return (
       <>
@@ -58,14 +57,6 @@ function Bowl({ prize, finish }: { prize: Cup; finish: string }) {
         <image href="/assets/orders/onde.webp" x="-3.5" y="-25.8" width="7" height="7" />
       </>
     );
-    case "champions": return (
-      <>
-        <path d="M-5 -5V-7L-2 -9V-14H2V-9L5 -7V-5" />
-        <path d="M-8 -21L0 -24L8 -21Q8 -11 0 -9Q-8 -11 -8 -21Z" stroke="#ffd293" strokeWidth=".7" />
-        <path d="M-5 -19L0 -21L5 -19Q5 -14 0 -12Q-5 -14 -5 -19Z" fill="#763128" />
-        <path d="M0 -20L2 -16L0 -14L-2 -16Z" fill="#ffc16b" />
-      </>
-    );
     case "chronicles": return (
       <>
         <path d="M-6 -5L-4 -19L6 -29L3 -8L6 -5Z" />
@@ -85,6 +76,13 @@ function Bowl({ prize, finish }: { prize: Cup; finish: string }) {
 /** Il punto di appoggio è il centro del piedistallo, sia in teca sia sul podio. */
 export function GymTrophy({ prize, x = 0, y = 0 }: { prize: Cup; x?: number; y?: number }) {
   const id = useId();
+  if (prize === "champions") {
+    return (
+      <g className="gym-trophy" data-prize={prize} transform={`translate(${x} ${y})`}>
+        <image href="/assets/champions/cup.webp" x="-12" y="-31" width="24" height="32" />
+      </g>
+    );
+  }
   const finish = `url(#${id})`;
   return (
     <g className="gym-trophy" data-prize={prize} transform={`translate(${x} ${y})`} fill={finish}>
