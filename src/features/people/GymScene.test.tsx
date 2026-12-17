@@ -23,24 +23,29 @@ const to: GymPair = [
 describe("GymScene", () => {
   afterEach(cleanup);
 
-  it("picks the highest stage whose threshold is reached", () => {
-    expect(GYM_STAGES[getGymStageIndex(0)].name).toBe("Sala in affitto");
-    expect(GYM_STAGES[getGymStageIndex(49)].name).toBe("Prima rastrelliera");
-    expect(GYM_STAGES[getGymStageIndex(100)].name).toBe("Allenamento di gruppo");
-    expect(GYM_STAGES[getGymStageIndex(999)].name).toBe("Palestra con parquet");
-    expect(GYM_STAGES[getGymStageIndex(2_999)].name).toBe("Arena da Campionato");
-    expect(GYM_STAGES[getGymStageIndex(3_000)].name).toBe("Palazzetto");
-    expect(GYM_STAGES[getGymStageIndex(4_999)].name).toBe("Palazzetto");
-    expect(GYM_STAGES[getGymStageIndex(5_000)].name).toBe("Palasport");
-    expect(GYM_STAGES[getGymStageIndex(10_000)].name).toBe("Palazzetto delle Onde");
+  it.each([
+    [0, "Palestra di fortuna"],
+    [25, "La prima arena"],
+    [50, "Sala dell'Ordine"],
+    [100, "Palestra attrezzata"],
+    [250, "Arena tecnica"],
+    [500, "Palestra accademica"],
+    [1_000, "Sala delle Forme"],
+    [2_000, "Arena delle Onde"],
+    [3_000, "Palazzetto dello Sport"],
+    [5_000, "Palasport Nazionale"],
+    [10_000, "Tempio delle Onde"],
+  ] as const)("unlocks the gym at %i members: %s", (threshold, name) => {
+    expect(GYM_STAGES[getGymStageIndex(threshold)].name).toBe(name);
+    if (threshold > 0) expect(GYM_STAGES[getGymStageIndex(threshold - 1)].name).not.toBe(name);
   });
 
-  it("names the current stage and the next milestone", () => {
+  it("names only the current gym and shows the next membership target", () => {
     const initial = createInitialState(1_000);
     render(<GymScene state={{ ...initial, school: { ...initial.school, activeMembers: 0 } }} />);
 
-    expect(screen.getByText("Sala in affitto")).toBeInTheDocument();
-    expect(screen.getByText("Prossimo traguardo: prima rastrelliera, a 25 iscritti")).toBeInTheDocument();
+    expect(screen.getByText("Palestra di fortuna")).toBeInTheDocument();
+    expect(screen.getByText("Prossimo traguardo a 25 iscritti")).toBeInTheDocument();
   });
 
   it("replaces the single bulb and restores the room after marking the first ring", () => {
@@ -54,6 +59,8 @@ describe("GymScene", () => {
     view.rerender(at(1));
     expect(gym.querySelectorAll(".gym-actor")).toHaveLength(1);
     view.rerender(at(25));
+    expect(screen.getByText("La prima arena")).toBeInTheDocument();
+    expect(screen.getByText("Prossimo traguardo a 50 iscritti")).toBeInTheDocument();
     expect(gym.querySelector(".gym-mat, .gym-renovation")).toBeNull();
     expect(gym.querySelector(".gym-bulb .gym-emission")).not.toBeNull();
     expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(1);
@@ -83,11 +90,12 @@ describe("GymScene", () => {
       expect(judge).toBeGreaterThan(centres[i] + TAPE_RADIUS);
       expect(judge).toBeLessThan(centres[i + 1] - TAPE_RADIUS);
     });
-    expect(gym.querySelector(".gym-waiting, .gym-trophies")).toBeNull();
+    expect(gym.querySelector(".gym-waiting, .gym-trophies, .gym-judge")).toBeNull();
     const fighters = [...gym.querySelectorAll<HTMLElement>(".gym-actor")];
     expect(fighters).toHaveLength(6);
 
     view.rerender(at(250));
+    expect(gym.querySelectorAll(".gym-judge")).toHaveLength(2);
     fighters.forEach((fighter) => expect(gym).toContainElement(fighter));
     expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(3);
     expect(gym.querySelector(".gym-mat, .gym-crowd-front")).toBeNull();
@@ -188,7 +196,7 @@ describe("GymScene", () => {
     expect(view.container.querySelectorAll(".gym-judge .judge-uniform")).toHaveLength(2);
     expect(view.container.querySelector(".gym-judge-card")).toBeNull();
     expect(view.container.querySelectorAll(".gym-rack")).toHaveLength(1);
-    expect(screen.getByText(/^Prossimo traguardo: arena delle Onde, a 1.?000 iscritti$/)).toBeInTheDocument();
+    expect(screen.getByText("Prossimo traguardo a 1.000 iscritti")).toBeInTheDocument();
     view.rerender(at(1_000));
     expect(gym.querySelector(".gym-balcony, .gym-gallery")).toBeNull();
     expect(gym.querySelectorAll("[data-waiting]")).toHaveLength(28);
@@ -208,6 +216,9 @@ describe("GymScene", () => {
     expect(gym.querySelector(".gym-led")).not.toBeNull();
     expect(gym.querySelector(".gym-ad, .gym-night")).toBeNull();
     view.rerender(at(10_000));
+    expect(screen.getByText("Tempio delle Onde")).toBeInTheDocument();
+    expect(screen.getByText("Massimo livello raggiunto")).toBeInTheDocument();
+    expect(screen.queryByText(/Prossimo traguardo/)).not.toBeInTheDocument();
     expect(gym.querySelector(".gym-roof")).toBeNull();
     for (const selector of [".gym-led", ".gym-dome", ".gym-lanterna", ".gym-signal", ".gym-firework"]) {
       expect(gym.querySelector(selector)).not.toBeNull();
@@ -276,11 +287,11 @@ describe("GymScene", () => {
   });
 
   it("sends pairs to the nearest rack as soon as the second one is installed", () => {
-    const onde = getGymLayout(GYM_STAGES.findIndex((stage) => stage.name === "Arena delle Onde"));
-    expect(onde.racks).toEqual([1, -1]);
-    expect(onde.pairSpots.map((_, pair) => getRackSide(onde, pair))).toEqual([1, -1, 1]);
-    const championship = getGymLayout(GYM_STAGES.findIndex((stage) => stage.name === "Arena da Campionato"));
-    expect(championship.pairSpots.map((_, pair) => getRackSide(championship, pair))).toEqual([-1, 1, -1, 1]);
+    const threeCourts = getGymLayout(getGymStageIndex(1_000));
+    expect(threeCourts.racks).toEqual([1, -1]);
+    expect(threeCourts.pairSpots.map((_, pair) => getRackSide(threeCourts, pair))).toEqual([1, -1, 1]);
+    const fourCourts = getGymLayout(getGymStageIndex(2_000));
+    expect(fourCourts.pairSpots.map((_, pair) => getRackSide(fourCourts, pair))).toEqual([-1, 1, -1, 1]);
   });
 
   it("raises the chequered card on the phone judge, white and yellow on the one in the blue T-shirt", () => {

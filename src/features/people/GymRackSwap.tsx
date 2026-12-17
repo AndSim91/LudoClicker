@@ -11,7 +11,7 @@ import { mirrorX, type RackSide } from "./gymHall";
 /**
  * The right rack (GymScene draws it at 760–810): where the athlete stops, just left
  * of it, and where one athlete leaves and the other comes out, behind it. The left
- * rack (from the Arena delle Onde) is its mirror, x → 640 − x (gymHall.ts).
+ * rack (from 1,000 members) is its mirror, x → 640 − x (gymHall.ts).
  */
 const RACK_STOP_X = 742;
 const BEHIND_X = 800;

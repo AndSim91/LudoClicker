@@ -7,6 +7,7 @@ import {
 } from "../../content/gymStages";
 import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
+import { formatStat } from "../../shared/formatters";
 import { GymMatchCourt } from "./GymMatchCourt";
 import { GymActor } from "./GymPair";
 import { gymHonours } from "./gymHonours";
@@ -37,8 +38,6 @@ const RACK_SABERS = [
 const RACK_BOX: GymBox = { x: 752, y: 86, w: 66, h: 68 };
 const RACK_BODY_BOX: GymBox = { x: 756, y: 92, w: 58, h: 62 };
 const mirrorBox = (box: GymBox, side: RackSide): GymBox => (side > 0 ? box : { ...box, x: 640 - box.x - box.w });
-
-const JUDGES_STAGE = GYM_STAGES.findIndex((stage) => stage.name === "Arena e giudici");
 
 // How often the scene looks for a pair whose time on the mat is up. Not the
 // game tick: it only reads refs and sets state when a pair actually leaves.
@@ -156,14 +155,14 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
   const stage = getGymStageIndex(activeMembers);
   const fighterCount = getGymFighterCount(activeMembers);
   const layout = useMemo(() => getGymLayout(stage), [stage]);
-  const waiting = stage >= JUDGES_STAGE && layout.venue !== "hall";
+  const judges = layout.threshold >= 250;
+  const waiting = judges && layout.venue !== "hall";
   const audienceSize = layout.venue === "hall" ? 36 : waiting ? gymSeating(layout.threshold).seats.length * 2 : 0;
   const sampleSize = fighterCount + audienceSize;
   const seats = useMemo(() => gymRoster(contacts, collaborators, groups ?? [], sampleSize),
     [contacts, collaborators, groups, sampleSize]);
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
-  const judges = stage >= JUDGES_STAGE;
   const rack = useRackSwaps(stage >= 1 && fighterCount >= 2, fighterCount, layout);
   const audience = useMemo(() => seats.slice(fighterCount).map((seat) => seat(0)), [seats, fighterCount]);
   const profiles = seats.slice(0, fighterCount).map((seat, i) => seat(rack.turns[Math.floor(i / 2)] ?? 0));
@@ -192,7 +191,7 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
           />
         ))}
         {/* Each rack's body is a layer above the walker, who goes behind it; the left
-            rack (from the Arena delle Onde) mirrors the right one. Its blades hum in
+            rack (from 1,000 members) mirrors the right one. Its blades hum in
             two alternating groups (odd ones 2 s ahead). */}
         {stage >= 1
           ? layout.racks.map((side) => (
@@ -239,8 +238,8 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
         </small>
         <span>
           {next
-            ? `Prossimo traguardo: ${next.name.charAt(0).toLocaleLowerCase("it-IT") + next.name.slice(1)}, a ${next.threshold.toLocaleString("it-IT")} iscritti`
-            : "La sede è al completo"}
+            ? `Prossimo traguardo a ${formatStat(next.threshold)} iscritti`
+            : "Massimo livello raggiunto"}
         </span>
       </figcaption>
     </figure>

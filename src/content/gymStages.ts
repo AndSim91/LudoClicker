@@ -1,15 +1,15 @@
 export const GYM_STAGES = [
-  { threshold: 0, name: "Sala in affitto" },
-  { threshold: 25, name: "Prima rastrelliera" },
-  { threshold: 50, name: "Vessillo dell'Ordine" },
-  { threshold: 100, name: "Allenamento di gruppo" },
-  { threshold: 250, name: "Arena e giudici" },
-  { threshold: 500, name: "Palestra con parquet" },
-  { threshold: 1_000, name: "Arena delle Onde" },
-  { threshold: 2_000, name: "Arena da Campionato" },
-  { threshold: 3_000, name: "Palazzetto" },
-  { threshold: 5_000, name: "Palasport" },
-  { threshold: 10_000, name: "Palazzetto delle Onde" },
+  { threshold: 0, name: "Palestra di fortuna" },
+  { threshold: 25, name: "La prima arena" },
+  { threshold: 50, name: "Sala dell'Ordine" },
+  { threshold: 100, name: "Palestra attrezzata" },
+  { threshold: 250, name: "Arena tecnica" },
+  { threshold: 500, name: "Palestra accademica" },
+  { threshold: 1_000, name: "Sala delle Forme" },
+  { threshold: 2_000, name: "Arena delle Onde" },
+  { threshold: 3_000, name: "Palazzetto dello Sport" },
+  { threshold: 5_000, name: "Palasport Nazionale" },
+  { threshold: 10_000, name: "Tempio delle Onde" },
 ] as const;
 
 const CHAMPIONSHIP = GYM_STAGES.findIndex((stage) => stage.threshold === 2_000);

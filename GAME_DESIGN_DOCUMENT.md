@@ -2853,8 +2853,8 @@ sopra l'altro e la scena scende a circa 100 px.
 
 **Lezione degli Istruttori** (13/10, `InstructorScene.tsx`,
 `instructorLesson.ts`, `instructor-scene.css`), solo in Onde. La lezione usa lo stesso
-fondale della Palestra, dalla sala in affitto al parquet fino al palazzetto
-con la cupola aperta. Le luci, gli stendardi, i trofei e gli sponsor seguono
+fondale della Palestra, dalla Palestra di fortuna al parquet fino al Tempio
+delle Onde con la cupola aperta. Le luci, gli stendardi, i trofei e gli sponsor seguono
 l'evoluzione della scuola. L'Istruttore a sinistra guida la Forma e gli
 allievi, su due file sfalsate da 4 rivolte verso di lui, la ripetono un attimo
 dopo. Il limite di allievi visibili cresce con la Palestra da 1 a 2, 3, 4,
@@ -3260,30 +3260,32 @@ Un'unica pagina, in quest'ordine:
 
 - la palestra illustrata cresce con la scuola in Modalità Onde. Gli undici
   livelli seguono gli iscritti attivi (`gymStages.ts`, `gymHall.ts`). La
-  didascalia mostra il nome della sede e il prossimo traguardo.
-  - **Sala in affitto** (0 iscritti) con porta, finestra e lampadina che
+  didascalia mostra il nome della sede attuale e «Prossimo traguardo a X
+  iscritti». Al livello finale compare «Massimo livello raggiunto».
+  - **Palestra di fortuna** (0 iscritti) con porta, finestra e lampadina che
     oscilla e sfarfalla.
-  - **Prima rastrelliera** (25) con l'arena di nastro carta sul pavimento.
-  - **Vessillo dell'Ordine** (50) con pareti e porta rinnovate, luci stabili
+  - **La prima arena** (25) con la prima rastrelliera e l'arena di nastro
+    carta sul pavimento.
+  - **Sala dell'Ordine** (50) con pareti e porta rinnovate, luci stabili
     e lo stendardo nero con il logo bianco.
-  - **Allenamento di gruppo** (100) con tre arene e due condizionatori.
-  - **Arena e giudici** (250) con due giudici in maglietta blu e gli iscritti
+  - **Palestra attrezzata** (100) con tre arene e due condizionatori.
+  - **Arena tecnica** (250) con due giudici in maglietta blu e gli iscritti
     in attesa ai lati, in piedi o seduti.
-  - **Palestra con parquet** (500) con grandi finestre, luci calde, tre arene
-    di nastro nero e il simbolo delle Onde dipinto al centro.
-  - **Arena delle Onde** (1.000) con il doppio degli spettatori ai lati,
+  - **Palestra accademica** (500) con grandi finestre, luci calde, tre arene
+    di nastro nero sul parquet e il simbolo delle Onde dipinto al centro.
+  - **Sala delle Forme** (1.000) con il doppio degli spettatori ai lati,
     seconda rastrelliera e stemma della scuola su ogni arena. Gli stendardi
     mostrano una volta ciascuna le Forme che gli istruttori in servizio
     sono abilitati a insegnare, anche con più specialità.
-  - **Arena da Campionato** (2.000) con quattro arene, due giudici per arena
+  - **Arena delle Onde** (2.000) con quattro arene, due giudici per arena
     e striscioni degli sponsor sotto le finestre (§ 10.2).
-  - **Palazzetto** (3.000) con copertura ad arco, gradinate in penombra, fari,
+  - **Palazzetto dello Sport** (3.000) con copertura ad arco, gradinate in penombra, fari,
     le quattro arene illuminate e gli sponsor ancora sui teli.
-  - **Palasport** (5.000) con sei file di pubblico, telecamere, stendardi e
+  - **Palasport Nazionale** (5.000) con sei file di pubblico, telecamere, stendardi e
     fascia LED a scorrimento. Gli spazi liberi mostrano «ORDINE DELLE ONDE».
     I pannelli in pixel art (`ledPixels.ts`, `ledSponsors.ts`) scorrono a 24 LED
     al secondo e restano fermi con «Riduci animazioni».
-  - **Palazzetto delle Onde** (10.000) con la cupola aperta sul porto di
+  - **Tempio delle Onde** (10.000) con la cupola aperta sul porto di
     Genova. Il cielo occupa un quarto dell'altezza della scena. Tra la
     Lanterna e i fuochi d'artificio si muove il segnale delle Onde.
 
