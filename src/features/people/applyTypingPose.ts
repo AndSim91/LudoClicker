@@ -9,11 +9,10 @@ function segment([x, y]: Point, [tx, ty]: Point, length: number) {
 }
 
 // I riferimenti sono locali all'attore e rimangono gli stessi per tutta la scena.
-export function bindTypingPose(actor: SVGElement) {
+export function bindDeskPose(actor: SVGElement) {
   const joints = new Map(Array.from(actor.querySelectorAll<SVGGElement>("[data-joint]"), (joint) => [joint.dataset.joint, joint]));
   const move = (name: string, value: string) => joints.get(name)!.setAttribute("transform", value);
-  return (gesture: TypingGesture) => {
-    const pose = POSES.typeAtDesk(gesture);
+  return (pose: ReturnType<typeof POSES.workAtDesk>) => {
     move("torso", `translate(${pose.hip}) rotate(${pose.lean}) scale(${pose.scale}) translate(0 -128)`);
     move("head", `translate(${pose.head}) rotate(${pose.tilt} 0 100)`);
     move("hair", `rotate(${pose.hair} -5 92)`);
@@ -23,4 +22,9 @@ export function bindTypingPose(actor: SVGElement) {
       move(side + "-wrist", segment(elbow, hand, DESK_ARM[side]));
     }
   };
+}
+
+export function bindTypingPose(actor: SVGElement) {
+  const draw = bindDeskPose(actor);
+  return (gesture: TypingGesture) => draw(POSES.typeAtDesk(gesture));
 }

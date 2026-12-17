@@ -3359,8 +3359,20 @@ Un'unica pagina, in quest'ordine:
   «Set da dimostrazione» espone tre spade accese. «Banchetto agli eventi»
   aggiunge i gadget. Basta uno di questi ultimi due acquisti per avere una
   seconda persona al banco. Il pubblico è decorativo.
-  In Attrezzatura si vedono la rastrelliera e una lama
-  che si riaccende sul banco (non segue i dati); Gadget il banchetto con i
+  In Attrezzatura l'Officina delle Onde mostra le spade libere (fino a due,
+  cinque con il Fornitore ufficiale). Ogni acquisto aggiunge il proprio elemento
+  al laboratorio. Il controllo prima dell'uso introduce il tester, il kit porta
+  gli utensili, il roll-up resta accanto alla rastrelliera. Il banco, i ricambi,
+  la lista, il registro e il jukebox compaiono separatamente. «Le abbiamo messe
+  a posto tutte» completa l'illuminazione e l'insegna.
+  La posa condivisa `workAtDesk` segue l'attività automatica. Prima si riduce
+  l'usura se c'è una spada libera, altrimenti si ripara una spada rotta.
+  Apertura, cambio batteria, saldatura e collaudo rappresentano l'avanzamento
+  della barra. Se mancano fondi il lavoro si ferma. Senza riparazioni possibili
+  si riempie la riserva del banco, indicata da cinque spie. Con tutte le spade
+  in uso e nessun lavoro disponibile la collaboratrice fa una pausa.
+  Senza personale l'officina rimane vuota e ferma.
+  In Gadget si vede il banchetto con i
   gadget disegnati e la pastiglia delle entrate del mese. Sotto la scena il
   lavoro in corso (gli eventi in corso uno per riga), nel piede Maestria e
   Gestisci. La Redazione e i Social usano la posa condivisa `typeAtDesk`

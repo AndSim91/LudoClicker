@@ -1,7 +1,7 @@
 import { athletePose, athleteWalk, ponytail, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
-import { typeAtDesk } from "./typingPose";
+import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { raiseBlade } from "./raiseBlade";
 import { bodyShape } from "./fighterBodies";
@@ -131,6 +131,7 @@ export const POSES = {
   sitCrossLegged,
   sitKneeUp,
   typeAtDesk,
+  workAtDesk,
   stance: athletePose,
   halfLunge,
   raiseBlade,

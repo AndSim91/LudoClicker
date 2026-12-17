@@ -2,9 +2,11 @@ import type { CollaboratorMasteryRole, UpgradeLevels } from "../../game/types";
 import { PortEventScene } from "./events/PortEventScene";
 import { eventSetup } from "./events/eventSetup";
 import { EditorialScene } from "./editorial/EditorialScene";
+import { WorkshopScene } from "./workshop/WorkshopScene";
+import type { WorkshopSetup } from "./workshop/workshopModel";
 import { SceneLayer } from "./SceneLayer";
 
-// Attrezzatura e Gadget usano SceneLayer su un quadro 520 × 106.
+// I Gadget usano SceneLayer su un quadro 520 × 106.
 
 const INK = "#021e33";
 
@@ -15,46 +17,6 @@ function Walker({ y, r, ground = 86 }: { y: number; r: number; ground?: number }
       <circle cx={0} cy={y} r={r} />
       <path d={`M${-r} ${y + r * 1.1}h${r * 2}l${r * 0.3} ${ground - y - r * 1.1}h${-r * 2.6}z`} />
     </g>
-  );
-}
-
-function EquipmentScene() {
-  return (
-    <>
-      <svg className="sector-scene-backdrop" viewBox="0 0 520 106" preserveAspectRatio="xMidYMid meet">
-        <rect x={-600} y={90} width={1720} height={80} fill="#0a3a57" />
-        <rect x={96} y={34} width={132} height={5} rx={2} fill="#3b5566" />
-        <rect x={96} y={80} width={132} height={8} rx={2} fill="#3b5566" />
-        <rect x={96} y={34} width={5} height={54} fill="#3b5566" />
-        <rect x={223} y={34} width={5} height={54} fill="#3b5566" />
-        <path d="M212 66 V12" stroke="#7fdcae" strokeWidth={3.5} strokeLinecap="round" opacity={0.9} />
-        <path d="M112 80 V66 M130 80 V66 M148 80 V66 M166 80 V66 M184 80 V66 M212 80 V66" stroke={INK} strokeWidth={6} strokeLinecap="round" />
-        <rect x={280} y={74} width={150} height={8} rx={2} fill="#3b5566" />
-        <rect x={288} y={82} width={6} height={12} fill="#3b5566" />
-        <rect x={416} y={82} width={6} height={12} fill="#3b5566" />
-        <rect x={296} y={64} width={22} height={9} rx={2} fill={INK} stroke="#5a7a8c" />
-        <rect x={318} y={66.5} width={96} height={4} rx={2} fill="#e6f4f1" opacity={0.18} />
-      </svg>
-      <SceneLayer box={{ x: 108, y: 9, w: 80, h: 60 }} className="scene-rack">
-        {[["112", "#6cd3d6"], ["130", "#c9a7ff"], ["148", "#f0b85a"], ["166", "#6cd3d6"], ["184", "#8cc4ff"]].map(([x, color]) => (
-          <path key={x} d={`M${x} 66 V12`} stroke={color} strokeWidth={3.5} strokeLinecap="round" />
-        ))}
-      </SceneLayer>
-      <SceneLayer box={{ x: 316, y: 63, w: 100, h: 10 }} className="scene-blade-glow">
-        <rect x={316} y={63} width={100} height={10} rx={5} fill="#6cd3d6" />
-      </SceneLayer>
-      <SceneLayer box={{ x: 318, y: 66.5, w: 96, h: 4 }} className="scene-blade">
-        <rect x={318} y={66.5} width={96} height={4} rx={2} fill="#6cd3d6" />
-      </SceneLayer>
-      <SceneLayer box={{ x: 350, y: 24, w: 32, h: 32 }} className="scene-wrench">
-        <path d="M372 26a7 7 0 0 0-6.6 9.4L352 48.8l4.6 4.6 13.4-13.4a7 7 0 0 0 9.4-6.6l-4.6 1.8-2.8-2.8z" fill="none" stroke="#f0b85a" strokeWidth={2.4} strokeLinejoin="round" />
-      </SceneLayer>
-      <SceneLayer box={{ x: 350, y: 56, w: 12, h: 8 }} className="scene-sparks">
-        <circle cx={354} cy={60} r={1.7} fill="#f0b85a" />
-        <circle cx={359} cy={58} r={1.4} fill="#fbf1dc" />
-        <circle cx={352} cy={62} r={1.4} fill="#f0b85a" />
-      </SceneLayer>
-    </>
   );
 }
 
@@ -129,16 +91,17 @@ function GadgetScene() {
 }
 
 /** The scene of one sector; the Centro didattico has none. */
-export function SectorSceneArt({ role, social = true, upgrades, active = true }: {
+export function SectorSceneArt({ role, social = true, upgrades, workshop, active = true }: {
   role: CollaboratorMasteryRole;
   social?: boolean;
   upgrades?: Partial<UpgradeLevels>;
+  workshop?: WorkshopSetup;
   active?: boolean;
 }) {
   switch (role) {
     case "writing": return <EditorialScene active={active} social={social} />;
     case "events": return <PortEventScene active={active} {...eventSetup(upgrades)} />;
-    case "equipment": return <EquipmentScene />;
+    case "equipment": return workshop ? <WorkshopScene {...workshop} active={active} /> : null;
     case "gadget": return <GadgetScene />;
     default: return null;
   }

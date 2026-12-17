@@ -30,7 +30,22 @@ function deskArm(shoulder: Point, hand: Point, length: number) {
 /** Digitazione a due mani e pressione di un tasto lontano. */
 export function typeAtDesk(g: TypingGesture) {
   const { breath, follow, reach, press, typing, nod } = g;
-  const lean = 8 + 1.24 * breath + 1.4 * typing - 8.1 * follow + 2 * reach;
+  const far: Point = [
+    140 + 35 * reach - 6 * follow + typing * 5 * g.sway,
+    -51.7 - 7.6 * g.farTap + 5.6 * press - 9.7 * Math.sin(reach * Math.PI),
+  ];
+  const near: Point = [104 + 7 * typing * breath - 6 * follow, -44.3 - 7.2 * g.nearTap - reach * 2.7];
+  return workAtDesk({ breath, sway: g.sway, nod, reach, follow, lean: typing, near, far });
+}
+
+/** Lavoro al banco con le due prese espresse rispetto al bacino. */
+export function workAtDesk(g: Pick<TypingGesture, "breath" | "sway" | "nod" | "reach" | "follow"> & {
+  lean: number;
+  near: Point;
+  far: Point;
+}) {
+  const { breath, follow, reach, nod, near, far } = g;
+  const lean = 8 + 1.24 * breath + 1.4 * g.lean - 8.1 * follow + 2 * reach;
   const angle = (lean * Math.PI) / 180;
   const hip: Point = [1.6 * g.sway, 1.6 * breath];
   const scale = 5.1;
@@ -38,11 +53,6 @@ export function typeAtDesk(g: TypingGesture) {
     hip[0] + scale * (Math.cos(angle) * x + 21 * Math.sin(angle)),
     hip[1] + scale * (Math.sin(angle) * x - 21 * Math.cos(angle)),
   ];
-  const far: Point = [
-    140 + 35 * reach - 6 * follow + typing * 5 * g.sway,
-    -51.7 - 7.6 * g.farTap + 5.6 * press - 9.7 * Math.sin(reach * Math.PI),
-  ];
-  const near: Point = [104 + 7 * typing * breath - 6 * follow, -44.3 - 7.2 * g.nearTap - reach * 2.7];
   return {
     hip,
     lean,

@@ -1,0 +1,19 @@
+.workshop-scene {
+  position: absolute;
+  overflow: visible;
+  left: 50%;
+  top: 50%;
+  width: clamp(380cqh, 100cqw, 440cqh);
+  height: auto;
+  transform: translate(-50%, -50%);
+  --kit-edge: #9b8a7b;
+  --kit-light: #ffd789;
+}
+
+.workshop-scene .sport-glow {
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.workshop-scene #of-handpiece .sport-glow {
+  filter: drop-shadow(0 0 1.6px currentColor);
+}

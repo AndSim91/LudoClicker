@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
 import type { Collaborator } from "../../game/types";
 import {
@@ -64,6 +65,7 @@ describe("getCollaboratorAutomationPresentation", () => {
     };
     const state = {
       ...initial,
+      school: { ...initial.school, euros: GAME_CONFIG.equipmentMaintenanceCostPerLoad },
       collaborators: [equipmentCollaborator],
       equipment: { ...initial.equipment, wear: 10 },
       automation: {
@@ -100,6 +102,7 @@ describe("getCollaboratorAutomationPresentation", () => {
     };
     const state = {
       ...initial,
+      school: { ...initial.school, euros: GAME_CONFIG.equipmentDamagedSwordRepairCost },
       collaborators: [equipmentCollaborator],
       equipment: {
         ...initial.equipment,

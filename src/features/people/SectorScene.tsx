@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CollaboratorMasteryRole, UpgradeLevels } from "../../game/types";
+import type { WorkshopSetup } from "./workshop/workshopModel";
 import { SectorSceneArt } from "./sectorSceneArt";
 
 /** Pauses the scene while it is off screen: nothing to animate nobody sees. */
@@ -26,6 +27,7 @@ export function SectorScene({
   idle,
   social = true,
   upgrades,
+  workshop,
   children,
 }: {
   role: CollaboratorMasteryRole;
@@ -33,6 +35,7 @@ export function SectorScene({
   /** Redazione or Social: the writing sector changes scene at 15 collaborators. */
   social?: boolean;
   upgrades?: Partial<UpgradeLevels>;
+  workshop?: WorkshopSetup;
   children?: ReactNode;
 }) {
   const [ref, onScreen] = useOnScreen();
@@ -42,7 +45,7 @@ export function SectorScene({
       className={`sector-scene is-${role}${idle ? " is-idle" : ""}${onScreen ? "" : " is-offscreen"}`}
     >
       <div className="sector-scene-art" aria-hidden="true">
-        <SectorSceneArt role={role} social={social} upgrades={upgrades} active={onScreen && !idle} />
+        <SectorSceneArt role={role} social={social} upgrades={upgrades} workshop={workshop} active={onScreen && !idle} />
       </div>
       {children}
     </div>

@@ -124,59 +124,18 @@
 .scene-walker.is-browsing { animation-name: scene-browse; animation-duration: 16s; animation-delay: -7s; }
 .scene-walker.is-browsing.is-slow { animation-duration: 19s; animation-delay: -8s; }
 
-/* ---- Attrezzatura: rastrelliera e banco ---- */
-.scene-rack { animation: scene-hum 2.2s ease-in-out infinite alternate; }
-
-.scene-blade {
-  transform-origin: left center;
-  animation: scene-relight 5s ease-in-out -3.6s infinite;
-}
-
-.scene-blade-glow {
-  opacity: 0;
-  animation: scene-shine 5s ease-in-out -3.6s infinite;
-}
-
-.scene-wrench {
-  transform-origin: 85% 85%;
-  animation: scene-tap 0.9s ease-in-out infinite alternate;
-}
-
-.scene-sparks {
-  opacity: 0;
-  animation: scene-spark 0.9s ease-out infinite;
-}
-
 /* ---- Gadget: il banchetto ---- */
 .scene-hoodie {
   transform-origin: 50% 0;
   animation: scene-sway 3.4s ease-in-out infinite alternate;
 }
 
-@keyframes scene-hum { from { opacity: 0.45; } to { opacity: 1; } }
 /* Walkers are 12 units wide: 4700% is the whole band. */
 @keyframes scene-walk { from { transform: translateX(0); } to { transform: translateX(4700%); } }
 @keyframes scene-browse {
   0% { transform: translateX(0); }
   42%, 62% { transform: translateX(2300%); }
   100% { transform: translateX(4700%); }
-}
-@keyframes scene-relight {
-  0%, 12% { transform: scaleX(0); }
-  70%, 88% { transform: scaleX(1); }
-  100% { transform: scaleX(0); }
-}
-@keyframes scene-shine {
-  0%, 66% { opacity: 0; }
-  76% { opacity: 0.9; }
-  88% { opacity: 0.45; }
-  100% { opacity: 0; }
-}
-@keyframes scene-tap { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
-/* The three sparks jump together: one layer instead of three. */
-@keyframes scene-spark {
-  0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
-  100% { opacity: 0; transform: translate(40%, -180%) scale(1.3); }
 }
 @keyframes scene-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 

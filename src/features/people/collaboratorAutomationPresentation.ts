@@ -1,16 +1,12 @@
 import { getEmailBuildLength } from "../../content/emailBuild";
 import { getCollaboratorProductivity } from "../../content/forms";
 import {
-  getEquipmentPreparedWorkMaximum,
   getEquipmentSwordRepairWork,
   getUpgradeEffectTotal,
 } from "../../content/upgrades";
 import { GAME_CONFIG } from "../../game/config";
 import { getCollaboratorFallbackProductivity } from "../../game/collaboratorFallback";
-import {
-  getEffectiveDamagedSwords,
-  getEquipmentAutomaticRepairTarget,
-} from "../../game/equipment";
+import { workshopStatus } from "./workshop/workshopModel";
 import { selectActiveEmail } from "../../game/selectors";
 import { GADGET_DEFINITIONS } from "../../content/gadgets";
 import { GADGET_RARITY_ORDER } from "../../content/gadgetRarities";
@@ -238,34 +234,25 @@ export function getCollaboratorAutomationPresentation({
   }
 
   if (assignment === "equipment") {
-    const damagedSwords = getEffectiveDamagedSwords(state.equipment);
-    if (state.equipment.wear <= 0 && damagedSwords <= 0) {
-      const maximum = getEquipmentPreparedWorkMaximum(state);
-      if (maximum > 0) {
-        const prepared = Math.min(maximum, state.automation.equipmentPreparedWork ?? 0);
-        return {
-          title: "Banco da lavoro",
-          detail: `${Math.floor(prepared)}/${Math.floor(maximum)} punti manutenzione preparati`,
-          progress: maximum > 0 ? prepared / maximum * 100 : 0,
-          progressLabel: "Riserva del Banco da lavoro",
-        };
-      }
-      return { title: "In attesa", detail: "Attrezzatura in ordine" };
-    }
-    const repairTarget = getEquipmentAutomaticRepairTarget(state.equipment);
-    if (!repairTarget) {
+    const { task, maximum, prepared, damaged: damagedSwords } = workshopStatus(state);
+    if (task === "prepare" || task === "full") {
       return {
-        title: "In attesa",
-        detail: "Tutte le spade sane sono in uso",
+        title: "Banco da lavoro",
+        detail: `${Math.floor(prepared)}/${Math.floor(maximum)} punti manutenzione preparati`,
+        progress: prepared / maximum * 100,
+        progressLabel: "Riserva del Banco da lavoro",
       };
     }
-    const isRepairingSword = repairTarget === "sword";
+    if (task === "order") return { title: "In attesa", detail: "Attrezzatura in ordine" };
+    if (task === "waiting") return { title: "In attesa", detail: "Tutte le spade sane sono in uso" };
+    if (task === "unfunded") return { title: "In attesa", detail: "Fondi insufficienti per la riparazione" };
+    const isRepairingSword = task === "sword";
     const requiredWork = isRepairingSword
       ? getEquipmentSwordRepairWork(state.upgrades)
       : 1;
     const durationMs = getAutomationCycleDurationMs(state, "equipment", requiredWork);
     const progress = getProjectedEquipmentProgress({
-      buffer: state.automation.equipmentBuffer,
+      buffer: state.automation.equipmentBuffer + prepared,
       requiredWork,
       cycleDurationMs: durationMs,
       lastProcessedAt: state.automation.lastProcessedAt,

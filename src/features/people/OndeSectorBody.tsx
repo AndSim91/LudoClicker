@@ -5,6 +5,7 @@ import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game
 import type { CollaboratorMasteryRole, GameState } from "../../game/types";
 import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
 import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
+import { workshopSetup } from "./workshop/workshopModel";
 import { SectorScene } from "./SectorScene";
 
 function SceneRow({ row }: { row: CollaboratorAutomationPresentation }) {
@@ -153,7 +154,7 @@ export function OndeSectorBody({
 
   return (
     <>
-      <SectorScene role={role} idle={idle} />
+      <SectorScene role={role} idle={idle} workshop={role === "equipment" ? workshopSetup(state, idle, activity.progress) : undefined} />
       <div className="sector-scene-data">
         <SceneRow row={activity} />
         {role === "equipment"
