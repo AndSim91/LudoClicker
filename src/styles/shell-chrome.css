@@ -647,6 +647,14 @@
   grid-template-columns: 58px minmax(0, 1fr) clamp(250px, 16vw, 310px);
 }
 
+/* Durante il caricamento della pagina centrale, la giornata resta nella colonna di destra. */
+@media (width > 1007px) {
+  .overview-workspace > .day-panel {
+    grid-column: -2 / -1;
+    grid-row: 1 / -1;
+  }
+}
+
 .app-rail {
   display: flex;
   flex-direction: column;
