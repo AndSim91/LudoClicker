@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef } from "react";
-import { motionReduced } from "../../../shared/motion";
+import { playScene } from "../sceneMotion";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { bindTypingPose } from "../applyTypingPose";
 import { athleteProfile } from "../athleteMotion";
@@ -7,7 +7,7 @@ import { DeskMail, PaperPlane } from "./DeskMail";
 import { OfficeSetting, OfficeForeground } from "./OfficeSetting";
 import { OFFICE_CYCLE, officeLayers, pulse, typingGesture } from "./officeMotion";
 import { bindPaperFlight } from "./paperFlight";
-import type { ShowFrame } from "./SocialBout";
+import type { ShowFrame } from "../DemoBout";
 import { Headset, Reactions, SocialStudio } from "./SocialStudio";
 import { bindSocialStudio, SOCIAL_CYCLE } from "./socialMotion";
 import { bindMail } from "./mailMotion";
@@ -61,36 +61,7 @@ export const EditorialScene = memo(function EditorialScene({ active, social }: {
     if (clock.current.social !== social) clock.current = { social, time: social ? 0 : 0.56 };
     const progress = clock.current;
     const draw = bindEditorialScene(ref.current!, social ? clipRef.current : null);
-    let frame = 0,
-      previous = 0;
-    const tick = (now: number) => {
-      if (now - previous >= 32) {
-        if (previous) progress.time += Math.min(0.1, (now - previous) / 1000);
-        draw(progress.time);
-        previous = now;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      previous = 0;
-      if (!active || motionReduced()) draw(social ? 8.06 : 2.94);
-      else {
-        draw(progress.time);
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    sync();
-    if (!active) return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    reduced?.addEventListener?.("change", sync);
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      reduced?.removeEventListener?.("change", sync);
-    };
+    return playScene(active, progress, draw, social ? 8.06 : 2.94);
   }, [active, social]);
   return (
     <svg className={social ? "editorial-scene is-social" : "editorial-scene"} ref={ref} viewBox="0 0 1200 316" aria-hidden="true">

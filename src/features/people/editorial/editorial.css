@@ -17,21 +17,6 @@
   --kit-light: #ffe6a5;
 }
 
-.social-clip .gym-fighter,
-.social-clip .gym-clash {
-  animation: none;
-}
-
-.social-clip .gym-step {
-  transition: none;
-}
-.social-clip g.gym-clash {
-  /* L'origine locale coincide già con l'incrocio calcolato da BoutPair. */
-  transform-box: view-box;
-  transform-origin: 0 0;
-  transform: scale(1.45) rotate(36deg);
-}
-
 .editorial-scene.is-social {
   width: clamp(332cqh, 100cqw, 550cqh);
 }

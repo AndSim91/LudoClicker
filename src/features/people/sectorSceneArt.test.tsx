@@ -1,17 +1,109 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { SectorSceneArt } from "./sectorSceneArt";
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { UpgradeLevels } from "../../game/types";
+import { SectorScene } from "./SectorScene";
 
-describe("Eventi scene", () => {
-  it("shows the black roll-up from level 1 and the poster from level 3 of «Roll-up delle Onde»", () => {
-    const scene = (level: number) => {
-      const { container, unmount } = render(<SectorSceneArt role="events" rollupLevel={level} />);
-      const result = [!!container.querySelector('rect[fill="#0b0d10"]'), !!container.querySelector("#events-rollup-clip")];
-      unmount();
-      return result;
+const scene = (upgrades: Partial<UpgradeLevels>, idle = true) => (
+  <SectorScene role="events" idle={idle} upgrades={upgrades} />
+);
+
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("reduce-motion");
+  vi.unstubAllGlobals();
+});
+
+describe("Eventi al Porto Antico", () => {
+  it("srotola il telo nero al livello 1 e il manifesto al 3, indipendentemente dallo stand", () => {
+    const { container, rerender } = render(scene({ "recognizable-stand": 5 }));
+    expect(container.querySelector("#pa-black")).toBeNull();
+    expect(container.querySelector("#events-rollup-clip")).toBeNull();
+    for (const level of [1, 2, 3]) {
+      rerender(scene({ "wave-rollup": level }));
+      expect(container.querySelector('#pa-black rect[fill="#0b0d10"]')).toBeTruthy();
+      expect(!!container.querySelector("#events-rollup-clip")).toBe(level >= 3);
+      expect(container.querySelector("#pa-lettering")).toBeNull();
+    }
+  });
+
+  it("allestisce il gazebo nei cinque livelli senza anticipare gli altri acquisti", () => {
+    const parts = [
+      ["lettering"],
+      ["canopy", "fin-left", "station"],
+      ["sidewalls"],
+      ["wings"],
+      ["fin-right", "banner-back", "glow"],
+    ];
+    const { container, rerender } = render(scene({}));
+    for (let level = 0; level <= 5; level++) {
+      rerender(scene({ "recognizable-stand": level }));
+      parts.forEach((ids, i) =>
+        ids.forEach((id) => expect(!!container.querySelector("#pa-" + id)).toBe(level > i)),
+      );
+      expect(container.querySelector("#pa-arena, #pa-display, #pa-qr, #pa-booth")).toBeNull();
+    }
+  });
+
+  it("lega pubblico, scansione, arena, spade e gadget ai singoli acquisti, anche senza gazebo personalizzato", () => {
+    const items = {
+      "prepared-presentation": '[data-visitor="1"]',
+      "qr-cards": "#pa-qr",
+      "coordinated-demo": "#pa-arena",
+      "demo-set": "#pa-display",
+      "gadget-event-stall": "#pa-booth",
     };
-    expect(scene(0)).toEqual([false, false]);
-    expect(scene(2)).toEqual([true, false]);
-    expect(scene(3)).toEqual([true, true]);
+    const { container, rerender } = render(scene({}));
+    const cast = container.querySelector("#pa-host");
+    expect(cast).toBeTruthy();
+    for (const key of Object.keys(items)) {
+      rerender(scene({ [key]: 1 }));
+      for (const [other, selector] of Object.entries(items)) {
+        expect(!!container.querySelector(selector)).toBe(other === key);
+      }
+      expect(!!container.querySelector('[data-visitor="2"] .phone')).toBe(key === "qr-cards");
+      expect(container.querySelectorAll("#pa-display .sport-light")).toHaveLength(
+        key === "demo-set" ? 3 : 0,
+      );
+      expect(container.querySelector("#pa-host")).toBe(cast);
+      expect(container.querySelectorAll("#pa-duel .gym-fighter")).toHaveLength(2);
+    }
+  });
+
+  it("anima il porto, conserva il tempo dopo un acquisto e sospende la scena a riposo o con movimento ridotto", () => {
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => {
+      frame = draw;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {
+      frame = undefined;
+    });
+    const { container, rerender, unmount } = render(scene({}));
+    const boat = container.querySelector("#pa-sail")!;
+    expect(frame).toBeUndefined();
+    expect(container.querySelector("#pa-duel .gym-clash")).toBeTruthy();
+    rerender(scene({}, false));
+    const start = boat.getAttribute("transform");
+    expect(container.querySelector("#pa-duel .gym-clash")).toBeNull();
+    act(() => {
+      for (let i = 1; i <= 6; i++) frame!(100 * i);
+    });
+    expect(container.querySelector("#pa-duel .gym-clash")).toBeTruthy();
+    const moving = boat.getAttribute("transform");
+    expect(moving).not.toBe(start);
+    rerender(scene({ "qr-cards": 1 }, false));
+    expect(boat.getAttribute("transform")).toBe(moving);
+    act(() => {
+      for (let i = 7; i <= 129; i++) frame!(100 * i);
+    });
+    expect(container.querySelector("#pa-scan")).toHaveAttribute("opacity", "1");
+    expect(container.querySelector('[data-visitor="2"] .phone')).toHaveAttribute("opacity", "1");
+    rerender(scene({}));
+    expect(frame).toBeUndefined();
+    document.documentElement.classList.add("reduce-motion");
+    rerender(scene({}, false));
+    expect(frame).toBeUndefined();
+    expect(container.querySelector("#pa-duel .gym-clash")).toBeTruthy();
+    unmount();
   });
 });

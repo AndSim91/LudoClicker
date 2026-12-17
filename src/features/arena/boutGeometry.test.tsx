@@ -19,6 +19,25 @@ function plan() {
 }
 
 describe("Geometria dei duelli", () => {
+  it("prepara entrambe le lame in guardia e le riallinea sulla scintilla della dimostrazione", () => {
+    const pair: PairProfiles = [athleteProfile(["form-3-long"], "a"), athleteProfile(["form-5-long"], "b")];
+    const stage = { left: -5, right: 81 };
+    for (const attacker of ["a", "b"] as const) {
+      let view = applyBoutEvent(startBoutView(), {
+        type: "move", t: 0, ms: 680, action: { kind: "cross", attacker, height: 96 }, steps: [0, 0],
+      });
+      for (const side of ["a", "b"] as const) {
+        view = applyBoutEvent(view, { type: "pose", t: 0, side, pose: { pose: "attack", angle: -67 } });
+      }
+      const guard = boutLayout(stage, pair, view);
+      const contact = crossing(stage, pair, [0, 0], 96);
+      expect(guard.tips.a!.y).toBeLessThan(contact.tips.a.y);
+      expect(guard.tips.b!.y).toBeLessThan(contact.tips.b.y);
+      const hit = applyBoutEvent(view, { type: "effect", t: 680, effect: { kind: "clash" } });
+      expect(boutLayout(stage, pair, hit).tips).toEqual(contact.tips);
+    }
+  });
+
   it("estrae la variante a una mano solo per il 20% degli attacchi, mai per il difensore", () => {
     const { add, events } = plan();
     const pair: PairProfiles = [profiles[1], profiles[1]];

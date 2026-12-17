@@ -37,11 +37,14 @@ export function crossing(stage: BoutStage, profiles: PairProfiles, steps: [numbe
   const gap = Math.min(available, Math.max(24, right - left - a.offset - b.offset));
   const dx = gap * span(a, height) / available;
   const shift = (right - left - gap - a.offset - b.offset) / 2;
+  const leftAngle = Math.atan2(height - a.y, dx);
+  const rightAngle = Math.atan2(height - b.y, gap - dx);
   return {
     steps: [steps[0] + shift, steps[1] - shift] as [number, number],
+    angles: { a: leftAngle * 180 / Math.PI, b: rightAngle * 180 / Math.PI },
     tips: {
-      a: tip(stage.left, 1, a, Math.atan2(height - a.y, dx)),
-      b: tip(stage.right, -1, b, Math.atan2(height - b.y, gap - dx)),
+      a: tip(stage.left, 1, a, leftAngle),
+      b: tip(stage.right, -1, b, rightAngle),
     },
     contact: { x: left + shift + a.offset + dx, y: height },
   };
@@ -63,17 +66,21 @@ export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutV
   const { action, steps, poses } = view;
   if (!action || action.kind === "feint") return { steps, tips: {} };
   const side = action.attacker;
+  if (action.kind === "cross") {
+    const layout = crossing(stage, profiles, steps, action.height);
+    // Durante la preparazione anche chi para può partire da una guardia esplicita.
+    // Al contatto entrambe le punte tornano alla geometria esatta dell'incrocio.
+    if (!view.effects.some((effect) => effect.kind === "clash")) {
+      if (poses.a.angle !== undefined) layout.tips.a = tip(stage.left, 1, light(profiles[0]), poses.a.angle * Math.PI / 180);
+      if (poses.b.angle !== undefined) layout.tips.b = tip(stage.right, -1, light(profiles[1]), poses.b.angle * Math.PI / 180);
+    }
+    return layout;
+  }
+
   const index = side === "a" ? 0 : 1;
   const dir = side === "a" ? 1 : -1;
   const base = side === "a" ? stage.left : stage.right;
   const arm = light(profiles[index], action.kind === "finish" ? action.y : undefined);
-  if (action.kind === "cross") {
-    const layout = crossing(stage, profiles, steps, action.height);
-    const angle = poses[side].angle;
-    if (angle !== undefined) layout.tips[side] = tip(base, dir, arm, angle * Math.PI / 180);
-    return layout;
-  }
-
   // Sul punto finale la lunghezza rimane costante. È il passo a coprire la distanza.
   const dy = action.y - arm.y;
   const dx = Math.sqrt(arm.length ** 2 - dy ** 2);

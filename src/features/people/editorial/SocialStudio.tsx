@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { REACTIONS } from "./socialMotion";
-import { SocialBout, type ShowFrame } from "./SocialBout";
+import { DemoBout, type ShowFrame } from "../DemoBout";
 
 export function Headset() {
   return (
@@ -101,7 +101,7 @@ export function SocialStudio({ clipRef }: { clipRef: Ref<ShowFrame> }) {
           <g opacity=".25" transform="translate(38 144) scale(.67 .15)">
             <use href="#rd-school" />
           </g>
-          <SocialBout ref={clipRef} />
+          <DemoBout ref={clipRef} />
         </g>
       </defs>
 

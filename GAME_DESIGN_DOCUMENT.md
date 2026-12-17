@@ -3340,16 +3340,20 @@ Un'unica pagina, in quest'ordine:
   postazione Social, con cuffie, webcam, luce circolare e telefono. L'atleta
   monta un duello e l'aeroplanino lo porta sul telefono. Le reazioni sono
   decorative. Follower, rendita e bonus Eventi mostrano i dati della partita.
-  In Eventi due atleti incrociano le spade sotto il gazebo blu militare,
-  tra il mare e i passanti. Con l'upgrade «Roll-up delle Onde» compaiono
-  il roll-up nero della scuola (dal livello 1) e un secondo roll-up fermo con il manifesto LudoSport ridisegnato (dal livello 3)
-  (due atlete schiena contro schiena con le spade blu e rossa, la fascia
-  bianca con titolo, logo e QR, l'atleta al tramonto in guardia appesa con la
-  spada dorata; `EventsRollup.tsx`). Atleti e passanti dell'evento sono lo
-  stesso atleta stilizzato delle finali di torneo e della palestra
-  (`athleteShape.ts`, `AthleteFigure.tsx` per gli atleti in divisa,
-  `Athlete.tsx` per passanti e locandine, `Fighter` per i duelli);
-  Attrezzatura la rastrelliera e una lama
+  In Eventi il gazebo si affaccia sul Porto Antico di Genova. Le due atlete
+  della dimostrazione sono le stesse del video Social (`DemoBout`, `BoutPair`).
+  Ogni acquisto aggiorna la scena in modo indipendente (`events/eventSetup.ts`).
+  «Stand riconoscibile» aggiunge in ordine l'insegna, il tetto e il banco
+  personalizzati con la prima bandiera, i teli laterali, le ali del gazebo e
+  infine il fondale, la seconda bandiera e le luci. «Roll-up delle Onde»
+  espone il telo nero a destra dal livello 1 e il manifesto LudoSport a
+  sinistra dal 3. «Presentazione preparata» attira un passante e «Biglietti
+  con QR code» ne porta un altro a scansionare il codice al banco.
+  «Dimostrazione coordinata» aggiunge l'arena delle Onde e uno spettatore.
+  «Set da dimostrazione» espone tre spade accese. «Banchetto agli eventi»
+  aggiunge i gadget. Basta uno di questi ultimi due acquisti per avere una
+  seconda persona al banco. Il pubblico è decorativo.
+  In Attrezzatura si vedono la rastrelliera e una lama
   che si riaccende sul banco (non segue i dati); Gadget il banchetto con i
   gadget disegnati e la pastiglia delle entrate del mese. Sotto la scena il
   lavoro in corso (gli eventi in corso uno per riga), nel piede Maestria e

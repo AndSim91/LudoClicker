@@ -1,19 +1,10 @@
-import type { CollaboratorMasteryRole } from "../../game/types";
-import { AthleteLight } from "./AthleteLights";
-import { Athlete } from "./Athlete";
-import { POSES } from "./athletePoses";
-import { crossing } from "../arena/boutGeometry";
-import { NOVICE } from "./athleteMotion";
-import { visitorShape } from "./athleteShape";
-import { AthleteFigure } from "./AthleteFigure";
-import { EventsRollup } from "./EventsRollup";
+import type { CollaboratorMasteryRole, UpgradeLevels } from "../../game/types";
+import { PortEventScene } from "./events/PortEventScene";
+import { eventSetup } from "./events/eventSetup";
 import { EditorialScene } from "./editorial/EditorialScene";
 import { SceneLayer } from "./SceneLayer";
 
-/*
- * Eventi, Attrezzatura e Gadget usano SceneLayer su un quadro 520 × 106.
- * Redazione e Social condividono una propria inquadratura e la posa alla tastiera.
- */
+// Attrezzatura e Gadget usano SceneLayer su un quadro 520 × 106.
 
 const INK = "#021e33";
 
@@ -24,73 +15,6 @@ function Walker({ y, r, ground = 86 }: { y: number; r: number; ground?: number }
       <circle cx={0} cy={y} r={r} />
       <path d={`M${-r} ${y + r * 1.1}h${r * 2}l${r * 0.3} ${ground - y - r * 1.1}h${-r * 2.6}z`} />
     </g>
-  );
-}
-
-// I Novizi nella dimostrazione al gazebo.
-const pair = crossing({ left: 0, right: 62 }, [NOVICE, NOVICE], [0, 0], 101);
-const pairLeft = POSES.stance(0, 1, "attack", { form: NOVICE.form, tip: pair.tips.a });
-const pairRight = POSES.stance(62, -1, "attack", { form: NOVICE.form, tip: pair.tips.b });
-
-function Athletes() {
-  return <>
-    <AthleteFigure x={0} facing={1} shape={pairLeft} uniform={NOVICE.uniform} />
-    <AthleteFigure x={62} facing={-1} shape={pairRight} uniform={NOVICE.uniform} />
-  </>;
-}
-
-const WAVE_A = "M0 14 Q62 4 125 14 T250 14 T375 14 T500 14 T625 14 T750 14 T875 14 T1000 14 T1125 14 V40 H0Z";
-const WAVE_B = "M0 14 Q50 6 100 14 T200 14 T300 14 T400 14 T500 14 T600 14 T700 14 T800 14 T900 14 T1000 14 T1100 14 V40 H0Z";
-
-// The athletes of the events are the game's (athleteShape.ts), at 0.62 of the gym.
-const GAZEBO_PAIR = "translate(231.8 -7) scale(.62)";
-
-/** `rollupLevel` is the level of «Roll-up delle Onde»: the black roll-up from 1, the poster from 3. */
-function EventsScene({ rollupLevel }: { rollupLevel: number }) {
-  return (
-    <>
-      <svg className="sector-scene-backdrop" viewBox="0 0 520 106" preserveAspectRatio="xMidYMid meet">
-        <rect x={-600} y={-60} width={1720} height={230} fill="#0b4f6e" />
-      </svg>
-      <SceneLayer box={{ x: 0, y: 46, w: 1040, h: 50 }} className="scene-sea">
-        <path transform="translate(0 46)" d={WAVE_A} fill="#146f7b" opacity={0.75} />
-        <path transform="translate(0 56)" d={WAVE_B} fill="#177c89" />
-      </SceneLayer>
-      <svg className="sector-scene-backdrop" viewBox="0 0 520 106" preserveAspectRatio="xMidYMid meet">
-        <rect x={-600} y={84} width={1720} height={80} fill="#cdb98c" opacity={0.38} />
-        <path d="M180 34 L250 14 L320 34 Z" fill="#34506f" />
-        <path d="M180 34 H320 V40 H180Z" fill="#26405c" />
-        <path d="M180 40 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5 l7 5 l7 -5Z" fill="#26405c" />
-        <path d="M186 40 V86 M314 40 V86" stroke="#c8d3dc" strokeOpacity={0.7} strokeWidth={3} />
-        {/* Under the gazebo two athletes of the game cross blades (the blades hum in their layer). */}
-        <g transform={GAZEBO_PAIR}>
-          <Athletes />
-        </g>
-        {rollupLevel >= 3 ? <EventsRollup /> : null}
-        {/* Roll-up of the school: black, the Ordine's emblem in white. */}
-        {rollupLevel >= 1 ? (
-          <g>
-            <rect x={350} y={84} width={34} height={4} rx={1} fill="#8aa0b0" />
-            <rect x={352} y={22} width={30} height={62} rx={1.5} fill="#0b0d10" stroke="#3a4450" strokeWidth={0.8} />
-            <image href="/assets/orders/onde.webp" x={356} y={30} width={22} height={29} />
-            <rect x={356} y={66} width={22} height={2.5} rx={1} fill="#f4f1ea" />
-            <rect x={359} y={71} width={16} height={2} rx={1} fill="#f4f1ea" opacity={0.5} />
-          </g>
-        ) : null}
-      </svg>
-      <SceneLayer box={{ x: 236, y: 44, w: 30, h: 25 }} className="scene-saber">
-        <g transform={GAZEBO_PAIR}>
-          <AthleteLight kind="long" shape={pairLeft} color="#c9a7ff" />
-          <AthleteLight kind="long" shape={pairRight} color="#6cd3d6" />
-        </g>
-      </SceneLayer>
-      <SceneLayer box={{ x: -30, y: 54, w: 12, h: 34 }} className="scene-walker">
-        <g transform="translate(-10 11) scale(.5)"><Athlete shape={visitorShape(0)} /></g>
-      </SceneLayer>
-      <SceneLayer box={{ x: -30, y: 56, w: 12, h: 32 }} className="scene-walker is-browsing">
-        <g transform="translate(-10 18.5) scale(.45)"><Athlete shape={visitorShape(0)} /></g>
-      </SceneLayer>
-    </>
   );
 }
 
@@ -205,10 +129,15 @@ function GadgetScene() {
 }
 
 /** The scene of one sector; the Centro didattico has none. */
-export function SectorSceneArt({ role, social = true, rollupLevel = 0, active = true }: { role: CollaboratorMasteryRole; social?: boolean; rollupLevel?: number; active?: boolean }) {
+export function SectorSceneArt({ role, social = true, upgrades, active = true }: {
+  role: CollaboratorMasteryRole;
+  social?: boolean;
+  upgrades?: Partial<UpgradeLevels>;
+  active?: boolean;
+}) {
   switch (role) {
     case "writing": return <EditorialScene active={active} social={social} />;
-    case "events": return <EventsScene rollupLevel={rollupLevel} />;
+    case "events": return <PortEventScene active={active} {...eventSetup(upgrades)} />;
     case "equipment": return <EquipmentScene />;
     case "gadget": return <GadgetScene />;
     default: return null;

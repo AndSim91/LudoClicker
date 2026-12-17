@@ -1,15 +1,7 @@
+import { pulse } from "../sceneMotion";
+export { phase, ease, pulse } from "../sceneMotion";
+
 export const OFFICE_CYCLE = 9.6;
-
-export function phase(a: number, b: number, t: number) {
-  return Math.max(0, Math.min(1, (t - a) / (b - a)));
-}
-
-export function ease(a: number, b: number, t: number) {
-  const x = phase(a, b, t);
-  return x * x * (3 - 2 * x);
-}
-
-export const pulse = (a: number, b: number, c: number, d: number, t: number) => ease(a, b, t) * (1 - ease(c, d, t));
 
 export function typingGesture(t: number) {
   const angle = (2 * Math.PI * t) / OFFICE_CYCLE;

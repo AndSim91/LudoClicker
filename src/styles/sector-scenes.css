@@ -104,11 +104,22 @@
   color: var(--onde-wave);
 }
 
-/* ---- Eventi: gazebo, mare, passanti ---- */
-.scene-sea { animation: scene-drift 20s linear infinite; }
+.demo-bout .gym-fighter,
+.demo-bout .gym-clash {
+  animation: none;
+}
 
-.scene-saber { animation: scene-hum 1.3s ease-in-out infinite alternate; }
+.demo-bout .gym-step {
+  transition: none;
+}
+.demo-bout g.gym-clash {
+  /* L'origine locale coincide già con l'incrocio calcolato da BoutPair. */
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(1.45) rotate(36deg);
+}
 
+/* ---- Passanti davanti al banco Gadget ---- */
 .scene-walker { animation: scene-walk 14s linear infinite; animation-delay: -4s; }
 .scene-walker.is-browsing { animation-name: scene-browse; animation-duration: 16s; animation-delay: -7s; }
 .scene-walker.is-browsing.is-slow { animation-duration: 19s; animation-delay: -8s; }
@@ -142,7 +153,6 @@
   animation: scene-sway 3.4s ease-in-out infinite alternate;
 }
 
-@keyframes scene-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes scene-hum { from { opacity: 0.45; } to { opacity: 1; } }
 /* Walkers are 12 units wide: 4700% is the whole band. */
 @keyframes scene-walk { from { transform: translateX(0); } to { transform: translateX(4700%); } }

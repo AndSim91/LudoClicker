@@ -1,0 +1,54 @@
+.port-event {
+  position: absolute;
+  left: 47%;
+  top: 50%;
+  /* Le ali del panorama proseguono ai lati del campo nelle schede molto larghe. */
+  overflow: visible;
+  width: clamp(380cqh, 100cqw, 435cqh);
+  height: auto;
+  transform: translate(-47%, -50%);
+  --kit-edge: #82869a;
+  --kit-light: #ffe2af;
+}
+
+.sector-scene.is-events .sector-scene-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 66% 64%, transparent 58%, rgb(6 32 59 / 29%));
+  pointer-events: none;
+}
+
+.port-event #pa-duel {
+  --kit-edge: #96a3b2;
+  --kit-light: #bbe6e2;
+}
+
+.port-event .sport-glow {
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.port-event .gym-clash path {
+  fill: #ffffcd;
+  stroke: #ffd160;
+  stroke-width: 0.7;
+  filter: drop-shadow(0 0 2px #ff8522);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion)
+    .sector-scene:not(.is-idle, .is-offscreen)
+    .port-event
+    :is(#pa-black-fabric, #pa-poster-fabric) {
+    animation: port-rollup 0.65s ease-out;
+  }
+}
+
+@keyframes port-rollup {
+  from {
+    transform: scaleY(0.01);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

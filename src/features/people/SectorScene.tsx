@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { CollaboratorMasteryRole } from "../../game/types";
+import type { CollaboratorMasteryRole, UpgradeLevels } from "../../game/types";
 import { SectorSceneArt } from "./sectorSceneArt";
 
 /** Pauses the scene while it is off screen: nothing to animate nobody sees. */
@@ -25,15 +25,14 @@ export function SectorScene({
   role,
   idle,
   social = true,
-  rollupLevel = 0,
+  upgrades,
   children,
 }: {
   role: CollaboratorMasteryRole;
   idle: boolean;
   /** Redazione or Social: the writing sector changes scene at 15 collaborators. */
   social?: boolean;
-  /** Level of «Roll-up delle Onde», shown in the Eventi scene. */
-  rollupLevel?: number;
+  upgrades?: Partial<UpgradeLevels>;
   children?: ReactNode;
 }) {
   const [ref, onScreen] = useOnScreen();
@@ -43,7 +42,7 @@ export function SectorScene({
       className={`sector-scene is-${role}${idle ? " is-idle" : ""}${onScreen ? "" : " is-offscreen"}`}
     >
       <div className="sector-scene-art" aria-hidden="true">
-        <SectorSceneArt role={role} social={social} rollupLevel={rollupLevel} active={onScreen && !idle} />
+        <SectorSceneArt role={role} social={social} upgrades={upgrades} active={onScreen && !idle} />
       </div>
       {children}
     </div>

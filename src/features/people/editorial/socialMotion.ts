@@ -1,5 +1,5 @@
 import { ease, phase, pulse, type OfficeLayers } from "./officeMotion";
-import type { ShowFrame } from "./SocialBout";
+import type { ShowFrame } from "../DemoBout";
 
 export const SOCIAL_CYCLE = 12;
 export const REACTIONS = 6;
@@ -70,6 +70,6 @@ export function bindSocialStudio(layers: OfficeLayers, showFrame: ShowFrame) {
     alpha("reel-flash", 0.93 * pulse(7.19, 7.38, 7.41, 7.83, t));
     move("tiny-heart", `translate(20 46) scale(${0.54 + 0.14 * Math.sin(16 * t)})`);
     reactions(layers, t);
-    if (elapsed >= 1.77) showFrame(t);
+    if (elapsed >= 1.77) showFrame(t + 1.24);
   };
 }

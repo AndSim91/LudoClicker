@@ -1,0 +1,89 @@
+import { useImperativeHandle, useState, type Ref } from "react";
+import { BoutPair } from "../arena/BoutPair";
+import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
+import { crossing } from "../arena/boutGeometry";
+import { trainingBlade } from "./athleteEquipment";
+import { athleteProfile, type PairProfiles } from "./athleteMotion";
+import { ease } from "./sceneMotion";
+
+// La stessa dimostrazione dal vivo al porto e sugli schermi dei Social.
+const courses = ["form-1", "course-x", "form-2", "course-y", "form-3-long"] as const;
+const profiles: PairProfiles = [
+  athleteProfile(courses, "chiara"),
+  athleteProfile([...courses, "form-4-long", "form-5-long"], "martina"),
+];
+const sabers = {
+  a: trainingBlade(profiles[0].uniform, "common", "chiara"),
+  b: trainingBlade(profiles[1].uniform, "common", "martina"),
+};
+const stage = { left: -5, right: 81 };
+
+function exchange(second: boolean, frame: number, live: boolean) {
+  const attacker = second ? "b" : "a";
+  const last = live ? 28 : 15;
+  const progress = Math.min(frame / last, 1);
+  const height = 94 + (second ? 6 : 2) * (live ? 1 : progress);
+  const view = applyBoutEvent(startBoutView(), {
+    type: "move",
+    t: 0,
+    ms: 680,
+    action: { kind: "cross", attacker, height },
+    steps: second ? [2 * progress, -10 * progress] : [9 * progress, -2 * progress],
+  });
+  if (frame > last) return applyBoutEvent(view, { type: "effect", t: 680, effect: { kind: "clash" } });
+  if (frame === last) return view;
+  if (live) {
+    // All'aperto entrambe le lame ripartono dalla stessa guardia fra un assalto e il successivo.
+    const defender = second ? "a" : "b";
+    const { angles } = crossing(stage, profiles, view.steps, height);
+    const guard = Math.min(1, progress * 1.6);
+    const ready = -67;
+    const windup = ready - 45 * Math.sin(progress * Math.PI);
+    const parry = applyBoutEvent(view, {
+      type: "pose", t: progress * 680, side: defender,
+      pose: { pose: "attack", angle: ready + (angles[defender] - ready) * guard },
+    });
+    return applyBoutEvent(parry, {
+      type: "pose", t: progress * 680, side: attacker,
+      pose: { pose: "attack", angle: windup + (angles[attacker] - windup) * progress },
+    });
+  }
+  const angle = -67 - 9 * Math.sin(progress * Math.PI) + (second ? 35 : 29) * progress;
+  return applyBoutEvent(view, { type: "pose", t: progress * 680, side: attacker, pose: { pose: "attack", angle } });
+}
+
+// Precalcoliamo solo le pose. Il DOM contiene una sola coppia, anche durante il replay.
+const shots = [false, true].flatMap((second) => Array.from({ length: 17 }, (_, i) => exchange(second, i, false)));
+
+const liveShots = [false, true].flatMap((second) => Array.from({ length: 30 }, (_, i) => exchange(second, i, true)));
+
+function liveFrame(t: number) {
+  const lap = t % 3;
+  const beat = lap % 1.5;
+  const second = lap >= 1.5;
+  const offset = second ? 30 : 0;
+  if (beat < 0.96) return offset + Math.round(28 * ease(second ? 0.36 : 0.18, 0.96, beat));
+  if (beat < 1.12) return offset + 29;
+  return offset + Math.round(28 * (1 - ease(1.12, second ? 1.32 : 1.48, beat)));
+}
+
+function frameAt(t: number) {
+  const lap = t % 2.4;
+  const beat = (lap % 1.2) / 1.2;
+  const offset = lap >= 1.2 ? 17 : 0;
+  if (beat < 0.65) return offset + Math.round(15 * ease(0.08, 0.65, beat));
+  if (beat < 0.8) return offset + 16;
+  return offset + Math.round(15 * (1 - ease(0.8, 1, beat)));
+}
+
+export type ShowFrame = (time: number) => void;
+
+export function DemoBout({ ref, live = false }: { ref: Ref<ShowFrame>; live?: boolean }) {
+  const [index, setIndex] = useState(0);
+  useImperativeHandle(ref, () => (t) => setIndex(live ? liveFrame(t) : frameAt(t)), [live]);
+  return (
+    <g className="demo-bout">
+      <BoutPair view={(live ? liveShots : shots)[index]} stage={stage} profiles={profiles} sabers={sabers} techniqueNames={false} />
+    </g>
+  );
+}
