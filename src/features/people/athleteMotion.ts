@@ -4,7 +4,7 @@ import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { getHighestFormLevel } from "../../game/formulas";
 import { athleteUniform, type AthleteUniform } from "./athleteUniform";
 import type { Arm, Point } from "./athleteShape";
-import { STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
+import { LONG_HAND_OFFSET, STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
 
 export type MotionForm = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export interface AthleteProfile {
@@ -83,7 +83,7 @@ export function poseArms(x: number, f: 1 | -1, form: MotionForm, hand: Point, ti
   if (!joined) return [front];
   const dx = tip[0] - hand[0];
   const dy = tip[1] - hand[1];
-  const k = 5.4 / (Math.hypot(dx, dy) || 1);
+  const k = LONG_HAND_OFFSET / (Math.hypot(dx, dy) || 1);
   const second: Point = [hand[0] - dx * k, hand[1] - dy * k];
   return [front, bentArm([x - 5.5 * f, 107], second, f, form === 3 ? 10.3 : 11)];
 }

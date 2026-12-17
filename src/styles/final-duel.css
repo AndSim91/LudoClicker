@@ -532,9 +532,9 @@
   stroke-width: 1;
 }
 
-.fd-statue circle { fill: #16345e; }
+.fd-statue > g > circle { fill: #16345e; }
 
-.fd-statue path {
+.fd-statue > g > path {
   fill: none;
   stroke: #16345e;
   stroke-width: 7;
@@ -579,14 +579,6 @@
 .gym-pair .gym-fighter.is-sad { animation: fd-sag 3.6s ease-in-out infinite; }
 .gym-fist { fill: #021e33; }
 
-.gym-fighter .gym-saber.is-off {
-  color: #8a98a0 !important;
-  opacity: 0.75;
-  filter: none;
-  stroke-width: 3.4;
-  animation: none;
-}
-
 /* Disarmo: the sword flies from the hand and lands flat on the floor. */
 .fd-dropped {
   transform-box: view-box;
@@ -594,13 +586,7 @@
   animation: fd-saber-fly 820ms ease-in forwards;
 }
 
-.fd-dropped :is(.gym-saber, .sport-glow) { animation: fd-flicker 2s ease-out forwards; }
-
-.fd-hilt {
-  stroke: #c9d3d8;
-  stroke-width: 4.5;
-  stroke-linecap: round;
-}
+.fd-dropped .sport-glow { animation: fd-flicker 2s ease-out forwards; }
 
 /* .gym-clash now lives on an HTML layer in the gym (origin = its box); in the
    arena it is an SVG <g>, where "center" would mean the whole arena. */

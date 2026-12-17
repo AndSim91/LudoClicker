@@ -1,3 +1,4 @@
+import { DirectedLight } from "../people/AthleteLights";
 import { POSES } from "../people/athletePoses";
 import type { CSSProperties } from "react";
 import { ATHLETE_HEAD_R } from "../people/athleteShape";
@@ -69,11 +70,8 @@ export function LegendaryArt() {
             <Athlete layer="lit" />
             <Athlete layer="shade" />
             <g className="lg-saber">
-              <line className="is-glow" {...entry.blade} />
-              <line className="is-color" {...entry.blade} />
-              <line className="is-core" {...entry.blade} />
+              <DirectedLight kind="long" line={entry.blade} color="var(--lg-saber)" />
             </g>
-            <line className="lg-hilt" x1={14} y1={116} x2={13.4} y2={122} />
           </svg>
         </div>
       </div>

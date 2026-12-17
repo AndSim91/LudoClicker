@@ -45,7 +45,7 @@ describe("Forme degli atleti", () => {
           expect(athletePose(0, 1, "guard", { form, special: "staff", declare: true }).joined).toBe(false);
         }
         view.rerender(<svg><Fighter {...props} unarmed /></svg>);
-        expect(view.container.querySelector(".sport-light, .gym-saber, [data-motion]")).toBeNull();
+        expect(view.container.querySelector(".sport-light, [data-motion]")).toBeNull();
         view.unmount();
       }
     });

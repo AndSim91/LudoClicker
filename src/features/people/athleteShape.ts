@@ -1,4 +1,5 @@
 import { attackWrist, FORM_MOTION, joinedHands, poseArms, type MotionForm } from "./athleteMotion";
+import { LIGHT_LENGTH, type SceneWeapon } from "./athleteEquipment";
 
 /**
  * The stick athlete of the game (07/10): the same figure fights the Arena
@@ -18,12 +19,6 @@ export function atShoulder([[x, y], elbow, wrist]: Arm): Arm {
   return [[x + Math.sign(elbow[0] - x) * 5.5, y - 3], elbow, wrist];
 }
 
-/** L'alone inizia appena oltre la mano, senza coprire le dita. */
-export function visibleBlade([x, y, tx, ty]: AthletePose["blade"]): AthletePose["blade"] {
-  const k = 4 / (Math.hypot(tx - x, ty - y) || 1);
-  return [x + k * (tx - x), y + k * (ty - y), tx, ty];
-}
-
 export interface AthletePose extends AthleteShape {
   arms: Arm[];
   joined?: boolean;
@@ -41,8 +36,6 @@ export interface AthleteShape {
   d: string;
   /** The blade, hand to tip. */
   blade?: [number, number, number, number];
-  /** The hilt above the hands, for blades held high (the roll-up). */
-  hilt?: [number, number, number, number];
   /** A ponytail behind the head. */
   tail?: string;
 }
@@ -78,7 +71,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   if (declare) arms.push(atShoulder([[x, 110], [x - 10 * facing, 96], [x - 10 * facing, 84]]));
   const blade: AthletePose["blade"] = [...hand, ...tip];
   const staffCenter = joined && options.special === "staff" ? hand : undefined;
-  return { head: [x, 96], arms, joined, staffCenter, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade: form ? visibleBlade(blade) : blade };
+  return { head: [x, 96], arms, joined, staffCenter, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade };
 }
 
 /** Someone walking past, arms by the sides and no blade. */
@@ -92,15 +85,19 @@ export const ponytail = (x: number, facing: 1 | -1) =>
   `M${x - 4 * facing} 90 Q${x - 11 * facing} 94 ${x - 9 * facing} 106 Q${x - 8 * facing} 113 ${x - 10 * facing} 119`;
 
 /** Walking to or from the rack (13/10): blade held low ahead, two leg frames to alternate. */
-export function athleteWalk(x: number, facing: 1 | -1) {
+export function athleteWalk(x: number, facing: 1 | -1, weapon: SceneWeapon = "long") {
   const hand = x + 12 * facing;
+  // Mantieni la punta dieci unità sopra il pavimento con qualsiasi lunghezza.
+  const handY = 119;
+  const tipY = 140;
+  const reach = Math.sqrt(LIGHT_LENGTH[weapon] ** 2 - (tipY - handY) ** 2);
   return {
     head: [x, 96] as [number, number],
-    d: `M${x} 104 L${x} 128 M${x} 110 L${hand} 119`,
+    d: `M${x} 104 L${x} 128 M${x} 110 L${hand} ${handY}`,
     legs: [
       `M${x} 128 L${x - 8} 150 M${x} 128 L${x + 9} 150`,
       `M${x} 128 L${x - 2} 150 M${x} 128 L${x + 3} 150`,
     ] as const,
-    blade: [hand, 119, x + 27 * facing, 140] as [number, number, number, number],
+    blade: [hand, handY, hand + reach * facing, tipY] as [number, number, number, number],
   };
 }

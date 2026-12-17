@@ -337,7 +337,7 @@
 .iscene-form[data-form="4"] :is(.lesson-legs, .athlete-tuck) {
   animation: lesson-fold 4.8s linear var(--delay) infinite;
 }
-.iscene-form[data-form="4"] :is(.sport-glow, .lesson-beam) {
+.iscene-form[data-form="4"] .sport-glow {
   animation: lesson-light 4.8s linear var(--delay) infinite;
 }
 .iscene-form[data-form="4"] .athlete-tuck {

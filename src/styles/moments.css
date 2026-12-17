@@ -333,11 +333,7 @@
 .lg-shade-top path { stroke: var(--lg-ink); stroke-width: 6; }
 .lg-shade { clip-path: inset(0 0 100% 0); }
 .lg-step-1 { opacity: 0; }
-.lg-saber line { stroke-dasharray: 42; stroke-dashoffset: 0; }
-.lg-saber .is-glow { stroke: var(--lg-saber); stroke-width: 9; opacity: 0.3; }
-.lg-saber .is-color { stroke: var(--lg-saber); stroke-width: 4; }
-.lg-saber .is-core { stroke: #fff; stroke-width: 1.6; opacity: 0.75; }
-.lg-hilt { stroke: #8b96a3; stroke-width: 3.4; }
+.lg-saber .sport-glow path { stroke-dasharray: 42; stroke-dashoffset: 0; }
 
 /* The smoke: a bank flush with the threshold inside the doorway, under the doors. */
 .lg-doorway { left: 37.7cqw; top: 3.7cqw; width: 24.6cqw; height: 36.3cqw; overflow: hidden; z-index: 4; }
@@ -367,7 +363,7 @@
 .lg-puff { animation: lg-puff 2.6s ease-out 1.5s both; }
 .lg-figure { animation: moment-fade 0.4s ease-out 2.1s both; }
 .lg-shadow { animation: lg-shadow 2.4s ease-out 2.1s both; }
-.lg-saber line { animation: lg-ignite 0.3s ease-out 2.8s both; }
+.lg-saber .sport-glow path { animation: lg-ignite 0.3s ease-out 2.8s both; }
 .lg-walk { animation: lg-walk 1.3s ease-out 3.2s both; }
 .lg-step-0 { animation: lg-step-0 0.33s steps(1) 3.2s 4 both; }
 .lg-step-1 { animation: lg-step-1 0.33s steps(1) 3.2s 4 both; }

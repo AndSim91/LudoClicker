@@ -33,36 +33,3 @@ export function GymLayer({
     </div>
   );
 }
-
-/**
- * A blade in three stacked layers: the soft glow at rest, the strong glow at the
- * peak of the hum, and the line itself. The old hum animated a drop-shadow from
- * 3 px to 7 px; cross-fading the two glows draws the same pulse with opacity only.
- */
-export function SaberLayers({
-  box,
-  lines,
-  delay,
-}: {
-  box: GymBox;
-  /** x1, y1, x2, y2 and the blade's colour. */
-  lines: Array<[number, number, number, number, string]>;
-  delay?: string;
-}) {
-  const style = { animationDelay: delay } as CSSProperties;
-  const draw = (className: string) =>
-    lines.map(([x1, y1, x2, y2, color], index) => (
-      <line key={index} className={className} x1={x1} y1={y1} x2={x2} y2={y2} style={{ color }} />
-    ));
-  return (
-    <>
-      <GymLayer box={box} className="gym-saber-glow-soft" style={style}>{draw("gym-saber-glow")}</GymLayer>
-      {/* The white halo first: the old filter chain put it under the coloured glow. */}
-      <GymLayer box={box} className="gym-saber-glow-strong" style={style}>
-        {draw("gym-saber-glow-core")}
-        {draw("gym-saber-glow")}
-      </GymLayer>
-      <GymLayer box={box} className="gym-saber-core" style={style}>{draw("gym-saber-line")}</GymLayer>
-    </>
-  );
-}

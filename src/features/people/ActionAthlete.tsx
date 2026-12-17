@@ -1,3 +1,4 @@
+import { DirectedLight } from "./AthleteLights";
 import { ATHLETE_HEAD_R } from "./athleteShape";
 import type { gesturePose } from "./athleteGestures";
 
@@ -45,7 +46,7 @@ export function ActionAthlete({ pose, saber, className }: { pose: Pose; saber: s
             L${foot * .6 + dip + jump * 7} ${hip + 8 - jump * 7}L${foot + stride * 5} ${150 - frontLift - jump * 11}
             M${-tilt} ${hip}L${-foot * .72 - jump * 4} ${hip + 11}L${-foot - 2 - stride * 4 - jump * 12} ${150 - backLift - jump * 9}`} />
           <Arms pose={pose} />
-          <line x1={hand.x} y1={hand.y} x2={tip.x} y2={tip.y} className="gym-saber" />
+          <DirectedLight kind="long" line={[hand.x, hand.y, tip.x, tip.y]} color={saber} projected />
           {pose.other && <circle className="seal-grip" cx={hand.x} cy={hand.y} r="3.6" />}
         </g>
       </g>

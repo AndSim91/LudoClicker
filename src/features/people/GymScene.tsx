@@ -13,7 +13,8 @@ import type { GameState } from "../../game/types";
 import { GymBoutPair } from "./GymBoutPair";
 import { GymActor } from "./GymPair";
 import { NOVICE, athleteProfile, type AthleteProfile, type PairProfiles } from "./athleteMotion";
-import { GymLayer, SaberLayers } from "./GymLayers";
+import { SportLight } from "./AthleteLights";
+import { GymLayer } from "./GymLayers";
 import { GYM_JUDGE_STAND_CHANCE, GYM_JUDGE_STAND_MS, rollGymCard } from "./gymMatch";
 import { GymReferees, type RaisedCard } from "./GymReferees";
 import { HallBackdrop, HallFront, HallHaze, HallLights } from "./GymHallScenery";
@@ -373,14 +374,11 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
                   <rect x={mirrorX(side > 0 ? 760 : 810, side)} y="96" width="50" height="54" rx="2" />
                 </GymLayer>
                 {[0, 1].map((parity) => (
-                  <SaberLayers
-                    key={parity}
-                    box={mirrorBox(RACK_BOX, side)}
-                    lines={RACK_SABERS.flatMap((color, index) => index % 2 === parity
-                      ? [[mirrorX(768 + index * 8.5, side), 140, mirrorX(768 + index * 8.5, side), 100, color] as [number, number, number, number, string]]
-                      : [])}
-                    delay={side > 0 ? (parity ? "-2s" : undefined) : (parity ? "-1s" : "-3s")}
-                  />
+                  <GymLayer key={parity} box={mirrorBox(RACK_BOX, side)} className="gym-rack-lights"
+                    style={{ animationDelay: side > 0 ? (parity ? "-2s" : undefined) : (parity ? "-1s" : "-3s") }}>
+                    {RACK_SABERS.map((color, i) => i % 2 === parity &&
+                      <SportLight key={i} kind="long" x={mirrorX(768 + i * 8.5, side)} y={140} angle={0} color={color} held={false} />)}
+                  </GymLayer>
                 ))}
               </Fragment>
             ))

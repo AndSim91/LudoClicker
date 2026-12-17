@@ -46,17 +46,8 @@ function Dropped({ saber, color, special }: { saber: ReturnType<typeof dropLayou
         className="fd-dropped"
         style={{ "--dx": `${saber.dx}px`, "--floor": `${saber.floor}px`, "--spin": `${saber.spin}deg` } as CSSProperties}
       >
-        {special ? (
-          <>
-            <SportLight kind={special} x={0} y={0} angle={angle} color={color} />
-            {special === "dual" && <SportLight kind="dual" x={-6} y={-3} angle={angle - 7} color={color} />}
-          </>
-        ) : (
-          <>
-            <line className="gym-saber" x1={0} y1={0} x2={bx} y2={by} style={{ color }} />
-            <line className="fd-hilt" x1={0} y1={0} x2={-bx * 0.18} y2={-by * 0.18} />
-          </>
-        )}
+        <SportLight kind={special ?? "long"} x={0} y={0} angle={angle} color={color} held={false} />
+        {special === "dual" && <SportLight kind="dual" x={-6} y={-3} angle={angle - 7} color={color} held={false} />}
       </g>
     </g>
   );

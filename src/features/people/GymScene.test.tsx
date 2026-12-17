@@ -128,9 +128,9 @@ describe("GymScene", () => {
     expect(onDone).toHaveBeenCalledWith(7);
     expect(walker().querySelector('[data-uniform="initiate"]')).not.toBeNull();
     expect(rack.release).toHaveBeenCalledWith(7);
-    const blades = view.container.querySelectorAll(".gym-saber-line");
-    expect(blades[0]).toHaveStyle({ color: "#ffd166" });
-    expect(blades[1]).toHaveStyle({ color: "#d4aeff" });
+    const blades = view.container.querySelectorAll(".gym-walker-blade .sport-light.is-long");
+    expect(blades[0]).toHaveAttribute("color", "#ffd166");
+    expect(blades[1]).toHaveAttribute("color", "#d4aeff");
     vi.useRealTimers();
   });
 

@@ -161,7 +161,7 @@ describe("MomentLayer", () => {
     const onDismiss = vi.fn();
     const { container } = render(<MomentLayer state={state} momentKey={FINALE_MOMENT} onDismiss={onDismiss} />);
     expect(screen.getByRole("dialog", { name: "Il saluto dell’Ordine" })).toBeVisible();
-    expect(container.querySelectorAll(".salute-athlete .gym-saber")).toHaveLength(6);
+    expect(container.querySelectorAll(".salute-athlete .is-long .sport-glow")).toHaveLength(6);
     expect(container.querySelector(".salute-inlay image")).toHaveAttribute("href", "/assets/ordine-emblem.webp");
     act(() => { vi.advanceTimersByTime(FINALE_DURATION_MS * 2); });
     expect(screen.queryByRole("region", { name: "Titoli di coda" })).toBeNull();

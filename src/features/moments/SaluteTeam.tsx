@@ -1,3 +1,4 @@
+import { SportLight } from "../people/AthleteLights";
 import type { CSSProperties } from "react";
 import { POSES } from "../people/athletePoses";
 import { ATHLETE_HEAD_R } from "../people/athleteShape";
@@ -38,7 +39,7 @@ function SalutingAthlete({ pair, side, color }: {
                 <g className="salute-arm">
                   <path d={`M0 0L${pose.hx} ${pose.hy}`} />
                   <g transform={`translate(${pose.hx} ${pose.hy})`}>
-                    <line className="gym-saber" x2={pose.length} />
+                    <g className="salute-weapon"><SportLight kind="long" x={0} y={0} angle={90} color={color} /></g>
                   </g>
                 </g>
               </g>

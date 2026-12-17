@@ -160,10 +160,9 @@
 .abyss-brace { animation: abyss-brace 3.45s ease-in-out; }
 .abyss-runner { filter: drop-shadow(0 0 2.5px #8cdacb); }
 .abyss-battle .gym-fighter { animation: none; }
-.abyss-battle .gym-fighter :is(path, circle) { stroke: #041628; }
+.abyss-battle .gym-fighter :is(path, circle):not(.sport-light *) { stroke: #041628; }
 .abyss-battle .abyss-guard { animation: abyss-stand 3.67s step-end both; }
-.abyss-battle .abyss-guard .gym-saber { animation: none; }
-.is-defeat .abyss-guard .gym-saber { display: none; }
+.is-defeat .abyss-guard .sport-light { display: none; }
 .abyss-drop {
   transform: translate(-5px, 31px) rotate(calc(var(--tilt) - var(--guard)));
   animation: abyss-fall .8s 3.45s backwards;

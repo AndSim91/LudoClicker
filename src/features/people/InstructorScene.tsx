@@ -5,7 +5,8 @@ import { motionReduced } from "../../shared/motion";
 import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
-import { Blade, LessonAthlete } from "./LessonAthlete";
+import { SportLight } from "./AthleteLights";
+import { LessonAthlete } from "./LessonAthlete";
 import { Sleeve, Trousers, Uniform } from "./instructorUniform";
 import {
   ROUND_BACK_MS,
@@ -85,9 +86,7 @@ function Walker({ x, f, tunic }: { x: number; f: 1 | -1; tunic: string }) {
 function Saber({ x, hand }: { x: number; hand: number }) {
   return (
     <svg viewBox={boxView(x)} aria-hidden="true">
-      <Blade x1={hand} y1={111} x2={hand} y2={73} color={INSTRUCTOR_BLADE} />
-      <line x1={hand} y1={111} x2={hand} y2={122} stroke="#4a5866" strokeWidth={3.6} strokeLinecap="round" />
-      <line x1={hand} y1={115} x2={hand} y2={118} stroke="#8fa3b3" strokeWidth={3.9} />
+      <SportLight kind="long" x={hand} y={116} angle={0} color={INSTRUCTOR_BLADE} held={false} />
     </svg>
   );
 }

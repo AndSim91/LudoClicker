@@ -891,15 +891,8 @@
 .gym-firework { opacity: 0; transform-origin: 50% 50%; animation: gym-burst 5.2s ease-out infinite; }
 .gym-firework.is-b { animation-duration: 6.4s; animation-delay: -2.6s; }
 .gym-firework.is-c { animation-duration: 7.3s; animation-delay: -4.9s; }
-.gym-fighter:where(:not(.has-uniform)) circle { fill: #021e33; }
-.gym-fighter:where(:not(.has-uniform)) path { fill: none; stroke: #021e33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-
-.gym-saber {
-  stroke: currentcolor;
-  stroke-width: 4;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px currentcolor);
-}
+.gym-fighter:where(:not(.has-uniform)) circle:where(:not(.sport-light *)) { fill: #021e33; }
+.gym-fighter:where(:not(.has-uniform)) path:where(:not(.sport-light *)) { fill: none; stroke: #021e33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Palestra viva: blades hum and athletes shift their weight, each on its own beat
    (delays set inline by GymPair). Bouts move .gym-step; see gymSparring.ts. */
@@ -909,35 +902,8 @@
   animation: gym-breathe 3.4s ease-in-out infinite;
 }
 
-.gym-fighter .gym-saber {
-  animation: gym-saber-hum 2.6s ease-in-out infinite alternate;
-}
-
-/* The gym of the Scuola (GymScene) moves whole layers only: transforms and
-   opacities that the compositor animates without repainting the scene.
-   A blade is three layers: soft glow (the old 3 px drop-shadow), strong glow with
-   its white halo (7 px + 1.5 px) and the line; the hum cross-fades the glows. */
-.gym-saber-line,
-.gym-saber-glow,
-.gym-saber-glow-core {
-  stroke: currentcolor;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-/* Blur radii matched by pixel comparison with the old drop-shadows. */
-.gym-saber-glow-soft .gym-saber-glow { filter: blur(3px); }
-.gym-saber-glow-strong .gym-saber-glow { filter: blur(7.5px); }
-.gym-saber-glow-core { stroke: #ffffff; stroke-width: 6; filter: blur(3.5px); }
-
-/* At rest (no animation) about the old 4 px glow. */
-.gym-saber-glow-strong { opacity: 0.25; }
-
-.gym-saber-glow-soft { animation: gym-glow-soft 4.2s ease-in-out infinite alternate; }
-.gym-saber-glow-strong { animation: gym-glow-strong 4.2s ease-in-out infinite alternate; }
-.gym-saber-core { animation: gym-saber-core 4.2s ease-in-out infinite alternate; }
-
-.gym-actor .gym-layer { animation-duration: 2.6s; }
+.gym-rack-lights { animation: gym-saber-core 4.2s ease-in-out infinite alternate; }
+[data-guard] .sport-glow { animation: gym-saber-core 2.6s ease-in-out var(--idle-delay) infinite alternate; }
 
 .gym-actor {
   position: absolute;
@@ -1042,23 +1008,8 @@
   50% { transform: translateY(1.2px) rotate(-1.2deg); }
 }
 
-@keyframes gym-saber-hum {
-  from { opacity: 0.82; filter: drop-shadow(0 0 3px currentcolor); }
-  to { opacity: 1; filter: drop-shadow(0 0 7px currentcolor) drop-shadow(0 0 1.5px #ffffff); }
-}
-
 @keyframes gym-breathe-layer {
   50% { transform: translateY(calc(1.2 * var(--s))) rotate(-1.2deg); }
-}
-
-@keyframes gym-glow-soft {
-  from { opacity: 0.82; }
-  to { opacity: 0; }
-}
-
-@keyframes gym-glow-strong {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @keyframes gym-saber-core {

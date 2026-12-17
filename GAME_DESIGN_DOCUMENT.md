@@ -5686,6 +5686,12 @@ dell'atleta e le animazioni delle braccia. In palestra conta il percorso
 più avanzato, a parità la preferenza dell'atleta. A lezione prevale il
 ramo del corso, in finale quello registrato per la gara.
 
+Le tre armi condividono lo stesso spessore di lama, nucleo bianco e alone.
+Misurata dall'elsa alla punta, la singola lama della spada lunga è la più
+lunga (35,5 unità grafiche), seguita da ciascuna estremità del saberstaff
+(24) e da ciascuna spada corta (22,5). L'elsa della spada lunga lascia
+spazio alla seconda mano anche quando la presa cambia.
+
 In attesa, spada lunga e saberstaff oscillano insieme alle braccia. In
 Forma 1 il ritmo è regolare, in 2 l'arco è più ampio e fluido, in 3 la
 guardia è raccolta. In 4 le mani si alzano e si abbassano con elasticità,

@@ -84,7 +84,7 @@
   transform: rotate(var(--lift));
   animation: salute-raise 1.25s 2.24s backwards;
 }
-.salute-arm .gym-saber {
+.salute-arm .salute-weapon {
   filter: drop-shadow(0 0 1.6px currentcolor);
   transform: rotate(var(--aim)) scaleX(var(--reach));
   animation: salute-meet 1.25s 2.24s backwards;

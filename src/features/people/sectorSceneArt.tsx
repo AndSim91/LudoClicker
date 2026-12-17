@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { CollaboratorMasteryRole } from "../../game/types";
-import { Athlete, StillSaber } from "./Athlete";
+import { AthleteLight } from "./AthleteLights";
+import { Athlete } from "./Athlete";
 import { POSES } from "./athletePoses";
 import { crossing } from "../arena/boutGeometry";
 import { NOVICE } from "./athleteMotion";
@@ -48,8 +49,8 @@ function Duel({ y, left, right }: { y: number; left: string; right: string }) {
       <rect y={40} width={112} height={8} fill="#0a3a57" />
       <g transform="translate(56 41) scale(.54) translate(-31 -150)">
         <Athletes />
-        <StillSaber line={pairLeft.blade} color={left} />
-        <StillSaber line={pairRight.blade} color={right} />
+        <AthleteLight kind="long" shape={pairLeft} color={left} />
+        <AthleteLight kind="long" shape={pairRight} color={right} />
         <circle cx={pair.contact.x} cy={pair.contact.y} r={4} fill="#fbf1dc" opacity={0.85} />
       </g>
       <rect x={8} y={53} width={74} height={3.5} rx={1.75} fill="#fbf1dc" opacity={0.5} />
@@ -136,8 +137,8 @@ function EventsScene({ rollupLevel }: { rollupLevel: number }) {
       </svg>
       <SceneLayer box={{ x: 236, y: 44, w: 30, h: 25 }} className="scene-saber">
         <g transform={GAZEBO_PAIR}>
-          <StillSaber line={pairLeft.blade} color="#c9a7ff" />
-          <StillSaber line={pairRight.blade} color="#6cd3d6" />
+          <AthleteLight kind="long" shape={pairLeft} color="#c9a7ff" />
+          <AthleteLight kind="long" shape={pairRight} color="#6cd3d6" />
         </g>
       </SceneLayer>
       <SceneLayer box={{ x: -30, y: 54, w: 12, h: 34 }} className="scene-walker">

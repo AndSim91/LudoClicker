@@ -64,7 +64,7 @@ describe("Titoli con la colonna sonora", () => {
     const teams = container.querySelectorAll(".harbor-team");
     expect(teams).toHaveLength(2);
     for (const team of teams) {
-      expect(team.querySelectorAll(".harbor-lookout .gym-saber")).toHaveLength(5);
+      expect(team.querySelectorAll(".harbor-lookout .is-long .sport-hilt")).toHaveLength(5);
       expect(team.querySelectorAll(".harbor-steps > g")).toHaveLength(10);
       expect(team.querySelectorAll('.harbor-torso:has([fill="#45cdff"])')).toHaveLength(1);
       const colors = Array.from(team.querySelectorAll<SVGGElement>(".harbor-lookout"), (el) => el.style.color);

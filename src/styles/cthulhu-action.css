@@ -1,7 +1,5 @@
 .seal-performer { filter: drop-shadow(0 0 1.4px #a0ffef); }
-.seal-game .seal-performer .gym-saber {
-  animation: none;
-  stroke: currentColor;
+.seal-game .seal-performer .sport-glow {
   filter: drop-shadow(0 0 2px currentColor);
 }
 .seal-performer .gym-fighter .seal-grip {

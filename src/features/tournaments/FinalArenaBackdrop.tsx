@@ -1,3 +1,4 @@
+import { DirectedLight } from "../people/AthleteLights";
 import { useId, useMemo } from "react";
 import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import { getNpcSchoolPool } from "../../content/tournamentSchools";
@@ -107,7 +108,7 @@ function ChroniclesHall({ title, roll, glow }: { title: string; roll: () => numb
           <g transform={`translate(${x} 4) scale(.9)`}>
             <circle cx={0} cy={70} r={8} />
             <path d={`M0 78 L0 108 M0 108 L-10 136 M0 108 L11 136 M0 86 L${12 * facing} 72 M0 88 L${-10 * facing} 98`} />
-            <line className="gym-saber" x1={12 * facing} y1={72} x2={20 * facing} y2={30} style={{ color: saber }} />
+            <DirectedLight kind="long" line={[12 * facing, 72, 20 * facing, 30]} color={saber} />
           </g>
         </g>
       ))}

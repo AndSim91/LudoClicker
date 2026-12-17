@@ -27,9 +27,10 @@ describe("Divise LudoSport", () => {
       const head = view.container.querySelector(".athlete-figure circle[r='7']");
       expect(head).toHaveAttribute("cx", String(pose.head[0]));
       expect(head).toHaveAttribute("cy", String(pose.head[1]));
-      const blade = view.container.querySelector(".gym-saber");
-      expect(blade).toHaveAttribute("x1", String(pose.blade[0]));
-      expect(blade).toHaveAttribute("y1", String(pose.blade[1]));
+      const weapon = view.container.querySelector(".sport-light.is-long")!;
+      expect(weapon.getAttribute("transform")).toContain(`translate(${pose.blade[0]} ${pose.blade[1]})`);
+      expect(weapon.querySelector(".sport-hilt")).not.toBeNull();
+      expect(!!weapon.querySelector(".sport-glow")).toBe(!pose.off);
       view.unmount();
     }
   });

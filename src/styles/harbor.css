@@ -132,7 +132,7 @@
   transform-origin: 6px 106px;
   animation: ending-guard 1.4s ease-in-out calc(var(--ignition) - 1.2s) backwards;
 }
-.harbor-ignite {
+.harbor-guard .sport-glow {
   filter: drop-shadow(0 0 4px currentColor);
   animation: ending-ignite .46s cubic-bezier(.15,.55,.49,1) var(--ignition) backwards;
 }

@@ -124,7 +124,7 @@
 .t1-hall .athlete-figure, .t1-judge { filter: drop-shadow(0 -.65px .35px #ffbd62) drop-shadow(0 1px 1.5px #090915); }
 .t1-land .gym-fighter { animation: none; }
 .t1-match .fd-oh { font-size: 15px; animation-duration: .9s; }
-.t1-hall .gym-fighter .gym-saber { animation: none; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
+.t1-hall .gym-fighter .sport-glow { animation: none; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
 .t1-banner {
   transform-origin: 320px 5px;
   animation: t1-unfurl .74s cubic-bezier(.18,.76,.25,1.12) var(--podium-at) backwards;

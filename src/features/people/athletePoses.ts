@@ -7,9 +7,9 @@ import { gestureDistance, gesturePose } from "./athleteGestures";
 type Facing = 1 | -1;
 
 function walking(x: number, facing: Facing, profile: AthleteProfile, lit: boolean) {
-  const shape = athleteWalk(x, facing);
-  const [hx, hy, tx, ty] = shape.blade;
   const special = specialty(profile.branch);
+  const shape = athleteWalk(x, facing, special ?? "long");
+  const [hx, hy, tx, ty] = shape.blade;
   const joined = lit && joinedHands(profile.form, false, special);
   const hand: Point = [hx, hy];
   const arms = poseArms(x, facing, profile.form, hand, [tx, ty], joined, special);
@@ -19,9 +19,10 @@ function walking(x: number, facing: Facing, profile: AthleteProfile, lit: boolea
 
 // Pose con gambe separate per i due passi. La scena decide scala e ritmo.
 function entrance() {
-  const { head, blade: [x1, y1, x2, y2] } = athletePose(0, 1, "guard");
+  const { head, blade } = athletePose(0, 1, "guard");
+  const [x1, y1] = blade;
   return {
-    head, blade: { x1, y1, x2, y2 },
+    head, blade,
     torso: `M0 104 L0 128 M0 110 L${x1} ${y1}`,
     legs: athleteWalk(0, 1).legs,
   };
@@ -68,7 +69,6 @@ function salute(targetX: number, targetY: number, lift: number) {
   return {
     head, legs, shoulder, hx, hy: hy - shoulder, torso: "M0 104V128 M0 110L-6 119L-4 125",
     aim: Math.atan2(dy, dx) - angle, reach: (Math.hypot(dx, dy) + 8) / LIGHT_LENGTH.long,
-    length: LIGHT_LENGTH.long,
   };
 }
 
@@ -77,7 +77,6 @@ function hangingGuard(): AthleteShape {
     head: [5, 98],
     d: "M0 128 L3 105 M0 128 L-10 139 L-16 150 M0 128 L10 139 L15 150 M3 109 L14 93 L-1 80 M3 110 L17 99 L0 81",
     blade: [-0.5, 80.5, -34, 130],
-    hilt: [4, 73, -0.5, 80.5],
   };
 }
 

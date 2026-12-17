@@ -1,3 +1,4 @@
+import { DirectedLight } from "../people/AthleteLights";
 import { memo, useState, type CSSProperties } from "react";
 import { POSES } from "../people/athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail } from "../people/athleteShape";
@@ -46,12 +47,7 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
           <circle cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
           <g className="harbor-guard">
             <Sleeve x={0} hand={[handX, handY]} />
-            <g transform={`translate(${handX} ${handY})`}>
-              <g className="harbor-ignite">
-                <line className="gym-saber" x2={tipX - handX} y2={tipY - handY} />
-                <line stroke="#fafffc" strokeWidth="1.45" x2={tipX - handX} y2={tipY - handY} />
-              </g>
-            </g>
+            <DirectedLight kind="long" line={[handX, handY, tipX, tipY]} color={blade} />
           </g>
         </g>
       </g>

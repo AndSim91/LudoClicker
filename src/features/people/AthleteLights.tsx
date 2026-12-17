@@ -1,76 +1,94 @@
 import type { Arm, AthletePose, Point } from "./athleteShape";
-import { LIGHT_LENGTH, STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
+import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, type SceneWeapon } from "./athleteEquipment";
 export type { Specialty } from "./athleteEquipment";
 
-/** Segni luminosi delle specialità. Identici in palestra, a lezione e in Arena. */
-export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, turning = false, twoHands = false }: {
-  kind: Specialty;
-  x: number;
-  y: number;
-  angle: number;
-  color: string;
-  extent?: number;
-  off?: boolean;
-  turns?: number;
-  turning?: boolean;
-  twoHands?: boolean;
-}) {
-  const staff = kind === "staff";
-  const length = extent ?? LIGHT_LENGTH[kind];
-  const gap = staff ? 8 : 4.5;
-  const glow = (end: number) => (
-    <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-gap}px` }}>
-      <path d={`M0 ${-gap}V${-end}`} stroke={color} opacity=".23" strokeWidth="7.5" />
-      <path d={`M0 ${-gap}V${-end}`} stroke={color} strokeWidth="3.7" />
-      <path d={`M0 ${-gap}V${-end}`} stroke="#fffde9" strokeWidth="1.55" />
+/** Una sola sezione luminosa anche per le due estremità del bastone. */
+function Glow({ start, end, color }: { start: number; end: number; color: string }) {
+  const d = `M0 ${-start}V${-end}`;
+  return (
+    <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-start}px` }}>
+      <path d={d} stroke={color} opacity=".23" strokeWidth={LIGHT_WIDTH.halo} />
+      <path d={d} stroke={color} strokeWidth={LIGHT_WIDTH.color} />
+      <path d={d} stroke="#fffde9" strokeWidth={LIGHT_WIDTH.core} />
     </g>
   );
+}
+
+interface LightProps {
+  kind: SceneWeapon;
+  color: string;
+  off?: boolean;
+  held?: boolean;
+  twoHands?: boolean;
+  turns?: number;
+  turning?: boolean;
+}
+
+function Hilt({ kind, color, off, held, twoHands }: LightProps) {
+  const front = HILT_FRONT[kind];
+  const rear = kind === "long" ? LONG_HAND_OFFSET + 4 : front;
+  const staff = kind === "staff";
   return (
-    <g className={`sport-light is-${kind}`} transform={`translate(${x} ${y}) rotate(${angle})`}>
+    <g className="sport-hilt">
+      <rect x="-1.85" y={-front} width="3.7" height={front + rear} rx="1.2" fill="#222734" stroke="#98b3c2" strokeWidth=".55" />
+      <path d={`M-1.6 ${1 - front}h3.2 M-1.6 ${rear - 1}h3.2`} stroke={off ? "#788190" : color} strokeWidth="1.35" />
+      {staff && <path d="M-1.6 -5h3.2" stroke="#edf9ff" strokeWidth=".85" />}
+      {kind === "long" && <rect x="-2.35" y={-front - .3} width="4.7" height="1" rx=".45" fill="#d2e0e6" />}
+      {held && (staff && twoHands ? (
+        <g data-staff-hands="2" fill="#021e33" stroke="var(--kit-light, #8198a8)" strokeWidth=".55">
+          <circle className="athlete-hand" cy={-STAFF_HAND_OFFSET} r="2.7" />
+          <circle className="athlete-hand" cy={STAFF_HAND_OFFSET} r="2.7" />
+        </g>
+      ) : (
+        <g fill="#021e33" stroke="#8ba9b9" strokeWidth=".55">
+          {kind === "long" && twoHands && <circle cy={LONG_HAND_OFFSET} r="2.55" />}
+          <circle r="2.55" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Perno sulla mano anteriore o al centro del bastone. */
+export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true }: LightProps & {
+  x: number; y: number; angle: number; extent?: number;
+}) {
+  const staff = kind === "staff";
+  const glow = !off && <Glow start={HILT_FRONT[kind]} end={extent ?? LIGHT_LENGTH[kind]} color={color} />;
+  return (
+    <g className={`sport-light is-${kind}`} transform={`translate(${x} ${y}) rotate(${angle})`} color={color}>
       <g className={staff ? "staff-ends" : undefined} data-turning={turning || undefined}
         style={staff ? { transform: `rotate(${turns * 180}deg)` } : undefined}>
-        {!off && glow(length)}
-        {staff && !off && <g transform="rotate(180)">{glow(length)}</g>}
-        <rect x="-1.85" y={-gap} width="3.7" height={gap * 2} rx="1.2" fill="#222734" stroke="#98b3c2" strokeWidth=".55" />
-        <path d={`M-1.6 ${1 - gap}h3.2 M-1.6 ${gap - 1}h3.2`} stroke={off ? "#788190" : color} strokeWidth="1.35" />
-        {staff && <path d="M-1.6 -5h3.2" stroke="#edf9ff" strokeWidth=".85" />}
-        {staff && twoHands ? (
-          <g data-staff-hands="2" fill="#021e33" stroke="var(--kit-light, #8198a8)" strokeWidth=".55">
-            <circle className="athlete-hand" cy={-STAFF_HAND_OFFSET} r="2.7" />
-            <circle className="athlete-hand" cy={STAFF_HAND_OFFSET} r="2.7" />
-          </g>
-        ) : <circle r="2.55" fill="#021e33" stroke="#8ba9b9" strokeWidth=".55" />}
+        {glow}
+        {staff && !off && <g transform="rotate(180)">{glow}</g>}
+        <Hilt {...{ kind, color, off, held, twoHands }} />
       </g>
     </g>
   );
 }
 
-/** La posa determina anche l'orientamento della grafica durante le transizioni. */
-export function SpecialtyLight({ kind, shape, color, scripted, finale, turns, turning }: {
-  kind: Specialty;
-  shape: Pick<AthletePose, "arms" | "blade" | "off" | "staffCenter">;
-  color: string;
-  scripted?: boolean;
-  finale?: boolean;
-  turns?: number;
-  turning?: boolean;
-}) {
-  const [bx, by, tx, ty] = shape.blade;
-  const start: Point = [bx, by];
-  const [x, y] = finale ? start : shape.staffCenter ?? shape.arms[0][2] ?? start;
+/** Solo le proiezioni disegnate fotogramma per fotogramma fissano anche la punta. */
+export function DirectedLight({ line, projected, ...props }: LightProps & { line: AthletePose["blade"]; projected?: boolean }) {
+  const [x, y, tx, ty] = line;
   const angle = Math.atan2(tx - x, y - ty) * 180 / Math.PI;
-  const span = Math.hypot(tx - x, ty - y);
-  const extent = scripted ? span : Math.min(span, LIGHT_LENGTH[kind]);
-  // Nelle esultanze cambia la mano che il motore associa al primo colore.
+  const extent = projected ? Math.hypot(tx - x, ty - y) : undefined;
+  return <SportLight {...props} x={x} y={y} angle={angle} extent={extent} />;
+}
+
+/** Nelle esultanze cambia la mano che il motore associa al primo colore. */
+export function AthleteLight({ shape, ...props }: LightProps & {
+  shape: Pick<AthletePose, "arms" | "blade" | "off" | "joined">;
+}) {
+  const [x, y] = shape.blade;
   const wrist = (arm: Arm) => arm[2] ?? arm[1];
   const distance = ([hx, hy]: Point) => Math.hypot(hx - x, hy - y);
   const [first, second] = shape.arms;
-  const other = kind === "dual" && second &&
+  const other = props.kind === "dual" && second &&
     (distance(wrist(first)) > distance(wrist(second)) ? wrist(first) : wrist(second));
   return (
     <>
-      <SportLight {...{ kind, x, y, color, angle, extent, turns, turning }} off={shape.off} twoHands={!!shape.staffCenter} />
-      {other && <SportLight kind="dual" x={other[0]} y={other[1]} angle={-30} color={color} off={shape.off} />}
+      <DirectedLight {...props} line={shape.blade} off={shape.off} twoHands={shape.joined} />
+      {other && <SportLight kind="dual" x={other[0]} y={other[1]} angle={-30} color={props.color} off={shape.off} />}
     </>
   );
 }

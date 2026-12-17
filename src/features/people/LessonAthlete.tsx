@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AthleteArm, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
-import { SportLight } from "./AthleteLights";
+import { DirectedLight, SportLight } from "./AthleteLights";
 import { POSES } from "./athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
 import { NOVICE, singleStaffAttack, type AthleteProfile } from "./athleteMotion";
@@ -9,16 +9,6 @@ import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
 import { pickStaffMove, type KataLevel, type StaffMove } from "./instructorLesson";
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
-
-export function Blade({ x1, y1, x2, y2, color, width = 4 }: { x1: number; y1: number; x2: number; y2: number; color: string; width?: number }) {
-  return (
-    <g className="lesson-beam" strokeLinecap="round" style={{ transformOrigin: `${x1}px ${y1}px` }}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width * 2} opacity={0.28} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth={width * 0.4} opacity={0.7} />
-    </g>
-  );
-}
 
 /** The staff turns around its hilt (V1 Otto, V3 Mulino, V4 Spazzata e cavatappi), a new move at every loop. */
 function Staff({ x, f, color, level, delay, hand, joined, onCycle }: {
@@ -81,7 +71,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
   const kind = branch ? BRANCH_WEAPON[branch] : profile && form <= 2 ? "long" : sample;
   const [singleStaff, setSingleStaff] = useState(false);
   const attack = form === 5 || (kind === "staff" && singleStaff);
-  const { arms, joined, staffCenter, stance, blade: [x1, y1, x2, y2] } = POSES.stance(x, f, attack ? "attack" : "guard", {
+  const { arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
     form, special: kind === "long" ? undefined : kind, singleStaff,
   });
   const amplitude = form === 3 ? .48 : joined ? .65 : .85;
@@ -117,7 +107,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
         <Arm {...motion}>
           {joined && <AthleteArm arm={arms[0]} uniform={uniform} back joined part="lower" />}
           <AthleteArm arm={joined ? arms[1] : arms[0]} uniform={uniform} joined={joined} />
-          <Blade x1={x1} y1={y1} x2={x2} y2={y2} color={color} />
+          <DirectedLight kind="long" line={blade} color={color} twoHands={joined} />
         </Arm>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">

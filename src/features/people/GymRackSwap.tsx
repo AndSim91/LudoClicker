@@ -1,11 +1,11 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R, ATHLETE_INK, visibleBlade } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
 import { AthleteArms, AthleteTop } from "./AthleteFigure";
 import { Trousers } from "./instructorUniform";
 import { NOVICE, type PairProfiles } from "./athleteMotion";
-import { SpecialtyLight } from "./AthleteLights";
-import { GymLayer, SaberLayers } from "./GymLayers";
+import { AthleteLight } from "./AthleteLights";
+import { GymLayer } from "./GymLayers";
 import { mirrorX, type RackSide } from "./gymHall";
 
 /**
@@ -153,7 +153,7 @@ export function GymRackSwap({
         const shape = POSES.walk(homeX, look.facing, profile, look.blade);
         const { joined, special } = shape;
         const color = sabers[index][second ? 1 : 0];
-        const box = { x: homeX - 38, y: 84, w: 76, h: 72 };
+        const box = { x: homeX - 52, y: 84, w: 104, h: 72 };
         return (
           <div
             key={index}
@@ -178,9 +178,7 @@ export function GymRackSwap({
                 <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
               </GymLayer>
               <div className="gym-walker-blade" style={{ opacity: look.blade ? 1 : 0 }}>
-                {special ? (
-                  <GymLayer box={box}><SpecialtyLight kind={special} shape={shape} color={color} /></GymLayer>
-                ) : <SaberLayers box={box} lines={[[...visibleBlade(shape.blade), color]]} />}
+                <GymLayer box={box}><AthleteLight kind={special ?? "long"} shape={shape} color={color} /></GymLayer>
               </div>
             </div>
           </div>

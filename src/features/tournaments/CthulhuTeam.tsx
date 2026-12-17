@@ -1,3 +1,4 @@
+import { DirectedLight } from "../people/AthleteLights";
 import type { CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
 import { POSES } from "../people/athletePoses";
@@ -16,7 +17,7 @@ function DroppedSaber({ color, tilt }: { color: string; tilt: number }) {
       "--guard": `${guardAngle}rad`, "--tilt": `${tilt}deg`,
       transformOrigin: `${handX}px ${handY}px`,
     } as CSSProperties}>
-      <line className="gym-saber" x1={handX} y1={handY} x2={tipX} y2={tipY} style={{ color }} />
+      <DirectedLight kind="long" line={[handX, handY, tipX, tipY]} color={color} held={false} />
     </g>
   );
 }

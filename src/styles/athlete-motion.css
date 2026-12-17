@@ -67,13 +67,12 @@
     transition: none;
   }
 
-  /* Braccia, impugnatura e aloni condividono il perno anche nei livelli
-     separati della palestra. Lo sfasamento di un quarto di giro disegna un'onda. */
+  /* Braccia e arma condividono il perno. Lo sfasamento di un quarto di giro disegna un'onda. */
   [data-guard="staff"] { --pivot-offset: 6; --pivot-height: 111px; }
   [data-guard][data-form="5"] { --backswing: -.55; --rhythm: cubic-bezier(.55,0,.32,1); }
   [data-guard][data-form="7"] { --backswing: -.7; --rhythm: cubic-bezier(.72,0,.23,1); }
   :root:not(.reduce-motion) :is([data-guard="long"], [data-guard="staff"])
-    :is(.athlete-arms > .athlete-arm, .guard-weapon, .gym-saber-line, .gym-saber-glow, .gym-saber-glow-core) {
+    :is(.athlete-arms > .athlete-arm, .guard-weapon) {
     --sway: calc(var(--guard-angle) * var(--facing));
     transform-origin: calc((var(--actor-x) + var(--pivot-offset, 0) * var(--facing)) * 1px) var(--pivot-height, 107px);
     animation:
@@ -147,8 +146,7 @@
     transform-origin: calc(var(--actor-x) * 1px) 106px;
     animation: form-nod var(--gym-move) ease-in-out;
   }
-  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.sport-glow, .gym-saber-core, .gym-saber-glow-soft, .gym-saber-glow-strong, .guard-weapon > line) {
-    transform-origin: var(--light-origin);
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] .sport-glow {
     animation: form-turn-light var(--gym-move) linear;
   }
 }

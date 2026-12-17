@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 import "../../styles/athlete-motion.css";
-import { GymLayer, SaberLayers } from "./GymLayers";
+import { GymLayer } from "./GymLayers";
 import { boxAround } from "./gymBox";
 import { POSES } from "./athletePoses";
 import { ATHLETE_HEAD_R } from "./athleteShape";
 import { AthleteFigure } from "./AthleteFigure";
 import { NOVICE, specialty, type Acrobatics, type AthleteProfile } from "./athleteMotion";
-import { SpecialtyLight } from "./AthleteLights";
+import { AthleteLight } from "./AthleteLights";
 import type { FighterBody } from "./fighterBodies";
 
 type ReadyGuard = ReturnType<typeof POSES.readyGuard>;
@@ -66,13 +66,11 @@ export function Fighter({
   });
   const motion = profile?.form === 4 && !body && !unarmed && !declare && !blade ? accent : undefined;
   const pair = special === "dual" && !body && !unarmed && !declare;
-  const [handX, handY, tipX, tipY] = shape.blade;
   const stance = body ? (shape.off ? " is-sad" : " is-cheer") : "";
   return (
     <g className={`gym-fighter${stance}${profile ? " has-uniform" : ""}`} data-form={profile?.form} data-motion={motion}
       data-guard={stancePose === "guard" && !body && !unarmed && !declare && !motion && !blade && !turning ? guard.weapon : undefined}
-      style={{ ...guardStyle(guard), "--actor-x": x, "--facing": facing, "--idle-delay": offset,
-        "--light-origin": `${handX}px ${handY}px`, animationDelay: motion ? "0s" : offset } as CSSProperties}>
+      style={{ ...guardStyle(guard), "--actor-x": x, "--facing": facing, "--idle-delay": offset, animationDelay: motion ? "0s" : offset } as CSSProperties}>
       {profile ? (
         <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} body={body} rolling={motion === "roll"}
           alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
@@ -85,14 +83,8 @@ export function Fighter({
       )}
       {!unarmed && !pair && (
         <g className="guard-weapon">
-          {special ? <SpecialtyLight kind={special} shape={shape} color={saber} scripted={!!blade} finale={!!body}
-            turns={body ? 0 : (turns ?? 0) * facing} turning={turning} /> : (
-            <>
-              <line className={shape.off ? "gym-saber is-off" : "gym-saber"} x1={handX} y1={handY} x2={tipX} y2={tipY}
-                style={{ color: saber, animationDelay: motion === "roll" ? "0s" : offset }} />
-              {profile && !shape.off && <line x1={handX} y1={handY} x2={tipX} y2={tipY} stroke="#fffde9" strokeWidth="1.45" strokeLinecap="round" />}
-            </>
-          )}
+          <AthleteLight kind={special ?? "long"} shape={shape} color={saber} held={body !== "lose-knee"}
+            turns={body ? 0 : (turns ?? 0) * facing} turning={turning} />
         </g>
       )}
     </g>
@@ -149,15 +141,15 @@ export function GymActor({
       <div
         className="gym-breath"
         data-motion={motion}
-        style={{ "--pivot-x": pivotX, animationDelay: motion ? "0s" : offset,
-          "--light-origin": `${100 * (hand - box.x) / box.w}% ${100 * (handY - box.y) / box.h}%` } as CSSProperties}
+        style={{ "--pivot-x": pivotX, animationDelay: motion ? "0s" : offset } as CSSProperties}
       >
         <GymLayer box={box} className="gym-body">
           <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} rolling={motion === "roll"}
             alternate={guard.alternate} twinColor={special === "dual" ? saber : undefined} />
-          {special === "staff" && <g className="guard-weapon"><SpecialtyLight kind={special} shape={shape} color={saber} /></g>}
+          {special !== "dual" && (
+            <g className="guard-weapon"><AthleteLight kind={special ?? "long"} shape={shape} color={saber} /></g>
+          )}
         </GymLayer>
-        {!special && <SaberLayers box={box} lines={[[...shape.blade, saber]]} delay={motion === "roll" ? "0s" : offset} />}
       </div>
     </div>
   );
