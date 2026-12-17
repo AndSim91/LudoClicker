@@ -1,18 +1,13 @@
 import { memo, useLayoutEffect, useRef } from "react";
 import { useGameTimeSource } from "../../../game/GameTimeContext";
 import { AthleteAtDesk } from "../AthleteAtDesk";
-import { athleteProfile } from "../athleteMotion";
+import { sectorStaff } from "../sectorStaff";
 import { playScene } from "../sceneMotion";
 import { bindWorkshop } from "./bindWorkshop";
 import { Workbench, WorkshopFront } from "./Workbench";
 import { WorkshopArt } from "./WorkshopArt";
 import type { WorkshopSetup } from "./workshopModel";
 import "./workshop.css";
-
-const operator = athleteProfile(
-  ["form-1", "course-x", "form-2", "course-y", "form-3-long", "form-4-long"],
-  "martina",
-);
 
 function Goggles() {
   return (
@@ -76,7 +71,7 @@ export const WorkshopScene = memo(function WorkshopScene({
         bench
       ) : (
         <g transform="translate(513 257) scale(1.09)">
-          <AthleteAtDesk profile={operator} headgear={<Goggles />}>
+          <AthleteAtDesk profile={sectorStaff.technician} headgear={<Goggles />}>
             <g transform={`scale(${1 / 1.09}) translate(-513 -257)`}>{bench}</g>
           </AthleteAtDesk>
         </g>

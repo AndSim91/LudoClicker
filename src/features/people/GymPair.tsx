@@ -76,7 +76,7 @@ export function Fighter({
       data-guard={stancePose === "guard" && !body && !unarmed && !declare && !motion && !blade && !turning ? guard.weapon : undefined}
       style={{ ...guardStyle(guard), "--actor-x": x, "--facing": facing, "--idle-delay": offset, animationDelay: motion ? "0s" : offset } as CSSProperties}>
       {profile ? (
-        <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} body={body} rolling={motion === "roll"} feet={feet}
+        <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} gender={profile.gender} body={body} rolling={motion === "roll"} feet={feet}
           alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
       ) : (
         <>

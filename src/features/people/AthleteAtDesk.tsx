@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { AthleteArm, AthleteTop } from "./AthleteFigure";
 import type { AthleteProfile } from "./athleteMotion";
-import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
+import { AthleteHair } from "./AthleteHair";
 import { DESK_ARM } from "./typingPose";
 
 function DeskArm({ profile, side }: { profile: AthleteProfile; side: "near" | "far" }) {
@@ -43,9 +44,8 @@ export function AthleteAtDesk({ profile, headgear, children }: {
   children?: ReactNode;
 }) {
   const rim = useId();
-  const tail = ponytail(0, 1);
   return (
-    <g className="athlete-at-desk" strokeLinecap="round" strokeLinejoin="round">
+    <g className="athlete-at-desk" data-gender={profile.gender} strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <linearGradient id={rim}>
           <stop stopColor="#ffbf68" />
@@ -62,11 +62,9 @@ export function AthleteAtDesk({ profile, headgear, children }: {
         <path d="M-5 104Q-7 106 -6.5 115" stroke="#ffc172" strokeWidth=".54" fill="none" />
         <path d="M4.6 104Q6.6 106 6.4 116" stroke="#82ddf0" strokeWidth=".48" fill="none" />
         <g data-joint="head">
-          <g data-joint="hair" fill="none">
-            <path d={tail} stroke="#bc8858" strokeWidth="5.6" />
-            <path d={tail} stroke={ATHLETE_INK} strokeWidth="5.08" />
+          <g data-joint="hair">
+            <AthleteHair gender={profile.gender} />
           </g>
-          <path d="M-8.2 90.8L-5.4 94.4" stroke="#fcac5e" strokeWidth="1.1" />
           <circle cy={96} r={ATHLETE_HEAD_R} stroke={`url(#${rim})`} strokeWidth=".51" fill={ATHLETE_INK} />
           <path d="M-6 93Q-5 90 -1 89.5" stroke="#ffdfa0" fill="none" strokeWidth=".32" />
           <path d="M6.3 93.6Q7.5 98 4.5 101" stroke="#bafcff" fill="none" strokeWidth=".38" />

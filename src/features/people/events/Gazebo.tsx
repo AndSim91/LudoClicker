@@ -1,13 +1,11 @@
 import { AthleteFigure } from "../AthleteFigure";
 import { SportLight } from "../AthleteLights";
-import { athleteProfile } from "../athleteMotion";
+import { sectorStaff } from "../sectorStaff";
 import { POSES } from "../athletePoses";
 import { EventsRollup } from "../EventsRollup";
 import type { EventSetup } from "./eventSetup";
 
-const program = ["form-1", "course-x", "form-2", "course-y"] as const;
-const host = athleteProfile(program, "marta-2");
-const helper = athleteProfile([...program, "form-3-long"], "sara1");
+const { host, helper } = sectorStaff;
 
 function Counter({ setup }: { setup: EventSetup }) {
   return (
@@ -270,11 +268,11 @@ export function Gazebo({ setup }: { setup: EventSetup }) {
         )}
         <g id="pa-table-staff">
           <g id="pa-host">
-            <AthleteFigure x={0} facing={1} shape={POSES.standRelaxed()} uniform={host.uniform} />
+            <AthleteFigure x={0} facing={1} shape={POSES.standRelaxed()} uniform={host.uniform} gender={host.gender} />
           </g>
           {(setup.display || setup.gadgets) && (
             <g id="pa-helper">
-              <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={helper.uniform} />
+              <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={helper.uniform} gender={helper.gender} />
             </g>
           )}
         </g>

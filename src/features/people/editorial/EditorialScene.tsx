@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef } from "react";
 import { playScene } from "../sceneMotion";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { bindTypingPose } from "../applyTypingPose";
-import { athleteProfile } from "../athleteMotion";
+import { sectorStaff } from "../sectorStaff";
 import { DeskMail, PaperPlane } from "./DeskMail";
 import { OfficeSetting, OfficeForeground } from "./OfficeSetting";
 import { OFFICE_CYCLE, officeLayers, pulse, typingGesture } from "./officeMotion";
@@ -12,8 +12,6 @@ import { Headset, Reactions, SocialStudio } from "./SocialStudio";
 import { bindSocialStudio, SOCIAL_CYCLE } from "./socialMotion";
 import { bindMail } from "./mailMotion";
 import "./editorial.css";
-
-const editor = athleteProfile(["form-1", "course-x", "form-2", "course-y"], "marta-2");
 
 function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
   const layers = officeLayers(root);
@@ -69,7 +67,7 @@ export const EditorialScene = memo(function EditorialScene({ active, social }: {
       <DeskMail />
       {social && <SocialStudio clipRef={clipRef} />}
       <g transform="translate(377 266)">
-        <AthleteAtDesk profile={editor} headgear={social ? <Headset /> : null} />
+        <AthleteAtDesk profile={sectorStaff.editor} headgear={social ? <Headset /> : null} />
       </g>
       <OfficeForeground />
       <PaperPlane />

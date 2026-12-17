@@ -5,6 +5,9 @@ import { EditorialScene } from "./editorial/EditorialScene";
 import { WorkshopScene } from "./workshop/WorkshopScene";
 import type { WorkshopSetup } from "./workshop/workshopModel";
 import { SceneLayer } from "./SceneLayer";
+import { AthleteFigure } from "./AthleteFigure";
+import { POSES } from "./athletePoses";
+import { sectorStaff } from "./sectorStaff";
 
 // I Gadget usano SceneLayer su un quadro 520 × 106.
 
@@ -34,6 +37,7 @@ const NAVY = "#1d3557";
 const STALL = "translate(260 94) scale(1.2) translate(-260 -94)";
 
 function GadgetScene() {
+  const { seller } = sectorStaff;
   return (
     <>
       <svg className="sector-scene-backdrop" viewBox="0 0 520 106" preserveAspectRatio="xMidYMid meet">
@@ -47,6 +51,9 @@ function GadgetScene() {
           <path d="M320 38 v4" stroke="#8aa0b0" strokeWidth={1.2} />
           <path d="M310 44 h20 l7 5 l-3 5 l-4 -2 v12 h-20 v-12 l-4 2 l-3 -5 z" fill="#f4f1ea" />
           <g color="#1f2a36"><Emblem x={320} y={56} size={10} /></g>
+          <g transform="translate(345 88) scale(.8) translate(0 -150)">
+            <AthleteFigure x={0} facing={-1} shape={POSES.standRelaxed()} uniform={seller.uniform} gender={seller.gender} />
+          </g>
           {/* Stall */}
           <rect x={166} y={70} width={188} height={6} rx={1} fill="#f4f1ea" />
           <path d="M166 76 H354 V90 H166Z" fill={NAVY} />
@@ -69,8 +76,6 @@ function GadgetScene() {
           <circle cx={305} cy={65} r={3} fill={NAVY} />
           <circle cx={312} cy={65} r={2.2} fill="#e0a64a" />
           <path d="M184 72h12v3h-12zM235 72h12v3h-12zM268 72h12v3h-12z" fill="#e0a64a" />
-          {/* Seller */}
-          <g fill={INK}><circle cx={336} cy={52} r={5} /><path d="M330 58h12l2 12h-16z" /></g>
         </g>
       </svg>
       {/* The hoodie hangs from the awning and sways: STALL maps (187, 38) to (172.4, 26.8). */}

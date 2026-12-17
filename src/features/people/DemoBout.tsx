@@ -3,15 +3,11 @@ import { BoutPair } from "../arena/BoutPair";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
 import { crossing } from "../arena/boutGeometry";
 import { trainingBlade } from "./athleteEquipment";
-import { athleteProfile, type PairProfiles } from "./athleteMotion";
+import { sectorStaff } from "./sectorStaff";
 import { ease } from "./sceneMotion";
 
 // La stessa dimostrazione dal vivo al porto e sugli schermi dei Social.
-const courses = ["form-1", "course-x", "form-2", "course-y", "form-3-long"] as const;
-const profiles: PairProfiles = [
-  athleteProfile(courses, "chiara"),
-  athleteProfile([...courses, "form-4-long", "form-5-long"], "martina"),
-];
+const profiles = sectorStaff.demo;
 const sabers = {
   a: trainingBlade(profiles[0].uniform, "common", "chiara"),
   b: trainingBlade(profiles[1].uniform, "common", "martina"),

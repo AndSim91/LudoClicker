@@ -4,6 +4,8 @@ import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
 import { SportLight } from "./AthleteLights";
+import { AthleteHair } from "./AthleteHair";
+import type { AthleteProfile } from "./athleteMotion";
 import { WalkingTrousers, type Footwork } from "./WalkingTrousers";
 
 const SHIRT = "#211f25";
@@ -172,11 +174,12 @@ function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: 
 }
 
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
-export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinColor, alternate, feet }: {
+export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling, twinColor, alternate, feet }: {
   x: number;
   facing: 1 | -1;
   shape: FigurePose;
   uniform: AthleteUniform;
+  gender?: AthleteProfile["gender"];
   body?: FighterBody;
   rolling?: boolean;
   twinColor?: string;
@@ -189,7 +192,14 @@ export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinCo
   const twin = twinColor && alternate !== undefined && blade
     ? { color: twinColor, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
   return (
-    <g className="athlete-figure" transform={shape.seat ? "translate(0 14)" : undefined}>
+    <g className="athlete-figure" data-gender={gender} transform={shape.seat ? "translate(0 14)" : undefined}>
+      {gender && (
+        <g className={body ? undefined : "athlete-torso"}>
+          <g transform={`translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
+            <AthleteHair gender={gender} />
+          </g>
+        </g>
+      )}
       {shape.seat ? null : body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
         <g className={body ? undefined : "athlete-step"}>
           {feet && !body ? (

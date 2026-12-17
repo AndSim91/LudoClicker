@@ -12,6 +12,7 @@ export interface AthleteProfile {
   uniform: AthleteUniform;
   form: MotionForm;
   branch?: FormBranch;
+  gender?: "male" | "female";
 }
 export type PairProfiles = [AthleteProfile, AthleteProfile];
 export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };
