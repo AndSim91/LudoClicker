@@ -3,6 +3,7 @@ import { getGroupedMemberCount } from "./memberGroups";
 import { getScheduledTrials } from "./runtimeIndexes";
 import type {
   AcquisitionEventId,
+  AnnualLedger,
   AvailableContactPoolEntry,
   CampaignEmail,
   Contact,
@@ -213,12 +214,23 @@ export function compactGameHistory(state: GameState): GameState {
   for (const trial of retainedTrials) referencedContactIds.add(trial.contactId);
   for (const collaborator of state.collaborators) referencedContactIds.add(collaborator.contactId);
 
+  const ledger = state.annual?.ledger;
+  let archivedSources: AnnualLedger["archivedSources"];
   const retainedContacts = state.contacts.filter((contact) => {
     const terminal = contact.status === "lost" || contact.status === "departed";
     if (!terminal || referencedContactIds.has(contact.id)) {
       return true;
     }
     archive.contactsBySource[contact.source].total += 1;
+    // Keep only counts for the report. An older contact can finish a trial this year.
+    if (ledger && contact.acquiredAt > ledger.start.at) {
+      archivedSources ??= { ...ledger.archivedSources };
+      const before = archivedSources[contact.source];
+      archivedSources[contact.source] = {
+        total: (before?.total ?? 0) + 1,
+        enrolled: (before?.enrolled ?? 0) + Number(contact.status === "departed"),
+      };
+    }
     return false;
   });
 
@@ -231,6 +243,9 @@ export function compactGameHistory(state: GameState): GameState {
 
   return {
     ...state,
+    ...(ledger && archivedSources
+      ? { annual: { ...state.annual, ledger: { ...ledger, archivedSources } } }
+      : {}),
     contacts: retainedContacts,
     emails: retainedEmails,
     scheduledTrials: retainedTrials,

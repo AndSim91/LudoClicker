@@ -89,10 +89,6 @@
 .annual-pause { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ap-gold); border: 1px solid rgb(240 184 90 / 50%); border-radius: 999px; padding: 2px 10px; }
 .annual-pause::before { content: ""; width: 8px; height: 10px; box-sizing: border-box; border-left: 3px solid var(--ap-gold); border-right: 3px solid var(--ap-gold); }
 
-.annual-years { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; }
-.annual-years button { font: 600 12px var(--font-body, inherit); color: var(--ap-muted); background: transparent; border: 1px solid var(--ap-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-.annual-years button[aria-pressed="true"] { color: var(--ap-cream); border-color: var(--ap-teal); background: var(--ap-teal-soft); }
-
 .annual-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid rgb(240 184 90 / 30%); overflow-x: auto; }
 .annual-tabs button { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ap-muted); font: 600 13px var(--font-body, inherit); cursor: pointer; }
 .annual-tabs button .n { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; }
@@ -105,10 +101,8 @@
  * la pagina si allunga (--fit-stretch) e scorre.
  */
 .annual-page { min-height: 0; overflow-y: auto; padding: 14px; }
-.annual-single { height: calc(100% * var(--fit-stretch, 1)); display: grid; }
 .annual-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .annual-fit { position: absolute; top: 0; left: 0; box-sizing: border-box; width: calc(100% / var(--fit-scale, 1)); transform: scale(var(--fit-scale, 1)); transform-origin: top left; display: grid; gap: 8px; align-content: start; padding: 10px 12px; }
-.annual-cell.is-page .annual-fit { gap: 14px; padding: 4px; }
 /* Le spese riempiono la loro sezione e scorrono dentro: con tante voci il resto non si rimpicciolisce. */
 .annual-cell[data-fit-fill] > .annual-fit { height: calc(100% / var(--fit-scale, 1)); grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
 @media (max-width: 760px) {
@@ -129,37 +123,6 @@
 :root[data-theme="light"] .annual-dots i { background: #d2d0ce; }
 
 .annual-note { margin: 0; font-size: 12px; color: var(--ap-muted); }
-
-/* Pagella */
-.annual-grades { border: 1px solid var(--ap-line); border-radius: 6px; overflow: hidden; }
-.annual-grade { display: grid; grid-template-columns: minmax(0, 1fr) 96px 34px 18px; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--ap-line); font-size: 14px; font-variant-numeric: tabular-nums; }
-.annual-grade:first-child { border-top: 0; }
-.annual-grade .area { min-width: 0; color: var(--ap-cream); font-weight: 600; }
-.annual-grade .area small { display: block; font-weight: 400; font-size: 12px; color: var(--ap-muted); }
-.annual-grade .was { font-size: 12px; color: var(--ap-muted); text-align: right; }
-.annual-grade.is-plain { grid-template-columns: 170px minmax(0, 1fr); padding: 9px 12px; }
-.annual-grade.is-plain .data { font-size: 13px; }
-@media (max-width: 520px) { .annual-grade.is-plain { grid-template-columns: 1fr; gap: 2px; } }
-.annual-vote { width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font: 700 17px var(--font-display, inherit); }
-.annual-vote.is-a { color: var(--ap-good); }
-.annual-vote.is-b { color: var(--ap-teal); }
-.annual-vote.is-c { color: var(--ap-gold); }
-.annual-vote.is-d, .annual-vote.is-e { color: var(--ap-bad); }
-.annual-vote.is-none { color: var(--ap-muted); border-style: dashed; }
-.annual-trend { font-size: 13px; text-align: center; }
-.annual-trend.is-up { color: var(--ap-good); }
-.annual-trend.is-down { color: var(--ap-bad); }
-.annual-trend.is-same { color: var(--ap-muted); }
-
-/* Highlight annuale, H1 «Trofeo» */
-.annual-highlight { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 12px 14px; border: 1px solid rgb(240 184 90 / 60%); border-radius: 10px; background: radial-gradient(120% 140% at 0% 0%, rgb(240 184 90 / 22%), rgb(240 184 90 / 4%) 60%), var(--ap-navy-700); }
-.annual-highlight-medal { grid-row: span 2; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe3a3, #f0b85a 55%, #986700); box-shadow: 0 0 0 3px rgb(240 184 90 / 25%), 0 6px 14px rgb(0 0 0 / 35%); }
-.annual-highlight-medal svg { width: 26px; height: 26px; fill: #3c2b08; }
-.annual-highlight-body { display: grid; gap: 2px; min-width: 0; }
-.annual-highlight-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ap-gold); }
-.annual-highlight-title { font: 600 19px/1.2 var(--font-display, inherit); color: var(--ap-cream); }
-.annual-highlight-more { display: flex; flex-wrap: wrap; gap: 6px; }
-.annual-highlight-more span { padding: 2px 9px; border: 1px solid rgb(240 184 90 / 30%); border-radius: 999px; background: rgb(240 184 90 / 12%); font-size: 11.5px; }
 
 /* Pianificazione */
 /* Concept L2 «Fascia degli Upgrade» (12/10): SIS, Spade, Fondi in alto; Upgrade e Guadagni in basso. */
@@ -300,26 +263,7 @@
 .annual-layer .k-in { background: var(--ap-good); }
 .annual-layer .k-debt { background: var(--ap-bad); }
 
-/* Report: Numeri e Tornei */
-.annual-two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
-@media (max-width: 700px) { .annual-two { grid-template-columns: 1fr; } }
-.annual-block { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.annual-block h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ap-teal); }
-.annual-columns { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; align-items: end; height: 150px; padding-top: 18px; border-bottom: 1px solid rgb(108 211 214 / 40%); }
-.annual-columns > span { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.annual-columns i { width: 70%; max-width: 22px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--ap-teal); }
-.annual-columns b { position: absolute; bottom: 100%; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.annual-xlabels { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; font-size: 10px; letter-spacing: .04em; text-align: center; text-transform: uppercase; color: var(--ap-muted); }
-.annual-sources { display: grid; gap: 6px; }
-.annual-source { display: grid; grid-template-columns: 96px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
-.annual-source .track { position: relative; height: 8px; border-radius: 0 4px 4px 0; background: rgb(255 255 255 / 7%); }
-.annual-source .track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--ap-teal); }
-.annual-source .pct { text-align: right; }
-.annual-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 520px) { .annual-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.annual-totals div { display: grid; padding: 8px 10px; border: 1px solid var(--ap-line); border-radius: 6px; }
-.annual-totals b { font: 600 19px var(--font-display, inherit); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
-.annual-totals span { font-size: 12px; color: var(--ap-muted); }
+/* Report annuale */
 .annual-tournaments { display: grid; gap: 8px; }
 .annual-tournament { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ap-line); border-radius: 6px; }
 .annual-tournament .month { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ap-muted); }

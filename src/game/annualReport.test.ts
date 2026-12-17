@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildAnnualReport,
   closeAnnualMonth,
+  createAnnualLedger,
   findAnnualMarks,
   getAnnualYearData,
   gradeAnnualYear,
@@ -14,8 +16,48 @@ import { collectFees } from "./membershipFlow";
 import { addAdminMembers } from "./adminFlow";
 import type { AnnualMark, AnnualReport, FormId, TournamentResult } from "./types";
 import { getSchoolYear } from "./calendar";
+import { rebaseGameTimeline } from "./gameTimeline";
+import { compactGameHistory } from "./historyArchive";
 
 describe("annual report", () => {
+  it("counts only arrivals of this year for each source, also after a clock change", () => {
+    const state = createInitialState(0);
+    const contact = { ...state.contacts[0], source: "social" as const, acquiredAt: 50 };
+    state.contacts = [contact];
+    state.annual = { ledger: createAnnualLedger(state, 100) };
+    state.contacts = [
+      { ...contact, status: "enrolled" },
+      { ...contact, id: "new", status: "enrolled", acquiredAt: 150 },
+    ];
+    const expected = [{ source: "social", enrolled: 1, total: 1, partial: false }];
+    expect(getAnnualYearData(state, 200).sources).toEqual(expected);
+    expect(getAnnualYearData(rebaseGameTimeline(state, 200, 1), 1).sources).toEqual(expected);
+    state.contacts[1].status = "departed";
+    state.contacts.push({ ...contact, id: "lost", status: "lost", acquiredAt: 160 });
+    const compacted = compactGameHistory(state);
+    expect(compacted.contacts).toHaveLength(1);
+    expect(getAnnualYearData(compacted, 200).sources).toEqual([{ ...expected[0], total: 2 }]);
+    expect(state.annual.ledger?.archivedSources).toBeUndefined();
+    state.historyArchive.contactsBySource.social.total++;
+    expect(getAnnualYearData(state, 200).sources[0]).toMatchObject({ total: 3, partial: true });
+  });
+
+  it("keeps comparison values only for consecutive years at the same school", () => {
+    const state = createInitialState(0);
+    const previous = buildAnnualReport(state, 10);
+    expect(previous.previousNumbers).toBeUndefined();
+    previous.placement = { level: "academy", place: 2 };
+    state.school.currentMonth = 9;
+    state.annual = { ledger: createAnnualLedger(state, 20), report: previous };
+    state.statistics.trialsCancelled = 3;
+    expect(buildAnnualReport(state, 30)).toMatchObject({
+      previousNumbers: previous.numbers, previousPlacement: previous.placement, cancelledTrials: 3,
+    });
+    state.network.schoolCount++;
+    expect(buildAnnualReport(state, 30).previousNumbers).toBeUndefined();
+    expect(buildAnnualReport(state, 30).previousPlacement).toBeUndefined();
+  });
+
   it("writes the pagella; the Pianificazione waits for the first Torneo Scolastico and can be switched off", () => {
     const start = createInitialState(0);
     const early = collectFees(start, start.school.nextFeeAt + 6 * GAME_CONFIG.gameMonthMs, 1);

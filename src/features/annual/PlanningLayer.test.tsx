@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
 import { collectFees } from "../../game/membershipFlow";
@@ -27,7 +28,7 @@ describe("PlanningLayer", () => {
     expect(screen.getByText("Iscrizioni")).toBeVisible();
     expect(screen.queryByText(/Ammesso/)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Avanti ›" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pianifica il nuovo anno" }));
     // Forme ancora chiuse: la SIS è solo «Prossimamente».
     expect(screen.getByText("Prossimamente")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Acquista 1 spada/ }));
@@ -38,16 +39,74 @@ describe("PlanningLayer", () => {
     fireEvent.click(screen.getByRole("button", { name: /Compra il prossimo/ }));
     expect(screen.getByText(/^Upgrade · /)).toBeVisible();
 
+    fireEvent.click(screen.getByRole("button", { name: /Indietro/ }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("tab", { name: "Pianificazione" }));
+    expect(screen.getByText("Spade nuove acquistate ×1")).toBeVisible();
+    expect(screen.getByText(/^Upgrade · /)).toBeVisible();
+
     fireEvent.click(screen.getByRole("button", { name: "Conferma il piano" }));
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ courses: [], repair: false, swords: 1 }));
     expect(onConfirm.mock.calls[0][0].upgrades).toHaveLength(1);
   });
 
+  function openInstructorPlan() {
+    const state = august();
+    state.unlocks.forms = true;
+    state.school.euros = 100_000;
+    state.collaborators = state.contacts.slice(0, 3).map((contact) => ({
+      id: `instructor-${contact.id}`, contactId: contact.id, displayName: contact.firstName, joinedAt: 1,
+      forms: ["form-1", "course-x", "form-2"], instructorForms: ["form-1"], formBranchPreferences: [],
+      assignment: "instructor", mastery: createInitialCollaboratorMastery(), rarity: "ultra-rare",
+    }));
+    const onConfirm = vi.fn();
+    render(<PlanningLayer state={state} now={5000} onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Pianificazione" }));
+    return onConfirm;
+  }
+
+  it("retains the instructor course in the draft when the pagella is revisited", () => {
+    const onConfirm = openInstructorPlan();
+    fireEvent.click(screen.getByRole("button", { name: "Iscrivi un candidato al Corso Istruttori" }));
+    fireEvent.click(screen.getByRole("tab", { name: /Pagella/ }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Pianifica il nuovo anno" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conferma il piano" }));
+    expect(onConfirm.mock.calls[0][0].courses).toEqual([{ formId: "form-2", track: "instructor", count: 1 }]);
+  });
+
   it("opens the Report annuale on the year so far, without grades", () => {
-    render(<AnnualReportLayer state={august()} now={0} onClose={() => undefined} />);
-    expect(screen.getByText("Anno in corso, senza voti")).toBeVisible();
+    const close = vi.fn();
+    render(<AnnualReportLayer state={august()} now={0} onClose={close} />);
+    expect(screen.getByRole("tab", { name: "Panoramica", selected: true })).toBeVisible();
     expect(screen.queryByLabelText(/^Voto /)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Anno precedente · pagella" }));
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Panoramica" }), { key: "End" });
+    expect(screen.getByRole("tab", { name: "Ultima pagella", selected: true })).toHaveFocus();
     expect(screen.getAllByLabelText(/^Voto /).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Pianifica il nuovo anno")).not.toBeInTheDocument();
+    expect(screen.getByText("Nessun piano confermato.")).toBeVisible();
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("shows a confirmed plan in read-only mode and returns to the archived grades", () => {
+    const state = august();
+    state.annual!.report!.plan = { courses: [], swordsBought: 2, repaired: false, upgrades: 1, spent: 665, borrowed: 0 };
+    render(<AnnualReportLayer state={state} now={0} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Ultima pagella" }));
+    fireEvent.click(screen.getByRole("button", { name: "Piano di luglio" }));
+    expect(screen.getByText("2 spade nuove")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Conferma il piano" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Torna alla pagella" }));
+    expect(screen.getByText("Iscrizioni")).toBeVisible();
+  });
+
+  it("keeps the first year readable before a pagella exists", () => {
+    render(<AnnualReportLayer state={createInitialState(0)} now={0} onClose={vi.fn()} />);
+    expect(screen.queryByRole("tab", { name: "Ultima pagella" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Andamento" }));
+    expect(screen.getByText("Iscrizioni")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Tornei" }));
+    expect(screen.getByText(/Nessun torneo disputato/)).toBeVisible();
   });
 });

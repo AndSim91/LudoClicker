@@ -1,41 +1,34 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { AnnualReport } from "../../game/types";
+import { JulyPagella } from "./PagellaPage";
+import type { PlanningToggle } from "./ReviewWindow";
 import { useSharedFit } from "./useSharedFit";
 
-export interface AnnualPage {
-  title: string;
-  render: () => ReactNode;
-  /** The page lays out its own `[data-fit-cell]` sections; otherwise it is one section. */
-  cells?: boolean;
-}
-
-/**
- * The window of the Pianificazione delle Onde and of the Report annuale: a
- * title, tabs, pages to leaf through (arrows, keyboard) and a final button.
- */
 export function AnnualWindow({
   title,
   subtitle,
-  pages,
+  children,
+  report,
   finalLabel,
   onFinal,
   finalDisabled,
-  toolbar,
   forcedPage,
   planningToggle,
 }: {
   title: string;
   subtitle: string;
-  pages: AnnualPage[];
+  children: ReactNode;
+  report?: AnnualReport;
   finalLabel: string;
   onFinal: () => void;
   finalDisabled?: boolean;
-  toolbar?: ReactNode;
   /** The tutorial shows this page while its step is on screen. */
   forcedPage?: number;
   /** «Pianificazione a fine anno» on or off (Andrea, 08/10 22:36). */
-  planningToggle?: { enabled: boolean; onChange: (enabled: boolean) => void };
+  planningToggle?: PlanningToggle;
 }) {
+  const pages = report ? ["Pagella", "Pianificazione"] : ["Pianificazione"];
   const [index, setIndex] = useState(0);
   // After the tutorial the window stays on the page it was showing.
   const [lastForcedPage, setLastForcedPage] = useState(forcedPage);
@@ -59,6 +52,10 @@ export function AnnualWindow({
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [pages.length]);
+
+  if (report && !last) {
+    return <JulyPagella report={report} planningToggle={planningToggle} onSelect={setIndex} />;
+  }
 
   return (
     <div className="annual-layer" role="dialog" aria-modal="true" aria-labelledby="annual-title">
@@ -88,46 +85,33 @@ export function AnnualWindow({
               <span className="annual-pause">Gioco in pausa</span>
             </div>
           </div>
-          {toolbar}
           <div className="annual-tabs" role="tablist">
             {pages.map((entry, position) => (
               <button
-                key={entry.title}
+                key={entry}
                 type="button"
                 role="tab"
                 aria-selected={position === page}
                 onClick={() => setIndex(position)}
               >
-                <span className="n">{position + 1}</span>{entry.title}
+                <span className="n">{position + 1}</span>{entry}
               </button>
             ))}
           </div>
         </header>
-        <div ref={pageRef} className="annual-page" role="tabpanel" aria-label={pages[page]?.title}>
-          {pages[page]?.cells ? pages[page].render() : (
-            <div className="annual-single">
-              <section className="annual-cell is-page" data-fit-cell>
-                <div className="annual-fit">{pages[page]?.render()}</div>
-              </section>
-            </div>
-          )}
+        <div ref={pageRef} className="annual-page" role="tabpanel" aria-label={pages[page]}>
+          {children}
         </div>
         <footer className="annual-nav">
           <button type="button" className="prev" disabled={page === 0 || forcedPage !== undefined} onClick={() => setIndex(page - 1)}>
             ‹ Indietro
           </button>
           <span className="annual-dots" aria-hidden="true">
-            {pages.map((entry, position) => <i key={entry.title} className={position === page ? "on" : undefined} />)}
+            {pages.map((entry, position) => <i key={entry} className={position === page ? "on" : undefined} />)}
           </span>
-          {last ? (
-            <button type="button" className="next is-final" data-tutorial-region="planning-confirm" disabled={finalDisabled} onClick={onFinal}>
-              {finalLabel}
-            </button>
-          ) : (
-            <button type="button" className="next" onClick={() => setIndex(page + 1)}>
-              Avanti ›
-            </button>
-          )}
+          <button type="button" className="next is-final" data-tutorial-region="planning-confirm" disabled={finalDisabled} onClick={onFinal}>
+            {finalLabel}
+          </button>
         </footer>
       </section>
     </div>

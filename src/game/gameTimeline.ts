@@ -66,6 +66,15 @@ export function rebaseGameTimeline(
     ...state,
     createdAt: state.createdAt + offsetMs,
     lastSavedAt: toNow,
+    // Keep the reporting period aligned with contact and tournament timestamps.
+    annual: state.annual?.ledger ? {
+      ...state.annual,
+      ledger: {
+        ...state.annual.ledger,
+        start: { ...state.annual.ledger.start, at: state.annual.ledger.start.at + offsetMs },
+        last: { ...state.annual.ledger.last, at: state.annual.ledger.last.at + offsetMs },
+      },
+    } : state.annual,
     school: {
       ...state.school,
       nextFeeAt: state.school.nextFeeAt + offsetMs,

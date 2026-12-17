@@ -1344,6 +1344,8 @@ export interface AnnualLedger {
   marks: AnnualMark[];
   /** Contacts by source at the start, for «Da dove arrivano i Contatti». */
   startSources?: Partial<Record<Contact["source"], HistorySourceSummary>>;
+  /** This year's arrivals removed from individual history, including former members. */
+  archivedSources?: Partial<Record<Contact["source"], HistorySourceSummary>>;
 }
 
 export interface AnnualGradeRow {
@@ -1386,16 +1388,26 @@ export interface AnnualPlanSummary {
   borrowed: number;
 }
 
+export interface AnnualPlacement {
+  level: TournamentLevel;
+  place: number;
+}
+
 /** The pagella of a closed year, kept until the next one replaces it. */
 export interface AnnualReport {
   schoolYear: number;
-  /** Game month the report was written (August). */
+  /** Game month the report was written (July). */
   month: number;
   grades: AnnualGradeRow[];
   /** Grades of the year before, for the arrows. */
   previousGrades?: Partial<Record<AnnualSubject, AnnualGrade>>;
   /** The number behind each grade, to compare with the next year (15/10/2026). */
   numbers?: Partial<Record<AnnualSubject, number>>;
+  /** Only the comparison values, never a chain of previous reports. */
+  previousNumbers?: Partial<Record<AnnualSubject, number>>;
+  placement?: AnnualPlacement;
+  previousPlacement?: AnnualPlacement;
+  cancelledTrials?: number;
   /** Schools founded when it was written: a report of the previous school is not compared. */
   schoolCount?: number;
   highlight?: AnnualHighlight;

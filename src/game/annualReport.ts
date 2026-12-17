@@ -156,6 +156,13 @@ export function takeAnnualSnapshot(state: GameState, now: number): AnnualSnapsho
   };
 }
 
+function sourceTotals(state: GameState) {
+  const totals = getSourceSummaries(state.contacts, state.historyArchive.contactsBySource);
+  for (const group of state.memberGroups ?? []) totals[group.source].total += group.count;
+  for (const group of state.availableContactPool ?? []) totals[group.source].total += group.count;
+  return totals;
+}
+
 export function createAnnualLedger(state: GameState, now: number): AnnualLedger {
   const start = takeAnnualSnapshot(state, now);
   return {
@@ -164,7 +171,7 @@ export function createAnnualLedger(state: GameState, now: number): AnnualLedger 
     last: start,
     months: [],
     marks: [],
-    startSources: getSourceSummaries(state.contacts, state.historyArchive.contactsBySource),
+    startSources: sourceTotals(state),
   };
 }
 
@@ -259,7 +266,31 @@ export interface AnnualYearData {
   income: Partial<Record<IncomeSource | "other", number>>;
   swordsBought: number;
   tournaments: { result: TournamentResult; place: number }[];
-  sources: { source: Contact["source"]; total: number; enrolled: number }[];
+  sources: { source: Contact["source"]; total: number; enrolled: number; partial: boolean }[];
+}
+
+/** Compare the same cohort on both sides. A trial booked last year may succeed this year. */
+function annualSources(state: GameState, ledger?: AnnualLedger): AnnualYearData["sources"] {
+  if (!ledger) return [];
+  const counts = new Map<Contact["source"], { total: number; enrolled: number }>();
+  for (const contact of state.contacts) {
+    if (contact.acquiredAt <= ledger.start.at) continue;
+    const row = counts.get(contact.source) ?? { total: 0, enrolled: 0 };
+    row.total++;
+    if (contact.status === "enrolled" || contact.status === "departed") row.enrolled++;
+    counts.set(contact.source, row);
+  }
+  // Grouped and archived people may no longer have an individual arrival date.
+  const totals = sourceTotals(state);
+  return (Object.keys(totals) as Contact["source"][]).flatMap((source) => {
+    const active = counts.get(source);
+    const archived = ledger.archivedSources?.[source];
+    const known = (active?.total ?? 0) + (archived?.total ?? 0);
+    const enrolled = (active?.enrolled ?? 0) + (archived?.enrolled ?? 0);
+    const before = ledger.startSources?.[source];
+    const total = before ? Math.max(0, totals[source].total - before.total) : known;
+    return total ? [{ source, total, enrolled, partial: total !== known }] : [];
+  });
 }
 
 export function getAnnualYearData(state: GameState, now: number, ledger = state.annual?.ledger): AnnualYearData {
@@ -276,8 +307,6 @@ export function getAnnualYearData(state: GameState, now: number, ledger = state.
   }
   if (earned - tracked >= 1) income.other = earned - tracked;
 
-  const sourcesNow = getSourceSummaries(state.contacts, state.historyArchive.contactsBySource);
-  const sourcesStart = ledger?.startSources;
   return {
     schoolYear: ledger?.schoolYear ?? getSchoolYear(state.school.currentMonth),
     start,
@@ -297,13 +326,7 @@ export function getAnnualYearData(state: GameState, now: number, ledger = state.
       .filter((result) => result.completedAt >= start.at)
       .sort((left, right) => left.completedAt - right.completedAt)
       .map((result) => ({ result, place: getSchoolBestPlace(result) })),
-    sources: (Object.keys(sourcesNow) as Contact["source"][])
-      .map((source) => ({
-        source,
-        total: Math.max(0, sourcesNow[source].total - (sourcesStart?.[source]?.total ?? 0)),
-        enrolled: Math.max(0, sourcesNow[source].enrolled - (sourcesStart?.[source]?.enrolled ?? 0)),
-      }))
-      .filter((entry) => entry.total > 0),
+    sources: annualSources(state, ledger),
   };
 }
 
@@ -316,7 +339,7 @@ export function describeIncome(income: AnnualYearData["income"]): string {
 }
 
 /** Best result of the year beyond the Scolastico, weighed by the level; none if only the Scolastico. */
-function getBestTournament(data: AnnualYearData) {
+export function getBestTournament(data: AnnualYearData) {
   // 15/10/2026 (Andrea): the Scolastico never counts. The Accademico always does, also
   // before its tappa, when the school cannot win it.
   return data.tournaments
@@ -528,11 +551,16 @@ export function buildAnnualReport(state: GameState, now: number): AnnualReport {
   const previousGrades = previous && sameSchool && previous.schoolYear === data.schoolYear - 1
     ? Object.fromEntries(previous.grades.flatMap((row) => row.grade ? [[row.subject, row.grade]] : []))
     : undefined;
+  const previousNumbers = getComparableNumbers(state, data, previous);
+  const best = getBestTournament(data);
   return {
     schoolYear: data.schoolYear,
     month: state.school.currentMonth,
     grades: rows,
     ...(previousGrades ? { previousGrades } : {}),
+    ...(previousNumbers ? { previousNumbers, previousPlacement: previous?.placement } : {}),
+    ...(best ? { placement: { level: best.result.level, place: best.place } } : {}),
+    cancelledTrials: data.cancelled,
     highlight: pickAnnualHighlight(data.marks, grades, data, state.annual?.lastHighlightCategory),
     months: data.months,
     numbers: getAnnualNumbers(state, data),

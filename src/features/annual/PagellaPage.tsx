@@ -1,74 +1,160 @@
-import { ANNUAL_SUBJECT_LABELS, monthLabel } from "../../game/annualReport";
-import type { AnnualGrade, AnnualHighlight, AnnualReport } from "../../game/types";
+import {
+  ArrowRight, CalendarDays, ChevronDown, Coins, FileText, GraduationCap, Info,
+  Layers, RefreshCw, Swords, Trophy, UsersRound,
+} from "lucide-react";
+import type { SyntheticEvent } from "react";
 
-const GRADE_ORDER: readonly AnnualGrade[] = ["E", "D", "C", "B", "A"];
+import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
+import { ANNUAL_SUBJECT_LABELS } from "../../game/annualReport";
+import { getGameMonthName } from "../../game/calendar";
+import type { AnnualHighlight, AnnualPlacement, AnnualReport, AnnualSubject } from "../../game/types";
+import { formatStat, formatVote, formatWholeCurrency } from "../../shared/formatters";
+import { ReviewWindow, type PlanningToggle } from "./ReviewWindow";
 
-const HIGHLIGHT_ICONS: Record<"story" | "title" | "first" | "record", string> = {
-  story: "M12 2l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6L2.6 8.8l6.8-.5z",
-  title: "M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1 1.7V7zm11 0v2.7A2 2 0 0 0 18 8V7z",
-  first: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c.6-4.6 3.8-7 8-7s7.4 2.4 8 7z",
-  record: "M3 17l5-5 4 4 7-8v4h2V4h-8v2h4l-5 6-4-4-7 7z",
+const SUBJECT_ICONS = {
+  enrollment: UsersRound, loyalty: RefreshCw, teaching: GraduationCap,
+  tournaments: Trophy, administration: Layers, finances: Coins,
 };
 
-function highlightIcon(category: AnnualHighlight["category"]): string {
-  if (category === 1) return HIGHLIGHT_ICONS.story;
-  if (category === 2) return HIGHLIGHT_ICONS.title;
-  if (category === 3 || category === 4) return HIGHLIGHT_ICONS.first;
-  return HIGHLIGHT_ICONS.record;
+const EXPLANATIONS: Record<AnnualSubject, string> = {
+  enrollment: "Contano i nuovi iscritti. Nei primi tre anni le soglie sono più basse. Una variazione di almeno il 25% sposta il voto di un livello.",
+  loyalty: "Conta la quota di iscritti rimasti. Una differenza di almeno 5 punti percentuali sposta il voto di un livello. Nell’anno iniziale non c’è voto.",
+  teaching: "Le Forme insegnate per iscritto sono rapportate a 12 mesi, contando solo quelli con le Forme attive. Una variazione di almeno il 25% sposta il voto di un livello.",
+  tournaments: "Conta il miglior risultato, tenendo conto del livello del torneo e del piazzamento. Il Torneo Scolastico è escluso.",
+  administration: "Meno prove si annullano, meglio è. Una differenza di almeno 3 punti percentuali sposta il voto di un livello. Se oltre un quarto delle spade è danneggiato, perdi un livello.",
+  finances: "Conta la crescita delle entrate medie mensili. Senza una media precedente utile si confrontano gli ultimi due mesi con i primi due. Un blocco per debiti abbassa il voto.",
+};
+
+function valueLabel(subject: AnnualSubject, value?: number, placement?: AnnualPlacement) {
+  if (subject === "tournaments") {
+    if (!placement) return "—";
+    const name = TOURNAMENT_DEFINITIONS[placement.level].label.replace(/^Torneo | Alpha$/g, "");
+    return `${placement.place}° ${name}`;
+  }
+  if (value === undefined) return "—";
+  switch (subject) {
+    case "enrollment": return `${formatStat(value)} ${value === 1 ? "nuovo" : "nuovi"}`;
+    case "loyalty": return `${Math.round(value * 100)}%`;
+    case "teaching": return `${formatVote(value)} Forme per iscritto`;
+    case "administration": return `${Math.round(value * 100)}% prove annullate`;
+    case "finances": return `${formatWholeCurrency(value)} al mese`;
+  }
 }
 
-/** H1 «Trofeo» (Andrea, 08/10): medal, the event, two mentions. */
-export function AnnualHighlightCard({ highlight }: { highlight: AnnualHighlight }) {
-  return (
-    <div className="annual-highlight" data-tutorial-region="planning-highlight">
-      <span className="annual-highlight-medal" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d={highlightIcon(highlight.category)} /></svg>
+function revealDetails({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) {
+  if (currentTarget.open) currentTarget.scrollIntoView?.({ block: "nearest" });
+}
+
+function Highlight({ highlight }: { highlight: AnnualHighlight }) {
+  const title = highlight.category === 2 ? highlight.title.split(": ")[0] : highlight.title;
+  const more = title !== highlight.title || highlight.mentions.length > 0;
+  const banner = (
+    <span className="review-banner">
+      <img alt="" src="/assets/annual-trophy.webp" />
+      <span>
+        <b>{highlight.month ? getGameMonthName(highlight.month) : "Il dato dell’anno"}</b>
+        <strong>{title}</strong>
       </span>
-      <div className="annual-highlight-body">
-        <span className="annual-highlight-label">
-          Highlight annuale{highlight.month ? ` · ${monthLabel(highlight.month)}` : ""}
-        </span>
-        <span className="annual-highlight-title">{highlight.title}</span>
-      </div>
-      {highlight.mentions.length > 0 ? (
-        <div className="annual-highlight-more">
-          {highlight.mentions.map((mention) => <span key={mention}>{mention}</span>)}
-        </div>
-      ) : null}
+      {more && <ChevronDown />}
+    </span>
+  );
+  return (
+    <div className="review-highlight" data-tutorial-region="planning-highlight">
+      {more ? (
+        <details onToggle={revealDetails}>
+          <summary>{banner}</summary>
+          {title !== highlight.title && <p>{highlight.title}</p>}
+          {highlight.mentions.map((mention) => <p key={mention}>{mention}</p>)}
+        </details>
+      ) : banner}
     </div>
   );
 }
 
-function trend(grade: AnnualGrade, previous: AnnualGrade) {
-  const change = GRADE_ORDER.indexOf(grade) - GRADE_ORDER.indexOf(previous);
-  if (change > 0) return <span className="annual-trend is-up" aria-label="in salita">▲</span>;
-  if (change < 0) return <span className="annual-trend is-down" aria-label="in calo">▼</span>;
-  return <span className="annual-trend is-same" aria-label="stabile">●</span>;
+function yearLabel(year: number) {
+  return year === 0 ? "Anno iniziale" : `Anno ${year}`;
 }
 
-/** The pagella: six subjects A–E, the year before, the Highlight annuale. No average, no «Ammesso». */
 export function PagellaPage({ report }: { report: AnnualReport }) {
+  const compare = Boolean(report.previousNumbers || report.previousGrades);
   return (
     <>
-      <div className="annual-grades" data-tutorial-region="planning-grades">
-        {report.grades.map((row) => {
-          const previous = report.previousGrades?.[row.subject];
+      {report.highlight && <Highlight highlight={report.highlight} />}
+      <div className={`review-grades${compare ? " has-previous" : ""}`} data-tutorial-region="planning-grades">
+        <div className="review-row review-labels">
+          <span>Materia</span>
+          {compare && <span>{yearLabel(report.schoolYear - 1)}</span>}
+          <span>{yearLabel(report.schoolYear)}</span>
+          <span>Voto</span>
+        </div>
+        {report.grades.map(({ subject, grade, text }) => {
+          const Icon = SUBJECT_ICONS[subject];
+          const previous = report.previousGrades?.[subject];
+          const current = valueLabel(subject, report.numbers?.[subject], report.placement);
           return (
-            <div key={row.subject} className="annual-grade">
-              <span className="area">
-                {ANNUAL_SUBJECT_LABELS[row.subject]}
-                <small>{row.text}</small>
-              </span>
-              <span className="was">{report.previousGrades ? `anno prima: ${previous ?? "—"}` : ""}</span>
-              <span className={`annual-vote is-${row.grade?.toLowerCase() ?? "none"}`} aria-label={row.grade ? `Voto ${row.grade}` : "Senza voto"}>
-                {row.grade ?? "—"}
-              </span>
-              {row.grade && previous ? trend(row.grade, previous) : <span />}
-            </div>
+            <details key={subject} onToggle={revealDetails}>
+              <summary className="review-row">
+                <strong><Icon />{ANNUAL_SUBJECT_LABELS[subject]}</strong>
+                <span className="review-values">
+                  {compare && (
+                    <span>
+                      <small>{yearLabel(report.schoolYear - 1)}</small>
+                      {valueLabel(subject, report.previousNumbers?.[subject], report.previousPlacement)}
+                    </span>
+                  )}
+                  <span>
+                    <small>{yearLabel(report.schoolYear)}</small>
+                    {current !== "—" ? current : grade ? "Vedi dettagli" : "Senza voto"}
+                  </span>
+                </span>
+                <span className="review-votes">
+                  {compare && <><span aria-label={`Voto precedente ${previous ?? "assente"}`}>{previous ?? "—"}</span><ArrowRight /></>}
+                  <b className={`review-vote grade-${grade ?? "none"}`} aria-label={grade ? `Voto ${grade}` : "Senza voto"}>
+                    {grade ?? "—"}
+                  </b>
+                </span>
+                <ChevronDown />
+              </summary>
+              <div className="review-detail"><b>{text}</b><p>{EXPLANATIONS[subject]}</p></div>
+            </details>
           );
         })}
       </div>
-      {report.highlight ? <AnnualHighlightCard highlight={report.highlight} /> : null}
+      <details className="review-help" onToggle={revealDetails}>
+        <summary><Info />Come si calcolano i voti?</summary>
+        <p>La scala va da A (massimo) a E (minimo). Il confronto vale solo con l’anno precedente della stessa scuola.
+          Apri una materia per vedere i dati e i criteri. Un trattino indica un dato non disponibile.</p>
+      </details>
     </>
+  );
+}
+
+export function JulyPagella({ report, planningToggle, onSelect }: {
+  report: AnnualReport;
+  planningToggle?: PlanningToggle;
+  onSelect: (index: number) => void;
+}) {
+  const missed = report.cancelledTrials;
+  return (
+    <div className="annual-layer is-review" role="dialog" aria-modal="true" aria-labelledby="annual-title">
+      <ReviewWindow
+        title="Pagella"
+        subtitle={report.schoolYear ? `Anno scolastico ${report.schoolYear}` : "Anno iniziale · Gennaio – Luglio"}
+        tabs={[{ label: "Pagella", icon: FileText }, { label: "Pianificazione", icon: CalendarDays }]}
+        active={0} onSelect={onSelect} planningToggle={planningToggle}
+        footer={<>
+          {missed ? (
+            <span className="review-warning"><Swords />
+              {formatStat(missed)} {missed === 1 ? "prova annullata" : "prove annullate"} per mancanza di spade.
+            </span>
+          ) : null}
+          <button type="button" className="review-primary" onClick={() => onSelect(1)}>
+            Pianifica il nuovo anno <ArrowRight />
+          </button>
+        </>}
+      >
+        <PagellaPage report={report} />
+      </ReviewWindow>
+    </div>
   );
 }

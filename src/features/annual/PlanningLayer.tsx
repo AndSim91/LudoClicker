@@ -13,7 +13,6 @@ import type { QuickTrainingKind } from "../../game/quickTeacherTraining";
 import type { AnnualPlan, FormId, GameState, UpgradeId } from "../../game/types";
 import { AnnualWindow } from "./AnnualWindow";
 import { describeSchoolYear } from "./annualLabels";
-import { PagellaPage } from "./PagellaPage";
 import { PlanPage, type PlanContext } from "./PlanPage";
 
 function withCourse(plan: AnnualPlan, formId: FormId, track: QuickTrainingKind, count: number): AnnualPlan {
@@ -103,15 +102,14 @@ export function PlanningLayer({
     <AnnualWindow
       title="Pianificazione delle Onde"
       subtitle={report ? `Pagella ${describeSchoolYear(report)} · prima del nuovo anno scolastico` : "Prima del nuovo anno scolastico"}
-      pages={[
-        ...(report ? [{ title: "Pagella", render: () => <PagellaPage report={report} /> }] : []),
-        { title: "Pianificazione", render: () => <PlanPage context={context} />, cells: true },
-      ]}
+      report={report}
       forcedPage={page === undefined ? undefined : page === "plan" && report ? 1 : 0}
       planningToggle={planningToggle}
       finalLabel="Conferma il piano"
       finalDisabled={headroom < -0.005 || getPlanUpgradeCost(outcome) > Math.max(0, state.school.euros) + 0.005}
       onFinal={() => onConfirm(plan)}
-    />
+    >
+      <PlanPage context={context} />
+    </AnnualWindow>
   );
 }

@@ -126,3 +126,37 @@ ricarica e il primo clic richiesto dal browser. Alla seconda ricarica
 è rimasta in pausa al secondo 19 fino a Play. Console senza errori.
 
 final result: passed
+---
+
+# Pagella e Report annuale · proposta 1 · 17 dicembre 2026
+
+**Riferimento e confronto**
+
+- Concept approvato di 1182 × 1330 pixel. Le due viste sovrapposte corrispondono ciascuna a 1182 × 665 pixel. Confronto a scala naturale, un pixel per punto CSS, senza ritagli né ridimensionamento delle schermate.
+- Pagella di luglio e Report annuale. Il confronto finale ha riunito il riferimento completo ed entrambe le catture nello stesso passaggio. Per stemma, trofeo, voti, grafici e comandi inferiori è bastata la vista a dimensione nativa.
+- Componenti effettivi del gioco aperti su Scuola, con dati locali di esempio. Anno 3 con 30 prove annullate e confronto con l’anno 2. Anno 4 da settembre a maggio con 152 nuovi iscritti. Tema scuro, interruttore attivo e dettagli chiusi. Nessun salvataggio personale caricato.
+- Verifiche complementari a 1280 × 720, 1024 × 640, 820 × 680, 390 × 844 e 320 × 680. Pagella su telefono, report su telefono, tema chiaro senza storico.
+
+**Riscontri e correzioni**
+
+- [P2 risolto] Nelle prime prove di pagella e report i valori avevano quasi lo stesso peso dei titoli. Le etichette ora usano Barlow 400 e i titoli Barlow 700 con un carattere dedicato alle due viste. Ripiego sul carattere di sistema. A 1182 pixel il corpo misura circa 18 pixel, con interlinea 1,25 e spaziatura normale. Titoli e cifre si distinguono senza troncamenti. La resa dei contorni dipende dall’antialiasing del browser.
+- [P2 risolto] Su telefono la prima colonna del confronto era più stretta della seconda. Ora le due misure hanno lo stesso spazio sotto ogni materia. A 390 × 844 le due viste iniziali dell’esempio entrano senza scorrere. Sulle finestre più piccole scorre il contenuto centrale. I comandi restano visibili.
+- [P2 risolto] Nel tema chiaro lo stemma bianco perdeva contrasto. Ora ha un fondo blu e l’interruttore attivo usa il blu del tema. Nel tema scuro il fondo è blu petrolio, i grafici turchesi e l’azione principale dorata. Le lettere dei voti, i valori sulle barre e il bordo del mese corrente completano gli stati a colori.
+- [P2 risolto] A 665 pixel di altezza il piano archiviato finiva sotto la parte visibile. Il pulsante nella barra inferiore apre il riepilogo del piano con spesa e prestito iniziale in testa. Le righe espanse della pagella scorrono in vista.
+- Cornice, raggio di 10 pixel, margini, intervalli di circa 16 pixel e due pannelli affiancati riprendono il riferimento. L’ombra interna distingue il pulsante principale. Lo stemma del gioco, la medaglia e le onde in WebP risultano nitidi, con trasparenza pulita. Le icone funzionali sono di Lucide.
+- La dicitura «Pianifica il nuovo anno» è riservata alla pagella di luglio. «Ultima pagella» consente la sola lettura. I valori mostrati sono quelli del gioco. Le percentuali delle fonti riguardano chi è arrivato nell’anno e restano vuote quando lo storico è insufficiente.
+
+**Controlli completati**
+
+1. Confrontate la Pianificazione prima e dopo a 1280 × 720. Stesse sezioni, mappa delle Forme, spade, upgrade, fondi, previsioni e conferma. In browser, una spada e un upgrade restano in bozza tornando alla pagella. Il test di interfaccia verifica lo stesso percorso con un corso istruttori.
+2. Verificati schede, materie, aiuto, riepilogo, ritorno alla pagella, chiusura dal pulsante e da Esc, ritorno del focus al pulsante in Scuola. Nessun errore nella console delle due anteprime finali. La Pianificazione conserva la conferma esplicita.
+3. Controllato il passaggio agosto–settembre. Due iscrizioni complessive e una su un nuovo contatto Social. Verificati anche la mancanza di tornei e i confronti incompleti.
+4. Superati 31 test in cinque file relativi a interfaccia, pagella, pianificazione, storico e tempi di gioco. Superati i controlli ESLint sui file interessati e TypeScript sull’applicazione.
+
+**Questioni aperte e rifiniture**
+
+Nessun problema bloccante. La verifica riguarda scenari locali con dati simulati. Il percorso completo di una partita con tutorial non è stato riprodotto. I salvataggi precedenti possono non contenere i numeri del confronto. Il testo originale resta nei dettagli.
+
+[P3] Le curve decorative, la forma di alcune icone e la luminosità dello sfondo differiscono leggermente dall’illustrazione. La freccia aggiunta sul trofeo segnala che si possono leggere le altre menzioni.
+
+final result: passed
