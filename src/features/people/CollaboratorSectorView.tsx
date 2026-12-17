@@ -67,7 +67,7 @@ const STANDARD_ROLES: readonly CollaboratorMasteryRole[] = [
 ];
 const ignoreAutomaticTeachingToggle = () => undefined;
 // The Redazione before it becomes Social (15 collaborators).
-const EDITORIAL_DESCRIPTION = "Scrivono le email della scuola. La grammatica è facoltativa.";
+const EDITORIAL_DESCRIPTION = "Un lavoro duro che avviene dietro ad una scrivania";
 
 const ROLE_PRESENTATION: Record<
   CollaboratorMasteryRole,
@@ -79,7 +79,7 @@ const ROLE_PRESENTATION: Record<
   },
   events: {
     icon: "calendar",
-    description: "Portano le spade fuori dalla palestra e a volte tornano con gente nuova.",
+    description: "Portano le spade fuori nei parchi e a volte tornano con nuovi allievi.",
   },
   equipment: {
     icon: "wrench",
@@ -495,7 +495,7 @@ function InstructorSectorCard({
           <h3>Istruttori</h3>
           <small>{prepUnlocked
             ? ROLE_PRESENTATION.instructor.description
-            : "Forme e Corso Agonisti."}</small>
+            : "Gestione forme e corsi attivi dell'Ordine"}</small>
         </span>
         <label className={`instructor-auto-teaching-toggle${state.automation.autoTeachingEnabled ? "" : " is-disabled"}`}>
           <span>

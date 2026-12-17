@@ -101,7 +101,7 @@ export function PeopleView({
           <div className="people-page-title-row">
             <h1>Scuola</h1>
           </div>
-          <p>Servizio, cura, rispetto. Il resto lo fanno i collaboratori.</p>
+          <p>Dove si insegnano Servizio, Cura e Rispetto agli allievi</p>
         </div>
         <svg
           className="people-hero-waves"
