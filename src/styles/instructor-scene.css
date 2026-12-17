@@ -16,6 +16,12 @@
 
 .iscene.is-empty .iscene-backdrop { opacity: 0.6; }
 
+/* Il contorno resta leggibile anche quando la scheda riduce le figure. */
+.iscene .athlete-head {
+  vector-effect: non-scaling-stroke;
+  stroke-width: .8px;
+}
+
 .iscene-backdrop {
   position: absolute;
   inset: 0;

@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSPr
 import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
-import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
+import { AthleteHead } from "./AthleteFigure";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
 import { SportLight } from "./AthleteLights";
@@ -82,7 +82,7 @@ function Walker({ x, f, tunic }: { x: number; f: 1 | -1; tunic: string }) {
       <div className="iscene-step is-b"><svg viewBox={boxView(x)} aria-hidden="true"><Trousers x={x} f={f} closed /></svg></div>
       <svg viewBox={boxView(x)} aria-hidden="true">
         <Uniform x={x} f={f} color={tunic} />
-        <circle cx={head[0]} cy={head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+        <AthleteHead at={head} />
         <Sleeve x={x} hand={hand} />
         <line x1={hand[0]} y1={hand[1]} x2={end[0]} y2={end[1]} stroke="#4a5866" strokeWidth={3.4} strokeLinecap="round" />
       </svg>
@@ -132,7 +132,7 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
       <svg viewBox={boxView(x)} aria-hidden="true">
         <Trousers x={x} />
         <Uniform x={x} f={1} color={tunic} />
-        <circle cx={pose.head[0]} cy={pose.head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+        <AthleteHead at={pose.head} />
       </svg>
       <div
         className="iscene-idle-arm"

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AthleteArm, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
+import { AthleteArm, AthleteHead, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
 import { DirectedLight, SportLight } from "./AthleteLights";
 import { AthleteHalfLunge } from "./AthleteHalfLunge";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
+import type { Point } from "./athleteShape";
 import { DRILL_MS, drillAmplitude, NOVICE, singleStaffAttack, type AthleteProfile } from "./athleteMotion";
 import { Trousers, Uniform } from "./instructorUniform";
 import { specialty, type SceneWeapon } from "./athleteEquipment";
@@ -81,7 +81,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
     );
   }
   const attack = form === 5 || (kind === "staff" && singleStaff);
-  const { arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
+  const { head, arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
     form, special: kind === "long" ? undefined : kind, singleStaff,
   });
   const amplitude = drillAmplitude(form, !!joined);
@@ -121,7 +121,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
         </Arm>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
-        <circle cx={x} cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #6093ae)" strokeWidth=".6" />
+        <AthleteHead at={head} />
       </svg>
     </div>
   );

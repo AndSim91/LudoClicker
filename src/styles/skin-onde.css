@@ -762,9 +762,18 @@
   background: #020915;
 }
 
+.gym-stage,
+.iscene .athlete-head {
+  --kit-light: #ffd798;
+}
+
+.gym-stage.is-hall,
+.iscene:has(> .iscene-backdrop.is-hall) .athlete-head {
+  --kit-light: #9ce7fc;
+}
+
 .gym-stage {
   --kit-edge: #8d9297;
-  --kit-light: #ffd798;
   --s: clamp(var(--min-unit, 1px), 100cqw / var(--vb-w), 1.45px);
   position: relative;
   min-width: calc(var(--vb-w) * var(--s));
@@ -785,7 +794,6 @@
 
 .gym-stage.is-hall {
   --min-unit: .85px;
-  --kit-light: #9ce7fc;
   --kit-edge: #87a7be;
 }
 

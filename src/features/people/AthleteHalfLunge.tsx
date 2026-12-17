@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import { AthleteArm, AthleteTop } from "./AthleteFigure";
+import { AthleteArm, AthleteHead, AthleteTop } from "./AthleteFigure";
 import { SportLight } from "./AthleteLights";
 import { DRILL_MS } from "./athleteMotion";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
+import type { Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import { LudoLogo, Uniform } from "./instructorUniform";
 import "../../styles/half-lunge.css";
@@ -84,7 +84,7 @@ export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay }: {
         </g>
         {tunic ? <Uniform x={0} f={1} color={tunic} freeArm={false} /> :
           <AthleteTop x={0} uniform={uniform} facing={1} />}
-        <circle cy="96" r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #6093ae)" strokeWidth=".6" />
+        <AthleteHead at={[0, 96]} />
       </g>
       <g className="hl-joint" style={parts.sleeve}>
         <AthleteArm arm={[[0, 0], [0, 9.6], [0, 19.2]]} uniform={uniform} part="upper" />

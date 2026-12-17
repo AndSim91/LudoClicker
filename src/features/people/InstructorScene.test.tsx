@@ -47,6 +47,7 @@ describe("InstructorScene", () => {
     ];
     const { container } = render(<InstructorScene {...props} studentsInCourses={2} profiles={profiles} />);
     expect(container.querySelectorAll(".athlete-half-lunge")).toHaveLength(3);
+    expect(container.querySelectorAll(".athlete-half-lunge .athlete-head")).toHaveLength(3);
     expect(container.querySelector(".iscene-arm, .iscene-staff")).toBeNull();
     const pupils = container.querySelectorAll(".iscene-box:not(.is-instructor) .sport-light");
     expect(pupils).toHaveLength(2);
@@ -131,6 +132,7 @@ describe("InstructorScene", () => {
     const { container } = render(<InstructorScene {...props} hasTechnician studentsInCourses={0} />);
     expect(container.querySelectorAll(".is-back-row")).toHaveLength(0);
     expect(container.querySelector(".iscene-idle .iscene-idle-spin")).not.toBeNull();
+    expect(container.querySelector(".iscene-idle .athlete-head")).toHaveAttribute("stroke", expect.stringContaining("--kit-light"));
     expect(container.querySelector('path[fill="#a68ad6"]')).not.toBeNull();
   });
 });

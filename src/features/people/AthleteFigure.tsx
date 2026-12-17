@@ -9,6 +9,12 @@ const SHIRT = "#211f25";
 const SEAM = "#11131d";
 const EDGE = "var(--kit-edge, #596372)";
 
+export function AthleteHead({ at: [x, y] }: { at: Point }) {
+  return (
+    <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".55" />
+  );
+}
+
 /** La maglietta e la giacca hanno lo stesso punto di appoggio delle spalle dell'omino. */
 export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
   x: number;
@@ -175,7 +181,6 @@ export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinCo
   twinColor?: string;
   alternate?: boolean;
 }) {
-  const [hx, hy] = shape.head;
   const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
   const blade = shape.blade;
@@ -199,7 +204,7 @@ export function AthleteFigure({ x, facing, shape, uniform, body, rolling, twinCo
         {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}
       </AthleteArms>
       <g className={body ? undefined : "athlete-torso"}>
-        <circle className="athlete-head" cx={hx} cy={hy} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".55" />
+        <AthleteHead at={shape.head} />
       </g>
     </g>
   );
