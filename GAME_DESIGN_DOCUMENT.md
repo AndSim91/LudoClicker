@@ -3119,12 +3119,13 @@ l'usura è solo sulle spade in uso. Dopo il clic l'anello sfuma al verde, senza
 scritte. La **lama** mostra tutte le spade dall'elsa verso la punta: libere,
 usurate (con un minimo visibile del 4%), in uso, rotte. La scritta e la lama
 aprono il dettaglio (si chiude con Esc o cliccando fuori): numero grande delle
-spade libere, la spada più grande, subito sotto la scritta «Premi l'elsa per
-riparare le spade» (oro; «Riparazione non possibile - Fondi esauriti» in rosso
-se i fondi non bastano; nulla se non c'è da riparare o l'usura è solo sulle
-spade in uso), la legenda con i numeri, gli addetti
-all'attrezzatura e l'acquisto in evidenza. Sotto i 1.001 pixel la spada
-sparisce dalla barra.
+spade libere, la spada più grande, la legenda con i numeri, gli addetti
+all'attrezzatura e l'acquisto in evidenza. Nel dettaglio si può premere
+l'elsa oppure la scritta «Ripara tutto» o «Riparazione parziale» con il costo.
+Se i fondi non bastano compare «Riparazione non possibile - Fondi esauriti».
+Fino a 1.000 pixel di larghezza la barra mostra in alto a sinistra il pulsante
+«Spade» con il numero di spade libere. Il menu rimane accessibile in entrambi
+i temi anche dopo il tutorial.
 
 La spada disegnata è della Modalità Onde. In **Modalità Outlook** (concept B
 «Contatore d'archivio», decisione di Andrea del 06/10) non c'è nessuna spada:
@@ -5277,8 +5278,10 @@ disponibile come opzione.
   il backup, e un backup valido non viene mai sostituito da un principale
   corrotto;
 - export/import JSON nelle Impostazioni;
-- reset completo con doppia conferma: «Azzera partita» e poi «Conferma
-  azzeramento»; il reset cancella principale e backup;
+- con «Azzera partita» e poi «Azzera definitivamente» si cancellano il
+  salvataggio principale e la copia di sicurezza. La nuova partita mantiene
+  le preferenze, riparte senza le pause precedenti e apre la prima bozza
+  in Posta in arrivo. Il tempo riprende alla fine del tutorial iniziale.
 - le Impostazioni mostrano lo stato del salvataggio (ultimo salvataggio,
   countdown del prossimo, eventuale errore con dettagli tecnici).
 

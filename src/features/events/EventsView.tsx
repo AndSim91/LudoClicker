@@ -157,7 +157,7 @@ export function EventsView({
             </strong>
             <small>
               {damagedSwords > 0
-                ? `${quantityLabel(damagedSwords, "spada rotta", "spade rotte")}. ${damagedSwords === 1 ? "Riparala" : "Riparale"} dall'elsa in alto.`
+                ? `${quantityLabel(damagedSwords, "spada rotta", "spade rotte")}. ${damagedSwords === 1 ? "Riparala" : "Riparale"} dal menu Spade.`
                 : "Le spade impegnate tornano in rastrelliera a fine evento."}
             </small>
           </span>
@@ -224,7 +224,7 @@ export function EventsView({
             detail = `liberi ora: ${availableMembers.toLocaleString("it-IT")}`;
           } else if (needsRepairForEvent) {
             action = `Ripara ${quantityLabel(damagedSwords, "spada", "spade")}`;
-            detail = "dall'elsa in alto";
+            detail = "dal menu Spade";
           } else if (lacksEquipment) {
             action = needed(definition.requiredSwords, "spada", "spade");
             detail = `pronte: ${availableSwords.toLocaleString("it-IT")}`;

@@ -78,6 +78,20 @@
   margin-top: 26px;
 }
 
+/* On short screens the F9 hint must follow the form, clear of «Inizia». */
+@media (max-height: 520px) {
+  .profile-gate {
+    min-height: 0;
+    padding: 12px;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .profile-dialog { padding: 16px; }
+  .profile-dialog form { margin-top: 12px; }
+  .profile-mode-hint { position: static; }
+}
+
 .profile-name-hint {
   color: var(--ink-muted);
   font-size: 12px;

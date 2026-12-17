@@ -32,7 +32,7 @@ function finishSendingEmail(state: GameState): GameState {
 }
 
 describe("initial tutorial progression", () => {
-  it("excludes the tutorial email from the three-email mission and unlocks Events only after it", () => {
+  it("counts the tutorial email toward the three-email mission and unlocks Events after the third", () => {
     const initial = createInitialState(1_000, "Andrea Ungaro");
     const firstDraftCompleted = completeActiveDraft(initial, 1_100);
 

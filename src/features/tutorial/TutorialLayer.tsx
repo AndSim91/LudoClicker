@@ -86,7 +86,7 @@ export function TutorialLayer({
   return (
     <>
     {step.kind === "dialog" ? <div className="tutorial-veil" aria-hidden="true" /> : null}
-    <div className={[
+    <div data-step={step.id} className={[
       "tutorial-layer",
       `is-${step.kind}`,
       step.cardPlacement ? `is-card-${step.cardPlacement}` : "",

@@ -22,7 +22,7 @@ import { getGameStepMs, getNextGameTickDelay, hasQueuedGameWorkAt } from "./game
 import { postponeLightInflationEvent } from "./lightInflation";
 import { crashReporter } from "./crashReporting";
 import type { MusicSession } from "./musicSession";
-import type { GameAction } from "./types";
+import type { GameAction, GameState } from "./types";
 import { getPlayerGameSpeed } from "./upgradeFlow";
 
 // About one frame: a long catch-up is split over several ticks so the page keeps drawing.
@@ -36,9 +36,12 @@ interface PauseDrainRequest {
 }
 
 /** cadenceMs: how often, in real time, the game updates in the current display mode. */
-export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { cadenceMs?: number } = {}) {
+export function useGameEngine({
+  initialState,
+  cadenceMs = GAME_CONFIG.minTickStepMs,
+}: { initialState?: GameState; cadenceMs?: number } = {}) {
   const [initialWallNow] = useState(() => Date.now());
-  const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame(initialWallNow));
+  const [state, dispatch] = useReducer(gameReducer, undefined, () => initialState ?? loadGame(initialWallNow));
   const stateRef = useRef(state);
   const observedStateRef = useRef(state);
   const pausedAtRef = useRef<number | null>(null);
@@ -242,7 +245,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
           wallNow,
         );
         return {
-          // Un'importazione o un azzeramento può aver sostituito la partita durante la preparazione.
+          // Un'importazione può aver sostituito la partita durante la preparazione.
           commit: () => gameSession === gameSessionRef.current && reportSaveResult(
             result.ok ? writePreparedGameSave(result.serialized) : result,
             wallNow,

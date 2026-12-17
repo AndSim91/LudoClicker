@@ -46,8 +46,10 @@ export function TutorialSignal({
       if (typeof window === "undefined") return;
       const card = cardRef.current;
       const target = document.querySelector<HTMLElement>(REGION_SELECTORS[regionId]);
+      // When a menu opens, point at its contents while keeping the parent highlighted.
+      const bounds = (target?.querySelector("[data-tutorial-anchor]") ?? target)?.getBoundingClientRect();
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      if (card && target) {
+      if (card && bounds) {
         // The card slides off the element it talks about (measured where it would sit unmoved).
         const moved = card.getBoundingClientRect();
         const natural: Box = {
@@ -57,17 +59,17 @@ export function TutorialSignal({
           bottom: moved.bottom - offset.dy,
         };
         const skip = document.querySelector(".tutorial-skip")?.getBoundingClientRect();
-        const next = avoidTarget(natural, toBox(target.getBoundingClientRect()), viewport, skip ? skip.bottom + 10 : 16);
+        const next = avoidTarget(natural, toBox(bounds), viewport, skip ? skip.bottom + 10 : 16);
         if (next.dx !== offset.dx || next.dy !== offset.dy) {
           offset = next;
           card.style.translate = next.dx || next.dy ? `${next.dx}px ${next.dy}px` : "";
         }
       }
       const anchor = card?.querySelector(".tutorial-monogram")?.getBoundingClientRect();
-      const next = card && target
+      const next = card && bounds
         ? computeSignalRoute(
           toBox(card.getBoundingClientRect()),
-          toBox(target.getBoundingClientRect()),
+          toBox(bounds),
           anchor ? anchor.top + anchor.height / 2 : card.getBoundingClientRect().top + 32,
           viewport,
         )

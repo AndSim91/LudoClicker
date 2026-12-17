@@ -176,6 +176,16 @@ function isWindowsKey(event: KeyboardEvent): boolean {
 }
 
 export function App() {
+  // Solo l'azzeramento ricrea la sessione, comprese le pause e la navigazione.
+  const [session, setSession] = useState<{ id: number; initialState?: GameState }>({ id: 0 });
+  const resetSave = useCallback(() => {
+    const initialState = resetGame();
+    setSession(({ id }) => ({ id: id + 1, initialState }));
+  }, []);
+  return <GameSession key={session.id} initialState={session.initialState} onReset={resetSave} />;
+}
+
+function GameSession({ initialState, onReset }: { initialState?: GameState; onReset: () => void }) {
   const { reduceMotion, setReduceMotion, darkMode, setDarkMode } = useAppPreferences();
   const {
     state,
@@ -198,7 +208,7 @@ export function App() {
     setPlanningPaused,
     saveStatus,
     saveNow,
-  } = useGameEngine({ cadenceMs: getTickStepMs(darkMode, reduceMotion) });
+  } = useGameEngine({ initialState, cadenceMs: getTickStepMs(darkMode, reduceMotion) });
   useEffect(() => preloadLazyViews(), []);
   const gameStateStore = useGameStateStore(state);
   const [view, setView] = useState<AppView>(() => isGameAreaUnlocked("contacts", state) ? "contacts" : "mail");
@@ -308,7 +318,8 @@ export function App() {
   const tutorialShowsDay = tutorial.activeStep
     ? resolveTutorialRegions(tutorial.activeStep.focusRegions, tutorial.context).includes("day-panel")
     : false;
-  const dayPanelShown = dayPanelOpen || tutorialShowsDay;
+  const draftNeedsSpace = compactMail && tutorial.activeScene?.id === "first-invitation";
+  const dayPanelShown = tutorialShowsDay || (dayPanelOpen && !draftNeedsSpace);
   const dayPanelToggle = useMemo(
     () => <DayPanelToggle open={dayPanelShown} onToggle={toggleDayPanel} />,
     [dayPanelShown, toggleDayPanel],
@@ -511,10 +522,6 @@ export function App() {
     setMusicSession((session) => session + 1);
     setMusicShopOpen(false);
     return true;
-  }, [dispatch]);
-  const resetSave = useCallback(() => {
-    dispatch({ type: "REPLACE_STATE", state: resetGame() });
-    setView("mail");
   }, [dispatch]);
   const updateProfileName = useCallback((displayName: string) => {
     dispatch({ type: "UPDATE_PROFILE_NAME", displayName });
@@ -938,7 +945,7 @@ export function App() {
               view={activeView}
               onExport={exportSave}
               onImport={importSave}
-              onReset={resetSave}
+              onReset={onReset}
               onForceUpdate={forceGameUpdate}
               saveStatus={saveStatus}
               onSaveNow={saveNow}

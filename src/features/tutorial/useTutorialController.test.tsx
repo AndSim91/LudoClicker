@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import { describe, expect, it } from "vitest";
+import { getShortGoalProgress } from "../../content/shortGoals";
 import {
   LEGACY_TUTORIAL_SCENE_IDS,
 } from "../../content/tutorialScenes";
@@ -194,6 +195,7 @@ describe("useTutorialController", () => {
     act(() => result.current.tutorial.continueScene());
 
     expect(result.current.tutorial.activeStep?.kind).toBe("objective");
+    expect(result.current.navigationHistory).toEqual(["mail"]);
     expect(result.current.tutorial.isBlockingInput).toBe(false);
     expect(result.current.tutorial.shouldPauseGame).toBe(true);
 
@@ -203,9 +205,11 @@ describe("useTutorialController", () => {
       expect(result.current.state.tutorial.completedSceneIds).toContain("first-invitation");
     });
     expect(result.current.state.statistics.emailsSent).toBe(0);
-    expect(result.current.state.shortGoal.baseline).toBe(1);
+    expect(result.current.state.shortGoal.baseline).toBe(0);
     expect(result.current.tutorial.activeScene).toBeNull();
     expect(result.current.tutorial.shouldPauseGame).toBe(false);
+    act(() => result.current.tick(1_350));
+    expect(getShortGoalProgress(result.current.state)).toBe(1);
   });
 
   it("records Salta for the current scene without marking it completed", async () => {

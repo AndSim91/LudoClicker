@@ -15,7 +15,7 @@ type EquipmentState = GameState["equipment"];
 /** Wear is tiny next to the whole capacity: give it a sliver so it stays visible. */
 const MINIMUM_VISIBLE_WEAR = 0.04;
 
-/** `action` is the Outlook popover's button text (Concept B, 06/10): the hilt becomes a plain button. */
+/** In the popover, the repair button spells out the action and the price. */
 function getHiltText(status: EquipmentRepairStatus): { label: string; price: string; action: string } {
   switch (status.kind) {
     case "none":

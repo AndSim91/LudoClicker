@@ -43,6 +43,8 @@ async function saveNow(page: Page) {
 
 test("avvia una nuova partita e rende interattivo il tutorial di scrittura", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => localStorage.setItem("ludoclicker.day-panel-open", "true"));
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "Come ti chiami?" })).toBeVisible();
   await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Andrea Test");
@@ -62,6 +64,60 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
   await composer.click();
   await expect(page.getByText(/2 \/ \d+ caratteri/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Eventi", exact: true })).toHaveCount(0);
+});
+
+test("azzera da Posta inviata in pausa e conta il primo invito senza dover riprendere", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1536, height: 900 });
+  await openProgressedGame(page);
+  await page.getByRole("button", { name: "Posta", exact: true }).click();
+  await page.getByRole("button", { name: "Posta inviata", exact: true }).click();
+  await page.getByRole("button", { name: "Impostazioni", exact: true }).click();
+  await page.getByRole("button", { name: "Azzera partita" }).click();
+  await page.getByRole("button", { name: "Azzera definitivamente" }).click();
+
+  await page.getByRole("textbox", { name: "Come ti chiami?" }).fill("Nuovo preside");
+  await page.getByRole("button", { name: "Inizia" }).click();
+  for (let step = 0; step < 3; step += 1) {
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+  }
+  await expect(page.getByRole("status", { name: "Invia la tua prima mail" })).toBeVisible();
+  await page.keyboard.press("a");
+  await page.getByRole("button", { name: /Corpo del messaggio/ }).click();
+  const progress = page.getByText(/^2 \/ \d+ caratteri/);
+  await expect(progress).toBeVisible();
+  const total = Number((await progress.textContent())?.match(/\/ (\d+) caratteri/)?.[1]);
+  expect(total).toBeGreaterThan(2);
+  await page.keyboard.type("a".repeat(total - 2));
+  await expect(page.getByRole("button", { name: "Pausa", exact: true })).toBeVisible();
+  await expect(page.locator(".short-goal-footer")).toContainText("1/3");
+});
+
+test("il tutorial Spade si completa a 320 px e il menu resta utilizzabile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const state = createProgressedGameSave();
+  state.tutorial.skippedSceneIds = state.tutorial.skippedSceneIds.filter((id) => id !== "sword-purchase");
+  state.equipment.damagedSwords = 1;
+  state.equipment.availableSwords = 5;
+  await installGameSave(page, state);
+  await page.goto("/");
+
+  const next = page.getByRole("button", { name: "Continua", exact: true });
+  await next.click();
+  await expect(page.getByRole("status", { name: "Apri il menu delle spade" })).toBeVisible();
+  const swords = page.getByRole("button", { name: /Spade disponibili:/ });
+  await expect(swords).toBeInViewport({ ratio: 1 });
+  await swords.click();
+  const panel = page.getByRole("dialog", { name: "Spade della scuola" });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("dialog", { name: "Spade nuove" })).toBeVisible();
+  await next.click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await swords.click();
+  await panel.getByRole("button", { name: /Ripara tutto/ }).click();
+  await expect(swords).toHaveAccessibleName(/6 su 6; 0 rotte/);
 });
 
 test("in Modalità Outlook il tutorial parte senza caricare la palestra", async ({ page }) => {

@@ -85,7 +85,7 @@ export function TitleEquipment({
         }}
       />
       {isOpen ? (
-        <div className="title-equipment-popover" role="dialog" aria-label="Spade della scuola">
+        <div className="title-equipment-popover" role="dialog" aria-label="Spade della scuola" data-tutorial-anchor>
           <EquipmentDetailPanel
             onMaintainEquipment={onMaintainEquipment}
             onBuyOfficialSwords={onBuyOfficialSwords}

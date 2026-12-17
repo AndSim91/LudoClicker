@@ -57,7 +57,7 @@
     0 5px 18px rgb(3 32 58 / 38%);
 }
 
-/* Swords in the title bar (tutorial at 10 iscritti): the rest of the bar dims. */
+/* Swords in the title bar: the rest of the bar dims. */
 .title-bar[data-tutorial-treatment="focus"]:has(
   [data-tutorial-region="title-equipment"][data-tutorial-treatment="focus"]
 ) {
@@ -73,7 +73,7 @@
 }
 
 [data-tutorial-region="title-equipment"][data-tutorial-treatment="focus"] {
-  z-index: 5001;
+  z-index: 6001;
   border-radius: 4px;
   box-shadow:
     0 0 0 2px var(--onde-gold, var(--blue-600)),
@@ -803,6 +803,83 @@
 
 .tutorial-actions .tutorial-back + .tutorial-waiting {
   margin-left: auto;
+}
+
+/* Leave the draft, its send button on the right and its status bar free. */
+@media (max-width: 1007px) {
+  .tutorial-layer[data-step="write-first-email"] .tutorial-card {
+    inset: 8px auto auto 8px;
+    width: min(390px, 100vw - 96px);
+    padding: 10px 12px;
+  }
+
+  .tutorial-layer[data-step="write-first-email"] .tutorial-actions {
+    margin-top: 8px;
+  }
+}
+
+/* Keep the actions accessible in landscape, even with multi-paragraph text. */
+@media (max-height: 460px) {
+  .tutorial-layer.is-dialog {
+    padding-block: 8px;
+  }
+
+  .is-dialog .tutorial-card[data-voice] {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+
+  .is-dialog .tutorial-copy p { line-height: 1.35; }
+  .is-dialog .tutorial-actions { margin-top: 10px; }
+
+  .is-dialog .tutorial-skip {
+    display: none;
+  }
+}
+
+/* The open menu is part of the explanation. Keep «Salta» inside the card. */
+.tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-skip {
+  display: none;
+}
+
+@media (max-height: 680px) {
+  .tutorial-layer.is-dialog[data-step="sword-purchase-supplier"] {
+    padding: 8px;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card {
+    max-height: max(180px, 100dvh - 320px);
+    padding: 12px 14px;
+    overflow-y: auto;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card > header {
+    margin: -12px -14px 6px;
+    padding: 8px 14px;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-actions {
+    margin-top: 10px;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-copy p {
+    line-height: 1.35;
+  }
+}
+
+@media (min-width: 540px) and (max-width: 1000px) and (max-height: 680px) {
+  .title-equipment[data-tutorial-treatment="focus"] > .title-equipment-popover {
+    width: min(340px, 50vw - 16px);
+  }
+
+  .tutorial-layer.is-dialog[data-step="sword-purchase-supplier"] {
+    justify-items: end;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card {
+    width: clamp(50vw - 16px, 100vw - 370px, 520px);
+    max-height: calc(100dvh - 16px);
+  }
 }
 
 .tutorial-back {

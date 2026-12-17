@@ -1,4 +1,4 @@
-import albums from "./musicAlbums.json";
+import albums from "./musicAlbums.json" with { type: "json" };
 
 export interface Song {
   id: string;

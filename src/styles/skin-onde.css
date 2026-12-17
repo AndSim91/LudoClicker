@@ -430,6 +430,11 @@
   font-family: var(--font-display);
 }
 
+@media (max-height: 520px) {
+  :root[data-theme="dark"] .profile-gate { overflow-y: auto; }
+  :root[data-theme="dark"] .profile-mode-hint { transform: none; z-index: 1; }
+}
+
 :root[data-theme="dark"] .profile-dialog {
   border-color: rgb(224 166 74 / 45%);
   background: rgb(10 58 87 / 94%);

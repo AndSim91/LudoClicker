@@ -235,9 +235,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
       {
         id: "write-first-email",
         kind: "objective",
+        navigateTo: "mail",
         title: "Invia la tua prima mail",
         body: [
-          "Premi un tasto qualsiasi fino a completare la bozza. Con Invio automatico attivo partirà subito; se lo disattivi, resterà in bozza finché non premi Invia. Non preoccuparti degli errori di battitura: siamo solo agli inizi.",
+          "Premi i tasti o tocca più volte la bozza. Se disattivi l’invio automatico, alla fine premi «Invia».",
         ],
         focusRegions: ["main", "composer-body"],
         isComplete: ({ state }) => state.emails.some((email) => email.status === "sending"),
@@ -683,7 +684,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         id: "open-sword-menu",
         kind: "objective",
         title: "Apri il menu delle spade",
-        body: ["Premi la spada nella barra in alto."],
+        body: ["Premi «Spade» nella barra in alto."],
         focusRegions: ["title", "title-equipment"],
         isComplete: ({ equipmentOpen }) => Boolean(equipmentOpen),
       },
@@ -693,12 +694,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Spade nuove",
         body: ({ state }) => [
-          "Libere, in uso, rotte, usura: qui c'è tutto. Quando le spade non bastano più, si comprano dal bottone apposito.",
+          "Qui controlli le spade libere, in uso e rotte. Puoi già ripararle se hai i fondi.",
           isOfficialSwordSupplierUnlocked(state.upgrades)
-            ? "Il conto con Lama di Luce è già aperto."
-            : "Prima però serve sbloccare «Fornitore ufficiale», nel ramo Attrezzatura degli [[Upgrade]]. Attento ai prezzi di Lama di Luce, gli piace cambiare!",
-          // The repair needs no upgrade: it is not a purchase (09/10/2026).
-          "Ricorda di effettuare regolarmente la manutenzione delle spade e di acquistarne quante più possibile per far progredire la nostra scuola, ma attenzione a non finire tutti i fondi per delle Polaris nuove sgargianti!",
+            ? "Puoi anche comprarne altre da Lama di Luce. Occhio ai prezzi, cambiano spesso!"
+            : "Per comprarne altre sblocca «Fornitore ufficiale» in [[Upgrade]] → Attrezzatura.",
         ],
         focusRegions: ["title", "title-equipment"],
         opensEquipment: true,
