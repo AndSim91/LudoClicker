@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { getFundsGainMultiplier, getGadgetRarityChanceMultiplier, getGadgetWorkCapacity, getUpgradeEffectTotal } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
@@ -146,10 +147,7 @@ export function startGadgetProject(
 
   return {
     ...state,
-    school: {
-      ...state.school,
-      euros: roundCurrency(state.school.euros - definition.projectCost),
-    },
+    school: withFunds(state.school, roundCurrency(state.school.euros - definition.projectCost), `Progetto · ${definition.name}`),
     gadgets: {
       ...state.gadgets,
       products: {
@@ -213,10 +211,7 @@ export function startGadgetRevision(
   return {
     ...state,
     randomSeed,
-    school: {
-      ...state.school,
-      euros: roundCurrency(state.school.euros - cost),
-    },
+    school: withFunds(state.school, roundCurrency(state.school.euros - cost), `Revisione · ${GADGET_DEFINITIONS[productId].name}`),
     gadgets: promoteNextMinigame({
       ...state.gadgets,
       minigame: resultForProduct ? undefined : state.gadgets.minigame,
@@ -760,10 +755,7 @@ function bookGadgetSales(
   const revenue = roundCurrency(baseRevenue * getFundsGainMultiplier(state.upgrades));
   const soldState: GameState = {
     ...state,
-    school: {
-      ...state.school,
-      euros: roundCurrency(state.school.euros + revenue),
-    },
+    school: withFunds(state.school, roundCurrency(state.school.euros + revenue), "Vendite Gadget", { automatic: true }),
     statistics: recordIncomeBySource({
       ...state.statistics,
       eurosEarned: roundCurrency(state.statistics.eurosEarned + revenue),

@@ -32,11 +32,13 @@ import {
 import { GAME_CONFIG } from "./config";
 import { getEmailBuildLength } from "../content/emailBuild";
 import { roundCurrency } from "./economy";
+import { withFunds } from "./fundsHistory";
 import {
   getEquipmentAutomaticRepairTarget,
   getEquipmentAutomaticRepairUnitCost,
   recordSwordRepairs,
   repairEquipment,
+  repairLabel,
 } from "./equipment";
 import { getAthleteImmunityStatus, isAthleteImmuneFromDeparture } from "./athleteImmunity";
 import {
@@ -92,13 +94,8 @@ export interface AutomationFlowDependencies {
     now: number,
     source: "manual" | "automation",
   ) => GameState;
-  startFormTraining: (state: GameState, personId: string, formId: FormId, now: number) => GameState;
-  startAgonistCourse: (
-    state: GameState,
-    personId: string,
-    instructorId: string,
-    now: number,
-  ) => GameState;
+  startFormTraining: typeof import("./trainingFlow").startFormTraining;
+  startAgonistCourse: typeof import("./trainingFlow").startAgonistCourse;
 }
 
 interface AutomaticTeachingNoOp {
@@ -287,12 +284,12 @@ function createSequentialTrainingStartPlan(
       return nextState.school.euros;
     },
     startFormTraining(personId, formId) {
-      nextState = startFormTraining(nextState, personId, formId, now);
+      nextState = startFormTraining(nextState, personId, formId, now, "standard", true);
       const training = getStartedTraining(personId);
       return training ? { training } : undefined;
     },
     startAgonistCourse(personId, instructorId) {
-      nextState = startAgonistCourse(nextState, personId, instructorId, now);
+      nextState = startAgonistCourse(nextState, personId, instructorId, now, true);
       const training = getStartedTraining(personId);
       return training ? { training } : undefined;
     },
@@ -567,12 +564,12 @@ export function processAutomaticEquipmentRepair(state: GameState): GameState {
     },
     equipment: repaired.equipment,
     statistics: recordSwordRepairs(state.statistics, repaired.repairedSwords),
-    school: repaired.eurosSpent > 0
-      ? {
-          ...state.school,
-          euros: roundCurrency(state.school.euros - repaired.eurosSpent),
-        }
-      : state.school,
+    school: withFunds(
+      state.school,
+      roundCurrency(state.school.euros - repaired.eurosSpent),
+      repairLabel(repaired.repairedSwords, repaired.repairedWear),
+      { automatic: true },
+    ),
   };
 }
 

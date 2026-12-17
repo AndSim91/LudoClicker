@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
 import {
   addLegendaryEncounters,
@@ -223,14 +224,15 @@ export function resolveStartedTrialBatch(
       nextState = {
         ...nextState,
         school: {
-          ...nextState.school,
+          ...withFunds(nextState.school, nextState.school.euros + enrollmentBonus, resolvedContact
+            ? `Iscrizione · ${resolvedContact.firstName} ${resolvedContact.lastName}`
+            : "Nuova iscrizione"),
           activeMembers: nextState.school.activeMembers + 1,
           peakActiveMembers: Math.max(
             nextState.school.peakActiveMembers,
             nextState.school.activeMembers + 1,
           ),
           fame: nextState.school.fame + 1,
-          euros: nextState.school.euros + enrollmentBonus,
         },
         unlocks: {
           ...nextState.unlocks,

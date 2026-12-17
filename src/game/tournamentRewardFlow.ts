@@ -1,3 +1,5 @@
+import { withFunds } from "./fundsHistory";
+import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { getFundsGainMultiplier } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
@@ -194,8 +196,7 @@ export function creditTournamentRewards(state: GameState, resolvedResult: Tourna
   let nextState: GameState = {
     ...state,
     school: {
-      ...state.school,
-      euros: state.school.euros + euros,
+      ...withFunds(state.school, state.school.euros + euros, `Premi · ${TOURNAMENT_DEFINITIONS[resolvedResult.level].label}`),
       followers: state.school.followers + followers,
       fame: state.school.fame + followers,
     },

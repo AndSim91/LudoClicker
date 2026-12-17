@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { getFundsGainMultiplier } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
@@ -183,10 +184,11 @@ export function processNarrativeEvent(
       rewardState.state.legendaryCollaborators,
       contacts,
     ),
-    school: {
-      ...rewardState.state.school,
-      euros: Math.max(0, rewardState.state.school.euros + euroDelta),
-    },
+    school: withFunds(
+      rewardState.state.school,
+      Math.max(0, rewardState.state.school.euros + euroDelta),
+      `Imprevisto · ${definition.title}`,
+    ),
     equipment,
     contacts: mergeAcquiredContacts(rewardState.state.contacts, contacts),
     narrative: {

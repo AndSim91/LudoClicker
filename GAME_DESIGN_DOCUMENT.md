@@ -2983,8 +2983,16 @@ I numeri del gioco vengono nascosti in elementi plausibili:
   priorità automatiche. Quando si apre la sua bozza, il destinatario rimane
   visibile fuori dalla coda e non si può più spostare.
 - Esiti in attesa: prove prenotate e notifiche nella colonna La mia giornata;
-- Euro disponibili: contatore **Fondi** nella barra del titolo, seguito da
-  **Al mese** con le entrate mensili (il dettaglio al passaggio del mouse);
+- **Fondi** nella barra del titolo apre lo storico delle entrate e delle uscite.
+  Ogni voce indica mese, anno scolastico, causale, importo e saldo risultante al
+  centesimo. Si possono filtrare i movimenti per mese, entrate, uscite e
+  automazioni. I totali del periodo includono tutte le voci registrate, anche
+  quando se ne visualizza una parte. Le quote e le rate sono attribuite al mese
+  che si chiude. Le spese del piano di luglio compaiono solo alla conferma.
+  Il salvataggio conserva gli ultimi 300 movimenti della scuola attuale.
+  Le partite precedenti iniziano dal saldo esistente. Una nuova scuola riparte
+  con lo storico vuoto. **Al mese** rimane la stima delle entrate mensili,
+  con il dettaglio al passaggio del mouse.
 - Iscritti: contatore **Iscritti** nella barra del titolo, riga Iscritti sotto le
   cartelle (apre la pagina Scuola) e sezione “Iscritti attivi” della pagina
   Scuola;

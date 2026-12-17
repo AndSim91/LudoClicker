@@ -27,6 +27,7 @@ import { hasBothCourseXTitles } from "./courseXTitles";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
+import { withFunds } from "./fundsHistory";
 import {
   getAutomaticFormCandidates,
   getFormProgressionRank,
@@ -254,7 +255,8 @@ export function bookTechnicianCourse(
 
   const booked: GameState = {
     ...state,
-    school: { ...state.school, euros: roundCurrency(state.school.euros - cost) },
+    school: withFunds(state.school, roundCurrency(state.school.euros - cost),
+      `Corso Tecnici · ${definition.longName} · ${collaborator.displayName}`),
     collaborators: state.collaborators.map((candidate) =>
       candidate.id === collaboratorId
         ? {
@@ -516,7 +518,9 @@ function processInstructorQualifications(
     );
     nextState = {
       ...nextState,
-      school: { ...nextState.school, euros: roundCurrency(nextState.school.euros - cost) },
+      school: withFunds(nextState.school, roundCurrency(nextState.school.euros - cost),
+        `${candidate.refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
+        { automatic: true }),
       collaborators: nextState.collaborators.map((collaborator) =>
         collaborator.id === candidate.collaboratorId
           ? { ...collaborator, instructorCourse: training }

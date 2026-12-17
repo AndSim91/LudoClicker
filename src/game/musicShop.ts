@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { CREDITS_TRACK, MUSIC_ALBUMS, type Album, type Track } from "../content/musicCatalog";
 import { roundCurrency } from "./economy";
 import type { GameState } from "./types";
@@ -47,7 +48,7 @@ export function buyMusic(state: GameState, albumId: string, trackId?: string, al
   const ids = track ? [track.id] : missing.map((entry) => entry.id);
   return {
     ...state,
-    school: { ...state.school, euros: roundCurrency(state.school.euros - cost) },
+    school: withFunds(state.school, roundCurrency(state.school.euros - cost), `Jukebox · ${track?.title ?? offer.album.title}`),
     music: { ...state.music, purchased: [...state.music.purchased, ...ids] },
   };
 }

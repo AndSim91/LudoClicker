@@ -83,6 +83,10 @@ describe("Pianificazione delle Onde", () => {
     const confirmed = confirmAnnualPlan(state, { courses: [], repair: false, swords: 1 }, 0);
     const price = GAME_CONFIG.officialSwordCost;
     expect(confirmed.school.euros).toBe(0);
+    expect(confirmed.school.fundsHistory?.slice(state.school.fundsHistory?.length)).toMatchObject([
+      { label: "Anticipo di cassa", amount: price - 100, balance: price },
+      { label: expect.stringContaining("Spade nuove"), amount: -price, balance: 0 },
+    ]);
     expect(confirmed.debt).toMatchObject({ principal: price - 100, monthsLeft: 12, firstMonth: 9 });
     expect(getDebtTotal(confirmed)).toBeCloseTo((price - 100) * 1.2, 2);
 

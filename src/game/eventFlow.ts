@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { getAcquisitionEventDefinition, isAcquisitionEventUnlocked } from "../content/events";
 import { getSpendableEuros } from "./debt";
 import { sellGadgetsAtEvent } from "./gadgetFlow";
@@ -198,7 +199,9 @@ export function startAcquisitionEvent(
   return {
     ...state,
     randomSeed: seedAfterCopy,
-    school: { ...state.school, euros: state.school.euros - eventCost },
+    school: withFunds(state.school, state.school.euros - eventCost, `Evento · ${definition.title}`, {
+      automatic: Boolean(collaboratorId),
+    }),
     equipment: reserveSwords(state.equipment, definition.requiredSwords) ?? state.equipment,
     acquisitionEvents: [...state.acquisitionEvents, event],
   };
@@ -215,7 +218,7 @@ export function cancelAutomatedEventForCollaborator(
 
   return {
     ...state,
-    school: { ...state.school, euros: state.school.euros + event.cost },
+    school: withFunds(state.school, state.school.euros + event.cost, `Rimborso · ${event.title}`),
     equipment: completeEquipmentUse(
       state.equipment,
       event.equipmentUsed,
@@ -238,7 +241,7 @@ export function cancelAcquisitionEvent(
 
   return {
     ...state,
-    school: { ...state.school, euros: state.school.euros + event.cost },
+    school: withFunds(state.school, state.school.euros + event.cost, `Rimborso · ${event.title}`),
     equipment: completeEquipmentUse(
       state.equipment,
       event.equipmentUsed,

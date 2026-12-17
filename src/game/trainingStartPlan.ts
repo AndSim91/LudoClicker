@@ -27,7 +27,7 @@ import {
 import { getFormTrainingYear, isSummerBreak } from "./calendar";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import { GAME_CONFIG, getTechnicalArenaDurationMs } from "./config";
-import { roundCurrency } from "./economy";
+import { payForTraining } from "./trainingPayment";
 import { getAvailableSwords, reserveSwords } from "./equipment";
 import { getContactsById, getInstructorTeachingCounts } from "./runtimeIndexes";
 import {
@@ -101,7 +101,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
   private readonly trainingYear: number;
   private readonly annualTrainingLimit: number;
   private equipment: GameState["equipment"];
-  private euros: number;
+  private school: GameState["school"];
   private scholarshipAvailable: boolean;
   private changed = false;
   private refreshDurationsOnCommit = false;
@@ -127,17 +127,17 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     this.trainingYear = getFormTrainingYear(state.school.currentMonth);
     this.annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
     this.equipment = state.equipment;
-    this.euros = state.school.euros;
+    this.school = state.school;
     this.scholarshipAvailable = isTutorialInstructorScholarship(state);
   }
 
   get availableEuros(): number {
-    return this.euros;
+    return this.school.euros;
   }
 
   /** Overdue debt: courses stop (src/game/debt.ts). */
   private spendable(): number {
-    return isDebtBlocked(this.state) ? 0 : this.euros;
+    return isDebtBlocked(this.state) ? 0 : this.school.euros;
   }
 
   private updateContact(contact: Contact): void {
@@ -344,7 +344,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       },
     );
     this.equipment = reservedEquipment;
-    this.euros = roundCurrency(this.euros - cost);
+    this.school = payForTraining(this.school, cost, student, training, true);
     this.updateContact({
       ...athleteContact,
       training: collaborator ? athleteContact.training : training,
@@ -438,7 +438,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
           trainingPhase: "instructor",
         },
       );
-      this.euros = roundCurrency(this.euros - qualificationCost);
+      this.school = payForTraining(this.school, qualificationCost, collaborator, training, true);
       this.scholarshipAvailable = false;
       this.updateCollaborator({ ...collaborator, instructorCourse: training });
       return { training };
@@ -541,7 +541,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     const formTrainingYearCount = getFormTrainingCount(student, this.trainingYear) + 1;
     if (instructorTrack) this.scholarshipAvailable = false;
     this.equipment = reservedEquipment;
-    this.euros = roundCurrency(this.euros - trainingCost);
+    this.school = payForTraining(this.school, trainingCost, student, training, true);
     if (member) {
       this.updateContact({
         ...member,
@@ -580,9 +580,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       : this.state.collaborators;
     const nextState: GameState = {
       ...this.state,
-      school: this.euros === this.state.school.euros
-        ? this.state.school
-        : { ...this.state.school, euros: this.euros },
+      school: this.school,
       equipment: this.equipment,
       contacts,
       collaborators,

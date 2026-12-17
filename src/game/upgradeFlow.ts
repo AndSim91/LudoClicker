@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import {
   UPGRADE_DEFINITIONS,
   getUpgradeCost,
@@ -52,7 +53,7 @@ export function buyUpgrade(state: GameState, upgradeId: UpgradeId): GameState {
   const upgrades = { ...state.upgrades, [upgradeId]: currentLevel + 1 };
   const nextState: GameState = {
     ...state,
-    school: { ...state.school, euros: state.school.euros - cost },
+    school: withFunds(state.school, state.school.euros - cost, `Upgrade · ${definition.title} · Liv. ${currentLevel + 1}`),
     upgrades,
   };
   return {

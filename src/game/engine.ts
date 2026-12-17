@@ -54,8 +54,8 @@ import {
 import {
   resolveFormTrainingBatch as completeFormTrainingBatch,
   processWaitingTrainings,
-  startAgonistCourse as beginAgonistCourse,
-  startFormTraining as beginFormTraining,
+  startAgonistCourse,
+  startFormTraining,
 } from "./trainingFlow";
 import { createTrainingStartPlan } from "./trainingStartPlan";
 import {
@@ -75,8 +75,6 @@ import {
   getSendingEmails,
 } from "./runtimeIndexes";
 import type {
-  FormId,
-  FormTrainingStartMode,
   GameAction,
   GameState,
   LegendaryCollaboratorProgress,
@@ -102,31 +100,12 @@ const trainingDependencies = {
   recruitCollaborator,
 };
 
-function startFormTraining(
-  state: GameState,
-  personId: string,
-  formId: FormId,
-  now: number,
-  mode?: FormTrainingStartMode,
-): GameState {
-  return beginFormTraining(state, personId, formId, now, mode);
-}
-
 function resolveFormTrainingBatch(
   state: GameState,
   personIds: readonly string[],
   now: number,
 ): GameState {
   return completeFormTrainingBatch(state, personIds, now, trainingDependencies);
-}
-
-function startAgonistCourse(
-  state: GameState,
-  personId: string,
-  instructorId: string,
-  now: number,
-): GameState {
-  return beginAgonistCourse(state, personId, instructorId, now);
 }
 
 const automationDependencies = {

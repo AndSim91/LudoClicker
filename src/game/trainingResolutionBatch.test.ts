@@ -109,8 +109,9 @@ function processWaitingSequentially(state: GameState): GameState {
           personId,
           waiting.requestedInstructorId ?? "",
           NOW,
+          true,
         )
-      : startFormTraining(nextState, personId, waiting.formId, NOW);
+      : startFormTraining(nextState, personId, waiting.formId, NOW, "standard", true);
 
     const restarted = nextState.collaborators.find((candidate) => candidate.id === personId) ??
       nextState.contacts.find((candidate) => candidate.id === personId);

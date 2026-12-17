@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { getNumericFormCount } from "./athleteStats";
 import { SEAL_SIZE, TEAM_SIZE, sealFactor } from "./cthulhuRitual";
 import { getSpendableEuros } from "./debt";
@@ -68,7 +69,7 @@ export function challengeCthulhu(state: GameState, ids: string[], now: number): 
 
   return {
     ...state,
-    school: { ...state.school, euros: roundCurrency(state.school.euros - CTHULHU.cost) },
+    school: withFunds(state.school, roundCurrency(state.school.euros - CTHULHU.cost), "Sfida a Cthulhu"),
     finale: { ...getFinaleState(state), ritual: { teamIds: [...ids], timings: [] } },
   };
 }
@@ -81,7 +82,7 @@ export function resolveCthulhu(state: GameState, now: number): GameState {
     // Una formazione diventata indisponibile non deve bloccare la partita.
     return {
       ...state, finale: { ...getFinaleState(state), ritual: undefined },
-      school: { ...state.school, euros: roundCurrency(state.school.euros + CTHULHU.cost) },
+      school: withFunds(state.school, roundCurrency(state.school.euros + CTHULHU.cost), "Rimborso · Sfida a Cthulhu"),
     };
   }
   const finale = { ...getFinaleState(state), ritual: undefined };

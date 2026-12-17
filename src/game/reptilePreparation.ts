@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { getCollaboratorProductivity } from "../content/forms";
 import { getCalendarMonth } from "./calendar";
 import { athleticPreparationOnce, isPrimarySectorIdle } from "./collaboratorFallback";
@@ -111,7 +112,7 @@ export function organizeReptile(state: GameState, now: number): GameState {
   if (!canOrganizeReptile(state)) return state;
   return updateEdition({
     ...state,
-    school: { ...state.school, euros: state.school.euros - GAME_CONFIG.reptileVenueCost },
+    school: withFunds(state.school, state.school.euros - GAME_CONFIG.reptileVenueCost, "Reptile · Affitto sede"),
   }, createEdition(state, now));
 }
 
@@ -120,7 +121,7 @@ export function cancelReptile(state: GameState): GameState {
   const refund = Math.round(GAME_CONFIG.reptileVenueCost * GAME_CONFIG.reptileCancelRefundShare);
   return {
     ...state,
-    school: { ...state.school, euros: state.school.euros + refund },
+    school: withFunds(state.school, state.school.euros + refund, "Reptile · Rimborso sede"),
     tournaments: {
       ...state.tournaments,
       reptile: { ...state.tournaments.reptile, activeEdition: undefined },

@@ -47,7 +47,7 @@ export function startELearningInstructorCourses(state: GameState, now: number): 
       if (collaborator.forms.includes(next) ? collaborator.instructorCourse : collaborator.training) {
         return current;
       }
-      const started = startFormTraining(current, collaborator.id, next, now);
+      const started = startFormTraining(current, collaborator.id, next, now, "standard", true);
       // Marked so the exam knows: self-taught or e-Learning Istruttore phases take the malus.
       if (started === current) return current;
       const before = current.collaborators.find((candidate) => candidate.id === collaborator.id);

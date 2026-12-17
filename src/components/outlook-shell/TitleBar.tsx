@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Icon } from "../common/Icon";
 import { ProgressBar } from "../common/ProgressBar";
@@ -7,6 +7,7 @@ import { GAME_CONFIG } from "../../game/config";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
 import { MonthlyIncomeSummary } from "./MonthlyIncomeSummary";
+import { FundsHistoryDialog } from "./FundsHistoryDialog";
 import { TitleEquipment } from "./TitleEquipment";
 import { JukeboxButton } from "../../features/jukebox/JukeboxButton";
 import { useRollingNumber } from "../../shared/useRollingNumber";
@@ -172,6 +173,8 @@ export function TitleBar({
   onEquipmentOpenChange?: (open: boolean) => void;
 }) {
   const [localEquipmentOpen, setLocalEquipmentOpen] = useState(false);
+  const [fundsOpen, setFundsOpen] = useState(false);
+  const closeFunds = useCallback(() => setFundsOpen(false), []);
   const liveNow = useGameTime(providedNow === undefined, GAME_CONFIG.progressUpdateIntervalMs);
   const now = providedNow ?? liveNow;
   const monthName = getGameMonthName(currentMonth);
@@ -215,13 +218,19 @@ export function TitleBar({
             <strong title={formatExactNumber(followers)}>{formatCompactNumber(followers)}</strong>
           </span>
         )}
-        <span
+        <button
+          type="button"
           className="title-resource title-balance"
           aria-label={`Fondi: ${formatExactCurrency(euros)}`}
+          aria-haspopup="dialog"
+          aria-expanded={fundsOpen}
+          title="Apri lo storico delle entrate e delle uscite"
+          onClick={() => setFundsOpen(true)}
         >
           <small>Fondi</small>
           <RollingBalance euros={euros} />
-        </span>
+        </button>
+        {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
         <MonthlyIncomeSummary state={monthlyIncomeState} />
       </div>
       {jukeboxUnlocked && <JukeboxButton />}

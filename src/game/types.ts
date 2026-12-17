@@ -1138,6 +1138,15 @@ export interface GadgetReturn {
   at: number;
 }
 
+export interface FundsMovement {
+  /** Absolute game month in the current school. */
+  month: number;
+  label: string;
+  amount: number;
+  balance: number;
+  automatic?: boolean;
+}
+
 export interface GameState {
   version: number;
   saveCompatibilityVersion: number;
@@ -1157,6 +1166,8 @@ export interface GameState {
     feeTiersAnnounced?: number;
     fame: number;
     euros: number;
+    /** Oldest first. Saves from before the ledger start with their current balance. */
+    fundsHistory?: FundsMovement[];
     followers: number;
     currentMonth: number;
     nextFeeAt: number;

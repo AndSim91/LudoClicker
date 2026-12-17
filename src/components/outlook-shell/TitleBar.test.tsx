@@ -21,6 +21,39 @@ const monthlyIncomeState = createInitialState(1_000, "Test", false);
 afterEach(cleanup);
 
 describe("TitleBar", () => {
+  it("opens the ledger from Fondi and filters movements without changing the period totals", () => {
+    const state = createInitialState(1_000);
+    state.school = {
+      ...state.school, euros: 102, currentMonth: 2,
+      fundsHistory: [
+        { month: 1, label: "Quote degli iscritti", amount: 240, balance: 339.5 },
+        { month: 2, label: "Kata", amount: -50, balance: 289.5 },
+        { month: 2, label: "Forma 2", amount: -187.5, balance: 102, automatic: true },
+      ],
+    };
+    render(
+      <GameStateProvider state={state}>
+        <TitleBar currentMonth={2} nextMonthAt={61_000} now={1_000} contactsAwaitingEmail={0}
+          activeMembers={6} fame={6} euros={102} equipment={equipment} isPaused={false}
+          onTogglePause={() => undefined} />
+      </GameStateProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Fondi:/ }));
+    const dialog = screen.getByRole("dialog", { name: "Storico dei fondi" });
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Forma 2");
+    fireEvent.click(screen.getByRole("button", { name: "Automazioni" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(dialog).toHaveTextContent("−187,50 €");
+    expect(dialog).toHaveTextContent("−237,50 €");
+    fireEvent.change(screen.getByLabelText("Periodo dei movimenti"), { target: { value: "1" } });
+    expect(dialog).toHaveTextContent("Nessun movimento per questo filtro.");
+    expect(dialog).toHaveTextContent("Saldo a fine mese339,50 €");
+    fireEvent.click(screen.getByRole("button", { name: "Entrate" }));
+    expect(screen.getByRole("listitem")).toHaveTextContent("Quote degli iscritti");
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi lo storico" }));
+    expect(dialog).not.toBeInTheDocument();
+  });
+
   it("keeps the sword menu open when the tutorial card is pressed", () => {
     const onEquipmentOpenChange = vi.fn();
     render(

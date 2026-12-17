@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "./config";
 import { getSpendableEuros } from "./debt";
 import { getUpgradeEffectTotal } from "../content/upgrades";
 import { roundCurrency } from "./economy";
+import { withFunds } from "./fundsHistory";
 import { getOfficialSwordUnitCost, recordLightInflationPurchase } from "./lightInflation";
 import type { GameState, Statistics, UpgradeLevels } from "./types";
 
@@ -283,6 +284,14 @@ export function recordSwordRepairs(statistics: Statistics, repairedSwords: numbe
     : statistics;
 }
 
+export function repairLabel(swords: number, wear: number): string {
+  const details = [
+    swords && `${swords} ${swords === 1 ? "spada" : "spade"}`,
+    wear && `${wear} pt di usura`,
+  ].filter(Boolean);
+  return `Riparazione · ${details.join(" e ")}`;
+}
+
 export function maintainEquipment(state: GameState): GameState {
   if (state.equipment.wear <= 0 && state.equipment.damagedSwords <= 0) return state;
 
@@ -307,7 +316,7 @@ export function maintainEquipment(state: GameState): GameState {
 
   return {
     ...state,
-    school: { ...state.school, euros: roundCurrency(remainingEuros) },
+    school: withFunds(state.school, roundCurrency(remainingEuros), repairLabel(repairedSwords, repairedWear)),
     equipment,
     statistics: recordSwordRepairs(state.statistics, repairedSwords),
   };
@@ -332,10 +341,8 @@ export function buyOfficialSword(state: GameState, rawAmount = 1): GameState {
   ) return state;
   return {
     ...state,
-    school: {
-      ...state.school,
-      euros: roundCurrency(state.school.euros - totalCost),
-    },
+    school: withFunds(state.school, roundCurrency(state.school.euros - totalCost),
+      `Acquisto · ${amount} ${amount === 1 ? "spada" : "spade"}`),
     equipment: synchronizeEquipmentAvailability({
       ...state.equipment,
       totalSwords,

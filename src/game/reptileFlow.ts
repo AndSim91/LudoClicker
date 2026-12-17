@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { getFundsGainMultiplier } from "../content/upgrades";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { addCareer } from "./career";
@@ -132,8 +133,7 @@ export function applyReptileResult(
       };
     }),
     school: {
-      ...state.school,
-      euros: state.school.euros + gadgetEarned,
+      ...withFunds(state.school, state.school.euros + gadgetEarned, "Reptile · Vendite Gadget"),
       followers: state.school.followers + result.economy.followersGained,
     },
     equipment: applyEquipmentWear(

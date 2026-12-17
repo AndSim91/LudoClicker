@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { createAnnualLedger } from "./annualReport";
 import { addCareer, getSchoolGadgetsSold, getSchoolHistory, recordCareer } from "./career";
@@ -364,7 +365,7 @@ export function completeShortGoal(
   const completedCount = available.shortGoal.completedCount + 1;
   const rewarded: GameState = {
     ...available,
-    school: { ...available.school, euros: available.school.euros + reward },
+    school: withFunds(available.school, available.school.euros + reward, `Missione · ${definition.title}`),
     statistics: {
       ...recordIncomeBySource(available.statistics, { missions: reward }),
       eurosEarned: available.statistics.eurosEarned + reward,

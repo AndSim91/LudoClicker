@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
 import { getFundsGainMultiplier } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
@@ -155,7 +156,7 @@ export function resolveSecretLegendaryDefeat(
   const event = SECRET_DEFEAT_EVENTS[id as keyof typeof SECRET_DEFEAT_EVENTS];
   const rewardedState: GameState = {
     ...state,
-    school: { ...state.school, euros: state.school.euros + euros },
+    school: withFunds(state.school, state.school.euros + euros, event?.title ?? "Premio Leggendario"),
     statistics: {
       ...recordIncomeBySource(state.statistics, { prizes: euros }),
       eurosEarned: state.statistics.eurosEarned + euros,

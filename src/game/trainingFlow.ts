@@ -24,7 +24,7 @@ import {
 } from "../content/upgrades";
 import { getFormTrainingYear, isSummerBreak } from "./calendar";
 import { GAME_CONFIG, getTechnicalArenaDurationMs } from "./config";
-import { roundCurrency } from "./economy";
+import { payForTraining } from "./trainingPayment";
 import { reserveSwords } from "./equipment";
 import { cancelAutomatedEventForCollaborator } from "./eventFlow";
 import { processAutomaticEvents } from "./eventAutomationFlow";
@@ -115,6 +115,7 @@ export function startAgonistCourse(
   personId: string,
   instructorId: string,
   now: number,
+  automatic = false,
 ): GameState {
   const arenaLevel = state.upgrades["technical-arena"] ?? 0;
   const agonistCourseUnlocked = isAgonistCourseUnlocked(state.upgrades);
@@ -217,7 +218,7 @@ export function startAgonistCourse(
   return refreshTrainingDurations({
     ...state,
     equipment: reservedEquipment,
-    school: { ...state.school, euros: roundCurrency(state.school.euros - cost) },
+    school: payForTraining(state.school, cost, student, training, automatic),
     contacts: state.contacts.map((contact) => contact.id === athleteContact.id
       ? {
           ...contact,
@@ -249,6 +250,7 @@ export function startFormTraining(
   formId: FormId,
   now: number,
   mode: FormTrainingStartMode = "standard",
+  automatic = false,
 ): GameState {
   if (!state.unlocks.forms) return state;
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
@@ -312,10 +314,7 @@ export function startFormTraining(
     );
     return {
       ...state,
-      school: {
-        ...state.school,
-        euros: roundCurrency(state.school.euros - qualificationCost),
-      },
+      school: payForTraining(state.school, qualificationCost, collaborator, training, automatic),
       collaborators: state.collaborators.map((candidate) =>
         candidate.id === collaborator.id
           ? { ...candidate, instructorCourse: training }
@@ -433,10 +432,7 @@ export function startFormTraining(
   const nextState = {
     ...state,
     equipment: reservedEquipment,
-    school: {
-      ...state.school,
-      euros: roundCurrency(state.school.euros - trainingCost),
-    },
+    school: payForTraining(state.school, trainingCost, student, training, automatic),
     contacts: member
       ? state.contacts.map((candidate) => candidate.id === member.id
         ? {

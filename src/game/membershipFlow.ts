@@ -1,3 +1,4 @@
+import { withMonthlyIncome } from "./fundsHistory";
 import { mapPersonTrainings } from "./trainingSlots";
 import { recordCareer } from "./career";
 import { MISSED_RENEWAL_EVENT } from "../content/narrativeEvents";
@@ -324,8 +325,7 @@ export function collectFees(
     nextState = {
       ...nextState,
       school: {
-        ...nextState.school,
-        euros: roundCurrency(nextState.school.euros + earned),
+        ...withMonthlyIncome(nextState.school, earned, incomeParts),
         currentMonth: currentMonth + 1,
         nextFeeAt: nextState.school.nextFeeAt + GAME_CONFIG.gameMonthMs,
       },

@@ -1,3 +1,4 @@
+import { withFunds } from "./fundsHistory";
 import { addLegendaryEncounters, createAcquiredContacts, mergeAcquiredContacts } from "./contacts";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
@@ -164,7 +165,7 @@ export function addAdminEuros(state: GameState, amount: number): GameState {
   if (!Number.isFinite(amount) || amount === 0) return state;
   const euros = Math.max(0, roundCurrency(state.school.euros + amount));
   return Number.isFinite(euros)
-    ? { ...state, school: { ...state.school, euros } }
+    ? { ...state, school: withFunds(state.school, euros, "Rettifica amministrativa") }
     : state;
 }
 
