@@ -5649,7 +5649,10 @@ aggiungere un brano in fondo o subito dopo quello corrente e rimuoverlo.
 La modalità casuale evita doppioni. La ripetizione può riguardare la coda
 o un solo brano.
 
-**Negozio musicale.** Le anteprime durano al massimo 15 secondi e sospendono
+**Negozio musicale.** La scheda mostra direttamente l’album e i suoi brani.
+Il ramo Attrezzatura e il riepilogo dei bonus restano in Potenziamenti.
+Dal titolo di un brano in libreria si può avviare, mettere in pausa o riprendere
+l’ascolto. Per gli altri brani le anteprime durano al massimo 15 secondi e sospendono
 l'ascolto in corso. L'album costa il 20% in meno della somma dei singoli.
 Ogni singolo già comprato viene scalato per intero. Se un singolo raggiunge
 il costo residuo, si paga soltanto il residuo e si riceve l'intero album.
@@ -5665,10 +5668,10 @@ preferenza e conserva anche lo zero. F9 silenzia temporaneamente la musica
 in modalità Outlook, salvo diversa scelta nelle Impostazioni.
 
 **Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha
-`id`, `title`, `artist` e `tracks`. Il primo volume ha la copertina e una
-scaletta vuota in attesa dei file definitivi. Per ogni brano aggiungere
-`id`, `title`, durata in secondi (`seconds`) e prezzo intero in euro di gioco
-(`price`, 0 per i due brani inclusi e 1000 per ciascun singolo del primo volume).
+`id`, `title`, `artist` e `tracks`. Per ogni brano aggiungere `id`, `title`,
+durata in secondi (`seconds`) e prezzo intero in euro di gioco (`price`).
+Il Jukebox non include brani. I 12 singoli del primo album di MAGI costano
+1.000 € ciascuno, oppure 9.600 € per l'album completo.
 Salvare la copertina `cover.webp` e i file `<id-brano>.mp3` nella cartella
 `public/assets/audio/albums/<id-album>/`. Gli identificativi devono essere
 univoci nel rispettivo elenco e stabili nel tempo. Usare da 1 a 60 caratteri

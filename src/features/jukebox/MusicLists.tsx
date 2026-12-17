@@ -34,7 +34,7 @@ function Library() {
             onClick={() => player.enqueue(track.id, false)}><ListEnd /></button>
         </div>;
       })}
-      {!tracks.length && <p>{!library.length ? "Il primo album è in preparazione." :
+      {!tracks.length && <p>{!library.length ? "Scegli un brano o un album nel negozio musicale." :
         list === "favorites" ? "Usa il cuore per aggiungere i tuoi preferiti." : "Nessun brano disponibile."}</p>}
       {!completed && list === "all" && <p className="jukebox-secret"><Lock size={15} /> Traccia segreta · Completa la storia</p>}
     </div>

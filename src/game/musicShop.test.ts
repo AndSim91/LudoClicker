@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CREDITS_TRACK, makeAlbum } from "../content/musicCatalog";
+import { CREDITS_TRACK, makeAlbum, MUSIC_ALBUMS } from "../content/musicCatalog";
 import { getPermanentUpgradeLevels, getUpgradeCategoryPoints, getUpgradeCost, getUpgradeDefinition } from "../content/upgrades";
 import { createInitialState } from "./initialState";
 import { albumOffer, buyMusic, musicLibrary, toggleMusicFavorite } from "./musicShop";
@@ -23,6 +23,21 @@ function funded() {
 const unlocked = () => buyUpgrade(buyUpgrade(funded(), "official-supplier"), "jukebox");
 
 describe("Jukebox", () => {
+  it("sblocca il negozio senza regalare brani di MAGI e scala i singoli dai 9.600 €", () => {
+    const magi = MUSIC_ALBUMS.find((entry) => entry.id === "vol-1")!;
+    const initial = unlocked();
+    expect(magi.tracks).toHaveLength(12);
+    expect(magi.tracks.every((track) => track.price === 1000)).toBe(true);
+    expect(musicLibrary(initial.music.purchased, false, [magi])).toEqual([]);
+    expect(albumOffer(magi, initial.music.purchased).remaining).toBe(9600);
+    let state = initial;
+    for (const track of magi.tracks.slice(0, 9)) state = buyMusic(state, magi.id, track.id);
+    expect(albumOffer(magi, state.music.purchased).remaining).toBe(600);
+    const complete = buyMusic(state, magi.id, magi.tracks[9].id);
+    expect(initial.school.euros - complete.school.euros).toBe(9600);
+    expect(musicLibrary(complete.music.purchased, false, [magi])).toEqual(magi.tracks);
+  });
+
   it("richiede Fornitore, resta nel prestigio ed è escluso dai prezzi e dagli acquisti automatici", () => {
     const start = funded();
     expect(buyUpgrade(start, "jukebox")).toBe(start);
