@@ -702,13 +702,89 @@ export function UpgradesView({
     stateOverride,
   );
   const jukeboxUnlocked = state.upgrades.jukebox > 0;
-  const musicShopOpen = jukeboxUnlocked && musicShopRequested;
+  const musicShopOpen = jukeboxUnlocked && musicShopRequested && !!onBuyMusic;
+  const [showBuyAllDialog, setShowBuyAllDialog] = useState(false);
+  const closeBuyAllDialog = useCallback(() => setShowBuyAllDialog(false), []);
+  const buyAllPlan = !musicShopOpen && onBuyAllUpgrades ? getBuyAllPreview(state) : null;
+  const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
+    ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
+    : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
+  return (
+    <main className="overview-view shop-view">
+      <header className="upgrade-page-header">
+        <Icon name="spark" />
+        <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
+        {jukeboxUnlocked && onMusicShopChange && onBuyMusic && <nav className="music-nav" aria-label="Sezioni Upgrade">
+          <button type="button" aria-pressed={!musicShopOpen} onClick={() => onMusicShopChange(false)}>
+            <TrendingUp size={21} /> Potenziamenti
+          </button>
+          <button type="button" aria-pressed={musicShopOpen} onClick={() => onMusicShopChange(true)}>
+            <Music size={21} /> Negozio musicale
+          </button>
+        </nav>}
+        <div className="upgrade-header-actions">
+          {buyAllPlan ? (
+            <button
+              type="button"
+              className="upgrade-buy-all"
+              onClick={() => setShowBuyAllDialog(true)}
+              disabled={buyAllPlan.count === 0}
+              aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
+              title={`${buyAllNote} Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}.`}
+            >
+              <Icon name="spark" />
+              <span className="upgrade-buy-all-text">
+                <strong>
+                  Compra tutto{buyAllPlan.count > 0
+                    ? ` · ${buyAllPlan.count} ${buyAllPlan.count === 1 ? "livello" : "livelli"}`
+                    : ""}
+                </strong>
+                <small>
+                  {buyAllPlan.count > 0
+                    ? `${formatStat(buyAllPlan.total)} € · restano ${formatStat(state.school.euros - buyAllPlan.total)} €`
+                    : "Niente alla portata dei fondi"}
+                </small>
+              </span>
+            </button>
+          ) : null}
+        </div>
+      </header>
+      {showBuyAllDialog && buyAllPlan && onBuyAllUpgrades ? (
+        <BuyAllDialog
+          plan={buyAllPlan}
+          currentLevels={state.upgrades}
+          schoolCount={state.network.schoolCount}
+          note={buyAllNote}
+          remaining={state.school.euros - buyAllPlan.total}
+          onClose={closeBuyAllDialog}
+          onConfirm={() => {
+            closeBuyAllDialog();
+            onBuyAllUpgrades();
+          }}
+        />
+      ) : null}
+
+      {musicShopOpen ? (
+        <MusicShop state={state} onBuy={onBuyMusic} />
+      ) : (
+        <UpgradeTree state={stateOverride} onBuyUpgrade={onBuyUpgrade} />
+      )}
+    </main>
+  );
+}
+
+function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
+  state?: GameState;
+  onBuyUpgrade: (upgradeId: UpgradeId) => void;
+}) {
+  const state = useGameStateSlices(
+    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
+    stateOverride,
+  );
   const [selection, setSelection] = useState<{
     upgradeId: UpgradeId;
     anchor: HTMLButtonElement;
   } | null>(null);
-  const [showBuyAllDialog, setShowBuyAllDialog] = useState(false);
-  const closeBuyAllDialog = useCallback(() => setShowBuyAllDialog(false), []);
   const selectedDefinition = selection
     ? UPGRADE_DEFINITIONS.find((definition) => definition.id === selection.upgradeId) ?? null
     : null;
@@ -755,69 +831,12 @@ export function UpgradesView({
     }
   }
   const upgradeBenefits = getUpgradeBenefitsSummary(state);
-  const buyAllPlan = !musicShopOpen && onBuyAllUpgrades ? getBuyAllPreview(state) : null;
-  const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
-    ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
-    : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
   const buyCheapest = recommendedUpgrade
     ? () => onBuyUpgrade(recommendedUpgrade.definition.id)
     : undefined;
 
   return (
-    <main className={`overview-view shop-view${musicShopOpen ? " music-active" : ""}`}>
-      <header className="upgrade-page-header">
-        <Icon name="spark" />
-        <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
-        {jukeboxUnlocked && onMusicShopChange && <nav className="music-nav" aria-label="Sezioni Upgrade">
-          <button type="button" aria-pressed={!musicShopOpen} onClick={() => { setSelection(null); onMusicShopChange(false); }}>
-            <TrendingUp size={21} /> Potenziamenti
-          </button>
-          <button type="button" aria-pressed={musicShopOpen} onClick={() => { setSelection(null); onMusicShopChange(true); }}>
-            <Music size={21} /> Negozio musicale
-          </button>
-        </nav>}
-        <div className="upgrade-header-actions">
-          {buyAllPlan ? (
-            <button
-              type="button"
-              className="upgrade-buy-all"
-              onClick={() => setShowBuyAllDialog(true)}
-              disabled={buyAllPlan.count === 0}
-              aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
-              title={`${buyAllNote} Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}.`}
-            >
-              <Icon name="spark" />
-              <span className="upgrade-buy-all-text">
-                <strong>
-                  Compra tutto{buyAllPlan.count > 0
-                    ? ` · ${buyAllPlan.count} ${buyAllPlan.count === 1 ? "livello" : "livelli"}`
-                    : ""}
-                </strong>
-                <small>
-                  {buyAllPlan.count > 0
-                    ? `${formatStat(buyAllPlan.total)} € · restano ${formatStat(state.school.euros - buyAllPlan.total)} €`
-                    : "Niente alla portata dei fondi"}
-                </small>
-              </span>
-            </button>
-          ) : null}
-        </div>
-      </header>
-      {showBuyAllDialog && buyAllPlan && onBuyAllUpgrades ? (
-        <BuyAllDialog
-          plan={buyAllPlan}
-          currentLevels={state.upgrades}
-          schoolCount={state.network.schoolCount}
-          note={buyAllNote}
-          remaining={state.school.euros - buyAllPlan.total}
-          onClose={closeBuyAllDialog}
-          onConfirm={() => {
-            closeBuyAllDialog();
-            onBuyAllUpgrades();
-          }}
-        />
-      ) : null}
-
+    <>
       <section className="upgrade-tree-section" aria-labelledby="upgrade-tree-title">
         <div className="upgrade-tree-heading">
           <h2 id="upgrade-tree-title" className="sr-only">Piano degli Upgrade</h2>
@@ -843,7 +862,7 @@ export function UpgradesView({
 
         <div className="upgrade-lanes">
           {UPGRADE_CATEGORIES.filter(
-            (category) => musicShopOpen ? category.id === "equipment" : isUpgradeCategoryVisible(state, category.id),
+            (category) => isUpgradeCategoryVisible(state, category.id),
           ).map((category) => {
             const definitions = UPGRADE_DEFINITIONS.filter(
               (definition) => definition.category === category.id && !definition.hidden,
@@ -922,7 +941,7 @@ export function UpgradesView({
                             state={stateOverride}
                             selected={selection?.upgradeId === definition.id}
                             onSelect={(anchor) => toggleDetails(definition.id, anchor)}
-                            onQuickBuy={!musicShopOpen && recommendedUpgrade?.definition.id === definition.id ? buyCheapest : undefined}
+                            onQuickBuy={recommendedUpgrade?.definition.id === definition.id ? buyCheapest : undefined}
                           />
                         )
                       )}
@@ -933,7 +952,6 @@ export function UpgradesView({
             );
           })}
         </div>
-        {musicShopOpen && onBuyMusic && <MusicShop state={state} onBuy={onBuyMusic} />}
       </section>
 
       {selectedDefinition && selection ? (
@@ -945,6 +963,6 @@ export function UpgradesView({
           onBuy={() => onBuyUpgrade(selectedDefinition.id)}
         />
       ) : null}
-    </main>
+    </>
   );
 }

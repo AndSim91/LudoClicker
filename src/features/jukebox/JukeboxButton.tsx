@@ -63,7 +63,6 @@ export function JukeboxButton() {
       style={{ "--note-x": "90%" } as CSSProperties}>
       <div className="jukebox-body">
         <div className="jukebox-heading">
-          <img src="/assets/audio/jukebox.webp" alt="" />
           <strong>Jukebox delle Onde</strong>
           <button type="button" aria-label="Chiudi Jukebox" onClick={close}><X size={21} /></button>
         </div>

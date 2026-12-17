@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Check, Music, Play, Square, Volume2 } from "lucide-react";
+import { Music, Pause, Play, Square, Volume2 } from "lucide-react";
 import { MUSIC_ALBUMS, musicTime, type Album, type Track } from "../../content/musicCatalog";
 import { albumOffer, ownsTrack } from "../../game/musicShop";
 import type { GameState } from "../../game/types";
@@ -12,46 +12,30 @@ interface Props {
   onBuy: (albumId: string, trackId?: string) => void;
 }
 
-function JukeboxHeader() {
-  const tracks = MUSIC_ALBUMS.flatMap((album) => album.tracks);
-  const included = tracks.filter((song) => !song.price).length;
-  return <section className="music-offer" aria-label="Jukebox delle Onde">
-    <img src="/assets/audio/jukebox.webp" alt="" />
-    <div>
-      <strong>Attrezzatura · Permanente</strong>
-      <h2>Jukebox delle Onde</h2>
-      <p>Ascolta la tua musica mentre giochi.</p>
-      <p>{!tracks.length ? "Il primo album è in preparazione." : included ?
-        `${included === 1 ? "Un brano incluso" : included + " brani inclusi"} con il Jukebox.` :
-        "Scegli i tuoi brani nel negozio."}</p>
-    </div>
-    <div className="music-status">
-      <strong><Check /> Jukebox attivo</strong>
-      <span>Apri la nota musicale nella barra in alto</span>
-    </div>
-  </section>;
-}
-
 function TrackRow({ track, album, owned, price, completes, onBuy, available, funds }: {
   track: Track; album: Album; owned: boolean; price: number;
   completes: boolean; onBuy: Props["onBuy"]; available: Track[]; funds: number;
 }) {
-  const { player, previewId, playing, current } = usePlayback();
-  const preview = previewId === track.id;
-  const active = preview || (!previewId && playing && current?.id === track.id);
-  const action = owned ? "Riproduci" : "Anteprima di 15 secondi";
+  const { player, previewId, playing, current, elapsed } = usePlayback();
+  const preview = !owned && previewId === track.id;
+  const selected = !previewId && current?.id === track.id;
+  const active = selected && playing;
+  const resume = selected && !playing && elapsed > 0;
+  const action = !owned ? (preview ? "Ferma anteprima" : "Anteprima di 15 secondi")
+    : active ? "Pausa" : resume ? "Riprendi" : "Riproduci";
   const label = completes ? "Completa album" : "Compra";
-  return <li className="music-song" data-active={active}>
+  return <li className="music-song" data-active={preview || active}>
     <button type="button" className="music-audition"
-      aria-label={`${active ? "Ferma" : action} · ${track.title}`}
-      title={active ? "Ferma" : action}
+      aria-label={`${action} · ${track.title}`}
+      title={action}
       onClick={() => {
         if (!owned) player.togglePreview(track);
-        else if (active) player.toggle();
+        else if (active || resume) player.toggle();
         else player.playList(album.id, available, track.id);
       }}>
-      {active ? <Square size={15} fill="currentColor" /> : <Play size={16} />}
-      {track.title}
+      {preview ? <Square size={15} fill="currentColor" /> :
+        active ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill={owned ? "currentColor" : "none"} />}
+      <span>{track.title}</span>
     </button>
     <span>{musicTime(track.seconds)}</span>
     {owned ? <strong>In libreria</strong> :
@@ -74,7 +58,6 @@ export function MusicShop({ state, onBuy }: Props) {
   const loaded = album.tracks.length > 0;
   useEffect(() => () => player.stopPreview(), [player, album]);
   return <div className="music-shop">
-    <JukeboxHeader />
     <section className="music-album" aria-label="Album">
       <div className="music-album-info">
         <img src={album.cover} alt={`Copertina di ${album.title}`} />
@@ -83,7 +66,7 @@ export function MusicShop({ state, onBuy }: Props) {
             <select aria-label="Album" value={albumIndex} onChange={(event) => setAlbumIndex(Number(event.target.value))}>
               {MUSIC_ALBUMS.map((entry, i) => <option key={entry.id} value={i}>{entry.title}</option>)}
             </select> : <strong>{album.title}</strong>}
-          <h3>{album.artist}</h3>
+          <h2>{album.artist}</h2>
           {loaded && <span>{album.tracks.length === 1 ? "1 brano" : album.tracks.length + " brani"} · {available.length} in libreria</span>}
           {!loaded ? <span>In arrivo</span> : missing.length ?
             <button type="button" className="music-purchase" disabled={state.school.euros < remaining}
@@ -95,9 +78,9 @@ export function MusicShop({ state, onBuy }: Props) {
       </div>
       {loaded ? <div className="music-catalog">
         <div className="music-preview">
-          <span>{previewId ? "Anteprima in corso" : "Anteprime di 15 secondi"}</span>
+          <span>{previewId ? "Anteprima in corso" : missing.length ? "Anteprime di 15 secondi" : "Brani in libreria"}</span>
           <Volume2 size={16} />
-          <input type="range" min="0" max="100" aria-label="Volume delle anteprime" value={output.volume}
+          <input type="range" min="0" max="100" aria-label="Volume della musica nel negozio" value={output.volume}
             style={{ "--progress": output.volume + "%" } as CSSProperties}
             onChange={(event) => output.changeVolume(event.currentTarget.valueAsNumber)} />
           {output.volume}%
@@ -111,7 +94,7 @@ export function MusicShop({ state, onBuy }: Props) {
       </div> : <div className="music-coming">
         <Music size={25} />
         <div><strong>Singoli e album</strong>
-          <p>Qui potrai ascoltare 15 secondi di ogni brano e scegliere se acquistarlo da solo o insieme all’album.</p>
+          <p>Da qui potrai ascoltare i brani in libreria e provare gli altri per 15 secondi prima di acquistarli.</p>
         </div>
       </div>}
     </section>

@@ -104,7 +104,6 @@
   border-bottom: 1px solid var(--line-strong);
   font: 600 23px var(--font-display, inherit);
 }
-.jukebox-heading img { width: 36px; height: 37px; object-fit: cover; object-position: 26%; margin-right: 7px; }
 .jukebox-heading button, .jukebox-store svg:last-child { margin-left: auto; }
 .jukebox-current { padding: 16px 0 11px; gap: 17px; align-items: flex-start; position: relative; }
 :root[data-theme="dark"] .jukebox-current::after {
@@ -121,13 +120,12 @@
 .jukebox-current button svg { width: 24px; height: 24px; }
 .jukebox-current > img { width: 92px; height: 92px; object-fit: cover; border: 1px solid var(--ink-muted); border-radius: 7px; }
 .jukebox-current > div { flex: 1; min-width: 0; padding-top: 5px; }
-.jukebox-current strong, .jukebox-current span, .jukebox-track span {
+.jukebox-current strong, .jukebox-track span {
   display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .jukebox-current strong { font-family: var(--font-display, inherit); font-size: 25px; }
-.jukebox-current span { font-size: 16px; font-weight: 600; color: var(--accent-ink); margin-top: 5px; }
+.jukebox-current span { display: block; font-size: 16px; font-weight: 600; color: var(--accent-ink); margin-top: 5px; }
 .jukebox-empty { padding: 16px 0; font-size: 17px; }
-.jukebox-empty img { width: 100px; }
 .jukebox-range { height: 34px; font-variant-numeric: tabular-nums; justify-content: space-between; }
 .jukebox-range input, .music-preview input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent-ink); cursor: pointer; }
 :root[data-theme="dark"] :is(.jukebox-range, .music-preview) input[type="range"] {

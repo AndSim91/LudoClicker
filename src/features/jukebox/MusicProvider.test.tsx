@@ -61,9 +61,48 @@ it("apre i dettagli sul nodo e lascia entrare nel negozio solo dopo l'acquisto e
   expect(switchTab).toHaveBeenCalledWith(true);
   ui.rerender(view(true));
   expect(screen.getByRole("region", { name: "Album" })).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Piano degli Upgrade" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Jukebox delle Onde" })).toBeNull();
+  expect(node()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Potenziamenti" }));
+  expect(switchTab).toHaveBeenLastCalledWith(false);
+  ui.rerender(view());
+  expect(screen.queryByRole("region", { name: "Album" })).toBeNull();
   fireEvent.click(node()!);
   expect(screen.getByRole("dialog", { name: "Jukebox" })).toHaveTextContent("Completato");
-  expect(switchTab).toHaveBeenCalledTimes(1);
+  expect(switchTab).toHaveBeenCalledTimes(2);
+});
+
+it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima per gli altri", () => {
+  vi.useFakeTimers();
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  let state = createInitialState(1000, "Alex");
+  state.school.euros = 5000;
+  state = buyUpgrade(buyUpgrade(state, "official-supplier"), "jukebox");
+  state = buyMusic(state, "secondo", "secondo:b");
+  const buy = vi.fn();
+  render(<MusicProvider collection={state.music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <MusicShop state={state} onBuy={buy} />
+  </MusicProvider>);
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  click("Riproduci · Brano B");
+  const song = play.mock.contexts[0] as HTMLMediaElement;
+  expect(song.src).toMatch(/secondo\/b\.mp3$/);
+  song.currentTime = 23;
+  fireEvent.timeUpdate(song);
+  click("Pausa · Brano B");
+  expect(pause.mock.contexts).toContain(song);
+  click("Riprendi · Brano B");
+  expect(play.mock.contexts[1]).toBe(song);
+  expect(song.currentTime).toBe(23);
+  click("Anteprima di 15 secondi · Brano C");
+  expect(screen.getByRole("button", { name: "Ferma anteprima · Brano C" })).toBeVisible();
+  act(() => { vi.advanceTimersByTime(15_000); });
+  expect(play.mock.contexts[3]).toBe(song);
+  expect(buy).not.toHaveBeenCalled();
 });
 
 it("aggiorna solo l'album selezionato", () => {

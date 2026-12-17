@@ -25,7 +25,7 @@ export function PlayerControls() {
           style={{ "--progress": Math.min(100, 100 * elapsed / length) + "%" } as CSSProperties}
           disabled={!duration} aria-label="Posizione del brano" aria-valuetext={musicTime(elapsed)}
           onChange={(event) => player.seek(event.currentTarget.valueAsNumber)} />
-        {musicTime(length)}
+        {musicTime(Math.round(length))}
       </label>
       <div className="jukebox-transport">
         <button type="button" aria-label="Riproduzione casuale" title="Riproduzione casuale" aria-pressed={shuffle}
@@ -38,7 +38,7 @@ export function PlayerControls() {
         <button type="button" aria-label={loop} title={loop} aria-pressed={repeat !== "off"}
           onClick={() => player.cycleRepeat()}>{repeat === "one" ? <Repeat1 /> : <Repeat />}</button>
       </div>
-    </> : <div className="jukebox-empty"><img src="/assets/audio/jukebox.webp" alt="" />
+    </> : <div className="jukebox-empty">
       <strong>La tua libreria è vuota</strong>
     </div>}
     <div className="jukebox-range">
