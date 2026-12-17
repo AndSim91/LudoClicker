@@ -14,7 +14,7 @@ import { FinalServizioPhone } from "./FinalServizioPhone";
 import { participantName } from "./tournamentPresentation";
 
 function finalistProfile(athlete: TournamentParticipant) {
-  const profile = athleteProfile(formsOf(athlete), athlete.ownedContactId ?? athlete.id);
+  const profile = athleteProfile(formsOf(athlete), athlete.ownedContactId ?? athlete.id, undefined, undefined, athlete.rarity);
   return { ...profile, branch: athlete.weapon ?? profile.branch };
 }
 

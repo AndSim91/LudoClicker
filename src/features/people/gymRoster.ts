@@ -30,7 +30,7 @@ type Pool = ReturnType<typeof pool>;
 function athlete(entry: Entry, offset: number): GymAthlete {
   const { forms, training, formBranchPreferences } = entry.student;
   const id = "count" in entry.student ? `${entry.id}-${offset}` : entry.id;
-  const profile = practiceProfile(forms, id, training?.formId, formBranchPreferences);
+  const profile = practiceProfile(forms, id, training?.formId, formBranchPreferences, entry.rarity);
   return { ...profile, id, saber: trainingBlade(profile.uniform, entry.rarity, id) };
 }
 

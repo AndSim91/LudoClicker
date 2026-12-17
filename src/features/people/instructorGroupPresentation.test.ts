@@ -43,7 +43,7 @@ describe("instructor group presentation", () => {
     const entries = getInstructorTeachingEntries({ contacts, collaborators });
     expect(lessonRoster(entries, contacts, collaborators, 8)).toMatchObject([
       { id: "c", form: 1, uniform: "novice", rarity: "legendary" },
-      { id: pupil.contactId, form: 3, branch: "Staffa", rarity: "secret-legendary" },
+      { id: pupil.contactId, form: 3, branch: "Staffa", rarity: "secret-legendary", uniform: "#ef4545" },
     ]);
   });
 

@@ -1,4 +1,4 @@
-import { LUDODEX_LEGENDARIES, formatLudodexNumber } from "../../content/ludowiki";
+import { LUDODEX_LEGENDARIES, formatLudodexNumber, type LudodexLegendary } from "../../content/ludowiki";
 import type { VictoryMomentLevel } from "../../game/moments";
 import {
   getLightInflationEventDescription,
@@ -16,10 +16,14 @@ import { GAME_CONFIG } from "../../game/config";
 import type { CthulhuResult, GameState, MomentKey } from "../../game/types";
 import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS, type FoundationStar } from "../../content/constellation";
 
+/** Al termine la scena resta sul fotogramma finale fino alla chiusura. */
+export const MOMENT_DURATION_MS = 6_500;
+
 export type MomentContent =
   | { kind: "council"; kicker: string; title: string; body: string; seats: string[] }
   | {
       kind: "legendary";
+      person?: LudodexLegendary;
       kicker: string;
       title: string;
       body: string;
@@ -355,9 +359,9 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
   const secret = legendary?.kind === "secret";
   const name = legendary ? `${legendary.firstName} ${legendary.lastName}` : "Un nuovo Leggendario";
   const rarity = secret ? "Leggendario Segreto" : "Leggendario";
-  // «Ombra lunga» (concept C5, 09/10/2026): rarità e numero, il nome, la frase.
   return {
     kind: "legendary",
+    person: legendary,
     secret,
     kicker: legendary ? `${rarity} · ${formatLudodexNumber(legendary)}` : rarity,
     title: name,

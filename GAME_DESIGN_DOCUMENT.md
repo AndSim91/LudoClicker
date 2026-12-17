@@ -3315,6 +3315,9 @@ Un'unica pagina, in quest'ordine:
   ai gradi della scuola. Le preferenze guidano Forma e arma. Fino al superamento
   del Corso Y la lama è blu. Poi è gialla per i Leggendari, rossa per i
   Leggendari Segreti, blu, verde, fucsia o bianca per gli altri.
+  Quando è prevista la sottotunica colorata, i Leggendari la indossano gialla
+  e i Leggendari Segreti rossa. La regola vale anche sugli spalti, a lezione,
+  nelle finali e nelle scene speciali.
   Si passa dal primo atleta a una coppia a 25 iscritti, tre coppie a 100
   e quattro a 2.000. Ogni coppia cambia alla rastrelliera dopo 120–180 s,
   una coppia alla volta per rastrelliera. Da 1.000 iscritti le coppie a
@@ -5809,17 +5812,16 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   logo dell'Ordine e il Consiglio raggiunge i cinque settori di tutta la squadra. Dalla v93 chi
   l'aveva visto al primo collaboratore senza avere ancora il Consiglio lo
   rivede quando il Consiglio nasce;
-- **un Leggendario si unisce alla Scuola** (dal 09/10, concept C5 «Ombra
-  lunga»): ogni Leggendario alla sua prima iscrizione in assoluto. Ai lati
-  della porta della Palestra si srotolano due stendardi della scuola (quelli
-  della Palestra, lunghi il doppio e più larghi, emblema centrato); le porte
-  si aprono su luce e fumo a filo della soglia; in controluce appare la
-  sagoma (l'atleta stilizzato dei combattimenti, senza simboli sul petto),
-  accende la spada illuminata e avanza mentre la sua ombra si accorcia; prende
-  colore dai piedi alla testa e il fumo si posa a terra. Testi: «Leggendario ·
-  #005» (o «Leggendario Segreto · #014»), il nome, «Si unisce alla nostra
-  Scuola!». Oro per i Leggendari; per i Segreti oro → rosso su stendardi, lama,
-  fumo, controluce e ombra. Codice: `LegendaryArt.tsx`;
+- **un Leggendario si unisce alla Scuola** (Il Saluto, 17/12/2026).
+  Alla prima iscrizione in assoluto, tre coppie di atleti in tunica e
+  sottotunica nere alzano le lame in successione nel palazzetto. Il nuovo
+  arrivato avanza in controluce, saluta con la spada lunga e prende posizione.
+  Per i Leggendari la luce è dorata. Per i Segreti il palazzetto si oscura,
+  si accende la lama rossa e la scorta risponde al saluto. La cerimonia usa
+  una divisa da Accademico con sottotunica gialla o rossa e lascia invariati
+  i progressi tecnici dell'iscritto. Compaiono rarità, numero del Ludodex,
+  nome e «Si unisce alla nostra Scuola!». La LudoWiki riproduce la stessa
+  scena (`LegendaryArt.tsx`).
 - **Tappa 1 · il primo Torneo Scolastico** (aggiornato il 15/12/2026).
   Al primo Scolastico giocato, prima del tutorial `first-tournament`, due
   Novizi si affrontano nella sala affacciata sul porto di Genova, sotto

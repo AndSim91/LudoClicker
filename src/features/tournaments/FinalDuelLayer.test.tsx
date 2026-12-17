@@ -57,6 +57,17 @@ function result(ownedFinalist: boolean, completedAt = 70_000): TournamentResult 
 }
 
 describe("Guarda la finale (4.3)", () => {
+  it("mantiene la sottotunica gialla o rossa dei finalisti leggendari", () => {
+    document.documentElement.dataset.theme = "dark";
+    const final = result(true);
+    final.participants[0].rarity = "legendary";
+    final.participants[1].rarity = "secret-legendary";
+    const { container } = render(<FinalDuelLayer result={final} onClose={vi.fn()} />);
+    for (const color of ["#ffda37", "#ef4545"]) {
+      expect(container.querySelector(`[data-uniform="academic"] [fill="${color}"]`)).toBeInTheDocument();
+    }
+  });
+
   it("offers the final only when one of our athletes fought it", () => {
     expect(getOwnedFinal(result(true))?.a.firstName).toBe("Niccolò");
     expect(getOwnedFinal(result(false))).toBeUndefined();

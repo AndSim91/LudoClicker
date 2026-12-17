@@ -1,4 +1,5 @@
 import { BRANCH_FORM_IDS, getFormDefinition } from "../../content/forms";
+import type { GymRarity } from "../../content/gymStages";
 import { getAthleteWeapon } from "../../game/athleteStats";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { getHighestFormLevel } from "../../game/formulas";
@@ -17,22 +18,22 @@ export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };
 
 // In allenamento libero si usa la Forma più avanzata conosciuta sul primo
 // ramo preferito praticabile. Le Forme 6 e 7 sono comuni ai tre rami.
-export function practiceProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences: readonly FormBranch[] = []): AthleteProfile {
+export function practiceProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences: readonly FormBranch[] = [], rarity?: GymRarity): AthleteProfile {
   const preferred = preferences.find((branch) => BRANCH_FORM_IDS[branch]?.some((form) => forms.includes(form)));
-  if (!preferred) return athleteProfile(forms, id, course, preferences);
+  if (!preferred) return athleteProfile(forms, id, course, preferences, rarity);
   const known = forms.filter((form) => form === "form-6" || form === "form-7" || BRANCH_FORM_IDS[preferred].includes(form));
-  return { uniform: athleteUniform(forms, id, course), form: getHighestFormLevel(known) as MotionForm, branch: preferred };
+  return { uniform: athleteUniform(forms, id, course, rarity), form: getHighestFormLevel(known) as MotionForm, branch: preferred };
 }
 
 // X e Y cambiano il percorso, ma non sono Forme numeriche. A lezione prevale
 // la Forma in studio, anche quando si riparte da un altro ramo.
-export function athleteProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences?: readonly FormBranch[]): AthleteProfile {
+export function athleteProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences?: readonly FormBranch[], rarity?: GymRarity): AthleteProfile {
   const lesson = course && course !== "agonist-course" ? course : undefined;
   const studying = lesson ? getHighestFormLevel([lesson]) : 0;
   const level = studying || getHighestFormLevel([...forms]) || (course === "course-y" || forms.includes("course-y") ? 2 : 1);
   const branch = level < 3 ? undefined
     : (lesson && getFormDefinition(lesson)?.branch) ?? getAthleteWeapon(forms, preferences);
-  return { uniform: athleteUniform(forms, id, course), form: level as MotionForm, branch };
+  return { uniform: athleteUniform(forms, id, course, rarity), form: level as MotionForm, branch };
 }
 
 export { specialty } from "./athleteEquipment";
@@ -86,6 +87,10 @@ function bentArm(shoulder: Point, wrist: Point, f: 1 | -1, length: number): Arm 
   return [shoulder, [shoulder[0] + dx / 2 - dy * bend, shoulder[1] + dy / 2 + dx * bend], wrist];
 }
 
+export function leadingShoulder(x: number, f: 1 | -1, joined: boolean): Point {
+  return [x + (joined ? 6.7 : 5.5) * f, 107];
+}
+
 /** Le spalle restano fisse e i gomiti seguono i polsi anche durante lo scambio. */
 export function poseArms(x: number, f: 1 | -1, form: MotionForm, hand: Point, tip: Point, joined: boolean, special?: Specialty): Arm[] {
   if (joined && special === "staff") {
@@ -95,11 +100,11 @@ export function poseArms(x: number, f: 1 | -1, form: MotionForm, hand: Point, ti
     const k = STAFF_HAND_OFFSET / (Math.hypot(dx, dy) || 1);
     const wrist = (sign: number): Point => [hand[0] + sign * dx * k, hand[1] + sign * dy * k];
     return [
-      bentArm([x + 6.7 * f, 107], wrist(1), f, FORM_MOTION[form].arm),
+      bentArm(leadingShoulder(x, f, true), wrist(1), f, FORM_MOTION[form].arm),
       bentArm([x - 5.5 * f, 107], wrist(-1), f, form === 3 ? 10.3 : 11),
     ];
   }
-  const front = bentArm([x + (joined ? 6.7 : 5.5) * f, 107], hand, f, FORM_MOTION[form].arm);
+  const front = bentArm(leadingShoulder(x, f, joined), hand, f, FORM_MOTION[form].arm);
   if (!joined) return [front];
   const dx = tip[0] - hand[0];
   const dy = tip[1] - hand[1];

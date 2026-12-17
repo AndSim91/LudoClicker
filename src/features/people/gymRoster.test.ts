@@ -39,7 +39,7 @@ describe("gym roster", () => {
       formBranchPreferences: ["Doppia spada corta", "Staffa", "Spada Lunga"],
     }], [], 2);
     expect(seats.map((seat) => seat(0))).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: "student", form: 3, branch: "Staffa", saber: "#ffd166" }),
+      expect.objectContaining({ id: "student", form: 3, branch: "Staffa", saber: "#ffd166", uniform: "#ffda37" }),
       expect.objectContaining({ id: "other", uniform: "novice", saber: "#6fb6ff" }),
     ]));
     expect(seats.map((seat) => seat(1))).toEqual(seats.map((seat) => seat(0)));
@@ -51,8 +51,10 @@ describe("gym roster", () => {
     const training = { formId: "course-y" as const, startedAt: 1, completesAt: 10 };
     const before = gymRoster([student, { ...secret, training }], [], [], 2);
     expect(before.map((seat) => seat(0).saber)).toEqual(["#6fb6ff", "#6fb6ff"]);
+    expect(before.map((seat) => seat(0).uniform)).toEqual(["novice", "initiate"]);
     const after = gymRoster([{ ...student, forms: ["course-y"] }, { ...secret, forms: ["course-y"] }], [], [], 2);
     expect(after.map((seat) => seat(0).saber)).toEqual(["#ff6b6b", "#ffd166"]);
+    expect(after.map((seat) => seat(0).uniform)).toEqual(["#ef4545", "#ffda37"]);
   });
 
   it("only gives ordinary academics blue, green, fuchsia or white", () => {

@@ -1,5 +1,6 @@
 import type { GymRarity } from "../../content/gymStages";
 import type { GameState } from "../../game/types";
+import { isSecretLegendaryId } from "../../game/legendaryAvailability";
 import { getTrainingPhase } from "../../game/teacherTrainingFlow";
 import { athleteProfile, type AthleteProfile } from "./athleteMotion";
 import type { InstructorTeachingEntry } from "./instructorGroupPresentation";
@@ -30,9 +31,10 @@ export function lessonRoster(
     const id = entry.contactId ?? entry.id;
     const contact = members.get(id);
     const staff = entry.contactId ? collaborators.find(c => c.id === entry.id) : undefined;
-    const rarity = contact?.secretLegendaryId ? "secret-legendary" : contact?.rarity ?? staff?.rarity ?? "common";
+    const secret = contact?.secretLegendaryId || isSecretLegendaryId(staff?.specialProfileId);
+    const rarity = secret ? "secret-legendary" : contact?.rarity ?? staff?.rarity ?? "common";
     const preferences = staff?.formBranchPreferences ?? contact?.formBranchPreferences;
-    const profile = athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences);
+    const profile = athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences, rarity);
     pupils.push({ ...profile, id, rarity });
   }
   return pupils;

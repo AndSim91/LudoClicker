@@ -1,8 +1,12 @@
+import type { GymRarity } from "../../content/gymStages";
 import type { FormId, TrainingCourseId } from "../../game/types";
 
-// I colori delle sottotuniche del saluto sul porto. La lama ha una palette indipendente.
-export const TUNICS = ["#32b87c", "#ef4545", "#ffda37", "#ff892b", "#45cdff"] as const;
-export type AthleteUniform = "novice" | "initiate" | typeof TUNICS[number];
+const RED = "#ef4545";
+const YELLOW = "#ffda37";
+export const TUNICS = ["#32b87c", RED, YELLOW, "#ff892b", "#45cdff"] as const;
+// Riservata alla scorta del Saluto. Non partecipa al sorteggio degli Accademici.
+export const SALUTE_BLACK = "#0f1015";
+export type AthleteUniform = "novice" | "initiate" | typeof TUNICS[number] | typeof SALUTE_BLACK;
 
 export function athleteRank(forms: readonly FormId[], course?: TrainingCourseId) {
   // Le Forme sono già conseguite. Durante Y si è ancora Iniziati, superato Y si è Accademici.
@@ -15,9 +19,11 @@ export function athleteRank(forms: readonly FormId[], course?: TrainingCourseId)
   return "novice";
 }
 
-export function athleteUniform(forms: readonly FormId[], id: string, course?: TrainingCourseId): AthleteUniform {
+export function athleteUniform(forms: readonly FormId[], id: string, course?: TrainingCourseId, rarity?: GymRarity): AthleteUniform {
   const rank = athleteRank(forms, course);
   if (rank !== "academic") return rank;
+  if (rarity === "secret-legendary") return RED;
+  if (rarity === "legendary") return YELLOW;
   // Colore stabile anche rivedendo la finale. Nessuna estrazione dalla partita.
   let index = 0;
   for (const char of id) index = (index * 31 + char.charCodeAt(0)) % TUNICS.length;

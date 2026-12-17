@@ -13,10 +13,9 @@ import { SocialArt } from "./SocialArt";
 import { SuperbaArt } from "./SuperbaArt";
 import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
 import { TAPPA_ONE_DURATION_MS, TappaOneArt } from "./TappaOneArt";
-import { COUNCIL_SEATS, describeMoment, type MomentContent } from "./momentContent";
+import { COUNCIL_SEATS, describeMoment, MOMENT_DURATION_MS, type MomentContent } from "./momentContent";
 
-/** How long a moment's animation lasts; then it stays still until the player closes it. */
-export const MOMENT_DURATION_MS = 6_500;
+export { MOMENT_DURATION_MS };
 
 export { FINALE_DURATION_MS } from "./endingSequence";
 
@@ -76,7 +75,7 @@ const SECTORS = Array.from({ length: 5 }, (_, index) => {
 });
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
-function MomentArt({ content }: { content: TimedContent }) {
+function MomentArt({ content, finished }: { content: TimedContent; finished: boolean }) {
   if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} />;
   if (content.kind === "council") {
     const seats = getCouncilSeats(COUNCIL_SEATS);
@@ -123,7 +122,7 @@ function MomentArt({ content }: { content: TimedContent }) {
       </svg>
     );
   }
-  if (content.kind === "legendary") return <LegendaryArt />;
+  if (content.kind === "legendary") return <LegendaryArt content={content} finished={finished} />;
   if (content.kind === "inflation") {
     return (
       <div className="moment-art moment-decree" aria-hidden="true">
@@ -265,7 +264,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       aria-labelledby="moment-title"
       aria-describedby="moment-body"
     >
-      <MomentArt content={content} />
+      <MomentArt content={content} finished={finished} />
       <div className="moment-card">
         <span className="moment-progress" aria-hidden="true"><span /></span>
         <div className="moment-heading">

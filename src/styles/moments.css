@@ -272,127 +272,104 @@
   .moment-council .moment-council-emblem { opacity: 1; }
 }
 
-/*
- * Legendary «Ombra lunga» (concept C5, 09/10/2026; LegendaryArt.tsx). Units are
- * cqw of the scene (100 × 54). Timeline: banners 0 s, doors and smoke at the
- * threshold 0.7 s, silhouette 2.1 s, blade 2.8 s, walk 3.2 s, colour 4.4 s,
- * texts 4.8 s. Gold for a Leggendario, red for a Leggendario Segreto.
- */
-.moment-legendary-art {
-  --lg-accent: #f0b85a;
-  --lg-saber: #f5b700;
-  --lg-smoke: rgb(236 228 210 / 70%);
-  --lg-light: rgb(240 184 90 / 55%);
-  --lg-shadow: rgb(0 0 0 / 70%);
-  --lg-ink: #021e33;
-  --lg-foam: #fbf1dc;
-  position: relative;
-  container-type: inline-size;
+/* Il Saluto. Scena e titoli condividono l'inquadratura 8:5. */
+:root[data-theme="dark"] .moment-layer.is-legendary {
+  --lg-width: min(100vw, 160dvh);
+  --lg-unit: calc(var(--lg-width) / 1280);
+  --lg-hot: #ffad38;
+  --lg-rim: #fff0b0;
+  --moment-accent: #ffd166;
+  padding: 0;
+  gap: 0;
+  grid-template: 1fr / 1fr;
+  background: #020916;
+  overflow: clip;
 }
-.moment-layer.is-secret .moment-legendary-art {
-  --lg-accent: #e25a4d;
-  --lg-saber: #e5322d;
-  --lg-smoke: rgb(255 200 188 / 64%);
-  --lg-light: rgb(255 120 100 / 50%);
-  --lg-shadow: rgb(130 14 4 / 75%);
+:root[data-theme="dark"] .moment-layer.is-legendary.is-secret {
+  --lg-hot: #ff3e34;
+  --lg-rim: #ffbca4;
+  --moment-accent: #ff6b6b;
 }
-:root[data-theme="dark"] .moment-legendary-art {
-  width: min(660px, 92vw);
+:root[data-theme="dark"] .moment-layer.is-legendary .moment-art {
+  grid-area: 1 / 1;
+  width: var(--lg-width);
   height: auto;
   max-height: none;
-  aspect-ratio: 100 / 54;
-  align-self: end;
+  align-self: center;
+  --kit-edge: #8c8690;
+  --kit-light: var(--lg-rim);
+  mask-image: radial-gradient(ellipse 75% 90% at 50% 47%, #000 40%, #000b 74%, transparent 100%);
 }
-.moment-legendary-art > * { position: absolute; }
-.lg-defs { position: absolute; }
-
-.lg-banner { top: 3cqw; width: 14cqw; height: auto; transform-origin: top; z-index: 1; }
-.lg-banner.is-left { left: 21cqw; }
-.lg-banner.is-right { right: 21cqw; }
-.lg-banner path { fill: #0a1f33; stroke: var(--lg-accent); stroke-width: 2; stroke-linejoin: round; }
-.lg-emblem-red { display: none; }
-.moment-layer.is-secret .lg-emblem-red { display: inline; }
-.moment-layer.is-secret .lg-emblem-gold { display: none; }
-
-.lg-frame { left: 37cqw; top: 3cqw; width: 26cqw; height: 37cqw; box-sizing: border-box; overflow: hidden; border: 0.7cqw solid #0d3a57; border-bottom: 0; border-radius: 0.6cqw 0.6cqw 0 0; background: #031a2b; z-index: 2; }
-.lg-light { position: absolute; inset: -20%; background: radial-gradient(ellipse at 50% 70%, rgb(255 238 200 / 95%), var(--lg-light) 38%, transparent 72%); opacity: 0.6; }
-.lg-floor { left: 12cqw; right: 12cqw; top: 40cqw; height: 0.4cqw; background: linear-gradient(90deg, transparent, rgb(108 211 214 / 40%), transparent); z-index: 2; }
-.lg-shadow { left: 50%; top: 40cqw; width: 14cqw; height: 19cqw; margin-left: -7cqw; transform-origin: 50% 0; transform: scaleY(0.18); background: linear-gradient(to bottom, var(--lg-shadow), transparent); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%); z-index: 2; }
-
-.lg-figure { left: 50%; bottom: 10.5cqw; width: 17cqw; height: 27cqw; margin-left: -8.5cqw; z-index: 3; }
-.lg-walk { position: absolute; inset: 0; transform-origin: 50% 100%; }
-.lg-walk svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lg-walk path, .lg-walk line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.lg-lit-under circle { fill: var(--lg-ink); }
-.lg-lit-under path { stroke: var(--lg-ink); stroke-width: 9; }
-.lg-lit-top circle { fill: var(--lg-foam); }
-.lg-lit-top path { stroke: var(--lg-foam); stroke-width: 5; }
-.lg-shade-under circle { fill: rgb(255 226 170 / 55%); }
-.lg-shade-under path { stroke: rgb(255 226 170 / 55%); stroke-width: 9.5; }
-.lg-shade-top circle { fill: var(--lg-ink); }
-.lg-shade-top path { stroke: var(--lg-ink); stroke-width: 6; }
-.lg-shade { clip-path: inset(0 0 100% 0); }
-.lg-step-1 { opacity: 0; }
-.lg-saber .sport-glow path { stroke-dasharray: 42; stroke-dashoffset: 0; }
-
-/* The smoke: a bank flush with the threshold inside the doorway, under the doors. */
-.lg-doorway { left: 37.7cqw; top: 3.7cqw; width: 24.6cqw; height: 36.3cqw; overflow: hidden; z-index: 4; }
-.lg-doors { z-index: 5; }
-.lg-bank {
-  position: absolute; left: -15%; right: -15%; bottom: 0; height: 100%; transform: translateY(74%);
-  background:
-    radial-gradient(34% 12% at 18% 14%, var(--lg-smoke), transparent),
-    radial-gradient(34% 12% at 52% 10%, var(--lg-smoke), transparent),
-    radial-gradient(34% 12% at 84% 15%, var(--lg-smoke), transparent),
-    linear-gradient(to top, var(--lg-smoke) 0 55%, transparent 88%);
+.lg-escort {
+  --kit-light: #99c2d6;
+  --kit-edge: #697081;
 }
-.lg-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(180deg, #0f4a6b, #0a3550); box-shadow: inset 0 0 0 0.3cqw #06263b; }
-.lg-door::after { content: ""; position: absolute; top: 18%; width: 32%; height: 22%; border-radius: 0.4cqw; background: rgb(255 236 190 / 28%); }
-.lg-door.is-left { left: 0; transform: translateX(-102%); }
-.lg-door.is-left::after { right: 18%; }
-.lg-door.is-right { right: 0; transform: translateX(102%); }
-.lg-door.is-right::after { left: 18%; }
-.lg-smoke { inset: 0; z-index: 4; pointer-events: none; }
-.lg-puff { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--lg-smoke), transparent); opacity: 0.5; }
+.lg-escort .sport-glow { filter: drop-shadow(0 0 2px currentColor); }
+.lg-arrival .sport-glow { filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor); }
+.lg-arrival .sport-glow path:nth-child(2) { stroke: #ffc424; }
+.is-secret .lg-arrival .sport-glow path:nth-child(2) { stroke: #ff2526; }
 
-.lg-banner.is-left { animation: lg-unroll 0.6s ease-out both; }
-.lg-banner.is-right { animation: lg-unroll 0.6s ease-out 0.15s both; }
-.lg-door { animation: lg-door 1s ease-in-out 0.7s both; }
-.lg-light { animation: lg-light 4.4s ease-out 0.7s both; }
-.lg-bank { animation: lg-bank 2.7s ease-in-out both; }
-.lg-puff { animation: lg-puff 2.6s ease-out 1.5s both; }
-.lg-figure { animation: moment-fade 0.4s ease-out 2.1s both; }
-.lg-shadow { animation: lg-shadow 2.4s ease-out 2.1s both; }
-.lg-saber .sport-glow path { animation: lg-ignite 0.3s ease-out 2.8s both; }
-.lg-walk { animation: lg-walk 1.3s ease-out 3.2s both; }
-.lg-step-0 { animation: lg-step-0 0.33s steps(1) 3.2s 4 both; }
-.lg-step-1 { animation: lg-step-1 0.33s steps(1) 3.2s 4 both; }
-.lg-shade { animation: lg-colour 0.9s ease-in-out 4.4s both; }
-:root[data-theme="dark"] .moment-layer.is-legendary .moment-title { animation-delay: 4.8s; }
-:root[data-theme="dark"] .moment-layer.is-legendary .moment-kicker { animation-delay: 4.9s; }
-:root[data-theme="dark"] .moment-layer.is-legendary .moment-body { animation-delay: 5.1s; }
-
-@keyframes lg-unroll { from { transform: scaleY(0); } }
-@keyframes lg-door { from { transform: none; } }
-@keyframes lg-light { 0% { opacity: 0; } 20%, 80% { opacity: 1; } }
-@keyframes lg-bank { 0%, 70% { transform: translateY(42%); } }
-@keyframes lg-puff {
-  0% { opacity: 0; transform: translate(var(--puff-x), var(--puff-y)) scale(0.25); }
-  25% { opacity: 0.9; transform: translate(var(--puff-x), var(--puff-y)) scale(0.5); }
+:root[data-theme="dark"] .is-legendary .moment-card {
+  grid-area: 1 / 1;
+  width: var(--lg-width);
+  align-self: center;
+  z-index: 1;
 }
-@keyframes lg-shadow {
-  0% { opacity: 0; transform: scaleX(0.55) scaleY(1); }
-  20%, 45% { opacity: 1; transform: scaleX(0.55) scaleY(1); }
+:root[data-theme="dark"] .is-legendary .moment-heading,
+:root[data-theme="dark"] .is-legendary .moment-body {
+  position: relative;
+  top: calc(285 * var(--lg-unit));
 }
-@keyframes lg-ignite { from { stroke-dashoffset: 42; } }
-@keyframes lg-walk { from { transform: translateY(-3.5cqw) scale(0.5); } }
-@keyframes lg-step-0 { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes lg-step-1 { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes lg-colour { from { clip-path: inset(0); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .moment-legendary-art, .moment-legendary-art * { animation: none !important; }
+:root[data-theme="dark"] .is-legendary .moment-kicker {
+  display: flex;
+  gap: calc(22 * var(--lg-unit));
+  justify-content: center;
+  align-items: center;
+  line-height: 1.15;
+  font: 700 max(12px, 25 * var(--lg-unit))/1.15 var(--font-display);
+  letter-spacing: calc(3.9 * var(--lg-unit));
+  color: var(--lg-rim);
+  animation-delay: 4.65s;
 }
+:root[data-theme="dark"] .is-legendary .moment-kicker::before,
+:root[data-theme="dark"] .is-legendary .moment-kicker::after {
+  content: "";
+  width: calc(166 * var(--lg-unit));
+  height: max(1px, 1.7 * var(--lg-unit));
+  background: linear-gradient(90deg, transparent, var(--moment-accent));
+}
+:root[data-theme="dark"] .is-legendary .moment-kicker::after { transform: scaleX(-1); }
+:root[data-theme="dark"] .is-legendary .moment-title {
+  margin-top: calc(11 * var(--lg-unit));
+  font-size: max(23px, 76 * var(--lg-unit));
+  color: var(--moment-accent);
+  background: linear-gradient(#fff0d6, var(--moment-accent) 60%, var(--lg-hot));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--lg-hot) 48%, transparent));
+  animation: moment-text .58s ease-out 4.72s both;
+}
+:root[data-theme="dark"] .is-legendary .moment-body {
+  margin-top: calc(12 * var(--lg-unit));
+  color: #c8dce2;
+  font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
+  animation-delay: 5s;
+}
+:root[data-theme="dark"] .is-legendary .moment-actions {
+  top: max(10px, min(24px, 3dvh));
+  right: max(12px, min(28px, 3vw));
+}
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="dark"] .moment-layer.is-legendary .moment-art {
+    mask-image: linear-gradient(transparent, black 7%, black 70%, transparent);
+  }
+  :root[data-theme="dark"] .is-legendary .moment-heading,
+  :root[data-theme="dark"] .is-legendary .moment-body { top: calc(24vw + 26px); }
+  :root[data-theme="dark"] .is-legendary .moment-title { font-size: 7.7vw; }
+  :root[data-theme="dark"] .is-legendary .moment-kicker { font-size: max(12px, 3.2vw); }
+  :root[data-theme="dark"] .is-legendary .moment-body { font-size: max(15px, 3.9vw); }
+}
+:root[data-theme="dark"] .is-legendary.is-finished .moment-card * { animation: none; }
 
 /* Superba and others reuse these. */
 @keyframes moment-pillar { from { opacity: 0; transform: scaleY(0); } }

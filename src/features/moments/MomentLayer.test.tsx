@@ -27,6 +27,9 @@ describe("MomentLayer", () => {
     expect(dialog).toBeVisible();
     expect(screen.getByText("Leggendario · #002")).toBeVisible();
     expect(screen.getByText("Si unisce alla nostra Scuola!")).toBeVisible();
+    expect(dialog.querySelector('.lg-arrival [data-uniform="academic"] [fill="#ffda37"]')).toBeInTheDocument();
+    expect(dialog.querySelector('.lg-arrival [data-joined="true"]')).toBeInTheDocument();
+    expect(dialog.querySelector(".lg-arrival .sport-light")).toHaveAttribute("color", "#ffd166");
     // While it plays a click on the scene does nothing; «Salta» and Esc close it.
     fireEvent.click(dialog);
     expect(onDismiss).not.toHaveBeenCalled();
@@ -43,14 +46,20 @@ describe("MomentLayer", () => {
     expect(onDismiss).toHaveBeenCalledTimes(4);
   });
 
-  it("plays «Ombra lunga» for a Leggendario Segreto, with its fixed Ludodex number", () => {
+  it("accoglie il Leggendario Segreto con il Saluto, il numero del Ludodex e sei atleti in nero", () => {
     const { container } = render(
       <MomentLayer state={createInitialState(1_000, "Verifica UI")} momentKey="legendary:pietro-scarica" onDismiss={vi.fn()} />,
     );
     expect(screen.getByRole("dialog", { name: "Pietro Scarica" })).toHaveClass("is-secret");
     expect(screen.getByText("Leggendario Segreto · #014")).toBeVisible();
-    expect(container.querySelectorAll(".lg-banner")).toHaveLength(2);
-    expect(container.querySelector(".lg-saber")).toBeInTheDocument();
+    expect(container.querySelectorAll(".lg-escort")).toHaveLength(6);
+    for (const guard of container.querySelectorAll(".lg-escort")) {
+      expect(guard.querySelectorAll('[data-uniform="academic"] [fill="#0f1015"]')).toHaveLength(2);
+      expect(guard.querySelector(".sport-light")).toBeInTheDocument();
+    }
+    expect(container.querySelector('.lg-arrival [data-uniform="academic"] [fill="#ef4545"]')).toBeInTheDocument();
+    expect(container.querySelector(".lg-arrival .sport-light")).toHaveAttribute("color", "#ff6b6b");
+    expect(container.querySelector(".lg-arrival [data-joined]")).toBeNull();
   });
 
   it("opens the Chronicles door: six nameless figures, and the key in the Outlook notice", () => {

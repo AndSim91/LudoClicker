@@ -22,9 +22,10 @@ interface LightProps {
   twoHands?: boolean;
   turns?: number;
   turning?: boolean;
+  gripBands?: boolean;
 }
 
-function Hilt({ kind, color, off, held, twoHands }: LightProps) {
+function Hilt({ kind, color, off, held, twoHands, gripBands }: LightProps) {
   const front = HILT_FRONT[kind];
   const rear = kind === "long" ? LONG_HAND_OFFSET + 4 : front;
   const staff = kind === "staff";
@@ -34,6 +35,10 @@ function Hilt({ kind, color, off, held, twoHands }: LightProps) {
       <path d={`M-1.6 ${1 - front}h3.2 M-1.6 ${rear - 1}h3.2`} stroke={off ? "#788190" : color} strokeWidth="1.35" />
       {staff && <path d="M-1.6 -5h3.2" stroke="#edf9ff" strokeWidth=".85" />}
       {kind === "long" && <rect x="-2.35" y={-front - .3} width="4.7" height="1" rx=".45" fill="#d2e0e6" />}
+      {gripBands && kind === "long" && !twoHands && (
+        <path d="M-1.32 3.54l2.64 -.18M-1.32 4.64l2.64 -.18M-1.32 5.74l2.64 -.18M-1.32 6.84l2.64 -.18"
+          fill="none" stroke="#667887" strokeWidth=".38" />
+      )}
       {held && (staff && twoHands ? (
         <g data-staff-hands="2" fill="#021e33" stroke="var(--kit-light, #8198a8)" strokeWidth=".55">
           <circle className="athlete-hand" cy={-STAFF_HAND_OFFSET} r="2.7" />
@@ -50,7 +55,7 @@ function Hilt({ kind, color, off, held, twoHands }: LightProps) {
 }
 
 /** Perno sulla mano anteriore o al centro del bastone. */
-export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true }: LightProps & {
+export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true, gripBands }: LightProps & {
   x: number; y: number; angle: number; extent?: number;
 }) {
   const staff = kind === "staff";
@@ -61,7 +66,7 @@ export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, t
         style={staff ? { transform: `rotate(${turns * 180}deg)` } : undefined}>
         {glow}
         {staff && !off && <g transform="rotate(180)">{glow}</g>}
-        <Hilt {...{ kind, color, off, held, twoHands }} />
+        <Hilt {...{ kind, color, off, held, twoHands, gripBands }} />
       </g>
     </g>
   );

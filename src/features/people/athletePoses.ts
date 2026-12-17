@@ -3,6 +3,7 @@ import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } f
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
 import { typeAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
+import { raiseBlade } from "./raiseBlade";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
 
@@ -132,6 +133,7 @@ export const POSES = {
   typeAtDesk,
   stance: athletePose,
   halfLunge,
+  raiseBlade,
   readyGuard,
   result: bodyShape,
   recovery: acrobatics,
