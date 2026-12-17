@@ -22,6 +22,22 @@ function august() {
 }
 
 describe("PlanningLayer", () => {
+  it("keeps the same planning window and keyboard focus when switching between grades and plan", () => {
+    const onConfirm = vi.fn();
+    render(<PlanningLayer state={august()} now={0} onConfirm={onConfirm} />);
+    const dialog = screen.getByRole("dialog", { name: "Pianificazione delle Onde" });
+    const grades = screen.getByRole("tab", { name: "Pagella", selected: true });
+    const plan = screen.getByRole("tab", { name: "Pianificazione" });
+    fireEvent.keyDown(grades, { key: "ArrowRight" });
+    expect(plan).toHaveFocus();
+    expect(screen.getByRole("dialog")).toBe(dialog);
+    expect(screen.getByRole("button", { name: "Conferma il piano" })).toBeVisible();
+    fireEvent.keyDown(plan, { key: "Home" });
+    expect(grades).toHaveFocus();
+    expect(screen.getByText("Iscrizioni")).toBeVisible();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("shows the pagella, then the plan, and confirms what was planned", () => {
     const onConfirm = vi.fn();
     render(<PlanningLayer state={august()} now={0} onConfirm={onConfirm} />);

@@ -1,7 +1,10 @@
+import { Swords } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { AnnualReport } from "../../game/types";
-import { JulyPagella } from "./PagellaPage";
+import { formatStat } from "../../shared/formatters";
+import { moveAnnualTab } from "./annualTabs";
+import { PagellaPage } from "./PagellaPage";
 import type { PlanningToggle } from "./ReviewWindow";
 import { useSharedFit } from "./useSharedFit";
 
@@ -38,6 +41,7 @@ export function AnnualWindow({
   }
   const page = Math.min(forcedPage ?? index, pages.length - 1);
   const last = page === pages.length - 1;
+  const missed = report?.cancelledTrials;
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { pageRef.current?.scrollTo?.({ top: 0 }); }, [page]);
@@ -52,10 +56,6 @@ export function AnnualWindow({
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [pages.length]);
-
-  if (report && !last) {
-    return <JulyPagella report={report} planningToggle={planningToggle} onSelect={setIndex} />;
-  }
 
   return (
     <div className="annual-layer" role="dialog" aria-modal="true" aria-labelledby="annual-title">
@@ -85,33 +85,52 @@ export function AnnualWindow({
               <span className="annual-pause">Gioco in pausa</span>
             </div>
           </div>
-          <div className="annual-tabs" role="tablist">
+          <div className="annual-tabs" role="tablist" aria-label={title}
+            onKeyDown={forcedPage === undefined ? (event) => moveAnnualTab(event, page, setIndex) : undefined}>
             {pages.map((entry, position) => (
               <button
                 key={entry}
                 type="button"
                 role="tab"
                 aria-selected={position === page}
+                tabIndex={position === page ? 0 : -1}
                 onClick={() => setIndex(position)}
               >
-                <span className="n">{position + 1}</span>{entry}
+                <span className="n" aria-hidden="true">{position + 1}</span>{entry}
               </button>
             ))}
           </div>
         </header>
         <div ref={pageRef} className="annual-page" role="tabpanel" aria-label={pages[page]}>
-          {children}
+          {report && !last ? <PagellaPage report={report} /> : children}
         </div>
         <footer className="annual-nav">
-          <button type="button" className="prev" disabled={page === 0 || forcedPage !== undefined} onClick={() => setIndex(page - 1)}>
-            ‹ Indietro
-          </button>
+          {last ? (
+            <button type="button" className="prev" disabled={page === 0 || forcedPage !== undefined} onClick={() => setIndex(page - 1)}>
+              ‹ Indietro
+            </button>
+          ) : (
+            <span className="annual-missed">
+              {missed ? (
+                <>
+                  <Swords size={16} />
+                  {formatStat(missed)} {missed === 1 ? "prova annullata" : "prove annullate"} per mancanza di spade.
+                </>
+              ) : null}
+            </span>
+          )}
           <span className="annual-dots" aria-hidden="true">
             {pages.map((entry, position) => <i key={entry} className={position === page ? "on" : undefined} />)}
           </span>
-          <button type="button" className="next is-final" data-tutorial-region="planning-confirm" disabled={finalDisabled} onClick={onFinal}>
-            {finalLabel}
-          </button>
+          {last ? (
+            <button key="confirm" type="button" className="next is-final" data-tutorial-region="planning-confirm" disabled={finalDisabled} onClick={onFinal}>
+              {finalLabel}
+            </button>
+          ) : (
+            <button key="plan" type="button" className="next is-final" onClick={() => setIndex(page + 1)}>
+              Pianifica il nuovo anno <span aria-hidden="true">›</span>
+            </button>
+          )}
         </footer>
       </section>
     </div>

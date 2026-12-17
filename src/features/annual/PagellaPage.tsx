@@ -1,6 +1,5 @@
 import {
-  ArrowRight, CalendarDays, ChevronDown, Coins, FileText, GraduationCap, Info,
-  Layers, RefreshCw, Swords, Trophy, UsersRound,
+  ArrowRight, ChevronDown, Coins, GraduationCap, Info, Layers, RefreshCw, Trophy, UsersRound,
 } from "lucide-react";
 import type { SyntheticEvent } from "react";
 
@@ -9,7 +8,7 @@ import { ANNUAL_SUBJECT_LABELS } from "../../game/annualReport";
 import { getGameMonthName } from "../../game/calendar";
 import type { AnnualHighlight, AnnualPlacement, AnnualReport, AnnualSubject } from "../../game/types";
 import { formatStat, formatVote, formatWholeCurrency } from "../../shared/formatters";
-import { ReviewWindow, type PlanningToggle } from "./ReviewWindow";
+import "../../styles/pagella.css";
 
 const SUBJECT_ICONS = {
   enrollment: UsersRound, loyalty: RefreshCw, teaching: GraduationCap,
@@ -59,7 +58,7 @@ function Highlight({ highlight }: { highlight: AnnualHighlight }) {
     </span>
   );
   return (
-    <div className="review-highlight" data-tutorial-region="planning-highlight">
+    <div className="annual-box review-highlight" data-tutorial-region="planning-highlight">
       {more ? (
         <details onToggle={revealDetails}>
           <summary>{banner}</summary>
@@ -78,9 +77,9 @@ function yearLabel(year: number) {
 export function PagellaPage({ report }: { report: AnnualReport }) {
   const compare = Boolean(report.previousNumbers || report.previousGrades);
   return (
-    <>
+    <div className="annual-pagella">
       {report.highlight && <Highlight highlight={report.highlight} />}
-      <div className={`review-grades${compare ? " has-previous" : ""}`} data-tutorial-region="planning-grades">
+      <div className={`annual-box review-grades${compare ? " has-previous" : ""}`} data-tutorial-region="planning-grades">
         <div className="review-row review-labels">
           <span>Materia</span>
           {compare && <span>{yearLabel(report.schoolYear - 1)}</span>}
@@ -125,36 +124,6 @@ export function PagellaPage({ report }: { report: AnnualReport }) {
         <p>La scala va da A (massimo) a E (minimo). Il confronto vale solo con l’anno precedente della stessa scuola.
           Apri una materia per vedere i dati e i criteri. Un trattino indica un dato non disponibile.</p>
       </details>
-    </>
-  );
-}
-
-export function JulyPagella({ report, planningToggle, onSelect }: {
-  report: AnnualReport;
-  planningToggle?: PlanningToggle;
-  onSelect: (index: number) => void;
-}) {
-  const missed = report.cancelledTrials;
-  return (
-    <div className="annual-layer is-review" role="dialog" aria-modal="true" aria-labelledby="annual-title">
-      <ReviewWindow
-        title="Pagella"
-        subtitle={report.schoolYear ? `Anno scolastico ${report.schoolYear}` : "Anno iniziale · Gennaio – Luglio"}
-        tabs={[{ label: "Pagella", icon: FileText }, { label: "Pianificazione", icon: CalendarDays }]}
-        active={0} onSelect={onSelect} planningToggle={planningToggle}
-        footer={<>
-          {missed ? (
-            <span className="review-warning"><Swords />
-              {formatStat(missed)} {missed === 1 ? "prova annullata" : "prove annullate"} per mancanza di spade.
-            </span>
-          ) : null}
-          <button type="button" className="review-primary" onClick={() => onSelect(1)}>
-            Pianifica il nuovo anno <ArrowRight />
-          </button>
-        </>}
-      >
-        <PagellaPage report={report} />
-      </ReviewWindow>
     </div>
   );
 }
