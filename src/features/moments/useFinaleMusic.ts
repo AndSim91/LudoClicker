@@ -1,22 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { STORAGE_KEYS } from "../../shared/storageKeys";
+import { useLayoutEffect, useRef, useState } from "react";
+import { CREDITS_TRACK } from "../../content/musicCatalog";
+import { useOptionalMusic } from "../jukebox/usePlayback";
+import { applyVolume, useMusicOutput } from "../jukebox/musicOutput";
 import { FINALE_DURATION_MS } from "./endingSequence";
 
 type Phase = "salute" | "loading" | "playing" | "paused" | "silent";
-const DEFAULT_VOLUME = 40;
-
-function readVolume() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.creditsVolume);
-    if (saved && /^\d+$/.test(saved) && Number(saved) <= 100) return Number(saved);
-  } catch { /* Il browser può bloccare la memoria locale. */ }
-  return DEFAULT_VOLUME;
-}
-
-function applyVolume(audio: HTMLAudioElement, volume: number) {
-  audio.muted = volume === 0;
-  audio.volume = volume / 100;
-}
 
 // Le animazioni CSS procedono da sole tra due eventi del lettore. Riallinearle
 // dopo buffering, salti o ritorno in scheda evita di ridisegnare React a ogni fotogramma.
@@ -39,17 +27,16 @@ export function useFinaleMusic() {
   const track = useRef<HTMLAudioElement>(null);
   const [phase, setPhase] = useState<Phase>("salute");
   const [finished, setFinished] = useState(false);
-  const [volume, setVolume] = useState(readVolume);
-
-  function changeVolume(value: number) {
-    if (track.current) applyVolume(track.current, value);
-    setVolume(value);
-    try {
-      localStorage.setItem(STORAGE_KEYS.creditsVolume, String(value));
-    } catch { /* Il volume resta valido per questa riproduzione. */ }
-  }
+  const music = useOptionalMusic();
+  const standalone = useMusicOutput(true);
+  const { volume, changeVolume } = music?.output ?? standalone;
+  const jukebox = music?.player;
+  useLayoutEffect(() => {
+    if (track.current) applyVolume(track.current, volume);
+  }, [volume]);
 
   function play() {
+    jukebox?.finishFade();
     const audio = track.current;
     if (!audio?.canPlayType("audio/mpeg")) {
       setPhase("silent");
@@ -58,7 +45,7 @@ export function useFinaleMusic() {
     // La prima riproduzione parte dal clic su «Avanti», anche sui browser mobili.
     applyVolume(audio, volume);
     setPhase("loading");
-    if (!audio.src) audio.src = "/assets/audio/a-story-of-ludoclicker.mp3";
+    if (!audio.src) audio.src = CREDITS_TRACK.src;
     void audio.play().catch(() => setPhase("silent"));
   }
 
@@ -103,12 +90,14 @@ export function useFinaleMusic() {
     };
   }, [phase, finished]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const audio = track.current;
+    jukebox?.suspend();
     return () => {
       if (audio?.src) audio.pause();
+      jukebox?.resume();
     };
-  }, []);
+  }, [jukebox]);
 
   // Il lettore resta montato attraverso il saluto e i titoli.
   const player = {

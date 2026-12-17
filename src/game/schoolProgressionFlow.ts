@@ -184,6 +184,7 @@ export function foundSchool(
     // Corso X and «Il tempo è denaro» stay for the whole career (Andrea, 14/10),
     // with the game speed the player had chosen.
     upgrades: { ...fresh.upgrades, ...getPermanentUpgradeLevels(state.upgrades) },
+    music: state.music,
     automation: state.automation.gameSpeed === undefined
       ? fresh.automation
       : { ...fresh.automation, gameSpeed: state.automation.gameSpeed },

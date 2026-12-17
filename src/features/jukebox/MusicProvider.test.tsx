@@ -1,0 +1,141 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { createInitialState } from "../../game/initialState";
+import { buyMusic } from "../../game/musicShop";
+import { createChallengeGame } from "../../game/testing/finale";
+import { buyUpgrade } from "../../game/upgradeFlow";
+import { STORAGE_KEYS } from "../../shared/storageKeys";
+import { MomentLayer } from "../moments/MomentLayer";
+import { UpgradesView } from "../upgrades/UpgradesView";
+import { JukeboxButton } from "./JukeboxButton";
+import { MusicProvider } from "./MusicProvider";
+import { MusicShop } from "./MusicShop";
+
+vi.mock("../../content/musicAlbums.json", () => ({
+  default: [
+    { id: "test", title: "Test", artist: "A", tracks: [{ id: "a", title: "A", price: 0, seconds: 60 }] },
+    { id: "secondo", title: "Secondo", artist: "B", tracks: [
+      { id: "b", title: "Brano B", price: 1000, seconds: 60 },
+      { id: "c", title: "Brano C", price: 1000, seconds: 60 },
+    ] },
+  ],
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+it("apre i dettagli sul nodo e lascia entrare nel negozio solo dopo l'acquisto esplicito", () => {
+  let state = createInitialState(1000, "Alex");
+  state.school.euros = 5000;
+  const buyUpgradeFromDialog = vi.fn();
+  const switchTab = vi.fn();
+  const view = (open = false) => <MusicProvider collection={state.music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <UpgradesView state={state} onBuyUpgrade={buyUpgradeFromDialog} musicShopOpen={open}
+      onMusicShopChange={switchTab} onBuyMusic={vi.fn()} />
+  </MusicProvider>;
+  const node = () => screen.queryByRole("button", { name: /^Apri dettagli Jukebox:/ });
+  const tab = () => screen.queryByRole("button", { name: "Negozio musicale" });
+  const ui = render(view(true));
+  expect(node()).toBeNull();
+  expect(tab()).toBeNull();
+  expect(screen.queryByRole("region", { name: "Album" })).toBeNull();
+  state = buyUpgrade(state, "official-supplier");
+  ui.rerender(view());
+  fireEvent.click(node()!);
+  expect(screen.getByRole("dialog", { name: "Jukebox" })).toHaveClass("upgrade-dialog");
+  expect(screen.getByRole("region", { name: "Scrittura" })).toBeVisible();
+  expect(tab()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Compra · 2.500 €" }));
+  expect(buyUpgradeFromDialog).toHaveBeenCalledWith("jukebox");
+  state = buyUpgrade(state, "jukebox");
+  ui.rerender(view());
+  expect(screen.getByRole("dialog")).toHaveTextContent("Completato");
+  fireEvent.click(screen.getByRole("button", { name: "Chiudi dettagli" }));
+  expect(tab()).toHaveAttribute("aria-pressed", "false");
+  expect(switchTab).not.toHaveBeenCalled();
+  fireEvent.click(tab()!);
+  expect(switchTab).toHaveBeenCalledWith(true);
+  ui.rerender(view(true));
+  expect(screen.getByRole("region", { name: "Album" })).toBeVisible();
+  fireEvent.click(node()!);
+  expect(screen.getByRole("dialog", { name: "Jukebox" })).toHaveTextContent("Completato");
+  expect(switchTab).toHaveBeenCalledTimes(1);
+});
+
+it("aggiorna solo l'album selezionato", () => {
+  let state = createInitialState(1000, "Alex");
+  state.school.euros = 5000;
+  state = buyUpgrade(buyUpgrade(state, "official-supplier"), "jukebox");
+  const buy = vi.fn();
+  const view = () => <MusicProvider collection={state.music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <MusicShop state={state} onBuy={buy} />
+  </MusicProvider>;
+  const ui = render(view());
+  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  const song = () => screen.getByRole("button", { name: /Compra · Brano B/ });
+  fireEvent.click(song());
+  expect(buy).toHaveBeenCalledWith("secondo", "secondo:b");
+  state = buyMusic(state, "secondo", "secondo:b");
+  ui.rerender(view());
+  expect(screen.getByRole("button", { name: /Completa album · 600/ })).toBeEnabled();
+  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "0" } });
+  expect(screen.getByText("Album completo")).toBeVisible();
+  expect(screen.queryByText("Brano B")).toBeNull();
+});
+
+it("condivide il volume con i titoli, rispetta F9 e riprende dal punto lasciato, anche a volume zero", () => {
+  vi.useFakeTimers();
+  const played: HTMLMediaElement[] = [];
+  vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("probably");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+    played.push(this);
+    return Promise.resolve();
+  });
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const state = createChallengeGame();
+  function view(darkMode = true, finale = false) {
+    return <MusicProvider collection={state.music} completed={false} darkMode={darkMode}
+      blocked={finale} openShop={vi.fn()} favorite={vi.fn()}>
+      <JukeboxButton />
+      {finale && <MomentLayer state={state} momentKey="finale" onDismiss={vi.fn()} />}
+    </MusicProvider>;
+  }
+  const ui = render(view());
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  click("Jukebox delle Onde");
+  fireEvent.change(screen.getByRole("slider", { name: "Volume della musica" }), { target: { value: "62" } });
+  click("Riproduci");
+  const song = played[0];
+  song.currentTime = 27;
+  expect(song.volume).toBe(.62);
+  ui.rerender(view(false));
+  expect(song.muted).toBe(true);
+  expect(localStorage.getItem(STORAGE_KEYS.creditsVolume)).toBe("62");
+  ui.rerender(view());
+  expect(song.volume).toBe(.62);
+  ui.rerender(view(true, true));
+  act(() => { vi.advanceTimersByTime(160); });
+  expect(song.volume).toBeCloseTo(.31);
+  act(() => { vi.advanceTimersByTime(3840); });
+  expect(pause.mock.contexts).toContain(song);
+  click("Avanti");
+  const credits = ui.container.querySelector("audio")!;
+  expect(played[1]).toBe(credits);
+  expect(credits.volume).toBe(.62);
+  fireEvent.playing(credits);
+  click("Volume della musica");
+  fireEvent.change(screen.getByRole("slider", { name: "Volume della canzone" }), { target: { value: "0" } });
+  expect(credits.muted).toBe(true);
+  ui.rerender(view());
+  expect(pause.mock.contexts).toContain(credits);
+  expect(played[2]).toBe(song);
+  expect(song.currentTime).toBe(27);
+  expect(song.muted).toBe(true);
+  click("Jukebox delle Onde");
+  expect(screen.getByRole("slider", { name: "Volume della musica" })).toHaveValue("0");
+});

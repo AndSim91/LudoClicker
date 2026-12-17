@@ -219,7 +219,7 @@ describe("Compra tutto", () => {
     let current = state;
     for (;;) {
       const next = UPGRADE_DEFINITIONS
-        .filter((definition) => definition.category !== "secrets")
+        .filter((definition) => definition.category !== "secrets" && definition.id !== "jukebox")
         .map((definition) => ({
           id: definition.id,
           cost: getUpgradeCost(definition, current.upgrades[definition.id], current.upgrades),

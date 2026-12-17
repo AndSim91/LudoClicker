@@ -8,6 +8,8 @@ import {
   type CSSProperties,
 } from "react";
 import { useUpgradeSpark } from "./useUpgradeSpark";
+import { Music, TrendingUp } from "lucide-react";
+import { MusicShop } from "../jukebox/MusicShop";
 import { BuyAllDialog } from "./BuyAllDialog";
 import {
   getCategoryTitle,
@@ -390,7 +392,7 @@ function UpgradeNode({
       >
         {/* Keyed on the spark, so a second quick purchase replays the pop and the ring. */}
         <span key={spark.id} className="upgrade-node-icon" aria-hidden="true">
-          {status === "completed" ? <span className="upgrade-node-check">✓</span> : <Icon name={categoryIcons[definition.category]} />}
+          {status === "completed" ? <span className="upgrade-node-check">✓</span> : definition.id === "jukebox" ? <Music size={19} /> : <Icon name={categoryIcons[definition.category]} />}
           {permanent ? <span className="upgrade-node-permanent"><Icon name="lock" /></span> : null}
         </span>
         <strong><UpgradeTitle definition={definition} /></strong>
@@ -683,16 +685,24 @@ export function UpgradesView({
   state: stateOverride,
   onBuyUpgrade,
   onBuyAllUpgrades,
+  musicShopOpen: musicShopRequested = false,
+  onMusicShopChange,
+  onBuyMusic,
 }: {
   state?: GameState;
   onBuyUpgrade: (upgradeId: UpgradeId) => void;
   /** Spends the funds on the cheapest upgrades, one after another, until nothing fits. */
   onBuyAllUpgrades?: () => void;
+  musicShopOpen?: boolean;
+  onMusicShopChange?: (open: boolean) => void;
+  onBuyMusic?: (albumId: string, trackId?: string) => void;
 }) {
   const state = useGameStateSlices(
-    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
+    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades", "music"],
     stateOverride,
   );
+  const jukeboxUnlocked = state.upgrades.jukebox > 0;
+  const musicShopOpen = jukeboxUnlocked && musicShopRequested;
   const [selection, setSelection] = useState<{
     upgradeId: UpgradeId;
     anchor: HTMLButtonElement;
@@ -734,6 +744,7 @@ export function UpgradesView({
     }
     if (status !== "available") continue;
     availableCount += 1;
+    if (definition.optional) continue;
     const cost = getUpgradeCost(
       definition,
       state.upgrades[definition.id],
@@ -744,7 +755,7 @@ export function UpgradesView({
     }
   }
   const upgradeBenefits = getUpgradeBenefitsSummary(state);
-  const buyAllPlan = onBuyAllUpgrades ? getBuyAllPreview(state) : null;
+  const buyAllPlan = !musicShopOpen && onBuyAllUpgrades ? getBuyAllPreview(state) : null;
   const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
     ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
     : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
@@ -753,10 +764,18 @@ export function UpgradesView({
     : undefined;
 
   return (
-    <main className="overview-view shop-view">
+    <main className={`overview-view shop-view${musicShopOpen ? " music-active" : ""}`}>
       <header className="upgrade-page-header">
         <Icon name="spark" />
         <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
+        {jukeboxUnlocked && onMusicShopChange && <nav className="music-nav" aria-label="Sezioni Upgrade">
+          <button type="button" aria-pressed={!musicShopOpen} onClick={() => { setSelection(null); onMusicShopChange(false); }}>
+            <TrendingUp size={21} /> Potenziamenti
+          </button>
+          <button type="button" aria-pressed={musicShopOpen} onClick={() => { setSelection(null); onMusicShopChange(true); }}>
+            <Music size={21} /> Negozio musicale
+          </button>
+        </nav>}
         <div className="upgrade-header-actions">
           {buyAllPlan ? (
             <button
@@ -803,7 +822,7 @@ export function UpgradesView({
         <div className="upgrade-tree-heading">
           <h2 id="upgrade-tree-title" className="sr-only">Piano degli Upgrade</h2>
           <p>
-            {completedCount} {completedCount === 1 ? "ramo completato" : "rami completati"} · {boughtLevels} {boughtLevels === 1 ? "livello comprato" : "livelli comprati"}. Ogni livello comprato vale 1 punto nel suo ramo, e i punti fanno emergere quello che ancora non si vede.
+            {completedCount} {completedCount === 1 ? "potenziamento completato" : "potenziamenti completati"} · {boughtLevels} {boughtLevels === 1 ? "livello comprato" : "livelli comprati"}. I punti nel ramo svelano nuovi potenziamenti.
           </p>
           <div className="upgrade-tree-legend" aria-label="Legenda stati">
             <span><i className="available" />Da comprare ({availableCount})</span>
@@ -824,14 +843,15 @@ export function UpgradesView({
 
         <div className="upgrade-lanes">
           {UPGRADE_CATEGORIES.filter(
-            (category) => isUpgradeCategoryVisible(state, category.id),
+            (category) => musicShopOpen ? category.id === "equipment" : isUpgradeCategoryVisible(state, category.id),
           ).map((category) => {
             const definitions = UPGRADE_DEFINITIONS.filter(
               (definition) => definition.category === category.id && !definition.hidden,
             );
             const isSecrets = category.id === "secrets";
+            const points = getUpgradeCategoryPoints(state.upgrades, category.id);
             const branchComplete = !isSecrets && definitions.every(
-              (definition) => state.upgrades[definition.id] >= definition.maxLevel,
+              (definition) => definition.optional || state.upgrades[definition.id] >= definition.maxLevel,
             );
             // The wave lights up to the node after the last completed one.
             const lastCompleted = definitions.reduce(
@@ -867,7 +887,7 @@ export function UpgradesView({
                   <p>{getCategorySummary(state, category.id)}</p>
                   {isSecrets || category.id === "network" ? null : (
                     <span className="upgrade-lane-points">
-                      <strong>{getUpgradeCategoryPoints(state.upgrades, category.id)}</strong> punti nel ramo
+                      <strong>{points}</strong> {points === 1 ? "punto" : "punti"} nel ramo
                     </span>
                   )}
                 </div>
@@ -902,7 +922,7 @@ export function UpgradesView({
                             state={stateOverride}
                             selected={selection?.upgradeId === definition.id}
                             onSelect={(anchor) => toggleDetails(definition.id, anchor)}
-                            onQuickBuy={recommendedUpgrade?.definition.id === definition.id ? buyCheapest : undefined}
+                            onQuickBuy={!musicShopOpen && recommendedUpgrade?.definition.id === definition.id ? buyCheapest : undefined}
                           />
                         )
                       )}
@@ -913,6 +933,7 @@ export function UpgradesView({
             );
           })}
         </div>
+        {musicShopOpen && onBuyMusic && <MusicShop state={state} onBuy={onBuyMusic} />}
       </section>
 
       {selectedDefinition && selection ? (

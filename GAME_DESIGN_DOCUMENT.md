@@ -2179,13 +2179,17 @@ La schermata **Upgrade** presenta otto rami pubblici, sempre nello stesso
 ordine: **Scrittura, Creatività, Carisma, Accoglienza, Attrezzatura, Gadget,
 Insegnamento e Organizzazione**, poi il **Network delle Onde** (§ 10.13, dalla
 prima fondazione) e la riga dei **Percorsi Segreti**. Ogni ramo è **una sola
-linea di nodi**, senza rami laterali, al massimo nove: Scrittura, Carisma,
-Accoglienza, Gadget, Insegnamento e Network ne hanno 9, Creatività e Attrezzatura
-8, Organizzazione 7. Il ramo Gadget compare soltanto dopo lo sblocco del
+linea di nodi**, senza rami laterali, con un massimo di dieci. Attrezzatura,
+Gadget e Network ne hanno 10, gli altri rami pubblici 9.
+Il ramo Gadget compare soltanto dopo lo sblocco del
 settore. Social non ha più un ramo
 separato: i suoi effetti sono distribuiti tra Scrittura e Creatività.
 
-**La pagina.** In alto, accanto al titolo, c'è il pulsante **«Compra tutto ·
+**La pagina.** Il Jukebox compare dopo l'acquisto di Fornitore ufficiale.
+Si compra dalla stessa finestra di dettaglio degli altri potenziamenti,
+restando sulla pagina corrente. Solo dopo l'acquisto compaiono le schede
+**Potenziamenti** e **Negozio musicale** (§ 25). Il Jukebox è facoltativo
+e si compra solo a mano. Nella prima scheda c'è il pulsante **«Compra tutto ·
 N livelli»**, con sotto il totale e i fondi che restano dopo l'acquisto (dal più
 economico in su finché i fondi bastano; i Percorsi Segreti restano esclusi,
 tranne gli upgrade fissi. Dal 15/10 un upgrade fisso, se i fondi bastano, passa
@@ -2197,7 +2201,7 @@ completati (senza il totale: quanti ne mancano resta una sorpresa) e la legenda
 una **corsia**: a sinistra icona, nome, riepilogo dell'effetto e **punti nel
 ramo**; una piccola **«i»** in alto a destra del nome apre «A cosa serve», una
 frase su cosa migliora il ramo per chi gioca (senza anticipare i nodi
-nascosti; si chiude cliccando altrove; decisione del 06/10/2026, concept O3); a destra i nodi, in nove colonne uguali per tutti i rami, disposti su
+nascosti; si chiude cliccando altrove; decisione del 06/10/2026, concept O3); a destra i nodi, in nove o dieci colonne, disposti su
 un'**onda** (un nodo in alto e uno in basso). L'onda si accende fino al nodo
 dopo l'ultimo completato. Ogni nodo non completato mostra livello e prezzo
 («2/5 · 600 €»). Un nodo **non ancora sbloccato** non si vede: al suo posto c'è
@@ -2442,6 +2446,7 @@ a essere acquistate dal giocatore.
 | Potenziamento | Effetto per livello | Costi per livello |
 | --- | --- | --- |
 | Fornitore ufficiale | sblocca l'acquisto delle spade (un solo livello) | 500 € |
+| Jukebox | richiede Fornitore ufficiale e sblocca il lettore musicale per tutte le scuole (§ 25) | 2.500 € fissi |
 | Controllo prima dell'uso | −2% usura programmata | 100 / 200 / 400 / 800 / 1.600 € |
 | Kit di manutenzione | +10% velocità manutenzione automatica | 250 / 500 / 1.000 / 2.000 / 4.000 € |
 | Roll-up delle Onde | +5% Contatti a ogni evento; in Modalità Onde la scena degli Eventi mostra il roll-up nero dal livello 1 e il manifesto dal livello 3 | 750 / 1.500 / 3.000 / 6.000 / 12.000 € |
@@ -2464,8 +2469,8 @@ automatica sale del 100%, sommata ai bonus generici di automazione
 dell'Organizzazione. Soglie in punti di Attrezzatura: Fornitore ufficiale e
 Controllo prima dell'uso 0, Kit di manutenzione 4, Roll-up delle Onde 6, Banco da lavoro 9, Ricambi
 essenziali 13, Lista di controllo 18, Registro dell'attrezzatura 23, Le abbiamo
-messe a posto tutte 28 e **ogni altro nodo del ramo almeno al livello 1** (la
-dichiarazione deve essere supportata dai fatti).
+messe a posto tutte 28 e **ogni altro nodo tecnico del ramo almeno al livello 1**.
+Il Jukebox non dà punti, non cambia i prezzi e non serve per completare il ramo.
 
 ### 10.6 Gadget
 
@@ -5632,15 +5637,47 @@ suo inizio non c'è una spada disponibile.
 
 ## 25. Audio e feedback
 
-- audio completamente assente;
 - nessun effetto sonoro al click, alla scrittura o alla conversione;
 - feedback solo visivo: numeri fluttuanti per nuovo iscritto (con rarità e
   bonus), Flusso, Frase perfetta e quote mensili; pieni in Modalità Onde,
   discreti nel tema Outlook e nascosti con «Riduci animazioni»;
 - nessuna richiesta di autorizzazione audio;
-- nessun avvio automatico di media;
-- eventuale audio futuro deve essere opzionale e disattivato per impostazione
-  predefinita.
+- la musica parte solo su richiesta, anche dopo aver ricaricato la partita.
+
+**Jukebox delle Onde.** Dopo l'acquisto in Attrezzatura compare la nota nella
+barra in alto. Apre il lettore senza cambiare pagina. Dalla libreria si può
+avviare tutta la musica, un album o i preferiti. Si può scorrere il brano,
+mettere in pausa, saltare, riordinare la coda trascinando o con le frecce,
+aggiungere un brano in fondo o subito dopo quello corrente e rimuoverlo.
+La modalità casuale evita doppioni. La ripetizione può riguardare la coda
+o un solo brano.
+
+**Negozio musicale.** Le anteprime durano al massimo 15 secondi e sospendono
+l'ascolto in corso. L'album costa il 20% in meno della somma dei singoli.
+Ogni singolo già comprato viene scalato per intero. Se un singolo raggiunge
+il costo residuo, si paga soltanto il residuo e si riceve l'intero album.
+Gli acquisti e i preferiti seguono la carriera anche tra scuole e salvataggi
+esportati (versione 121). Coda, ripetizione, modalità casuale e volume
+restano sul dispositivo.
+
+**Finale.** Il saluto sfuma la musica in corso. «Avanti» avvia i titoli.
+All'uscita riprende solo la musica che stava suonando, anche nelle repliche
+da LudoWiki. Il brano dei titoli si aggiunge alla libreria a storia conclusa.
+Il volume è unico per lettore, anteprime e titoli. Parte al 40% se manca una
+preferenza e conserva anche lo zero. F9 silenzia temporaneamente la musica
+in modalità Outlook, salvo diversa scelta nelle Impostazioni.
+
+**Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha
+`id`, `title`, `artist` e `tracks`. Il primo volume ha la copertina e una
+scaletta vuota in attesa dei file definitivi. Per ogni brano aggiungere
+`id`, `title`, durata in secondi (`seconds`) e prezzo intero in euro di gioco
+(`price`, 0 per i due brani inclusi e 1000 per ciascun singolo del primo volume).
+Salvare la copertina `cover.webp` e i file `<id-brano>.mp3` nella cartella
+`public/assets/audio/albums/<id-album>/`. Gli identificativi devono essere
+univoci nel rispettivo elenco e stabili nel tempo. Usare da 1 a 60 caratteri
+tra lettere minuscole senza accenti, cifre e trattini. I nomi `all`,
+`favorites` e `finale` sono riservati. Il test `musicCatalog.test.js`
+controlla gli identificativi e la presenza dei file.
 
 ### 25.1 Momenti animati
 
@@ -6168,13 +6205,13 @@ pagina.
   principale;
 - in Modalità Outlook i valori sono leggibili senza rompere il camuffamento;
 - tutte le funzioni principali sono raggiungibili da tastiera;
-- non viene riprodotto audio.
+- l'avvio di una partita è silenzioso.
 
 Copertura attuale: `tests/e2e/contrast.spec.ts` controlla il contrasto AA della
 Modalità Onde a 1600×900; `tests/e2e/game.spec.ts` apre tutte le aree
 sbloccate e prova il minigioco Gadget anche a 390×844 con controlli touch. La
 risoluzione 1366×768 e la navigazione completa da tastiera non hanno un test
-automatico. Nel codice non esiste alcuna riproduzione audio.
+automatico.
 
 ---
 
@@ -6334,7 +6371,7 @@ qualunque funzione che possa far credere di inviare davvero email.
 - La lingua è soltanto italiana.
 - I riferimenti diretti a Star Wars devono essere evitati (l'evento narrativo
   «Un Pini al lavoro» cita però «Darth Modificus»).
-- Il gioco non ha audio.
+- Il gioco ha musica facoltativa (§ 25).
 - Non esiste una modalità di emergenza separata; F9 alterna la Modalità Onde
   (tema scuro) e l'aspetto Outlook chiaro, e nel codice è indicato come «boss
   key».

@@ -13,7 +13,6 @@ describe("finale save migration", () => {
 
     const migrated = migrate(legacy) as ReturnType<typeof createInitialState>;
 
-    expect(migrated.version).toBe(120);
     expect(migrated.version).toBe(GAME_CONFIG.version);
     expect(migrated.finale).toEqual({ completato: false });
     expect(isValidGameState(migrated)).toBe(true);

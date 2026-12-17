@@ -166,6 +166,12 @@ const SAVE_MIGRATION_STAGES: SaveMigrationStage[] = [
   migrateGadgetAutoSaleState,
   migrateFinaleState,
   migrateCthulhuState,
+  (state) => state.version !== 120 ? state : {
+    ...state,
+    version: 121,
+    upgrades: { ...state.upgrades, jukebox: 0 },
+    music: { purchased: [], favorites: [] },
+  },
 ];
 
 function canCompactHistory(state: MigratableState): boolean {

@@ -8,6 +8,7 @@ import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
 import { MonthlyIncomeSummary } from "./MonthlyIncomeSummary";
 import { TitleEquipment } from "./TitleEquipment";
+import { JukeboxButton } from "../../features/jukebox/JukeboxButton";
 import { useRollingNumber } from "../../shared/useRollingNumber";
 import {
   formatCompactBalance,
@@ -123,6 +124,7 @@ function TitleSpeed({
 }
 
 export function TitleBar({
+  jukeboxUnlocked = false,
   currentMonth,
   nextMonthAt,
   now: providedNow,
@@ -144,6 +146,7 @@ export function TitleBar({
   equipmentOpen,
   onEquipmentOpenChange,
 }: {
+  jukeboxUnlocked?: boolean;
   currentMonth: number;
   nextMonthAt: number;
   now?: number;
@@ -221,6 +224,7 @@ export function TitleBar({
         </span>
         <MonthlyIncomeSummary state={monthlyIncomeState} />
       </div>
+      {jukeboxUnlocked && <JukeboxButton />}
       <TitleEquipment
         equipment={equipment}
         euros={euros}

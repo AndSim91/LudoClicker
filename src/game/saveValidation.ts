@@ -375,6 +375,12 @@ function validCthulhuIds(ids: unknown) {
     ids.every((id) => typeof id === "string" && id.length > 0);
 }
 
+// Gli ID possono appartenere a un album non più in catalogo. Non sono URL.
+function validMusicIds(ids: unknown) {
+  return Array.isArray(ids) && ids.length <= 10_000 && new Set(ids).size === ids.length &&
+    ids.every((id) => typeof id === "string" && /^[a-z0-9-]{1,60}:[a-z0-9-]{1,60}$/.test(id));
+}
+
 function validFinale(finale: GameState["finale"]) {
   if (finale === undefined) return true;
   if (!finale || typeof finale.completato !== "boolean" ||
@@ -561,6 +567,8 @@ export function isValidGameState(value: unknown): value is GameState {
     ) &&
     hasValidCollaboratorManagement(state) &&
     hasValidLegendaryAssignments(state) &&
+    (state.upgrades?.jukebox === 0 || state.upgrades?.jukebox === 1) &&
+    validMusicIds(state.music?.purchased) && validMusicIds(state.music?.favorites) &&
     typeof state.upgrades?.["instructor-versatility"] === "number" &&
     typeof state.upgrades?.["technical-arena"] === "number" &&
     typeof state.upgrades?.["sis-accreditation"] === "number" &&

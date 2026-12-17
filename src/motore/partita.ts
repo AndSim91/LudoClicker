@@ -77,7 +77,7 @@ export interface OpzioniPartita {
 const SOGLIE_ISCRITTI = [10, 100, 1_000, 10_000, 100_000];
 const SOGLIE_COLLABORATORI = [1, 4, 8, 15, 50, 100];
 const STEP_GIOCO_MS = 1_000;
-const UPGRADE_VISIBILI = UPGRADE_DEFINITIONS.filter((definition) => !definition.hidden);
+const UPGRADE_VISIBILI = UPGRADE_DEFINITIONS.filter((definition) => !definition.hidden && !definition.optional);
 const START_MS = 1_700_000_000_000;
 
 /** Euros earned so far, by source and in total (statistics are career-long: the engine takes differences). */

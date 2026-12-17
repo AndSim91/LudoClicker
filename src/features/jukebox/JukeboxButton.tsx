@@ -1,0 +1,78 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { ChevronRight, Music, Store, X } from "lucide-react";
+import { usePlayback } from "./usePlayback";
+import { PlayerControls } from "./PlayerControls";
+import { MusicLists } from "./MusicLists";
+
+export function JukeboxButton() {
+  const { openShop, darkMode, blocked, playing, previewId } = usePlayback();
+  const [themeWhenOpened, setOpen] = useState<boolean | null>(null);
+  const open = themeWhenOpened !== null && darkMode === themeWhenOpened && !blocked;
+  if (!open && themeWhenOpened !== null) setOpen(null);
+  const anchor = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  function close() {
+    setOpen(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    function position() {
+      const box = trigger.current!.getBoundingClientRect();
+      const popup = panel.current!;
+      const center = box.left + box.width / 2;
+      const left = Math.min(window.innerWidth - popup.offsetWidth - 8, Math.max(8, center + 40 - popup.offsetWidth));
+      popup.style.left = left + "px";
+      popup.style.top = box.bottom + 11 + "px";
+      popup.style.setProperty("--note-x", center - left + "px");
+    }
+    function outside(event: Event) {
+      if (!anchor.current?.contains(event.target as Node)) setOpen(null);
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+      }
+    }
+    position();
+    panel.current?.focus({ preventScroll: true });
+    window.addEventListener("resize", position);
+    window.addEventListener("keydown", handleKey, true);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("keydown", handleKey, true);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
+
+  return <div ref={anchor} className="jukebox-anchor">
+    <button ref={trigger} type="button" className="jukebox-trigger" aria-expanded={open} aria-controls="jukebox-panel"
+      aria-label="Jukebox delle Onde" title="Jukebox delle Onde" disabled={blocked}
+      data-playing={playing || !!previewId} onClick={() => setOpen(open ? null : darkMode)}>
+      <Music size={20} aria-hidden="true" />
+    </button>
+    {open && <div ref={panel} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
+      style={{ "--note-x": "90%" } as CSSProperties}>
+      <div className="jukebox-body">
+        <div className="jukebox-heading">
+          <img src="/assets/audio/jukebox.webp" alt="" />
+          <strong>Jukebox delle Onde</strong>
+          <button type="button" aria-label="Chiudi Jukebox" onClick={close}><X size={21} /></button>
+        </div>
+        <PlayerControls />
+        <MusicLists />
+        <button type="button" className="jukebox-store" onClick={() => { close(); openShop(); }}>
+          <Store size={19} /> Vai al negozio musicale <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>}
+  </div>;
+}

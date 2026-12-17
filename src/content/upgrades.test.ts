@@ -78,9 +78,9 @@ describe("upgrade catalog", () => {
     ]);
     for (const category of UPGRADE_CATEGORIES) {
       if (category.id === "secrets") continue;
-      // One line per branch: nine columns, ten in Gadget and the Network delle Onde (one column per node there).
+      // One column per visible node.
       const expected = {
-        speed: 9, writing: 9, charisma: 9, welcome: 9, equipment: 9, gadget: 10, instructors: 9, organization: 9, network: 10,
+        speed: 9, writing: 9, charisma: 9, welcome: 9, equipment: 10, gadget: 10, instructors: 9, organization: 9, network: 10,
       } as Record<string, number>;
       expect(definitionsFor(category.id), category.id).toHaveLength(expected[category.id] ?? 7);
     }
@@ -140,6 +140,7 @@ describe("upgrade catalog", () => {
   it("uses the approved costs for Attrezzatura and Organizzazione", () => {
     expect(costsFor("equipment")).toEqual({
       "official-supplier": [500],
+      jukebox: [2_500],
       "pre-event-check": [100, 200, 400, 800, 1_600],
       "maintenance-kit": [250, 500, 1_000, 2_000, 4_000],
       "wave-rollup": [750, 1_500, 3_000, 6_000, 12_000],
@@ -210,7 +211,7 @@ describe("upgrade catalog", () => {
   it("costs about the same to complete every branch: 250 M for 44 points, in proportion", () => {
     for (const category of UPGRADE_CATEGORIES) {
       if (category.id === "network" || category.id === "secrets") continue;
-      const definitions = definitionsFor(category.id);
+      const definitions = definitionsFor(category.id).filter((entry) => entry.id !== "jukebox");
       let levels = createInitialUpgradeLevels();
       let points = 0;
       let total = 0;
@@ -421,7 +422,9 @@ describe("prerequisites and secret paths", () => {
     expect(Object.keys(find("all-fixed").requiredUpgradeLevels ?? {})).toHaveLength(8);
     expect(find("e-learning").requiredUnlocks).toEqual(["forms"]);
     const linked = UPGRADE_DEFINITIONS.filter((definition) => definition.requiredUpgradeLevels).map((definition) => definition.id);
-    expect(linked.sort()).toEqual(["agonist-course-intensity", "all-fixed", "operational-priorities"]);
+    expect(linked.sort()).toEqual(["agonist-course-intensity", "all-fixed", "jukebox", "operational-priorities"]);
+    expect(definitionsFor("equipment").slice(0, 2).map((definition) => definition.id)).toEqual(["official-supplier", "jukebox"]);
+    expect(find("jukebox").requiredUpgradeLevels).toEqual({ "official-supplier": 1 });
   });
 
   it("stores Corso X and ToccoDiGilo only in the secret row with their hints", () => {

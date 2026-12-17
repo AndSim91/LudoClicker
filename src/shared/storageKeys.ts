@@ -12,6 +12,9 @@ export const STORAGE_KEYS = {
   dayPanelOpen: `${PREFIX}day-panel-open`,
   tournamentSpotlight: `${PREFIX}tournament-spotlight`,
   creditsVolume: `${PREFIX}credits-volume`,
+  musicMuted: `${PREFIX}music-muted`,
+  quietOutlook: `${PREFIX}quiet-outlook`,
+  jukeboxQueue: `${PREFIX}jukebox-queue`,
   crashSession: `${PREFIX}crash-session`,
   crashReport: `${PREFIX}crash-report`,
 } as const;

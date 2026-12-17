@@ -165,7 +165,7 @@ export function leggendari(registri: RegistroPartita[]) {
 
 /** Upgrade: primo acquisto (livello 1) e livello massimo, quante partite li comprano. */
 export function upgrade(registri: RegistroPartita[]) {
-  return UPGRADE_DEFINITIONS.filter((definition) => !definition.hidden).map((definition) => {
+  return UPGRADE_DEFINITIONS.filter((definition) => !definition.hidden && !definition.optional).map((definition) => {
     const primoAcquisto = registri.map((registro) =>
       primo(registro, (e) => e.tipo === "upgrade" && e.chiave === definition.id && e.valore === 1)?.t);
     const massimo = registri.map((registro) =>

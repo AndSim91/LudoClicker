@@ -24,6 +24,7 @@ import { MessageList } from "../components/outlook-shell/MessageList";
 import { SentMailDetail } from "../components/outlook-shell/SentMailDetail";
 import { TitleBar } from "../components/outlook-shell/TitleBar";
 import { OverviewView } from "../features/OverviewView";
+import { MusicProvider } from "../features/jukebox/MusicProvider";
 import { DAY_PANEL_MEDIA_QUERY, DayPanel } from "../features/day-panel/DayPanel";
 import { DayAlerts } from "../features/day-panel/DayAlerts";
 import { useMediaQuery } from "../shared/useMediaQuery";
@@ -198,6 +199,8 @@ export function App() {
   useEffect(() => preloadLazyViews(), []);
   const gameStateStore = useGameStateStore(state);
   const [view, setView] = useState<AppView>("mail");
+  const [musicShopOpen, setMusicShopOpen] = useState(false);
+  const [musicSession, setMusicSession] = useState(0);
   const [mailFolder, setMailFolder] = useState<MailFolder>("inbox");
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [selectedSentEmailId, setSelectedSentEmailId] = useState<string | null>(null);
@@ -374,11 +377,16 @@ export function App() {
   // The achievement toast opens LudoWiki › Traguardi; the key remounts the view if it is already open.
   const [wikiEntry, setWikiEntry] = useState<{ section: LudoWikiSection; key: number }>({ section: "ludodex", key: 0 });
   const changeView = useCallback((next: AppView) => {
+    setMusicShopOpen(false);
     setShowMailList(false);
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ ...entry, section: "ludodex" }));
     setView(next);
   }, []);
+  const openMusicShop = useCallback(() => {
+    changeView("upgrades");
+    setMusicShopOpen(true);
+  }, [changeView]);
   const openCthulhu = useCallback(() => {
     setTournamentFocus((previous) => ({ cthulhu: true, key: (previous?.key ?? 0) + 1 }));
     setView("tournaments");
@@ -409,6 +417,7 @@ export function App() {
         mailFolder !== "inbox" ||
         selectedMessageId !== null ||
         contactsDialogOpen ||
+        document.getElementById("jukebox-panel") ||
         listingMail ||
         !state.profile.displayName.trim() ||
         tutorial.isBlockingInput ||
@@ -504,6 +513,8 @@ export function App() {
     const imported = pauseGameState(checked, now);
     if (!saveGame(imported, now)) return false;
     dispatch({ type: "REPLACE_STATE", state: imported });
+    setMusicSession((session) => session + 1);
+    setMusicShopOpen(false);
     return true;
   }, [dispatch]);
   const resetSave = useCallback(() => {
@@ -546,6 +557,10 @@ export function App() {
     () => dispatch({ type: "BUY_ALL_UPGRADES", now: getGameNow() }),
     [dispatch, getGameNow],
   );
+  const buyMusic = useCallback((albumId: string, trackId?: string) =>
+    dispatch({ type: "BUY_MUSIC", albumId, trackId, now: getGameNow() }), [dispatch, getGameNow]);
+  const favoriteMusic = useCallback((trackId: string) =>
+    dispatch({ type: "TOGGLE_MUSIC_FAVORITE", trackId, now: getGameNow() }), [dispatch, getGameNow]);
   const startAcquisitionEvent = useCallback(
     (definitionId: AcquisitionEvent["definitionId"]) =>
       dispatch({ type: "START_ACQUISITION_EVENT", definitionId, now: getGameNow() }),
@@ -745,6 +760,9 @@ export function App() {
   const needsName = !state.profile.displayName.trim();
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
+    <MusicProvider key={musicSession} collection={state.music} completed={!!state.finale?.completato}
+      darkMode={darkMode} favorite={favoriteMusic} openShop={openMusicShop}
+      blocked={showsMoment || showsAnnual || tutorial.isBlockingInput || hasBlockingReptileFlow || hasActiveGadgetMinigame || !!watchedFinal}>
     <GameTimeProvider
       getNow={getGameNow}
       getWallNow={getWallNow}
@@ -763,6 +781,7 @@ export function App() {
         <GameFeedbackLayer />
         <AchievementToast onOpen={openAchievements} />
         <StableTitleBar
+          jukeboxUnlocked={state.upgrades.jukebox > 0}
           currentMonth={state.school.currentMonth}
           nextMonthAt={state.school.nextFeeAt}
           contactsAwaitingEmail={selectContactsAwaitingEmail(state)}
@@ -835,7 +854,8 @@ export function App() {
               )}
             </>
           ) : activeView === "upgrades" ? (
-            <StableUpgradesView onBuyUpgrade={buyUpgrade} onBuyAllUpgrades={buyAllUpgrades} />
+            <StableUpgradesView onBuyUpgrade={buyUpgrade} onBuyAllUpgrades={buyAllUpgrades}
+              musicShopOpen={musicShopOpen} onMusicShopChange={setMusicShopOpen} onBuyMusic={buyMusic} />
           ) : activeView === "events" ? (
             <StableEventsView
               onStart={startAcquisitionEvent}
@@ -1021,6 +1041,7 @@ export function App() {
       ) : null}
       </Suspense>
     </GameTimeProvider>
+    </MusicProvider>
     </GameStateStoreProvider>
   );
   return (

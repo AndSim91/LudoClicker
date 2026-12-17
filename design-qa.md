@@ -34,3 +34,58 @@ Blocked for the same reason. The target region is the Form logo strip followed b
 - `git diff --check`: passed.
 
 final result: blocked
+
+## Jukebox delle Onde e Negozio musicale · 17 dicembre 2026
+
+### Riferimenti e schermate
+
+Concept 1 del negozio e tendina approvata, entrambi 1672 × 941 px.
+Confronto nel browser a 1280 × 720 px, ridimensionando i riferimenti in
+proporzione. Le due schermate intere sono state confrontate con le rispettive
+viste del gioco nella stessa sessione. Le risorse della partita e il mese
+variano con il tempo di gioco.
+
+- Negozio in modalità Onde, con il ramo Attrezzatura sopra l'offerta.
+  Il nodo è il secondo, dopo Fornitore ufficiale, come richiesto dopo il
+  primo concept. La versione distribuita mostra copertina e scaletta vuota.
+- Lettore sopra la mail di benvenuto, a 1:24 di 3:42, volume al 40% e tre
+  elementi in coda. Per ricreare questo stato e provare gli acquisti è stato
+  usato un catalogo temporaneo con audio silenzioso, esterno al gioco.
+
+### Prima verifica e correzioni
+
+- **P2** La tendina copriva il margine del messaggio. Centrata la nota tra
+  entrate e spade, allineati il puntatore e la copertina. Ripresi il motivo
+  delle onde, i colori delle barre e le distanze fra i comandi.
+- **P2** La quarta riga dell'album era parzialmente tagliata a 720 px.
+  Ridotti gli spazi nella testata, allineato il richiamo del riquadro al
+  Jukebox e reso esplicito lo stato del catalogo vuoto.
+- **P2** Il trascinamento poteva fermarsi dopo una riga. Ora è la lista a
+  seguire il puntatore. Verificati anche i movimenti da tastiera.
+- **P2** A 1151 px i contatori della barra potevano perdere cifre. Nelle
+  finestre intermedie valori ed etichette sono disposti su due righe.
+
+### Seconda verifica
+
+La tendina è larga 366 px e resta a sinistra del messaggio a 1280 px.
+Sono visibili la copertina, i comandi, le tre righe e il collegamento al
+negozio. Controllati anche una coda di 11 brani, il passaggio a Outlook
+con F9 e il ritorno al volume precedente. Nel negozio sono visibili quattro
+righe complete a 720 px di altezza. Verificato il passaggio da quattro a
+dodici brani posseduti con il pagamento del solo residuo.
+
+Controllate le barre a 1030, 1151 e 1280 px. A 390 × 844 px il negozio
+dispone le sezioni in verticale, il ramo scorre al suo interno e la tendina
+vuota resta nella finestra. Nessun errore nella console delle due sessioni.
+Resta da ascoltare il primo album quando saranno disponibili le registrazioni.
+
+### Acquisto dalla finestra del potenziamento
+
+Verificato a 1280 × 720 px con una nuova partita locale. Il Jukebox resta
+da scoprire fino all'acquisto di Fornitore ufficiale. Con spazio sufficiente
+sotto il nodo, un clic diretto ha aperto la finestra standard 10 px più in
+basso senza spostare la pagina. La scheda Negozio musicale e la nota sono
+comparse soltanto dopo l'acquisto da 2.500 €. La pagina è rimasta su
+Potenziamenti fino al clic sulla nuova scheda.
+
+final result: passed

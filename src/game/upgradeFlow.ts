@@ -75,7 +75,7 @@ export interface BuyAllPlan {
 
 // Secret paths stay a deliberate choice, except the permanent ones (15/10): bought once for the whole career.
 const BUY_ALL_DEFINITIONS = UPGRADE_DEFINITIONS.filter(
-  (definition) => definition.category !== "secrets" || isPermanentUpgrade(definition.id),
+  (definition) => !definition.optional && (definition.category !== "secrets" || isPermanentUpgrade(definition.id)),
 );
 
 /**

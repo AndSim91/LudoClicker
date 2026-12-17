@@ -157,6 +157,7 @@ export function createInitialState(
       gadget: false,
     },
     upgrades: createInitialUpgradeLevels(),
+    music: { purchased: [], favorites: [] },
   };
   return { ...state, annual: { ledger: createAnnualLedger(state, now) } };
 }

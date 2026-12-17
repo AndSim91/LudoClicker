@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { CREDITS_TRACK, makeAlbum } from "../content/musicCatalog";
+import { getPermanentUpgradeLevels, getUpgradeCategoryPoints, getUpgradeCost, getUpgradeDefinition } from "../content/upgrades";
+import { createInitialState } from "./initialState";
+import { albumOffer, buyMusic, musicLibrary, toggleMusicFavorite } from "./musicShop";
+import { exportGame, importGame } from "./save";
+import { migrate } from "./saveMigrations";
+import { isValidGameState } from "./saveValidation";
+import { foundSchool } from "./schoolProgressionFlow";
+import { buyUpgrade, planBuyAllUpgrades } from "./upgradeFlow";
+
+const album = makeAlbum({
+  id: "test", artist: "A", title: "Test",
+  tracks: Array.from({ length: 12 }, (_, i) => ({
+    id: String(i), title: String(i), price: i < 2 ? 0 : 1000, seconds: 200,
+  })),
+});
+function funded() {
+  const state = createInitialState(1000, "Alex");
+  state.school.euros = 50_000;
+  return state;
+}
+const unlocked = () => buyUpgrade(buyUpgrade(funded(), "official-supplier"), "jukebox");
+
+describe("Jukebox", () => {
+  it("richiede Fornitore, resta nel prestigio ed è escluso dai prezzi e dagli acquisti automatici", () => {
+    const start = funded();
+    expect(buyUpgrade(start, "jukebox")).toBe(start);
+    const before = buyUpgrade(start, "official-supplier");
+    const after = buyUpgrade(before, "jukebox");
+    expect(before.school.euros - after.school.euros).toBe(2500);
+    expect(planBuyAllUpgrades(before).purchases).not.toContain("jukebox");
+    expect(getPermanentUpgradeLevels(after.upgrades)).toEqual({ jukebox: 1 });
+    expect(getUpgradeCategoryPoints(after.upgrades, "equipment")).toBe(1);
+    const kit = getUpgradeDefinition("maintenance-kit")!;
+    expect(getUpgradeCost(kit, 0, after.upgrades)).toEqual(getUpgradeCost(kit, 0, before.upgrades));
+    expect(buyUpgrade(after, "jukebox")).toBe(after);
+  });
+
+  it("applica lo sconto al residuo, completa anche dai singoli e impedisce addebiti duplicati", () => {
+    const initial = unlocked();
+    let state = initial;
+    expect(musicLibrary([], false, [album])).toHaveLength(2);
+    for (let i = 2; i < 10; i++) {
+      const song = album.tracks[i];
+      state = buyMusic(state, album.id, song.id, [album]);
+      expect(buyMusic(state, album.id, song.id, [album])).toBe(state);
+      if (i === 3) {
+        expect(albumOffer(album, state.music.purchased).remaining).toBe(6000);
+        const all = buyMusic(state, album.id, undefined, [album]);
+        expect(all.school.euros).toBe(initial.school.euros - 8000);
+        expect(all.music.purchased).toHaveLength(10);
+      }
+    }
+    expect(state.music.purchased).toHaveLength(10);
+    expect(state.school.euros).toBe(initial.school.euros - 8000);
+    expect(buyMusic(state, album.id, undefined, [album])).toBe(state);
+  });
+
+  it("rifiuta tracce inesistenti, incluse, bloccate e troppo care", () => {
+    const start = funded();
+    expect(buyMusic(start, album.id, undefined, [album])).toBe(start);
+    const state = unlocked();
+    for (const id of ["test:0", "altro:2", "finale:credits"]) {
+      expect(buyMusic(state, album.id, id, [album])).toBe(state);
+    }
+    state.school.euros = 999;
+    expect(buyMusic(state, album.id, "test:2", [album])).toBe(state);
+    expect(buyMusic(state, album.id, undefined, [album])).toBe(state);
+  });
+
+  it("mantiene acquisti e preferiti tra scuole e nel salvataggio esportato", () => {
+    const state = buyMusic(unlocked(), album.id, album.tracks[2].id, [album]);
+    state.music.favorites = [...state.music.purchased];
+    state.tournaments.academyTitlesCurrentSchool = 1;
+    const next = foundSchool(state, { name: "Ordine", city: "Genova" }, 2000);
+    expect(next.network.schoolCount).toBe(1);
+    const imported = importGame(exportGame(next));
+    expect(imported?.upgrades.jukebox).toBe(1);
+    expect(imported?.music).toEqual({ purchased: ["test:2"], favorites: ["test:2"] });
+  });
+
+  it("migra v120 e permette di aggiungere il brano segreto ai preferiti solo dopo il finale", () => {
+    const state = unlocked();
+    const old = JSON.parse(JSON.stringify(state));
+    delete old.upgrades.jukebox;
+    delete old.music;
+    expect(migrate({ ...old, version: 120 })).toMatchObject({ upgrades: { jukebox: 0 }, music: { purchased: [], favorites: [] } });
+    expect(isValidGameState(migrate({ ...old, version: 120 }))).toBe(true);
+    expect(toggleMusicFavorite(state, CREDITS_TRACK.id)).toBe(state);
+    state.finale = { completato: true };
+    const next = toggleMusicFavorite(state, CREDITS_TRACK.id);
+    expect(next.music.favorites).toEqual([CREDITS_TRACK.id]);
+    expect(isValidGameState(next)).toBe(true);
+    expect(isValidGameState({ ...next, music: { ...next.music, purchased: ["../x"] } })).toBe(false);
+  });
+});

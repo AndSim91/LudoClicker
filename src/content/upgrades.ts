@@ -46,6 +46,7 @@ export type UpgradeEffect =
   | "instructorSelfTrainingTier"
   | "eventCopyCapacity"
   | "officialSwordSupplierUnlock"
+  | "jukeboxUnlock"
   | "annualFormCapacity"
   | "instructorBranchCapacity"
   | "trainingExamSuccessChance"
@@ -117,6 +118,8 @@ export interface UpgradeDefinition {
   requiredNetworkSchools?: number;
   /** Schools founded needed for each level (index = level being bought), when they differ. */
   levelNetworkSchools?: number[];
+  /** Acquisto manuale a prezzo fisso, escluso dai punti e dal completamento del ramo. */
+  optional?: boolean;
   hidden?: boolean;
   secretHint?: string;
   /** One line per level, shown in the dialog (the lenders of «Anticipo di cassa»). */
@@ -191,6 +194,7 @@ const UPGRADE_CATALOG: UpgradeDefinition[] = [
 
   // Attrezzatura
   { id: "official-supplier", category: "equipment", title: "Fornitore ufficiale", description: "Un conto aperto con Lama di Luce: le spade nuove arrivano quando servono. Il listino, purtroppo, arriva insieme a loro.", effectLabel: "Sblocca l'acquisto delle **Spade**", effect: "officialSwordSupplierUnlock", effectPerLevel: 1, baseCost: 500, costGrowth: LEVEL_GROWTH, levelCosts: [500], maxLevel: 1, requiredFame: noFame, requiredBranchPoints: 0 },
+  { id: "jukebox", category: "equipment", title: "Jukebox", description: "Una colonna sonora per le tue giornate in palestra. Scegli tu cosa ascoltare, anche quando cambi scuola.", effectLabel: "Apre il **Jukebox delle Onde** e il negozio musicale. Non cambia i punti o i prezzi del ramo.", effect: "jukeboxUnlock", effectPerLevel: 1, baseCost: 2_500, costGrowth: LEVEL_GROWTH, maxLevel: 1, requiredFame: noFame, optional: true, requiredUpgradeLevels: { "official-supplier": 1 } },
   { id: "pre-event-check", category: "equipment", title: "Controllo prima dell'uso", description: "Uno sguardo a lame, else e batterie prima di uscire. Meglio accorgersene in palestra che a metà dimostrazione.", effectLabel: "Ogni livello: le **Spade** si consumano il 2% in meno in eventi e corsi · Livello 5: −10%", effect: "equipmentWearReduction", effectPerLevel: 0.02, baseCost: 100, costGrowth: LEVEL_GROWTH, levelCosts: [100, 200, 400, 800, 1_600], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 0 },
   { id: "maintenance-kit", category: "equipment", title: "Kit di manutenzione", description: "Cacciaviti, saldatore e nastro isolante nella stessa cassetta. Le riparazioni vanno più veloci, e nessuno usa più le chiavi di casa.", effectLabel: "Ogni livello: i collaboratori dell'[[a:Attrezzatura]] riparano il 10% più in fretta · Livello 5: +50%", effect: "equipmentAutomationMultiplier", effectPerLevel: 0.1, baseCost: 250, costGrowth: LEVEL_GROWTH, levelCosts: [250, 500, 1_000, 2_000, 4_000], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 4 },
   { id: "wave-rollup", category: "equipment", title: "Roll-up delle Onde", description: "Un telo in un tubo: si srotola in tre secondi, si riarrotola in venti minuti di imprecazioni. Ma il logo si vede dal fondo della piazza.", effectLabel: "Ogni livello: +5% **Contatti** a ogni evento · Livello 5: +25%", effect: "eventContactsMultiplier", effectPerLevel: 0.05, baseCost: 750, costGrowth: LEVEL_GROWTH, levelCosts: [750, 1_500, 3_000, 6_000, 12_000], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 6 },
@@ -326,16 +330,16 @@ export function getUpgradeDefinition(id: UpgradeId) {
   return UPGRADE_DEFINITIONS.find((upgrade) => upgrade.id === id);
 }
 
-/** Points of a branch: every level bought in its visible nodes counts 1. */
+/** Il Jukebox è facoltativo e non incide su costi o requisiti di Attrezzatura. */
 // Per levels object: the game never modifies one in place (new object on purchase).
 const categoryPointsCache = new WeakMap<UpgradeLevels, Map<UpgradeCategory, number>>();
 
 /**
  * Upgrades that stay for the whole career (Andrea, 14/10): the levels bought
  * survive every foundation and the next ones are bought in later schools. They
- * cost no branch points: the Network and the Percorsi Segreti have none.
+ * cost no branch points.
  */
-export const PERMANENT_UPGRADE_IDS: readonly UpgradeId[] = ["project-x", "time-is-money"];
+export const PERMANENT_UPGRADE_IDS: readonly UpgradeId[] = ["project-x", "time-is-money", "jukebox"];
 
 export function isPermanentUpgrade(upgradeId: UpgradeId): boolean {
   return PERMANENT_UPGRADE_IDS.includes(upgradeId);
@@ -358,7 +362,7 @@ export function getUpgradeCategoryPoints(
   if (!points) {
     points = new Map();
     for (const definition of UPGRADE_DEFINITIONS) {
-      if (definition.hidden) continue;
+      if (definition.hidden || definition.optional) continue;
       points.set(
         definition.category,
         (points.get(definition.category) ?? 0) + (levels[definition.id] ?? 0),
@@ -477,7 +481,7 @@ export function getUpgradeCost(
 ) {
   const localCost = definition.levelCosts?.[currentLevel] ??
     definition.baseCost * definition.costGrowth ** currentLevel;
-  if (definition.category === "network" || definition.category === "secrets") {
+  if (definition.category === "network" || definition.category === "secrets" || definition.optional) {
     return Math.round(localCost);
   }
   const branchPoints = levels ? getUpgradeCategoryPoints(levels, definition.category) : 0;

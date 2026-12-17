@@ -291,6 +291,7 @@ export type UpgradeId =
   | "social-content-distribution"
   | "social-sponsorships"
   | "official-supplier"
+  | "jukebox"
   | "talent-eye"
   | "e-learning"
   | "event-multiverse"
@@ -1270,6 +1271,7 @@ export interface GameState {
     gadget: boolean;
   };
   upgrades: UpgradeLevels;
+  music: { purchased: string[]; favorites: string[] };
   /** Debito della Pianificazione delle Onde (src/game/debt.ts); absent when the school owes nothing. */
   debt?: SchoolDebt;
   /** Report annuale and Pianificazione delle Onde (src/game/annualReport.ts). */
@@ -1455,6 +1457,8 @@ export type GameAction =
   | { type: "SET_ANNUAL_PLANNING"; enabled: boolean }
   | { type: "FOUND_SCHOOL"; details: SchoolFoundationDetails; now: number; spending?: ReputationSpending }
   | { type: "BUY_UPGRADE"; upgradeId: UpgradeId; now: number }
+  | { type: "BUY_MUSIC"; albumId: string; trackId?: string; now: number }
+  | { type: "TOGGLE_MUSIC_FAVORITE"; trackId: string; now: number }
   | { type: "BUY_ALL_UPGRADES"; now: number }
   | { type: "SET_GAME_SPEED"; speed: number }
   | { type: "START_GADGET_PROJECT"; productId: GadgetProductId; now: number }
