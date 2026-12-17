@@ -4,18 +4,18 @@
     "title": "The Wanderer and the Muse · Act I — The Muse",
     "artist": "MAGI",
     "tracks": [
-      { "id": "01-the-quiet-law", "title": "The Quiet Law", "seconds": 87, "price": 1000 },
-      { "id": "02-the-first-note", "title": "The First Note", "seconds": 180, "price": 1000 },
-      { "id": "03-road-of-dust", "title": "Road of Dust", "seconds": 156, "price": 1000 },
-      { "id": "04-forgotten-land", "title": "Forgotten Land", "seconds": 216, "price": 1000 },
-      { "id": "05-the-hidden-gate", "title": "The Hidden Gate", "seconds": 205, "price": 1000 },
-      { "id": "06-strings-of-time", "title": "Strings of Time", "seconds": 188, "price": 1000 },
-      { "id": "07-no-crown-of-birth", "title": "No Crown of Birth", "seconds": 169, "price": 1000 },
-      { "id": "08-through-fire-and-flames", "title": "Through Fire and Flames", "seconds": 202, "price": 1000 },
-      { "id": "09-two-sparks", "title": "Two Sparks", "seconds": 204, "price": 1000 },
-      { "id": "10-one-more-time", "title": "One More Time", "seconds": 182, "price": 1000 },
-      { "id": "11-fragile-dreams", "title": "Fragile Dreams", "seconds": 184, "price": 1000 },
-      { "id": "12-leap-of-faith", "title": "Leap of Faith", "seconds": 187, "price": 1000 }
+      { "id": "01-the-quiet-law", "title": "The Quiet Law", "seconds": 87, "price": 2500 },
+      { "id": "02-the-first-note", "title": "The First Note", "seconds": 180, "price": 2500 },
+      { "id": "03-road-of-dust", "title": "Road of Dust", "seconds": 156, "price": 2500 },
+      { "id": "04-forgotten-land", "title": "Forgotten Land", "seconds": 216, "price": 2500 },
+      { "id": "05-the-hidden-gate", "title": "The Hidden Gate", "seconds": 205, "price": 2500 },
+      { "id": "06-strings-of-time", "title": "Strings of Time", "seconds": 188, "price": 2500 },
+      { "id": "07-no-crown-of-birth", "title": "No Crown of Birth", "seconds": 169, "price": 2500 },
+      { "id": "08-through-fire-and-flames", "title": "Through Fire and Flames", "seconds": 202, "price": 2500 },
+      { "id": "09-two-sparks", "title": "Two Sparks", "seconds": 204, "price": 2500 },
+      { "id": "10-one-more-time", "title": "One More Time", "seconds": 182, "price": 2500 },
+      { "id": "11-fragile-dreams", "title": "Fragile Dreams", "seconds": 184, "price": 2500 },
+      { "id": "12-leap-of-faith", "title": "Leap of Faith", "seconds": 187, "price": 2500 }
     ]
   }
 ]

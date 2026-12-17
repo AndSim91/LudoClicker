@@ -5675,7 +5675,9 @@ in modalità Outlook, salvo diversa scelta nelle Impostazioni.
 `id`, `title`, `artist` e `tracks`. Per ogni brano aggiungere `id`, `title`,
 durata in secondi (`seconds`) e prezzo intero in euro di gioco (`price`).
 Il Jukebox non include brani. I 12 singoli del primo album di MAGI costano
-1.000 € ciascuno, oppure 9.600 € per l'album completo.
+2.500 € ciascuno, oppure 24.000 € per l'album completo. Ogni singolo già
+in libreria riduce il prezzo dell'album di 2.500 €, anche se acquistato
+al prezzo precedente.
 Salvare la copertina `cover.webp` e i file `<id-brano>.mp3` nella cartella
 `public/assets/audio/albums/<id-album>/`. Gli identificativi devono essere
 univoci nel rispettivo elenco e stabili nel tempo. Usare da 1 a 60 caratteri
