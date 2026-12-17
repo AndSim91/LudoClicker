@@ -231,7 +231,7 @@
   background: url("/assets/onde-wave-pixel.webp") left bottom / min(320px, 82%) auto no-repeat;
   mask-image: linear-gradient(90deg, black, transparent min(320px, 82%));
   transform: scaleX(-1);
-  opacity: 0.13;
+  opacity: 0.06;
   pointer-events: none;
   content: "";
 }
