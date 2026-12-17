@@ -17,6 +17,35 @@ afterEach(() => {
 });
 
 describe("MomentLayer", () => {
+  it("riunisce i primi otto collaboratori in divisa e accende il Consiglio prima della chiusura", () => {
+    vi.useFakeTimers();
+    const state = createInitialState(1_000, "Verifica UI");
+    state.collaborators = Array.from({ length: 9 }, (_, i) => ({
+      id: String(i), contactId: `person-${i}`, displayName: `Socio ${i + 1}`, joinedAt: 1_000,
+      forms: i === 0 ? ["form-1"] : i === 1 ? ["form-2"] : ["course-y"],
+      instructorForms: [], assignment: null, rarity: i === 2 ? "legendary" : "common",
+    }));
+    const dismiss = vi.fn();
+    render(<MomentLayer state={state} momentKey="council" onDismiss={dismiss} />);
+    const scene = screen.getByRole("dialog", { name: "Nasce il Consiglio delle Onde" });
+    expect(scene.querySelectorAll(".council-member .athlete-figure")).toHaveLength(8);
+    expect(scene.querySelectorAll('[data-uniform="novice"]')).toHaveLength(1);
+    expect(scene.querySelectorAll('[data-uniform="initiate"]')).toHaveLength(1);
+    expect(scene.querySelectorAll('[data-uniform="academic"]')).toHaveLength(6);
+    expect(scene.querySelector('[data-uniform="academic"] [fill="#ffda37"]')).toBeInTheDocument();
+    expect(scene.querySelectorAll(".council-sector")).toHaveLength(5);
+    const lights = scene.querySelectorAll(".council-seat-light");
+    expect(lights).toHaveLength(8);
+    lights.forEach((light) => expect(light).toHaveAttribute("opacity", "0"));
+    act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS); });
+    lights.forEach((light) => expect(light).toHaveAttribute("opacity", "1"));
+    expect(scene.querySelector(".moment-council")).not.toHaveTextContent(/S[1-9]/);
+    expect(scene).toHaveClass("is-finished");
+    expect(dismiss).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi" }));
+    expect(dismiss).toHaveBeenCalledOnce();
+  });
+
   it("plays until «Salta», then stays still until «Chiudi» or a click anywhere", () => {
     vi.useFakeTimers();
     const state = createInitialState(1_000, "Verifica UI");

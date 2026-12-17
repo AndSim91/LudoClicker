@@ -125,7 +125,6 @@
   animation-duration: 0.5s;
 }
 
-:root[data-theme="dark"] .moment-layer.is-council { --moment-accent: var(--onde-wave); }
 :root[data-theme="dark"] .moment-layer.is-secret { --moment-accent: #ff8a7a; }
 
 :root[data-theme="dark"] .moment-art {
@@ -209,67 +208,11 @@
 @keyframes moment-text { from { opacity: 0; transform: translateY(14px); } }
 @keyframes moment-title { from { opacity: 0; transform: scale(1.15); } }
 
-/* Council: eight scattered collaborators drift in and take their seats, the
- * table lights up, then it reaches the five sectors of the whole team. */
-.moment-glow { fill: rgb(108 211 214 / 8%); }
-:root[data-theme="dark"] .moment-council { overflow: visible; }
-.moment-table { fill: #04263f; stroke: #2a6280; stroke-width: 2; }
-.moment-table-group .moment-table { animation: moment-table-on 0.8s ease-out 2.3s both; }
-.moment-council-emblem {
-  opacity: 0.25;
-  transform-box: fill-box;
-  transform-origin: center;
-  filter: drop-shadow(0 0 0 rgb(240 184 90 / 0%));
-  animation: moment-emblem-on 1s ease-out 2.3s both;
-}
-.moment-halo {
-  fill: none;
-  stroke: var(--onde-gold-bright);
-  stroke-width: 3;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: moment-halo 1.6s ease-out 2.3s both;
-}
-.moment-seat { animation: moment-seat-in 2.2s ease-in-out both; }
-.moment-seat circle { fill: var(--onde-gold); stroke: var(--onde-foam); stroke-width: 2; }
-.moment-seat text {
-  fill: #04263f;
-  font-size: 11px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-.moment-sector { opacity: 0; animation: moment-sector-in 0.7s ease-out both; }
-.moment-sector-arc { fill: none; stroke: var(--onde-wave); stroke-width: 4; stroke-linecap: round; }
-.moment-sector-ray { stroke: rgb(108 211 214 / 35%); stroke-width: 1.5; stroke-dasharray: 3 5; }
-.moment-sector-dot { fill: var(--onde-foam); }
-
-@keyframes moment-seat-in {
-  0% { opacity: 0; transform: translate(var(--seat-from-x), var(--seat-from-y)) scale(0.55); }
-  15% { opacity: 0.8; transform: translate(var(--seat-from-x), var(--seat-from-y)) scale(0.55); }
-  45% { opacity: 0.8; transform: translate(calc(var(--seat-from-x) * 0.92), calc(var(--seat-from-y) * 0.92)) scale(0.6); }
-  100% { opacity: 1; transform: none; }
-}
 @keyframes moment-rise { from { opacity: 0; transform: translateY(60px); } }
-@keyframes moment-table-on { from { stroke: #2a6280; } to { stroke: var(--onde-wave); } }
-@keyframes moment-emblem-on {
-  0% { opacity: 0.25; transform: scale(0.9); filter: drop-shadow(0 0 0 rgb(240 184 90 / 0%)); }
-  60% { opacity: 1; transform: scale(1.06); filter: drop-shadow(0 0 14px rgb(240 184 90 / 70%)); }
-  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 6px rgb(240 184 90 / 45%)); }
-}
-@keyframes moment-sector-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes moment-halo {
   0% { opacity: 0; transform: scale(0.6); }
   35% { opacity: 0.9; transform: scale(1.1); }
   100% { opacity: 0; transform: scale(1.6); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .moment-council *, .moment-council .moment-sector { animation: none !important; }
-  .moment-council .moment-sector { opacity: 1; }
-  .moment-council .moment-halo { opacity: 0; }
-  .moment-council .moment-council-emblem { opacity: 1; }
 }
 
 /* Il Saluto e Campioni d’Italia. Scena e titoli condividono l'inquadratura 8:5. */

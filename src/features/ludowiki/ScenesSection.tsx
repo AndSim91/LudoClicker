@@ -4,6 +4,7 @@ import { LIGHT_INFLATION_MOMENT } from "../../game/lightInflation";
 import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT, GADGET_MOMENT, SCHOOL_TOURNAMENT_MOMENT, SOCIAL_MOMENT, SUPERBA_MOMENT, getEverEnrolledLegendaryIds } from "../../game/moments";
 import type { GameState, MomentKey } from "../../game/types";
 import {
+  COUNCIL_SEATS,
   describeFoundation,
   describeGenericMoment,
   describeMoment,
@@ -72,12 +73,13 @@ const THUMBS: Record<Thumb, ReactNode> = {
   finale: <image href="/assets/ordine-emblem.webp" x="61" y="9" width="78" height="102" />,
   council: (
     <>
-      <circle className="scene-fill" cx="100" cy="60" r="32" />
-      {Array.from({ length: 8 }, (_, index) => {
-        const angle = (index / 8) * Math.PI * 2 - Math.PI / 2;
-        return <circle key={index} className="scene-wave" cx={100 + Math.cos(angle) * 46} cy={60 + Math.sin(angle) * 46} r="5" />;
+      <ellipse className="scene-fill scene-wave-line" cx="100" cy="68" rx="72" ry="29" />
+      {Array.from({ length: COUNCIL_SEATS }, (_, index) => {
+        const angle = (index / (COUNCIL_SEATS - 1) - .5) * 2.4;
+        return <circle key={index} className="scene-wave" cx={100 + Math.sin(angle) * 78} cy={68 - Math.cos(angle) * 42} r="5" />;
       })}
-      <path className="scene-foam" d="M100 46 l8 14 -8 14 -8 -14z" />
+      <image href="/assets/ordine-emblem.webp" x="80" y="32" width="40" height="52" />
+      {[-2, -1, 0, 1, 2].map((n) => <circle key={n} className="scene-gold" cx={100 + n * 25} cy={97 - 2 * n * n} r="4" />)}
     </>
   ),
   social: (
