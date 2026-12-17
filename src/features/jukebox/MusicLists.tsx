@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { GripVertical, Heart, ListEnd, ListPlus, Lock, Play, X } from "lucide-react";
-import { MUSIC_ALBUMS, musicTime } from "../../content/musicCatalog";
+import { musicTime } from "../../content/musicCatalog";
 import { usePlayback } from "./usePlayback";
 import { playlistTracks } from "./musicQueue";
 
 function Library() {
-  const { player, queue, library, completed, favorite, favorites, current } = usePlayback();
+  const { player, queue, library, offers, completed, favorite, favorites, current } = usePlayback();
   const [list, setList] = useState(queue.playlist);
   const tracks = playlistTracks(library, favorites, list);
   return <>
@@ -13,7 +13,8 @@ function Library() {
       <select aria-label="Playlist" value={list} onChange={(event) => setList(event.target.value)}>
         <option value="all">Tutta la mia musica</option>
         <option value="favorites">Preferiti</option>
-        {MUSIC_ALBUMS.map((album) => <option key={album.id} value={album.id}>{album.shortTitle ?? album.title}</option>)}
+        {offers.map(({ album, available, locked }) => available.length > 0 &&
+          <option key={album.id} value={album.id}>{locked ? "Album bloccato" : album.shortTitle ?? album.title}</option>)}
         {completed && <option value="finale">Titoli di coda</option>}
       </select>
       <button type="button" disabled={!tracks.length} aria-label="Riproduci playlist"

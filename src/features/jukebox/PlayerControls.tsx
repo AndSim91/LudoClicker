@@ -9,11 +9,12 @@ export function PlayerControls() {
   const { shuffle, repeat } = queue;
   const loop = repeat === "one" ? "Ripeti brano" : repeat === "all" ? "Ripeti coda" : "Ripetizione disattivata";
   const liked = !!current && favorites.includes(current.id);
+  const locked = playback.offers.find(({ album }) => album.id === current?.albumId)?.locked;
   return <>
     {current ? <>
       <div className="jukebox-current">
-        <img src={current.cover} alt="" />
-        <div><strong>{current.title}</strong><span>{current.albumTitle}</span></div>
+        <img src={locked ? "/assets/audio/vinyl.webp" : current.cover} alt="" />
+        <div><strong>{current.title}</strong><span>{locked ? "Album bloccato" : current.albumTitle}</span></div>
         <button type="button" aria-label="Preferito" title={liked ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}
           aria-pressed={liked} onClick={() => favorite(current.id)}>
           <Heart size={24} fill={liked ? "currentColor" : "none"} />

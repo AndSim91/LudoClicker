@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/initialState";
 import { buyMusic } from "../../game/musicShop";
 import { MusicProvider } from "./MusicProvider";
+import { JukeboxButton } from "./JukeboxButton";
 import { MusicShop } from "./MusicShop";
 
 afterEach(() => {
@@ -21,26 +22,29 @@ it("mostra prima Ordine delle Onde e sblocca gli acquisti di The Muse senza perd
   const buy = vi.fn((id: string, track?: string) => { state = buyMusic(state, id, track); });
   const view = () => <MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
-    <MusicShop state={state} onBuy={buy} />
+    <JukeboxButton />
+    <MusicShop funds={state.school.euros} onBuy={buy} />
   </MusicProvider>;
   const ui = render(view());
-  const album = screen.getByRole("combobox", { name: "Album" });
   const button = (name: RegExp) => screen.getByRole("button", { name });
-  expect(album).toHaveDisplayValue("LudoClicker Vol. 1");
-  expect(screen.getByText("Ordine delle Onde")).toBeVisible();
+  expect(screen.queryByRole("combobox", { name: "Album" })).toBeNull();
+  expect(button(/^LudoClicker Vol/)).toHaveAttribute("aria-pressed", "true");
   expect(screen.getAllByRole("listitem")).toHaveLength(5);
-  fireEvent.change(album, { target: { value: "1" } });
-  expect(screen.getByText("Completa LudoClicker Vol. 1 per sbloccare gli acquisti.")).toBeVisible();
-  expect(button(/Completa album · 55\.000/)).toBeDisabled();
-  expect(button(/Compra · The Quiet Law · 5\.000/)).toBeDisabled();
-  fireEvent.click(button(/Riproduci · The First Note/));
+  expect(button(/Album bloccato/)).toBeDisabled();
+  expect(screen.queryByText("The First Note", { selector: ".music-audition strong" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /The Quiet Law/ })).toBeNull();
+  fireEvent.click(button(/Jukebox delle Onde/));
+  fireEvent.click(button(/^Libreria$/));
+  expect(ui.container.innerHTML).not.toMatch(/The Muse|MAGI|vol-1\/cover/);
+  fireEvent.click(button(/^The First Note$/));
   expect((play.mock.contexts[0] as HTMLMediaElement).src).toContain("vol-1/02-the-first-note.mp3");
   expect(buy).not.toHaveBeenCalled();
-  fireEvent.change(album, { target: { value: "0" } });
+  fireEvent.click(button(/Jukebox delle Onde/));
   fireEvent.click(button(/Album · 12\.500/));
   ui.rerender(view());
-  fireEvent.click(button(/Vai a The Muse/));
-  expect(album).toHaveDisplayValue("The Muse");
+  fireEvent.click(button(/^The Muse /));
+  expect(screen.getByRole("heading", { name: "The Muse" })).toBeVisible();
+  expect(ui.container.querySelector('img[src*="vol-1/cover"]')).toBeVisible();
   expect(button(/Completa album · 55\.000/)).toBeEnabled();
   fireEvent.click(button(/Compra · The Quiet Law · 5\.000/));
   ui.rerender(view());
@@ -48,6 +52,6 @@ it("mostra prima Ordine delle Onde e sblocca gli acquisti di The Muse senza perd
   fireEvent.click(button(/Completa album · 50\.000/));
   ui.rerender(view());
   expect(state.school.euros).toBe(0);
-  expect(screen.getByText("Album completo")).toBeVisible();
+  expect(screen.getAllByText("Album completo")).toHaveLength(2);
   expect(play).toHaveBeenCalledTimes(1);
 });

@@ -8,8 +8,8 @@ import {
   type CSSProperties,
 } from "react";
 import { useUpgradeSpark } from "./useUpgradeSpark";
-import { Music, TrendingUp } from "lucide-react";
-import { MusicShop } from "../jukebox/MusicShop";
+import { Layers, Music } from "lucide-react";
+import { MusicShop, MusicShopControls } from "../jukebox/MusicShop";
 import { BuyAllDialog } from "./BuyAllDialog";
 import {
   getCategoryTitle,
@@ -716,13 +716,14 @@ export function UpgradesView({
         <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
         {jukeboxUnlocked && onMusicShopChange && onBuyMusic && <nav className="music-nav" aria-label="Sezioni Upgrade">
           <button type="button" aria-pressed={!musicShopOpen} onClick={() => onMusicShopChange(false)}>
-            <TrendingUp size={21} /> Potenziamenti
+            <Layers size={21} /> Potenziamenti
           </button>
           <button type="button" aria-pressed={musicShopOpen} onClick={() => onMusicShopChange(true)}>
             <Music size={21} /> Negozio musicale
           </button>
         </nav>}
         <div className="upgrade-header-actions">
+          {musicShopOpen && <MusicShopControls />}
           {buyAllPlan ? (
             <button
               type="button"
@@ -765,7 +766,7 @@ export function UpgradesView({
       ) : null}
 
       {musicShopOpen ? (
-        <MusicShop state={state} onBuy={onBuyMusic} />
+        <MusicShop funds={state.school.euros} onBuy={onBuyMusic} />
       ) : (
         <UpgradeTree state={stateOverride} onBuyUpgrade={onBuyUpgrade} />
       )}

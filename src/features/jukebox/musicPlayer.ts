@@ -57,6 +57,8 @@ export class MusicPlayer {
       this.update({ playing: false, resumePending: false, elapsed: 0, duration: 0 });
     }
     this.update({ queue });
+    const previewId = this.snapshot.previewId;
+    if (previewId && library.some((track) => track.id === previewId)) this.stopPreview();
   }
 
   setVolume(volume: number) {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
-import { musicLibrary } from "../../game/musicShop";
+import { albumOffers, musicLibrary } from "../../game/musicShop";
 import type { MusicSession } from "../../game/musicSession";
 import type { GameState } from "../../game/types";
 import { useMusicOutput } from "./musicOutput";
@@ -16,7 +16,8 @@ export function MusicProvider({ collection, completed, darkMode, blocked, favori
   children: ReactNode;
 } & Pick<Music, "completed" | "darkMode" | "blocked" | "favorite" | "openShop">) {
   const { purchased, favorites } = collection;
-  const library = useMemo(() => musicLibrary(purchased, completed), [purchased, completed]);
+  const offers = useMemo(() => albumOffers(purchased), [purchased]);
+  const library = useMemo(() => musicLibrary(offers, completed), [offers, completed]);
   const [player] = useState(() => new MusicPlayer(library, favorites, unlocked ? collection.session : undefined));
   const output = useMusicOutput(darkMode);
   useLayoutEffect(() => () => player.dispose(), [player]);
@@ -32,7 +33,7 @@ export function MusicProvider({ collection, completed, darkMode, blocked, favori
     audible: output.volume > 0,
     remember: unlocked ? onSessionChange : undefined,
   });
-  return <MusicContext.Provider value={{ output, player, library, favorites, favorite, openShop, darkMode, completed, blocked }}>
+  return <MusicContext.Provider value={{ output, player, offers, library, favorites, favorite, openShop, darkMode, completed, blocked }}>
     {children}
   </MusicContext.Provider>;
 }

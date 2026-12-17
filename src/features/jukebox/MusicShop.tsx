@@ -1,22 +1,37 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Lock, Music, Pause, Play, Square, Volume2 } from "lucide-react";
-import { MUSIC_ALBUMS, musicTime, type Album, type Track } from "../../content/musicCatalog";
-import { albumOffer, ownsTrack } from "../../game/musicShop";
-import type { GameState } from "../../game/types";
+import { AudioLines, Check, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
+import { musicTime, type Track } from "../../content/musicCatalog";
+import type { AlbumOffer } from "../../game/musicShop";
 import { formatStat } from "../../shared/formatters";
+import { AlbumShelf } from "./AlbumShelf";
 import { usePlayback } from "./usePlayback";
 import "../../styles/music-shop.css";
 
 interface Props {
-  state: GameState;
+  funds: number;
   onBuy: (albumId: string, trackId?: string) => void;
 }
 
-function TrackRow({ track, album, owned, onBuy, available, funds, lockMessage }: {
-  track: Track; album: Album; owned: boolean;
-  onBuy: Props["onBuy"]; available: Track[]; funds: number; lockMessage?: string;
+export function MusicShopControls() {
+  const { output, previewId } = usePlayback();
+  return <div className="music-preview">
+    <button type="button" onClick={output.toggleMute}
+      aria-label={output.volume ? "Silenzia musica nel negozio" : "Riattiva musica nel negozio"}>
+      {output.volume ? <Volume2 /> : <VolumeX />}
+    </button>
+    <input type="range" min="0" max="100" aria-label="Volume della musica nel negozio" value={output.volume}
+      style={{ "--progress": output.volume + "%" } as CSSProperties}
+      onChange={(event) => output.changeVolume(event.currentTarget.valueAsNumber)} />
+    <span>{output.volume}%</span>
+    <span>{previewId ? "Anteprima in corso" : "Anteprime di 15 s"}</span>
+  </div>;
+}
+
+function TrackRow({ track, index, offer, onBuy, funds }: Props & {
+  track: Track; index: number; offer: AlbumOffer;
 }) {
   const { player, previewId, playing, current, elapsed } = usePlayback();
+  const owned = offer.available.includes(track);
   const preview = !owned && previewId === track.id;
   const selected = !previewId && current?.id === track.id;
   const active = selected && playing;
@@ -26,87 +41,59 @@ function TrackRow({ track, album, owned, onBuy, available, funds, lockMessage }:
   const { price } = track;
   return <li className="music-song" data-active={preview || active}>
     <button type="button" className="music-audition"
-      aria-label={`${action} · ${track.title}`}
-      title={action}
+      aria-label={`${action} · ${track.title}`} title={action}
       onClick={() => {
         if (!owned) player.togglePreview(track);
         else if (active || resume) player.toggle();
-        else player.playList(album.id, available, track.id);
+        else player.playList(offer.album.id, offer.available, track.id);
       }}>
-      {preview ? <Square size={15} fill="currentColor" /> :
-        active ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill={owned ? "currentColor" : "none"} />}
-      <span>{track.title}</span>
+      <span className="music-song-icon" aria-hidden="true">
+        {(preview || active) && <AudioLines />}
+        {preview ? <Square fill="currentColor" /> : active ? <Pause fill="currentColor" /> : <Play />}
+      </span>
+      <span>{String(index + 1).padStart(2, "0")}</span>
+      <strong>{track.title}</strong>
     </button>
     <span>{musicTime(track.seconds)}</span>
-    {owned ? <strong>In libreria</strong> :
-      <button type="button" className="music-purchase" disabled={!!lockMessage || funds < price}
-        title={lockMessage ?? (funds < price ? `Mancano ${formatStat(price - funds)} €` : undefined)}
+    {owned ? <strong className="music-owned"><Check aria-hidden="true" /> In libreria</strong> :
+      <button type="button" className="music-purchase" disabled={funds < price}
+        title={funds < price ? `Mancano ${formatStat(price - funds)} €` : undefined}
         aria-label={`Compra · ${track.title} · ${formatStat(price)} €`}
-        onClick={() => onBuy(album.id, track.id)}>
-        {lockMessage && <Lock size={13} aria-hidden="true" />}
-        Compra {formatStat(price)} €
+        onClick={() => onBuy(offer.album.id, track.id)}>
+        Compra · {formatStat(price)} €
       </button>}
   </li>;
 }
 
-export function MusicShop({ state, onBuy }: Props) {
-  const [albumIndex, setAlbumIndex] = useState(0);
-  const album = MUSIC_ALBUMS[albumIndex];
-  const { purchased } = state.music;
-  const { missing, remaining, lockedBy } = albumOffer(album, purchased);
-  const lockMessage = lockedBy ? `Completa ${lockedBy} per sbloccare gli acquisti.` : undefined;
-  const next = MUSIC_ALBUMS.find((entry) => entry.requiresAlbum === album.id &&
-    entry.tracks.some((track) => !ownsTrack(purchased, track)));
-  const available = album.tracks.filter((track) => ownsTrack(purchased, track));
-  const { player, error, output, previewId } = usePlayback();
-  const loaded = album.tracks.length > 0;
+export function MusicShop({ funds, onBuy }: Props) {
+  const { player, error, offers } = usePlayback();
+  const [selected, setSelected] = useState(() => offers.find((entry) => !entry.locked && entry.missing.length)?.album.id);
+  const offer = offers.find((entry) => !entry.locked && entry.album.id === selected)
+    ?? offers.find((entry) => !entry.locked);
+  const album = offer?.album;
   useEffect(() => () => player.stopPreview(), [player, album]);
+  if (!offer || !album) return <p>Nuovi album in arrivo.</p>;
+  const { remaining, available } = offer;
   return <div className="music-shop">
-    <section className="music-album" aria-label="Album">
-      <div className="music-album-info">
-        <img src={album.cover} alt={`Copertina di ${album.title}`} />
-        <div>
-          {MUSIC_ALBUMS.length > 1 ?
-            <select aria-label="Album" title={album.title} value={albumIndex} onChange={(event) => setAlbumIndex(Number(event.target.value))}>
-              {MUSIC_ALBUMS.map((entry, i) => <option key={entry.id} value={i}>{entry.shortTitle ?? entry.title}</option>)}
-            </select> : <strong>{album.title}</strong>}
-          <h2>{album.artist}</h2>
-          {loaded && <span>{album.tracks.length === 1 ? "1 brano" : album.tracks.length + " brani"} · {available.length} in libreria</span>}
-          {!loaded ? <span>In arrivo</span> : missing.length ?
-            <button type="button" className="music-purchase" disabled={!!lockedBy || state.school.euros < remaining}
-              title={lockMessage ?? (state.school.euros < remaining ? `Mancano ${formatStat(remaining - state.school.euros)} €` : "Acquista tutti i brani che mancano in libreria")}
-              onClick={() => onBuy(album.id)}>
-              {lockedBy && <Lock size={15} aria-hidden="true" />}
-              {missing.length === album.tracks.filter((t) => t.price > 0).length ? "Album" : "Completa album"} · {formatStat(remaining)} €
-            </button> : <strong>Album completo</strong>}
-          {lockMessage ? <small className="music-unlock">{lockMessage}</small> : next && (
-            missing.length ? <small className="music-unlock">Completa l’album per sbloccare {next.shortTitle ?? next.title}.</small> :
-              <button type="button" className="music-next" onClick={() => setAlbumIndex(MUSIC_ALBUMS.indexOf(next))}>
-                Vai a {next.shortTitle ?? next.title}
-              </button>
-          )}
-        </div>
-      </div>
-      {loaded ? <div className="music-catalog">
-        <div className="music-preview">
-          <span>{previewId ? "Anteprima in corso" : missing.length ? "Anteprime di 15 secondi" : "Brani in libreria"}</span>
-          <Volume2 size={16} />
-          <input type="range" min="0" max="100" aria-label="Volume della musica nel negozio" value={output.volume}
-            style={{ "--progress": output.volume + "%" } as CSSProperties}
-            onChange={(event) => output.changeVolume(event.currentTarget.valueAsNumber)} />
-          {output.volume}%
+    <div className="music-layout">
+      <AlbumShelf offers={offers} selected={album.id} onSelect={setSelected} />
+      <section key={album.id} className="music-catalog" aria-labelledby="music-title">
+        <div className="music-heading">
+          <div>
+            <h2 id="music-title">{album.shortTitle ?? album.title}</h2>
+            <span>{album.artist}</span>
+          </div>
+          {remaining > 0 && <button type="button" className="music-purchase" disabled={funds < remaining}
+            title={funds < remaining ? `Mancano ${formatStat(remaining - funds)} €` : "Acquista tutti i brani che mancano in libreria"}
+            onClick={() => onBuy(album.id)}>
+            {available.length ? "Completa album" : "Album"} · {formatStat(remaining)} €
+          </button>}
         </div>
         {error && <p role="status">{error}</p>}
-        <ol>{album.tracks.map((track) =>
-          <TrackRow key={track.id} track={track} album={album} owned={ownsTrack(purchased, track)} lockMessage={lockMessage}
-            onBuy={onBuy} available={available} funds={state.school.euros} />)}
-        </ol>
-      </div> : <div className="music-coming">
-        <Music size={25} />
-        <div><strong>Singoli e album</strong>
-          <p>Da qui potrai ascoltare i brani in libreria e provare gli altri per 15 secondi prima di acquistarli.</p>
-        </div>
-      </div>}
-    </section>
+        {album.tracks.length ? <ol>{album.tracks.map((track, index) =>
+          <TrackRow key={track.id} track={track} index={index} offer={offer} onBuy={onBuy} funds={funds} />)}
+        </ol> : <p>I brani di questo album saranno disponibili a breve.</p>}
+      </section>
+    </div>
   </div>;
 }

@@ -5705,13 +5705,17 @@ aggiungere un brano in fondo o subito dopo quello corrente e rimuoverlo.
 La modalità casuale evita doppioni. La ripetizione può riguardare la coda
 o un solo brano.
 
-**Negozio musicale.** La scheda mostra direttamente l’album e i suoi brani.
+**Negozio musicale.** I vinili si selezionano direttamente dalla colonna
+scorrevole delle copertine. Sugli schermi stretti scorrono in orizzontale
+sopra i brani. Il volume condiviso si regola nell’intestazione.
 Il ramo Attrezzatura e il riepilogo dei bonus restano in Potenziamenti.
 Il primo album acquistabile è **LudoClicker Vol. 1** di Ordine delle Onde.
 Quando tutti e cinque i brani sono in libreria si sbloccano gli acquisti
-di **The Muse** di MAGI, sia per i singoli sia per l'album. Le anteprime
-rimangono disponibili. Chi aveva già acquistato brani di MAGI può continuare
-ad ascoltarli senza doverli ricomprare.
+di **The Muse** di MAGI, sia per i singoli sia per l'album. Prima dello
+sblocco si vede solo una custodia scura con lucchetto. Nome, artista,
+copertina, brani e anteprime restano nascosti nel negozio. Chi aveva già
+acquistato singoli di MAGI può continuare ad ascoltarli dalla libreria.
+Un disco già completo resta accessibile, senza saltare i requisiti dei successivi.
 Dal titolo di un brano in libreria si può avviare, mettere in pausa o riprendere
 l’ascolto. Per gli altri brani le anteprime durano al massimo 15 secondi e sospendono
 l'ascolto in corso. L'acquisto dell'album costa esattamente la somma
@@ -5741,9 +5745,10 @@ La pausa automatica si può disattivare nelle Impostazioni.
 **Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha
 `id`, `title`, `artist` e `tracks`. Per ogni brano aggiungere `id`, `title`,
 durata in secondi (`seconds`) e prezzo intero in euro di gioco (`price`).
-L'ordine del catalogo determina l'ordine del negozio. Il campo facoltativo
-`requiresAlbum` indica l'ID di un album precedente da completare per
-sbloccare gli acquisti. `shortTitle` abbrevia il titolo nei menu.
+L'ordine del catalogo determina l'ordine del negozio. Aggiungendo un disco
+in fondo si crea automaticamente uno sblocco dopo il completamento del
+precedente. Per indicare un altro requisito usare `requiresAlbum` con l'ID
+di un disco precedente. `shortTitle` abbrevia il titolo nel negozio e nella libreria.
 Il Jukebox non include brani. LudoClicker Vol. 1 (`vol-2`) costa 2.500 €
 a brano e 12.500 € per tutti e 5. The Muse (`vol-1`) costa 5.000 € a brano
 e 60.000 € per tutti e 12. I brani già in libreria restano acquisiti,

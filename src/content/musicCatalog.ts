@@ -37,7 +37,10 @@ export function makeAlbum(data: Omit<Album, "cover" | "tracks"> & { tracks: Song
   };
 }
 
-export const MUSIC_ALBUMS = albums.map(makeAlbum);
+// Un nuovo disco segue il precedente, salvo un requisito esplicito nel catalogo.
+export const MUSIC_ALBUMS = albums.map((album, index) => makeAlbum({
+  ...album, requiresAlbum: album.requiresAlbum ?? albums[index - 1]?.id,
+}));
 export const CREDITS_TRACK: Track = {
   id: "finale:credits", title: "A Story of LudoClicker", seconds: 155, price: 0,
   albumId: "finale", albumTitle: "Titoli di coda", cover: "/assets/ordine-emblem.webp",

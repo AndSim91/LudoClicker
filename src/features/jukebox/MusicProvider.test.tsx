@@ -9,7 +9,7 @@ import { MomentLayer } from "../moments/MomentLayer";
 import { UpgradesView } from "../upgrades/UpgradesView";
 import { JukeboxButton } from "./JukeboxButton";
 import { MusicProvider } from "./MusicProvider";
-import { MusicShop } from "./MusicShop";
+import { MusicShop, MusicShopControls } from "./MusicShop";
 
 vi.mock("../../content/musicAlbums.json", () => ({
   default: [
@@ -18,6 +18,7 @@ vi.mock("../../content/musicAlbums.json", () => ({
       { id: "b", title: "Brano B", price: 1000, seconds: 60 },
       { id: "c", title: "Brano C", price: 1000, seconds: 60 },
     ] },
+    { id: "terzo", title: "Terzo", artist: "D", tracks: [{ id: "d", title: "Brano D", price: 1500, seconds: 60 }] },
   ],
 }));
 
@@ -87,10 +88,10 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   render(<MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}>
     <JukeboxButton />
-    <MusicShop state={state} onBuy={buy} />
+    <MusicShop funds={state.school.euros} onBuy={buy} />
   </MusicProvider>);
   const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Secondo / }));
   click("Riproduci · Brano B");
   const song = play.mock.contexts[0] as HTMLMediaElement;
   expect(song.src).toMatch(/secondo\/b\.mp3$/);
@@ -124,14 +125,15 @@ it("mostra titolo e Play a riposo e offre comandi e volume durante l'ascolto", (
   render(<MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
     <JukeboxButton />
-    <MusicShop state={state} onBuy={vi.fn()} />
+    <MusicShopControls />
+    <MusicShop funds={state.school.euros} onBuy={vi.fn()} />
   </MusicProvider>);
   const quick = () => screen.queryByRole("group", { name: /^Lettore rapido/ });
   const button = (name: string) => within(quick()!).getByRole("button", { name });
   expect(quick()).toHaveTextContent("A");
   expect(within(quick()!).getAllByRole("button")).toEqual([button("Riproduci musica")]);
   expect(play).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Secondo / }));
   fireEvent.click(screen.getByRole("button", { name: "Riproduci · Brano B" }));
   expect(quick()).toHaveTextContent("Brano B");
   const song = play.mock.contexts[0] as HTMLMediaElement;
@@ -381,26 +383,38 @@ it("attende il primo gesto se il browser blocca l'avvio e non parte sotto il fin
   expect(play).toHaveBeenCalledTimes(2);
 });
 
-it("aggiorna solo l'album selezionato", () => {
+it("aggiorna il disco selezionato e sblocca il terzo solo al completamento del secondo", () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   let state = createInitialState(1000, "Alex");
-  state.school.euros = 5000;
+  state.school.euros = 10_000;
   state = buyUpgrade(buyUpgrade(state, "official-supplier"), "jukebox");
   const buy = vi.fn();
   const view = () => <MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
-    <MusicShop state={state} onBuy={buy} />
+    <MusicShop funds={state.school.euros} onBuy={buy} />
   </MusicProvider>;
   const ui = render(view());
-  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Secondo / }));
+  fireEvent.click(screen.getByRole("button", { name: /Anteprima di 15 secondi · Brano B/ }));
+  expect(screen.getByRole("button", { name: /Ferma anteprima · Brano B/ })).toBeVisible();
   const song = () => screen.getByRole("button", { name: /Compra · Brano B/ });
   fireEvent.click(song());
   expect(buy).toHaveBeenCalledWith("secondo", "secondo:b");
   state = buyMusic(state, "secondo", "secondo:b");
   ui.rerender(view());
+  expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: /Riproduci · Brano B/ })).toBeVisible();
   expect(screen.getByRole("button", { name: /Completa album · 1\.000/ })).toBeEnabled();
-  fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "0" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Test / }));
   expect(screen.getByText("Album completo")).toBeVisible();
   expect(screen.queryByText("Brano B")).toBeNull();
+  expect(screen.getByRole("button", { name: /Album bloccato/ })).toBeDisabled();
+  expect(screen.queryByText("Terzo")).toBeNull();
+  state = buyMusic(state, "secondo", "secondo:c");
+  ui.rerender(view());
+  fireEvent.click(screen.getByRole("button", { name: /^Terzo / }));
+  expect(screen.getByRole("button", { name: /Compra · Brano D/ })).toBeEnabled();
 });
 
 it("mette in pausa anche i titoli entrando in Outlook e consente di riprenderli", () => {
