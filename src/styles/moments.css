@@ -272,8 +272,8 @@
   .moment-council .moment-council-emblem { opacity: 1; }
 }
 
-/* Il Saluto. Scena e titoli condividono l'inquadratura 8:5. */
-:root[data-theme="dark"] .moment-layer.is-legendary {
+/* Il Saluto e Campioni d’Italia. Scena e titoli condividono l'inquadratura 8:5. */
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) {
   --lg-width: min(100vw, 160dvh);
   --lg-unit: calc(var(--lg-width) / 1280);
   --lg-hot: #ffad38;
@@ -290,7 +290,7 @@
   --lg-rim: #ffbca4;
   --moment-accent: #ff6b6b;
 }
-:root[data-theme="dark"] .moment-layer.is-legendary .moment-art {
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) .moment-art {
   grid-area: 1 / 1;
   width: var(--lg-width);
   height: auto;
@@ -309,7 +309,7 @@
 .lg-arrival .sport-glow path:nth-child(2) { stroke: #ffc424; }
 .is-secret .lg-arrival .sport-glow path:nth-child(2) { stroke: #ff2526; }
 
-:root[data-theme="dark"] .is-legendary .moment-card {
+:root[data-theme="dark"] :is(.is-legendary, .is-national) .moment-card {
   grid-area: 1 / 1;
   width: var(--lg-width);
   align-self: center;
@@ -355,12 +355,12 @@
   font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
   animation-delay: 5s;
 }
-:root[data-theme="dark"] .is-legendary .moment-actions {
+:root[data-theme="dark"] :is(.is-legendary, .is-national) .moment-actions {
   top: max(10px, min(24px, 3dvh));
   right: max(12px, min(28px, 3vw));
 }
 @media (max-aspect-ratio: 1/1) {
-  :root[data-theme="dark"] .moment-layer.is-legendary .moment-art {
+  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) .moment-art {
     mask-image: linear-gradient(transparent, black 7%, black 70%, transparent);
   }
   :root[data-theme="dark"] .is-legendary .moment-heading,
@@ -369,7 +369,53 @@
   :root[data-theme="dark"] .is-legendary .moment-kicker { font-size: max(12px, 3.2vw); }
   :root[data-theme="dark"] .is-legendary .moment-body { font-size: max(15px, 3.9vw); }
 }
-:root[data-theme="dark"] .is-legendary.is-finished .moment-card * { animation: none; }
+:root[data-theme="dark"] :is(.is-legendary, .is-national).is-finished .moment-card * { animation: none; }
+
+:root[data-theme="dark"] .is-national .moment-card {
+  height: calc(800 * var(--lg-unit));
+  padding: calc(559 * var(--lg-unit)) 3% 0;
+  font-family: var(--font-display);
+}
+:root[data-theme="dark"] .is-national .moment-kicker {
+  color: #ffdd9a;
+  font-size: max(11px, 30 * var(--lg-unit));
+  letter-spacing: calc(4 * var(--lg-unit));
+  line-height: 1.15;
+  animation-delay: 4.4s;
+}
+:root[data-theme="dark"] .is-national .moment-kicker::before {
+  content: "";
+  display: block;
+  width: calc(294 * var(--lg-unit));
+  height: max(2px, 5 * var(--lg-unit));
+  margin: 0 auto calc(16 * var(--lg-unit));
+  background: linear-gradient(90deg, #1aa86b 33.33%, #fff9e6 33.33% 66.67%, #ea3944 66.67%);
+}
+:root[data-theme="dark"] .is-national .moment-title {
+  margin-top: calc(8 * var(--lg-unit));
+  font-size: max(30px, 92 * var(--lg-unit));
+  background: linear-gradient(#fffae9, #ffda88 60%, #eb9a3c);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: moment-text .68s ease-out 4.45s both;
+}
+:root[data-theme="dark"] .is-national .moment-body {
+  margin: calc(9 * var(--lg-unit)) auto 0;
+  max-width: calc(1190 * var(--lg-unit));
+  font-size: max(13px, 25 * var(--lg-unit));
+  line-height: 1.2;
+  color: #c8dce2;
+  text-wrap: balance;
+  animation-delay: 5.1s;
+}
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="dark"] .is-national .moment-card { padding-top: 45vw; }
+  :root[data-theme="dark"] .is-national .moment-body { margin-top: 8px; font-size: max(15px, 3.2vw); }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  :root[data-theme="dark"] .is-national .moment-card { padding-top: calc(538 * var(--lg-unit)); }
+  :root[data-theme="dark"] .is-national .moment-body { font-size: 12px; }
+}
 
 /* Superba and others reuse these. */
 @keyframes moment-pillar { from { opacity: 0; transform: scaleY(0); } }

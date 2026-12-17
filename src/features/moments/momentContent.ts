@@ -1,5 +1,6 @@
 import { LUDODEX_LEGENDARIES, formatLudodexNumber, type LudodexLegendary } from "../../content/ludowiki";
 import type { VictoryMomentLevel } from "../../game/moments";
+import { nationalPhoto, type TeamPhoto } from "./national/teamPhoto";
 import {
   getLightInflationEventDescription,
   getOfficialSwordUnitCost,
@@ -13,7 +14,7 @@ import { CHRONICLES_KEY_MOMENT, CTHULHU_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT
 import { getReptileFameLevel } from "../../game/reptilePreparation";
 import { SUPERBA_COPY } from "../../game/reptileUnlock";
 import { GAME_CONFIG } from "../../game/config";
-import type { CthulhuResult, GameState, MomentKey } from "../../game/types";
+import type { CthulhuResult, GameState, MomentKey, TournamentResult } from "../../game/types";
 import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS, type FoundationStar } from "../../content/constellation";
 
 /** Al termine la scena resta sul fotogramma finale fino alla chiusura. */
@@ -30,7 +31,7 @@ export type MomentContent =
       secret: boolean;
       name: string;
     }
-  | { kind: "victory"; kicker: string; title: string; body: string; level: VictoryMomentLevel }
+  | { kind: "victory"; kicker: string; title: string; body: string; level: VictoryMomentLevel; photo?: TeamPhoto }
   | {
       kind: "foundation";
       kicker: string;
@@ -121,7 +122,7 @@ const SCHOOL_TOURNAMENT_CONTENT: MomentContent = {
 const VICTORY_COPY: Record<VictoryMomentLevel, { kicker: string; title: string; note: string }> = {
   national: {
     kicker: "Torneo Nazionale · primo titolo",
-    title: "Campioni d'Italia",
+    title: "Campioni d’Italia",
     note: "Il tricolore in palestra vale due punti di Reputazione. E una foto di gruppo.",
   },
   champions: {
@@ -146,11 +147,7 @@ function joinNames(names: readonly string[]): string {
   return unique.length <= 1 ? unique.join("") : `${unique.slice(0, -1).join(", ")} e ${unique.at(-1)}`;
 }
 
-function getVictoryWinners(state: GameState, level: VictoryMomentLevel): string[] {
-  if (level === "reptile") {
-    return [...(state.tournaments.reptile.hall.at(-1)?.athleteNames ?? [])];
-  }
-  const result = [...state.tournaments.results].reverse().find((candidate) => candidate.level === level);
+function getVictoryWinners(result?: TournamentResult): string[] {
   if (!result) return [];
   return [result.arenaRanking[0], result.styleRanking[0]]
     .map((id) => result.participants.find((participant) => participant.id === id))
@@ -345,10 +342,12 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
     const level = key.slice("victory:".length) as VictoryMomentLevel;
     const copy = VICTORY_COPY[level] ?? VICTORY_COPY.national;
     const superba = level === "reptile" && state.tournaments.reptile.hall.at(-1)?.superba;
-    const winners = getVictoryWinners(state, level);
+    const result = level === "reptile" ? undefined : [...state.tournaments.results].reverse().find((event) => event.level === level);
+    const winners = level === "reptile" ? state.tournaments.reptile.hall.at(-1)?.athleteNames ?? [] : getVictoryWinners(result);
     return {
       kind: "victory",
       level,
+      photo: level === "national" ? nationalPhoto(state, result) : undefined,
       kicker: superba ? "Torneo della Superba · prima vittoria" : copy.kicker,
       title: superba ? "La Superba è nostra" : copy.title,
       body: `${winners.length > 0 ? `Titolo per ${joinNames(winners)}. ` : ""}${copy.note}`,

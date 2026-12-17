@@ -1,35 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { motionReduced } from "../../shared/motion";
+import { useMemo } from "react";
+import { useMomentTime } from "./useMomentTime";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { trainingBlade } from "../people/athleteEquipment";
 import { ease, pulse } from "../people/sceneMotion";
-import { MOMENT_DURATION_MS, type MomentContent } from "./momentContent";
+import type { MomentContent } from "./momentContent";
 import { ArenaLights, FinishLight, LightingDefs } from "./legendary/ArenaLights";
 import { arrivalProfile } from "./legendary/arrivalMotion";
 import { Arrival, Escort } from "./legendary/SalutingAthletes";
-
-const LAST = MOMENT_DURATION_MS / 1000;
-
-// Lo stesso tempo del dialogo anche tornando da Outlook o da una scheda sospesa.
-function useArrivalTime(finished: boolean, hidden: boolean) {
-  const [start] = useState(() => performance.now());
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    if (finished || hidden) return;
-    let frame = 0, previous = 0;
-    function tick(now: number) {
-      const t = motionReduced() ? LAST : Math.min(LAST, (now - start) / 1000);
-      if (now - previous >= 32 || t === LAST) {
-        setSeconds(t);
-        previous = now;
-      }
-      if (t < LAST) frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [start, finished, hidden]);
-  return finished ? LAST : seconds;
-}
 
 export function LegendaryArt({ content, finished }: {
   content: Extract<MomentContent, { kind: "legendary" }>;
@@ -37,7 +14,7 @@ export function LegendaryArt({ content, finished }: {
 }) {
   const { person, secret } = content;
   const outlook = useOutlookTheme();
-  const t = useArrivalTime(finished, outlook);
+  const t = useMomentTime(finished, outlook);
   const profile = useMemo(() => arrivalProfile(person), [person]);
   const color = trainingBlade(profile.uniform, secret ? "secret-legendary" : "legendary", person?.id ?? "legendary");
   const dim = secret ? pulse(.24, .76, 2.18, 3.54, t) : 0;

@@ -5851,7 +5851,15 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   La scena usa `TappaOneArt.tsx` e `SchoolBout.tsx`. Dalla v107 chi ha
   già giocato uno Scolastico o fondato una scuola ha
   `SCHOOL_TOURNAMENT_MOMENT` tra le scene viste;
-- **prima vittoria** di Torneo Nazionale, Champion's Arena, Reptile (o
+- **Campioni d’Italia** (17/12/2026). Alla prima vittoria al Nazionale
+  l’inquadratura si allarga dalla coppa alla squadra sotto il tricolore.
+  I vincitori della scuola in Arena e Stile occupano il centro della foto.
+  Il flash ferma la scena e la foto finisce nella teca accanto alla coppa
+  d’oro con stemma delle Onde e targhetta tricolore. Podio e palestra usano
+  lo stesso disegno (`GymTrophy.tsx`). In partita le coppe laterali seguono
+  i titoli della scuola. In LudoWiki la replica usa un gruppo di esempio.
+  Durata 6,5 secondi. Con «Riduci animazioni» si vede subito la teca.
+- **prima vittoria** di Champion's Arena, Reptile (o
   Superba) e Chronicles of Ludosport;
 - **la porta delle Chronicles si apre** (dal 05/10, concept A): alla prima
   Chiave della partita (Arena e Stile nella stessa Champion's Arena), dopo la
