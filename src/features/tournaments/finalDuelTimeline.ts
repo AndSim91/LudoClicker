@@ -6,6 +6,7 @@ import {
   decisive,
   decisiveMs,
   disarm,
+  planWeaponMoves,
   type AddBoutEvent,
   type BoutEffect,
   type BoutEvent,
@@ -227,5 +228,6 @@ export function buildTimeline(
     history: script.assaults.map((assault) => assault.winner),
     poses: endPoses(script),
   });
+  planWeaponMoves(events, roll);
   return { events: events.sort((x, y) => x.t - y.t), durationMs };
 }

@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { InstructorScene } from "./InstructorScene";
 import { athleteProfile, NOVICE } from "./athleteMotion";
 
@@ -14,6 +14,25 @@ const props = {
 };
 
 describe("InstructorScene", () => {
+  it("cambia presa sul bastone solo al termine della sequenza di lezione", () => {
+    const profile = athleteProfile([], "b", "form-4-staff");
+    const { container } = render(<InstructorScene {...props} studentsInCourses={1} profiles={[profile]} />);
+    const staff = container.querySelector(".iscene-staff")!;
+    const hands = () => staff.querySelectorAll(".athlete-hand");
+    expect(hands()).toHaveLength(2);
+    const random = vi.spyOn(Math, "random");
+    try {
+      random.mockReturnValue(.1);
+      fireEvent.animationIteration(staff);
+      expect(hands()).toHaveLength(0);
+      random.mockReturnValue(.8);
+      fireEvent.animationIteration(staff);
+      expect(hands()).toHaveLength(2);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it("in Forma 1 allievi e istruttore muovono insieme le due mani", () => {
     const { container } = render(<InstructorScene {...props} studentsInCourses={2}
       weaponShares={{ long: 0, staff: 5, dual: 5 }} profiles={[NOVICE, NOVICE]} />);

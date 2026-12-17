@@ -1,4 +1,5 @@
 import type { FighterBody } from "../people/fighterBodies";
+import { singleStaffAttack } from "../people/athleteMotion";
 import { exchangeSteps, type GymExchange } from "../people/gymSparring";
 
 /**
@@ -66,14 +67,14 @@ export type BoutEffect =
 
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-type Action = { attacker: BoutSide } & (
+type Action = { attacker: BoutSide; singleStaff?: boolean } & (
   | { kind: "cross"; height: number }
   | { kind: "feint" }
   | { kind: "finish"; from: number; x: number; y: number }
 );
 
 export type BoutEvent = { t: number } & (
-  | { type: "move"; ms: number; steps: [number, number]; recovery?: number; action?: Action }
+  | { type: "move"; ms: number; steps: [number, number]; recovery?: number; action?: Action; prepare?: BoutSide }
   | { type: "pose"; side: BoutSide; pose: FighterPose }
   | { type: "effect"; effect: DistributiveOmit<BoutEffect, "id"> }
   | { type: "hit"; side: BoutSide }
@@ -84,12 +85,26 @@ export type BoutEvent = { t: number } & (
 
 export type AddBoutEvent = (t: number, event: DistributiveOmit<BoutEvent, "t">) => void;
 
+/** A coreografia completa, per lasciare invariati tempi, punti e sorteggi precedenti.
+ * La mano che attaccherà può avanzare già nel recupero immediatamente precedente. */
+export function planWeaponMoves(events: readonly { type: string; action?: Action; prepare?: BoutSide }[], roll: () => number) {
+  let rest;
+  for (const event of events) {
+    if (event.type !== "move") continue;
+    const { action } = event;
+    if (action && rest) rest.prepare = action.attacker;
+    rest = action ? undefined : event;
+    if (action && action.kind !== "feint") action.singleStaff = singleStaffAttack(roll);
+  }
+}
+
 export const CONTACT_MS = 96;
 export const canTurn = (recovery: number | undefined, ms: number) => !!recovery && ms >= 180;
 
 /** What a bout looks like at a given moment. */
 export interface BoutView {
   action?: Action;
+  prepare?: BoutSide;
   attacks: Record<BoutSide, number>;
   turns: number;
   recovery?: number;
@@ -119,7 +134,7 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
       const { action, recovery, ms, steps } = event;
       const side = action?.attacker;
       return {
-        ...view, action, recovery, steps, moveMs: ms, hit: undefined,
+        ...view, action, prepare: event.prepare, recovery, steps, moveMs: ms, hit: undefined,
         attacks: side ? { ...view.attacks, [side]: view.attacks[side] + 1 } : view.attacks,
         turns: view.turns + (canTurn(recovery, ms) ? 1 : 0),
         effects: view.effects.filter((effect) => effect.kind !== "clash"),
@@ -289,5 +304,6 @@ export function planCutBout(
   if (disarmed) disarm(add, stage, at, assault);
   else decisive(add, stage, at, decisiveMs(assault, false), assault);
   const durationMs = at + decisiveMs(assault, disarmed) + AFTERMATH_MS[disarmed ? "disarm" : "cut"];
+  planWeaponMoves(events, roll);
   return { events: events.sort((x, y) => x.t - y.t), durationMs, winner, disarmed };
 }

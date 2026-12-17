@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose, type Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
@@ -42,12 +42,13 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
 }
 
 /** La manica segue il primo tratto del braccio. Polso e gomito restano quelli della posa. */
-export function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole" }: {
+export function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole", staffCenter }: {
   arm: Arm;
   uniform: AthleteUniform;
   back?: boolean;
   joined?: boolean;
   part?: "whole" | "upper" | "lower";
+  staffCenter?: Point;
 }) {
   const [[sx, sy], [ex, ey], end] = arm;
   const long = uniform !== "novice";
@@ -55,7 +56,10 @@ export function AthleteArm({ arm, uniform, back = false, joined = false, part = 
   const angle = Math.atan2(sx - ex, ey - sy) * 180 / Math.PI;
   const cuff = Math.min(long ? 9.5 : 5, length * (end ? .89 : .58));
   const width = long ? 4 : 3.25;
-  const [hx, hy] = end ?? arm[1];
+  // Sul bastone le mani ruotano con la luce. Il tratto del polso termina sotto le dita.
+  const [wx, wy] = end ?? arm[1];
+  const hx = staffCenter ? (wx + staffCenter[0]) / 2 : wx;
+  const hy = staffCenter ? (wy + staffCenter[1]) / 2 : wy;
   const upper = `M${sx} ${sy} L${ex} ${ey}`;
   const lower = `M${ex} ${ey} L${hx} ${hy}`;
   const path = !end || part === "upper" ? upper : part === "lower" ? lower
@@ -70,7 +74,7 @@ export function AthleteArm({ arm, uniform, back = false, joined = false, part = 
         <path d={`M${.4 - width} ${cuff - 1} q${width - .4} .8 ${2 * width - .8} 0`} fill="none" stroke={SEAM} strokeWidth=".55" />
         {long && !back && <LudoLogo x={0} y={cuff / 2 - .7} h={Math.min(6.8, cuff - .5)} />}
       </g>}
-      {part !== "upper" && <circle className="athlete-hand" cx={hx} cy={hy} r="2.7" fill={ATHLETE_INK}
+      {!staffCenter && part !== "upper" && <circle className="athlete-hand" cx={hx} cy={hy} r="2.7" fill={ATHLETE_INK}
         stroke={joined ? "var(--kit-light, #8198a8)" : "#68889d"} strokeWidth=".52" />}
     </g>
   );
@@ -101,7 +105,7 @@ export function DualArm({ arm, uniform, back, active, color, angle, facing }: {
 
 /** Il busto copre la spalla lontana. La manica in primo piano porta il simbolo. */
 export function AthleteArms({ shape, uniform, children, twin }: {
-  shape: Pick<AthletePose, "arms" | "joined">;
+  shape: Pick<AthletePose, "arms" | "joined" | "staffCenter">;
   uniform: AthleteUniform;
   children?: ReactNode;
   twin?: { color: string; facing: number; alternate: boolean; angle: number };
@@ -116,9 +120,9 @@ export function AthleteArms({ shape, uniform, children, twin }: {
   );
   return (
     <g className="athlete-arms" data-joined={shape.joined || undefined}>
-      {far && <AthleteArm arm={far} uniform={uniform} back joined={shape.joined} />}
+      {far && <AthleteArm arm={far} uniform={uniform} back joined={shape.joined} staffCenter={shape.staffCenter} />}
       {children}
-      <AthleteArm arm={near} uniform={uniform} joined={shape.joined} />
+      <AthleteArm arm={near} uniform={uniform} joined={shape.joined} staffCenter={shape.staffCenter} />
     </g>
   );
 }

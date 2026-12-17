@@ -4,7 +4,7 @@ import { athleteProfile, NOVICE, specialty, type PairProfiles } from "../people/
 import { POSES } from "../people/athletePoses";
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
 import { BoutPair } from "./BoutPair";
-import { addExchange, applyBoutEvent, CONTACT_MS, decisive, disarm, startBoutView, STRIKES, type AddBoutEvent, type BoutEvent } from "./boutChoreography";
+import { addExchange, applyBoutEvent, CONTACT_MS, decisive, disarm, planWeaponMoves, startBoutView, STRIKES, type AddBoutEvent, type BoutEvent } from "./boutChoreography";
 import { boutLayout, crossing, dropLayout } from "./boutGeometry";
 
 const gym = { left: 290, right: 352 };
@@ -19,6 +19,44 @@ function plan() {
 }
 
 describe("Geometria dei duelli", () => {
+  it("estrae la variante a una mano solo per il 20% degli attacchi, mai per il difensore", () => {
+    const { add, events } = plan();
+    const pair: PairProfiles = [profiles[1], profiles[1]];
+    let t = 0;
+    for (const attacker of [0, 1, 0, 1, 0] as const) {
+      t = addExchange(add, t, { attacker, reach: 7, attackMs: 200, recoverMs: 400, clash: true }, 1, [0, 0]);
+    }
+    const rolls = [.199, .2, .4, .6, .8];
+    planWeaponMoves(events, () => rolls.shift()!);
+    expect(rolls).toHaveLength(0);
+    let view = startBoutView();
+    const draw = () => <svg><BoutPair stage={gym} profiles={pair} view={view} sabers={{ a: "red", b: "blue" }} /></svg>;
+    const { container, rerender } = render(draw());
+    for (const event of events) {
+      view = applyBoutEvent(view, event);
+      rerender(draw());
+      const single = event.t < 160 + CONTACT_MS;
+      const [a, b] = container.querySelectorAll(".gym-step");
+      expect(a.querySelectorAll(".is-staff .athlete-hand")).toHaveLength(single ? 0 : 2);
+      expect(a.querySelectorAll(".athlete-free-arm")).toHaveLength(single ? 1 : 0);
+      expect(b.querySelectorAll(".is-staff .athlete-hand")).toHaveLength(2);
+    }
+  });
+
+  it("mantiene la presa scelta durante tutti i fotogrammi del punto e la rilascia al recupero", () => {
+    const { add, events } = plan();
+    decisive(add, final, 0, 340, { winner: "b", strike: STRIKES[2] });
+    let draws = 0;
+    planWeaponMoves(events, () => { draws++; return .1; });
+    let view = startBoutView();
+    for (const event of events) {
+      view = applyBoutEvent(view, event);
+      if (event.type === "pose" && event.pose.sweep !== undefined) expect(view.action?.singleStaff).toBe(true);
+    }
+    expect(draws).toBe(1);
+    expect(view.action).toBeUndefined();
+  });
+
   for (const left of kinds) for (const right of kinds) {
     it(`porta la scintilla sui due tratti visibili per ${left} e ${right}`, () => {
       for (const stage of [gym, final]) for (const form of [3, 4, 5] as const) {
@@ -29,7 +67,7 @@ describe("Geometria dei duelli", () => {
             const special = specialty(branch);
             const tip = i ? tips.b : tips.a;
             const pose = POSES.stance(i ? stage.right : stage.left, i ? -1 : 1, "attack", { form, special, tip });
-            const [x, y] = pose.arms[0][2]!;
+            const [x, y] = pose.staffCenter ?? pose.arms[0][2]!;
             const t = (contact.y - y) / (tip.y - y);
             const length = Math.hypot(tip.x - x, tip.y - y);
             expect(length).toBeCloseTo(LIGHT_LENGTH[special ?? "long"]);
@@ -65,15 +103,26 @@ describe("Geometria dei duelli", () => {
       t = addExchange(add, t, { attacker, reach: 8, attackMs: 240, recoverMs: 350, clash: true }, 1, [0, 0]);
     }
     decisive(add, gym, t, 340, { winner: "a", strike: STRIKES[0] });
+    planWeaponMoves(events, () => .5);
     let view = startBoutView();
     const draw = () => <svg><BoutPair stage={gym} profiles={[profiles[0], profiles[0]]} view={view} sabers={{ a: "blue", b: "gold" }} /></svg>;
     const { container, rerender } = render(draw());
     const hands = () => Array.from(container.querySelectorAll(".dual-arm[data-active=true]"), (el) => el.getAttribute("data-hand"));
     const seen = [];
+    let prepared = hands();
+    expect(container.querySelectorAll('[data-guard="dual"]')).toHaveLength(2);
     for (const event of events) {
+      const previous = view.attacks;
       view = applyBoutEvent(view, event);
+      if (event.type === "move" && event.recovery) {
+        expect(view.attacks).toEqual(previous);
+        rerender(draw());
+        prepared = hands();
+      }
       if (event.type === "move" && event.action) {
         rerender(draw());
+        expect(hands()).toEqual(prepared);
+        expect(container.querySelector("[data-guard]")).toBeNull();
         seen.push(hands());
       }
       if (event.type === "pose" && event.pose.sweep !== undefined) {

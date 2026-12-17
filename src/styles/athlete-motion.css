@@ -47,10 +47,66 @@
   :root:not(.reduce-motion) .gym-pair .staff-ends[data-turning] {
     transition: transform var(--gym-move) cubic-bezier(.36,.03,.43,1);
   }
-  :root:not(.reduce-motion) .gym-pair .gym-step:not([data-contact]) .dual-arm,
-  :root:not(.reduce-motion) .gym-pair .gym-step:not([data-contact], [data-scripted]) .dual-wrist {
-    transition: transform 110ms ease-in-out;
+  /* Il cambio parte in recupero. Sul contatto la posa ha sempre la precedenza. */
+  :root:not(.reduce-motion) .gym-step:not([data-contact]) .dual-arm {
+    --swap-time: clamp(230ms, var(--gym-move, 300ms), 320ms);
+    transition: transform var(--swap-time) cubic-bezier(.5,0,.68,.56);
   }
+  :root:not(.reduce-motion) .gym-step:not([data-contact]) .dual-arm[data-active="true"] {
+    transition-timing-function: cubic-bezier(.25,.55,.42,1);
+  }
+  :root:not(.reduce-motion) .gym-step:not([data-contact], [data-scripted]) .dual-wrist {
+    transition: transform clamp(120ms, var(--gym-move, 300ms), 320ms) ease-in-out;
+  }
+  /* La seconda lama rimane leggibile anche quando i polsi si incrociano. */
+  :root:not(.reduce-motion) .gym-step:not([data-contact]) .dual-arm[data-active="false"] .dual-wrist {
+    transition: transform var(--swap-time) cubic-bezier(.62,0,.74,.72);
+  }
+  .gym-step[data-contact] :is(.dual-arm, .dual-wrist),
+  .gym-step[data-scripted] .dual-arm[data-active="true"] .dual-wrist {
+    transition: none;
+  }
+
+  /* Braccia, impugnatura e aloni condividono il perno anche nei livelli
+     separati della palestra. Lo sfasamento di un quarto di giro disegna un'onda. */
+  [data-guard="staff"] { --pivot-offset: 6; --pivot-height: 111px; }
+  [data-guard][data-form="5"] { --backswing: -.55; --rhythm: cubic-bezier(.55,0,.32,1); }
+  [data-guard][data-form="7"] { --backswing: -.7; --rhythm: cubic-bezier(.72,0,.23,1); }
+  :root:not(.reduce-motion) :is([data-guard="long"], [data-guard="staff"])
+    :is(.athlete-arms > .athlete-arm, .guard-weapon, .gym-saber-line, .gym-saber-glow, .gym-saber-glow-core) {
+    --sway: calc(var(--guard-angle) * var(--facing));
+    transform-origin: calc((var(--actor-x) + var(--pivot-offset, 0) * var(--facing)) * 1px) var(--pivot-height, 107px);
+    animation:
+      guard-sway var(--guard-cycle) var(--rhythm, ease-in-out) var(--idle-delay) infinite,
+      guard-lift var(--guard-cycle) ease-in-out calc(var(--idle-delay) - var(--guard-cycle) / 4) infinite;
+  }
+
+  /* Il polso segue la spalla con un lieve ritardo. La mano resta sull'elsa. */
+  :root:not(.reduce-motion) [data-guard="dual"] .dual-arm {
+    --phase: var(--idle-delay);
+    --wave: calc(2.6deg * var(--facing));
+    animation: dual-wave 2.4s ease-in-out var(--phase) infinite;
+  }
+  :root:not(.reduce-motion) [data-guard="dual"] .dual-arm[data-hand="far"] {
+    --phase: calc(var(--idle-delay) - .85s);
+  }
+  :root:not(.reduce-motion) [data-guard="dual"] .dual-wrist {
+    --wave: calc(4deg * var(--facing));
+    animation: dual-wave 2.4s ease-in-out calc(var(--phase) + .18s) infinite;
+  }
+}
+@keyframes guard-sway {
+  0%, 100% { rotate: calc(var(--backswing, -1) * var(--sway)); }
+  50% { rotate: var(--sway); }
+}
+@keyframes guard-lift {
+  0%, 100% { translate: 0 var(--guard-lift); }
+  50% { translate: 0 calc(-1 * var(--guard-lift)); }
+}
+@keyframes dual-wave {
+  0%, 100% { rotate: 0deg; animation-timing-function: ease-out; }
+  25% { rotate: var(--wave); }
+  75% { rotate: calc(-1 * var(--wave)); animation-timing-function: ease-in; }
 }
 
 /* Forma 4. In Arena il perno è nelle coordinate del disegno, in palestra
@@ -91,7 +147,7 @@
     transform-origin: calc(var(--actor-x) * 1px) 106px;
     animation: form-nod var(--gym-move) ease-in-out;
   }
-  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.sport-glow, .gym-saber-core, .gym-saber-glow-soft, .gym-saber-glow-strong, .gym-fighter > line) {
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.sport-glow, .gym-saber-core, .gym-saber-glow-soft, .gym-saber-glow-strong, .guard-weapon > line) {
     transform-origin: var(--light-origin);
     animation: form-turn-light var(--gym-move) linear;
   }

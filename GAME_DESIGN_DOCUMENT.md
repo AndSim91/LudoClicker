@@ -5686,6 +5686,22 @@ dell'atleta e le animazioni delle braccia. In palestra conta il percorso
 più avanzato, a parità la preferenza dell'atleta. A lezione prevale il
 ramo del corso, in finale quello registrato per la gara.
 
+In attesa, spada lunga e saberstaff oscillano insieme alle braccia. In
+Forma 1 il ritmo è regolare, in 2 l'arco è più ampio e fluido, in 3 la
+guardia è raccolta. In 4 le mani si alzano e si abbassano con elasticità,
+in 5 la punta avanza con decisione. La 6 è lenta e distesa, la 7 ha
+impulsi più brevi. Il bastone ruota fra le due mani con un ritmo più lento.
+L'oscillazione si ferma durante gli scambi e con «Riduci animazioni».
+
+Con le **doppie spade corte** ogni atleta alterna le mani nei propri attacchi.
+Il cambio inizia nel recupero prima dell'azione. In attesa le due spade
+oscillano leggermente, con i polsi sfalsati. All'incrocio la posa è ferma.
+
+Con il **saberstaff** la posa di base è a due mani, anche in Forma 4 e 5.
+Ogni attacco ha l'80% di probabilità di usare entrambe le mani e il 20% di
+usarne una sola. La scelta vale per tutto il gesto. Durante i recuperi
+entrambe le mani seguono la rotazione del bastone.
+
 Le differenze sono visive. Le animazioni rispettano i tempi e l'esito
 dello scambio decisi dal gioco.
 

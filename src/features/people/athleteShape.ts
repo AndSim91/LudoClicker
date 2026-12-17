@@ -27,6 +27,7 @@ export function visibleBlade([x, y, tx, ty]: AthletePose["blade"]): AthletePose[
 export interface AthletePose extends AthleteShape {
   arms: Arm[];
   joined?: boolean;
+  staffCenter?: Point;
   blade: [number, number, number, number];
   /** Distanza tra il centro e il piede sinistro, in unità della palestra. */
   stance?: number;
@@ -54,6 +55,7 @@ export const athleteBody = (x: number, stance = 8, neck = 104) =>
 export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack", options: {
   form?: MotionForm;
   special?: "staff" | "dual";
+  singleStaff?: boolean;
   tip?: { x: number; y: number };
   targetY?: number;
   unarmed?: boolean;
@@ -61,7 +63,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
 } = {}): AthletePose {
   const { form, unarmed, declare } = options;
   const guard = pose === "guard";
-  const joined = !!form && !options.special && !unarmed && !declare && joinedHands(form, guard);
+  const joined = !!form && !unarmed && !declare && joinedHands(form, guard, options.special, options.singleStaff);
   // La punta resta sul punto previsto dalla coreografia. In guardia le due
   // mani si avvicinano al busto senza distendere del tutto il gomito.
   const [offset, height] = !form ? [14, 116] : guard && (joined || options.special)
@@ -72,10 +74,11 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   const stance = form ? FORM_MOTION[form].stance : 8;
   const arms: Arm[] = unarmed
     ? [atShoulder([[x, 110], [x + 12 * facing, 108], [x + 14 * facing, 98]])]
-    : form ? poseArms(x, facing, form, hand, tip, joined) : [[[x, 110], hand]];
+    : form ? poseArms(x, facing, form, hand, tip, joined, options.special) : [[[x, 110], hand]];
   if (declare) arms.push(atShoulder([[x, 110], [x - 10 * facing, 96], [x - 10 * facing, 84]]));
   const blade: AthletePose["blade"] = [...hand, ...tip];
-  return { head: [x, 96], arms, joined, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade: form ? visibleBlade(blade) : blade };
+  const staffCenter = joined && options.special === "staff" ? hand : undefined;
+  return { head: [x, 96], arms, joined, staffCenter, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade: form ? visibleBlade(blade) : blade };
 }
 
 /** Someone walking past, arms by the sides and no blade. */

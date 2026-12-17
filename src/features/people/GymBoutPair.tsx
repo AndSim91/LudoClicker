@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
 import { BoutPair } from "../arena/BoutPair";
-import { addExchange, applyBoutEvent, planCutBout, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
+import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
 import { GymActor } from "./GymPair";
-import type { PairProfiles } from "./athleteMotion";
+import { specialty, type PairProfiles } from "./athleteMotion";
+import { POSES } from "./athletePoses";
 import { GYM_DISARM_CHANCE } from "./gymMatch";
 import { CENTRAL_PACE, SIDE_PACE, canSpar, nextIdleMs, planBout, rollsBout, type RackHold } from "./gymSparring";
 
@@ -13,6 +14,7 @@ function sideBout() {
   const wiggle = () => Math.round((Math.random() * 4 - 2) * 10) / 10;
   const durationMs = planBout(Math.random).reduce((at, exchange, i) =>
     addExchange((t, event) => events.push({ t, ...event }), at, exchange, i + 1, [wiggle(), wiggle()]), 0);
+  planWeaponMoves(events, Math.random);
   return { events, durationMs };
 }
 
@@ -46,11 +48,9 @@ export function GymBoutPair({
   away?: [boolean, boolean];
 }) {
 
-  const [view, setView] = useState<BoutView | null>(null);
-  const pointRef = useRef(onPoint);
-  useEffect(() => {
-    pointRef.current = onPoint;
-  }, [onPoint]);
+  const [view, setView] = useState<BoutView | { idle: BoutView["attacks"] }>(() => ({ idle: startBoutView().attacks }));
+  const usesDual = useEffectEvent((side: BoutSide) => specialty(profiles[side === "a" ? 0 : 1].branch) === "dual");
+  const award = useEffectEvent((side: BoutSide) => onPoint?.(side));
 
   useEffect(() => {
     const rack = hold?.current; // the scene's object: same one for the whole effect
@@ -67,19 +67,22 @@ export function GymBoutPair({
       }
       if (rack) rack.busy = true;
       const bout = index ? sideBout() : planCutBout(stage, Math.random, GYM_DISARM_CHANCE);
-      // I due atleti riprendono dalla mano successiva anche dopo una pausa.
-      current = { ...startBoutView(), attacks: current.attacks, turns: current.turns % 2 };
+      // Monta la coppia prima del primo passo, anche se il primo evento è a t=0.
       setView(current);
+      const first = bout.events.find((event) => event.type === "move")?.action?.attacker;
+      const lead = first && current.attacks[first] && usesDual(first) ? 300 : 0;
+      if (lead) later(0, () => setView({ ...current, prepare: first, moveMs: lead }));
       for (const event of bout.events) {
-        later(event.t, () => {
+        later(lead + event.t, () => {
           current = applyBoutEvent(current, event);
           setView(current);
-          if (event.type === "point") pointRef.current?.(event.side);
+          if (event.type === "point") award(event.side);
         });
       }
-      later(bout.durationMs, () => {
+      later(lead + bout.durationMs, () => {
         if (rack) rack.busy = false;
-        setView(null);
+        current = { ...startBoutView(), attacks: current.attacks, turns: current.turns % 2 };
+        setView({ idle: current.attacks });
         idle();
       });
     });
@@ -90,11 +93,11 @@ export function GymBoutPair({
     };
   }, [leftX, rightX, hold, index]);
 
-  if (!view) {
+  if ("idle" in view) {
     return (
       <div className="gym-pair">
-        {away[0] ? null : <GymActor x={leftX} facing={1} saber={sabers[0]} profile={profiles[0]} delay={index * 1.3} />}
-        {away[1] ? null : <GymActor x={rightX} facing={-1} saber={sabers[1]} profile={profiles[1]} delay={index * 1.3 + 1.7} />}
+        {away[0] ? null : <GymActor x={leftX} facing={1} saber={sabers[0]} profile={profiles[0]} delay={index * 1.3} guard={POSES.readyGuard(profiles[0], view.idle.a)} />}
+        {away[1] ? null : <GymActor x={rightX} facing={-1} saber={sabers[1]} profile={profiles[1]} delay={index * 1.3 + 1.7} guard={POSES.readyGuard(profiles[1], view.idle.b)} />}
       </div>
     );
   }

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AthleteArm, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
 import { SportLight } from "./AthleteLights";
 import { POSES } from "./athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
-import { NOVICE, type AthleteProfile } from "./athleteMotion";
+import { NOVICE, singleStaffAttack, type AthleteProfile } from "./athleteMotion";
 import { Trousers, Uniform } from "./instructorUniform";
 import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
 import { pickStaffMove, type KataLevel, type StaffMove } from "./instructorLesson";
@@ -21,7 +21,10 @@ export function Blade({ x1, y1, x2, y2, color, width = 4 }: { x1: number; y1: nu
 }
 
 /** The staff turns around its hilt (V1 Otto, V3 Mulino, V4 Spazzata e cavatappi), a new move at every loop. */
-function Staff({ x, f, color, level, delay, hand }: { x: number; f: 1 | -1; color: string; level: KataLevel; delay: number; hand: Point }) {
+function Staff({ x, f, color, level, delay, hand, joined, onCycle }: {
+  x: number; f: 1 | -1; color: string; level: KataLevel; delay: number; hand: Point;
+  joined: boolean; onCycle: (single: boolean) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useMemo<StaffMove>(() => pickStaffMove(undefined), []);
   useEffect(() => {
@@ -30,17 +33,18 @@ function Staff({ x, f, color, level, delay, hand }: { x: number; f: 1 | -1; colo
     const next = (event: AnimationEvent) => {
       if (event.target !== element) return;
       element.dataset.move = pickStaffMove(element.dataset.move as StaffMove);
+      onCycle(singleStaffAttack(Math.random));
       // Restarted right at the loop's end, still in step with the arm.
       element.style.animationDelay = "0s";
     };
     element.addEventListener("animationiteration", next);
     return () => element.removeEventListener("animationiteration", next);
-  }, []);
+  }, [onCycle]);
   return (
     <div className="iscene-staff-pos" style={{ "--hx": 50 + hand[0] - x, "--hy": hand[1] - 60, "--dir": f } as CSSProperties}>
       <div ref={ref} className={`iscene-staff k${level}`} data-move={first} style={{ "--dir": f, animationDelay: `${delay}s` } as CSSProperties}>
         <svg viewBox="-35 -35 70 70" aria-hidden="true">
-          <SportLight kind="staff" x={0} y={0} angle={0} color={color} />
+          <SportLight kind="staff" x={0} y={0} angle={0} color={color} twoHands={joined} />
         </svg>
       </div>
     </div>
@@ -75,12 +79,14 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
   const { form, branch } = profile ?? NOVICE;
   const uniform = tunic ? "initiate" : (profile ?? NOVICE).uniform;
   const kind = branch ? BRANCH_WEAPON[branch] : profile && form <= 2 ? "long" : sample;
-  const { arms, joined, stance, blade: [x1, y1, x2, y2] } = POSES.stance(x, f, form === 5 ? "attack" : "guard", {
-    form, special: kind === "long" ? undefined : kind,
+  const [singleStaff, setSingleStaff] = useState(false);
+  const attack = form === 5 || (kind === "staff" && singleStaff);
+  const { arms, joined, staffCenter, stance, blade: [x1, y1, x2, y2] } = POSES.stance(x, f, attack ? "attack" : "guard", {
+    form, special: kind === "long" ? undefined : kind, singleStaff,
   });
   const amplitude = form === 3 ? .48 : joined ? .65 : .85;
   const motion = { x, f, level, delay, joined, amplitude };
-  const hand = arms[0][2]!;
+  const hand = staffCenter ?? arms[0][2]!;
   const twin = { arm: arms[0], uniform, color, angle: f * (form === 5 ? 63 : 46), facing: f };
   const free = !joined && kind !== "dual";
   return (
@@ -99,11 +105,13 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
       {kind === "dual" ? (
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back={false} active /></svg>
       ) : kind === "staff" ? (
-        <div className={`iscene-arm k${level}`} style={{ "--dir": f * amplitude, transformOrigin: `${50 + 5.5 * f}% 47%`, animationDelay: `${delay}s` } as CSSProperties}>
+        <div className={`iscene-arm k${level}`} data-joined={joined || undefined}
+          style={{ "--dir": f * amplitude, transformOrigin: `${joined ? 50 : 50 + 5.5 * f}% 47%`, animationDelay: `${delay}s` } as CSSProperties}>
           <svg viewBox={boxView(x)} aria-hidden="true">
-            <AthleteArm arm={arms[0]} uniform={uniform} />
+            {joined && <AthleteArm arm={arms[0]} uniform={uniform} back staffCenter={staffCenter} part="lower" />}
+            <AthleteArm arm={joined ? arms[1] : arms[0]} uniform={uniform} staffCenter={staffCenter} />
           </svg>
-          <Staff x={x} f={f} hand={hand} color={color} level={level} delay={delay} />
+          <Staff x={x} f={f} hand={hand} color={color} level={level} delay={delay} joined={!!joined} onCycle={setSingleStaff} />
         </div>
       ) : (
         <Arm {...motion}>

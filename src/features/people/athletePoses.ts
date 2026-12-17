@@ -1,5 +1,5 @@
-import { athletePose, athleteWalk, ponytail, type AthleteShape } from "./athleteShape";
-import { acrobatics, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
+import { athletePose, athleteWalk, ponytail, type AthleteShape, type Point } from "./athleteShape";
+import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
@@ -10,9 +10,11 @@ function walking(x: number, facing: Facing, profile: AthleteProfile, lit: boolea
   const shape = athleteWalk(x, facing);
   const [hx, hy, tx, ty] = shape.blade;
   const special = specialty(profile.branch);
-  const joined = lit && !special && joinedHands(profile.form, false);
-  const arms = poseArms(x, facing, profile.form, [hx, hy], [tx, ty], joined);
-  return { ...shape, arms, joined, special };
+  const joined = lit && joinedHands(profile.form, false, special);
+  const hand: Point = [hx, hy];
+  const arms = poseArms(x, facing, profile.form, hand, [tx, ty], joined, special);
+  const staffCenter = joined && special === "staff" ? hand : undefined;
+  return { ...shape, arms, joined, special, staffCenter };
 }
 
 // Pose con gambe separate per i due passi. La scena decide scala e ritmo.
@@ -38,6 +40,21 @@ function carry(x: number, facing: Facing) {
 function practice(x: number) {
   const { head, blade } = athletePose(x, 1, "guard");
   return { head, hand: [blade[0], blade[1]] as [number, number] };
+}
+
+/** Il bastone oscilla più lentamente intorno alla presa. Le doppie preparano
+ * la spada successiva durante il recupero, senza contare un nuovo attacco. */
+function readyGuard(profile?: AthleteProfile, attacks = 0, phase: "idle" | "prepare" | "engaged" = "idle") {
+  const turn = phase === "prepare" ? attacks + 1 : attacks;
+  const alternate = turn > 0 && turn % 2 === 0;
+  if (!profile || phase !== "idle") return { alternate };
+  const weapon = specialty(profile.branch) ?? "long";
+  if (weapon === "dual") return { alternate, weapon };
+  const wave = FORM_MOTION[profile.form].guard;
+  return {
+    alternate, weapon,
+    wave: weapon === "staff" ? { ...wave, ms: wave.ms * 1.12, lift: wave.lift * .8 } : wave,
+  };
 }
 
 /** Saluto collettivo. Il punto d'incontro è locale all'atleta, rispetto ai piedi. */
@@ -67,6 +84,7 @@ function hangingGuard(): AthleteShape {
 /** Vocabolario comune. Le pose sono locali, senza colori, timer o dipendenze dalle scene. */
 export const POSES = {
   stance: athletePose,
+  readyGuard,
   result: bodyShape,
   recovery: acrobatics,
   walk: walking,

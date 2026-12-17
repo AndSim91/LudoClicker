@@ -4,6 +4,7 @@ import { BoutPair } from "../arena/BoutPair";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
 import { athleteProfile, NOVICE, type PairProfiles } from "./athleteMotion";
 import { athletePose } from "./athleteShape";
+import { POSES } from "./athletePoses";
 import { Fighter, GymActor } from "./GymPair";
 
 describe("Forme degli atleti", () => {
@@ -37,12 +38,65 @@ describe("Forme degli atleti", () => {
         expect(view.container.querySelectorAll(".sport-light.is-staff")).toHaveLength(branch === "staff" ? 2 : 0);
         expect(view.container.querySelectorAll(".athlete-hand")).toHaveLength(4);
         expect(view.container.querySelectorAll(".athlete-sleeve")).toHaveLength(4);
+        if (branch === "staff") {
+          expect(view.container.querySelectorAll(".is-staff .athlete-hand")).toHaveLength(4);
+          expect(view.container.querySelector(".athlete-free-arm")).toBeNull();
+          expect(athletePose(0, 1, "guard", { form, special: "staff", singleStaff: true }).joined).toBe(true);
+          expect(athletePose(0, 1, "guard", { form, special: "staff", declare: true }).joined).toBe(false);
+        }
         view.rerender(<svg><Fighter {...props} unarmed /></svg>);
         expect(view.container.querySelector(".sport-light, .gym-saber, [data-motion]")).toBeNull();
         view.unmount();
       }
     });
   }
+
+  it("in attesa usa le stesse due braccia in palestra e in gara e sospende l'onda durante il cambio", () => {
+    const props = { profile: athleteProfile(["form-3-double"], "a"), x: 80, facing: -1 as const, saber: "blue" };
+    const pair = (guard: ReturnType<typeof POSES.readyGuard>) =>
+      <><GymActor {...props} guard={guard} /><svg><Fighter {...props} guard={guard} /></svg></>;
+    const { container, rerender } = render(pair(POSES.readyGuard(props.profile, 2)));
+    expect(container.querySelectorAll('[data-guard="dual"] .dual-arm .dual-wrist .is-dual')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-hand="far"][data-active="true"]')).toHaveLength(2);
+    rerender(pair(POSES.readyGuard(props.profile, 2, "prepare")));
+    expect(container.querySelector("[data-guard]")).toBeNull();
+    expect(container.querySelectorAll('[data-hand="near"][data-active="true"]')).toHaveLength(2);
+  });
+
+  it("distingue la guardia delle Forme e dà al bastone un ritmo più lento", () => {
+    const wave = (form: 1 | 2 | 3 | 4 | 5 | 6 | 7, staff = false) =>
+      POSES.readyGuard({ form, uniform: "initiate", branch: staff ? "Staffa" : "Spada Lunga" }).wave!;
+    expect(wave(2).angle).toBeGreaterThan(wave(1).angle);
+    for (const staff of [false, true]) {
+      expect(wave(3, staff).angle).toBeLessThan(wave(5, staff).angle);
+      expect(wave(4, staff).lift).toBeGreaterThan(wave(5, staff).lift);
+      expect(wave(6, staff).ms).toBeGreaterThan(wave(3, staff).ms);
+      expect(wave(7, staff).ms).toBeLessThan(wave(4, staff).ms);
+    }
+    expect(wave(4, true).ms).toBeGreaterThan(wave(4).ms);
+  });
+
+  it("riserva l'oscillazione di spada e bastone alle pause in palestra e in gara", () => {
+    const profiles: PairProfiles = [NOVICE, athleteProfile(["form-5-staff"], "b")];
+    const draw = (view = startBoutView()) =>
+      <svg><BoutPair stage={{ left: 30, right: 92 }} profiles={profiles} sabers={{ a: "red", b: "blue" }} view={view} /></svg>;
+    const { container, rerender } = render(<>{draw()}{profiles.map((profile, i) =>
+      <GymActor key={i} x={i * 62} facing={i ? -1 : 1} profile={profile} saber="blue" />)}</>);
+    for (const weapon of ["long", "staff"]) {
+      const actors = container.querySelectorAll<HTMLElement>(`[data-guard="${weapon}"]`);
+      expect(actors).toHaveLength(2);
+      const period = (actor: HTMLElement) => actor.style.getPropertyValue("--guard-cycle");
+      expect(period(actors[0])).toMatch(/ms$/);
+      expect(period(actors[0])).toBe(period(actors[1]));
+    }
+    expect(container.querySelectorAll('[data-guard="staff"] [data-staff-hands="2"]')).toHaveLength(2);
+    const move = { type: "move", t: 0, ms: 230 } as const;
+    const attack = applyBoutEvent(startBoutView(), { ...move, steps: [6, 2], action: { attacker: "a", kind: "feint" } });
+    rerender(draw(attack));
+    expect(container.querySelector("[data-guard]")).toBeNull();
+    rerender(draw(applyBoutEvent(attack, { ...move, steps: [0, 0], recovery: 1 })));
+    expect(container.querySelector("[data-guard]")).toBeNull();
+  });
 
   it("tiene unite le mani dei Novizi anche nei fotogrammi intermedi e le libera alla dichiarazione", () => {
     for (const facing of [1, -1] as const) {
@@ -81,7 +135,11 @@ describe("Forme degli atleti", () => {
 
   it("sovrappone al busto la sola manica vicina quando le mani sono unite", () => {
     const { container } = render(<svg><Fighter x={25} facing={1} profile={NOVICE} saber="blue" /></svg>);
-    expect(container.querySelector(".athlete-arms > .is-far + .athlete-torso + .is-near .athlete-sleeve")).not.toBeNull();
+    const layers = container.querySelector(".athlete-arms")!.children;
+    expect(layers[0]).toHaveClass("is-far");
+    expect(layers[1]).toHaveClass("athlete-torso");
+    expect(layers[2]).toHaveClass("is-near");
+    expect(layers[2].querySelector(".athlete-sleeve")).not.toBeNull();
   });
 
   it("riserva salto e rotolata alla Forma 4 nelle pause dello scambio", () => {

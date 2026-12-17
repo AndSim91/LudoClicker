@@ -9,13 +9,19 @@ import { NOVICE, specialty, type Acrobatics, type AthleteProfile } from "./athle
 import { SpecialtyLight } from "./AthleteLights";
 import type { FighterBody } from "./fighterBodies";
 
+type ReadyGuard = ReturnType<typeof POSES.readyGuard>;
+
+function guardStyle({ wave }: ReadyGuard) {
+  return wave && { "--guard-cycle": `${wave.ms}ms`, "--guard-angle": `${wave.angle}deg`, "--guard-lift": `${wave.lift}px` };
+}
+
 // The game's stick athlete (athleteShape.ts), animated: "guard" holds the blade
 // upright, "attack" reaches a partner 62 units away, so two attacks cross in the middle.
 export function Fighter({
   x,
   facing,
   saber,
-  pose = "attack",
+  pose,
   delay = 0,
   tip: blade,
   targetY,
@@ -24,7 +30,8 @@ export function Fighter({
   body,
   profile,
   accent,
-  alternate,
+  guard = POSES.readyGuard(profile),
+  singleStaff,
   turns,
   turning,
 }: {
@@ -46,23 +53,29 @@ export function Fighter({
   /** Le scene in silhouette conservano la figura originale. */
   profile?: AthleteProfile;
   accent?: Acrobatics;
-  alternate?: boolean;
+  guard?: ReadyGuard;
+  singleStaff?: boolean;
   turns?: number;
   turning?: boolean;
 }) {
   const offset = `${-delay}s`;
   const special = specialty(profile?.branch);
-  const shape = body ? POSES.result(body, x, facing) : POSES.stance(x, facing, pose, { form: profile?.form, special, tip: blade, targetY, unarmed, declare });
+  const stancePose = pose ?? (guard.weapon && !blade ? "guard" : "attack");
+  const shape = body ? POSES.result(body, x, facing) : POSES.stance(x, facing, stancePose, {
+    form: profile?.form, special, tip: blade, targetY, unarmed, declare, singleStaff,
+  });
   const motion = profile?.form === 4 && !body && !unarmed && !declare && !blade ? accent : undefined;
-  const pair = special === "dual" && alternate !== undefined && !body && !unarmed && !declare;
+  const pair = special === "dual" && !body && !unarmed && !declare;
   const [handX, handY, tipX, tipY] = shape.blade;
   const stance = body ? (shape.off ? " is-sad" : " is-cheer") : "";
   return (
     <g className={`gym-fighter${stance}${profile ? " has-uniform" : ""}`} data-form={profile?.form} data-motion={motion}
-      style={{ "--actor-x": x, "--facing": facing, "--light-origin": `${handX}px ${handY}px`, animationDelay: motion ? "0s" : offset } as CSSProperties}>
+      data-guard={stancePose === "guard" && !body && !unarmed && !declare && !motion && !blade && !turning ? guard.weapon : undefined}
+      style={{ ...guardStyle(guard), "--actor-x": x, "--facing": facing, "--idle-delay": offset,
+        "--light-origin": `${handX}px ${handY}px`, animationDelay: motion ? "0s" : offset } as CSSProperties}>
       {profile ? (
         <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} body={body} rolling={motion === "roll"}
-          alternate={pair ? alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
+          alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
       ) : (
         <>
           <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} />
@@ -70,14 +83,18 @@ export function Fighter({
           {shape.fist && <circle className="gym-fist" cx={shape.fist[0]} cy={shape.fist[1]} r={2.6} />}
         </>
       )}
-      {!unarmed && !pair && (special ? <SpecialtyLight kind={special} shape={shape} color={saber} scripted={!!blade} finale={!!body}
-        turns={body ? 0 : (turns ?? 0) * facing} turning={turning} /> : (
-        <>
-          <line className={shape.off ? "gym-saber is-off" : "gym-saber"} x1={handX} y1={handY} x2={tipX} y2={tipY}
-            style={{ color: saber, animationDelay: motion === "roll" ? "0s" : offset }} />
-          {profile && !shape.off && <line x1={handX} y1={handY} x2={tipX} y2={tipY} stroke="#fffde9" strokeWidth="1.45" strokeLinecap="round" />}
-        </>
-      ))}
+      {!unarmed && !pair && (
+        <g className="guard-weapon">
+          {special ? <SpecialtyLight kind={special} shape={shape} color={saber} scripted={!!blade} finale={!!body}
+            turns={body ? 0 : (turns ?? 0) * facing} turning={turning} /> : (
+            <>
+              <line className={shape.off ? "gym-saber is-off" : "gym-saber"} x1={handX} y1={handY} x2={tipX} y2={tipY}
+                style={{ color: saber, animationDelay: motion === "roll" ? "0s" : offset }} />
+              {profile && !shape.off && <line x1={handX} y1={handY} x2={tipX} y2={tipY} stroke="#fffde9" strokeWidth="1.45" strokeLinecap="round" />}
+            </>
+          )}
+        </g>
+      )}
     </g>
   );
 }
@@ -91,10 +108,11 @@ export function GymActor({
   x,
   facing,
   saber,
-  pose = "attack",
+  pose = "guard",
   delay = 0,
   step = 0,
   profile = NOVICE,
+  guard = POSES.readyGuard(profile),
   accent,
 }: {
   x: number;
@@ -105,6 +123,7 @@ export function GymActor({
   /** Footwork of a bout, in scene units. */
   step?: number;
   profile?: AthleteProfile;
+  guard?: ReadyGuard;
   accent?: Acrobatics;
 }) {
   const offset = `${-delay}s`;
@@ -124,7 +143,8 @@ export function GymActor({
     <div
       className="gym-actor"
       data-form={profile.form}
-      style={{ "--step": step, "--actor-x": x, "--facing": facing } as CSSProperties}
+      data-guard={pose === "guard" && !motion ? guard.weapon : undefined}
+      style={{ ...guardStyle(guard), "--step": step, "--actor-x": x, "--facing": facing, "--idle-delay": offset } as CSSProperties}
     >
       <div
         className="gym-breath"
@@ -134,8 +154,8 @@ export function GymActor({
       >
         <GymLayer box={box} className="gym-body">
           <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} rolling={motion === "roll"}
-            twinColor={special === "dual" ? saber : undefined} />
-          {special && <SpecialtyLight kind={special} shape={shape} color={saber} />}
+            alternate={guard.alternate} twinColor={special === "dual" ? saber : undefined} />
+          {special === "staff" && <g className="guard-weapon"><SpecialtyLight kind={special} shape={shape} color={saber} /></g>}
         </GymLayer>
         {!special && <SaberLayers box={box} lines={[[...shape.blade, saber]]} delay={motion === "roll" ? "0s" : offset} />}
       </div>

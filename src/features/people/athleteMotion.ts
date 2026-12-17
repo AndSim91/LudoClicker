@@ -4,6 +4,7 @@ import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { getHighestFormLevel } from "../../game/formulas";
 import { athleteUniform, type AthleteUniform } from "./athleteUniform";
 import type { Arm, Point } from "./athleteShape";
+import { STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
 
 export type MotionForm = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export interface AthleteProfile {
@@ -27,18 +28,24 @@ export function athleteProfile(forms: readonly FormId[], id: string, course?: Tr
 
 export { specialty } from "./athleteEquipment";
 
-// La posa del polso serve sia al disegno sia al calcolo del passo di ogni atleta.
+// Il polso guida anche il calcolo del passo. In guardia il ciclo è in millisecondi,
+// l'angolo in gradi e il sollevamento nelle coordinate del disegno.
 export const FORM_MOTION = {
-  1: { stance: 8,  wrist: [14, 116], arm: 7.8, joined: true  },
-  2: { stance: 10, wrist: [19, 112], arm: 9.6, joined: false },
-  3: { stance: 6,  wrist: [12, 113], arm: 7.6, joined: true  },
-  4: { stance: 9,  wrist: [17, 114], arm: 10,  joined: false },
-  5: { stance: 12, wrist: [21, 112], arm: 8.5, joined: false },
-  6: { stance: 7,  wrist: [14, 117], arm: 8.8, joined: true  },
-  7: { stance: 11, wrist: [16, 113], arm: 7.2, joined: true  },
+  1: { stance: 8,  wrist: [14, 116], arm: 7.8, joined: true,  guard: { ms: 3200, angle: 3,   lift: .45 } },
+  2: { stance: 10, wrist: [19, 112], arm: 9.6, joined: false, guard: { ms: 2550, angle: 5.8, lift: .55 } },
+  3: { stance: 6,  wrist: [12, 113], arm: 7.6, joined: true,  guard: { ms: 3650, angle: 2.2, lift: .28 } },
+  4: { stance: 9,  wrist: [17, 114], arm: 10,  joined: false, guard: { ms: 2000, angle: 4.8, lift: .95 } },
+  5: { stance: 12, wrist: [21, 112], arm: 8.5, joined: false, guard: { ms: 2250, angle: 5.3, lift: .62 } },
+  6: { stance: 7,  wrist: [14, 117], arm: 8.8, joined: true,  guard: { ms: 4150, angle: 3.4, lift: .5 } },
+  7: { stance: 11, wrist: [16, 113], arm: 7.2, joined: true,  guard: { ms: 1650, angle: 4.3, lift: .64 } },
 } as const;
 
-export function joinedHands(form: MotionForm, guard: boolean) {
+/** Una scelta visiva per azione. Non va ripetuta a ogni fotogramma. */
+export const singleStaffAttack = (roll: () => number) => roll() < .2;
+
+export function joinedHands(form: MotionForm, guard: boolean, special?: Specialty, singleStaff = false) {
+  if (special === "staff") return guard || !singleStaff;
+  if (special === "dual") return false;
   return FORM_MOTION[form].joined || (form === 5 && guard);
 }
 
@@ -60,7 +67,18 @@ function bentArm(shoulder: Point, wrist: Point, f: 1 | -1, length: number): Arm 
 }
 
 /** Le spalle restano fisse e i gomiti seguono i polsi anche durante lo scambio. */
-export function poseArms(x: number, f: 1 | -1, form: MotionForm, hand: Point, tip: Point, joined: boolean): Arm[] {
+export function poseArms(x: number, f: 1 | -1, form: MotionForm, hand: Point, tip: Point, joined: boolean, special?: Specialty): Arm[] {
+  if (joined && special === "staff") {
+    // Il centro resta fisso nel riferimento dell'atleta, anche durante il mezzo giro.
+    const dx = tip[0] - hand[0];
+    const dy = tip[1] - hand[1];
+    const k = STAFF_HAND_OFFSET / (Math.hypot(dx, dy) || 1);
+    const wrist = (sign: number): Point => [hand[0] + sign * dx * k, hand[1] + sign * dy * k];
+    return [
+      bentArm([x + 6.7 * f, 107], wrist(1), f, FORM_MOTION[form].arm),
+      bentArm([x - 5.5 * f, 107], wrist(-1), f, form === 3 ? 10.3 : 11),
+    ];
+  }
   const front = bentArm([x + (joined ? 6.7 : 5.5) * f, 107], hand, f, FORM_MOTION[form].arm);
   if (!joined) return [front];
   const dx = tip[0] - hand[0];

@@ -151,7 +151,7 @@ export function GymRackSwap({
         const profile = profiles?.[index] ?? NOVICE;
         const { uniform } = profile;
         const shape = POSES.walk(homeX, look.facing, profile, look.blade);
-        const { arms, joined, special } = shape;
+        const { joined, special } = shape;
         const color = sabers[index][second ? 1 : 0];
         const box = { x: homeX - 38, y: 84, w: 76, h: 72 };
         return (
@@ -171,7 +171,7 @@ export function GymRackSwap({
               <GymLayer box={box} className="gym-body gym-walk-a"><Trousers x={homeX} /></GymLayer>
               <GymLayer box={box} className="gym-body gym-walk-b"><Trousers x={homeX} closed /></GymLayer>
               <GymLayer box={box} className="gym-body">
-                <AthleteArms shape={{ arms, joined }} uniform={uniform}>
+                <AthleteArms shape={shape} uniform={uniform}>
                   <AthleteTop x={homeX} facing={look.facing} uniform={uniform} freeArm={!joined}
                     twinColor={special === "dual" && look.blade ? color : undefined} />
                 </AthleteArms>
@@ -179,7 +179,7 @@ export function GymRackSwap({
               </GymLayer>
               <div className="gym-walker-blade" style={{ opacity: look.blade ? 1 : 0 }}>
                 {special ? (
-                  <GymLayer box={box}><SpecialtyLight kind={special} shape={{ arms, blade: shape.blade }} color={color} /></GymLayer>
+                  <GymLayer box={box}><SpecialtyLight kind={special} shape={shape} color={color} /></GymLayer>
                 ) : <SaberLayers box={box} lines={[[...visibleBlade(shape.blade), color]]} />}
               </div>
             </div>

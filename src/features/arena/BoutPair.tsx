@@ -90,6 +90,9 @@ export function BoutPair({
     const x = side === "a" ? stage.left : stage.right;
     const waiting = view.action && view.action.kind !== "cross" && view.action.attacker !== side;
     const scripted = pose.angle !== undefined || pose.sweep !== undefined;
+    const preparing = view.prepare === side && specialty(profiles[index].branch) === "dual";
+    const atRest = !view.action && !view.recovery;
+    const phase = preparing ? "prepare" : atRest ? "idle" : "engaged";
     return (
       <g className="gym-step" data-contact={locked || undefined} data-scripted={scripted || undefined}
         style={{ transform: `translateX(${step}px)`, "--step": step, transition: locked ? "none" : undefined } as CSSProperties}>
@@ -101,10 +104,11 @@ export function BoutPair({
             saber={sabers[side]}
             profile={profiles[index]}
             accent={POSES.recovery(view.recovery ?? 0, view.moveMs)}
-            pose={waiting ? "guard" : pose.pose}
+            pose={waiting || atRest ? "guard" : pose.pose}
             tip={tips[side]}
             targetY={view.action?.kind === "finish" && view.action.attacker === side ? view.action.y : undefined}
-            alternate={view.attacks[side] > 0 && view.attacks[side] % 2 === 0}
+            guard={POSES.readyGuard(profiles[index], view.attacks[side], phase)}
+            singleStaff={view.action?.attacker === side && view.action.singleStaff}
             turns={view.turns}
             turning={canTurn(view.recovery, view.moveMs)}
             declare={pose.declare}
