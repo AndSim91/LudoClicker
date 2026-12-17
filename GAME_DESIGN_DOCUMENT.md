@@ -2929,6 +2929,9 @@ informazioni del progetto.
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+Riaprendo la partita si entra in **Scuola** se è già sbloccata. Finché
+resta bloccata il gioco si apre su **Posta**.
+
 L'app rail contiene, nell'ordine, Scuola, Posta, Eventi, Tornei, Gadget,
 Upgrade e Impostazioni; ciascuna voce compare solo quando la sua area è
 sbloccata (sezione 10.11). Nelle build di sviluppo si aggiungono LudoWiki e
@@ -5470,8 +5473,8 @@ le notifiche sono scritte direttamente nei moduli di gioco.
   viene scritta anche se nel frattempo la partita è andata avanti (resta
   «da salvare» per il giro dopo); la scarta solo un salvataggio sincrono
   arrivato nel frattempo («Salva ora», chiusura della pagina);
-- solo la Posta (prima pagina) è nel pacchetto iniziale: le altre pagine e i
-  livelli a schermo intero (scene, finale, Open Reptile) si caricano a
+- solo la Posta, prima pagina delle nuove partite, è nel pacchetto iniziale.
+  Le altre pagine e i livelli a schermo intero (scene, finale, Open Reptile) si caricano a
   richiesta e vengono prelevati in sottofondo quando la pagina è ferma;
 - l'anteprima di «Compra tutto» si ricalcola solo quando cambiano i livelli o
   i fondi escono dall'intervallo in cui la spesa resta la stessa
@@ -5669,7 +5672,8 @@ suo inizio non c'è una spada disponibile.
   discreti nel tema Outlook e nascosti con «Riduci animazioni»;
 - nessuna richiesta di autorizzazione audio;
 - al primo ascolto la musica parte su richiesta. Ricaricando la pagina o
-  riaprendo la partita riprende soltanto se era in riproduzione.
+  riaprendo la partita riprende soltanto se era in riproduzione e si
+  sentiva, indipendentemente dalla pagina aperta.
 
 **Jukebox delle Onde.** Dopo l'acquisto in Attrezzatura compare la nota nella
 barra in alto. Apre il lettore senza cambiare pagina. Accanto alla nota
@@ -5697,15 +5701,20 @@ Gli acquisti e i preferiti seguono la carriera anche tra scuole e salvataggi
 esportati (versione 121). La partita conserva anche la coda, la modalità
 casuale, la ripetizione, il brano e i secondi ascoltati. Se il browser
 blocca l'avvio automatico, il primo clic nel gioco riprende l'ascolto.
-Un brano in pausa resta fermo fino a Play. Le anteprime non vengono
-salvate. Il volume e le preferenze audio restano sul dispositivo.
+Al rientro, se il brano era in pausa, silenziato o a volume zero, resta
+fermo al punto salvato fino a Play. Le anteprime non vengono salvate.
+Il volume e le preferenze audio restano sul dispositivo.
 
 **Finale.** Il saluto sfuma la musica in corso. «Avanti» avvia i titoli.
 All'uscita riprende solo la musica che stava suonando, anche nelle repliche
 da LudoWiki. Il brano dei titoli si aggiunge alla libreria a storia conclusa.
 Il volume è unico per lettore, anteprime e titoli. Parte al 40% se manca una
-preferenza e conserva anche lo zero. F9 silenzia temporaneamente la musica
-in modalità Outlook, salvo diversa scelta nelle Impostazioni.
+preferenza e conserva anche lo zero.
+
+**Modalità Outlook.** Per impostazione predefinita, entrando in Outlook con
+F9 si mettono in pausa il Jukebox e i titoli di coda e si interrompono le
+anteprime. Si può riprendere l'ascolto anche in Outlook, allo stesso volume.
+La pausa automatica si può disattivare nelle Impostazioni.
 
 **Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha
 `id`, `title`, `artist` e `tracks`. Per ogni brano aggiungere `id`, `title`,

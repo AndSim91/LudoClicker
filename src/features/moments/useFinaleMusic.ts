@@ -29,11 +29,14 @@ export function useFinaleMusic() {
   const [finished, setFinished] = useState(false);
   const music = useOptionalMusic();
   const standalone = useMusicOutput(true);
-  const { volume, changeVolume } = music?.output ?? standalone;
+  const { volume, changeVolume, pauseOnOutlook } = music?.output ?? standalone;
   const jukebox = music?.player;
   useLayoutEffect(() => {
     if (track.current) applyVolume(track.current, volume);
   }, [volume]);
+  useLayoutEffect(() => {
+    if (pauseOnOutlook && track.current?.src) track.current.pause();
+  }, [pauseOnOutlook]);
 
   function play() {
     jukebox?.finishFade();
@@ -46,7 +49,10 @@ export function useFinaleMusic() {
     applyVolume(audio, volume);
     setPhase("loading");
     if (!audio.src) audio.src = CREDITS_TRACK.src;
-    void audio.play().catch(() => setPhase("silent"));
+    void audio.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError" && audio.paused) return;
+      setPhase("silent");
+    });
   }
 
   function repeatMusic() {
@@ -106,7 +112,7 @@ export function useFinaleMusic() {
     onWaiting: () => setPhase("loading"),
     onPause: () => {
       // Un'interruzione del sistema può fermare la musica anche senza buffering.
-      if (!track.current?.ended && phase === "playing") setPhase("paused");
+      if (!track.current?.ended && (phase === "playing" || phase === "loading")) setPhase("paused");
     },
     onEnded: repeatMusic,
     onError: () => setPhase("silent"),

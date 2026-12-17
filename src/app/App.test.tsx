@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { TUTORIAL_SCENES } from "../content/tutorialScenes";
 import { createInitialState } from "../game/engine";
 import { saveGame } from "../game/save";
 import { APP_VERSION } from "../shared/appVersion";
@@ -7,6 +8,7 @@ import { App } from "./App";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -111,6 +113,7 @@ describe("App profile and navigation", () => {
 
     const navigation = screen.getByRole("navigation", { name: "Applicazioni" });
     expect(navigation.querySelectorAll("button")).toHaveLength(4);
+    expect(within(navigation).getByRole("button", { name: "Posta" })).toHaveAttribute("aria-current", "page");
     expect(Array.from(navigation.querySelectorAll("button"), (button) => button.textContent)).toEqual([
       "Posta",
       "LudoWiki",
@@ -118,6 +121,32 @@ describe("App profile and navigation", () => {
       "Admin",
     ]);
     expect(screen.queryByRole("button", { name: "Calendario" })).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])("riprende la musica salvata senza richiedere un cambio pagina (Scuola sbloccata: %s)", async (unlocked) => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const initial = createInitialState(Date.now(), "Alex");
+    initial.tutorial.skippedSceneIds = TUTORIAL_SCENES.map((scene) => scene.id);
+    initial.school.fame = unlocked ? 6 : 0;
+    initial.upgrades.jukebox = 1;
+    const id = "vol-1:02-the-first-note";
+    initial.music.purchased = [id];
+    initial.music.session = {
+      queue: { order: [id], known: [id], index: 0, playlist: "all", repeat: "off", shuffle: false },
+      playing: true, elapsed: 24,
+    };
+    expect(saveGame(initial)).toBe(true);
+    render(<App />);
+    const nav = within(screen.getByRole("navigation", { name: "Applicazioni" }));
+    expect(nav.getByRole("button", { name: unlocked ? "Scuola" : "Posta" })).toHaveAttribute("aria-current", "page");
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    const audio = play.mock.contexts[0] as HTMLMediaElement;
+    expect(audio.src).toContain("02-the-first-note.mp3");
+    expect(audio.currentTime).toBe(24);
+    expect(audio.muted).toBe(false);
+    fireEvent.click(nav.getByRole("button", { name: "Impostazioni" }));
+    expect(play).toHaveBeenCalledTimes(1);
   });
 
   it("reveals the complete application set as systems become useful", () => {
@@ -194,6 +223,7 @@ describe("App profile and navigation", () => {
     });
     render(<App />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Posta" }));
     const folderPane = screen.getByText("Cartelle").closest("aside");
     expect(folderPane).not.toBeNull();
     const folders = within(folderPane!);

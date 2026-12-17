@@ -22,7 +22,15 @@ export function MusicProvider({ collection, completed, darkMode, blocked, favori
   useLayoutEffect(() => () => player.dispose(), [player]);
   useLayoutEffect(() => player.sync(library, favorites), [player, library, favorites]);
   useLayoutEffect(() => player.setVolume(output.volume), [player, output.volume]);
-  useMusicSession(player, blocked || !unlocked, unlocked ? onSessionChange : undefined);
+  // Solo all'ingresso: Play deve restare disponibile anche in Outlook.
+  useLayoutEffect(() => {
+    if (output.pauseOnOutlook) player.pause();
+  }, [player, output.pauseOnOutlook]);
+  useMusicSession(player, {
+    blocked: blocked || !unlocked,
+    audible: output.volume > 0,
+    remember: unlocked ? onSessionChange : undefined,
+  });
   return <MusicContext.Provider value={{ output, player, library, favorites, favorite, openShop, darkMode, completed, blocked }}>
     {children}
   </MusicContext.Provider>;
@@ -32,7 +40,7 @@ export function OutlookMusicSetting() {
   const music = useOptionalMusic();
   if (!music) return null;
   return <label className="settings-toggle-row">
-    <span><strong>Silenzia la musica in modalità Outlook</strong><small>Con F9 il volume si azzera temporaneamente. Puoi riattivarlo dal lettore.</small></span>
+    <span><strong>Metti in pausa la musica quando entri in Outlook</strong><small>Con F9 l'ascolto si ferma. Premi Play per riprendere anche in Outlook.</small></span>
     <input type="checkbox" checked={music.output.quietOutlook}
       onChange={(event) => music.output.changeQuietOutlook(event.target.checked)} />
   </label>;

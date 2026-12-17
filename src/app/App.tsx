@@ -88,7 +88,7 @@ const StableFolderPane = memo(FolderPane);
 const StableMessageList = memo(MessageList);
 const StableSentMailDetail = memo(SentMailDetail);
 const StableComposer = memo(Composer);
-// Only the mail (the first page) is in the main chunk: every other page and the
+// Only the mail (a new game's first page) is in the main chunk: every other page and the
 // full-screen layers load on demand, and preloadLazyViews fetches them while idle,
 // so the first click does not wait. Faster start on slow processors.
 const lazyViewLoaders = {
@@ -201,7 +201,7 @@ export function App() {
   } = useGameEngine({ cadenceMs: getTickStepMs(darkMode, reduceMotion) });
   useEffect(() => preloadLazyViews(), []);
   const gameStateStore = useGameStateStore(state);
-  const [view, setView] = useState<AppView>("mail");
+  const [view, setView] = useState<AppView>(() => isGameAreaUnlocked("contacts", state) ? "contacts" : "mail");
   const [musicShopOpen, setMusicShopOpen] = useState(false);
   const [musicSession, setMusicSession] = useState(0);
   const [mailFolder, setMailFolder] = useState<MailFolder>("inbox");

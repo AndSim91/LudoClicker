@@ -235,6 +235,91 @@ it("ripristina brano, tempo e stato senza far ripartire un brano in pausa", asyn
   expect((play.mock.contexts[3] as HTMLMediaElement).currentTime).toBe(31);
 });
 
+it.each(["muto", "volume zero", "Outlook"])("non fa avanzare una sessione silenziosa al rientro (%s)", async (mode) => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  if (mode === "muto") localStorage.setItem(STORAGE_KEYS.musicMuted, "true");
+  if (mode === "volume zero") localStorage.setItem(STORAGE_KEYS.creditsVolume, "0");
+  const music = createInitialState(1000, "Alex").music;
+  music.session = {
+    queue: { order: ["test:a"], index: 0, known: ["test:a"], playlist: "all", repeat: "off", shuffle: false },
+    playing: true, elapsed: 17,
+  };
+  const save = vi.fn();
+  render(<MusicProvider collection={music} completed={false} darkMode={mode !== "Outlook"} blocked={false}
+    openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}><JukeboxButton /></MusicProvider>);
+  await act(async () => {});
+  fireEvent.click(document.body);
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false, elapsed: 17 }));
+  if (mode !== "Outlook") {
+    fireEvent.click(screen.getByRole("button", { name: "Jukebox delle Onde" }));
+    fireEvent.click(screen.getByRole("button", { name: "Riattiva musica" }));
+  }
+  fireEvent.click(document.body);
+  expect(play).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Riprendi musica" }));
+  expect(play.mock.contexts[0]).toMatchObject({ currentTime: 17, muted: false, volume: .4 });
+});
+
+it("ferma l'ascolto entrando in Outlook e permette di riprendere da lì con il volume scelto", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const save = vi.fn();
+  const music = createInitialState(1000, "Alex").music;
+  const view = (darkMode: boolean) => <MusicProvider collection={music} completed={false} darkMode={darkMode}
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}><JukeboxButton /></MusicProvider>;
+  localStorage.setItem(STORAGE_KEYS.creditsVolume, "62");
+  const ui = render(view(true));
+  fireEvent.click(screen.getByRole("button", { name: "Riproduci musica" }));
+  const song = play.mock.contexts[0] as HTMLMediaElement;
+  song.currentTime = 27.5;
+  ui.rerender(view(false));
+  expect(pause.mock.contexts).toContain(song);
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false, elapsed: 27 }));
+  fireEvent.click(document.body);
+  expect(play).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Riprendi musica" }));
+  expect(play.mock.contexts[1]).toBe(song);
+  expect(song).toMatchObject({ currentTime: 27.5, muted: false, volume: .62 });
+  ui.rerender(view(false));
+  expect(screen.getByRole("button", { name: "Pausa musica" })).toBeVisible();
+  ui.rerender(view(true));
+  ui.rerender(view(false));
+  ui.rerender(view(true));
+  expect(play).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole("button", { name: "Riprendi musica" })).toBeVisible();
+});
+
+it("rispetta la scelta di continuare l'ascolto passando in Outlook", () => {
+  localStorage.setItem(STORAGE_KEYS.quietOutlook, "false");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const music = createInitialState(1000, "Alex").music;
+  const view = (darkMode: boolean) => <MusicProvider collection={music} completed={false} darkMode={darkMode}
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}><JukeboxButton /></MusicProvider>;
+  const ui = render(view(true));
+  fireEvent.click(screen.getByRole("button", { name: "Riproduci musica" }));
+  ui.rerender(view(false));
+  expect(pause).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Pausa musica" })).toBeVisible();
+});
+
+it("salva come ferma la musica silenziata e ricorda il punto di ascolto", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const save = vi.fn();
+  render(<MusicProvider collection={createInitialState(1000, "Alex").music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}><JukeboxButton /></MusicProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Riproduci musica" }));
+  const song = play.mock.contexts[0] as HTMLMediaElement;
+  song.currentTime = 18.5;
+  fireEvent.timeUpdate(song);
+  fireEvent.click(screen.getByRole("button", { name: "Silenzia musica" }));
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false, elapsed: 18 }));
+  fireEvent.click(screen.getByRole("button", { name: "Riattiva musica" }));
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, elapsed: 18 }));
+});
+
 it("attende il primo gesto se il browser blocca l'avvio e non parte sotto il finale", async () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play")
     .mockRejectedValueOnce(new DOMException("Autoplay", "NotAllowedError")).mockResolvedValue(undefined);
@@ -246,7 +331,10 @@ it("attende il primo gesto se il browser blocca l'avvio e non parte sotto il fin
   };
   const save = vi.fn();
   const view = (blocked: boolean) => <MusicProvider collection={music} completed={false} darkMode blocked={blocked}
-    openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}><JukeboxButton /></MusicProvider>;
+    openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}>
+    <JukeboxButton />
+    <button onClick={(event) => event.stopPropagation()}>Posta</button>
+  </MusicProvider>;
   const ui = render(view(true));
   await act(async () => {});
   expect(play).not.toHaveBeenCalled();
@@ -255,7 +343,7 @@ it("attende il primo gesto se il browser blocca l'avvio e non parte sotto il fin
   expect(play).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Riprendi musica" })).toBeVisible();
   expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, elapsed: 12 }));
-  fireEvent.click(document.body);
+  fireEvent.click(screen.getByRole("button", { name: "Posta" }));
   expect(play).toHaveBeenCalledTimes(2);
   expect((play.mock.contexts[1] as HTMLMediaElement).currentTime).toBe(12);
   fireEvent.click(screen.getByRole("button", { name: "Pausa musica" }));
@@ -285,7 +373,31 @@ it("aggiorna solo l'album selezionato", () => {
   expect(screen.queryByText("Brano B")).toBeNull();
 });
 
-it("condivide il volume con i titoli, rispetta F9 e riprende dal punto lasciato, anche a volume zero", () => {
+it("mette in pausa anche i titoli entrando in Outlook e consente di riprenderli", () => {
+  vi.useFakeTimers();
+  vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("probably");
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const state = createChallengeGame();
+  const view = (darkMode: boolean) => <MusicProvider collection={state.music} completed={false} darkMode={darkMode}
+    blocked openShop={vi.fn()} favorite={vi.fn()}>
+    <MomentLayer state={state} momentKey="finale" onDismiss={vi.fn()} />
+  </MusicProvider>;
+  const ui = render(view(true));
+  act(() => { vi.advanceTimersByTime(4_000); });
+  fireEvent.click(screen.getByRole("button", { name: "Avanti" }));
+  const credits = ui.container.querySelector("audio")!;
+  fireEvent.playing(credits);
+  credits.currentTime = 21;
+  ui.rerender(view(false));
+  expect(pause.mock.contexts).toContain(credits);
+  fireEvent.pause(credits);
+  fireEvent.click(screen.getByRole("button", { name: "Riprendi" }));
+  expect(play.mock.contexts[1]).toBe(credits);
+  expect(credits.currentTime).toBe(21);
+});
+
+it("condivide il volume con i titoli e riprende dal punto lasciato, anche a volume zero", () => {
   vi.useFakeTimers();
   const played: HTMLMediaElement[] = [];
   vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("probably");
@@ -310,11 +422,8 @@ it("condivide il volume con i titoli, rispetta F9 e riprende dal punto lasciato,
   const song = played[0];
   song.currentTime = 27;
   expect(song.volume).toBe(.62);
-  ui.rerender(view(false));
-  expect(song.muted).toBe(true);
   expect(localStorage.getItem(STORAGE_KEYS.creditsVolume)).toBe("62");
-  ui.rerender(view());
-  expect(song.volume).toBe(.62);
+  click("Chiudi Jukebox");
   ui.rerender(view(true, true));
   expect(screen.queryByRole("group", { name: /^Lettore rapido/ })).toBeNull();
   act(() => { vi.advanceTimersByTime(160); });

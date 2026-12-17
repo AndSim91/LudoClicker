@@ -61,6 +61,9 @@ export class MusicPlayer {
 
   setVolume(volume: number) {
     this.volume = volume;
+    // Anche i vecchi salvataggi possono segnare come attivo un brano silenziato.
+    // Annulla la ripresa, così un clic successivo non lo fa partire in ritardo.
+    if (!volume && this.snapshot.resumePending) this.update({ resumePending: false });
     if (this.main) applyVolume(this.main, volume);
     if (this.preview) applyVolume(this.preview, volume);
   }
@@ -126,8 +129,15 @@ export class MusicPlayer {
   toggle() {
     if (this.preview) return this.stopPreview();
     if (!this.snapshot.playing) return this.playMain();
-    this.update({ playing: false });
+    this.pause();
+  }
+
+  pause() {
+    this.stopPreview(false);
+    if (!this.snapshot.playing && !this.snapshot.resumePending) return;
+    window.clearInterval(this.fadeTimer);
     this.main?.pause();
+    this.update({ playing: false, resumePending: false, elapsed: this.main?.currentTime ?? this.snapshot.elapsed });
   }
 
   seek(seconds: number) {

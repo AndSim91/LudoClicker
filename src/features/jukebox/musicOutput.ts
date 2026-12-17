@@ -21,21 +21,14 @@ export function useMusicOutput(darkMode: boolean) {
   });
   const [muted, setMuted] = useState(() => read(STORAGE_KEYS.musicMuted) === "true");
   const [quietOutlook, setQuiet] = useState(() => read(STORAGE_KEYS.quietOutlook) !== "false");
-  const [override, setOverride] = useState(false);
-  const [theme, setTheme] = useState(darkMode);
-  if (theme !== darkMode) {
-    setTheme(darkMode);
-    setOverride(false);
-  }
-  const quiet = !darkMode && quietOutlook && !override;
-  const volume = muted || quiet ? 0 : level;
+  const pauseOnOutlook = !darkMode && quietOutlook;
+  const volume = muted ? 0 : level;
 
   function changeVolume(value: number) {
     setLevel(value);
     store(STORAGE_KEYS.creditsVolume, value);
     setMuted(false);
     store(STORAGE_KEYS.musicMuted, false);
-    if (!darkMode) setOverride(true);
   }
 
   function toggleMute() {
@@ -48,9 +41,8 @@ export function useMusicOutput(darkMode: boolean) {
 
   function changeQuietOutlook(value: boolean) {
     setQuiet(value);
-    setOverride(false);
     store(STORAGE_KEYS.quietOutlook, value);
   }
 
-  return { volume, changeVolume, toggleMute, quietOutlook, changeQuietOutlook };
+  return { volume, changeVolume, toggleMute, quietOutlook, changeQuietOutlook, pauseOnOutlook };
 }

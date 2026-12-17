@@ -117,6 +117,20 @@ describe("Lettore musicale", () => {
     player.dispose();
   });
 
+  it("l'ingresso in Outlook interrompe anche l'anteprima senza riavviare il brano sottostante", () => {
+    const player = new MusicPlayer([tracks[0]], []);
+    player.toggle();
+    played[0].currentTime = 12.3;
+    player.togglePreview(tracks[1]);
+    player.pause();
+    vi.advanceTimersByTime(15_000);
+    expect(player.getSnapshot()).toMatchObject({ playing: false, previewId: undefined, elapsed: 12.3 });
+    expect(played).toHaveLength(2);
+    player.toggle();
+    expect(played[2]).toBe(played[0]);
+    player.dispose();
+  });
+
   it("ignora gli eventi di un brano superato e permette di ripartire dopo un errore", () => {
     const player = new MusicPlayer(tracks, []);
     player.toggle();
