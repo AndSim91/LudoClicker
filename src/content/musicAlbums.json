@@ -1,8 +1,22 @@
 [
   {
+    "id": "vol-2",
+    "title": "LudoClicker Vol. 1",
+    "artist": "Ordine delle Onde",
+    "tracks": [
+      { "id": "01-a-story-of-light-overture", "title": "A Story of Light - Overture", "seconds": 180, "price": 2500 },
+      { "id": "02-a-story-of-light", "title": "A Story of Light", "seconds": 202, "price": 2500 },
+      { "id": "03-maestro", "title": "Maestro", "seconds": 155, "price": 2500 },
+      { "id": "04-saber-nel-castello", "title": "Saber nel Castello", "seconds": 168, "price": 2500 },
+      { "id": "05-saber-nel-castello-returns", "title": "Saber nel Castello - Returns", "seconds": 92, "price": 2500 }
+    ]
+  },
+  {
     "id": "vol-1",
     "title": "The Wanderer and the Muse · Act I — The Muse",
+    "shortTitle": "The Muse",
     "artist": "MAGI",
+    "requiresAlbum": "vol-2",
     "tracks": [
       { "id": "01-the-quiet-law", "title": "The Quiet Law", "seconds": 87, "price": 2500 },
       { "id": "02-the-first-note", "title": "The First Note", "seconds": 180, "price": 2500 },

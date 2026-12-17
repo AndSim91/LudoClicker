@@ -23,9 +23,29 @@ function funded() {
 const unlocked = () => buyUpgrade(buyUpgrade(funded(), "official-supplier"), "jukebox");
 
 describe("Jukebox", () => {
-  it("sblocca il negozio senza regalare brani di MAGI e scala i singoli dai 24.000 €", () => {
-    const magi = MUSIC_ALBUMS.find((entry) => entry.id === "vol-1")!;
+  it("richiede tutto LudoClicker Vol. 1 prima di acquistare singoli o album di MAGI", () => {
+    const [first, magi] = MUSIC_ALBUMS;
     const initial = unlocked();
+    expect(first).toMatchObject({ id: "vol-2", title: "LudoClicker Vol. 1", artist: "Ordine delle Onde" });
+    expect(first.tracks).toHaveLength(5);
+    expect(first.tracks.every((track) => track.price === 2500)).toBe(true);
+    expect(musicLibrary(initial.music.purchased, false)).toEqual([]);
+    expect(albumOffer(first, []).remaining).toBe(10000);
+    let state = initial;
+    for (const track of first.tracks.slice(0, 4)) {
+      expect(buyMusic(state, magi.id)).toBe(state);
+      expect(buyMusic(state, magi.id, magi.tracks[0].id)).toBe(state);
+      state = buyMusic(state, first.id, track.id);
+    }
+    expect(state.music.purchased).toEqual(first.tracks.map((track) => track.id));
+    expect(initial.school.euros - state.school.euros).toBe(10000);
+    expect(buyMusic(state, magi.id).music.purchased).toHaveLength(17);
+  });
+
+  it("scala i singoli dai 24.000 € di The Muse dopo l'acquisto del primo album", () => {
+    const [first, magi] = MUSIC_ALBUMS;
+    const initial = buyMusic(unlocked(), first.id);
+    expect(magi.id).toBe("vol-1");
     expect(magi.tracks).toHaveLength(12);
     expect(magi.tracks.every((track) => track.price === 2500)).toBe(true);
     expect(musicLibrary(initial.music.purchased, false, [magi])).toEqual([]);
@@ -46,10 +66,14 @@ describe("Jukebox", () => {
     expect(musicLibrary(restored.music.purchased, false, [magi])).toEqual([magi.tracks[0]]);
     expect(buyMusic(restored, magi.id, magi.tracks[0].id)).toBe(restored);
     expect(albumOffer(magi, restored.music.purchased).remaining).toBe(21500);
-    restored.school.euros = 2499;
     expect(buyMusic(restored, magi.id, magi.tracks[1].id)).toBe(restored);
-    restored.school.euros = 2500;
-    expect(buyMusic(restored, magi.id, magi.tracks[1].id).school.euros).toBe(0);
+    expect(buyMusic(restored, magi.id)).toBe(restored);
+    const ready = buyMusic(restored, MUSIC_ALBUMS[0].id);
+    expect(albumOffer(magi, ready.music.purchased)).toMatchObject({ remaining: 21500, lockedBy: undefined });
+    ready.school.euros = 2499;
+    expect(buyMusic(ready, magi.id, magi.tracks[1].id)).toBe(ready);
+    ready.school.euros = 2500;
+    expect(buyMusic(ready, magi.id, magi.tracks[1].id).school.euros).toBe(0);
   });
 
   it("richiede Fornitore, resta nel prestigio ed è escluso dai prezzi e dagli acquisti automatici", () => {

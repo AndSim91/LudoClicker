@@ -5707,6 +5707,11 @@ o un solo brano.
 
 **Negozio musicale.** La scheda mostra direttamente l’album e i suoi brani.
 Il ramo Attrezzatura e il riepilogo dei bonus restano in Potenziamenti.
+Il primo album acquistabile è **LudoClicker Vol. 1** di Ordine delle Onde.
+Quando tutti e cinque i brani sono in libreria si sbloccano gli acquisti
+di **The Muse** di MAGI, sia per i singoli sia per l'album. Le anteprime
+rimangono disponibili. Chi aveva già acquistato brani di MAGI può continuare
+ad ascoltarli e conserva lo sconto sul completamento dell'album.
 Dal titolo di un brano in libreria si può avviare, mettere in pausa o riprendere
 l’ascolto. Per gli altri brani le anteprime durano al massimo 15 secondi e sospendono
 l'ascolto in corso. L'album costa il 20% in meno della somma dei singoli.
@@ -5736,8 +5741,12 @@ La pausa automatica si può disattivare nelle Impostazioni.
 **Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha
 `id`, `title`, `artist` e `tracks`. Per ogni brano aggiungere `id`, `title`,
 durata in secondi (`seconds`) e prezzo intero in euro di gioco (`price`).
-Il Jukebox non include brani. I 12 singoli del primo album di MAGI costano
-2.500 € ciascuno, oppure 24.000 € per l'album completo. Ogni singolo già
+L'ordine del catalogo determina l'ordine del negozio. Il campo facoltativo
+`requiresAlbum` indica l'ID di un album precedente da completare per
+sbloccare gli acquisti. `shortTitle` abbrevia il titolo nei menu.
+Il Jukebox non include brani. I singoli costano 2.500 € ciascuno.
+LudoClicker Vol. 1 (`vol-2`) costa 10.000 € per tutti e 5 i brani e
+The Muse (`vol-1`) costa 24.000 € per tutti e 12. Ogni singolo già
 in libreria riduce il prezzo dell'album di 2.500 €, anche se acquistato
 al prezzo precedente.
 Salvare la copertina `cover.webp` e i file `<id-brano>.mp3` nella cartella
