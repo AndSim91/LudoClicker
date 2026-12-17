@@ -1,7 +1,6 @@
 import { LudoLogo } from "./instructorUniform";
-import type { POSES } from "./athletePoses";
 
-export type Footwork = ReturnType<typeof POSES.fencingStep>;
+export type Footwork = (side: number) => { shift: number; lift: number; depth?: number };
 type Gait = { step: number; walking: number } | { feet: Footwork };
 
 /** Passo visto di fronte. La gamba in appoggio resta a terra mentre
@@ -11,7 +10,7 @@ export function WalkingTrousers({ stance, ...gait }: { stance: number } & Gait) 
     const foot = "feet" in gait ? gait.feet(side) : undefined;
     const { step, walking } = "walking" in gait ? gait : { step: 0, walking: 0 };
     const lift = foot?.lift ?? Math.max(0, side * Math.sin(step)) * walking;
-    const sole = 150 - walking * 2.4 * (1 + side * Math.cos(step)) - 2.5 * lift;
+    const sole = 150 + (foot?.depth ?? 0) - walking * 2.4 * (1 + side * Math.cos(step)) - 2.5 * lift;
     const ankle = side * (stance + .6) + (foot?.shift ?? -side * 1.65 * lift);
     const hip = side * 3;
     const knee = (hip + ankle) / 2 + side * (lift * 2 + .24);

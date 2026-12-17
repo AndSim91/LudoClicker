@@ -1,6 +1,7 @@
 import { LUDODEX_LEGENDARIES, formatLudodexNumber, type LudodexLegendary } from "../../content/ludowiki";
 import type { VictoryMomentLevel } from "../../game/moments";
 import { nationalPhoto, type TeamPhoto } from "./national/teamPhoto";
+import { reptileWinners, type ReptileWinners } from "./reptile/winners";
 import {
   getLightInflationEventDescription,
   getOfficialSwordUnitCost,
@@ -33,7 +34,7 @@ export type MomentContent =
       secret: boolean;
       name: string;
     }
-  | { kind: "victory"; kicker: string; title: string; body: string; level: VictoryMomentLevel; photo?: TeamPhoto }
+  | { kind: "victory"; kicker: string; title: string; body: string; level: VictoryMomentLevel; photo?: TeamPhoto; duo?: ReptileWinners }
   | {
       kind: "foundation";
       kicker: string;
@@ -339,15 +340,23 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
   if (key.startsWith("victory:")) {
     const level = key.slice("victory:".length) as VictoryMomentLevel;
     const copy = VICTORY_COPY[level] ?? VICTORY_COPY.national;
-    const superba = level === "reptile" && state.tournaments.reptile.hall.at(-1)?.superba;
-    const result = level === "reptile" ? undefined : [...state.tournaments.results].reverse().find((event) => event.level === level);
-    const winners = level === "reptile" ? state.tournaments.reptile.hall.at(-1)?.athleteNames ?? [] : getVictoryWinners(result);
+    if (level === "reptile") {
+      const duo = reptileWinners(state);
+      return {
+        kind: "victory", level, duo,
+        kicker: duo.logo ? "Torneo della Superba · prima vittoria" : copy.kicker,
+        title: duo.logo ? "La Superba è nostra" : copy.title,
+        body: duo.names ? `Titolo per ${joinNames(duo.names)}` : copy.note,
+      };
+    }
+    const result = [...state.tournaments.results].reverse().find((event) => event.level === level);
+    const winners = getVictoryWinners(result);
     return {
       kind: "victory",
       level,
       photo: level === "national" ? nationalPhoto(state, result) : undefined,
-      kicker: superba ? "Torneo della Superba · prima vittoria" : copy.kicker,
-      title: superba ? "La Superba è nostra" : copy.title,
+      kicker: copy.kicker,
+      title: copy.title,
       body: `${winners.length > 0 ? `Titolo per ${joinNames(winners)}. ` : ""}${copy.note}`,
     };
   }

@@ -216,7 +216,7 @@
 }
 
 /* Il Saluto, le premiazioni e il Laboratorio. Scena e titoli condividono l'inquadratura 8:5. */
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) {
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile) {
   --lg-width: min(100vw, 160dvh);
   --lg-unit: calc(var(--lg-width) / 1280);
   --lg-hot: #ffad38;
@@ -233,7 +233,7 @@
   --lg-rim: #ffbca4;
   --moment-accent: #ff6b6b;
 }
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-art {
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile) .moment-art {
   grid-area: 1 / 1;
   width: var(--lg-width);
   height: auto;
@@ -252,7 +252,7 @@
 .lg-arrival .sport-glow path:nth-child(2) { stroke: #ffc424; }
 .is-secret .lg-arrival .sport-glow path:nth-child(2) { stroke: #ff2526; }
 
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-card {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile) .moment-card {
   grid-area: 1 / 1;
   width: var(--lg-width);
   align-self: center;
@@ -298,12 +298,12 @@
   font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
   animation-delay: 5s;
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-actions {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile) .moment-actions {
   top: max(10px, min(24px, 3dvh));
   right: max(12px, min(28px, 3vw));
 }
 @media (max-aspect-ratio: 1/1) {
-  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-art {
+  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile) .moment-art {
     mask-image: linear-gradient(transparent, black 7%, black 70%, transparent);
   }
   :root[data-theme="dark"] .is-legendary .moment-heading,
@@ -312,7 +312,7 @@
   :root[data-theme="dark"] .is-legendary .moment-kicker { font-size: max(12px, 3.2vw); }
   :root[data-theme="dark"] .is-legendary .moment-body { font-size: max(15px, 3.9vw); }
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget).is-finished .moment-card * { animation: none; }
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile).is-finished .moment-card * { animation: none; }
 
 :root[data-theme="dark"] :is(.is-national, .is-champions, .is-gadget) .moment-card {
   height: calc(800 * var(--lg-unit));
@@ -407,6 +407,66 @@
   :root[data-theme="dark"] .is-champions .moment-card { padding-top: calc(576 * var(--lg-unit)); }
   :root[data-theme="dark"] .is-champions .moment-title { margin-top: 1px; }
   :root[data-theme="dark"] .is-champions .moment-body { margin-top: 1px; font-size: 12px; line-height: 1.1; }
+}
+
+/* Ingresso della coppia e medaglia della prima vittoria. */
+:root[data-theme="dark"] .moment-layer.is-reptile { background: #020e10; }
+:root[data-theme="dark"] .is-reptile .reptile-art {
+  --kit-light: #d2ffb6;
+  --kit-edge: #a8b6a8;
+}
+.reptile-art .sport-glow { filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor); }
+:root .reptile-medal svg.open-tab-crest {
+  --open-seal: #08231c;
+  width: 196px;
+  height: 196px;
+  color: #ffe8a5;
+}
+:root[data-theme="dark"] .is-reptile .moment-card {
+  height: calc(800 * var(--lg-unit));
+  padding: calc(604 * var(--lg-unit)) 3% 0;
+  font-family: var(--font-display);
+}
+:root[data-theme="dark"] .is-reptile .moment-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(22 * var(--lg-unit));
+  letter-spacing: calc(5.5 * var(--lg-unit));
+  color: #b9ef93;
+  font-size: max(11px, 20 * var(--lg-unit));
+  line-height: 1.15;
+  animation-delay: 3.08s;
+}
+:root[data-theme="dark"] .is-reptile .moment-kicker::before,
+:root[data-theme="dark"] .is-reptile .moment-kicker::after {
+  content: "";
+  width: calc(132 * var(--lg-unit));
+  height: max(1px, var(--lg-unit));
+  background: linear-gradient(90deg, transparent, #b9ef93);
+}
+:root[data-theme="dark"] .is-reptile .moment-kicker::after { transform: scaleX(-1); }
+:root[data-theme="dark"] .is-reptile .moment-title {
+  margin-top: calc(5 * var(--lg-unit));
+  font-size: max(24px, 74 * var(--lg-unit));
+  line-height: 1.18;
+  background: linear-gradient(#fff7df 12%, #ffdb8d 56%, #efa344);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px #f2a64e40);
+  animation: moment-text .62s ease-out 3.51s both;
+}
+:root[data-theme="dark"] .is-reptile .moment-body {
+  margin: calc(10 * var(--lg-unit)) auto 0;
+  color: #c4deda;
+  font: 400 max(13px, 25 * var(--lg-unit))/1.2 Barlow, sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation-delay: 4.18s;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  :root[data-theme="dark"] .is-reptile .moment-card { padding-top: calc(599 * var(--lg-unit)); }
+  :root[data-theme="dark"] .is-reptile .moment-body { font-size: 12px; }
 }
 
 /* Il progetto sul banco. Il tricolore sul foglio precede il titolo. */

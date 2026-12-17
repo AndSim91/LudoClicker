@@ -7,8 +7,8 @@ const RAD = Math.PI / 180;
 /** Alzata di spada lunga. Angoli in gradi: braccio dalla verticale in giù,
  * avambraccio dall'orizzontale, lama dalla verticale in su. La scena decide
  * il ritmo. Il motore mantiene lunghezze e seconda mano sulla stessa elsa. */
-export function raiseBlade(form: MotionForm, upper: number, forearm: number, angle: number, free: Arm) {
-  const joined = joinedHands(form, false);
+export function raiseBlade(form: MotionForm, upper: number, forearm: number, angle: number, free: Arm, grip: "form" | "single" = "form") {
+  const joined = grip === "form" && joinedHands(form, false);
   const length = FORM_MOTION[form].arm;
   const [x, y] = leadingShoulder(0, 1, joined);
   const hand: Point = [

@@ -42,6 +42,7 @@ export interface AthleteShape {
 
 /** Un atleta in attesa può stare a mani libere, anche seduto a terra. */
 export type FigurePose = Pick<AthletePose, "head" | "arms" | "joined" | "staffCenter" | "stance"> & {
+  frontal?: boolean;
   blade?: AthletePose["blade"];
   seat?: "crossed" | "knee-up";
 };

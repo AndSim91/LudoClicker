@@ -11,6 +11,7 @@ import { formatStat } from "../../shared/formatters";
 import { GymMatchCourt } from "./GymMatchCourt";
 import { GymActor } from "./GymPair";
 import { gymHonours } from "./gymHonours";
+import { firstReptileVictory } from "../../game/superbaHistory";
 import { gymRoster, type GymPair } from "./gymRoster";
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
@@ -150,6 +151,7 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
   const collaborators = useGameSelector((state) => state.collaborators, stateOverride);
   const groups = useGameSelector((state) => state.memberGroups, stateOverride);
   const tournaments = useGameSelector((state) => state.tournaments, stateOverride);
+  const medalLogo = useGameSelector((state) => firstReptileVictory(state)?.edition?.logo, stateOverride);
   const cthulhuWins = useGameSelector((state) => state.finale?.cthulhu?.wins ?? 0, stateOverride);
   const won = useMemo(() => gymHonours(tournaments, cthulhuWins), [tournaments, cthulhuWins]);
   const stage = getGymStageIndex(activeMembers);
@@ -175,7 +177,7 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
 
   return (
     <figure className="gym-scene">
-      <GymPanorama formLogos={formLogos} stage={stage} won={won} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
+      <GymPanorama formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
         {waiting && <GymWaiting profiles={audience} threshold={layout.threshold} />}
         {/* Walkers come before the pairs: in the back lane they pass behind them (concept V2). */}
         {rack.walks.map((walk) => walk.pair * 2 + 1 < fighterCount && (

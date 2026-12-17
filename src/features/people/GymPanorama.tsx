@@ -28,6 +28,7 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
 interface Venue {
   stage: number;
   won: ReadonlySet<GymPrize>;
+  medalLogo?: string;
   layout: GymLayout;
   sponsorContracts: number;
   formLogos: string[];
@@ -35,7 +36,7 @@ interface Venue {
 }
 
 // A card or a new pairing changes the foreground only.
-const Scenery = memo(function Scenery({ stage, layout, won, sponsorContracts, formLogos, audience }: Venue) {
+const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorContracts, formLogos, audience }: Venue) {
   const { frame, venue, threshold } = layout;
   const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
   const hall = venue === "hall";
@@ -55,7 +56,7 @@ const Scenery = memo(function Scenery({ stage, layout, won, sponsorContracts, fo
           {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
           {hall && <GymHall layout={layout} formLogos={formLogos} audience={audience} contracts={sponsorContracts} />}
           {(threshold >= 250 || won.size > 0) && (
-            <GymTrophies won={won} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
+            <GymTrophies won={won} medalLogo={medalLogo} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
               y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
           )}
         </g>

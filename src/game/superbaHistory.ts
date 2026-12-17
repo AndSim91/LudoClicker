@@ -1,9 +1,14 @@
 import { SUPERBA_EDITIONS } from "../content/superbaEditions";
 import { getCareer, getSchoolSuperbaWins, isHomeWinner } from "./career";
-import type { GameState } from "./types";
+import type { GameState, ReptileHallEntry } from "./types";
 
 function editionAt(wins: number) {
   return SUPERBA_EDITIONS[Math.min(wins, SUPERBA_EDITIONS.length - 1)];
+}
+
+function editionOf(entry: ReptileHallEntry, previousWins: number) {
+  if (!entry.superba) return undefined;
+  return SUPERBA_EDITIONS.find(item => item.year === entry.logoYear) ?? editionAt(previousWins);
 }
 
 export function getSuperbaWins(state: GameState) {
@@ -21,10 +26,15 @@ export function getReptileArchive(state: GameState) {
   let wins = getCareer(state).previousSuperbaWins ?? 0;
   return state.tournaments.reptile.hall.map((entry) => {
     const home = isHomeWinner(entry, state.school.name);
-    const edition = entry.superba
-      ? SUPERBA_EDITIONS.find((item) => item.year === entry.logoYear) ?? editionAt(wins)
-      : undefined;
+    const edition = editionOf(entry, wins);
     if (entry.superba && home) wins++;
     return { entry, home, edition };
   });
+}
+
+/** Un solo premio per scuola. La trasformazione in Superba non rinomina i titoli precedenti. */
+export function firstReptileVictory(state: GameState) {
+  const entry = state.tournaments.reptile.hall.find(item => isHomeWinner(item, state.school.name));
+  if (!entry) return undefined;
+  return { entry, edition: editionOf(entry, getCareer(state).previousSuperbaWins ?? 0) };
 }

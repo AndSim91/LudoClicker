@@ -1,4 +1,5 @@
-import { GymTrophy, TrophyMetal } from "./GymTrophy";
+import { GymTrophy } from "./GymTrophy";
+import { ReptileMedal } from "./ReptileMedal";
 import type { GymPrize } from "./gymHonours";
 
 function Photo({ at, src }: { at: string; src: string }) {
@@ -26,13 +27,12 @@ function Certificate({ at, ink }: { at: string; ink: string }) {
   );
 }
 
-export function GymTrophies({ won, x, y, scale = 1 }: {
-  won: ReadonlySet<GymPrize>; x: number; y: number; scale?: number;
+export function GymTrophies({ won, x, y, scale = 1, medalLogo }: {
+  won: ReadonlySet<GymPrize>; x: number; y: number; scale?: number; medalLogo?: string;
 }) {
   return (
     <g className="gym-trophies" transform={`translate(${x} ${y}) scale(${scale})`}>
       <defs>
-        <TrophyMetal id="gym-gold" metal="gold" />
         <linearGradient id="gym-oak" x2="0" y2="1">
           <stop stopColor="#bb8042" /><stop offset=".22" stopColor="#633d29" /><stop offset="1" stopColor="#281d20" />
         </linearGradient>
@@ -64,12 +64,8 @@ export function GymTrophies({ won, x, y, scale = 1 }: {
       {won.has("chronicles") && <GymTrophy prize="chronicles" x={92} y={60} />}
       {won.has("cthulhu") && <GymTrophy prize="cthulhu" x={109} y={60} />}
       {won.has("reptile") && (
-        <g className="gym-medal" data-prize="reptile" transform="translate(96 4) rotate(-6)">
-          <path d="M-7 0H-2L2 12H-2Z" fill="#13a2a3" />
-          <path d="M2 0H7L2 12H-2Z" fill="#d63445" />
-          <circle cy="15" r="6" fill="url(#gym-gold)" stroke="#754126" />
-          <circle cy="15" r="4.3" fill="#b46b23" stroke="#fff0a5" strokeWidth=".6" />
-          <path d="M-2 17L0 11.6L2 17L0 15.8Z" fill="#fff3b9" />
+        <g className="gym-medal" data-prize="reptile" transform="translate(97 19) rotate(-6) scale(.05)">
+          <ReptileMedal logo={medalLogo} />
         </g>
       )}
       <path d="M5 6H14L5 27ZM20 6H25L5 53V40ZM87 6H99L75 60H63Z" fill="#e1f4ff" opacity=".09" />

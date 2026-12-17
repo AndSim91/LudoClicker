@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type AthletePose, type FigurePose, type Point } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
@@ -114,7 +114,7 @@ export function DualArm({ arm, uniform, back, active, color, angle, facing }: {
 
 /** Il busto copre la spalla lontana. La manica in primo piano porta il simbolo. */
 export function AthleteArms({ shape, uniform, children, twin }: {
-  shape: Pick<AthletePose, "arms" | "joined" | "staffCenter">;
+  shape: Pick<FigurePose, "arms" | "joined" | "staffCenter" | "frontal">;
   uniform: AthleteUniform;
   children?: ReactNode;
   twin?: { color: string; facing: number; alternate: boolean; angle: number };
@@ -127,10 +127,12 @@ export function AthleteArms({ shape, uniform, children, twin }: {
       <DualArm arm={near} uniform={uniform} {...twin} back={false} active={!twin.alternate} />
     </g>
   );
+  const secondArm = far && <AthleteArm arm={far} uniform={uniform} back joined={shape.joined} staffCenter={shape.staffCenter} />;
   return (
     <g className="athlete-arms" data-joined={shape.joined || undefined}>
-      {far && <AthleteArm arm={far} uniform={uniform} back joined={shape.joined} staffCenter={shape.staffCenter} />}
+      {!shape.frontal && secondArm}
       {children}
+      {shape.frontal && secondArm}
       <AthleteArm arm={near} uniform={uniform} joined={shape.joined} staffCenter={shape.staffCenter} />
     </g>
   );

@@ -5,6 +5,8 @@ import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
 import { raiseBlade } from "./raiseBlade";
+import { walkForward } from "./walkForward";
+import { raiseWalkingBlade } from "./raiseWalkingBlade";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
 
@@ -182,6 +184,8 @@ export const POSES = {
   result: bodyShape,
   recovery: acrobatics,
   walk: walking,
+  walkForward,
+  raiseWalkingBlade,
   carry,
   practice,
   entrance,
