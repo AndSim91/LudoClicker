@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { Heart, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { Heart, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { MusicVolume } from "./MusicVolume";
 import { musicTime } from "../../content/musicCatalog";
 import { usePlayback } from "./usePlayback";
 
@@ -41,14 +42,7 @@ export function PlayerControls() {
     </> : <div className="jukebox-empty">
       <strong>La tua libreria è vuota</strong>
     </div>}
-    <div className="jukebox-range">
-      <button type="button" aria-label={output.volume ? "Silenzia musica" : "Riattiva musica"}
-        onClick={output.toggleMute}>{output.volume ? <Volume2 /> : <VolumeX />}</button>
-      <input type="range" min="0" max="100" value={output.volume} aria-label="Volume della musica"
-        style={{ "--progress": output.volume + "%" } as CSSProperties}
-        aria-valuetext={output.volume + "%"} onChange={(event) => output.changeVolume(event.currentTarget.valueAsNumber)} />
-      {output.volume}%
-    </div>
+    <MusicVolume output={output} />
     {error && <p role="status">{error}</p>}
   </>;
 }

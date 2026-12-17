@@ -11,7 +11,7 @@
 .jukebox-bar:has(.mini-player) {
   --mini-accent: white;
   --mini-ink: var(--blue-700);
-  width: min(100%, 260px);
+  width: min(100%, 325px);
   padding-right: 4px;
 }
 :root[data-theme="dark"] .jukebox-bar:has(.mini-player) {
@@ -19,7 +19,7 @@
   --mini-ink: var(--onde-on-gold);
 }
 .jukebox-bar:has(.mini-player) .jukebox-trigger { width: 32px; flex: none; }
-.jukebox-bar:has(.mini-player) .jukebox-trigger svg { fill: currentColor; width: 19px; height: 19px; }
+.jukebox-bar:has(.mini-player[data-ready="true"]) { width: auto; max-width: min(100%, 325px); }
 .mini-player {
   display: flex;
   flex: 1;
@@ -28,6 +28,7 @@
   gap: 2px;
 }
 .mini-player-track { min-width: 0; flex: 1; margin: 0 6px 0 2px; }
+.mini-player[data-ready="true"] .mini-player-track { flex: 0 1 auto; margin-right: 10px; }
 .mini-player-track strong {
   display: block;
   font: 600 14px/1.2 var(--font-display, "Segoe UI");
@@ -67,18 +68,43 @@
   color: var(--mini-ink);
   background: var(--mini-accent);
 }
-.mini-player .mini-player-toggle:hover { filter: brightness(1.12); }
+.mini-player .mini-player-toggle:hover:enabled { filter: brightness(1.12); }
+.mini-player-volume { position: relative; }
+.mini-player-popover {
+  position: absolute;
+  z-index: calc(var(--z-drawer) + 11);
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-top: 10px;
+}
+.mini-player-popover .jukebox-range {
+  width: 178px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.mini-player-popover .jukebox-range span { min-width: 4ch; text-align: right; }
+:root[data-theme="dark"] .mini-player-popover .jukebox-range {
+  background: #03283d;
+  border-color: #29738a;
+  color: white;
+}
 
 /* La larghezza effettiva dipende anche da velocità, follower e mese. */
 @container musicbar (max-width: 212px) {
   .jukebox-bar:has(.mini-player) { width: auto; }
-  .mini-player-track { display: none; }
+  .mini-player[data-ready="false"] .mini-player-track { display: none; }
 }
 @container musicbar (max-width: 147px) {
   .mini-player .mini-player-volume { display: none; }
 }
 @container musicbar (max-width: 119px) {
-  .mini-player .mini-player-previous { display: none; }
+  .mini-player .mini-player-previous, .mini-player-track { display: none; }
 }
 @container musicbar (max-width: 91px) {
   .mini-player .mini-player-next { display: none; }

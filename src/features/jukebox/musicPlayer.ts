@@ -1,12 +1,10 @@
 import type { Track } from "../../content/musicCatalog";
+import type { MusicQueue, MusicSession } from "../../game/musicSession";
 import { applyVolume } from "./musicOutput";
-import { nextSong, readQueue, refreshQueue, saveQueue, startList, toggleShuffle, type MusicQueue } from "./musicQueue";
+import { nextSong, readQueue, refreshQueue, saveQueue, startList, toggleShuffle } from "./musicQueue";
 
-interface Playback {
-  queue: MusicQueue;
-  started: boolean;
-  playing: boolean;
-  elapsed: number;
+interface Playback extends MusicSession {
+  resumePending: false | "restore" | "gesture";
   duration: number;
   previewId?: string;
   error?: string;
@@ -23,9 +21,16 @@ export class MusicPlayer {
   private volume = 0;
   private suspended = false;
   private library: Track[];
-  constructor(library: Track[], favorites: string[]) {
+  constructor(library: Track[], favorites: string[], session?: MusicSession) {
     this.library = library;
-    this.snapshot = { queue: readQueue(library, favorites), started: false, playing: false, elapsed: 0, duration: 0 };
+    const queue = session ? refreshQueue(session.queue, library, favorites) : readQueue(library, favorites);
+    // Se il brano salvato non è più disponibile, non avviare il suo sostituto.
+    const track = session && library.find((entry) => entry.id === this.current(session.queue));
+    this.snapshot = {
+      queue, playing: false, duration: 0,
+      elapsed: track && session ? Math.min(session.elapsed, track.seconds - 1) : 0,
+      resumePending: track && session?.playing ? "restore" : false,
+    };
   }
 
   getSnapshot = () => this.snapshot;
@@ -36,8 +41,7 @@ export class MusicPlayer {
 
   private update(patch: Partial<Playback>) {
     if (patch.queue) saveQueue(patch.queue);
-    // Una coda ripristinata ha già un titolo, ma il lettore si attiva solo al primo ascolto.
-    this.snapshot = { ...this.snapshot, ...patch, started: !!this.main };
+    this.snapshot = { ...this.snapshot, ...patch };
     this.listeners.forEach((listener) => listener());
   }
 
@@ -50,7 +54,7 @@ export class MusicPlayer {
     const queue = refreshQueue(this.snapshot.queue, library, favorites);
     if (this.current(queue) !== this.current()) {
       this.dropMain();
-      this.update({ playing: false, elapsed: 0, duration: 0 });
+      this.update({ playing: false, resumePending: false, elapsed: 0, duration: 0 });
     }
     this.update({ queue });
   }
@@ -66,12 +70,17 @@ export class MusicPlayer {
     this.main = undefined;
   }
 
-  private playMain() {
+  restorePlayback() {
+    if (this.snapshot.resumePending) this.playMain(true);
+  }
+
+  private playMain(restoring = false) {
     const track = this.library.find((entry) => entry.id === this.current());
     if (!track || this.suspended || this.preview) return;
     if (!this.main) {
       const audio = new Audio(track.src);
       this.main = audio;
+      if (this.snapshot.elapsed > 0) audio.currentTime = this.snapshot.elapsed;
       audio.ontimeupdate = () => {
         if (audio === this.main) this.update({ elapsed: audio.currentTime });
       };
@@ -88,14 +97,18 @@ export class MusicPlayer {
       };
     }
     const audio = this.main;
-    const failed = () => {
+    const failed = (error: unknown) => {
       if (this.main !== audio || audio.onerror !== failed || !this.snapshot.playing || this.suspended || this.preview) return;
       this.dropMain();
+      if (restoring && error instanceof DOMException && error.name === "NotAllowedError") {
+        this.update({ playing: false, resumePending: "gesture" });
+        return;
+      }
       this.update({ playing: false, error: "Brano non disponibile. Riprova o scegli un altro brano." });
     };
     audio.onerror = failed;
     applyVolume(audio, this.volume);
-    this.update({ playing: true, error: undefined });
+    this.update({ playing: true, resumePending: false, error: undefined });
     void audio.play().catch(failed);
   }
 
@@ -131,7 +144,7 @@ export class MusicPlayer {
     }
     this.stopPreview(false);
     this.dropMain();
-    this.update({ playing: false, queue: { ...this.snapshot.queue, index: 0 }, elapsed: 0, duration: 0 });
+    this.update({ playing: false, resumePending: false, queue: { ...this.snapshot.queue, index: 0 }, elapsed: 0, duration: 0 });
   }
 
   jump(index: number) {

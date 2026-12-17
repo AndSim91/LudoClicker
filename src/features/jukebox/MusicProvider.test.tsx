@@ -23,6 +23,7 @@ vi.mock("../../content/musicAlbums.json", () => ({
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem(STORAGE_KEYS.jukeboxQueue);
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -82,8 +83,9 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   state = buyUpgrade(buyUpgrade(state, "official-supplier"), "jukebox");
   state = buyMusic(state, "secondo", "secondo:b");
   const buy = vi.fn();
+  const save = vi.fn();
   render(<MusicProvider collection={state.music} completed={false} darkMode
-    blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}>
     <JukeboxButton />
     <MusicShop state={state} onBuy={buy} />
   </MusicProvider>);
@@ -102,6 +104,9 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   click("Anteprima di 15 secondi · Brano C");
   expect(screen.getByRole("button", { name: "Ferma anteprima · Brano C" })).toBeVisible();
   const preview = within(screen.getByRole("group", { name: "Lettore rapido · Anteprima" }));
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({
+    playing: true, elapsed: 23, queue: expect.objectContaining({ order: ["secondo:b"] }),
+  }));
   expect(preview.getByRole("button", { name: "Ferma anteprima" })).toBeVisible();
   expect(preview.queryByRole("button", { name: "Brano successivo" })).toBeNull();
   act(() => { vi.advanceTimersByTime(15_000); });
@@ -110,7 +115,7 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   expect(buy).not.toHaveBeenCalled();
 });
 
-it("mostra i comandi rapidi dal primo ascolto alla fine della coda, anche in pausa", () => {
+it("mostra titolo e Play a riposo e offre comandi e volume durante l'ascolto", () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   const state = createInitialState(1000, "Alex");
@@ -122,7 +127,9 @@ it("mostra i comandi rapidi dal primo ascolto alla fine della coda, anche in pau
   </MusicProvider>);
   const quick = () => screen.queryByRole("group", { name: /^Lettore rapido/ });
   const button = (name: string) => within(quick()!).getByRole("button", { name });
-  expect(quick()).toBeNull();
+  expect(quick()).toHaveTextContent("A");
+  expect(within(quick()!).getAllByRole("button")).toEqual([button("Riproduci musica")]);
+  expect(play).not.toHaveBeenCalled();
   fireEvent.change(screen.getByRole("combobox", { name: "Album" }), { target: { value: "1" } });
   fireEvent.click(screen.getByRole("button", { name: "Riproduci · Brano B" }));
   expect(quick()).toHaveTextContent("Brano B");
@@ -131,8 +138,20 @@ it("mostra i comandi rapidi dal primo ascolto alla fine della coda, anche in pau
   fireEvent.timeUpdate(song);
   expect(within(quick()!).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "0:20 / 1:00");
   fireEvent.click(button("Pausa musica"));
+  expect(within(quick()!).getAllByRole("button")).toEqual([button("Riprendi musica")]);
   fireEvent.click(button("Riprendi musica"));
   expect(play.mock.contexts[1]).toBe(play.mock.contexts[0]);
+  const volume = () => screen.queryByRole("slider", { name: "Volume della musica nella barra" });
+  expect(volume()).toBeNull();
+  fireEvent.pointerEnter(button("Silenzia musica"));
+  fireEvent.change(volume()!, { target: { value: "68" } });
+  expect(song.volume).toBe(.68);
+  expect(screen.getByRole("slider", { name: "Volume della musica nel negozio" })).toHaveValue("68");
+  fireEvent.pointerLeave(button("Silenzia musica"));
+  expect(volume()).toBeNull();
+  fireEvent.focus(button("Silenzia musica"));
+  fireEvent.keyDown(volume()!, { key: "Escape" });
+  expect(volume()).toBeNull();
   fireEvent.click(button("Silenzia musica"));
   expect(screen.getByRole("slider", { name: "Volume della musica nel negozio" })).toHaveValue("0");
   fireEvent.click(button("Riattiva musica"));
@@ -144,8 +163,72 @@ it("mostra i comandi rapidi dal primo ascolto alla fine della coda, anche in pau
   expect(screen.queryByRole("dialog")).toBeNull();
   fireEvent.click(button("Brano successivo"));
   fireEvent.ended(play.mock.contexts.at(-1) as HTMLMediaElement);
-  expect(quick()).toBeNull();
+  expect(quick()).toHaveTextContent("Brano B");
+  expect(within(quick()!).getAllByRole("button")).toEqual([button("Riproduci musica")]);
   expect(screen.getByRole("button", { name: "Jukebox delle Onde" })).toBeVisible();
+});
+
+it("ripristina brano, tempo e stato senza far ripartire un brano in pausa", async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const music = createInitialState(1000, "Alex").music;
+  music.purchased = ["secondo:b"];
+  const view = () => <MusicProvider collection={music} completed={false} darkMode blocked={false}
+    openShop={vi.fn()} favorite={vi.fn()} onSessionChange={(session) => { music.session = session; }}>
+    <JukeboxButton />
+  </MusicProvider>;
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  const first = render(view());
+  click("Riproduci musica");
+  click("Brano successivo");
+  const song = play.mock.contexts[1] as HTMLMediaElement;
+  song.currentTime = 31.7;
+  fireEvent.timeUpdate(song);
+  first.unmount();
+  expect(music.session).toMatchObject({ elapsed: 31, playing: true, queue: { index: 1 } });
+  const second = render(view(), { reactStrictMode: true });
+  await act(async () => {});
+  expect(play).toHaveBeenCalledTimes(3);
+  const restored = play.mock.contexts[2] as HTMLMediaElement;
+  expect(restored.src).toEqual(song.src);
+  expect(restored.currentTime).toBe(31);
+  click("Pausa musica");
+  second.unmount();
+  expect(music.session?.playing).toBe(false);
+  render(view());
+  await act(async () => {});
+  expect(play).toHaveBeenCalledTimes(3);
+  expect(screen.getByRole("group", { name: "Lettore rapido · Brano B" })).toBeVisible();
+  click("Riprendi musica");
+  expect((play.mock.contexts[3] as HTMLMediaElement).currentTime).toBe(31);
+});
+
+it("attende il primo gesto se il browser blocca l'avvio e non parte sotto il finale", async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play")
+    .mockRejectedValueOnce(new DOMException("Autoplay", "NotAllowedError")).mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const music = createInitialState(1000, "Alex").music;
+  music.session = {
+    queue: { order: ["test:a"], index: 0, known: ["test:a"], playlist: "all", repeat: "off", shuffle: false },
+    playing: true, elapsed: 12,
+  };
+  const save = vi.fn();
+  const view = (blocked: boolean) => <MusicProvider collection={music} completed={false} darkMode blocked={blocked}
+    openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}><JukeboxButton /></MusicProvider>;
+  const ui = render(view(true));
+  await act(async () => {});
+  expect(play).not.toHaveBeenCalled();
+  ui.rerender(view(false));
+  await act(async () => {});
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Riprendi musica" })).toBeVisible();
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, elapsed: 12 }));
+  fireEvent.click(document.body);
+  expect(play).toHaveBeenCalledTimes(2);
+  expect((play.mock.contexts[1] as HTMLMediaElement).currentTime).toBe(12);
+  fireEvent.click(screen.getByRole("button", { name: "Pausa musica" }));
+  fireEvent.click(document.body);
+  expect(play).toHaveBeenCalledTimes(2);
 });
 
 it("aggiorna solo l'album selezionato", () => {

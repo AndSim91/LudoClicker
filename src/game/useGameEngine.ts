@@ -21,6 +21,7 @@ import type { GameSaveStatus } from "./saveStatus";
 import { getGameStepMs, getNextGameTickDelay, hasQueuedGameWorkAt } from "./gameScheduler";
 import { postponeLightInflationEvent } from "./lightInflation";
 import { crashReporter } from "./crashReporting";
+import type { MusicSession } from "./musicSession";
 import type { GameAction } from "./types";
 import { getPlayerGameSpeed } from "./upgradeFlow";
 
@@ -46,6 +47,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
   const pauseDrainRef = useRef<PauseDrainRequest | null>(null);
   const saveSchedulerRef = useRef<SaveScheduler | null>(null);
   const gameSessionRef = useRef(0);
+  const musicSessionRef = useRef<MusicSession | undefined>(undefined);
   const requestTickRescheduleRef = useRef<(() => void) | null>(null);
   const clockRef = useRef(createGameClockAnchor(state.lastSavedAt, initialWallNow));
   const [isPaused, setIsPaused] = useState(false);
@@ -77,15 +79,29 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
     [],
   );
 
+  // L'audio avanza anche a gioco in pausa. Aggiorna il salvataggio senza
+  // passare per il motore della simulazione o ridisegnare l'intera partita.
+  const rememberMusic = useCallback((session: MusicSession) => {
+    musicSessionRef.current = session;
+    saveSchedulerRef.current?.markDirty(stateRef.current);
+  }, []);
+
+  const withMusic = useCallback((current: typeof state) => {
+    const session = musicSessionRef.current;
+    return session && current.upgrades.jukebox
+      ? { ...current, music: { ...current.music, session } }
+      : current;
+  }, []);
+
   const getPersistableState = useCallback(
     (currentState = stateRef.current, wallNow = Date.now()) => {
-      const rebased = rebaseGameTimeline(currentState, getGameNowAt(wallNow), wallNow);
+      const rebased = rebaseGameTimeline(withMusic(currentState), getGameNowAt(wallNow), wallNow);
       const pausedWallAt = pausedWallAtRef.current;
       return pausedWallAt === null
         ? rebased
         : postponeLightInflationEvent(rebased, wallNow - pausedWallAt);
     },
-    [getGameNowAt],
+    [getGameNowAt, withMusic],
   );
 
   const reportSaveResult = useCallback(
@@ -113,6 +129,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
     crashReporter.recordAction(action);
     if (action.type === "REPLACE_STATE") {
       gameSessionRef.current += 1;
+      musicSessionRef.current = undefined;
       const wallNow = Date.now();
       clockRef.current = createGameClockAnchor(
         action.state.lastSavedAt,
@@ -220,7 +237,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
           ? currentState
           : postponeLightInflationEvent(currentState, wallNow - pausedWallAt);
         const result = await backgroundPreparer.prepare(
-          stateForSave,
+          withMusic(stateForSave),
           getGameNowAt(wallNow),
           wallNow,
         );
@@ -264,7 +281,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
         saveSchedulerRef.current = null;
       }
     };
-  }, [getGameNowAt, persistGame, reportSaveResult]);
+  }, [getGameNowAt, persistGame, reportSaveResult, withMusic]);
 
   const saveNow = useCallback(() => saveSchedulerRef.current?.saveNow() ?? false, []);
 
@@ -426,6 +443,7 @@ export function useGameEngine({ cadenceMs = GAME_CONFIG.minTickStepMs }: { caden
     getGameNow,
     getWallNow,
     getPersistableState,
+    rememberMusic,
     gameSpeed,
     /** Real ms between UI updates: one per game step, at any speed. */
     uiUpdateIntervalMs: gameStepMs / Math.max(1, gameSpeed),

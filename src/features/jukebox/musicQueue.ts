@@ -1,16 +1,6 @@
 import type { Track } from "../../content/musicCatalog";
+import { validMusicQueue, type MusicQueue } from "../../game/musicSession";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
-
-export type RepeatMode = "off" | "all" | "one";
-export interface MusicQueue {
-  order: string[];
-  index: number;
-  shuffle: boolean;
-  repeat: RepeatMode;
-  playlist: string;
-  // Distingue i brani tolti a mano da quelli comprati dopo l'ultimo ascolto.
-  known: string[];
-}
 
 export function playlistTracks(tracks: Track[], favorites: string[], playlist: string) {
   if (playlist === "all") return tracks;
@@ -69,12 +59,8 @@ export function refreshQueue(queue: MusicQueue, library: Track[], favorites: str
 export function readQueue(library: Track[], favorites: string[]) {
   const empty: MusicQueue = { order: [], index: 0, repeat: "off", shuffle: false, playlist: "all", known: [] };
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.jukeboxQueue) ?? "null");
-    if (saved && Array.isArray(saved.order) && saved.order.length <= 10000 && Array.isArray(saved.known)
-      && Number.isSafeInteger(saved.index) && typeof saved.playlist === "string"
-      && typeof saved.shuffle === "boolean" && ["off", "all", "one"].includes(saved.repeat)) {
-      return refreshQueue({ ...saved, order: Array.from(new Set<string>(saved.order)) }, library, favorites);
-    }
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.jukeboxQueue) ?? "null");
+    if (validMusicQueue(saved)) return refreshQueue(saved, library, favorites);
   } catch { /* Preferenze assenti o memoria locale non disponibile. */ }
   return refreshQueue(empty, library, favorites);
 }

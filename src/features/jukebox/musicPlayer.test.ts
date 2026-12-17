@@ -49,6 +49,17 @@ describe("Lettore musicale", () => {
     restored.dispose();
   });
 
+  it("non ripristina la posizione o la riproduzione su un brano diverso da quello salvato", () => {
+    const player = new MusicPlayer(tracks.slice(1), [], {
+      queue: { index: 0, order: ids, known: ids, shuffle: false, repeat: "off", playlist: "all" },
+      playing: true, elapsed: 29,
+    });
+    player.restorePlayback();
+    expect(played).toHaveLength(0);
+    expect(player.getSnapshot()).toMatchObject({ elapsed: 0, playing: false, queue: { order: ids.slice(1) } });
+    player.dispose();
+  });
+
   it("mescola senza duplicati, conserva il brano corrente e rispetta le tre modalità di ripetizione", () => {
     const player = new MusicPlayer(tracks, []);
     player.shuffle();

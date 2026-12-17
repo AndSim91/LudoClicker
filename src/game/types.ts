@@ -1,4 +1,5 @@
 import type { ReputationSpending, ReputationUpgradeLevels } from "./reputation";
+import type { MusicSession } from "./musicSession";
 import type { SecretLegendaryId } from "../content/secretLegendaries";
 import type { TournamentSchoolId } from "../content/tournamentSchools";
 
@@ -1271,7 +1272,7 @@ export interface GameState {
     gadget: boolean;
   };
   upgrades: UpgradeLevels;
-  music: { purchased: string[]; favorites: string[] };
+  music: { purchased: string[]; favorites: string[]; session?: MusicSession };
   /** Debito della Pianificazione delle Onde (src/game/debt.ts); absent when the school owes nothing. */
   debt?: SchoolDebt;
   /** Report annuale and Pianificazione delle Onde (src/game/annualReport.ts). */

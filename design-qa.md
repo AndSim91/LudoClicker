@@ -111,3 +111,18 @@ ripresa, muto e ripristino del volume. La tendina è rimasta allineata
 alla nota. Nessun errore o avviso nella console durante la prova.
 
 final result: passed
+
+## Mini player a riposo e volume · 17 dicembre 2026
+
+La nota usa ora il disegno originale anche durante l'ascolto. La barra
+senza bordo può usare fino a 325 px anziché 260. Controllate le larghezze
+320, 390, 570, 1151, 1280, 1440 e 1830 px. In pausa restano la nota,
+il titolo e Play. Negli spazi minimi il titolo lascia posto ai comandi.
+
+Verificati apertura del cursore sull'altoparlante, passaggio del mouse
+al cursore, regolazione da tastiera, percentuale e chiusura all'uscita.
+Nella partita locale «The First Note» è ripartita da 14 secondi dopo la
+ricarica e il primo clic richiesto dal browser. Alla seconda ricarica
+è rimasta in pausa al secondo 19 fino a Play. Console senza errori.
+
+final result: passed

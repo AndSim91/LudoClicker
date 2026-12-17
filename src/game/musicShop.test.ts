@@ -122,5 +122,15 @@ describe("Jukebox", () => {
     expect(next.music.favorites).toEqual([CREDITS_TRACK.id]);
     expect(isValidGameState(next)).toBe(true);
     expect(isValidGameState({ ...next, music: { ...next.music, purchased: ["../x"] } })).toBe(false);
+    const queue = { order: [CREDITS_TRACK.id], known: [CREDITS_TRACK.id], index: 0,
+      playlist: "all", shuffle: false, repeat: "off" };
+    const valid = (elapsed: number, order = queue.order) => isValidGameState({
+      ...next, music: { ...next.music, session: { playing: true, elapsed, queue: { ...queue, order } } },
+    });
+    expect(valid(42)).toBe(true);
+    expect(valid(-1)).toBe(false);
+    expect(valid(Infinity)).toBe(false);
+    expect(valid(5, ["../x"])).toBe(false);
+    expect(valid(5, [CREDITS_TRACK.id, CREDITS_TRACK.id])).toBe(false);
   });
 });

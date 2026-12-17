@@ -5643,13 +5643,17 @@ suo inizio non c'è una spada disponibile.
   bonus), Flusso, Frase perfetta e quote mensili; pieni in Modalità Onde,
   discreti nel tema Outlook e nascosti con «Riduci animazioni»;
 - nessuna richiesta di autorizzazione audio;
-- la musica parte solo su richiesta, anche dopo aver ricaricato la partita.
+- al primo ascolto la musica parte su richiesta. Ricaricando la pagina o
+  riaprendo la partita riprende soltanto se era in riproduzione.
 
 **Jukebox delle Onde.** Dopo l'acquisto in Attrezzatura compare la nota nella
-barra in alto. Apre il lettore senza cambiare pagina. Durante l'ascolto
-accanto alla nota appaiono il titolo, l'avanzamento e i comandi per cambiare
-brano, mettere in pausa, riprendere e silenziare la musica. Sulle barre
-strette hanno priorità i comandi. A fine coda resta solo la nota.
+barra in alto. Apre il lettore senza cambiare pagina. Accanto alla nota
+restano il titolo del brano pronto e il pulsante Play, disabilitato se la
+libreria è vuota. A fine coda torna disponibile il primo brano. Durante
+l'ascolto il mini player mostra l'avanzamento e i comandi per cambiare
+brano, mettere in pausa e silenziare la musica. Passando il mouse
+sull'altoparlante o raggiungendolo con Tab compare il cursore del volume.
+Sulle barre strette hanno priorità i comandi.
 Dalla libreria si può avviare tutta la musica, un album o i preferiti.
 Si può scorrere il brano,
 mettere in pausa, saltare, riordinare la coda trascinando o con le frecce,
@@ -5665,8 +5669,11 @@ l'ascolto in corso. L'album costa il 20% in meno della somma dei singoli.
 Ogni singolo già comprato viene scalato per intero. Se un singolo raggiunge
 il costo residuo, si paga soltanto il residuo e si riceve l'intero album.
 Gli acquisti e i preferiti seguono la carriera anche tra scuole e salvataggi
-esportati (versione 121). Coda, ripetizione, modalità casuale e volume
-restano sul dispositivo.
+esportati (versione 121). La partita conserva anche la coda, la modalità
+casuale, la ripetizione, il brano e i secondi ascoltati. Se il browser
+blocca l'avvio automatico, il primo clic nel gioco riprende l'ascolto.
+Un brano in pausa resta fermo fino a Play. Le anteprime non vengono
+salvate. Il volume e le preferenze audio restano sul dispositivo.
 
 **Finale.** Il saluto sfuma la musica in corso. «Avanti» avvia i titoli.
 All'uscita riprende solo la musica che stava suonando, anche nelle repliche

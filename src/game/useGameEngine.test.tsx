@@ -9,7 +9,8 @@ import {
   LIGHT_INFLATION_CAUSES,
   LIGHT_INFLATION_EVENT_VISIBILITY_MS,
 } from "./lightInflation";
-import { loadGame, saveGame } from "./save";
+import { exportGame, importGame, loadGame, saveGame } from "./save";
+import type { MusicSession } from "./musicSession";
 import { decodeStoredSave } from "./saveCodec";
 import type { AcquisitionEvent, Collaborator, GameState } from "./types";
 import { useGameEngine } from "./useGameEngine";
@@ -415,6 +416,29 @@ describe("useGameEngine pause", () => {
       phase: "saved",
       lastSavedAt: 61_000,
     });
+  });
+
+  it("salva la musica anche a gioco fermo, all'uscita e nell'esportazione senza trasferirla a una nuova partita", async () => {
+    const state = createInitialState(1_000, "Alex");
+    state.upgrades.jukebox = 1;
+    state.music.purchased = ["vol-1:01-the-quiet-law", "vol-1:02-the-first-note"];
+    saveGame(state);
+    const { result } = renderHook(() => useGameEngine());
+    act(() => result.current.togglePause());
+    const session: MusicSession = {
+      queue: { order: state.music.purchased, index: 1, repeat: "all", shuffle: true, playlist: "all", known: state.music.purchased },
+      playing: true, elapsed: 32,
+    };
+    act(() => result.current.rememberMusic(session));
+    await act(async () => vi.advanceTimersByTimeAsync(GAME_CONFIG.saveIntervalMs));
+    await vi.waitFor(() => expect(loadGame().music.session).toEqual(session));
+    const paused = { ...session, elapsed: 46, playing: false };
+    act(() => result.current.rememberMusic(paused));
+    expect(importGame(exportGame(result.current.getPersistableState()))?.music.session).toEqual(paused);
+    act(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
+    expect(loadGame().music.session).toEqual(paused);
+    act(() => result.current.dispatch({ type: "REPLACE_STATE", state }));
+    expect(result.current.getPersistableState().music.session).toBeUndefined();
   });
 
   it("saves immediately on request and when the page is hidden", () => {

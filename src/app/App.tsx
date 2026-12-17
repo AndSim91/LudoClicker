@@ -181,6 +181,7 @@ export function App() {
     getGameNow,
     getWallNow,
     getPersistableState,
+    rememberMusic,
     gameSpeed,
     uiUpdateIntervalMs,
     setGameSpeed,
@@ -761,6 +762,7 @@ export function App() {
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
     <MusicProvider key={musicSession} collection={state.music} completed={!!state.finale?.completato}
+      unlocked={state.upgrades.jukebox > 0} onSessionChange={rememberMusic}
       darkMode={darkMode} favorite={favoriteMusic} openShop={openMusicShop}
       blocked={showsMoment || showsAnnual || tutorial.isBlockingInput || hasBlockingReptileFlow || hasActiveGadgetMinigame || !!watchedFinal}>
     <GameTimeProvider
