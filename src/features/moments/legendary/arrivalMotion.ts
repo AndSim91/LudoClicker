@@ -12,10 +12,11 @@ const rest = POSES.standRelaxed().arms[0];
 // Rituale a spada lunga. Anche la replica senza iscritti conserva la posa
 // del concept. La scheda dei Segreti stabilisce la Forma, non il salvataggio.
 export function arrivalProfile(person?: LudodexLegendary) {
-  return athleteProfile(
+  const profile = athleteProfile(
     person?.secretLegendaryId ? getSecretLegendaryForms(person.secretLegendaryId) : ["form-3-long"],
     person?.id ?? "legendary", undefined, ["Spada Lunga"], person?.kind === "secret" ? "secret-legendary" : "legendary",
   );
+  return { ...profile, tail: person?.id === "eva-parodi" };
 }
 
 export function escortPose(t: number, index: number, secret: boolean) {

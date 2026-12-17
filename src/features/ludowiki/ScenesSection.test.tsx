@@ -33,10 +33,29 @@ describe("ScenesSection", () => {
   });
 
   it("hides every scene not seen yet behind «???»", () => {
-    render(<ScenesSection state={createInitialState(1_000, "Verifica UI")} onReplay={vi.fn()} />);
+    const { container } = render(<ScenesSection state={createInitialState(1_000, "Verifica UI")} onReplay={vi.fn()} />);
     expect(screen.getByText("0 scene viste")).toBeVisible();
     expect(screen.getAllByLabelText("Scena da scoprire")).toHaveLength(13);
+    expect(container.querySelector(".scene-art img")).toBeNull();
     expect(screen.queryByRole("button", { name: /Rivedi/ })).not.toBeInTheDocument();
+  });
+
+  it("aggiorna le anteprime di Leggendario e sede senza avviare la replica", () => {
+    const state = withScenes();
+    state.network.schoolCount = 2;
+    state.network.schools = [{ name: "Madre", city: "Genova" }, { name: "Seconda", city: "Pisa" }];
+    const onReplay = vi.fn();
+    const { container } = render(<ScenesSection state={state} onReplay={onReplay} />);
+    const [legend, school] = screen.getAllByLabelText("Dati da mostrare");
+    const preview = (choice: HTMLElement) => choice.closest("article")?.querySelector("img");
+    expect(container.querySelectorAll(".scene-art img")).toHaveLength(4);
+    expect(preview(legend)).toHaveAttribute("src", "/assets/scenes/legendary.webp");
+    expect(preview(school)).toHaveAttribute("src", "/assets/scenes/foundation-3.webp");
+    fireEvent.change(legend, { target: { value: "eva-parodi" } });
+    fireEvent.change(school, { target: { value: "2" } });
+    expect(preview(legend)).toHaveAttribute("src", "/assets/scenes/legendary-tail.webp");
+    expect(preview(school)).toHaveAttribute("src", "/assets/scenes/foundation-2.webp");
+    expect(onReplay).not.toHaveBeenCalled();
   });
 
   it("replays generic scenes, or a chosen Leggendario", () => {

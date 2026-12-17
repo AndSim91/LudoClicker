@@ -1382,11 +1382,13 @@
 
 .scenes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 14px;
 }
 
 .scene-card {
+  --frame-ratio: 16 / 9;
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
@@ -1404,12 +1406,26 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 9;
-  max-width: 100%;
+  aspect-ratio: var(--frame-ratio);
+  width: 100%;
+  overflow: hidden;
   background: radial-gradient(circle at 50% 60%, rgb(108 211 214 / 18%), transparent 65%), var(--surface-rail);
 }
 
-.scene-art svg { width: 72%; height: 80%; }
+.scene-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* La copertina apre la stessa replica di «Rivedi», con un unico pulsante per la tastiera. */
+:root[data-theme="dark"] .scene-card .scene-replay:enabled::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: var(--frame-ratio);
+}
 
 .is-locked .scene-art {
   background: transparent;
@@ -1443,7 +1459,9 @@
 
 .scene-copy {
   display: grid;
-  align-content: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
   gap: 4px;
   padding: 10px 12px 12px;
 }
@@ -1459,6 +1477,7 @@
 .is-locked .scene-copy strong { color: var(--ink-muted); }
 
 .scene-copy select {
+  align-self: end;
   max-width: 100%;
   margin-top: 4px;
   padding: 4px 6px;
@@ -1483,6 +1502,8 @@
   cursor: pointer;
 }
 
+.scene-copy .scene-replay { align-self: end; }
+
 .ludodex-scene-replay { margin-top: 8px; }
 
 :root[data-theme="dark"] .scene-replay {
@@ -1492,23 +1513,6 @@
 
 /* Outlook: no drawings, only the list of cards. */
 :root:not([data-theme="dark"]) .scene-art { display: none; }
-
-/* Thumbnails, Modalità Onde colours. */
-.scene-art svg text { font: 700 22px "Barlow Semi Condensed", sans-serif; }
-.scene-fill { fill: #0e4563; }
-.scene-wave { fill: var(--onde-wave, #6cd3d6); }
-.scene-foam { fill: var(--onde-foam, #fbf1dc); }
-.scene-gold { fill: var(--onde-gold-bright, #f0b85a); }
-.scene-gold-line { fill: none; stroke: var(--onde-gold-bright, #f0b85a); stroke-width: 2; }
-.scene-wave-line { stroke: var(--onde-wave, #6cd3d6); stroke-width: 2; }
-path.scene-wave-line { fill: none; stroke-opacity: 0.45; }
-.scene-halo { fill: rgb(240 184 90 / 18%); }
-.scene-tower { fill: #021e33; stroke: var(--onde-wave, #6cd3d6); stroke-width: 1.5; }
-.scene-paper { fill: var(--onde-foam, #fbf1dc); }
-.scene-heart { fill: #ff8a7a; }
-.scene-ink { fill: #9aa7ad; }
-.scene-stamp rect { fill: none; stroke: #c4423b; stroke-width: 3; }
-.scene-stamp text { fill: #c4423b; font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene-play { transition: none; }

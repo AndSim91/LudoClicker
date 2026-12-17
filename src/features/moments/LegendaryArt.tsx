@@ -31,7 +31,7 @@ export function LegendaryArt({ content, finished }: {
         <rect width="1280" height="800" fill="url(#lg-wings)" opacity={.22 + .68 * dim + .28 * walk} />
         <rect width="1280" height="800" fill="#010617" opacity={.61 * dim} />
       </g>
-      <Arrival t={t} secret={secret} profile={profile} color={color} tail={person?.id === "eva-parodi"} />
+      <Arrival t={t} secret={secret} profile={profile} color={color} tail={profile.tail} />
       <FinishLight t={t} />
     </svg>
   );
