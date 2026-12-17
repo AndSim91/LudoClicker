@@ -1,0 +1,26 @@
+.gadget-scene {
+  position: absolute;
+  overflow: visible;
+  left: 50%;
+  top: 50%;
+  /* Le facciate laterali estendono il quadro senza tagliare l'insegna. */
+  width: max(380cqh, 76cqw);
+  height: auto;
+  transform: translate(-50%, -50%);
+  --kit-edge: #9c8b87;
+  --kit-light: #ffd483;
+}
+
+.sector-scene.is-gadget {
+  background: #101825;
+}
+
+.sector-scene.is-gadget .sector-scene-chip {
+  top: 3px;
+  right: 5px;
+  padding: 1px 6px;
+}
+
+.gadget-scene .sport-glow {
+  filter: drop-shadow(0 0 2px currentColor);
+}

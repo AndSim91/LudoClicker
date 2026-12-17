@@ -29,54 +29,12 @@
 }
 
 .sector-scene-art {
-  /* CSS px per unit of the 520 × 106 viewBox, «meet» in the band. */
-  --s: min(calc(100cqw / 520), calc(100cqh / 106));
   position: absolute;
   inset: 0;
-}
-
-.sector-scene-backdrop {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.sector-scene-layer {
-  position: absolute;
-  left: calc(50% + (var(--x) - 260) * var(--s));
-  top: calc(50% + (var(--y) - 53) * var(--s));
-  width: calc(var(--w) * var(--s));
-  height: calc(var(--h) * var(--s));
-  pointer-events: none;
-}
-
-.sector-scene-layer > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 
 .sector-scene.is-idle .sector-scene-art {
   opacity: 0.5;
-}
-
-/* Ferme senza collaboratori, con «Riduci animazioni» e fuori schermo: senza
-   animazione i livelli non restano nel compositore (in pausa ci resterebbero).
-   Il fotogramma fermo è la scena di base: passanti, cuori e scintille spariscono. */
-.sector-scene.is-idle .sector-scene-layer,
-.sector-scene.is-offscreen .sector-scene-layer,
-:root.reduce-motion .sector-scene-layer {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sector-scene-layer {
-    animation: none;
-  }
 }
 
 /* Le pastiglie dei dati, come la rendita dei Social. */
@@ -118,26 +76,6 @@
   transform-origin: 0 0;
   transform: scale(1.45) rotate(36deg);
 }
-
-/* ---- Passanti davanti al banco Gadget ---- */
-.scene-walker { animation: scene-walk 14s linear infinite; animation-delay: -4s; }
-.scene-walker.is-browsing { animation-name: scene-browse; animation-duration: 16s; animation-delay: -7s; }
-.scene-walker.is-browsing.is-slow { animation-duration: 19s; animation-delay: -8s; }
-
-/* ---- Gadget: il banchetto ---- */
-.scene-hoodie {
-  transform-origin: 50% 0;
-  animation: scene-sway 3.4s ease-in-out infinite alternate;
-}
-
-/* Walkers are 12 units wide: 4700% is the whole band. */
-@keyframes scene-walk { from { transform: translateX(0); } to { transform: translateX(4700%); } }
-@keyframes scene-browse {
-  0% { transform: translateX(0); }
-  42%, 62% { transform: translateX(2300%); }
-  100% { transform: translateX(4700%); }
-}
-@keyframes scene-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
 /* ---- Il lavoro in corso ---- */
 .sector-scene-data {

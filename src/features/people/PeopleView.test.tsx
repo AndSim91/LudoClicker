@@ -576,7 +576,9 @@ describe("PeopleView", () => {
     })).toHaveClass("is-indeterminate");
   });
 
-  it("does not animate an equipment sector when all equipment is already repaired", () => {
+  it("keeps the maintenance timer off while the workshop staff is idle", () => {
+    // In jsdom requestAnimationFrame usa setInterval. Isoliamo il disegno dal timer di gioco.
+    vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
     const initial = createInitialState(1_000);
     const collaborator: Collaborator = {
       id: "idle-equipment-collaborator",
@@ -612,6 +614,8 @@ describe("PeopleView", () => {
       />,
     );
 
+    expect(document.querySelector(".workshop-scene")).toHaveAttribute("data-task", "order");
+    expect(document.querySelector(".workshop-scene .athlete-at-desk")).toBeTruthy();
     expect(intervalSpy).not.toHaveBeenCalled();
   });
 
@@ -1995,6 +1999,7 @@ describe("PeopleView", () => {
 
   it("shows every collaborator automation progress without the Corso Agonisti box", () => {
     const initial = createInitialState(1_000);
+    initial.school.euros = 1_000; // La manutenzione parte solo se si può pagare.
     const assignments = ["writing", "events", "instructor", "equipment"] as const;
     const collaborators = assignments.map((assignment, index) => ({
       id: `collaborator-${index}`,

@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { createInitialState } from "../../game/engine";
+import { shopSetup } from "./gadget/shopModel";
 import { TUNICS } from "./athleteUniform";
 import { SectorScene } from "./SectorScene";
 import { createSectorStaff, sectorStaff } from "./sectorStaff";
@@ -29,8 +31,8 @@ describe("Personale della Scuola", () => {
       expect(figure?.querySelector(`[data-uniform="academic"] [fill="${person.uniform}"]`)).toBeTruthy();
     };
     check(".athlete-at-desk", sectorStaff.editor);
-    rerender(<SectorScene role="gadget" idle />);
-    check(".athlete-figure", sectorStaff.seller);
+    rerender(<SectorScene role="gadget" idle shop={shopSetup(createInitialState(1000), false)} />);
+    check(".athlete-at-desk", sectorStaff.seller);
     rerender(<SectorScene role="events" idle upgrades={{ "demo-set": 1 }} />);
     check("#pa-host .athlete-figure", sectorStaff.host);
     check("#pa-helper .athlete-figure", sectorStaff.helper);

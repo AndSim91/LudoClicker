@@ -5,6 +5,7 @@ import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game
 import type { CollaboratorMasteryRole, GameState } from "../../game/types";
 import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
 import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
+import { shopSetup } from "./gadget/shopModel";
 import { workshopSetup } from "./workshop/workshopModel";
 import { SectorScene } from "./SectorScene";
 
@@ -80,7 +81,7 @@ function getMonthlyGadgetSales(state: GameState) {
   const leader = current && total > 0
     ? [...GADGET_PRODUCT_ORDER].sort((a, b) => monthlyRevenue.totals[b] - monthlyRevenue.totals[a])[0]
     : undefined;
-  return { total, leader: leader ? { name: GADGET_DEFINITIONS[leader].name, revenue: monthlyRevenue.totals[leader] } : undefined };
+  return { total, leader: leader ? { id: leader, name: GADGET_DEFINITIONS[leader].name, revenue: monthlyRevenue.totals[leader] } : undefined };
 }
 
 /**
@@ -139,7 +140,7 @@ export function OndeSectorBody({
     const sales = getMonthlyGadgetSales(state);
     return (
       <>
-        <SectorScene role={role} idle={idle}>
+        <SectorScene role={role} idle={idle} shop={shopSetup(state, idle, sales.leader?.id)}>
           <span className="sector-scene-chip is-top-right">{formatCurrency(sales.total)}/mese</span>
         </SectorScene>
         <div className="sector-scene-data">
