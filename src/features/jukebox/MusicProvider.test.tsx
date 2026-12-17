@@ -261,7 +261,7 @@ it.each(["muto", "volume zero", "Outlook"])("non fa avanzare una sessione silenz
   expect(play.mock.contexts[0]).toMatchObject({ currentTime: 17, muted: false, volume: .4 });
 });
 
-it("ferma l'ascolto entrando in Outlook e permette di riprendere da lì con il volume scelto", () => {
+it("riprende in Onde solo l'ascolto fermato da F9 senza interrompere chi ha già premuto Play in Outlook", () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   const save = vi.fn();
@@ -284,9 +284,39 @@ it("ferma l'ascolto entrando in Outlook e permette di riprendere da lì con il v
   ui.rerender(view(false));
   expect(screen.getByRole("button", { name: "Pausa musica" })).toBeVisible();
   ui.rerender(view(true));
-  ui.rerender(view(false));
-  ui.rerender(view(true));
   expect(play).toHaveBeenCalledTimes(2);
+  expect(pause).toHaveBeenCalledTimes(1);
+  song.currentTime = 31.7;
+  ui.rerender(view(false));
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false, elapsed: 31 }));
+  ui.rerender(view(true));
+  expect(play).toHaveBeenCalledTimes(3);
+  expect(play.mock.contexts[2]).toBe(song);
+  expect(song).toMatchObject({ currentTime: 31.7, muted: false, volume: .62 });
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, elapsed: 31 }));
+  expect(screen.getByRole("button", { name: "Pausa musica" })).toBeVisible();
+});
+
+it.each(["pausa in Onde", "pausa in Outlook", "muto"])("rispetta la scelta del giocatore tornando in Onde (%s)", (choice) => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const music = createInitialState(1000, "Alex").music;
+  const view = (darkMode: boolean) => <MusicProvider collection={music} completed={false} darkMode={darkMode}
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()}><JukeboxButton /></MusicProvider>;
+  const ui = render(view(true));
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  click("Riproduci musica");
+  (play.mock.contexts[0] as HTMLMediaElement).currentTime = 14;
+  if (choice === "pausa in Onde") click("Pausa musica");
+  if (choice === "muto") click("Silenzia musica");
+  ui.rerender(view(false));
+  if (choice === "pausa in Outlook") {
+    click("Riprendi musica");
+    click("Pausa musica");
+  }
+  ui.rerender(view(true));
+  fireEvent.click(document.body);
+  expect(play).toHaveBeenCalledTimes(choice === "pausa in Outlook" ? 2 : 1);
   expect(screen.getByRole("button", { name: "Riprendi musica" })).toBeVisible();
 });
 
@@ -395,6 +425,16 @@ it("mette in pausa anche i titoli entrando in Outlook e consente di riprenderli"
   fireEvent.click(screen.getByRole("button", { name: "Riprendi" }));
   expect(play.mock.contexts[1]).toBe(credits);
   expect(credits.currentTime).toBe(21);
+  fireEvent.playing(credits);
+  ui.rerender(view(true));
+  expect(play).toHaveBeenCalledTimes(2);
+  expect(pause).toHaveBeenCalledTimes(1);
+  credits.currentTime = 24;
+  ui.rerender(view(false));
+  fireEvent.pause(credits);
+  ui.rerender(view(true));
+  expect(play.mock.contexts[2]).toBe(credits);
+  expect(credits.currentTime).toBe(24);
 });
 
 it("condivide il volume con i titoli e riprende dal punto lasciato, anche a volume zero", () => {

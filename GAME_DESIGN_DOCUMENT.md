@@ -5716,7 +5716,9 @@ preferenza e conserva anche lo zero.
 
 **Modalità Outlook.** Per impostazione predefinita, entrando in Outlook con
 F9 si mettono in pausa il Jukebox e i titoli di coda e si interrompono le
-anteprime. Si può riprendere l'ascolto anche in Outlook, allo stesso volume.
+anteprime. Tornando in Onde riprende dal punto raggiunto solo la musica
+fermata da F9. Se si preme Play in Outlook, l'ascolto continua senza
+interruzioni al cambio di modalità. Una pausa manuale resta valida.
 La pausa automatica si può disattivare nelle Impostazioni.
 
 **Pubblicare un album.** In `src/content/musicAlbums.json` ogni album ha

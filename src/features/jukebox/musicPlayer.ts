@@ -4,7 +4,7 @@ import { applyVolume } from "./musicOutput";
 import { nextSong, readQueue, refreshQueue, saveQueue, startList, toggleShuffle } from "./musicQueue";
 
 interface Playback extends MusicSession {
-  resumePending: false | "restore" | "gesture";
+  resumePending: false | "restore" | "gesture" | "outlook";
   duration: number;
   previewId?: string;
   error?: string;
@@ -132,12 +132,18 @@ export class MusicPlayer {
     this.pause();
   }
 
-  pause() {
+  pause(reason: "manual" | "outlook" = "manual") {
     this.stopPreview(false);
     if (!this.snapshot.playing && !this.snapshot.resumePending) return;
+    const resumeOnReturn = reason === "outlook" && this.volume > 0 &&
+      (this.snapshot.playing || this.snapshot.resumePending === "outlook");
     window.clearInterval(this.fadeTimer);
     this.main?.pause();
-    this.update({ playing: false, resumePending: false, elapsed: this.main?.currentTime ?? this.snapshot.elapsed });
+    this.update({
+      playing: false,
+      resumePending: resumeOnReturn ? "outlook" : false,
+      elapsed: this.main?.currentTime ?? this.snapshot.elapsed,
+    });
   }
 
   seek(seconds: number) {

@@ -24,9 +24,10 @@ export function MusicProvider({ collection, completed, darkMode, blocked, favori
   useLayoutEffect(() => player.setVolume(output.volume), [player, output.volume]);
   // Solo all'ingresso: Play deve restare disponibile anche in Outlook.
   useLayoutEffect(() => {
-    if (output.pauseOnOutlook) player.pause();
+    if (output.pauseOnOutlook) player.pause("outlook");
   }, [player, output.pauseOnOutlook]);
   useMusicSession(player, {
+    darkMode,
     blocked: blocked || !unlocked,
     audible: output.volume > 0,
     remember: unlocked ? onSessionChange : undefined,
@@ -40,7 +41,7 @@ export function OutlookMusicSetting() {
   const music = useOptionalMusic();
   if (!music) return null;
   return <label className="settings-toggle-row">
-    <span><strong>Metti in pausa la musica quando entri in Outlook</strong><small>Con F9 l'ascolto si ferma. Premi Play per riprendere anche in Outlook.</small></span>
+    <span><strong>Metti in pausa la musica quando entri in Outlook</strong><small>La musica riprende quando torni in Onde. Puoi anche premere Play in Outlook.</small></span>
     <input type="checkbox" checked={music.output.quietOutlook}
       onChange={(event) => music.output.changeQuietOutlook(event.target.checked)} />
   </label>;

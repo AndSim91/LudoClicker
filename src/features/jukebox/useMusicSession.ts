@@ -3,13 +3,17 @@ import type { MusicSession } from "../../game/musicSession";
 import type { MusicPlayer } from "./musicPlayer";
 
 interface SessionOptions {
+  darkMode: boolean;
   blocked: boolean;
   audible: boolean;
   remember?: (session: MusicSession) => void;
 }
 
-export function useMusicSession(player: MusicPlayer, { blocked, audible, remember }: SessionOptions) {
-  const pending = useSyncExternalStore(player.subscribe, () => player.getSnapshot().resumePending);
+export function useMusicSession(player: MusicPlayer, { darkMode, blocked, audible, remember }: SessionOptions) {
+  const pending = useSyncExternalStore(player.subscribe, () => {
+    const { previewId, resumePending } = player.getSnapshot();
+    return previewId ? false : resumePending;
+  });
 
   useLayoutEffect(() => {
     if (!remember) return;
@@ -17,7 +21,9 @@ export function useMusicSession(player: MusicPlayer, { blocked, audible, remembe
     function save() {
       const { queue, playing, resumePending, elapsed } = player.getSnapshot();
       // L'anteprima e la pausa temporanea per i titoli non sostituiscono il brano.
-      const session = { queue, playing: audible && (playing || !!resumePending), elapsed: Math.floor(elapsed) };
+      // Solo il ritorno in Onde può annullare la pausa di F9. Ricaricando si resta in pausa.
+      const active = playing || resumePending === "restore" || resumePending === "gesture";
+      const session = { queue, playing: audible && active, elapsed: Math.floor(elapsed) };
       if (last?.queue === queue && last.playing === session.playing && last.elapsed === session.elapsed) return;
       last = session;
       remember?.(session);
@@ -28,6 +34,10 @@ export function useMusicSession(player: MusicPlayer, { blocked, audible, remembe
 
   useEffect(() => {
     if (blocked || !pending || !audible) return;
+    if (pending === "outlook") {
+      if (darkMode) player.restorePlayback();
+      return;
+    }
     if (pending === "restore") {
       // Attendi il montaggio definitivo e l'applicazione del volume, anche in Strict Mode.
       let cancelled = false;
@@ -49,5 +59,5 @@ export function useMusicSession(player: MusicPlayer, { blocked, audible, remembe
       window.removeEventListener("click", retry, true);
       window.removeEventListener("keydown", retry, true);
     };
-  }, [player, blocked, pending, audible]);
+  }, [player, blocked, pending, audible, darkMode]);
 }

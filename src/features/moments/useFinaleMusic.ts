@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { CREDITS_TRACK } from "../../content/musicCatalog";
 import { useOptionalMusic } from "../jukebox/usePlayback";
 import { applyVolume, useMusicOutput } from "../jukebox/musicOutput";
@@ -28,17 +28,17 @@ export function useFinaleMusic() {
   const [phase, setPhase] = useState<Phase>("salute");
   const [finished, setFinished] = useState(false);
   const music = useOptionalMusic();
+  const darkMode = music?.darkMode ?? true;
+  const pausedForOutlook = useRef(false);
   const standalone = useMusicOutput(true);
   const { volume, changeVolume, pauseOnOutlook } = music?.output ?? standalone;
   const jukebox = music?.player;
   useLayoutEffect(() => {
     if (track.current) applyVolume(track.current, volume);
   }, [volume]);
-  useLayoutEffect(() => {
-    if (pauseOnOutlook && track.current?.src) track.current.pause();
-  }, [pauseOnOutlook]);
 
   function play() {
+    pausedForOutlook.current = false;
     jukebox?.finishFade();
     const audio = track.current;
     if (!audio?.canPlayType("audio/mpeg")) {
@@ -54,6 +54,16 @@ export function useFinaleMusic() {
       setPhase("silent");
     });
   }
+
+  const onModeChange = useEffectEvent(() => {
+    if (pauseOnOutlook && (phase === "playing" || phase === "loading")) {
+      pausedForOutlook.current = true;
+      track.current?.pause();
+    } else if (darkMode && pausedForOutlook.current && phase !== "silent") {
+      play();
+    }
+  });
+  useLayoutEffect(() => { onModeChange(); }, [darkMode, pauseOnOutlook]);
 
   function repeatMusic() {
     const audio = track.current;
