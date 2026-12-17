@@ -1,5 +1,6 @@
 import { getSchoolYear } from "./calendar";
 import { makeGameId } from "./ids";
+import { trimClosedDigests } from "./messages";
 import { NOTICE_SENDER } from "./stateUpdates";
 import type { GameState, InboxMessage, YearDigestCounts } from "./types";
 
@@ -156,6 +157,7 @@ export function syncYearDigest(state: GameState, now: number): GameState {
   const closed = digest ? publish(state, digest, now, true) : state;
   return {
     ...closed,
+    messages: trimClosedDigests(closed.messages),
     yearDigest: { schoolYear, month, start: snapshot(state) },
   };
 }

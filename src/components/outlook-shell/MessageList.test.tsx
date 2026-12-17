@@ -40,6 +40,34 @@ function message(
 }
 
 describe("MessageList", () => {
+  it("fills only short focused lists with read-only gym mail outside the inbox count", () => {
+    const state = createInitialState(1_000, "Giulia");
+    const onSelectMessage = vi.fn();
+    const list = (messages: InboxMessage[], selectedMessageId: string | null = null) => (
+      <MessageList
+        state={{ ...state, messages }}
+        folder="inbox"
+        selectedMessageId={selectedMessageId}
+        selectedSentEmailId={null}
+        onSelectMessage={onSelectMessage}
+        onSelectSentEmail={vi.fn()}
+      />
+    );
+    const { rerender } = render(list(state.messages));
+    expect(screen.getByRole("tab", { name: "Evidenziata (2)" })).toBeVisible();
+    const note = screen.getByRole("button", { name: /Un guanto cerca casa/ });
+    expect(note).toHaveClass("read");
+    fireEvent.click(note);
+    expect(onSelectMessage).toHaveBeenCalledWith("gym-glove");
+    const full = [...state.messages, ...["a", "b", "c"].map((id) => message(id, id, "focused"))];
+    rerender(list(full, "gym-glove"));
+    expect(screen.getByText("Un guanto cerca casa")).toBeVisible();
+    expect(screen.queryByText("Foto di gruppo")).toBeNull();
+    rerender(list(full));
+    expect(screen.queryByText("Dalla palestra")).toBeNull();
+    expect(state.messages).toHaveLength(1);
+  });
+
   it("keeps sent-mail rendering bounded and provides access to the full archive", () => {
     const initial = createInitialState(1_000, "Andrea Ungaro");
     const contact = initial.contacts[0];
@@ -121,7 +149,7 @@ describe("MessageList", () => {
     expect(screen.getByText("Traguardo: Prima email inviata")).toBeVisible();
     expect(screen.queryByText("Primo iscritto registrato")).not.toBeInTheDocument();
     expect(screen.queryByText(/Bozza per/)).not.toBeInTheDocument();
-    expect(onSelectMessage).toHaveBeenCalledWith(null);
+    expect(onSelectMessage).toHaveBeenCalledWith(null, { keepListOpen: true });
   });
 
   it("classifies legacy achievements as secondary notifications", () => {

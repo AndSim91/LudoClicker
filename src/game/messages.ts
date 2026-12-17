@@ -1,5 +1,6 @@
 import { NARRATIVE_EVENTS } from "../content/narrativeEvents";
-import type { InboxMessage } from "./types";
+import { GAME_CONFIG } from "./config";
+import type { GameState, InboxMessage } from "./types";
 
 export type InboxCategory = NonNullable<InboxMessage["category"]>;
 
@@ -22,6 +23,31 @@ const SUBJECT_THREADS = new Map<string, InboxThreadKey>([
 const NARRATIVE_SUBJECTS = new Set(
   NARRATIVE_EVENTS.map((definition) => definition.title),
 );
+
+const OBSOLETE_SUBJECTS = new Set([
+  "Nuova lezione di prova prenotata",
+  "Stiamo finendo i contatti",
+  "Contatti terminati",
+  "Contenuti Social pubblicati",
+]);
+
+/** Il cambio di scuola può lasciare in Evidenziata il riepilogo della scuola precedente. */
+export function trimClosedDigests(messages: InboxMessage[], activeId?: string): InboxMessage[] {
+  let closed = 0;
+  return messages.flatMap((message) => {
+    if (!message.digest || message.id === activeId) return [message];
+    if (++closed > GAME_CONFIG.recentYearDigestsLimit) return [];
+    return [message.category === "other" ? message : { ...message, category: "other" as const }];
+  });
+}
+
+export function restoreInbox({ messages, yearDigest }: Pick<GameState, "messages" | "yearDigest">): InboxMessage[] {
+  const current = messages.filter((message) =>
+    !OBSOLETE_SUBJECTS.has(message.subject) &&
+    !message.subject.startsWith("Corso Agonisti | Potenziale totale +"),
+  );
+  return trimClosedDigests(normalizeStackedMessages(current), yearDigest?.messageId);
+}
 
 export function getMessageThreadKey(message: InboxMessage): InboxThreadKey | undefined {
   if (message.threadKey) return message.threadKey;

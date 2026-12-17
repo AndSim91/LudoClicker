@@ -16,6 +16,7 @@ import { Icon } from "../common/Icon";
 import { WritingFlowMeter } from "./WritingFlowMeter";
 import { CampaignEmailContent } from "./CampaignEmailContent";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
+import { COMPOSER_FONTS, COMPOSER_SIZES, useComposerFont } from "./useComposerFont";
 
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
 export const EMAIL_RUSH_PER_MINUTE = 30;
@@ -75,6 +76,7 @@ export function Composer({
       left.rushRate === right.rushRate,
   );
   const { email, contact } = selection;
+  const { font, changeFont } = useComposerFont();
   if (!email || !contact) {
     return (
       <main className="empty-composer">
@@ -86,6 +88,7 @@ export function Composer({
   }
   const buildLength = getEmailBuildLength(email);
   const rush = selection.rushRate >= EMAIL_RUSH_PER_MINUTE;
+  const plainText = email.presentationLevel < 3 && !rush;
   const displayedRevealedCharacters = Math.floor(email.revealedCharacters);
   const displayedWritingPower = Math.round(selection.writingPower);
   const readyToSend = email.status === "readyToSend";
@@ -95,16 +98,28 @@ export function Composer({
     : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
   return (
     <main className="composer" data-email-status={email.status}>
-      <div className="composer-tabs">
-        <button className="active" type="button">Messaggio</button>
-        <button type="button">Inserisci</button>
-        <button type="button">Opzioni</button>
-        <button type="button">Formato testo</button>
-        <span />
+      <div className="composer-toolbar">
+        <strong>Messaggio</strong>
+        {plainText && (
+          <>
+            <select
+              aria-label="Tipo di carattere"
+              value={font.family}
+              onChange={(event) => changeFont({ ...font, family: event.currentTarget.value })}
+            >
+              {COMPOSER_FONTS.map((family) => <option key={family}>{family}</option>)}
+            </select>
+            <select
+              aria-label="Dimensione carattere"
+              value={font.size}
+              onChange={(event) => changeFont({ ...font, size: Number(event.currentTarget.value) })}
+            >
+              {COMPOSER_SIZES.map((size) => <option key={size} value={size}>{size} px</option>)}
+            </select>
+          </>
+        )}
         <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>
-        <button type="button" disabled><Icon name="attach" /> Allega</button>
       </div>
-      <div className="format-bar"><select aria-label="Tipo di carattere" defaultValue="Segoe UI"><option>Segoe UI</option></select><select aria-label="Dimensione carattere" defaultValue="11"><option>11</option></select><b>G</b><i>I</i><u>S</u><span>☷</span><span>≡</span><span>↗</span></div>
       <div
         className="mail-fields"
         data-tutorial-region="composer-header"
@@ -122,6 +137,7 @@ export function Composer({
       <div
         ref={bodyRef}
         className="mail-body"
+        style={plainText ? { fontFamily: `"${font.family}", sans-serif`, fontSize: font.size } : undefined}
         data-tutorial-region="composer-body"
         data-tutorial-target="true"
         role="button"

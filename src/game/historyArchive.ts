@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "./config";
 import { getGroupedMemberCount } from "./memberGroups";
+import { getScheduledTrials } from "./runtimeIndexes";
 import type {
   AcquisitionEventId,
   AvailableContactPoolEntry,
@@ -140,10 +141,14 @@ export function poolExcessAvailableContacts(state: GameState): GameState {
 }
 
 export function compactGameHistory(state: GameState): GameState {
+  // La lezione in programma permette ancora di aprire il suo invito.
+  const scheduledContacts = new Set(getScheduledTrials(state.scheduledTrials).map((trial) => trial.contactId));
+  const isClosedEmail = (email: CampaignEmail) =>
+    email.status === "lost" || (email.status === "trialBooked" && !scheduledContacts.has(email.contactId));
   const shouldCompactEmails = hasMoreThan(
     state.emails,
     GAME_CONFIG.recentEmailsLimit,
-    (email) => email.status === "lost" || email.status === "trialBooked",
+    isClosedEmail,
   );
   const shouldCompactTrials = hasMoreThan(
     state.scheduledTrials,
@@ -172,12 +177,11 @@ export function compactGameHistory(state: GameState): GameState {
   const retainedEmailIds = newestIds(
     state.emails,
     GAME_CONFIG.recentEmailsLimit,
-    (email) => email.status === "lost" || email.status === "trialBooked",
+    isClosedEmail,
     (email) => email.id,
   );
   const retainedEmails = state.emails.filter((email) => {
-    const terminal = email.status === "lost" || email.status === "trialBooked";
-    if (!terminal || retainedEmailIds.has(email.id)) return true;
+    if (!isClosedEmail(email) || retainedEmailIds.has(email.id)) return true;
     archive.emails.count += 1;
     archive.emails.totalWritingMs += emailWritingMs(email);
     return false;

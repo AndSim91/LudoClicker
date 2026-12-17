@@ -8,6 +8,18 @@ import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 import { FinalEmailDocument } from "./campaign-email/FinalEmailDocument";
 import { HtmlEmailSourcePreview } from "./campaign-email/HtmlEmailSourcePreview";
 
+// Segui le nuove righe e i cambi di dimensione senza misurare il testo a ogni tasto.
+function followDraft(text: HTMLDivElement | null) {
+  const editor = text?.parentElement;
+  if (!text || !editor || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => {
+    editor.scrollTop = editor.scrollHeight;
+  });
+  observer.observe(text);
+  observer.observe(editor);
+  return () => observer.disconnect();
+}
+
 export function CampaignEmailContent({
   email,
   revealedCharacters = getEmailBuildLength(email),
@@ -47,6 +59,7 @@ export function CampaignEmailContent({
   const visible = email.body.slice(0, textRevealedCharacters);
   return (
     <div
+      ref={showHtmlEditor ? followDraft : undefined}
       className={`typed-copy typed-copy-level-${level}`}
       aria-label={`Email in formato ${format.label}`}
       data-email-presentation={level}
@@ -63,6 +76,9 @@ export function CampaignEmailContent({
           <span>{visible}</span>
           {showCaret ? <i className="text-caret" /> : null}
         </>
+      )}
+      {showCaret && showHtmlEditor && !visible && (
+        <span className="draft-hint" aria-hidden="true">Premi un tasto o fai clic qui per iniziare…</span>
       )}
     </div>
   );

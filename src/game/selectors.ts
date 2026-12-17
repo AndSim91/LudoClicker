@@ -253,6 +253,12 @@ export function selectUnreadMessages(state: GameState): number {
 
 export type SentEmailStatus = "In attesa" | "Prova in palestra" | "Iscritto" | "Perso";
 
+export function selectSentEmails(emails: CampaignEmail[]): CampaignEmail[] {
+  return emails.filter((email) =>
+    email.status === "sent" || email.status === "trialBooked" || email.status === "lost",
+  ).reverse();
+}
+
 export function selectSentEmailStatus(
   state: GameState,
   email: CampaignEmail,

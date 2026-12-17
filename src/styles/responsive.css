@@ -79,18 +79,23 @@
 
   .folder-pane :is(.folder-rule, .folder-note, .pane-heading),
   .command-bar :is(.icon-command, .command-divider),
-  .composer .format-bar,
-  .composer-tabs > button:not(.active, .send-command),
   .composer-status em {
     display: none;
   }
 
   .composer { grid-template-rows: 44px auto minmax(0, 1fr) auto; }
   .composer .mail-fields { padding: 0 10px; }
-  .composer .mail-fields > div { grid-template-columns: 56px minmax(0, 1fr); min-height: 36px; }
+  .composer .mail-fields > div { grid-template-columns: 64px minmax(0, 1fr); min-height: 36px; }
   .composer .mail-fields mark { overflow-wrap: anywhere; white-space: normal; }
+  .mail-body:has(.typed-copy) { margin: 8px 10px; }
   .composer-status { flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
   .composer-status-count { max-width: 100%; }
+  .message-detail article { overflow: auto; padding: 14px; }
+  .detail-heading { padding: 16px 14px; }
+  .detail-heading h1 { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+  .detail-heading time { grid-column: 2; }
+  .detail-toolbar { padding: 0 8px; gap: 4px; }
+  .detail-toolbar button { padding: 0 5px; font-size: 12px; }
   .command-bar { padding: 6px 10px; }
   .command-bar .primary-command { min-width: 0; }
   .mail-open-list {
@@ -116,6 +121,22 @@
   .status-bar { gap: 12px; }
   .status-bar > span:not(:nth-child(2)) { display: none; }
   .status-bar > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+/* In orizzontale la bozza deve restare leggibile anche con l'avviso del tutorial. */
+@media (max-height: 500px) {
+  .composer { grid-template-rows: 36px auto minmax(0, 1fr) auto; }
+  .composer .mail-fields { padding: 0 10px; }
+  .composer .mail-fields > div:first-child { display: none; }
+  .composer .mail-fields > div { min-height: 28px; }
+  .composer .mail-fields mark { padding: 2px 6px; white-space: nowrap; }
+  .composer .mail-fields > div:last-of-type strong { padding: 2px 0; font-size: 14px; }
+  .composer .invitation-progress { padding: 3px 8px; margin: 0; }
+  .composer .mail-body:has(.typed-copy) { margin: 4px 10px; }
+  .composer .typed-copy { padding: 8px 14px; }
+  .composer-status { min-height: 28px; padding-block: 3px; }
+  .message-detail { grid-template-rows: auto minmax(0, 1fr); }
+  .message-detail .detail-toolbar { display: none; }
 }
 
 @media (max-width: 720px) {
@@ -166,7 +187,6 @@
 
 @media (max-width: 380px) {
   .title-end .day-panel-toggle { gap: 3px; padding-inline: 3px; }
-  .composer .mail-fields strong { white-space: normal; overflow-wrap: anywhere; }
   .command-bar .primary-command { padding-inline: 6px; }
 }
 
@@ -204,7 +224,6 @@
 :root[data-theme="dark"] .sent-mail-detail,
 :root[data-theme="dark"] .message-row,
 :root[data-theme="dark"] .list-tabs,
-:root[data-theme="dark"] .format-bar select,
 :root[data-theme="dark"] .profile-dialog input {
   background: var(--surface);
 }
@@ -262,7 +281,6 @@
 
 :root[data-theme="dark"] .folder.active,
 :root[data-theme="dark"] .list-tabs button.active,
-:root[data-theme="dark"] .composer-tabs > button.active,
 :root[data-theme="dark"] .people-tabs button.active {
   color: var(--blue-700);
 }

@@ -19,6 +19,7 @@ import { CommandBar } from "../components/outlook-shell/CommandBar";
 import { Composer } from "../components/outlook-shell/Composer";
 import { ContactPriorityDialog } from "../components/outlook-shell/ContactPriorityDialog";
 import { FolderPane, type MailFolder } from "../components/outlook-shell/FolderPane";
+import { getGymMail } from "../components/outlook-shell/gymMail";
 import { MessageDetail } from "../components/outlook-shell/MessageDetail";
 import { MessageList } from "../components/outlook-shell/MessageList";
 import { SentMailDetail } from "../components/outlook-shell/SentMailDetail";
@@ -51,6 +52,7 @@ import type { ReputationSpending } from "../game/reputation";
 import {
   selectAvailableContacts,
   selectContactsAwaitingEmail,
+  selectSentEmails,
 } from "../game/selectors";
 import type {
   AnnualPlan,
@@ -231,13 +233,15 @@ export function App() {
     [state.messages, tournamentMessagesVisible],
   );
   const selectedMessage = useMemo(
-    () => visibleInboxMessages.find((message) => message.id === selectedMessageId),
+    () => visibleInboxMessages.find((message) => message.id === selectedMessageId) ?? getGymMail(selectedMessageId),
     [selectedMessageId, visibleInboxMessages],
   );
-  const selectedSentEmail = useMemo(
-    () => state.emails.find((email) => email.id === selectedSentEmailId),
-    [selectedSentEmailId, state.emails],
-  );
+  const selectedSentEmail = useMemo(() => {
+    if (mailFolder !== "sent") return undefined;
+    // Se l'invito aperto passa nello storico, mostra l'ultimo ancora consultabile.
+    const sent = selectSentEmails(state.emails);
+    return sent.find((email) => email.id === selectedSentEmailId) ?? sent[0];
+  }, [mailFolder, selectedSentEmailId, state.emails]);
   const hasActiveGadgetMinigame = state.unlocks.gadget &&
     (state.gadgets.minigame?.status === "running" ||
       state.gadgets.minigame?.status === "result");
@@ -416,7 +420,7 @@ export function App() {
       if (
         activeView !== "mail" ||
         mailFolder !== "inbox" ||
-        selectedMessageId !== null ||
+        selectedMessage !== undefined ||
         contactsDialogOpen ||
         document.getElementById("jukebox-panel") ||
         listingMail ||
@@ -445,7 +449,7 @@ export function App() {
     dispatch,
     getGameNow,
     mailFolder,
-    selectedMessageId,
+    selectedMessage,
     state.profile.displayName,
     tutorial.isBlockingInput,
   ]);
@@ -464,9 +468,9 @@ export function App() {
     [dispatch, getGameNow],
   );
 
-  const selectMessage = useCallback((messageId: string | null) => {
-    setShowMailList(false);
-    if (messageId) dispatch({ type: "MARK_MESSAGE_READ", messageId });
+  const selectMessage = useCallback((messageId: string | null, options?: { keepListOpen: boolean }) => {
+    if (!options?.keepListOpen) setShowMailList(false);
+    if (messageId && !getGymMail(messageId)) dispatch({ type: "MARK_MESSAGE_READ", messageId });
     setSelectedMessageId(messageId);
   }, [dispatch]);
   const selectSentEmail = useCallback((id: string) => {
@@ -476,18 +480,8 @@ export function App() {
   const selectFolder = useCallback((folder: MailFolder) => {
     setMailFolder(folder);
     setSelectedMessageId(null);
-    if (folder === "sent") {
-      const latestSent = state.emails
-        .filter(
-          (email) =>
-            email.status !== "writing" &&
-            email.status !== "readyToSend" &&
-            email.status !== "sending",
-        )
-        .at(-1);
-      setSelectedSentEmailId(latestSent?.id ?? null);
-    }
-  }, [state.emails]);
+    setSelectedSentEmailId(null);
+  }, []);
   const openComposer = useCallback(() => {
     setShowMailList(false);
     setView("mail");
@@ -827,8 +821,8 @@ export function App() {
                   />
                   <StableMessageList
                     folder={mailFolder}
-                    selectedMessageId={selectedMessageId}
-                    selectedSentEmailId={selectedSentEmailId}
+                    selectedMessageId={selectedMessage?.id ?? null}
+                    selectedSentEmailId={selectedSentEmail?.id ?? null}
                     onSelectMessage={selectMessage}
                     onSelectSentEmail={selectSentEmail}
                   />
@@ -845,7 +839,7 @@ export function App() {
                   </main>
                 )
               ) : selectedMessage ? (
-                <MessageDetail message={selectedMessage} />
+                <MessageDetail message={selectedMessage} schoolName={state.school.name} />
               ) : (
                 <StableComposer
                   bodyRef={composerBody}

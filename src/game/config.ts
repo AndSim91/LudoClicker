@@ -180,7 +180,9 @@ export const GAME_CONFIG = {
   // Schools left behind kept on the map of the network: the Sede madre and the latest ones.
   networkMapSchoolsLimit: 50,
   saveIntervalMs: 60_000,
-  recentEmailsLimit: 500,
+  // Una pagina di inviti con esito. Il ritmo della Redazione usa gli ultimi 60 invii.
+  recentEmailsLimit: 75,
+  recentYearDigestsLimit: 3,
   /** Available contacts kept as objects; the ordinary ones beyond it become counters. */
   materialAvailableContactsLimit: 100,
   /** Enrolled members kept as objects; the ordinary ones beyond it are grouped (5.000 dal 13/10). */

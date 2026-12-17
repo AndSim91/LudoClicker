@@ -126,10 +126,10 @@ describe("bounded game history", () => {
 
     expect(compactedAgain).toBe(compacted);
     expect(compacted.contacts).toContain(activeContact);
-    expect(compacted.emails).toHaveLength(500);
+    expect(compacted.emails).toEqual(history.emails.slice(-75));
     expect(compacted.scheduledTrials).toHaveLength(500);
     expect(compacted.acquisitionEvents).toHaveLength(0);
-    expect(compacted.historyArchive.emails.count).toBe(300);
+    expect(compacted.historyArchive.emails.count).toBe(725);
     expect(compacted.historyArchive.completedTrials).toBe(300);
     expect(compacted.historyArchive.completedEventsByDefinition["themed-event"]).toBe(800);
     expect(getAverageWritingSeconds(
@@ -146,6 +146,33 @@ describe("bounded game history", () => {
     expect(
       SECRET_ACHIEVEMENTS.find((item) => item.id === "no-recognizable-reference")?.condition(compacted),
     ).toBe(true);
+  });
+
+  it("retains drafts, deliveries, pending replies and scheduled trials beyond the recent page", () => {
+    const base = createInitialState(1_000, "Manager", false);
+    const history = createTerminalHistory(85, 1_000);
+    const active = (["writing", "readyToSend", "sending", "sent", "trialBooked"] as const)
+      .map((status, index) => ({ ...history.emails[index], status }));
+    const state = {
+      ...base,
+      contacts: history.contacts,
+      emails: [...active, ...history.emails.slice(active.length)],
+      scheduledTrials: [{ ...history.trials[4], status: "scheduled" as const }],
+      pendingEmailOutcomes: [{
+        id: "waiting", emailId: active[3].id, contactId: active[3].contactId,
+        resolvesAt: 100_000, result: "lost" as const,
+      }],
+    };
+
+    const compacted = compactGameHistory(state);
+    expect(compacted.emails).toEqual([...active, ...history.emails.slice(-75)]);
+    expect(compacted.pendingEmailOutcomes).toBe(state.pendingEmailOutcomes);
+    expect(compacted.historyArchive.emails.count).toBe(5);
+    expect(compacted.contacts.slice(0, 5)).toEqual(history.contacts.slice(0, 5));
+
+    const completed = compactGameHistory({ ...compacted, scheduledTrials: [history.trials[4]] });
+    expect(completed.historyArchive.emails.count).toBe(6);
+    expect(completed.emails).not.toContain(active[4]);
   });
 
   it("migrates version 35 and compacts it once", () => {
@@ -165,8 +192,8 @@ describe("bounded game history", () => {
     const migrated = migrate(legacy) as ReturnType<typeof createInitialState>;
 
     expect(migrated.version).toBe(GAME_CONFIG.version);
-    expect(migrated.emails).toHaveLength(500);
-    expect(migrated.historyArchive.emails.count).toBe(300);
+    expect(migrated.emails).toHaveLength(GAME_CONFIG.recentEmailsLimit);
+    expect(migrated.historyArchive.emails.count).toBe(800 - GAME_CONFIG.recentEmailsLimit);
     expect(migrate(migrated)).toStrictEqual(migrated);
   });
 
@@ -184,7 +211,7 @@ describe("bounded game history", () => {
 
     const replaced = gameReducer(base, { type: "REPLACE_STATE", state: replacement });
 
-    expect(replaced.emails).toHaveLength(500);
+    expect(replaced.emails).toHaveLength(GAME_CONFIG.recentEmailsLimit);
     expect(replaced.scheduledTrials).toHaveLength(500);
     expect(replaced.acquisitionEvents).toHaveLength(0);
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialState } from "./engine";
+import { restoreInbox } from "./messages";
 import { isValidGameState } from "./saveValidation";
 import type { GameState } from "./types";
 import { noteNarrativeEvent, syncYearDigest } from "./yearDigest";
@@ -46,6 +47,22 @@ describe("Riepilogo dell'anno scolastico (4.1)", () => {
     });
     expect(syncYearDigest(november, 3_500)).toBe(november);
     expect(isValidGameState(november)).toBe(true);
+  });
+
+  it("keeps the active digest, the last three closed years and other notices on play and restore", () => {
+    let game = syncYearDigest(september(), 1_000);
+    const welcome = game.messages[0];
+    for (let year = 1; year <= 6; year++) {
+      game = syncYearDigest(grow(game, 9 + (year - 1) * 12, {}), year * 1_000);
+      game = syncYearDigest(grow(game, 10 + (year - 1) * 12, { membersEnrolled: year }), year * 1_000 + 1);
+    }
+    expect(game.messages.map((message) => message.digest?.members)).toEqual([6, 5, 4, 3, undefined]);
+    expect(game.messages.at(-1)).toBe(welcome);
+    const active = game.messages[0];
+    expect(active.id).toBe(game.yearDigest?.messageId);
+    const oldSchool = { ...active, id: "old-school" };
+    expect(restoreInbox({ ...game, messages: [...game.messages, oldSchool] })).toEqual(game.messages);
+    expect(restoreInbox({ messages: game.messages })[0].category).toBe("other");
   });
 
   it("uses the singular for one member, one contact and one collaborator", () => {

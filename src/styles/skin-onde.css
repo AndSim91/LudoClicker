@@ -178,7 +178,6 @@
 
 /* Active tabs: gold underline, the action colour; teal stays for activity. */
 :root[data-theme="dark"] .list-tabs button.active,
-:root[data-theme="dark"] .composer-tabs > button.active,
 :root[data-theme="dark"] .people-tabs button.active {
   border-bottom-color: var(--onde-gold-bright);
   color: var(--ink);
@@ -486,9 +485,9 @@
 }
 
 :root[data-theme="dark"] .level-zero-grammar-error {
-  color: #ffa39a;
+  color: #ffb8ad;
   text-decoration-color: var(--equipment-broken);
-  background: rgb(255 213 79 / 22%);
+  background: rgb(255 163 154 / 10%);
 }
 
 /* Aura: the rarer the person, the stronger the glow around the avatar. */

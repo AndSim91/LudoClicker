@@ -1139,25 +1139,25 @@ describe("local save", () => {
     expect(localStorage.getItem("ludoclicker.save.backup")).toBeNull();
   });
 
-  it("removes previously saved obsolete messages", () => {
+  it("removes obsolete messages from local saves and imported games", () => {
     const state = createInitialState(1_000);
     const obsoleteMessages = [
       "Nuova lezione di prova prenotata",
       "Stiamo finendo i contatti",
       "Contatti terminati",
       "Corso Agonisti | Potenziale totale +3",
+      "Contenuti Social pubblicati",
     ].map((subject, index) => ({
       ...state.messages[0],
       id: `message-obsolete-${index}`,
       subject,
     }));
-    localStorage.setItem(
-      "ludoclicker.save",
-      JSON.stringify({ ...state, messages: [...obsoleteMessages, ...state.messages] }),
-    );
+    const raw = JSON.stringify({ ...state, messages: [...obsoleteMessages, ...state.messages] });
+    localStorage.setItem("ludoclicker.save", raw);
 
     const loaded = loadGame(5_000);
 
     expect(loaded.messages).toEqual(state.messages);
+    expect(importGame(raw)?.messages).toEqual(state.messages);
   });
 });

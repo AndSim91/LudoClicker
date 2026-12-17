@@ -1,54 +1,36 @@
 /* Email construction revamp: every level adds a real visual layer to the same
    document, while the copy itself is still revealed one input at a time. */
 .typed-copy {
-  max-width: 820px;
+  max-width: 72ch;
   min-height: 100%;
+  padding: clamp(14px, 3cqi, 28px);
   color: var(--ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.typed-copy-level-0 {
-  padding: 20px 3px;
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 15px;
-  line-height: 1.7;
-  padding: 24px 24px 80px
+.sent-mail-detail .typed-copy {
+  padding: 0;
+  font-family: "Barlow", "Segoe UI", sans-serif;
+  font-size: 18px;
+}
+
+.draft-hint {
+  margin-left: 6px;
+  color: var(--ink-muted);
 }
 
 .level-zero-grammar-error {
-  color: #c42b1c;
-  font-weight: 600;
+  color: #98241c;
+  font-weight: 500;
   text-decoration-line: underline;
   text-decoration-style: wavy;
   text-decoration-color: #d13438;
   text-decoration-thickness: 1.25px;
-  text-underline-offset: 2px;
-  /* Evidenziatore giallo: l'errore voluto si vede anche senza leggere il tooltip. */
-  background: rgb(255 243 176 / 70%);
+  text-underline-offset: 3px;
+  background: #fff3d4;
   border-radius: 2px;
-}
-
-.typed-copy-level-1,
-.typed-copy-level-2 {
-  padding: 24px 24px 80px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 15px;
-  line-height: 1.75;
-}
-
-@media (max-width: 760px) {
-  .composer-status {
-    gap: 8px;
-    padding: 0 10px;
-  }
-
-  .composer-status em {
-    display: none;
-  }
-
-  .composer-status-count {
-    max-width: 38%;
-  }
-
 }
 
 .email-source-workspace,

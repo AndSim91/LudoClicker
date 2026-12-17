@@ -2,11 +2,34 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMAIL_TEMPLATES } from "../../content/emailTemplates";
 import { createInitialState } from "../../game/engine";
+import { STORAGE_KEYS } from "../../shared/storageKeys";
 import { Composer } from "./Composer";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(STORAGE_KEYS.composerFont);
+});
 
 describe("Composer", () => {
+  it("uses a readable local font for plain drafts without changing the text or its progress", () => {
+    const state = createInitialState(1_000, "Giulia");
+    const onWrite = vi.fn();
+    const composer = <Composer state={state} onWrite={onWrite} onSend={vi.fn()} onAutomaticSendingChange={vi.fn()} />;
+    localStorage.setItem(STORAGE_KEYS.composerFont, JSON.stringify({ family: "unknown", size: 2 }));
+    const { unmount } = render(composer);
+    expect(screen.getByLabelText("Tipo di carattere")).toHaveValue("Barlow");
+    expect(screen.getByLabelText("Dimensione carattere")).toHaveValue("18");
+    expect(screen.getByText(/per iniziare…/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Tipo di carattere"), { target: { value: "Verdana" } });
+    fireEvent.change(screen.getByLabelText("Dimensione carattere"), { target: { value: "22" } });
+    unmount();
+    render(composer);
+    expect(screen.getByLabelText("Tipo di carattere")).toHaveValue("Verdana");
+    expect(screen.getByRole("button", { name: /Corpo del messaggio/ })).toHaveStyle({ fontSize: "22px" });
+    expect(onWrite).not.toHaveBeenCalled();
+    expect(state.emails[0].revealedCharacters).toBe(0);
+  });
+
   it("shows only the remaining emails in the first school without revealing what comes next", () => {
     const initial = createInitialState(1_000);
     const draft = (sent: number, schools = 0) => <Composer
@@ -210,6 +233,7 @@ describe("Composer", () => {
     );
 
     expect(screen.getByLabelText("Composizione HTML dell'email")).toBeVisible();
+    expect(screen.queryByLabelText("Tipo di carattere")).toBeNull();
     expect(screen.getByLabelText("Codice HTML scritto")).toHaveTextContent("<!doctype html>");
   });
 

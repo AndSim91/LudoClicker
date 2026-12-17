@@ -5,6 +5,7 @@ const LEGACY_PREFIX = "oggetto-nuovi-iscritti.";
 export const STORAGE_KEYS = {
   gameSave: `${PREFIX}save`,
   theme: `${PREFIX}theme`,
+  composerFont: `${PREFIX}composer-font`,
   reduceMotion: `${PREFIX}reduce-motion`,
   tableSortPrefix: `${PREFIX}table-sort.v1`,
   listFiltersPrefix: `${PREFIX}list-filters.v1`,

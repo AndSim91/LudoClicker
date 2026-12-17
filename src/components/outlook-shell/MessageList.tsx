@@ -2,16 +2,20 @@ import { useMemo, useState } from "react";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getInboxCategory, type InboxCategory } from "../../game/messages";
 import { isGameAreaUnlocked } from "../../game/progression";
+import { getContactsById } from "../../game/runtimeIndexes";
 import {
   selectActiveContact,
   selectActiveEmail,
+  selectSentEmails,
+  selectSentEmailStatus,
   selectVisibleInboxMessages,
   type SentEmailStatus,
 } from "../../game/selectors";
-import type { CampaignEmail, Contact, GameState, InboxMessage } from "../../game/types";
+import type { GameState, InboxMessage } from "../../game/types";
 import { formatTime } from "../../shared/formatters";
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import type { MailFolder } from "./FolderPane";
+import { getGymMailRows, type MailItem } from "./gymMail";
 import { Icon } from "../common/Icon";
 
 function time(value: number) {
@@ -20,18 +24,6 @@ function time(value: number) {
 
 function statusClass(status: SentEmailStatus) {
   return status.toLocaleLowerCase("it-IT").replaceAll(" ", "-");
-}
-
-function getSentEmailStatus(
-  contact: Contact | undefined,
-  email: CampaignEmail,
-): SentEmailStatus {
-  if (contact?.status === "enrolled") return "Iscritto";
-  if (contact?.status === "lost" || email.status === "lost") return "Perso";
-  if (contact?.status === "trialScheduled" || email.status === "trialBooked") {
-    return "Prova in palestra";
-  }
-  return "In attesa";
 }
 
 const SENT_EMAILS_PER_PAGE = 75;
@@ -100,7 +92,7 @@ function InboxRow({
   selected,
   onSelect,
 }: {
-  message: InboxMessage;
+  message: MailItem;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -120,7 +112,7 @@ function InboxRow({
         </strong>
         <small>{message.preview}</small>
       </span>
-      <time>{time(message.receivedAt)}</time>
+      {message.receivedAt !== undefined && <time>{time(message.receivedAt)}</time>}
     </button>
   );
 }
@@ -137,7 +129,7 @@ export function MessageList({
   folder: MailFolder;
   selectedMessageId: string | null;
   selectedSentEmailId: string | null;
-  onSelectMessage: (id: string | null) => void;
+  onSelectMessage: (id: string | null, options?: { keepListOpen: boolean }) => void;
   onSelectSentEmail: (id: string) => void;
 }) {
   const state = useGameSelector(
@@ -159,21 +151,10 @@ export function MessageList({
   }, [state]);
   const visibleMessages = inboxCategory === "focused" ? focusedMessages : otherMessages;
   const focusedCount = focusedMessages.length + (activeEmail && activeContact ? 1 : 0);
-  const sentEmails = useMemo(() => {
-    const result = [] as GameState["emails"];
-    for (let index = state.emails.length - 1; index >= 0; index -= 1) {
-      const email = state.emails[index];
-      if (
-        email.status !== "writing" &&
-        email.status !== "readyToSend" &&
-        email.status !== "sending"
-      ) result.push(email);
-    }
-    return result;
-  }, [state.emails]);
-  const contactsById = useMemo(
-    () => new Map(state.contacts.map((contact) => [contact.id, contact])),
-    [state.contacts],
+  const gymMail = inboxCategory === "focused" ? getGymMailRows(focusedCount, selectedMessageId) : [];
+  const sentEmails = useMemo(
+    () => folder === "sent" ? selectSentEmails(state.emails) : [],
+    [folder, state.emails],
   );
   const sentPageCount = Math.max(1, Math.ceil(sentEmails.length / SENT_EMAILS_PER_PAGE));
   const sentPage = Math.min(requestedSentPage, sentPageCount - 1);
@@ -184,8 +165,17 @@ export function MessageList({
 
   const selectInboxCategory = (category: InboxCategory) => {
     setInboxCategory(category);
-    onSelectMessage(null);
+    onSelectMessage(null, { keepListOpen: true });
   };
+
+  const renderInboxRow = (message: MailItem) => (
+    <InboxRow
+      message={message}
+      selected={selectedMessageId === message.id}
+      onSelect={() => onSelectMessage(message.id)}
+      key={message.id}
+    />
+  );
 
   return (
     <section
@@ -241,34 +231,21 @@ export function MessageList({
               <time>{time(activeEmail.createdAt)}</time>
             </button>
           ) : null}
-          {visibleMessages.map((message) => (
-            <InboxRow
-              message={message}
-              selected={selectedMessageId === message.id}
-              onSelect={() => onSelectMessage(message.id)}
-              key={message.id}
-            />
-          ))}
-          {visibleMessages.length === 0 && !(inboxCategory === "focused" && activeEmail && activeContact) ? (
+          {visibleMessages.map(renderInboxRow)}
+          {gymMail.length > 0 && <div className="date-label">Dalla palestra</div>}
+          {gymMail.map(renderInboxRow)}
+          {inboxCategory === "other" && otherMessages.length === 0 ? (
             <div className="mailbox-empty">
-              <strong>
-                {inboxCategory === "focused"
-                  ? "Nessun messaggio prioritario"
-                  : "Nessuna notifica secondaria"}
-              </strong>
-              <span>
-                {inboxCategory === "focused"
-                  ? "Bozze e aggiornamenti operativi compariranno qui."
-                  : "Riepiloghi e cronaca vengono raccolti qui senza riempire la posta prioritaria."}
-              </span>
+              <strong>Nessuna notifica secondaria</strong>
+              <span>Riepiloghi e cronaca vengono raccolti qui senza riempire la posta prioritaria.</span>
             </div>
           ) : null}
         </>
       ) : sentEmails.length > 0 ? (
         <>
         {visibleSentEmails.map((email) => {
-          const contact = contactsById.get(email.contactId);
-          const status = getSentEmailStatus(contact, email);
+          const contact = getContactsById(state.contacts).get(email.contactId);
+          const status = selectSentEmailStatus(state, email);
           return (
             <button
               type="button"

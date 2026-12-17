@@ -3238,7 +3238,19 @@ Azioni:
 La composizione ha l'interruttore **Invio automatico**: attivo, la bozza
 completata parte da sola; disattivo, si invia solo con il pulsante **Invia**. Dopo l'acquisto di Ritmo di battitura la composizione
 mostra anche l'indicatore del Flusso. La Posta in arrivo è divisa in
-**Evidenziata** e **Altra**; la Posta inviata mostra le campagne già spedite.
+**Evidenziata** e **Altra**. Quando la lista è corta, fino a tre messaggi
+di colore compaiono sotto **Dalla palestra**. Sono già letti e lasciano posto
+agli avvisi della scuola. Non entrano nei contatori o nel salvataggio.
+
+Nei livelli 0–2 l'editor usa Barlow a 18 px e segue l'ultima riga scritta.
+Il giocatore può cambiare carattere e dimensione sul dispositivo. Dal livello
+3 compare l'anteprima HTML.
+
+Il salvataggio conserva il testo degli ultimi 75 inviti conclusi, oltre alle
+bozze, agli invii in corso, agli inviti in attesa di risposta e a quelli legati a
+prove ancora in calendario. Degli inviti precedenti restano il conteggio e
+il tempo totale di scrittura. In Posta in arrivo restano il riepilogo
+dell'anno in corso e gli ultimi tre riepiloghi chiusi.
 
 ### 12.2 Calendario
 

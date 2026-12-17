@@ -229,12 +229,12 @@ function runBenchmark(size: number): BenchmarkRow {
   expect(compaction.value).not.toBe(state);
   // The first tick may settle one-off state (the initial short goal); idle ticks after it must not.
   expect(warmTicks.value).toBe(coldTick.value);
-  expect(warmTicks.value.contacts.length).toBeLessThanOrEqual(500);
-  expect(warmTicks.value.emails.length).toBeLessThanOrEqual(500);
+  expect(warmTicks.value.contacts).toHaveLength(GAME_CONFIG.recentEmailsLimit);
+  expect(warmTicks.value.emails).toHaveLength(GAME_CONFIG.recentEmailsLimit);
   expect(warmTicks.value.historyArchive.contactsBySource.event.total).toBe(
-    LOGICAL_CONTACTS - 500,
+    LOGICAL_CONTACTS - GAME_CONFIG.recentEmailsLimit,
   );
-  expect(warmTicks.value.historyArchive.emails.count).toBe(size - 500);
+  expect(warmTicks.value.historyArchive.emails.count).toBe(size - GAME_CONFIG.recentEmailsLimit);
 
   return {
     materialRecords: size,

@@ -2,7 +2,7 @@ import { createInitialState } from "./engine";
 import { reconcileChroniclesChallenge } from "./chroniclesFlow";
 import { recruitEnrolledLegendaryCollaborators } from "./collaboratorFlow";
 import { pauseGameState } from "./gamePause";
-import { normalizeStackedMessages } from "./messages";
+import { restoreInbox } from "./messages";
 import { STORAGE_KEYS } from "../shared/storageKeys";
 import { isSaveCompatible, isValidGameState } from "./saveValidation";
 import { migrate as migrateSave } from "./saveMigrations";
@@ -18,19 +18,6 @@ import type { GameState } from "./types";
 
 const SAVE_KEY = STORAGE_KEYS.gameSave;
 const BACKUP_KEY = `${SAVE_KEY}.backup`;
-const HIDDEN_MESSAGE_SUBJECTS = new Set([
-  "Nuova lezione di prova prenotata",
-  "Stiamo finendo i contatti",
-  "Contatti terminati",
-]);
-const HIDDEN_MESSAGE_PREFIXES = ["Corso Agonisti | Potenziale totale +"];
-
-function isHiddenMessageSubject(subject: string): boolean {
-  return (
-    HIDDEN_MESSAGE_SUBJECTS.has(subject) ||
-    HIDDEN_MESSAGE_PREFIXES.some((prefix) => subject.startsWith(prefix))
-  );
-}
 
 interface ReadResult {
   state: GameState | null;
@@ -58,9 +45,7 @@ function parseStoredSave(raw: string): ReadResult {
       ? {
           state: {
             ...restoreSavedProgress(parsed),
-            messages: normalizeStackedMessages(
-              parsed.messages.filter((message) => !isHiddenMessageSubject(message.subject)),
-            ),
+            messages: restoreInbox(parsed),
           },
           incompatible: false,
         }
@@ -208,7 +193,7 @@ export function importGame(raw: string): GameState | null {
           recruitEnrolledLegendaryCollaborators(
             {
               ...restoreSavedProgress(parsed),
-              messages: normalizeStackedMessages(parsed.messages),
+              messages: restoreInbox(parsed),
             },
             now,
           ),
