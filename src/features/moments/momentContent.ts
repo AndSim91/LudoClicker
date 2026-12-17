@@ -255,9 +255,6 @@ export function describeGenericMoment(state: GameState, key: MomentKey): MomentC
   if (key === CHRONICLES_KEY_MOMENT) return CHRONICLES_KEY_CONTENT;
   if (key === SCHOOL_TOURNAMENT_MOMENT) return SCHOOL_TOURNAMENT_CONTENT;
   if (key === GADGET_MOMENT) return GADGET_CONTENT;
-  if (key === SUPERBA_MOMENT) {
-    return { kind: "superba", ...SUPERBA_COPY, city: state.school.city, fameLabel: "Prima vittoria" };
-  }
   if (key === LIGHT_INFLATION_MOMENT) {
     return {
       kind: "inflation",

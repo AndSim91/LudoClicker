@@ -160,7 +160,8 @@ describe("MomentLayer", () => {
     expect(getFoundationTitle(1200)).toBe("La sede n° 1.200 dell'Ordine");
   });
 
-  it("announces the Torneo della Superba with the Lanterna and the medal", () => {
+  it("passa dal Reptile alla Superba con la Fama della gara conclusa", () => {
+    vi.useFakeTimers();
     const initial = createInitialState(1_000, "Verifica UI");
     const state = {
       ...initial,
@@ -170,8 +171,39 @@ describe("MomentLayer", () => {
     expect(screen.getByRole("dialog", { name: "Nasce il Torneo della Superba!" })).toBeVisible();
     expect(screen.getByText("Il Torneo Reptile si evolve")).toBeVisible();
     expect(container.querySelector(".superba-tower .superba-lamp")).not.toBeNull();
-    expect(container.querySelector(".superba-medal")?.getAttribute("src")).toBe("/assets/superba/2024.webp");
+    expect(container.querySelector(".reptile-medal")).toBeInTheDocument();
+    expect(container.querySelector(".superba-medal")).toBeNull();
     expect(container.querySelector(".superba-plaque")?.textContent).toContain("Fama 1.040 · livello 2");
+    act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS); });
+    expect(container.querySelector(".reptile-medal")).toBeNull();
+    expect(container.querySelector(".superba-medal")).toHaveAttribute("href", "/assets/superba/2024.webp");
+    expect(screen.getByRole("button", { name: "Chiudi" })).toBeVisible();
+  });
+
+  it.each([[0, "0 · livello 0"], [499, "499 · livello 0"], [500, "500 · livello 1"], [3000, "3.000 · livello 5"]] as const)(
+    "anche in LudoWiki legge la Fama attuale del torneo (%i)",
+    (fameXp, expected) => {
+      const state = createInitialState(1_000, "Verifica UI");
+      state.tournaments.reptile.fameXp = fameXp;
+      state.school.city = "Savona";
+      expect(describeGenericMoment(state, SUPERBA_MOMENT)).toMatchObject({
+        kind: "superba", city: "Savona", fameLabel: `Fama ${expected}`,
+      });
+    },
+  );
+
+  it("con movimento ridotto lascia visibili la Fama e la medaglia della Superba", () => {
+    document.documentElement.classList.add("reduce-motion");
+    try {
+      const state = createInitialState(1_000, "Verifica UI");
+      state.tournaments.reptile.fameXp = 1538;
+      const { container } = render(<MomentLayer state={state} momentKey={SUPERBA_MOMENT} onDismiss={vi.fn()} />);
+      expect(screen.getByText("Fama 1.538 · livello 3")).toBeVisible();
+      expect(container.querySelector(".reptile-medal")).toBeNull();
+      expect(container.querySelector(".superba-medal")).toHaveAttribute("href", "/assets/superba/2024.webp");
+    } finally {
+      document.documentElement.classList.remove("reduce-motion");
+    }
   });
 
   it.each([

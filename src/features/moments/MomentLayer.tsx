@@ -14,7 +14,7 @@ import { NationalArt } from "./national/NationalArt";
 import { ChampionsArt } from "./champions/ChampionsArt";
 import { ReptileArt } from "./reptile/ReptileArt";
 import { SocialArt } from "./SocialArt";
-import { SuperbaArt } from "./SuperbaArt";
+import { SuperbaArt } from "./superba/SuperbaArt";
 import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
 import { TAPPA_ONE_DURATION_MS, TappaOneArt } from "./TappaOneArt";
 import { describeMoment, MOMENT_DURATION_MS, type MomentContent } from "./momentContent";
@@ -81,7 +81,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
   if (content.kind === "social") return <SocialArt followers={content.followers} finished={finished} />;
   if (content.kind === "gadget") return <GadgetArt finished={finished} />;
   if (content.kind === "tappa") return <TappaOneArt still={motionReduced()} />;
-  if (content.kind === "superba") return <SuperbaArt city={content.city} fameLabel={content.fameLabel} />;
+  if (content.kind === "superba") return <SuperbaArt finished={finished} />;
   if (content.kind === "victory") {
     if (content.level === "national") return <NationalArt photo={content.photo} finished={finished} />;
     if (content.level === "champions") return <ChampionsArt finished={finished} />;
@@ -192,7 +192,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       role="dialog"
       aria-modal="true"
       aria-labelledby="moment-title"
-      aria-describedby="moment-body"
+      aria-describedby={content.kind === "superba" ? "moment-body superba-fame" : "moment-body"}
     >
       <MomentArt content={content} finished={finished} />
       <div className="moment-card">
@@ -210,6 +210,13 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
           </div>
         </div>
         <p id="moment-body" className="moment-body">{content.body}</p>
+        {content.kind === "superba" && (
+          <p className="superba-plaque" id="superba-fame">
+            <small>Open · {content.city}</small>
+            <strong>Torneo Reptile</strong>
+            <span>{content.fameLabel}</span>
+          </p>
+        )}
         {content.kind === "inflation" ? (
           <p className="moment-price">
             <span>{SPORT_SWORD_LABEL}</span>
