@@ -10,6 +10,7 @@ export function MemberPermanenceLabel({ permanence }: { permanence: MemberPerman
       {permanence.label}
       <span className="member-permanence-tip" id={tipId} role="tooltip">
         {permanence.detail}
+        {permanence.profile && <><br />{permanence.profile}</>}
       </span>
     </span>
   );

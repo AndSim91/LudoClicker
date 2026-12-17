@@ -20,6 +20,7 @@ import {
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { GAME_CONFIG } from "../../game/config";
 import { getGroupedMemberCount } from "../../game/memberGroups";
+import { DEPARTURE_FREE_MEMBERS } from "../../game/membershipFlow";
 import type {
   Collaborator,
   Contact,
@@ -35,6 +36,7 @@ import { TrainingControl } from "./TrainingControl";
 import {
   COLLABORATOR_PERMANENCE_LABEL,
   COLLABORATOR_PERMANENCE_LEVEL,
+  PROTECTED_RENEWAL,
   formatFormPath,
   getMemberPermanence,
   type MemberPermanence,
@@ -158,12 +160,17 @@ function getDisplayedMemberStatus(
   const collaborator = context.collaboratorsByContactId.get(contact.id);
   if (collaborator) {
     // 14/10/2026: above «Entusiasta», with the assignment in the tooltip.
-    const detail = collaborator.assignment
+    const profile = collaborator.assignment
       ? `Incarico: ${getCollaboratorAssignmentLabel(collaborator.assignment, socialUnlocked)}`
       : "Ancora senza incarico";
     return {
       status: COLLABORATOR_PERMANENCE_LABEL,
-      permanence: { level: COLLABORATOR_PERMANENCE_LEVEL, label: COLLABORATOR_PERMANENCE_LABEL, detail },
+      permanence: {
+        level: COLLABORATOR_PERMANENCE_LEVEL,
+        label: COLLABORATOR_PERMANENCE_LABEL,
+        detail: PROTECTED_RENEWAL.collaborator,
+        profile,
+      },
     };
   }
   const student = getMemberStudent(contact, context);
@@ -264,7 +271,7 @@ export function MemberList({
   onCancelEnrollment: (contactId: string) => void;
 }) {
   const state = useGameStateSlices(
-    ["contacts", "memberGroups", "network", "school", "tournaments", "unlocks", "upgrades"],
+    ["contacts", "memberGroups", "narrative", "network", "school", "tournaments", "unlocks", "upgrades"],
     stateOverride,
   );
   const groupedMembers = getGroupedMemberCount(state);
@@ -296,6 +303,11 @@ export function MemberList({
   const cancellationTriggerRef = useRef<HTMLButtonElement | null>(null);
   const deferredSearch = useDeferredValue(search);
   const currentMonth = state.school.currentMonth;
+  const schoolProtection = state.narrative.mediatorSchoolYear === getFormTrainingYear(currentMonth)
+    ? "Grazie al Mediatore, a fine giugno tutti rinnoveranno."
+    : state.school.activeMembers <= DEPARTURE_FREE_MEMBERS
+      ? `Se a fine giugno la scuola ha meno di ${DEPARTURE_FREE_MEMBERS + 1} iscritti, tutti rinnovano.`
+      : undefined;
   const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   // Only the 500-Iscritti threshold matters here, so the list does not rebuild at every enrollment.
@@ -614,6 +626,10 @@ export function MemberList({
       <div className={view === "cards" ? "member-card-grid" : "member-table-rows"}>
       {visibleMembers.map((contact) => {
         const presentation = getMemberPresentation(contact);
+        // School-wide protections affect the explanation, not the individual mood or its filters.
+        const permanence = schoolProtection && presentation.permanence && presentation.permanence.level > 0
+          ? { ...presentation.permanence, detail: schoolProtection }
+          : presentation.permanence;
         const collaborator = collaboratorsByContactId.get(contact.id);
         const memberStudent = presentation.student;
         const memberForms = memberStudent.forms;
@@ -681,7 +697,7 @@ export function MemberList({
               collaborator={collaborator}
               path={presentation.path}
               status={presentation.status}
-              permanence={presentation.permanence}
+              permanence={permanence}
               preparation={preparation}
               hiddenStatsHint={getHiddenStatsHint(sortContext.statsTier)}
               favoriteButton={favoriteButton}
@@ -754,8 +770,8 @@ export function MemberList({
             <span className="member-status" data-label="Umore">
               {/* Every row here is an active member: only other states are worth a word. */}
               {contact.status === "enrolled" ? null : <span>{CONTACT_STATUS_LABELS[contact.status]}</span>}
-              {presentation.permanence
-                ? <MemberPermanenceLabel permanence={presentation.permanence} />
+              {permanence
+                ? <MemberPermanenceLabel permanence={permanence} />
                 : <small>{presentation.status}</small>}
             </span>
             <div className="member-training-cell" data-label="Prossimo passo">

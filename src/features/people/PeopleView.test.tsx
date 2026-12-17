@@ -2390,6 +2390,7 @@ describe("PeopleView", () => {
     expect(within(members).queryByText(/Esperienza tornei/)).not.toBeInTheDocument();
     // 14/10/2026: «Collaboratore delle Onde», the assignment in the tooltip.
     expect(memberRow?.querySelector(".member-status")).toHaveTextContent("Collaboratore delle Onde");
+    expect(memberRow?.querySelector(".member-permanence-tip")).toHaveTextContent("rinnova sempre");
     expect(memberRow?.querySelector(".member-permanence-tip")).toHaveTextContent("Incarico: Attrezzatura");
     const trainingCell = memberRow?.querySelector<HTMLElement>(".member-training-cell");
     expect(trainingCell).toHaveTextContent("Forma 2");
@@ -2516,6 +2517,7 @@ describe("PeopleView", () => {
     );
 
     expect(getMoods()).toEqual(["Ostile"]);
+    expect(document.querySelector(".member-permanence-tip")).toHaveTextContent("meno di 10 iscritti, tutti rinnovano");
     expect(
       screen.queryByRole("combobox", { name: `Formazione per ${displayName}` }),
     ).not.toBeInTheDocument();
@@ -2716,7 +2718,7 @@ describe("PeopleView", () => {
   it("shows qualitative departure risk for members without current-year form training", () => {
     const initial = createInitialState(1_000);
     const members = [
-      { ...initial.contacts[0], status: "enrolled" as const, enrolledMonth: 9, forms: [] as FormId[] },
+      { ...initial.contacts[0], status: "enrolled" as const, enrolledMonth: 9, forms: ["form-2"] as FormId[] },
       { ...initial.contacts[1], status: "enrolled" as const, enrolledMonth: 9, forms: ["form-3-long"] as FormId[] },
       { ...initial.contacts[2], status: "enrolled" as const, enrolledMonth: 9, forms: ["form-6"] as FormId[] },
     ];
@@ -2724,7 +2726,7 @@ describe("PeopleView", () => {
       <PeopleView
         state={{
           ...initial,
-          school: { ...initial.school, activeMembers: members.length, currentMonth: 21 },
+          school: { ...initial.school, activeMembers: 10, currentMonth: 21 },
           contacts: initial.contacts.map(
             (contact) => members.find((member) => member.id === contact.id) ?? contact,
           ),
@@ -2737,6 +2739,12 @@ describe("PeopleView", () => {
 
     // 14/10/2026: a mood per member (C3 «Frase pulita»), no percentages on screen.
     expect(getMoods().sort()).toEqual(["Indifferente", "Infelice", "Ostile"]);
+    const tip = (mood: string) => screen.getByText(mood).querySelector('[role="tooltip"]');
+    expect(tip("Ostile")).toHaveTextContent("A fine giugno probabilmente lascerà la scuola.");
+    expect(tip("Ostile")).toHaveTextContent("Iniziare un corso riduce il rischio di abbandono.");
+    expect(tip("Ostile")).not.toHaveTextContent("Forma 2");
+    expect(tip("Infelice")).toHaveTextContent("potrebbe lasciare la scuola");
+    expect(tip("Indifferente")).toHaveTextContent("decidendo se rinnovare");
     expect(screen.queryByText(/Rischio annuo se ignorato/)).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("region", { name: "Iscritti" })).queryByText(/abbandono.*%/i),
@@ -2764,7 +2772,7 @@ describe("PeopleView", () => {
     );
 
     expect(getMoods()).toEqual(["Entusiasta"]);
-    expect(document.querySelector(".member-permanence-tip")).toHaveTextContent("Nuova iscrizione");
+    expect(document.querySelector(".member-permanence-tip")).toHaveTextContent(/nuova iscrizione.*fino a settembre/);
   });
 
   it("shows no risk after a member completes form training this school year", () => {
@@ -2791,8 +2799,38 @@ describe("PeopleView", () => {
     );
 
     expect(getMoods()).toEqual(["Entusiasta"]);
-    expect(document.querySelector(".member-permanence-tip")).toHaveTextContent("Corso in palestra");
+    expect(document.querySelector(".member-permanence-tip")).toHaveTextContent(/corso iniziato.*rinnovo di giugno è garantito/);
     expect(screen.queryByText(/Seguito quest'anno/)).not.toBeInTheDocument();
+  });
+
+  it("explains partial course protection, the group chat and the Mediator without changing the mood", () => {
+    const initial = createInitialState(1_000);
+    const state: GameState = {
+      ...initial,
+      school: { ...initial.school, activeMembers: 500, currentMonth: 21 },
+      contacts: [{
+        ...initial.contacts[0], status: "enrolled", enrolledMonth: 9, rarity: "rare",
+        forms: ["form-2"], lastFormTrainingYear: 2,
+      }],
+      upgrades: { ...initial.upgrades, "group-chat": 1 },
+    };
+    const view = (state: GameState) => (
+      <PeopleView state={state} onAssign={() => undefined} onStartTraining={() => undefined} />
+    );
+    const { rerender } = render(view(state));
+    const tip = () => document.querySelector(".member-permanence-tip");
+    expect(getMoods()).toEqual(["Felice"]);
+    expect(tip()).toHaveTextContent("probabilmente rinnoverà");
+    expect(tip()).toHaveTextContent("Il corso iniziato quest’anno e la Chat di Gruppo riducono il rischio");
+    expect(tip()).not.toHaveTextContent(/Forma 2|Raro/);
+    const tableText = tip()?.textContent;
+    fireEvent.click(screen.getByRole("button", { name: /Schede/ }));
+    expect(document.querySelector(".member-card .member-permanence-tip")?.textContent).toBe(tableText);
+    fireEvent.click(screen.getByRole("button", { name: /Tabella/ }));
+
+    rerender(view({ ...state, narrative: { ...state.narrative, mediatorSchoolYear: 2 } }));
+    expect(getMoods()).toEqual(["Felice"]);
+    expect(tip()).toHaveTextContent("Grazie al Mediatore, a fine giugno tutti rinnoveranno.");
   });
 
   it("shows the weapon selector after Course Y", () => {
