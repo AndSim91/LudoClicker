@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "../../shared/motion";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
 import { ChroniclesArt } from "./ChroniclesArt";
+import { CouncilArt } from "./council/CouncilArt";
 import { FinaleScene } from "./FinaleScene";
 import { CthulhuBattle } from "../tournaments/CthulhuBattle";
 import { FoundationArt } from "./FoundationArt";
@@ -14,7 +15,7 @@ import { SocialArt } from "./SocialArt";
 import { SuperbaArt } from "./SuperbaArt";
 import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
 import { TAPPA_ONE_DURATION_MS, TappaOneArt } from "./TappaOneArt";
-import { COUNCIL_SEATS, describeMoment, MOMENT_DURATION_MS, type MomentContent } from "./momentContent";
+import { describeMoment, MOMENT_DURATION_MS, type MomentContent } from "./momentContent";
 
 export { MOMENT_DURATION_MS };
 
@@ -40,89 +41,10 @@ const OUTLOOK_ICONS: Record<TimedContent["kind"], IconName> = {
 const DECREE_BLADES = [["is-green", -32], ["is-red", 32], ["is-white", 0]] as const;
 const SPORT_SWORD_LABEL = "Spada per combattimento sportivo";
 
-/* Consiglio: eight scattered collaborators take their seats around one table,
- * then the table reaches the five sectors of the whole team. */
-const COUNCIL_CENTER = { x: 200, y: 165 };
-const COUNCIL_SEAT_RADIUS = 112;
-const SCATTER = [[-40, -150], [150, -90], [130, 30], [170, 130], [-20, 150], [-190, 120], [-170, 20], [-120, -110]];
-const SECTOR_RADIUS = 152;
-const SECTOR_ARC = (Math.PI * 2) / 5;
-const SECTOR_GAP = 0.16;
-
-function polar(radius: number, angle: number) {
-  return { x: COUNCIL_CENTER.x + Math.cos(angle) * radius, y: COUNCIL_CENTER.y + Math.sin(angle) * radius };
-}
-
-function getCouncilSeats(count: number) {
-  return Array.from({ length: count }, (_, index) => {
-    const seat = polar(COUNCIL_SEAT_RADIUS, (index / count) * Math.PI * 2 - Math.PI / 2);
-    const [dx, dy] = SCATTER[index % SCATTER.length];
-    return { ...seat, fromX: dx, fromY: dy };
-  });
-}
-
-const SECTORS = Array.from({ length: 5 }, (_, index) => {
-  const start = index * SECTOR_ARC - Math.PI / 2 + SECTOR_GAP / 2;
-  const end = start + SECTOR_ARC - SECTOR_GAP;
-  const from = polar(SECTOR_RADIUS, start);
-  const to = polar(SECTOR_RADIUS, end);
-  const middle = polar(SECTOR_RADIUS - 10, (start + end) / 2);
-  const dots = [0.2, 0.4, 0.6, 0.8].map((step) => polar(SECTOR_RADIUS, start + (end - start) * step));
-  return {
-    arc: `M${from.x} ${from.y} A${SECTOR_RADIUS} ${SECTOR_RADIUS} 0 0 1 ${to.x} ${to.y}`,
-    ray: `M${COUNCIL_CENTER.x} ${COUNCIL_CENTER.y} L${middle.x} ${middle.y}`,
-    dots,
-  };
-});
-
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
 function MomentArt({ content, finished }: { content: TimedContent; finished: boolean }) {
   if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} />;
-  if (content.kind === "council") {
-    const seats = getCouncilSeats(COUNCIL_SEATS);
-    return (
-      <svg className="moment-art moment-council" viewBox="0 0 400 340" aria-hidden="true">
-        <circle className="moment-glow" cx={COUNCIL_CENTER.x} cy={COUNCIL_CENTER.y} r="165" />
-        <g className="moment-sectors">
-          {SECTORS.map((sector, index) => (
-            <g key={index} className="moment-sector" style={{ animationDelay: `${3 + index * 0.18}s` }}>
-              <path className="moment-sector-ray" d={sector.ray} />
-              <path className="moment-sector-arc" d={sector.arc} />
-              {sector.dots.map((dot, dotIndex) => (
-                <circle key={dotIndex} className="moment-sector-dot" cx={dot.x} cy={dot.y} r="3.5" />
-              ))}
-            </g>
-          ))}
-        </g>
-        <g className="moment-table-group">
-          <circle className="moment-table" cx={COUNCIL_CENTER.x} cy={COUNCIL_CENTER.y} r="80" />
-          <image
-            className="moment-council-emblem"
-            href="/assets/ordine-emblem.webp"
-            x={COUNCIL_CENTER.x - 42}
-            y={COUNCIL_CENTER.y - 58}
-            width="84"
-            height="110"
-          />
-        </g>
-        <circle className="moment-halo" cx={COUNCIL_CENTER.x} cy={COUNCIL_CENTER.y} r="80" />
-        {seats.map((seat, index) => (
-          <g
-            key={index}
-            className="moment-seat"
-            style={{
-              "--seat-from-x": `${seat.fromX}px`,
-              "--seat-from-y": `${seat.fromY}px`,
-              animationDelay: `${0.2 + index * 0.12}s`,
-            } as CSSProperties}
-          >
-            <circle cx={seat.x} cy={seat.y} r="16" />
-            <text x={seat.x} y={seat.y}>{content.seats[index] ?? ""}</text>
-          </g>
-        ))}
-      </svg>
-    );
-  }
+  if (content.kind === "council") return <CouncilArt content={content} finished={finished} />;
   if (content.kind === "legendary") return <LegendaryArt content={content} finished={finished} />;
   if (content.kind === "inflation") {
     return (

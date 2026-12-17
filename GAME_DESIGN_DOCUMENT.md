@@ -5822,7 +5822,7 @@ costellazione dell'Ordine e l'Inflazione di Luce:
 
 - **Nasce il Consiglio delle Onde**: all'ottavo collaboratore, quando si
   sblocca la gestione per settori. Otto collaboratori sparsi prendono posto
-  intorno a un tavolo rotondo (con le loro iniziali), al centro si accende il
+  intorno a un tavolo rotondo. Una luce si accende davanti a ciascuno, poi al centro si illumina il
   logo dell'Ordine e il Consiglio raggiunge i cinque settori di tutta la squadra. Dalla v93 chi
   l'aveva visto al primo collaboratore senza avere ancora il Consiglio lo
   rivede quando il Consiglio nasce;

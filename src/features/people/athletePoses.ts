@@ -109,6 +109,19 @@ function standRelaxed(): FigurePose {
   };
 }
 
+/** Il busto scende verso il tavolo. I gomiti si aprono e le mani si avvicinano sul piano. */
+function restAtTable(settle = 1, nod = 0): FigurePose {
+  const lift = 4 * settle * (1 - settle);
+  return {
+    head: [1 + .6 * settle + .6 * nod, 96 + 1.25 * nod],
+    stance: 6,
+    arms: [
+      [[-5, 107], [-11, 117 - lift], [-8 + 7 * settle, 128 - 5 * settle - 6 * lift]],
+      [[5, 107], [11, 116 + settle - lift], [8, 127 - 5 * settle - 5 * lift]],
+    ],
+  };
+}
+
 function foldArms(): FigurePose {
   return {
     head: [2, 96], stance: 7,
@@ -142,6 +155,7 @@ function sitKneeUp(): FigurePose {
 /** Vocabolario comune. Le pose sono locali, senza colori, timer o dipendenze dalle scene. */
 export const POSES = {
   standRelaxed,
+  restAtTable,
   foldArms,
   sitCrossLegged,
   sitKneeUp,

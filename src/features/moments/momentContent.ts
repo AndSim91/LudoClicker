@@ -14,6 +14,8 @@ import { CHRONICLES_KEY_MOMENT, CTHULHU_MOMENT, FINALE_MOMENT, FOUNDATION_MOMENT
 import { getReptileFameLevel } from "../../game/reptilePreparation";
 import { SUPERBA_COPY } from "../../game/reptileUnlock";
 import { GAME_CONFIG } from "../../game/config";
+import { isSecretLegendaryId } from "../../game/legendaryAvailability";
+import { athleteProfile, type AthleteProfile } from "../people/athleteMotion";
 import type { CthulhuResult, GameState, MomentKey, TournamentResult } from "../../game/types";
 import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS, type FoundationStar } from "../../content/constellation";
 
@@ -21,7 +23,7 @@ import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS,
 export const MOMENT_DURATION_MS = 6_500;
 
 export type MomentContent =
-  | { kind: "council"; kicker: string; title: string; body: string; seats: string[] }
+  | { kind: "council"; kicker: string; title: string; body: string; seats: AthleteProfile[] }
   | {
       kind: "legendary";
       person?: LudodexLegendary;
@@ -66,10 +68,6 @@ const LEGENDARY_BODY = "Si unisce alla nostra Scuola!";
 
 /** The Consiglio is born with as many seats as collaborators unlock it. */
 export const COUNCIL_SEATS = GAME_CONFIG.collaboratorAggregateUnlockCount;
-
-function getInitials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
-}
 
 /** Il ritorno a Genova dopo la prima vittoria a R’lyeh. */
 export function describeFinale(state: GameState): MomentContent {
@@ -302,7 +300,9 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
       kicker: "Otto collaboratori",
       title: "Nasce il Consiglio delle Onde",
       body: "I Collaboratori hanno scelto i loro rappresentanti: da oggi il Consiglio guida tutte le squadre, settore per settore.",
-      seats: state.collaborators.slice(0, COUNCIL_SEATS).map((collaborator) => getInitials(collaborator.displayName)),
+      seats: state.collaborators.slice(0, COUNCIL_SEATS).map((person) =>
+        athleteProfile(person.forms, person.contactId, person.training?.formId, person.formBranchPreferences,
+          isSecretLegendaryId(person.specialProfileId) ? "secret-legendary" : person.rarity)),
     };
   }
   if (key === FOUNDATION_MOMENT) {
