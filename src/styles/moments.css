@@ -208,7 +208,6 @@
 @keyframes moment-text { from { opacity: 0; transform: translateY(14px); } }
 @keyframes moment-title { from { opacity: 0; transform: scale(1.15); } }
 
-@keyframes moment-rise { from { opacity: 0; transform: translateY(60px); } }
 
 /* Scena e titoli condividono l'inquadratura 8:5. */
 :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile, .is-superba, .is-chronicles) {
@@ -493,39 +492,6 @@
   animation-delay: 5s;
 }
 
-/* Victory: two blades cross, a flash, the cup rises. */
-.moment-rays path { fill: rgb(224 166 74 / 30%); }
-.moment-rays { opacity: 0.55; animation: moment-fade 1.2s ease-out 1.6s both; }
-.moment-blade-glow { stroke-width: 16; stroke-linecap: round; opacity: 0.35; }
-.moment-blade-core { stroke-width: 6; stroke-linecap: round; }
-.moment-blade { transform-box: view-box; }
-.moment-blade.is-left { transform-origin: 120px 310px; transform: rotate(35deg); animation: moment-blade-left 1.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s both; }
-.moment-blade.is-right { transform-origin: 280px 310px; transform: rotate(-35deg); animation: moment-blade-right 1.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s both; }
-.moment-blade.is-left .moment-blade-glow { stroke: var(--onde-wave); }
-.moment-blade.is-left .moment-blade-core { stroke: #e8fbfb; }
-.moment-blade.is-right .moment-blade-glow { stroke: var(--onde-gold); }
-.moment-blade.is-right .moment-blade-core { stroke: #fff6e4; }
-.moment-flash {
-  fill: #fff6e4;
-  filter: blur(8px);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: moment-flash 1s ease-out 1.3s both;
-}
-.moment-trophy path,
-.moment-trophy rect { fill: var(--onde-gold); stroke: var(--onde-foam); stroke-width: 2; }
-.moment-trophy .moment-trophy-handle { fill: none; stroke: var(--onde-gold); stroke-width: 6; }
-.moment-trophy { animation: moment-rise 1s ease-out 1.8s both; }
-
-@keyframes moment-blade-left { from { transform: rotate(-25deg); } }
-@keyframes moment-blade-right { from { transform: rotate(25deg); } }
-@keyframes moment-flash {
-  0% { opacity: 0; transform: scale(0.2); }
-  20% { opacity: 1; transform: scale(1.4); }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
 /*
  * Inflazione di Luce: Lama di Luce's decree falls, the old price is struck out,
  * a red «+10%» stamp hits and the screen shakes. Plays at every increase.
@@ -776,7 +742,7 @@
 
 .moment-price + .moment-price { margin-top: 0; border-top: 0; }
 
-/* Prima Chiave delle Chronicles */
+/* Chronicles · la prima Chiave e l'inchino delle Leggende */
 :root[data-theme="dark"] .is-chronicles .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(560 * var(--lg-unit)) 3% 0;
@@ -807,6 +773,28 @@
 }
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="dark"] .is-chronicles .moment-body { margin-top: 7px; font-size: max(15px, 3.5vw); }
+}
+
+.bow-legend { --kit-edge: #868294; --kit-light: #ffa974; }
+.bow-champion { --kit-edge: #9ebed2; --kit-light: #bcf7ff; }
+.bow-champion .athlete-figure { filter: drop-shadow(0 0 1.65px #8eeaffab); }
+.bow-emblem { filter: drop-shadow(0 0 13px #8efdff); }
+.legends-bow .sport-glow { filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4px currentColor); }
+.bow-legend .sport-glow path:nth-child(2) { stroke: #ff3e42; }
+:root[data-theme="dark"] .is-victory.is-chronicles .moment-card { padding-top: calc(578 * var(--lg-unit)); }
+:root[data-theme="dark"] .is-victory.is-chronicles .moment-title {
+  font-size: calc(95 * var(--lg-unit));
+  animation-delay: 4.31s;
+}
+:root[data-theme="dark"] .is-victory.is-chronicles .moment-body {
+  margin-top: calc(4 * var(--lg-unit));
+  font: 500 max(13px, 36 * var(--lg-unit))/1.12 var(--font-display);
+  overflow-wrap: anywhere;
+  animation-delay: 4.94s;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  :root[data-theme="dark"] .is-victory.is-chronicles .moment-card { padding-top: calc(566 * var(--lg-unit)); }
+  :root[data-theme="dark"] .is-victory.is-chronicles .moment-body { font-size: max(12px, 32 * var(--lg-unit)); }
 }
 
 /* Tappa 1 · Outlook. La foto della Modalità Onde è in school-tournament.css. */

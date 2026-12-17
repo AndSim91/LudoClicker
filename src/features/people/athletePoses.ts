@@ -124,6 +124,13 @@ function restAtTable(settle = 1, nod = 0): FigurePose {
   };
 }
 
+/** La lama scende verso il fianco mentre il busto si piega sulle anche. */
+function bowWithBlade(form: AthleteProfile["form"], lower: number, bow: number) {
+  const { arms, hand, angle } = raiseBlade(form, 17 + 14 * lower, -28 + 86 * lower, 3 + 88 * lower, standRelaxed().arms[0], "single");
+  const pose: FigurePose = { arms, stance: 6, head: [.94 * bow, 96 + 1.8 * bow] };
+  return { pose, hand, angle, bend: 24 * bow };
+}
+
 function foldArms(): FigurePose {
   return {
     head: [2, 96], stance: 7,
@@ -180,6 +187,7 @@ export const POSES = {
   fencingStep,
   halfLunge,
   raiseBlade,
+  bowWithBlade,
   readyGuard,
   result: bodyShape,
   recovery: acrobatics,

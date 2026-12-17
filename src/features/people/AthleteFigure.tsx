@@ -176,7 +176,7 @@ function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: 
 }
 
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
-export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling, twinColor, alternate, feet }: {
+export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling, twinColor, alternate, feet, bend, children }: {
   x: number;
   facing: 1 | -1;
   shape: FigurePose;
@@ -187,29 +187,18 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling
   twinColor?: string;
   alternate?: boolean;
   feet?: Footwork;
+  /** Inclinazione del busto in gradi, compresi gli oggetti impugnati. */
+  bend?: number;
+  children?: ReactNode;
 }) {
   const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
   const blade = shape.blade;
   const twin = twinColor && alternate !== undefined && blade
     ? { color: twinColor, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
-  return (
-    <g className="athlete-figure" data-gender={gender} transform={shape.seat ? "translate(0 14)" : undefined}>
-      {gender && (
-        <g className={body ? undefined : "athlete-torso"}>
-          <g transform={`translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
-            <AthleteHair gender={gender} />
-          </g>
-        </g>
-      )}
-      {shape.seat ? null : body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
-        <g className={body ? undefined : "athlete-step"}>
-          {feet && !body ? (
-            <g transform={`translate(${x} 0)`}><WalkingTrousers stance={shape.stance ?? 8} feet={feet} /></g>
-          ) : <Trousers x={x} stance={shape.stance} />}
-        </g>
-      )}
-      {rolling && <TuckedTrousers x={x} facing={facing} />}
+  const hinge = bend ? `rotate(${bend} ${x} 127) ` : "";
+  const upperBody = (
+    <>
       <AthleteArms shape={shape} uniform={uniform} twin={twin}>
         <g className={body ? undefined : "athlete-torso"}>
           <g transform={`translate(0 ${dip}) rotate(${tilt} ${x} 128)`}>
@@ -222,6 +211,27 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling
       <g className={body ? undefined : "athlete-torso"}>
         <AthleteHead at={shape.head} />
       </g>
+      {children}
+    </>
+  );
+  return (
+    <g className="athlete-figure" data-gender={gender} transform={shape.seat ? "translate(0 14)" : undefined}>
+      {gender && (
+        <g className={body ? undefined : "athlete-torso"}>
+          <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
+            <AthleteHair gender={gender} />
+          </g>
+        </g>
+      )}
+      {shape.seat ? null : body === "lose-knee" ? <KneelingTrousers x={x} facing={facing} /> : (
+        <g className={body ? undefined : "athlete-step"}>
+          {feet && !body ? (
+            <g transform={`translate(${x} 0)`}><WalkingTrousers stance={shape.stance ?? 8} feet={feet} /></g>
+          ) : <Trousers x={x} stance={shape.stance} />}
+        </g>
+      )}
+      {rolling && <TuckedTrousers x={x} facing={facing} />}
+      {bend ? <g transform={hinge}>{upperBody}</g> : upperBody}
     </g>
   );
 }

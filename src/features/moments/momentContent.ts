@@ -2,6 +2,7 @@ import { LUDODEX_LEGENDARIES, formatLudodexNumber, type LudodexLegendary } from 
 import type { VictoryMomentLevel } from "../../game/moments";
 import { nationalPhoto, type TeamPhoto } from "./national/teamPhoto";
 import { reptileWinners, type ReptileWinners } from "./reptile/winners";
+import { chroniclesChampion, type ChroniclesChampion } from "./chronicles/ceremony";
 import {
   getLightInflationEventDescription,
   getOfficialSwordUnitCost,
@@ -34,7 +35,16 @@ export type MomentContent =
       secret: boolean;
       name: string;
     }
-  | { kind: "victory"; kicker: string; title: string; body: string; level: VictoryMomentLevel; photo?: TeamPhoto; duo?: ReptileWinners }
+  | {
+      kind: "victory";
+      kicker: string;
+      title: string;
+      body: string;
+      level: VictoryMomentLevel;
+      photo?: TeamPhoto;
+      duo?: ReptileWinners;
+      champions?: ChroniclesChampion[];
+    }
   | {
       kind: "foundation";
       kicker: string;
@@ -137,9 +147,9 @@ const VICTORY_COPY: Record<VictoryMomentLevel, { kicker: string; title: string; 
     note: "La coppia dell'Ordine domina la gara a squadre.",
   },
   chronicles: {
-    kicker: "Chronicles of Ludosport · prima vittoria",
+    kicker: "Prima vittoria",
     title: "Una pagina nelle Chronicles",
-    note: "L'Ordine entra nella storia dei Leggendari.",
+    note: "Le Leggende di LudoSport si inchinano all’Ordine delle Onde.",
   },
 };
 
@@ -148,12 +158,13 @@ function joinNames(names: readonly string[]): string {
   return unique.length <= 1 ? unique.join("") : `${unique.slice(0, -1).join(", ")} e ${unique.at(-1)}`;
 }
 
-function getVictoryWinners(result?: TournamentResult): string[] {
+function getVictoryWinners(result?: TournamentResult) {
   if (!result) return [];
-  return [result.arenaRanking[0], result.styleRanking[0]]
-    .map((id) => result.participants.find((participant) => participant.id === id))
-    .filter((participant) => participant?.ownedContactId)
-    .map((participant) => `${participant!.firstName} ${participant!.lastName}`);
+  const winners = [result.arenaRanking[0], result.styleRanking[0]].flatMap(id => {
+    const person = result.participants.find(p => p.id === id);
+    return person?.ownedContactId ? [person] : [];
+  });
+  return [...new Map(winners.map(p => [p.ownedContactId, p])).values()];
 }
 
 const UNITS = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"];
@@ -355,13 +366,21 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
     }
     const result = [...state.tournaments.results].reverse().find((event) => event.level === level);
     const winners = getVictoryWinners(result);
+    const names = winners.map(p => `${p.firstName} ${p.lastName}`);
+    if (level === "chronicles") {
+      return {
+        kind: "victory", level, kicker: copy.kicker, title: copy.title,
+        champions: winners.map(chroniclesChampion),
+        body: names.length ? `Le Leggende di LudoSport si inchinano a ${names.join(" e ")}.` : copy.note,
+      };
+    }
     return {
       kind: "victory",
       level,
       photo: level === "national" ? nationalPhoto(state, result) : undefined,
       kicker: copy.kicker,
       title: copy.title,
-      body: `${winners.length > 0 ? `Titolo per ${joinNames(winners)}. ` : ""}${copy.note}`,
+      body: `${names.length > 0 ? `Titolo per ${joinNames(names)}. ` : ""}${copy.note}`,
     };
   }
   const profileId = key.slice("legendary:".length);

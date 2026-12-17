@@ -3,6 +3,7 @@ import { motionReduced } from "../../shared/motion";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
+import { LegendsBow } from "./chronicles/LegendsBow";
 import { ChroniclesArt } from "./chronicles/ChroniclesArt";
 import { CouncilArt } from "./council/CouncilArt";
 import { FinaleScene } from "./FinaleScene";
@@ -87,30 +88,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
     if (content.level === "national") return <NationalArt photo={content.photo} finished={finished} />;
     if (content.level === "champions") return <ChampionsArt finished={finished} />;
     if (content.level === "reptile") return <ReptileArt duo={content.duo} finished={finished} />;
-    return (
-      <svg className="moment-art" viewBox="0 0 400 340" aria-hidden="true">
-        <g className="moment-rays">
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-            <path key={angle} d="M200 80 L190 -130 L210 -130z" transform={`rotate(${angle} 200 80)`} />
-          ))}
-        </g>
-        <g className="moment-blade is-left">
-          <line className="moment-blade-glow" x1="120" y1="310" x2="120" y2="70" />
-          <line className="moment-blade-core" x1="120" y1="310" x2="120" y2="70" />
-        </g>
-        <g className="moment-blade is-right">
-          <line className="moment-blade-glow" x1="280" y1="310" x2="280" y2="70" />
-          <line className="moment-blade-core" x1="280" y1="310" x2="280" y2="70" />
-        </g>
-        <circle className="moment-flash" cx="200" cy="196" r="34" />
-        <g className="moment-trophy"><g transform="translate(0 -78)">
-          <path d="M165 100 h70 v28 a35 35 0 0 1 -70 0z" />
-          <path className="moment-trophy-handle" d="M165 108 h-18 a18 18 0 0 0 21 28 M235 108 h18 a18 18 0 0 1 -21 28" />
-          <rect x="192" y="162" width="16" height="22" />
-          <rect x="176" y="184" width="48" height="11" rx="2" />
-        </g></g>
-      </svg>
-    );
+    return <LegendsBow finished={finished} champions={content.champions} />;
   }
   return <FoundationArt content={content} finished={finished} />;
 }
@@ -173,8 +151,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
   }, [onDismiss, content.kind, duration]);
 
   const secret = content.kind === "legendary" && content.secret;
-  const victory = content.kind === "victory" && (content.level === "national" || content.level === "champions" || content.level === "reptile")
-    ? ` is-${content.level}` : "";
+  const victory = content.kind === "victory" ? ` is-${content.level}` : "";
   return (
     <div
       ref={layer}

@@ -5883,8 +5883,14 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   l’elsa oro scuro per Arena e quella azzurro scuro per Stile, entrambe
   spente e senza targhette. Durata 6,5 secondi. Con «Riduci animazioni»
   si vede subito il podio completo (`ChampionsArt.tsx`).
-- **prima vittoria** di Reptile (o
-  Superba) e Chronicles of Ludosport;
+- **prima vittoria** di Reptile (o Superba);
+- **Una pagina nelle Chronicles** alla prima vittoria dell’Ordine in Arena
+  o Stile. Sei Leggende spengono le lame rosse e si inchinano al passaggio
+  dei vincitori. Dalle else salgono le sei stelle che illuminano il simbolo
+  delle Onde. Se i due titoli vanno ad atleti diversi dell’Ordine, avanzano
+  insieme e alzano le spade verso l’esterno. Chi vince entrambi avanza una
+  volta sola. In LudoWiki la scena è anonima. La regia è in
+  `moments/chronicles/LegendsBow.tsx` e l’inchino in `POSES.bowWithBlade`;
 - **La porta delle Chronicles si apre** alla prima Chiave della partita,
   dopo la premiazione per Arena e Stile nella stessa Champion's Arena.
   La Chiave dorata con il simbolo delle Onde gira nella serratura. Due scie,
