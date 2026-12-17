@@ -1,0 +1,39 @@
+import type { GymRarity } from "../../content/gymStages";
+import type { GameState } from "../../game/types";
+import { getTrainingPhase } from "../../game/teacherTrainingFlow";
+import { athleteProfile, type AthleteProfile } from "./athleteMotion";
+import type { InstructorTeachingEntry } from "./instructorGroupPresentation";
+
+export interface LessonProfile extends AthleteProfile {
+  id: string;
+  rarity: GymRarity;
+}
+
+/** Mantiene insieme corso, divisa, preferenze e rarità della stessa persona. */
+export function lessonRoster(
+  entries: readonly InstructorTeachingEntry[],
+  contacts: GameState["contacts"],
+  collaborators: GameState["collaborators"],
+  limit: number,
+): LessonProfile[] {
+  const pupils: LessonProfile[] = [];
+  if (!limit) return pupils;
+  const attending: InstructorTeachingEntry[] = [];
+  for (const entry of entries) {
+    const phase = getTrainingPhase(entry.training);
+    if (phase === "athlete" || phase === "agonist") attending.push(entry);
+    if (attending.length === limit) break;
+  }
+  const ids = new Set(attending.map(entry => entry.contactId ?? entry.id));
+  const members = new Map(contacts.filter(member => ids.has(member.id)).map(member => [member.id, member]));
+  for (const entry of attending) {
+    const id = entry.contactId ?? entry.id;
+    const contact = members.get(id);
+    const staff = entry.contactId ? collaborators.find(c => c.id === entry.id) : undefined;
+    const rarity = contact?.secretLegendaryId ? "secret-legendary" : contact?.rarity ?? staff?.rarity ?? "common";
+    const preferences = staff?.formBranchPreferences ?? contact?.formBranchPreferences;
+    const profile = athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences);
+    pupils.push({ ...profile, id, rarity });
+  }
+  return pupils;
+}

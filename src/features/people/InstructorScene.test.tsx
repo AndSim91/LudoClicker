@@ -1,5 +1,9 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { createInitialState } from "../../game/initialState";
+import { GYM_SABER_COLORS } from "../../content/gymStages";
+import { GymScene } from "./GymScene";
+import { trainingBlade } from "./athleteEquipment";
 import { InstructorScene } from "./InstructorScene";
 import { athleteProfile, NOVICE } from "./athleteMotion";
 
@@ -14,6 +18,57 @@ const props = {
 };
 
 describe("InstructorScene", () => {
+  it("riusa gli elementi della palestra durante i cambi di sede", () => {
+    const initial = createInitialState(1_000);
+    const school = (activeMembers: number) => (
+      <>
+        <GymScene state={{ ...initial, school: { ...initial.school, activeMembers } }} />
+        <InstructorScene {...props} activeMembers={activeMembers} studentsInCourses={1} profiles={[NOVICE]} />
+      </>
+    );
+    const view = render(school(0));
+    for (const [members, venue] of [[0, "room"], [50, "room"], [500, "academy"], [10_000, "hall"]] as const) {
+      view.rerender(school(members));
+      const scene = view.container.querySelector(".iscene-backdrop")!;
+      expect(scene).toHaveClass("is-" + venue);
+      expect(scene).toHaveAttribute("data-members", String(members));
+      expect(scene.querySelector(".gym-bulb") !== null).toBe(members < 50);
+      expect(scene.querySelectorAll("use").length).toBeGreaterThanOrEqual(2);
+      for (const layer of scene.querySelectorAll("use")) {
+        expect(view.container.querySelectorAll(layer.getAttribute("href")!)).toHaveLength(1);
+      }
+    }
+  });
+
+  it("in Forma 2 esegue il semiaffondo a una mano e mantiene il blu anche durante il Corso Y", () => {
+    const profiles = [
+      { ...athleteProfile(["form-1"], "a", "form-2"), id: "a", rarity: "legendary" as const },
+      { ...athleteProfile(["form-2"], "b", "course-y"), id: "b", rarity: "secret-legendary" as const },
+    ];
+    const { container } = render(<InstructorScene {...props} studentsInCourses={2} profiles={profiles} />);
+    expect(container.querySelectorAll(".athlete-half-lunge")).toHaveLength(3);
+    expect(container.querySelector(".iscene-arm, .iscene-staff")).toBeNull();
+    const pupils = container.querySelectorAll(".iscene-box:not(.is-instructor) .sport-light");
+    expect(pupils).toHaveLength(2);
+    for (const blade of pupils) expect(blade).toHaveAttribute("color", GYM_SABER_COLORS.common);
+    expect(container.querySelector(".is-instructor .sport-light")).toHaveAttribute("color", GYM_SABER_COLORS.legendary);
+  });
+
+  it("dopo Y usa l'identità di chi segue il corso su entrambe le lame", () => {
+    const profiles = [
+      { ...athleteProfile(["course-y"], "a", "form-3-double"), id: "a", rarity: "secret-legendary" as const },
+      { ...athleteProfile(["course-y"], "b", "form-4-staff"), id: "b", rarity: "legendary" as const },
+      { ...athleteProfile(["course-y"], "c", "form-5-long"), id: "c", rarity: "rare" as const },
+    ];
+    const { container } = render(<InstructorScene {...props} studentsInCourses={3} profiles={profiles} />);
+    for (const pupil of profiles) {
+      const selector = '.iscene-box:not(.is-instructor) [data-form="' + pupil.form + '"]';
+      const colors = container.querySelectorAll(selector + " .sport-glow path:nth-child(2)");
+      expect(colors).toHaveLength(pupil.branch === "Spada Lunga" ? 1 : 2);
+      for (const path of colors) expect(path).toHaveAttribute("stroke", trainingBlade(pupil.uniform, pupil.rarity, pupil.id));
+    }
+  });
+
   it("cambia presa sul bastone solo al termine della sequenza di lezione", () => {
     const profile = athleteProfile([], "b", "form-4-staff");
     const { container } = render(<InstructorScene {...props} studentsInCourses={1} profiles={[profile]} />);
@@ -65,7 +120,7 @@ describe("InstructorScene", () => {
 
   it("draws up to eight students on two rows, with the members' weapons, and the instructor in green", () => {
     const { container } = render(<InstructorScene {...props} studentsInCourses={30} />);
-    expect(container.querySelectorAll(".iscene-box:not(.iscene-bulb)")).toHaveLength(9);
+    expect(container.querySelectorAll(".iscene-box")).toHaveLength(9);
     expect(container.querySelectorAll(".is-back-row")).toHaveLength(4);
     expect(container.querySelectorAll(".iscene-staff").length).toBeGreaterThan(0);
     expect(container.querySelector(".iscene-arm.k3")).not.toBeNull();

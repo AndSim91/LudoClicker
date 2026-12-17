@@ -1,9 +1,7 @@
 /*
  * «Lezione degli Istruttori» (13/10, Andrea), Modalità Onde: InstructorScene.tsx.
- * The scene is drawn in units of a 128-tall band (y 50–178, feet at 150); --s is
- * the CSS px per unit, set by the component. Every moving piece is an HTML layer
- * turned or slid with transform and opacity only; all of it stops off screen and
- * with «Riduci animazioni».
+ * Il fondale è alto 128 unità. --s è la scala delle figure. Le due file
+ * poggiano sul pavimento a 77 e 110 unità dall'alto anche su schermi stretti.
  */
 
 .iscene {
@@ -26,11 +24,11 @@
   height: 100%;
 }
 
-/* A figure's box: 100 × 100 units around x, from y 60 (10 units under the top). */
+/* Riquadro locale 100 × 100, con i piedi al 90% della sua altezza. */
 .iscene-box {
   position: absolute;
   left: calc((var(--bx) - 50) * var(--s));
-  top: calc(10 * var(--s));
+  top: calc(85.9375% - 90 * var(--s));
   width: calc(100 * var(--s));
   height: calc(100 * var(--s));
   pointer-events: none;
@@ -52,10 +50,22 @@
   overflow: visible;
 }
 
-/* Back row: smaller and darker, feet at 141. */
+.iscene-box::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  bottom: 5%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #000d22bb 12%, #00102c70 56%, transparent 72%);
+}
+
+/* Allievi sul bordo opposto del campo. */
 .iscene-box.is-back-row {
-  opacity: 0.72;
-  transform: translateY(calc(-9 * var(--s))) scale(0.84);
+  filter: brightness(.84);
+  top: calc(60.15625% - 90 * var(--s));
+  transform: scale(.86);
   transform-origin: 50% 90%;
 }
 
@@ -76,17 +86,16 @@
   position: absolute;
   inset: 0;
   transform-origin: 50% 50%;
-  animation: iscene-k1 3.6s ease-in-out infinite;
+  animation: iscene-k1 var(--drill) ease-in-out infinite;
 }
 
-.iscene-arm.k2 { animation-name: iscene-k2; animation-duration: 4.2s; }
-.iscene-arm.k3 { animation-name: iscene-k3; animation-duration: 4.8s; }
+.iscene-arm.k3 { animation-name: iscene-k3; }
 .iscene-form .dual-arm {
   --phase: var(--delay);
-  animation: lesson-arm 4.8s ease-in-out var(--phase) infinite;
+  animation: lesson-arm var(--drill) ease-in-out var(--phase) infinite;
 }
-.iscene-form .dual-arm[data-hand="far"] { --phase: calc(var(--delay) - 2.4s); }
-.iscene-form .dual-wrist { animation: lesson-wrist 4.8s ease-in-out var(--phase) infinite; }
+.iscene-form .dual-arm[data-hand="far"] { --phase: calc(var(--delay) - var(--drill) / 2); }
+.iscene-form .dual-wrist { animation: lesson-wrist var(--drill) ease-in-out var(--phase) infinite; }
 @keyframes lesson-arm {
   0%, 4%, 50%, 100% { transform: var(--folded-arm); }
   20%, 35% { transform: none; }
@@ -102,14 +111,6 @@
   34% { transform: rotate(calc(var(--dir) * -38deg)); }
   52%, 62% { transform: rotate(calc(var(--dir) * 62deg)); }
   80%, 100% { transform: rotate(0deg); }
-}
-
-@keyframes iscene-k2 {
-  0%, 12% { transform: rotate(0deg); }
-  26% { transform: rotate(calc(var(--dir) * -38deg)); }
-  40%, 46% { transform: rotate(calc(var(--dir) * 62deg)); }
-  62%, 70% { transform: rotate(calc(var(--dir) * -82deg)); }
-  86%, 100% { transform: rotate(0deg); }
 }
 
 @keyframes iscene-k3 {
@@ -134,21 +135,16 @@
 .iscene-staff {
   position: absolute;
   inset: 0;
-  animation-duration: 3.6s;
+  animation-duration: var(--drill);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-.iscene-staff.k2 { animation-duration: 4.2s; }
-.iscene-staff.k3 { animation-duration: 4.8s; }
 .iscene-staff[data-move="otto"].k1 { animation-name: iscene-otto-1; }
-.iscene-staff[data-move="otto"].k2 { animation-name: iscene-otto-2; }
 .iscene-staff[data-move="otto"].k3 { animation-name: iscene-otto-3; }
 .iscene-staff[data-move="mulino"].k1 { animation-name: iscene-mulino-1; }
-.iscene-staff[data-move="mulino"].k2 { animation-name: iscene-mulino-2; }
 .iscene-staff[data-move="mulino"].k3 { animation-name: iscene-mulino-3; }
 .iscene-staff[data-move="spazzata"].k1 { animation-name: iscene-spazzata-1; }
-.iscene-staff[data-move="spazzata"].k2 { animation-name: iscene-spazzata-2; }
 .iscene-staff[data-move="spazzata"].k3 { animation-name: iscene-spazzata-3; }
 
 /* V1 Otto: a turn back while raising, a turn forward on the cut. */
@@ -156,14 +152,6 @@
   0%, 18% { transform: rotate(0deg); }
   34% { transform: rotate(calc(var(--dir) * -360deg)); }
   52%, 100% { transform: rotate(0deg); }
-}
-
-@keyframes iscene-otto-2 {
-  0%, 12% { transform: rotate(0deg); }
-  26% { transform: rotate(calc(var(--dir) * -360deg)); }
-  40%, 46% { transform: rotate(0deg); }
-  62%, 70% { transform: rotate(calc(var(--dir) * -270deg)); }
-  86%, 100% { transform: rotate(0deg); }
 }
 
 @keyframes iscene-otto-3 {
@@ -183,17 +171,6 @@
   52% { transform: rotate(calc(var(--dir) * 480deg)); }
   62% { transform: rotate(calc(var(--dir) * 520deg)); }
   80% { transform: rotate(calc(var(--dir) * 640deg)); }
-  100% { transform: rotate(calc(var(--dir) * 720deg)); }
-}
-
-@keyframes iscene-mulino-2 {
-  0% { transform: rotate(0deg); }
-  12% { transform: rotate(calc(var(--dir) * 40deg)); }
-  26% { transform: rotate(calc(var(--dir) * 90deg)); }
-  40% { transform: rotate(calc(var(--dir) * 450deg)); }
-  46% { transform: rotate(calc(var(--dir) * 470deg)); }
-  62%, 70% { transform: rotate(calc(var(--dir) * 630deg)); }
-  86% { transform: rotate(calc(var(--dir) * 690deg)); }
   100% { transform: rotate(calc(var(--dir) * 720deg)); }
 }
 
@@ -219,15 +196,6 @@
   100% { transform: rotate(calc(var(--dir) * 360deg)) scaleY(1); }
 }
 
-@keyframes iscene-spazzata-2 {
-  0%, 12% { transform: rotate(0deg) scaleY(1); }
-  26% { transform: rotate(calc(var(--dir) * 20deg)) scaleY(1); }
-  40%, 46% { transform: rotate(calc(var(--dir) * -70deg)) scaleY(1); }
-  54% { transform: rotate(calc(var(--dir) * 90deg)) scaleY(0.4); }
-  62%, 70% { transform: rotate(calc(var(--dir) * 270deg)) scaleY(1); }
-  86%, 100% { transform: rotate(calc(var(--dir) * 360deg)) scaleY(1); }
-}
-
 @keyframes iscene-spazzata-3 {
   0%, 10% { transform: rotate(0deg) scaleY(1); }
   22% { transform: rotate(calc(var(--dir) * 20deg)) scaleY(1); }
@@ -238,24 +206,13 @@
   92%, 100% { transform: rotate(calc(var(--dir) * 360deg)) scaleY(1); }
 }
 
-/* ---- The walking instructor and the bulb ---- */
+/* ---- The walking instructor ---- */
 .iscene-step { animation: iscene-step 0.5s steps(1) infinite; }
 .iscene-step.is-b { animation-delay: -0.25s; }
 
 @keyframes iscene-step {
   0% { opacity: 1; }
   50% { opacity: 0; }
-}
-
-.iscene-box.iscene-bulb {
-  top: 0;
-  transform-origin: 50% 0;
-  animation: iscene-sway 5s ease-in-out infinite;
-}
-
-@keyframes iscene-sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
 }
 
 /* ---- Istruttore a riposo (13/10): sword tricks at random, A B D E I of the concepts ----
@@ -326,19 +283,20 @@
 
 /* Stesso ciclo delle braccia per le tre specialità. Per la terza Forma
    il baricentro resta fermo. Il ritardo è quello di ogni singolo allievo. */
-.iscene-form[data-form="5"] {
+.iscene-form[data-form="5"],
+.iscene-form[data-form="7"] {
   transform-origin: 50% 90%;
-  animation: lesson-drive 4.8s infinite;
+  animation: lesson-drive var(--drill) infinite;
 }
 .iscene-form[data-form="4"] {
   transform-origin: 50% 62%;
-  animation: lesson-air 4.8s linear infinite;
+  animation: lesson-air var(--drill) linear infinite;
 }
 .iscene-form[data-form="4"] :is(.lesson-legs, .athlete-tuck) {
-  animation: lesson-fold 4.8s linear var(--delay) infinite;
+  animation: lesson-fold var(--drill) linear var(--delay) infinite;
 }
 .iscene-form[data-form="4"] .sport-glow {
-  animation: lesson-light 4.8s linear var(--delay) infinite;
+  animation: lesson-light var(--drill) linear var(--delay) infinite;
 }
 .iscene-form[data-form="4"] .athlete-tuck {
   --standing: 0;

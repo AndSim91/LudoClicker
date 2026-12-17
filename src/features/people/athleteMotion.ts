@@ -49,6 +49,17 @@ export const FORM_MOTION = {
   7: { stance: 11, wrist: [16, 113], arm: 7.2, joined: true,  guard: { ms: 1650, angle: 4.3, lift: .64 } },
 } as const;
 
+// Durata dell'esercizio completo, compreso il recupero. Braccia, passi e
+// cambio di mano seguono lo stesso ritmo anche con armi diverse.
+export const DRILL_MS = { 1: 3600, 2: 4200, 3: 4800, 4: 4800, 5: 4300, 6: 5600, 7: 3300 } as const;
+
+export function drillAmplitude(form: MotionForm, joined: boolean) {
+  if (form === 3) return .48;
+  if (form === 6) return .56;
+  if (form === 7) return .84;
+  return joined ? .65 : .85;
+}
+
 /** Una scelta visiva per azione. Non va ripetuta a ogni fotogramma. */
 export const singleStaffAttack = (roll: () => number) => roll() < .2;
 

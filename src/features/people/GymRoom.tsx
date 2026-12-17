@@ -63,7 +63,7 @@ export function RoomBackdrop({ stage, group }: { stage: number; group: boolean }
         <ellipse cx="680" cy="58.7" rx="1.8" ry="1.2" />
         <path d="M673 59h14m-7 24v5m-61-13h3m8 3h2" stroke="#ffe0a2" />
       </g>
-      <GymFloor bare={stage >= 1} />
+      <g id="gym-surface"><GymFloor bare={stage >= 1} /></g>
     </>
   );
 }

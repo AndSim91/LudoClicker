@@ -1,0 +1,21 @@
+/* Prima parte la punta. La spinta della gamba posteriore segue la distensione
+   del braccio. Il recupero riparte dai piedi e termina in guardia. */
+.athlete-half-lunge .hl-joint {
+  transform-origin: 0 0;
+  transform: var(--hl-guard);
+  animation: half-lunge var(--drill) ease-in-out var(--hl-delay, 0s) infinite;
+}
+@keyframes half-lunge {
+  0%, 9%, 47%, 51%, 92%, 100% { transform: var(--hl-guard); }
+  18% { transform: var(--hl-raise); }
+  24%, 26% { transform: var(--hl-cut); }
+  35%, 39% { transform: var(--hl-block); }
+  60% { transform: var(--hl-extend); animation-timing-function: ease-in; }
+  64% { transform: var(--hl-stride); animation-timing-function: ease-out; }
+  68%, 73% { transform: var(--hl-reach); }
+  82% { transform: var(--hl-recover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .athlete-half-lunge .hl-joint { animation: none; }
+}
+:root.reduce-motion .athlete-half-lunge .hl-joint { animation: none; }

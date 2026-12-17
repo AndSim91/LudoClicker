@@ -62,11 +62,13 @@ function HallCourt({ layout }: { layout: GymLayout }) {
           <stop stopColor="#b6ffff" stopOpacity=".65" /><stop offset="1" stopColor="#76d7f0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x="-500" y="136" width="1640" height="90" fill="url(#gym-resin)" />
-      {[-284, -146, 3, 140, 320, 500, 637, 786, 924].map((x) =>
-        <ellipse key={x} cx={x} cy="148" rx="43" ry="66" fill="url(#gym-mirror)" opacity=".55" />)}
-      {Array.from({ length: 19 }, (_, i) =>
-        <path key={i} d={`M${320 + (i - 9) * 80} 137l${(i - 9) * 55} 75`} stroke="#8ad2dc" opacity=".2" />)}
+      <g id="gym-surface">
+        <rect x="-500" y="136" width="1640" height="90" fill="url(#gym-resin)" />
+        {[-284, -146, 3, 140, 320, 500, 637, 786, 924].map((x) =>
+          <ellipse key={x} cx={x} cy="148" rx="43" ry="66" fill="url(#gym-mirror)" opacity=".55" />)}
+        {Array.from({ length: 19 }, (_, i) =>
+          <path key={i} d={`M${320 + (i - 9) * 80} 137l${(i - 9) * 55} 75`} stroke="#8ad2dc" opacity=".2" />)}
+      </g>
       <path d="M-126 138H766L824 181V188H-184V181Z" fill="#020b18" />
       <path d="M-126 138H766L824 181H-184Z" stroke="#83e9e9" strokeWidth="1.6" fill="#0c253a" />
       <path d="M-180 185H820" stroke="#ffce7c" strokeWidth="2" strokeDasharray="40 6" />

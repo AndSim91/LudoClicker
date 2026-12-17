@@ -4,18 +4,15 @@ import type { FormBranch, FormId } from "../../game/types";
 import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
 
 /**
- * «Lezione degli Istruttori» (13/10, Andrea): the scene of the Instructors card
- * in Modalità Onde. The same gym lesson always, which grows with the school:
- * students on two rows of four facing the instructor, weapons and blades drawn
- * every school year from the members (13/10), kata by the Forms the school can teach.
- * Scene units: a band 128 tall (y 50–178, feet at 150), as wide as the panel.
+ * «Lezione degli Istruttori», modalità Onde. Il corso e il profilo prevalgono
+ * sul campione annuale, usato solo per posti senza allievo identificabile.
+ * La fascia è alta 128 unità. Le figure sono scalate separatamente dal fondale.
  */
 
 /** Students on the mat by gym stage (gymStages.ts): 1, 2, 3, 4, 6, then 8 from 500 members on. */
 export const INSTRUCTOR_SCENE_CAPS = [1, 2, 3, 4, 6, 8] as const;
 /** In a narrow panel (under 400 units) two rows of two at most. */
 export const NARROW_SCENE_UNITS = 400;
-export const SCENE_TOP = 50;
 /** The instructor's under-tunic (uniform N5, 14/10): green, lilac when the school has a Tecnico. */
 export const ROLE_COLORS = { instructor: "#2f8a64", technician: "#a68ad6" } as const;
 export const SCENE_HEIGHT = 128;
@@ -35,6 +32,8 @@ export interface SceneStudent {
 
 export interface InstructorScenePlan {
   stage: number;
+  /** Larghezza necessaria per l'estensione delle lame in ciascuna fila. */
+  span: number;
   level: KataLevel;
   /** Where the instructor leads the lesson. */
   spot: number;
@@ -43,7 +42,7 @@ export interface InstructorScenePlan {
   stops: number[];
 }
 
-/** Forma 1: guard and cut. Forma 2: also the high parry. From Corso Y: also the thrust. */
+/** Sequenza di riserva quando la Forma del singolo allievo non è disponibile. */
 export function getKataLevel(coverage: readonly FormId[]): KataLevel {
   if (coverage.includes("course-y")) return 3;
   return coverage.includes("form-2") ? 2 : 1;
@@ -161,8 +160,14 @@ export function planInstructorScene({
   const rolled = rollSceneStudents(count, schoolYear, rarityCounts, weaponShares);
   // Front row takes the even places, back row the odd ones, staggered.
   const frontCount = Math.ceil(count / 2);
-  const frontX = spread(frontCount, narrow ? 112 : 136, width - (narrow ? 58 : 66));
-  const backX = spread(count - frontCount, narrow ? 146 : 170, width - (narrow ? 30 : 34));
+  // Due semiaffondi contrapposti occupano 154 unità. Nella stessa fila
+  // basta lasciare lo spazio per la punta di chi sta alle spalle.
+  const margin = narrow ? 32 : 46;
+  const spot = frontCount === 1 ? Math.max(margin, (width - 210) / 2) : margin;
+  const first = spot + 179;
+  const span = count ? Math.max(width, first + 110 * (frontCount - 1) + 72) : width;
+  const frontX = spread(frontCount, first, span - 72);
+  const backX = spread(count - frontCount, first + 45, span - 27);
   const students = rolled.map(({ rarity, weapon }, index): SceneStudent => {
     const back = index % 2 === 1;
     const row = Math.floor(index / 2);
@@ -177,7 +182,8 @@ export function planInstructorScene({
   return {
     stage: getGymStageIndex(activeMembers),
     level: getKataLevel(coverage),
-    spot: narrow ? 36 : 50,
+    spot,
+    span,
     students,
     stops: students.map((student) => student.x - 16).sort((a, b) => a - b),
   };

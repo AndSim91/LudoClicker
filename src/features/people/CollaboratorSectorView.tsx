@@ -50,7 +50,7 @@ import { InstructorCoverageTable } from "./InstructorCoverageTable";
 import { AgonistCourse, AthleticPreparation } from "./InstructorTrainingRow";
 import { InstructorScene } from "./InstructorScene";
 import { getSceneStudentCount, getSceneWeaponShares } from "./instructorLesson";
-import { athleteProfile, type AthleteProfile } from "./athleteMotion";
+import { lessonRoster } from "./lessonRoster";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions } from "./trainingOptions";
 import { AvailableCoursesButton } from "./AvailableCoursesButton";
 import { OndeSectorBody } from "./OndeSectorBody";
@@ -426,24 +426,21 @@ function InstructorSectorCard({
   const agonistUnlocked = isTechnicalArenaUnlocked(state.upgrades);
   const studentCount = [...activity.values()].reduce((total, rings) => total + (rings.students?.count ?? 0), 0);
   const maxVisible = getSceneStudentCount(studentCount, state.school.activeMembers, false);
-  const studentProfiles = useMemo(() => {
-    const kits: AthleteProfile[] = [];
-    for (const { id, training, forms } of entries) {
-      if (kits.length >= maxVisible) break;
-      const phase = getTrainingPhase(training);
-      if (phase === "athlete" || phase === "agonist") kits.push(athleteProfile(forms ?? [], id, training.formId));
-    }
-    return kits;
-  }, [entries, maxVisible]);
+  const studentProfiles = useMemo(
+    () => lessonRoster(entries, state.contacts, state.collaborators, maxVisible),
+    [entries, state.contacts, state.collaborators, maxVisible],
+  );
   const staffInTraining = instructors.filter((instructor) =>
     instructor.instructorCourse ||
     instructor.technicianCourse ||
     (instructor.training && getTrainingPhase(instructor.training) === "instructor")
   ).length;
   const technicianCount = instructors.filter((instructor) => (instructor.technicianForms ?? []).length > 0).length;
-  // Blades and weapons of the lesson, archive included: counted again only when the members change.
+  // Il campione annuale serve solo per eventuali posti senza un allievo identificabile.
+  const needsSample = studentProfiles.length < maxVisible;
   const memberRarityCounts = useMemo(() => {
     const counts: GymRarityCounts = {};
+    if (!needsSample) return counts;
     for (const contact of state.contacts) {
       if (contact.status !== "enrolled") continue;
       const rarity = contact.secretLegendaryId ? "secret-legendary" : contact.rarity;
@@ -451,13 +448,13 @@ function InstructorSectorCard({
     }
     for (const group of state.memberGroups ?? []) counts[group.rarity] = (counts[group.rarity] ?? 0) + group.count;
     return counts;
-  }, [state.contacts, state.memberGroups]);
+  }, [needsSample, state.contacts, state.memberGroups]);
   const memberWeaponShares = useMemo(
-    () => getSceneWeaponShares([
+    () => getSceneWeaponShares(needsSample ? [
       ...state.contacts.filter((contact) => contact.status === "enrolled"),
       ...(state.memberGroups ?? []),
-    ]),
-    [state.contacts, state.memberGroups],
+    ] : []),
+    [needsSample, state.contacts, state.memberGroups],
   );
   const preparationInstructorCount = selectAthleticPreparationInstructorIds(state).size;
   const summerBreak = isSummerBreak(state.school.currentMonth);

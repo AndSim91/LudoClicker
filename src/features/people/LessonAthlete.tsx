@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AthleteArm, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
 import { DirectedLight, SportLight } from "./AthleteLights";
+import { AthleteHalfLunge } from "./AthleteHalfLunge";
 import { POSES } from "./athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
-import { NOVICE, singleStaffAttack, type AthleteProfile } from "./athleteMotion";
+import { DRILL_MS, drillAmplitude, NOVICE, singleStaffAttack, type AthleteProfile } from "./athleteMotion";
 import { Trousers, Uniform } from "./instructorUniform";
-import { BRANCH_WEAPON, type SceneWeapon } from "./athleteEquipment";
+import { specialty, type SceneWeapon } from "./athleteEquipment";
 import { pickStaffMove, type KataLevel, type StaffMove } from "./instructorLesson";
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
@@ -66,22 +67,31 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
   tunic?: string;
   sample: SceneWeapon;
 }) {
-  const { form, branch } = profile ?? NOVICE;
-  const uniform = tunic ? "initiate" : (profile ?? NOVICE).uniform;
-  const kind = branch ? BRANCH_WEAPON[branch] : profile && form <= 2 ? "long" : sample;
+  const form = profile?.form ?? level;
+  const uniform = tunic ? "initiate" : profile?.uniform ?? NOVICE.uniform;
+  const kind = profile ? specialty(profile.branch) ?? "long" : form <= 2 ? "long" : sample;
   const [singleStaff, setSingleStaff] = useState(false);
+  if (form === 2) {
+    return (
+      <div className="iscene-form k2" data-form={form} data-specialty="long">
+        <svg viewBox={boxView(x)} aria-hidden="true">
+          <AthleteHalfLunge x={x} facing={f} uniform={uniform} color={color} tunic={tunic} delay={delay} />
+        </svg>
+      </div>
+    );
+  }
   const attack = form === 5 || (kind === "staff" && singleStaff);
   const { arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
     form, special: kind === "long" ? undefined : kind, singleStaff,
   });
-  const amplitude = form === 3 ? .48 : joined ? .65 : .85;
+  const amplitude = drillAmplitude(form, !!joined);
   const motion = { x, f, level, delay, joined, amplitude };
   const hand = staffCenter ?? arms[0][2]!;
   const twin = { arm: arms[0], uniform, color, angle: f * (form === 5 ? 63 : 46), facing: f };
   const free = !joined && kind !== "dual";
   return (
     <div className={`iscene-form k${level}`} data-form={form} data-specialty={kind}
-      style={{ "--f": f, "--delay": `${delay}s`, animationDelay: `${delay}s` } as CSSProperties}>
+      style={{ "--f": f, "--drill": `${DRILL_MS[form]}ms`, "--delay": `${delay}s`, animationDelay: `${delay}s` } as CSSProperties}>
       {joined && <Arm {...motion}><AthleteArm arm={arms[0]} uniform={uniform} back joined part="upper" /></Arm>}
       {kind === "dual" && (
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back active={false} /></svg>
@@ -111,7 +121,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
         </Arm>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
-        <circle cx={x} cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+        <circle cx={x} cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #6093ae)" strokeWidth=".6" />
       </svg>
     </div>
   );

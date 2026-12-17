@@ -6,6 +6,9 @@ import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
 import { SportLight } from "./AthleteLights";
+import { trainingBlade } from "./athleteEquipment";
+import type { LessonProfile } from "./lessonRoster";
+import { LessonBackdrop } from "./LessonBackdrop";
 import { LessonAthlete } from "./LessonAthlete";
 import { Sleeve, Trousers, Uniform } from "./instructorUniform";
 import {
@@ -14,7 +17,6 @@ import {
   IDLE_TRICK_MS,
   ROLE_COLORS,
   SCENE_HEIGHT,
-  SCENE_TOP,
   idlePauseMs,
   nextRoundDelayMs,
   pickIdleTrick,
@@ -28,8 +30,7 @@ import {
 /*
  * «Lezione degli Istruttori» (13/10, Andrea): the scene above the Ufficio
  * formazione in the Instructors card, Modalità Onde only. Static parts (gym,
- * bodies) are SVG; every moving part (arms, staffs, the walking instructor, the
- * practising sword) is its own small HTML layer that the compositor turns or slides with
+ * bodies) and the joints of the half-lunge are SVG. Moving layers use
  * transform and opacity (instructor-scene.css). Still off screen, with «Riduci
  * animazioni» and without students.
  */
@@ -47,11 +48,18 @@ function FigureBox({ x, className, style, children }: { x: number; className?: s
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
 
-function Pupil({ student, level, profile }: { student: SceneStudent; level: KataLevel; profile?: AthleteProfile }) {
+type PupilProfile = AthleteProfile & Partial<Pick<LessonProfile, "id" | "rarity">>;
+
+function Pupil({ student, level, profile }: { student: SceneStudent; level: KataLevel; profile?: PupilProfile }) {
+  const color = trainingBlade(
+    profile?.uniform ?? "novice",
+    profile?.rarity ?? student.rarity,
+    profile?.id ?? `pupil-${student.delay}`,
+  );
   return (
     <FigureBox x={student.x} className={student.back ? "is-back-row" : undefined}>
       <LessonAthlete x={student.x} f={-1} level={level} delay={student.delay} profile={profile}
-        sample={student.weapon} color={GYM_SABER_COLORS[student.rarity]} />
+        sample={student.weapon} color={color} />
     </FigureBox>
   );
 }
@@ -148,48 +156,6 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
   );
 }
 
-function Gym({ width, stage }: { width: number; stage: number }) {
-  const floor = 150;
-  const mid = width / 2;
-  return (
-    <svg className="iscene-backdrop" viewBox={`0 ${SCENE_TOP} ${width} ${SCENE_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="iscene-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#034965" />
-          <stop offset="1" stopColor="#0a3a57" />
-        </linearGradient>
-      </defs>
-      <rect x={0} y={SCENE_TOP} width={width} height={floor - SCENE_TOP} fill="url(#iscene-wall)" />
-      <rect x={width - 96} y={60} width={70} height={34} rx={3} fill="rgb(108 211 214 / 18%)" />
-      <path d={`M${width - 61} 60 V94 M${width - 96} 77 H${width - 26}`} stroke="#0a3a57" strokeWidth={3} fill="none" />
-      <rect x={0} y={floor} width={width} height={40} fill="#06283f" />
-      <path d={`M0 162 H${width} M0 172 H${width}`} stroke="#0e4563" strokeWidth={1.5} />
-      {stage >= 1 ? <rect x={width * 0.18} y={144} width={width * 0.78} height={8} rx={3} fill="#177c89" /> : null}
-      {stage >= 2 ? (
-        // Lo stendardo della scuola, lo stesso della Palestra a metà misura (Andrea, 13/10).
-        <g>
-          <path d={`M${mid - 15} ${SCENE_TOP} H${mid + 15} V${SCENE_TOP + 35} L${mid} ${SCENE_TOP + 43} L${mid - 15} ${SCENE_TOP + 35} Z`} fill="#0a1f33" stroke="#f0b85a" strokeWidth={1.2} strokeLinejoin="round" />
-          <image href="/assets/ordine-emblem.webp" x={mid - 9.5} y={SCENE_TOP + 4} width={19} height={25} />
-        </g>
-      ) : null}
-    </svg>
-  );
-}
-
-/** The rented room's bulb, swaying on its wire (as in the gym). */
-function Bulb({ width }: { width: number }) {
-  const mid = width / 2;
-  return (
-    <FigureBox x={mid} className="iscene-bulb" style={{ "--by": SCENE_TOP } as CSSProperties}>
-      <svg viewBox={`${mid - 50} ${SCENE_TOP} 100 100`} aria-hidden="true">
-        <path d={`M${mid} ${SCENE_TOP} V${SCENE_TOP + 22}`} stroke="#3b5566" strokeWidth={1.4} />
-        <circle cx={mid} cy={SCENE_TOP + 26} r={4} fill="#fbf1dc" />
-        <polygon points={`${mid - 6},${SCENE_TOP + 28} ${mid + 6},${SCENE_TOP + 28} ${mid + 50},150 ${mid - 50},150`} fill="#fbf1dc" opacity={0.07} />
-      </svg>
-    </FigureBox>
-  );
-}
-
 /** The panel's size (to draw the scene in its own units) and whether it is on screen. */
 function useSceneBox() {
   const ref = useRef<HTMLDivElement>(null);
@@ -232,7 +198,7 @@ export const InstructorScene = memo(function InstructorScene({
   children,
 }: {
   studentsInCourses: number;
-  profiles?: readonly AthleteProfile[];
+  profiles?: readonly PupilProfile[];
   activeMembers: number;
   rarityCounts: GymRarityCounts;
   /** Members by weapon: with the rarities, the students drawn at every school year. */
@@ -246,8 +212,7 @@ export const InstructorScene = memo(function InstructorScene({
   children?: ReactNode;
 }) {
   const [ref, size, onScreen] = useSceneBox();
-  const scale = size.height / SCENE_HEIGHT;
-  const width = Math.max(200, (size.width / size.height) * SCENE_HEIGHT);
+  const width = (size.width / size.height) * SCENE_HEIGHT;
   const plan = useMemo(
     () => planInstructorScene({
       width,
@@ -260,6 +225,7 @@ export const InstructorScene = memo(function InstructorScene({
     }),
     [activeMembers, coverage, hasInstructors, rarityCounts, schoolYear, studentsInCourses, weaponShares, width],
   );
+  const scale = size.width / plan.span;
   const tunic = hasTechnician ? ROLE_COLORS.technician : ROLE_COLORS.instructor;
   const teaching = plan.students.length > 0;
   // The round does not follow the courses (Andrea, 13/10): only the screen and «Riduci animazioni».
@@ -341,8 +307,7 @@ export const InstructorScene = memo(function InstructorScene({
       style={{ "--s": `${scale}px` } as CSSProperties}
       aria-hidden="true"
     >
-      <Gym width={width} stage={plan.stage} />
-      {plan.stage < 2 ? <Bulb width={width} /> : null}
+      <LessonBackdrop width={width} stage={plan.stage} />
       {pupils(true)}
       {hasInstructors && !teaching && shownPhase === "lead" ? <Practicer tunic={tunic} moving={active} /> : null}
       {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={lessonLevel(0)} profile={profiles?.[0]} /> : null}

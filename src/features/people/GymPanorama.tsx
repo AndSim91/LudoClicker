@@ -44,19 +44,21 @@ const Scenery = memo(function Scenery({ stage, layout, won, sponsorContracts, fo
       {venue === "room" && (
         <>
           <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
-            <RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} />
+            <g id="gym-walls"><RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} /></g>
           </svg>
           <GymLights pendant={stage < 2} />
         </>
       )}
       <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
-        {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
-        {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
-        {hall && <GymHall layout={layout} formLogos={formLogos} audience={audience} contracts={sponsorContracts} />}
-        {(threshold >= 250 || won.size > 0) && (
-          <GymTrophies won={won} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
-            y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
-        )}
+        <g id="gym-interior">
+          {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
+          {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
+          {hall && <GymHall layout={layout} formLogos={formLogos} audience={audience} contracts={sponsorContracts} />}
+          {(threshold >= 250 || won.size > 0) && (
+            <GymTrophies won={won} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
+              y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
+          )}
+        </g>
       </svg>
     </>
   );

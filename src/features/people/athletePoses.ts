@@ -1,6 +1,7 @@
 import { athletePose, athleteWalk, ponytail, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
+import { halfLunge } from "./halfLunge";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
 
@@ -128,6 +129,7 @@ export const POSES = {
   sitCrossLegged,
   sitKneeUp,
   stance: athletePose,
+  halfLunge,
   readyGuard,
   result: bodyShape,
   recovery: acrobatics,

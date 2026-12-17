@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { createInitialState } from "../../game/initialState";
+import { lessonRoster } from "./lessonRoster";
 import type { Collaborator } from "../../game/types";
 import {
   getAggregateInstructorProgress,
@@ -26,6 +27,26 @@ function instructor(id: string, instructorForms: Collaborator["instructorForms"]
 }
 
 describe("instructor group presentation", () => {
+  it("segue il contatto anche quando è un collaboratore in formazione come atleta", () => {
+    const state = createInitialState(1_000);
+    const pupil = instructor("a", ["form-1", "form-2", "course-y", "form-3-long"]);
+    const trainer = instructor("b", []);
+    const course = { startedAt: 1_000, completesAt: 3_000, instructorId: "teacher" };
+    trainer.training = { ...course, formId: "form-1", trainingPhase: "instructor" };
+    pupil.training = { ...course, formId: "form-3-staff", trainingPhase: "athlete" };
+    pupil.formBranchPreferences = ["Spada Lunga"];
+    const contacts = [
+      { ...state.contacts[0], id: pupil.contactId, secretLegendaryId: "marco-palena" as const },
+      { ...state.contacts[1], id: "c", rarity: "legendary" as const, forms: [], training: { ...course, formId: "form-1" as const } },
+    ];
+    const collaborators = [trainer, pupil];
+    const entries = getInstructorTeachingEntries({ contacts, collaborators });
+    expect(lessonRoster(entries, contacts, collaborators, 8)).toMatchObject([
+      { id: "c", form: 1, uniform: "novice", rarity: "legendary" },
+      { id: pupil.contactId, form: 3, branch: "Staffa", rarity: "secret-legendary" },
+    ]);
+  });
+
   it("deduplicates certified Forms following the canonical course order", () => {
     expect(getInstructorCoverageForms([
       instructor("uno", ["form-2", "form-1"]),

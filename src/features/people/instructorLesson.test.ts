@@ -1,3 +1,7 @@
+import { POSES } from "./athletePoses";
+import { FORM_MOTION } from "./athleteMotion";
+import { LIGHT_LENGTH } from "./athleteEquipment";
+import type { Point } from "./athleteShape";
 import { describe, expect, it } from "vitest";
 import {
   getKataLevel,
@@ -10,6 +14,25 @@ import {
 } from "./instructorLesson";
 
 describe("Lezione degli Istruttori", () => {
+  it("distende prima il braccio senza trascinare il piede arretrato", () => {
+    const guard = POSES.halfLunge({ arm: 0, weight: 0, step: 0, angle: 12 });
+    const lead = POSES.halfLunge({ arm: .78, weight: .05, step: 0, angle: 79 });
+    const reach = POSES.halfLunge({ arm: 1, weight: 1, step: 1, angle: 87 });
+    const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    expect(lead.front.foot).toEqual(guard.front.foot);
+    expect(lead.tip[0]).toBeGreaterThan(guard.tip[0]);
+    expect(reach.front.foot[0]).toBeGreaterThan(lead.front.foot[0]);
+    expect(reach.front.foot[1]).toBe(guard.front.foot[1]);
+    expect(reach.pelvis[1]).toBeGreaterThan(guard.pelvis[1]);
+    expect(Math.abs(reach.grip[1] - reach.tip[1])).toBeLessThan(3);
+    for (const pose of [guard, lead, reach]) {
+      expect(pose.rear.foot).toEqual(guard.rear.foot);
+      expect(distance(pose.shoulder, pose.elbow)).toBeCloseTo(FORM_MOTION[2].arm);
+      expect(distance(pose.elbow, pose.grip)).toBeCloseTo(FORM_MOTION[2].arm);
+      expect(distance(pose.grip, pose.tip)).toBeCloseTo(LIGHT_LENGTH.long);
+    }
+  });
+
   it("caps the students by gym stage, up to two rows of four", () => {
     expect(getSceneStudentCount(30, 10, false)).toBe(1);
     expect(getSceneStudentCount(30, 30, false)).toBe(2);
@@ -67,6 +90,10 @@ describe("Lezione degli Istruttori", () => {
     expect(plan.students).toHaveLength(8);
     expect(plan.students.filter((student) => student.back)).toHaveLength(4);
     expect(plan.students.every((student) => student.x > plan.spot)).toBe(true);
+    const tip = POSES.halfLunge({ arm: 1, weight: 1, step: 1, angle: 87 }).tip[0];
+    const front = plan.students.filter(student => !student.back);
+    expect(front[0].x - plan.spot).toBeGreaterThan(2 * tip);
+    expect(front.slice(1).every((student, i) => student.x - front[i].x > tip + 25)).toBe(true);
     expect(plan.stops).toHaveLength(8);
     expect([...plan.stops].sort((a, b) => a - b)).toEqual(plan.stops);
     expect(plan.level).toBe(3);

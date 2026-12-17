@@ -2852,16 +2852,20 @@ formazione stanno affiancati e la scena è alta circa 150 px, sotto tornano uno
 sopra l'altro e la scena scende a circa 100 px.
 
 **Lezione degli Istruttori** (13/10, `InstructorScene.tsx`,
-`instructorLesson.ts`, `instructor-scene.css`), solo in Onde: nella palestra
-della scuola (parete, finestra, pavimento; lampadina e stendardo agli stessi
-livelli della Palestra, niente rastrelliera) l'Istruttore a sinistra guida la
-Forma e gli allievi, su due file sfalsate da 4 rivolte verso di lui, la
-ripetono un attimo dopo. In scena ci sono gli allievi dei corsi in corso, fino
-a un tetto per livello della Palestra: 1, 2, 3, 4, 6 e 8 (al massimo 4 se la
-colonna è stretta). La specialità del corso prevale sul campione annuale
-per gli allievi identificati, e il docente segue il primo della fila
-(15/12/2026). I colori e le specialità dei posti senza un profilo si
-estraggono a ogni anno scolastico. Nel campione, finché i posti bastano, c'è
+`instructorLesson.ts`, `instructor-scene.css`), solo in Onde. La lezione usa lo stesso
+fondale della Palestra, dalla sala in affitto al parquet fino al palazzetto
+con la cupola aperta. Le luci, gli stendardi, i trofei e gli sponsor seguono
+l'evoluzione della scuola. L'Istruttore a sinistra guida la Forma e gli
+allievi, su due file sfalsate da 4 rivolte verso di lui, la ripetono un attimo
+dopo. Il limite di allievi visibili cresce con la Palestra da 1 a 2, 3, 4,
+6 e infine 8 (al massimo 4 se la colonna è stretta). Il motore comune degli atleti usa il profilo di chi
+segue il corso, anche quando si tratta di un collaboratore. Prevale l'arma
+del corso e il docente segue il primo della fila. Novizi e Iniziati hanno
+sempre la lama blu, anche durante il Corso Y. Dopo Y la lama è gialla per i
+leggendari, rossa per i leggendari segreti, blu, verde, fucsia o bianca
+per gli altri. Lo stesso allievo mantiene il colore che ha in Palestra.
+Il docente conserva la lama dorata. Solo per i posti senza profilo si
+ricorre al campione annuale. Nel campione, finché i posti bastano, c'è
 almeno un allievo per ogni rarità presente tra gli iscritti (archivio compreso,
 prima le più rare) e per ogni arma usata (staffa, doppia, spada lunga); gli
 altri posti seguono le proporzioni degli iscritti (per le armi conta l'arma
@@ -2869,8 +2873,11 @@ preferita, divisa in parti uguali se sono più d'una, e la spada lunga per chi
 non ne ha), in un ordine nuovo ogni anno. Il primo posto, il più vicino
 all'Istruttore, ha la spada lunga se qualcuno la usa.
 La staffa e le due spade corte hanno entrambe le lame dello stesso colore.
-La sequenza segue la Forma dell'allievo. In assenza di un profilo, si
-allunga con le Forme insegnabili dalla scuola. La staffa ha l'elsa
+Il ritmo della sequenza segue la Forma dell'allievo. In Forma 2, dopo il
+taglio e la parata alta, si esegue un **semiaffondo a una mano**. Prima si
+distende il braccio, poi il piede anteriore avanza di un passo breve. Il
+ginocchio si piega, il piede posteriore resta fermo e l'atleta rientra in
+guardia. Il gesto è riutilizzabile tramite `POSES.halfLunge`. La staffa ha l'elsa
 lunga al centro e i movimenti Otto, Mulino e Spazzata e cavatappi scelti a
 caso a ogni giro. L'Istruttore indossa un kimono nero con il collo incrociato
 a V e le maniche larghe fino al gomito. La sottotunica si vede al collo e ai

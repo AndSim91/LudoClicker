@@ -9,6 +9,8 @@ import type { Collaborator, FormId, FormTraining, GameState } from "../../game/t
 export interface InstructorTeachingEntry {
   id: string;
   forms?: readonly FormId[];
+  /** Mantiene la stessa identità visiva quando l'allievo diventa collaboratore. */
+  contactId?: string;
   displayName: string;
   training: FormTraining;
   instructorId: string;
@@ -88,6 +90,7 @@ export function getInstructorTeachingEntries(
       if (!instructorId) continue;
       all.push({
         id: collaborator.id,
+        contactId: collaborator.contactId,
         forms: collaborator.forms,
         displayName: collaborator.displayName,
         training: collaborator.training,
