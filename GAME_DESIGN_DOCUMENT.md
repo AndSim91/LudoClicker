@@ -5906,14 +5906,14 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   anche nelle repliche della LudoWiki. Dura 6,5 secondi. Con «Riduci
   animazioni» il post è già pubblicato e il totale è visibile. In Outlook
   rimane l'avviso con il megafono (`SocialArt.tsx`, `EditorialScene.tsx`).
-- **apre il Laboratorio Gadget** (dal 06/10, concept G2 «Il progetto sul
-  banco»): alla prima vittoria nella Champion's Arena, subito dopo la scena
-  della vittoria e prima del tutorial del Laboratorio. Su un foglio da progetto
-  si disegnano uno dopo l'altro portachiavi, tazza, maglietta e cappellino,
-  poi diventano veri con lo stemma dell'Ordine; nessun nome e nessun prezzo.
-  Testi: «Nazionale vinto» / «Apre il Laboratorio Gadget» / «Una
-  vittoria così va messa su tutto. Il primo progetto è pronto.» In Outlook
-  l'icona è il regalo. Codice: `GadgetArt.tsx`, `GADGET_MOMENT`. Le due scene
+- **Apre il Laboratorio Gadget** alla prima vittoria nazionale, dopo la
+  premiazione e prima del tutorial del Laboratorio. Sul banco di legno una
+  luce traccia portachiavi, tazza, maglietta e cappellino sul foglio tecnico.
+  Un riflesso dorato rivela i quattro oggetti con lo stemma delle Onde,
+  senza nomi o prezzi. Durata 6,5 secondi. Con «Riduci animazioni» si vede
+  subito il banco completo. In Outlook resta l’avviso con l’icona del regalo.
+  «Nazionale vinto» e «Apre il Laboratorio Gadget» sono seguiti da «Una
+  vittoria così va messa su tutto.» (`GadgetArt.tsx`, `GADGET_MOMENT`). Le due scene
   si vedono una volta per partita, come i tutorial; dalla v103 chi ha già il
   settore aperto, o ne ha già visto il tutorial in una scuola precedente, le
   segna come viste. Entrambe sono anche nella galleria della LudoWiki;

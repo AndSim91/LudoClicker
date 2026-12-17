@@ -101,12 +101,12 @@ function describeSocial(followers: number): MomentContent {
   };
 }
 
-/** «Il progetto sul banco» (concept G2, 06/10/2026): no names, no prices. */
+/** «Il progetto sul banco». Sul foglio compaiono solo i quattro oggetti. */
 const GADGET_CONTENT: MomentContent = {
   kind: "gadget",
   kicker: "Nazionale vinto",
   title: "Apre il Laboratorio Gadget",
-  body: "Una vittoria così va messa su tutto. Il primo progetto è pronto.",
+  body: "Una vittoria così va messa su tutto.",
 };
 
 /** Tappa 1 «Podio» (07/10/2026): generic pupils, no names. */

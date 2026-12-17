@@ -1,70 +1,132 @@
-/*
- * «Il progetto sul banco» (concept G2, 06/10/2026): on a blueprint four gadgets
- * are drawn one after another, then become real, each with the emblem of the
- * Ordine. No names, no prices. Final frame in the base rules (moments.css).
- */
-type Box = readonly [x: number, y: number, width: number, height: number];
+import { memo, useId } from "react";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { ease, phase } from "../people/sceneMotion";
+import { BLUEPRINTS, type Blueprint } from "./gadgetBlueprints";
+import { useMomentTime } from "./useMomentTime";
 
-const GADGETS: readonly { x: number; outline: readonly string[]; real: readonly [className: string, d: string][]; emblem: Box }[] = [
-  {
-    x: 90,
-    outline: ["M-8 -30 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0", "M0 -22 v8", "M-23 10 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0"],
-    real: [
-      ["gadget-ring", "M-8 -30 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M0 -22 v8"],
-      ["gadget-dark", "M-23 10 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0"],
-    ],
-    emblem: [-10, -3, 20, 26],
-  },
-  {
-    x: 160,
-    outline: ["M-22 -24 h36 v42 q0 9 -9 9 h-18 q-9 0 -9 -9z", "M14 -12 q17 0 17 12 t-17 12"],
-    real: [
-      ["gadget-ring", "M14 -12 q17 0 17 12 t-17 12"],
-      ["gadget-dark", "M-22 -24 h36 v42 q0 9 -9 9 h-18 q-9 0 -9 -9z"],
-    ],
-    emblem: [-14, -15, 20, 26],
-  },
-  {
-    x: 234,
-    outline: ["M-12 -30 q12 9 24 0 l21 11 l-9 16 l-8 -4 v41 h-32 v-41 l-8 4 l-9 -16z"],
-    real: [["gadget-light", "M-12 -30 q12 9 24 0 l21 11 l-9 16 l-8 -4 v41 h-32 v-41 l-8 4 l-9 -16z"]],
-    emblem: [-8, -18, 16, 21],
-  },
-  {
-    x: 302,
-    outline: ["M-26 10 q0 -36 26 -36 q26 0 26 36z", "M-26 10 h48 q12 0 14 7 h-62z"],
-    real: [
-      ["gadget-teal", "M-26 10 h48 q12 0 14 7 h-62z"],
-      ["gadget-teal", "M-26 10 q0 -36 26 -36 q26 0 26 36z"],
-    ],
-    emblem: [-8, -20, 16, 21],
-  },
-];
+const arc = (a: number, b: number, t: number) => Math.sin(Math.PI * phase(a, b, t));
 
-export function GadgetArt() {
+const Lighting = memo(function Lighting() {
   return (
-    <svg className="moment-art moment-gadget" viewBox="0 0 400 200" aria-hidden="true">
-      <defs>
-        <pattern id="gadget-blueprint-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path className="gadget-grid" d="M16 0 H0 V16" />
-        </pattern>
-      </defs>
-      <g className="gadget-sheet">
-        <rect className="gadget-sheet-paper" x="48" y="12" width="304" height="176" rx="3" />
-        <rect x="48" y="12" width="304" height="176" fill="url(#gadget-blueprint-grid)" />
+    <defs>
+      <radialGradient id="lab-spark">
+        <stop stopColor="#bafcff" /><stop offset="1" stopColor="#5dfbff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="lab-foil">
+        <stop stopColor="#fff8d3" /><stop offset="1" stopColor="#ffc970" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="lab-shadow">
+        <stop stopColor="#020617" /><stop offset="1" stopColor="#020617" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="lab-shade" r=".7">
+        <stop offset=".36" stopColor="#021025" stopOpacity="0" />
+        <stop offset="1" stopColor="#010617" stopOpacity=".53" />
+      </radialGradient>
+      <linearGradient id="lab-footer" x2="0" y2="1">
+        <stop stopColor="#051225" stopOpacity="0" />
+        <stop offset=".53" stopColor="#031225" stopOpacity=".8" />
+        <stop offset="1" stopColor="#020c1b" />
+      </linearGradient>
+      <g id="lab-glint">
+        <circle r="35" fill="url(#lab-spark)" opacity=".55" />
+        <path d="M0 -16Q1 -2 12 0Q1 2 0 16Q-1 2 -12 0Q-1 -2 0 -16" fill="#ffffec" />
       </g>
-      <path className="gadget-dims" d="M69 146 h46 M69 142 v8 M115 142 v8 M286 146 h52 M286 142 v8 M338 142 v8 M146 44 h32 M146 40 v8 M178 40 v8" />
-      {GADGETS.map((gadget, index) => (
-        <g key={gadget.x} transform={`translate(${gadget.x} 92)`}>
-          <g className="gadget-outline" style={{ animationDelay: `${0.3 + index * 0.35}s` }}>
-            {gadget.outline.map((d) => <path key={d} d={d} pathLength={100} />)}
+    </defs>
+  );
+});
+
+// La punta luminosa percorre esattamente il tratto che sta disegnando.
+function Outline({ strokes, progress }: { strokes: Blueprint["strokes"]; progress: number }) {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {strokes.map(([end, d], i) => {
+        const part = phase(strokes[i - 1]?.[0] ?? 0, end, progress);
+        if (!part) return null;
+        return (
+          <g key={d}>
+            <path d={d} pathLength="1" strokeDasharray={`${part} 1`} stroke="#6af6ff50" strokeWidth="8" />
+            <path d={d} pathLength="1" strokeDasharray={`${part} 1`} stroke="#defbff" strokeWidth="3" />
+            {part < 1 && <use href="#lab-glint" style={{
+              offsetPath: `path("${d}")`, offsetDistance: `${part * 100}%`, offsetAnchor: "0 0",
+            }} />}
           </g>
-          <g className="gadget-real" style={{ animationDelay: `${1.9 + index * 0.18}s` }}>
-            {gadget.real.map(([className, d]) => <path key={d} className={className} d={d} />)}
-            <image href="/assets/ordine-emblem.webp" x={gadget.emblem[0]} y={gadget.emblem[1]} width={gadget.emblem[2]} height={gadget.emblem[3]} />
-          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function Foil({ edge, width, time }: { edge: number; width: number; time: number }) {
+  const sparks = phase(.35, 1.16, time);
+  return (
+    <>
+      <g transform={`translate(0 ${edge})`} opacity={arc(0, .61, time)}>
+        <ellipse rx={width * .68} ry="22" fill="url(#lab-foil)" opacity=".56" />
+        <path d={`M${-.44 * width} 0h${.88 * width}`} stroke="#fff0c1" strokeWidth="2.5" />
+        <use href="#lab-glint" />
+      </g>
+      {sparks > 0 && sparks < 1 && (
+        <g transform={`translate(0 ${edge + 155 * sparks ** 2}) scale(${Math.sqrt(sparks)})`}
+          opacity={1 - sparks} stroke="#ffe5ac" strokeWidth="3">
+          {Array.from({ length: 28 }, (_, i) => (
+            <path key={i} transform={`rotate(${i * 137})`} d={`M${24 + 41 * i % 106} 0h${4 + i % 6}`} />
+          ))}
         </g>
-      ))}
+      )}
+      <use href="#lab-glint" x={width * (.29 - .62 * phase(.53, 1.39, time))} y="-28" opacity={arc(.53, 1.39, time)} />
+    </>
+  );
+}
+
+function Project({ item, index, time }: { item: Blueprint; index: number; time: number }) {
+  const clip = useId();
+  const { x, y, angle, width, height, strokes, product } = item;
+  const draw = ease(.24, 1.08, time - index * .52);
+  const local = time - 2.53 - index * .43;
+  const fill = ease(0, .61, local), jump = arc(.06, .85, local), rise = ease(.17, .8, local);
+  const edge = (1 - fill) * (height + 36) - height / 2 - 18;
+  // Le immagini includono un margine trasparente per l'ombra sul foglio.
+  const w = width + 104, h = height + 104;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <g opacity={1 - rise * .85}><Outline strokes={strokes} progress={draw} /></g>
+      <g className="gadget-real" opacity={fill > 0 ? 1 : 0}>
+        <clipPath id={clip}><rect x={-w / 2} y={edge} width={w} height={h} /></clipPath>
+        <ellipse cy={24 + jump * 33} rx={width * .72} ry={height * .48} fill="url(#lab-shadow)" opacity={rise * .82} />
+        <g transform={`translate(0 ${-6 * rise - 23 * jump}) rotate(${Math.sin(index + 1) * jump * 5}) scale(${1 + .046 * rise + .026 * jump})`}>
+          <image href={`/assets/gadget-lab/${product}.webp`} x={-w / 2} y={-h / 2} width={w} height={h}
+            clipPath={fill < 1 ? `url(#${clip})` : undefined} />
+        </g>
+        {local > 0 && local < 1.39 && <Foil edge={edge} width={width} time={local} />}
+      </g>
+    </g>
+  );
+}
+
+export function GadgetArt({ finished }: { finished: boolean }) {
+  const outlook = useOutlookTheme();
+  const t = useMomentTime(finished, outlook);
+  if (outlook) return null;
+  const pull = ease(.3, 3.58, t);
+  const zoom = 1.47 - .47 * pull + .026 * arc(3.66, 6.42, t);
+  return (
+    <svg className="moment-art moment-gadget" viewBox="0 0 1280 800" aria-hidden="true">
+      <Lighting />
+      <g transform={`translate(640 ${358 - 35 * pull}) scale(${zoom}) translate(${-478 - 162 * pull} -323)`}>
+        <image href="/assets/gadget-lab/bench.webp" width="1280" height="800" />
+        {BLUEPRINTS.map((item, index) => <Project key={item.product} item={item} index={index} time={t} />)}
+        {Array.from({ length: 48 }, (_, i) => (
+          <circle key={i} cx={(i * 787) % 1280 + 26 * Math.sin(i + t)} cy={(i * 461) % 800 - 14 * t}
+            r={.6 + i % 5 * .4} fill="#fff1c7" opacity={.13 + .32 * Math.abs(Math.sin(t + i))} />
+        ))}
+      </g>
+      <rect width="1280" height="800" fill="url(#lab-shade)" />
+      <rect y="442" width="1280" height="358" fill="url(#lab-footer)" opacity={.24 + .76 * ease(4.29, 5.6, t)} />
+      <g opacity={ease(4.27, 5.01, t)}>
+        <path d="M574 572H706" stroke="#fffde5" strokeWidth="5" />
+        <path d="M574 572H618" stroke="#3fc98c" strokeWidth="5" />
+        <path d="M662 572H706" stroke="#fa5149" strokeWidth="5" />
+      </g>
     </svg>
   );
 }

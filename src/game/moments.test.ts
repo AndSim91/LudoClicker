@@ -129,12 +129,12 @@ describe("moments (4.2)", () => {
     expect((migrate({ ...initial, version: 94 }) as GameState).moments.seen).not.toContain("superba");
   });
 
-  it("plays the Laboratorio Gadget right after the Champion's Arena and the Social on its own (06/10)", () => {
-    const initial = withCareer(createInitialState(1_000), { championsWins: 1 });
+  it("plays the Laboratorio Gadget right after the Nazionale and the Social on its own", () => {
+    const initial = withCareer(createInitialState(1_000), { nationalTitles: 1 });
     const gadget = queueMoments({ ...initial, unlocks: { ...initial.unlocks, gadget: true } });
-    expect(gadget.moments.queue).toEqual(["victory:champions", "gadget"]);
+    expect(gadget.moments.queue).toEqual(["victory:national", "gadget"]);
     const social = queueMoments({ ...gadget, unlocks: { ...gadget.unlocks, social: true } });
-    expect(social.moments.queue).toEqual(["victory:champions", "gadget", "social"]);
+    expect(social.moments.queue).toEqual(["victory:national", "gadget", "social"]);
     expect(queueMoments(social)).toBe(social);
   });
 

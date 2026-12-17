@@ -9,7 +9,7 @@ import { LIGHT_INFLATION_CAUSES, LIGHT_INFLATION_MOMENT, getLightInflationEventD
 import { CHRONICLES_KEY_MOMENT, FINALE_MOMENT, GADGET_MOMENT, SUPERBA_MOMENT } from "../../game/moments";
 import { FINALE_DURATION_MS, MOMENT_DURATION_MS, MomentLayer } from "./MomentLayer";
 import { FinaleCredits } from "./FinaleCredits";
-import { getFoundationTitle } from "./momentContent";
+import { describeGenericMoment, getFoundationTitle } from "./momentContent";
 
 afterEach(() => {
   cleanup();
@@ -276,13 +276,35 @@ describe("MomentLayer", () => {
     expect(marco.lastName).toBe("Palena");
   });
 
-  it("opens the Laboratorio with four gadgets (06/10)", () => {
+  it("disegna i quattro gadget, poi li rivela in ordine senza nomi o prezzi", () => {
+    vi.useFakeTimers();
     const state = createInitialState(1_000, "Verifica UI");
-    const gadget = render(<MomentLayer state={state} momentKey={GADGET_MOMENT} onDismiss={vi.fn()} />);
-    expect(screen.getByRole("dialog", { name: "Apre il Laboratorio Gadget" })).toBeVisible();
-    expect(gadget.container.querySelectorAll(".gadget-real")).toHaveLength(4);
-    expect(gadget.container.querySelectorAll(".gadget-real image")).toHaveLength(4);
-    // No names and no prices on the blueprint.
-    expect(gadget.container.querySelector(".moment-gadget text")).toBeNull();
+    render(<MomentLayer state={state} momentKey={GADGET_MOMENT} onDismiss={vi.fn()} />);
+    const scene = screen.getByRole("dialog", { name: "Apre il Laboratorio Gadget" });
+    expect(scene).toHaveTextContent("Nazionale vinto");
+    const visible = () => scene.querySelectorAll('.gadget-real[opacity="1"] image');
+    expect(visible()).toHaveLength(0);
+    act(() => { vi.advanceTimersByTime(2800); });
+    expect(visible()).toHaveLength(1);
+    expect(visible()[0]).toHaveAttribute("href", "/assets/gadget-lab/keychain.webp");
+    act(() => { vi.advanceTimersByTime(MOMENT_DURATION_MS - 2800); });
+    expect(Array.from(visible(), image => image.getAttribute("href"))).toEqual(
+      ["keychain", "mug", "tshirt", "cap"].map(id => `/assets/gadget-lab/${id}.webp`),
+    );
+    expect(scene.querySelector(".moment-gadget text")).toBeNull();
+    expect(screen.getByRole("button", { name: "Chiudi" })).toBeVisible();
+  });
+
+  it("nella replica con animazioni ridotte mostra subito il banco completo", () => {
+    const state = createInitialState(1_000);
+    const content = describeGenericMoment(state, GADGET_MOMENT);
+    document.documentElement.classList.add("reduce-motion");
+    try {
+      const { container } = render(<MomentLayer state={state} content={content} onDismiss={vi.fn()} />);
+      expect(container.querySelectorAll('.gadget-real[opacity="1"] image:not([clip-path])')).toHaveLength(4);
+      expect(screen.getByRole("button", { name: "Chiudi" })).toBeVisible();
+    } finally {
+      document.documentElement.classList.remove("reduce-motion");
+    }
   });
 });

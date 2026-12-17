@@ -215,8 +215,8 @@
   100% { opacity: 0; transform: scale(1.6); }
 }
 
-/* Il Saluto e le premiazioni. Scena e titoli condividono l'inquadratura 8:5. */
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) {
+/* Il Saluto, le premiazioni e il Laboratorio. Scena e titoli condividono l'inquadratura 8:5. */
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) {
   --lg-width: min(100vw, 160dvh);
   --lg-unit: calc(var(--lg-width) / 1280);
   --lg-hot: #ffad38;
@@ -233,7 +233,7 @@
   --lg-rim: #ffbca4;
   --moment-accent: #ff6b6b;
 }
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) .moment-art {
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-art {
   grid-area: 1 / 1;
   width: var(--lg-width);
   height: auto;
@@ -252,7 +252,7 @@
 .lg-arrival .sport-glow path:nth-child(2) { stroke: #ffc424; }
 .is-secret .lg-arrival .sport-glow path:nth-child(2) { stroke: #ff2526; }
 
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions) .moment-card {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-card {
   grid-area: 1 / 1;
   width: var(--lg-width);
   align-self: center;
@@ -298,12 +298,12 @@
   font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
   animation-delay: 5s;
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions) .moment-actions {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-actions {
   top: max(10px, min(24px, 3dvh));
   right: max(12px, min(28px, 3vw));
 }
 @media (max-aspect-ratio: 1/1) {
-  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) .moment-art {
+  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions, .is-gadget) .moment-art {
     mask-image: linear-gradient(transparent, black 7%, black 70%, transparent);
   }
   :root[data-theme="dark"] .is-legendary .moment-heading,
@@ -312,9 +312,9 @@
   :root[data-theme="dark"] .is-legendary .moment-kicker { font-size: max(12px, 3.2vw); }
   :root[data-theme="dark"] .is-legendary .moment-body { font-size: max(15px, 3.9vw); }
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions).is-finished .moment-card * { animation: none; }
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget).is-finished .moment-card * { animation: none; }
 
-:root[data-theme="dark"] :is(.is-national, .is-champions) .moment-card {
+:root[data-theme="dark"] :is(.is-national, .is-champions, .is-gadget) .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(559 * var(--lg-unit)) 3% 0;
   font-family: var(--font-display);
@@ -342,7 +342,7 @@
   -webkit-text-fill-color: transparent;
   animation: moment-text .68s ease-out 4.45s both;
 }
-:root[data-theme="dark"] :is(.is-national, .is-champions) .moment-body {
+:root[data-theme="dark"] :is(.is-national, .is-champions, .is-gadget) .moment-body {
   margin: calc(9 * var(--lg-unit)) auto 0;
   max-width: calc(1190 * var(--lg-unit));
   font-size: max(13px, 25 * var(--lg-unit));
@@ -353,7 +353,7 @@
 }
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="dark"] .is-national .moment-card { padding-top: 45vw; }
-  :root[data-theme="dark"] :is(.is-national, .is-champions) .moment-body { margin-top: 8px; font-size: max(15px, 3.2vw); }
+  :root[data-theme="dark"] :is(.is-national, .is-champions, .is-gadget) .moment-body { margin-top: 8px; font-size: max(15px, 3.2vw); }
 }
 @media (max-height: 380px) and (orientation: landscape) {
   :root[data-theme="dark"] .is-national .moment-card { padding-top: calc(538 * var(--lg-unit)); }
@@ -371,7 +371,7 @@
   }
   :root[data-theme="dark"] .is-champions .moment-actions { top: 8px; }
 }
-:root[data-theme="dark"] .is-champions .moment-kicker {
+:root[data-theme="dark"] :is(.is-champions, .is-gadget) .moment-kicker {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -382,8 +382,8 @@
   color: #c9e6ff;
   animation-delay: 4.2s;
 }
-:root[data-theme="dark"] .is-champions .moment-kicker::before,
-:root[data-theme="dark"] .is-champions .moment-kicker::after {
+:root[data-theme="dark"] :is(.is-champions, .is-gadget) .moment-kicker::before,
+:root[data-theme="dark"] :is(.is-champions, .is-gadget) .moment-kicker::after {
   content: "";
   width: calc(220 * var(--lg-unit));
   height: max(1px, 2 * var(--lg-unit));
@@ -407,6 +407,35 @@
   :root[data-theme="dark"] .is-champions .moment-card { padding-top: calc(576 * var(--lg-unit)); }
   :root[data-theme="dark"] .is-champions .moment-title { margin-top: 1px; }
   :root[data-theme="dark"] .is-champions .moment-body { margin-top: 1px; font-size: 12px; line-height: 1.1; }
+}
+
+/* Il progetto sul banco. Il tricolore sul foglio precede il titolo. */
+:root[data-theme="dark"] .is-gadget .moment-card {
+  padding-top: calc(587 * var(--lg-unit));
+}
+:root[data-theme="dark"] .is-gadget .moment-kicker {
+  gap: calc(26 * var(--lg-unit));
+  font-size: max(11px, 36 * var(--lg-unit));
+  letter-spacing: calc(4 * var(--lg-unit));
+  color: #ffdc90;
+  animation-delay: 4.27s;
+}
+:root[data-theme="dark"] .is-gadget .moment-kicker::after {
+  transform: scaleX(-1);
+}
+:root[data-theme="dark"] .is-gadget .moment-title {
+  margin-top: calc(10 * var(--lg-unit));
+  font-size: calc(85 * var(--lg-unit));
+  background: linear-gradient(#fffef3, #ffefca, #e6bd8b);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: moment-text .75s ease-out 4.55s both;
+}
+:root[data-theme="dark"] .is-gadget .moment-body {
+  margin-top: calc(5 * var(--lg-unit));
+  color: #cbe1ea;
+  font: 500 max(14px, 36 * var(--lg-unit))/1.12 "Barlow", sans-serif;
+  animation-delay: 5s;
 }
 
 /* Superba and others reuse these. */
@@ -892,35 +921,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .moment-chronicles, .moment-chronicles * { animation: none !important; }
-}
-
-
-/* Gadget, «Il progetto sul banco» (concept G2, 06/10): four gadgets drawn on a
- * blueprint, then real with the emblem of the Ordine. No names, no prices. */
-.gadget-sheet { animation: moment-fade 0.4s ease-out both; }
-.gadget-sheet-paper { fill: #0b3a5c; stroke: var(--onde-wave); stroke-width: 1.5; }
-.gadget-grid { fill: none; stroke: rgb(108 211 214 / 14%); stroke-width: 1; }
-.gadget-dims { fill: none; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 3; animation: moment-fade 0.5s ease-out 1.2s both; }
-.gadget-outline path {
-  fill: none;
-  stroke: var(--onde-wave);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 100;
-  animation: gadget-draw 1s ease-in-out both;
-  animation-delay: inherit;
-}
-.gadget-real { transform-box: fill-box; transform-origin: center; animation: gadget-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-.gadget-dark { fill: var(--onde-groove); stroke: var(--onde-gold); stroke-width: 2.5; }
-.gadget-light { fill: var(--onde-foam); stroke: var(--onde-gold-soft); stroke-width: 2; }
-.gadget-teal { fill: var(--onde-teal); stroke: var(--onde-wave); stroke-width: 2; }
-.gadget-ring { fill: none; stroke: var(--onde-gold-soft); stroke-width: 4; }
-@keyframes gadget-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes gadget-pop { from { opacity: 0; transform: scale(0.6); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .moment-gadget * { animation: none !important; }
 }
 
 /* Tappa 1 · Outlook. La foto della Modalità Onde è in school-tournament.css. */
