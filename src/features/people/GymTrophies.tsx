@@ -55,12 +55,12 @@ export function GymTrophies({ won, x, y, scale = 1 }: {
       {won.has("school") && <Certificate at="translate(9 12) rotate(-5)" ink="#763434" />}
       {won.has("academy") && <Photo at="translate(29 10) rotate(7)" src="/assets/porto-genova.webp" />}
       {won.has("national") && <Certificate at="translate(55 9) rotate(2)" ink="#30486e" />}
-      {won.has("champions") && <Photo at="translate(73 15) rotate(-7)" src="/assets/ander-games/palestra.webp" />}
+      {won.has("champions") && <Photo at="translate(73 12) rotate(-7)" src="/assets/ander-games/palestra.webp" />}
       {won.has("chronicles") && <Certificate at="translate(100 11) rotate(5)" ink="#7f2924" />}
       {won.has("school") && <GymTrophy prize="school" x={15} y={60} />}
-      {won.has("academy") && <GymTrophy prize="academy" x={32} y={60} />}
-      {won.has("national") && <GymTrophy prize="national" x={53} y={60} />}
-      {won.has("champions") && <GymTrophy prize="champions" x={74} y={60} />}
+      {won.has("academy") && <GymTrophy prize="academy" x={31} y={60} />}
+      {won.has("national") && <GymTrophy prize="national" x={51} y={60} />}
+      {won.has("champions") && <GymTrophy prize="champions" x={76} y={60} />}
       {won.has("chronicles") && <GymTrophy prize="chronicles" x={92} y={60} />}
       {won.has("cthulhu") && <GymTrophy prize="cthulhu" x={109} y={60} />}
       {won.has("reptile") && (

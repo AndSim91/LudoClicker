@@ -124,8 +124,8 @@ const VICTORY_COPY: Record<VictoryMomentLevel, { kicker: string; title: string; 
     note: "Il tricolore in palestra vale due punti di Reputazione. E una foto di gruppo.",
   },
   champions: {
-    kicker: "Champion's Arena · prima vittoria",
-    title: "In cima alla Champion's Arena",
+    kicker: "Prima vittoria",
+    title: "In cima alla Champion’s Arena",
     note: "Il nome dell'Ordine gira in tutte le sale d'Europa.",
   },
   reptile: {

@@ -5859,7 +5859,13 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   lo stesso disegno (`GymTrophy.tsx`). In partita le coppe laterali seguono
   i titoli della scuola. In LudoWiki la replica usa un gruppo di esempio.
   Durata 6,5 secondi. Con «Riduci animazioni» si vede subito la teca.
-- **prima vittoria** di Champion's Arena, Reptile (o
+- **In cima alla Champion’s Arena** alla prima vittoria in Arena o Stile.
+  Si illuminano le bandiere della finale e sale la coppa d’argento con le
+  volute, la stessa esposta in palestra (`GymTrophy.tsx`). Ai lati emergono
+  l’elsa oro scuro per Arena e quella azzurro scuro per Stile, entrambe
+  spente e senza targhette. Durata 6,5 secondi. Con «Riduci animazioni»
+  si vede subito il podio completo (`ChampionsArt.tsx`).
+- **prima vittoria** di Reptile (o
   Superba) e Chronicles of Ludosport;
 - **la porta delle Chronicles si apre** (dal 05/10, concept A): alla prima
   Chiave della partita (Arena e Stile nella stessa Champion's Arena), dopo la

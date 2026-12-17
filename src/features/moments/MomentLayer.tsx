@@ -11,6 +11,7 @@ import { FoundationArt } from "./FoundationArt";
 import { GadgetArt } from "./GadgetArt";
 import { LegendaryArt } from "./LegendaryArt";
 import { NationalArt } from "./national/NationalArt";
+import { ChampionsArt } from "./champions/ChampionsArt";
 import { SocialArt } from "./SocialArt";
 import { SuperbaArt } from "./SuperbaArt";
 import { SUPERBA_EDITIONS } from "../../content/superbaEditions";
@@ -82,6 +83,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
   if (content.kind === "superba") return <SuperbaArt city={content.city} fameLabel={content.fameLabel} />;
   if (content.kind === "victory") {
     if (content.level === "national") return <NationalArt photo={content.photo} finished={finished} />;
+    if (content.level === "champions") return <ChampionsArt finished={finished} />;
     return (
       <svg className="moment-art" viewBox="0 0 400 340" aria-hidden="true">
         <g className="moment-rays">
@@ -178,11 +180,12 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
   }, [onDismiss, content.kind, offset]);
 
   const secret = content.kind === "legendary" && content.secret;
-  const national = content.kind === "victory" && content.level === "national";
+  const victory = content.kind === "victory" && (content.level === "national" || content.level === "champions")
+    ? ` is-${content.level}` : "";
   return (
     <div
       ref={layer}
-      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${national ? " is-national" : ""}${finished ? " is-finished" : ""}`}
+      className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${victory}${finished ? " is-finished" : ""}`}
       onClick={finished ? onDismiss : undefined}
       role="dialog"
       aria-modal="true"

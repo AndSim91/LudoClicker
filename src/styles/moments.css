@@ -215,8 +215,8 @@
   100% { opacity: 0; transform: scale(1.6); }
 }
 
-/* Il Saluto e Campioni d’Italia. Scena e titoli condividono l'inquadratura 8:5. */
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) {
+/* Il Saluto e le premiazioni. Scena e titoli condividono l'inquadratura 8:5. */
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) {
   --lg-width: min(100vw, 160dvh);
   --lg-unit: calc(var(--lg-width) / 1280);
   --lg-hot: #ffad38;
@@ -233,7 +233,7 @@
   --lg-rim: #ffbca4;
   --moment-accent: #ff6b6b;
 }
-:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) .moment-art {
+:root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) .moment-art {
   grid-area: 1 / 1;
   width: var(--lg-width);
   height: auto;
@@ -252,7 +252,7 @@
 .lg-arrival .sport-glow path:nth-child(2) { stroke: #ffc424; }
 .is-secret .lg-arrival .sport-glow path:nth-child(2) { stroke: #ff2526; }
 
-:root[data-theme="dark"] :is(.is-legendary, .is-national) .moment-card {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions) .moment-card {
   grid-area: 1 / 1;
   width: var(--lg-width);
   align-self: center;
@@ -298,12 +298,12 @@
   font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
   animation-delay: 5s;
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national) .moment-actions {
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions) .moment-actions {
   top: max(10px, min(24px, 3dvh));
   right: max(12px, min(28px, 3vw));
 }
 @media (max-aspect-ratio: 1/1) {
-  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national) .moment-art {
+  :root[data-theme="dark"] .moment-layer:is(.is-legendary, .is-national, .is-champions) .moment-art {
     mask-image: linear-gradient(transparent, black 7%, black 70%, transparent);
   }
   :root[data-theme="dark"] .is-legendary .moment-heading,
@@ -312,9 +312,9 @@
   :root[data-theme="dark"] .is-legendary .moment-kicker { font-size: max(12px, 3.2vw); }
   :root[data-theme="dark"] .is-legendary .moment-body { font-size: max(15px, 3.9vw); }
 }
-:root[data-theme="dark"] :is(.is-legendary, .is-national).is-finished .moment-card * { animation: none; }
+:root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions).is-finished .moment-card * { animation: none; }
 
-:root[data-theme="dark"] .is-national .moment-card {
+:root[data-theme="dark"] :is(.is-national, .is-champions) .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(559 * var(--lg-unit)) 3% 0;
   font-family: var(--font-display);
@@ -342,7 +342,7 @@
   -webkit-text-fill-color: transparent;
   animation: moment-text .68s ease-out 4.45s both;
 }
-:root[data-theme="dark"] .is-national .moment-body {
+:root[data-theme="dark"] :is(.is-national, .is-champions) .moment-body {
   margin: calc(9 * var(--lg-unit)) auto 0;
   max-width: calc(1190 * var(--lg-unit));
   font-size: max(13px, 25 * var(--lg-unit));
@@ -353,11 +353,60 @@
 }
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="dark"] .is-national .moment-card { padding-top: 45vw; }
-  :root[data-theme="dark"] .is-national .moment-body { margin-top: 8px; font-size: max(15px, 3.2vw); }
+  :root[data-theme="dark"] :is(.is-national, .is-champions) .moment-body { margin-top: 8px; font-size: max(15px, 3.2vw); }
 }
 @media (max-height: 380px) and (orientation: landscape) {
   :root[data-theme="dark"] .is-national .moment-card { padding-top: calc(538 * var(--lg-unit)); }
   :root[data-theme="dark"] .is-national .moment-body { font-size: 12px; }
+}
+
+:root[data-theme="dark"] .is-champions .moment-card {
+  padding-top: calc(603 * var(--lg-unit));
+}
+/* Se manca spazio ai lati, lascia libera la fila delle bandiere sotto «Salta». */
+@media (min-aspect-ratio: 11/10) and (max-width: calc(160dvh + 214px)) {
+  :root[data-theme="dark"] .moment-layer.is-champions {
+    --lg-width: min(100vw, calc(160dvh - 93px));
+    padding-top: 58px;
+  }
+  :root[data-theme="dark"] .is-champions .moment-actions { top: 8px; }
+}
+:root[data-theme="dark"] .is-champions .moment-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(65 * var(--lg-unit));
+  font-size: max(11px, 32 * var(--lg-unit));
+  line-height: 1.15;
+  letter-spacing: calc(6 * var(--lg-unit));
+  color: #c9e6ff;
+  animation-delay: 4.2s;
+}
+:root[data-theme="dark"] .is-champions .moment-kicker::before,
+:root[data-theme="dark"] .is-champions .moment-kicker::after {
+  content: "";
+  width: calc(220 * var(--lg-unit));
+  height: max(1px, 2 * var(--lg-unit));
+  background: linear-gradient(90deg, transparent, #ffb82a 85%, #fff);
+}
+:root[data-theme="dark"] .is-champions .moment-kicker::after {
+  background: linear-gradient(90deg, #fff, #39bbff 15%, transparent);
+}
+:root[data-theme="dark"] .is-champions .moment-title {
+  margin-top: calc(12 * var(--lg-unit));
+  font-size: calc(82 * var(--lg-unit));
+  background: linear-gradient(#fff, #d6ebff 58%, #90b5d4);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: moment-text .8s ease-out 4.3s both;
+}
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="dark"] .is-champions .moment-card { padding-top: 48vw; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  :root[data-theme="dark"] .is-champions .moment-card { padding-top: calc(576 * var(--lg-unit)); }
+  :root[data-theme="dark"] .is-champions .moment-title { margin-top: 1px; }
+  :root[data-theme="dark"] .is-champions .moment-body { margin-top: 1px; font-size: 12px; line-height: 1.1; }
 }
 
 /* Superba and others reuse these. */
