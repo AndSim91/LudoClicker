@@ -1,7 +1,7 @@
 import { Pause, Play, SkipBack, SkipForward, Square } from "lucide-react";
-import { ProgressBar } from "../../components/common/ProgressBar";
 import { musicTime } from "../../content/musicCatalog";
 import { MusicVolume } from "./MusicVolume";
+import { TrackPosition } from "./TrackPosition";
 import type { usePlayback } from "./usePlayback";
 import "../../styles/mini-player.css";
 
@@ -18,8 +18,7 @@ export function MiniPlayer({ playback }: { playback: ReturnType<typeof usePlayba
       <span className="mini-player-track" title={previewId ? "Anteprima di 15 secondi" :
         current ? `${title} · ${time}` : "Scegli un brano nel negozio musicale"}>
         <strong>{title}</strong>
-        {playing && !previewId && <ProgressBar key={current?.id} className="mini-player-progress"
-          label="Avanzamento del brano" value={elapsed} max={length} valueText={time} />}
+        {playing && !previewId && <TrackPosition playback={playback} compact />}
       </span>
       {playing && !previewId && <button className="mini-player-previous" type="button" title="Brano precedente"
         aria-label="Brano precedente" onClick={() => player.skip(-1)}>

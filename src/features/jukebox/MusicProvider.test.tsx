@@ -108,6 +108,7 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
     playing: true, elapsed: 23, queue: expect.objectContaining({ order: ["secondo:b"] }),
   }));
   expect(preview.getByRole("button", { name: "Ferma anteprima" })).toBeVisible();
+  expect(preview.queryByRole("slider")).toBeNull();
   expect(preview.queryByRole("button", { name: "Brano successivo" })).toBeNull();
   act(() => { vi.advanceTimersByTime(15_000); });
   expect(screen.getByRole("group", { name: "Lettore rapido · Brano B" })).toBeVisible();
@@ -136,7 +137,7 @@ it("mostra titolo e Play a riposo e offre comandi e volume durante l'ascolto", (
   const song = play.mock.contexts[0] as HTMLMediaElement;
   song.currentTime = 20;
   fireEvent.timeUpdate(song);
-  expect(within(quick()!).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "0:20 / 1:00");
+  expect(within(quick()!).getByRole("slider")).toHaveAttribute("aria-valuetext", "0:20 / 1:00");
   fireEvent.click(button("Pausa musica"));
   expect(within(quick()!).getAllByRole("button")).toEqual([button("Riprendi musica")]);
   fireEvent.click(button("Riprendi musica"));
@@ -166,6 +167,37 @@ it("mostra titolo e Play a riposo e offre comandi e volume durante l'ascolto", (
   expect(quick()).toHaveTextContent("Brano B");
   expect(within(quick()!).getAllByRole("button")).toEqual([button("Riproduci musica")]);
   expect(screen.getByRole("button", { name: "Jukebox delle Onde" })).toBeVisible();
+});
+
+it("sposta il brano dalla barra senza aprire il Jukebox e sincronizza lettore e salvataggio", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const save = vi.fn();
+  render(<MusicProvider collection={createInitialState(1000, "Alex").music} completed={false} darkMode
+    blocked={false} openShop={vi.fn()} favorite={vi.fn()} onSessionChange={save}>
+    <JukeboxButton />
+  </MusicProvider>);
+  const name = "Posizione del brano nella barra";
+  expect(screen.queryByRole("slider", { name })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Riproduci musica" }));
+  const song = play.mock.contexts[0] as HTMLMediaElement;
+  const slider = screen.getByRole("slider", { name });
+  expect(slider).toBeDisabled();
+  Object.defineProperty(song, "duration", { value: 62 });
+  fireEvent.durationChange(song);
+  expect(slider).toBeEnabled();
+  expect(slider).toHaveAttribute("max", "62");
+  fireEvent.change(slider, { target: { value: "46.5" } });
+  expect(song.currentTime).toBe(46.5);
+  expect(slider).toHaveAttribute("aria-valuetext", "0:46 / 1:02");
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, elapsed: 46 }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(play).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Jukebox delle Onde" }));
+  const full = screen.getByRole("slider", { name: "Posizione del brano" });
+  expect(full).toHaveValue("46.5");
+  fireEvent.change(full, { target: { value: "10" } });
+  expect(slider).toHaveValue("10");
 });
 
 it("ripristina brano, tempo e stato senza far ripartire un brano in pausa", async () => {

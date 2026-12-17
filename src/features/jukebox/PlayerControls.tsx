@@ -1,13 +1,12 @@
-import type { CSSProperties } from "react";
 import { Heart, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
 import { MusicVolume } from "./MusicVolume";
-import { musicTime } from "../../content/musicCatalog";
+import { TrackPosition } from "./TrackPosition";
 import { usePlayback } from "./usePlayback";
 
 export function PlayerControls() {
-  const { current, playing, player, elapsed, duration, queue, output, favorites, favorite, previewId, error, canSkipNext } = usePlayback();
+  const playback = usePlayback();
+  const { current, playing, player, queue, output, favorites, favorite, previewId, error, canSkipNext } = playback;
   const { shuffle, repeat } = queue;
-  const length = duration || current?.seconds || 0;
   const loop = repeat === "one" ? "Ripeti brano" : repeat === "all" ? "Ripeti coda" : "Ripetizione disattivata";
   const liked = !!current && favorites.includes(current.id);
   return <>
@@ -20,14 +19,7 @@ export function PlayerControls() {
           <Heart size={24} fill={liked ? "currentColor" : "none"} />
         </button>
       </div>
-      <label className="jukebox-range">
-        {musicTime(elapsed)}
-        <input type="range" min="0" max={length} step="0.1" value={Math.min(length, elapsed)}
-          style={{ "--progress": Math.min(100, 100 * elapsed / length) + "%" } as CSSProperties}
-          disabled={!duration} aria-label="Posizione del brano" aria-valuetext={musicTime(elapsed)}
-          onChange={(event) => player.seek(event.currentTarget.valueAsNumber)} />
-        {musicTime(Math.round(length))}
-      </label>
+      <TrackPosition playback={playback} />
       <div className="jukebox-transport">
         <button type="button" aria-label="Riproduzione casuale" title="Riproduzione casuale" aria-pressed={shuffle}
           onClick={() => player.shuffle()}><Shuffle /></button>

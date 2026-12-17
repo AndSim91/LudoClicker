@@ -41,9 +41,42 @@
   height: 4px;
   border-radius: 2px;
 }
-.mini-player-progress { --progress-transition-duration: .25s; margin-top: 3px; background: rgb(255 255 255 / 22%); }
+.mini-player-progress { --progress-transition-duration: .25s; background: rgb(255 255 255 / 22%); }
 :root[data-theme="dark"] .mini-player-progress { background: #186187; }
 .mini-player-progress > span { background: var(--onde-wave, white); }
+.mini-player-seek { display: block; position: relative; margin-top: 3px; }
+.mini-player-seek:has(input:is(:hover, :active, :focus-visible)) .mini-player-progress {
+  --progress-transition-duration: 0s;
+}
+/* L'area di presa è più alta della linea. Il centro del cursore raggiunge entrambi gli estremi. */
+.mini-player-seek input {
+  appearance: none;
+  position: absolute;
+  inset: -7px -4px;
+  width: calc(100% + 8px);
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.mini-player-seek input:enabled { cursor: pointer; }
+.mini-player-seek input:enabled:is(:hover, :active, :focus-visible) { --seek-thumb: white; }
+.mini-player-seek input:focus-visible { outline: 1px solid white; outline-offset: -3px; border-radius: 4px; }
+.mini-player-seek input::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seek-thumb, transparent);
+}
+.mini-player-seek input::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: none;
+  border-radius: 50%;
+  background: var(--seek-thumb, transparent);
+}
 .mini-player button {
   display: grid;
   flex: none;
