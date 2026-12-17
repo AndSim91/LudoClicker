@@ -55,6 +55,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   form?: MotionForm;
   special?: "staff" | "dual";
   singleStaff?: boolean;
+  hand?: Point;
   tip?: { x: number; y: number };
   targetY?: number;
   unarmed?: boolean;
@@ -67,7 +68,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   // mani si avvicinano al busto senza distendere del tutto il gomito.
   const [offset, height] = !form ? [14, 116] : guard && (joined || options.special)
     ? [11.5, 112] : attackWrist(form, options.special === "dual", options.targetY);
-  const hand: Point = [x + offset * facing, height];
+  const hand: Point = options.hand ?? [x + offset * facing, height];
   const tip: Point = options.tip ? [options.tip.x, options.tip.y]
     : guard ? [x + (options.special === "staff" ? offset : 18) * facing, 76] : [x + 44 * facing, 90];
   const stance = form ? FORM_MOTION[form].stance : 8;

@@ -147,6 +147,19 @@ describe("Guarda la finale (4.3)", () => {
     expect(container.querySelectorAll('.fd-arena [data-form="4"] .sport-light.is-staff')).toHaveLength(1);
   });
 
+  it("combatte con la Forma dell'arma iscritta e applica il colore della palestra anche ai leggendari", () => {
+    document.documentElement.dataset.theme = "dark";
+    const final = result(true);
+    final.participants[0] = { ...final.participants[0], rarity: "legendary", knownFormIds: ["form-1", "form-2"] };
+    final.participants[1] = {
+      ...final.participants[1], rarity: "secret-legendary", weapon: "Staffa", knownFormIds: ["form-5-long", "form-3-staff"],
+    };
+    const { container } = render(<FinalDuelLayer result={final} onClose={vi.fn()} />);
+    const [a, b] = container.querySelectorAll(".fd-arena .gym-step");
+    expect(a.querySelector('[data-form="2"] .is-long')).toHaveAttribute("color", "#6fb6ff");
+    expect(b.querySelector('[data-form="3"] .is-staff')).toHaveAttribute("color", "#ff6b6b");
+  });
+
   it("closes with Esc or Chiudi and leads to the results", () => {
     const onClose = vi.fn();
     const onShowResults = vi.fn();

@@ -39,6 +39,17 @@ describe("Luci degli atleti", () => {
     });
   }
 
+  it("esulta con il bastone sopra la testa o le due spade a braccia aperte", () => {
+    for (const facing of [-1, 1] as const) {
+      const staff = POSES.result("win-sky", 80, facing, "staff");
+      expect(staff.joined).toBe(true);
+      expect(staff.blade[1]).toBe(staff.blade[3]);
+      expect(staff.blade[1]).toBeLessThan(staff.head[1] - 7);
+      const dual = POSES.result("win-sky", 80, facing, "dual");
+      expect(Math.abs(dual.arms[0][2]![0] - dual.arms[1][2]![0])).toBeGreaterThan(20);
+    }
+  });
+
   it("lascia l'elsa senza mani sulle armi disarmate", () => {
     const { container } = render(<svg>
       {(["long", "staff", "dual"] as const).map((kind) =>

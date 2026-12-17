@@ -6,12 +6,6 @@
 .final-duel-layer {
   --duel-a: var(--accent-ink);
   --duel-b: var(--warning);
-  /* Blade colour follows the athlete's rarity. */
-  --blade-common: #b9c6ca;
-  --blade-rare: #3d8bff;
-  --blade-ultra-rare: #a463f2;
-  --blade-legendary: #f5b700;
-  --blade-secret-legendary: #e5322d;
   position: fixed;
   z-index: var(--z-final-duel);
   inset: 0;
@@ -457,6 +451,9 @@
 
 .fd-title {
   fill: #ffe2a8;
+  paint-order: stroke;
+  stroke: #041124;
+  stroke-width: 2px;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -469,15 +466,14 @@
 }
 
 .fd-banner-name {
-  fill: #b9c8cf;
+  fill: #ffdfaa;
   font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #120f21;
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
-
-.fd-crowd circle,
-.fd-crowd rect { fill: #04263f; }
-.fd-crowd .is-back circle,
-.fd-crowd .is-back rect { fill: #032036; }
-.fd-crowd.is-hooded path { fill: #040b1a; }
 
 .fd-beam {
   transform-box: fill-box;
@@ -485,7 +481,11 @@
   animation: fd-beam 6s ease-in-out infinite alternate;
 }
 
-.fd-beam.is-sway { animation: fd-sway 5s ease-in-out infinite alternate; }
+.fd-beam.is-sway {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: fd-sway 5s ease-in-out infinite alternate;
+}
 
 .fd-flash {
   fill: #ffffff;
@@ -499,46 +499,13 @@
 }
 
 .fd-rune-ring {
-  transform-origin: 320px 120px;
+  transform-origin: 0 0;
   animation: fd-spin 60s linear infinite;
 }
 
-.fd-rune-ring circle {
-  fill: none;
-  stroke: #d5a84b;
-}
-
-.fd-rune-ring .is-rune { fill: #d5a84b; }
-
-.fd-column rect {
-  fill: #0d274b;
-  stroke: #d5a84b;
-  stroke-width: 1;
-}
-
-.fd-column rect.is-capital {
-  fill: #d5a84b;
-  stroke: none;
-}
-
-.fd-column line {
-  stroke: #071a35;
-  stroke-width: 1.5;
-}
-
-.fd-statue > rect {
-  fill: #0d274b;
-  stroke: #d5a84b;
-  stroke-width: 1;
-}
-
-.fd-statue > g > circle { fill: #16345e; }
-
-.fd-statue > g > path {
-  fill: none;
-  stroke: #16345e;
-  stroke-width: 7;
-  stroke-linecap: round;
+.fd-statue { opacity: .8; }
+.fd-bronze {
+  filter: grayscale(1) sepia(.7) brightness(1.7) drop-shadow(0 -1px .8px #fbc26e);
 }
 
 .fd-brazier {
@@ -560,7 +527,17 @@
   stroke-linecap: round;
 }
 
-.fd-judge-ink { fill: #9fb4c0; }
+.fd-judge-ink { fill: #021e33; stroke: #6592a8; stroke-width: .95; }
+.fd-judge-limb, .fd-judge-card path { stroke: #102b46; }
+
+.fd-judge { filter: drop-shadow(0 -1px .7px #99cef36b) drop-shadow(0 1px 2px #011124); }
+.fd-hall.is-school ~ .fd-judge, .fd-hall.is-academy ~ .fd-judge {
+  filter: drop-shadow(0 -1px .7px #ffda939c) drop-shadow(0 1px 2px #210e1d);
+}
+
+.fd-arena .gym-step .sport-glow {
+  filter: drop-shadow(0 0 3px currentColor);
+}
 
 .fd-judge-phone {
   fill: #6cd3d6;
@@ -573,6 +550,32 @@
 }
 
 .fd-hit .gym-fighter { animation: fd-flinch 0.55s ease-out; }
+
+/* La coppia interpola già l'appoggio e il busto insieme al polso. */
+.gym-pair .gym-step[data-interpolated] :is(.athlete-step, .athlete-torso, .athlete-free-arm, .athlete-twin-arm) {
+  transition: none;
+}
+
+.gym-pair .gym-step[data-interpolated] .athlete-step { transform: none; }
+
+.gym-step[data-interpolated] .fd-hit .gym-fighter {
+  transform-box: view-box;
+  transform-origin: calc(var(--actor-x) * 1px) 150px;
+  animation-name: fd-recoil;
+}
+
+.fd-sparks {
+  transform-origin: 0 0;
+  stroke: #ffe7a4;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  animation: fd-scatter ease-out forwards;
+}
+
+.fd-sparks path + path {
+  stroke: #fff;
+  stroke-width: .8;
+}
 
 /* End of the final: the winner jumps a few times, the loser sags, blade off. */
 .gym-pair .gym-fighter.is-cheer { animation: fd-cheer 0.5s ease-in-out 4; }
@@ -608,6 +611,8 @@ svg g.gym-clash {
 }
 
 .fd-oh {
+  transform-box: fill-box;
+  transform-origin: center;
   fill: #ffffff;
   paint-order: stroke;
   stroke: #021e33;
@@ -634,6 +639,10 @@ svg g.gym-clash {
   letter-spacing: 0.5px;
 }
 
+.fd-arena :is(.fd-oh, .fd-tech) {
+  filter: drop-shadow(0 1px 3px #010817) drop-shadow(0 0 4px #041226);
+}
+
 @keyframes final-duel-fade { from { opacity: 0; } }
 @keyframes fd-spin { to { transform: rotate(360deg); } }
 @keyframes fd-twinkle { 50% { opacity: 0.3; } }
@@ -645,6 +654,15 @@ svg g.gym-clash {
 @keyframes fd-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 @keyframes fd-camera { 0%, 92%, 100% { opacity: 0; } 94% { opacity: 0.9; } }
 @keyframes fd-flinch { 30% { transform: rotate(-8deg) translateX(-3px); } }
+@keyframes fd-recoil {
+  24% { transform: rotate(calc(-7deg * var(--facing))); }
+  66% { transform: rotate(calc(1deg * var(--facing))); }
+}
+@keyframes fd-scatter {
+  0% { transform: scale(.2); opacity: .8; }
+  42% { opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
 @keyframes fd-touch { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.2); } }
 @keyframes fd-oh {
   0% { opacity: 0; transform: translateY(6px) scale(0.7); }

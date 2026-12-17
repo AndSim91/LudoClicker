@@ -93,7 +93,7 @@ export function AthleteLight({ shape, ...props }: LightProps & {
   return (
     <>
       <DirectedLight {...props} line={shape.blade} off={shape.off} twoHands={shape.joined} />
-      {other && <SportLight kind="dual" x={other[0]} y={other[1]} angle={-30} color={props.color} off={shape.off} />}
+      {other && <SportLight kind="dual" x={other[0]} y={other[1]} angle={other[0] < x ? -30 : 30} color={props.color} off={shape.off} />}
     </>
   );
 }

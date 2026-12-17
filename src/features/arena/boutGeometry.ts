@@ -1,5 +1,5 @@
 import { attackWrist, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
-import type { BoutSide, BoutStage, BoutView, DroppedSaber } from "./boutChoreography";
+import type { BoutPosition, BoutSide, BoutStage, DroppedSaber } from "./boutChoreography";
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
 
 type Point = { x: number; y: number };
@@ -62,7 +62,7 @@ export function dropLayout(stage: BoutStage, profiles: PairProfiles, drop: Dropp
   return { x: x + steps[i], y: arm.y, bx, by, dx: drop.dx, floor: 149 - arm.y, spin };
 }
 
-export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutView): Layout {
+export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutPosition): Layout {
   const { action, steps, poses } = view;
   if (!action || action.kind === "feint") return { steps, tips: {} };
   const side = action.attacker;

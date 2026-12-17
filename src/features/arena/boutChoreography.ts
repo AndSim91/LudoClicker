@@ -74,7 +74,7 @@ type Action = { attacker: BoutSide; singleStaff?: boolean } & (
 );
 
 export type BoutEvent = { t: number } & (
-  | { type: "move"; ms: number; steps: [number, number]; recovery?: number; action?: Action; prepare?: BoutSide }
+  | { type: "move"; ms: number; steps: [number, number]; recovery?: number; action?: Action; prepare?: BoutSide; startedAt?: number }
   | { type: "pose"; side: BoutSide; pose: FighterPose }
   | { type: "effect"; effect: DistributiveOmit<BoutEffect, "id"> }
   | { type: "hit"; side: BoutSide }
@@ -104,6 +104,8 @@ export const canTurn = (recovery: number | undefined, ms: number) => !!recovery 
 /** What a bout looks like at a given moment. */
 export interface BoutView {
   action?: Action;
+  /** Partenza dell'ultimo passo. Nessuna catena di fotogrammi precedenti. */
+  origin?: BoutPosition & { startedAt?: number };
   prepare?: BoutSide;
   attacks: Record<BoutSide, number>;
   turns: number;
@@ -116,6 +118,8 @@ export interface BoutView {
   dropped?: DroppedSaber;
   nextId: number;
 }
+
+export type BoutPosition = Pick<BoutView, "action" | "steps" | "poses" | "effects">;
 
 export const startBoutView = (): BoutView => ({
   attacks: { a: 0, b: 0 },
@@ -135,6 +139,7 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
       const side = action?.attacker;
       return {
         ...view, action, prepare: event.prepare, recovery, steps, moveMs: ms, hit: undefined,
+        origin: { action: view.action, steps: view.steps, poses: view.poses, effects: view.effects, startedAt: event.startedAt },
         attacks: side ? { ...view.attacks, [side]: view.attacks[side] + 1 } : view.attacks,
         turns: view.turns + (canTurn(recovery, ms) ? 1 : 0),
         effects: view.effects.filter((effect) => effect.kind !== "clash"),

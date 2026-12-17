@@ -1,4 +1,5 @@
 import { armPath, athleteBody, atShoulder, type AthletePose } from "./athleteShape";
+import { LIGHT_LENGTH, STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
 
 /**
  * End-of-final stances for a stick athlete (see Fighter in GymPair.tsx): the
@@ -14,7 +15,21 @@ function stance(x: number, pose: Omit<AthletePose, "d">, torso = athleteBody(x, 
   return { ...pose, arms: pose.arms.map(atShoulder), d: `${torso} ${pose.arms.map(armPath).join(" ")}` };
 }
 
-export function bodyShape(body: FighterBody, x: number, f: 1 | -1): AthletePose {
+export function bodyShape(body: FighterBody, x: number, f: 1 | -1, special?: Specialty): AthletePose {
+  // Due else richiedono braccia aperte. Il bastone passa sopra la testa,
+  // altrimenti la seconda estremità coprirebbe il viso del vincitore.
+  if (body === "win-sky" && special === "dual") return bodyShape("win-v", x, f);
+  if (body === "win-sky" && special === "staff") {
+    const grip = f * STAFF_HAND_OFFSET;
+    return stance(x, {
+      head: [x, 95], stance: 10, joined: true, staffCenter: [x, 83],
+      arms: [
+        [[x, 109], [x + 11 * f, 95], [x + grip, 83]],
+        [[x, 109], [x - 11 * f, 95], [x - grip, 83]],
+      ],
+      blade: [x, 83, x + f * LIGHT_LENGTH.staff, 83],
+    });
+  }
   switch (body) {
     case "win-sky":
       return stance(x, {
@@ -32,7 +47,7 @@ export function bodyShape(body: FighterBody, x: number, f: 1 | -1): AthletePose 
           [[x, 108], [x + 9 * f, 97], [x + 14 * f, 85]],
           [[x, 108], [x - 9 * f, 97], [x - 14 * f, 85]],
         ],
-        blade: [x + 14 * f, 85, x + 30 * f, 50],
+        blade: [x + 14 * f, 85, x + (special === "staff" ? 14 : 30) * f, 50],
         fist: [x - 14 * f, 84],
       });
     case "win-fist":
@@ -40,9 +55,9 @@ export function bodyShape(body: FighterBody, x: number, f: 1 | -1): AthletePose 
         head: [x, 95], stance: 10,
         arms: [
           [[x, 108], [x - 5 * f, 94], [x - 4 * f, 80]],
-          [[x, 110], [x + 10 * f, 122]],
+          special === "staff" ? [[x, 110], [x + 11 * f, 116], [x + 16 * f, 113]] : [[x, 110], [x + 10 * f, 122]],
         ],
-        blade: [x + 10 * f, 122, x + 32 * f, 138],
+        blade: special === "staff" ? [x + 16 * f, 113, x + 16 * f, 81] : [x + 10 * f, 122, x + 32 * f, 138],
         fist: [x - 4 * f, 79],
       });
     case "lose-head":

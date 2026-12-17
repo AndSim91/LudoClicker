@@ -3,7 +3,7 @@ import "../../styles/athlete-motion.css";
 import { GymLayer } from "./GymLayers";
 import { boxAround } from "./gymBox";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R } from "./athleteShape";
+import { ATHLETE_HEAD_R, type Point } from "./athleteShape";
 import { AthleteFigure } from "./AthleteFigure";
 import { NOVICE, specialty, type Acrobatics, type AthleteProfile } from "./athleteMotion";
 import { AthleteLight } from "./AthleteLights";
@@ -24,6 +24,8 @@ export function Fighter({
   pose,
   delay = 0,
   tip: blade,
+  hand,
+  feet,
   targetY,
   declare = false,
   unarmed = false,
@@ -43,6 +45,8 @@ export function Fighter({
   delay?: number;
   /** Blade tip mid-cut (the Arena final); overrides the pose. */
   tip?: { x: number; y: number };
+  hand?: Point;
+  feet?: ReturnType<typeof POSES.fencingStep>;
   targetY?: number;
   /** Free hand raised: the touched athlete calls «OH!». */
   declare?: boolean;
@@ -61,10 +65,10 @@ export function Fighter({
   const offset = `${-delay}s`;
   const special = specialty(profile?.branch);
   const stancePose = pose ?? (guard.weapon && !blade ? "guard" : "attack");
-  const shape = body ? POSES.result(body, x, facing) : POSES.stance(x, facing, stancePose, {
-    form: profile?.form, special, tip: blade, targetY, unarmed, declare, singleStaff,
+  const shape = body ? POSES.result(body, x, facing, special) : POSES.stance(x, facing, stancePose, {
+    form: profile?.form, special, tip: blade, hand, targetY, unarmed, declare, singleStaff,
   });
-  const motion = profile?.form === 4 && !body && !unarmed && !declare && !blade ? accent : undefined;
+  const motion = profile?.form === 4 && !body && !unarmed && !declare && (!blade || hand) ? accent : undefined;
   const pair = special === "dual" && !body && !unarmed && !declare;
   const stance = body ? (shape.off ? " is-sad" : " is-cheer") : "";
   return (
@@ -72,7 +76,7 @@ export function Fighter({
       data-guard={stancePose === "guard" && !body && !unarmed && !declare && !motion && !blade && !turning ? guard.weapon : undefined}
       style={{ ...guardStyle(guard), "--actor-x": x, "--facing": facing, "--idle-delay": offset, animationDelay: motion ? "0s" : offset } as CSSProperties}>
       {profile ? (
-        <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} body={body} rolling={motion === "roll"}
+        <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} body={body} rolling={motion === "roll"} feet={feet}
           alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
       ) : (
         <>

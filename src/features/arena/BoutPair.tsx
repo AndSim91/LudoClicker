@@ -4,13 +4,20 @@ import { POSES } from "../people/athletePoses";
 import { NOVICE, specialty, type PairProfiles } from "../people/athleteMotion";
 import { SportLight, type Specialty } from "../people/AthleteLights";
 import { canTurn, CONTACT_MS, type BoutEffect, type BoutSide, type BoutStage, type BoutView } from "./boutChoreography";
-import { boutLayout, dropLayout } from "./boutGeometry";
+import { dropLayout } from "./boutGeometry";
+import { boutFrame } from "./boutFrame";
 
-function Effect({ effect, contact }: { effect: BoutEffect; contact?: { x: number; y: number } }) {
+function Effect({ effect, contact, tournament }: { effect: BoutEffect; contact?: { x: number; y: number }; tournament: boolean }) {
   switch (effect.kind) {
     case "clash":
       return contact && (
-        <g transform={`translate(${contact.x} ${contact.y})`}>
+        <g className={tournament ? "fd-contact" : undefined} transform={`translate(${contact.x} ${contact.y})`}>
+          {tournament && (
+            <g className="fd-sparks" style={{ animationDuration: `${CONTACT_MS}ms` }}>
+              <path d="M-3 -5l-4 -9M3 -4l7 -6M-6 1l-9 3M5 3l8 5M1 6l1 5" />
+              <path d="M-5 -3l-6 -3M2 -7l1 -9M7 -1l9 -2M-3 5l-4 5" />
+            </g>
+          )}
           <g className="gym-clash" style={{ animationDuration: `${CONTACT_MS}ms` }}>
             <path d="M0 -6.5 L1.5 -1.5 L6.5 0 L1.5 1.5 L0 6.5 L-1.5 1.5 L-6.5 0 L-1.5 -1.5 Z" />
           </g>
@@ -65,14 +72,17 @@ export function BoutPair({
   sabers,
   techniqueNames = true,
   profiles = [NOVICE, NOVICE],
+  progress,
 }: {
   view: BoutView;
   stage: BoutStage;
   sabers: Record<BoutSide, string>;
   techniqueNames?: boolean;
   profiles?: PairProfiles;
+  progress?: number;
 }) {
-  const { steps, tips, contact } = boutLayout(stage, profiles, view);
+  const { steps, tips, hands, feet, trails, contact } = boutFrame(stage, profiles, view, progress);
+  const tournament = progress !== undefined;
   const locked = view.effects.some((e) => e.kind === "clash") || (view.action && view.poses[view.action.attacker].sweep === 1);
   const fighter = (side: BoutSide) => {
     const pose = view.poses[side];
@@ -80,14 +90,16 @@ export function BoutPair({
     const step = steps[index];
     const x = side === "a" ? stage.left : stage.right;
     const waiting = view.action && view.action.kind !== "cross" && view.action.attacker !== side;
-    const scripted = pose.angle !== undefined || pose.sweep !== undefined;
+    const scripted = !!hands?.[side] || pose.angle !== undefined || pose.sweep !== undefined;
     const preparing = view.prepare === side && specialty(profiles[index].branch) === "dual";
     const atRest = !view.action && !view.recovery;
     const phase = preparing ? "prepare" : atRest ? "idle" : "engaged";
     return (
       <g className="gym-step" data-contact={locked || undefined} data-scripted={scripted || undefined}
-        style={{ transform: `translateX(${step}px)`, "--step": step, transition: locked ? "none" : undefined } as CSSProperties}>
+        data-interpolated={tournament || undefined}
+        style={{ transform: `translateX(${step}px)`, "--step": step, transition: locked || tournament ? "none" : undefined } as CSSProperties}>
         <ellipse cx={x} cy="150" rx="19" ry="2.4" fill="#060911" opacity=".52" />
+        {trails?.[side] && <path d={trails[side]} fill={sabers[side]} opacity=".22" />}
         <g className={view.hit === side ? "fd-hit" : undefined}>
           <Fighter
             x={x}
@@ -97,6 +109,8 @@ export function BoutPair({
             accent={POSES.recovery(view.recovery ?? 0, view.moveMs)}
             pose={waiting || atRest ? "guard" : pose.pose}
             tip={tips[side]}
+            hand={hands?.[side]}
+            feet={tournament ? feet?.[side] ?? POSES.fencingStep(0, 0) : undefined}
             targetY={view.action?.kind === "finish" && view.action.attacker === side ? view.action.y : undefined}
             guard={POSES.readyGuard(profiles[index], view.attacks[side], phase)}
             singleStaff={view.action?.attacker === side && view.action.singleStaff}
@@ -117,7 +131,7 @@ export function BoutPair({
       {fighter("b")}
       {view.dropped ? <Dropped saber={dropLayout(stage, profiles, view.dropped)} color={sabers[view.dropped.side]}
         special={specialty(profiles[view.dropped.side === "a" ? 0 : 1].branch)} /> : null}
-      {view.effects.map((effect) => (techniqueNames || effect.kind !== "tech" ? <Effect key={effect.id} effect={effect} contact={contact} /> : null))}
+      {view.effects.map((effect) => (techniqueNames || effect.kind !== "tech" ? <Effect key={effect.id} effect={effect} contact={contact} tournament={tournament} /> : null))}
     </>
   );
 }

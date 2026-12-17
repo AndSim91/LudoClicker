@@ -6,16 +6,22 @@ import { motionReduced } from "../../shared/motion";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { FinalArena } from "./FinalArena";
 import { formsOf, getDuelScript, getOwnedFinal, type DuelScript, type DuelSide } from "./finalDuel";
-import { athleteProfile } from "../people/athleteMotion";
+import { practiceProfile } from "../people/athleteMotion";
+import { trainingBlade } from "../people/athleteEquipment";
+import { playBout } from "../arena/playBout";
 import { FinalDuelBoard } from "./FinalDuelBoard";
 import { FinalDuelReport } from "./FinalDuelReport";
 import { applyEvent, buildTimeline, endView, startView, type DuelSheets } from "./finalDuelTimeline";
 import { FinalServizioPhone } from "./FinalServizioPhone";
 import { participantName } from "./tournamentPresentation";
 
-function finalistProfile(athlete: TournamentParticipant) {
-  const profile = athleteProfile(formsOf(athlete), athlete.ownedContactId ?? athlete.id, undefined, undefined, athlete.rarity);
-  return { ...profile, branch: athlete.weapon ?? profile.branch };
+function finalistKit(athlete: TournamentParticipant) {
+  const id = athlete.ownedContactId ?? athlete.id;
+  const profile = practiceProfile(formsOf(athlete), id, undefined, athlete.weapon ? [athlete.weapon] : [], athlete.rarity);
+  return {
+    profile: { ...profile, branch: athlete.weapon ?? profile.branch },
+    blade: trainingBlade(profile.uniform, athlete.rarity, id),
+  };
 }
 
 /**
@@ -28,8 +34,7 @@ function usePlayback(script: DuelScript, sheets: DuelSheets) {
   useEffect(() => {
     if (!animate) return undefined;
     const { events } = buildTimeline(script, sheets, Math.random);
-    const timers = events.map((event) => window.setTimeout(() => dispatch(event), event.t));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    return playBout(events, dispatch);
   }, [animate, script, sheets]);
   return animate ? view : undefined;
 }
@@ -84,7 +89,9 @@ export function FinalDuelLayer({
     getStyleJudgeCount(result.level, "final"),
   );
   const bestOf = Math.max(match.arenaScoreA, match.arenaScoreB) * 2 - 1;
-  const sabers: Record<DuelSide, string> = { a: `var(--blade-${a.rarity})`, b: `var(--blade-${b.rarity})` };
+  const left = finalistKit(a);
+  const right = finalistKit(b);
+  const sabers: Record<DuelSide, string> = { a: left.blade, b: right.blade };
 
   return (
     <div className="final-duel-layer" role="dialog" aria-modal="true" aria-labelledby="final-duel-title">
@@ -106,7 +113,7 @@ export function FinalDuelLayer({
             ) : (
               <div className={`fd-arena-frame${view.fighting ? " is-fighting" : ""}`}>
                 <FinalArena level={result.level} view={view} judges={judges} sabers={sabers}
-                  profiles={[finalistProfile(a), finalistProfile(b)]} />
+                  profiles={[left.profile, right.profile]} />
               </div>
             )}
           </div>

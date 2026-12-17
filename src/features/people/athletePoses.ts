@@ -3,6 +3,7 @@ import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } f
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
+import { bladeSweep } from "./bladeSweep";
 import { raiseBlade } from "./raiseBlade";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
@@ -44,6 +45,20 @@ function carry(x: number, facing: Facing) {
 function practice(x: number) {
   const { head, blade } = athletePose(x, 1, "guard");
   return { head, hand: [blade[0], blade[1]] as [number, number] };
+}
+
+/** Avanza per primo il piede sul lato dello spostamento. L'altro fa da
+ * perno e poi si richiama. Il peso è la frazione di strada già percorsa. */
+function fencingStep(distance: number, weight: number) {
+  const steps = Math.max(1, Math.ceil(Math.abs(distance) / 23));
+  const travel = distance / steps;
+  const phase = weight * steps % 1;
+  return (side: number) => {
+    const first = travel * side > 0;
+    const p = Math.min(1, Math.max(0, (phase - (first ? 0 : .42)) / .58));
+    const lift = Math.sin(p * Math.PI) * Math.min(1, Math.abs(travel) / 9);
+    return { shift: travel * (p * p * (3 - 2 * p) - phase), lift };
+  };
 }
 
 /** Il bastone oscilla più lentamente intorno alla presa. Le doppie preparano
@@ -133,6 +148,8 @@ export const POSES = {
   typeAtDesk,
   workAtDesk,
   stance: athletePose,
+  bladeSweep,
+  fencingStep,
   halfLunge,
   raiseBlade,
   readyGuard,

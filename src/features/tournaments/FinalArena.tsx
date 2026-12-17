@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { BoutPair } from "../arena/BoutPair";
+import { TournamentBout } from "../arena/TournamentBout";
 import type { TournamentLevel } from "../../game/types";
 import type { DuelSide } from "./finalDuel";
 import { FinalArenaBackdrop } from "./FinalArenaBackdrop";
@@ -14,10 +14,13 @@ const CARD_MS = 1_600;
 
 const STAGE = { left: DUEL_LEFT, right: DUEL_RIGHT };
 
-const JUDGE_SPOTS: Record<number, [number, number][]> = {
-  1: [[96, 216]],
-  2: [[96, 216], [544, 216]],
-  4: [[96, 216], [196, 198], [444, 198], [544, 216]],
+// Si scala l'intera figura rispetto ai piedi, compresi telefono e cartellino.
+const near = { y: 222, scale: 1.26 };
+const far = { y: 198, scale: 1.09 };
+const JUDGE_SPOTS: Record<number, [number, typeof near][]> = {
+  1: [[94, near]],
+  2: [[94, near], [546, near]],
+  4: [[62, near], [125, far], [515, far], [578, near]],
 };
 
 /**
@@ -25,13 +28,15 @@ const JUDGE_SPOTS: Record<number, [number, number][]> = {
  * towards the Arena. After every point he writes on the phone (concept J3); the
  * chequered card goes up on a penalty. Drawn in gym units, feet on the spot.
  */
-function Judge({ x, y, carding, checker, reading }: { x: number; y: number; carding: number; checker: string; reading: boolean }) {
+function Judge({ x, row, carding, checker, reading }: { x: number; row: typeof near; carding: number; checker: string; reading: boolean }) {
   const f = x < 320 ? 1 : -1;
+  const { y, scale } = row;
   const cardUp = useBriefFlag(carding, 0, CARD_MS);
   const shape = judgeShape("phone", "standing", 0, f, reading && !cardUp);
   const [sx, sy] = shape.shoulder;
   return (
-    <g className="fd-judge" transform={`translate(${x} ${y}) scale(.8) translate(0 -164)`}>
+    <g className="fd-judge" transform={`translate(${x} ${y}) scale(${scale}) translate(0 -150)`}>
+      <ellipse cy="150" rx="16" ry="2.4" fill="#020a1b" opacity=".65" />
       <JudgeFigure shape={shape} prefix="fd-judge" reading={reading && !cardUp} cardArm={!cardUp} />
       {cardUp ? (
         <g key={carding} className="fd-judge-card">
@@ -69,15 +74,15 @@ export function FinalArena({
         </pattern>
       </defs>
       <FinalArenaBackdrop level={level} />
-      {(JUDGE_SPOTS[judges] ?? JUDGE_SPOTS[2]).map(([x, y]) => (
-        <Judge key={x} x={x} y={y} carding={view.carding} checker={checker} reading={reading} />
+      {(JUDGE_SPOTS[judges] ?? JUDGE_SPOTS[2]).map(([x, row]) => (
+        <Judge key={x} x={x} row={row} carding={view.carding} checker={checker} reading={reading} />
       ))}
       <g
         className={view.fighting ? "gym-pair is-sparring" : "gym-pair"}
-        transform="translate(-112 33) scale(1.35)"
+        transform="translate(320 243) scale(1.65) translate(-320 -150)"
         style={{ "--gym-move": `${view.moveMs}ms` } as CSSProperties}
       >
-        <BoutPair view={view} stage={STAGE} sabers={sabers} profiles={profiles} />
+        <TournamentBout view={view} stage={STAGE} sabers={sabers} profiles={profiles} />
       </g>
     </svg>
   );
