@@ -2969,8 +2969,12 @@ mostra i messaggi non letti.
 
 I numeri del gioco vengono nascosti in elementi plausibili:
 
-- Contatti da contattare: contatore **Contatti** nella barra del titolo e riga
-  Contatti sotto le cartelle (apre la composizione);
+- Il contatore **Contatti** nella barra del titolo include anche la bozza in
+  corso. La voce **Contatti** sotto le cartelle apre la coda delle prossime
+  email. Un clic sul nome porta il destinatario in cima senza far scorrere
+  la finestra. Le scelte precedenti scalano di un posto e mantengono la
+  precedenza sulle priorità automatiche. Quando si apre la sua bozza, il
+  destinatario esce dalla lista e non si può più spostare.
 - Esiti in attesa: prove prenotate e notifiche nella colonna La mia giornata;
 - Euro disponibili: contatore **Fondi** nella barra del titolo, seguito da
   **Al mese** con le entrate mensili (il dettaglio al passaggio del mouse);

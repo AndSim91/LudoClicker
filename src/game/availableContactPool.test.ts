@@ -33,7 +33,7 @@ describe("available contact pool", () => {
     expect(getCurrentSchoolContactCount(state)).toBe(base.contacts.length + 1_000);
   });
 
-  it("never pools legendary or special contacts", () => {
+  it("keeps legendary contacts and manual email choices even beyond the limit", () => {
     const state = withContacts(LIMIT + 10);
     const legendary: Contact = {
       ...materialAvailable(state)[0],
@@ -46,12 +46,14 @@ describe("available contact pool", () => {
       id: `late-${index}`,
     }));
 
+    const chosen: Contact = { ...extra[0], id: "chosen", rarity: "common", prioritizedForEmail: 2 };
     const pooled = poolExcessAvailableContacts({
       ...state,
-      contacts: [...state.contacts, ...extra, legendary],
+      contacts: [...state.contacts, ...extra, legendary, chosen],
     });
 
     expect(pooled.contacts.some((contact) => contact.id === "legendary-late")).toBe(true);
+    expect(pooled.contacts).toContain(chosen);
     expect(pooled.contacts.some((contact) => contact.id.startsWith("late-"))).toBe(false);
   });
 

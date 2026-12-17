@@ -7,7 +7,7 @@ import { ContactPriorityDialog } from "./ContactPriorityDialog";
 afterEach(() => cleanup());
 
 describe("ContactPriorityDialog", () => {
-  it("uses rarity colors for the draft, next recipient and waiting contacts", () => {
+  it("hides the current draft and uses rarity colors for the entire queue", () => {
     const state = createInitialState(1_000);
     const [writing, next, waiting] = state.contacts;
     state.contacts = [
@@ -25,7 +25,7 @@ describe("ContactPriorityDialog", () => {
 
     render(<ContactPriorityDialog state={state} onPrioritize={vi.fn()} onClose={vi.fn()} />);
 
-    expect(screen.getByText("Giulia Neri")).toHaveClass("rarity-name", "rarity-rare");
+    expect(screen.queryByText("Giulia Neri")).not.toBeInTheDocument();
     expect(screen.getByText("Silvio Longo")).toHaveClass("rarity-name", "rarity-ultra-rare");
     expect(screen.getByText("Ultra Raro")).toHaveClass("rarity-name", "rarity-ultra-rare");
     expect(screen.getByText("Marco Palena")).toHaveClass("rarity-name", "rarity-secret-legendary");
@@ -58,16 +58,35 @@ describe("ContactPriorityDialog", () => {
     expect(onPrioritize).toHaveBeenCalledWith(chosen!.id);
   });
 
-  it("moves the chosen recipient to the top without changing the order of the stored contacts", () => {
+  it("moves clicked names to the front while the scroll position and focused row stay put", () => {
     const initial = createInitialState(1_000);
-    const last = initial.contacts.at(-1)!;
-    const chosen = setContactEmailPriority(initial, last.id);
-    render(<ContactPriorityDialog state={chosen} onPrioritize={vi.fn()} onClose={vi.fn()} />);
+    const [a, b] = initial.contacts.slice(-2);
+    const onPrioritize = vi.fn();
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <ContactPriorityDialog state={initial} onPrioritize={onPrioritize} onClose={onClose} />,
+    );
+    const dialog = screen.getByRole("dialog");
+    dialog.scrollTop = 120;
+    const lastRow = screen.getAllByRole("listitem").at(-1)!;
+    const button = lastRow.querySelector("button")!;
+    button.focus();
+
+    let state = initial;
+    for (const contact of [b, a]) {
+      fireEvent.click(lastRow.querySelector("strong")!);
+      expect(onPrioritize).toHaveBeenLastCalledWith(contact.id);
+      state = setContactEmailPriority(state, contact.id);
+      rerender(<ContactPriorityDialog state={state} onPrioritize={onPrioritize} onClose={onClose} />);
+      expect(dialog.scrollTop).toBe(120);
+      expect(button).toHaveFocus();
+    }
+
     const rows = screen.getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent(`${last.firstName} ${last.lastName}`);
+    expect(rows[0]).toHaveTextContent(`${a.firstName} ${a.lastName}`);
     expect(rows[0]).toHaveTextContent("Prossima email");
-    expect(rows[1]).toHaveTextContent(initial.contacts[1].firstName);
-    expect(chosen.contacts.at(-1)?.id).toBe(last.id);
+    expect(rows[1]).toHaveTextContent(`${b.firstName} ${b.lastName}`);
+    expect(state.contacts.map((contact) => contact.id)).toEqual(initial.contacts.map((contact) => contact.id));
   });
 
   it("closes with Escape", () => {

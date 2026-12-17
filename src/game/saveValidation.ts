@@ -419,6 +419,8 @@ export function isValidGameState(value: unknown): value is GameState {
       ) &&
       isUniqueFormIdList(contact.forms) &&
       (contact.favorite === undefined || typeof contact.favorite === "boolean") &&
+      (contact.prioritizedForEmail === undefined || typeof contact.prioritizedForEmail === "boolean" ||
+        isNonNegativeSafeInteger(contact.prioritizedForEmail)) &&
       (contact.trialRetryUsed === undefined || typeof contact.trialRetryUsed === "boolean") &&
       (contact.lastAgonistCourseYear === undefined ||
         (Number.isSafeInteger(contact.lastAgonistCourseYear) && contact.lastAgonistCourseYear >= 0)) &&

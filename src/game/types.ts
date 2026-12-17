@@ -84,8 +84,8 @@ export interface Contact {
   agonistCourseStyleBonus?: number;
   enrolledMonth?: number;
   favorite?: boolean;
-  /** Scelto dal giocatore: la prossima email va a lui, prima della priorità automatica. */
-  prioritizedForEmail?: boolean;
+  /** Le scelte più recenti hanno un numero maggiore. Nei vecchi salvataggi era un flag. */
+  prioritizedForEmail?: number | boolean;
   /** Un contatto ordinario può ricevere al massimo una seconda prova. */
   trialRetryUsed?: boolean;
 }

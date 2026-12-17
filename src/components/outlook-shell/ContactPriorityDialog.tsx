@@ -1,15 +1,25 @@
 import { useEffect, useRef } from "react";
 import { PersonName } from "../../features/people/PersonPresentation";
-import { getNextEmailContact } from "../../game/emailFlow";
+import { getEmailQueue } from "../../game/contactEmailPriority";
 import type { Contact, GameState } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
 
-/**
- * La lista dei contatti da contattare: «Contatti» nella Posta non è più
- * una scorciatoia per il compositore ma apre questa lista, dove si sceglie
- * chi riceve la prossima email. Il contatto scelto va in cima alla coda e
- * resta lì finché la sua email non parte.
- */
+function ContactLabel({ contact }: { contact: Contact }) {
+  const secret = Boolean(contact.secretLegendaryId);
+  return (
+    <span className="contact-priority-name">
+      <PersonName
+        displayName={`${contact.firstName} ${contact.lastName}`}
+        rarity={contact.rarity}
+        secretLegendary={secret}
+      />
+      <small className={`rarity-name ${getRarityClassName(contact.rarity, secret)}`}>
+        {getPresentedRarityLabel(contact.rarity, secret)}
+      </small>
+    </span>
+  );
+}
+
 export function ContactPriorityDialog({
   state,
   onPrioritize,
@@ -20,10 +30,9 @@ export function ContactPriorityDialog({
   onClose: () => void;
 }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -36,13 +45,7 @@ export function ContactPriorityDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const waiting: Contact[] = state.contacts.filter(
-    (contact) => contact.status === "available",
-  );
-  const writing = state.contacts.find((contact) => contact.status === "writing");
-  const next = getNextEmailContact(state);
-  const nextIndex = waiting.findIndex((contact) => contact.id === next?.id);
-  if (nextIndex > 0) waiting.unshift(...waiting.splice(nextIndex, 1));
+  const waiting = getEmailQueue(state);
 
   return (
     <div
@@ -52,7 +55,6 @@ export function ContactPriorityDialog({
       }}
     >
       <section
-        ref={dialogRef}
         className="contact-priority-dialog"
         role="dialog"
         aria-modal="true"
@@ -69,16 +71,6 @@ export function ContactPriorityDialog({
         </header>
 
         <div className="contact-priority-content">
-          {writing ? (
-            <p className="contact-priority-writing">
-              In scrittura ora:{" "}
-              <PersonName
-                displayName={`${writing.firstName} ${writing.lastName}`}
-                rarity={writing.rarity}
-                secretLegendary={Boolean(writing.secretLegendaryId)}
-              />
-            </p>
-          ) : null}
           {waiting.length === 0 ? (
             <p>
               Nessun contatto in attesa. Le prossime fonti arrivano dalle attività esterne.
@@ -86,38 +78,29 @@ export function ContactPriorityDialog({
           ) : (
             <>
               <p>
-                Il primo della lista riceverà la prossima email. La bozza attuale resta invariata.
+                Clicca su un nome per portarlo in cima alla coda. La bozza in corso resta invariata.
               </p>
               <ul>
-                {waiting.map((contact) => {
-                  const isNext = next?.id === contact.id;
-                  const secret = Boolean(contact.secretLegendaryId);
-                  return (
-                    <li key={contact.id} aria-current={isNext ? "true" : undefined}>
-                      <span className="contact-priority-name">
-                        <PersonName
-                          displayName={`${contact.firstName} ${contact.lastName}`}
-                          rarity={contact.rarity}
-                          secretLegendary={secret}
-                        />
-                        <small className={`rarity-name ${getRarityClassName(contact.rarity, secret)}`}>
-                          {getPresentedRarityLabel(contact.rarity, secret)}
-                        </small>
-                      </span>
-                      {isNext ? (
+                {/* Il posto resta fermo durante il riordino, anche per il focus da tastiera. */}
+                {waiting.map((contact, index) => (
+                  <li key={index} aria-current={index === 0 ? "true" : undefined}>
+                    {index === 0 ? (
+                      <div className="contact-priority-row" aria-live="polite" aria-atomic="true">
+                        <ContactLabel contact={contact} />
                         <span className="contact-priority-next">Prossima email</span>
-                      ) : (
-                        <button type="button" onClick={() => {
-                          onPrioritize(contact.id);
-                          closeButtonRef.current?.focus();
-                          if (dialogRef.current) dialogRef.current.scrollTop = 0;
-                        }}>
-                          Metti per primo
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="contact-priority-row"
+                        onClick={() => onPrioritize(contact.id)}
+                      >
+                        <ContactLabel contact={contact} />
+                        <span className="contact-priority-action">Metti per primo</span>
+                      </button>
+                    )}
+                  </li>
+                ))}
               </ul>
             </>
           )}

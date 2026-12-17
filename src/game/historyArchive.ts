@@ -111,6 +111,7 @@ function isPoolable(contact: Contact): contact is Contact & {
   rarity: AvailableContactPoolEntry["rarity"];
 } {
   return contact.status === "available" &&
+    !contact.prioritizedForEmail &&
     contact.rarity !== "legendary" &&
     !contact.specialProfileId &&
     !contact.secretLegendaryId &&

@@ -547,6 +547,7 @@
   width: min(480px, 100%);
   max-height: min(80vh, 640px);
   overflow: auto;
+  overflow-anchor: none;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface);
@@ -582,10 +583,6 @@
   line-height: 1.45;
 }
 
-.contact-priority-writing {
-  color: var(--ink);
-}
-
 .contact-priority-content ul {
   margin: 0;
   padding: 0;
@@ -593,12 +590,18 @@
 }
 
 .contact-priority-content li {
+  border-top: 1px solid var(--line);
+}
+
+.contact-priority-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  text-align: left;
+  background: transparent;
 }
 
 .contact-priority-name {
@@ -606,6 +609,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .contact-priority-name small {
@@ -619,7 +623,13 @@
   font-weight: 600;
 }
 
-.contact-priority-dialog button {
+button.contact-priority-row,
+.contact-priority-dialog header button {
+  cursor: pointer;
+}
+
+.contact-priority-dialog header button,
+.contact-priority-action {
   flex-shrink: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
@@ -627,12 +637,16 @@
   color: var(--ink);
   padding: 7px 10px;
   font-size: 13px;
-  cursor: pointer;
 }
 
-.contact-priority-dialog button:hover {
+.contact-priority-dialog header button:hover,
+.contact-priority-row:hover .contact-priority-action {
   color: var(--blue-700);
   border-color: currentColor;
+}
+
+button.contact-priority-row:hover strong {
+  text-decoration: underline;
 }
 
 .contact-priority-content li[aria-current] {

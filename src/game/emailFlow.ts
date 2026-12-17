@@ -8,10 +8,10 @@ import { getTrialDurationMs, getUpgradeEffectTotal } from "../content/upgrades";
 import { getEmailBookingChance } from "./formulas";
 import { GAME_CONFIG } from "./config";
 import { createCampaign } from "./campaignContent";
+import { getNextEmailContact } from "./contactEmailPriority";
 import { ANDREA_SIMONAZZI_ID, materializePooledContact } from "./contacts";
 import { makeGameId } from "./ids";
 import { indexById, replaceById } from "./replaceById";
-import { getFirstAvailableContactIndex } from "./runtimeIndexes";
 import { nextRandom, randomBetween } from "./random";
 import { addMessage } from "./stateUpdates";
 import { selectActiveEmail } from "./selectors";
@@ -33,27 +33,7 @@ function isTutorialAndrea(state: GameState, contactId: string): boolean {
       ANDREA_SIMONAZZI_ID;
 }
 
-/**
- * Spinta verso il Consiglio (10/10): in the first school, until 8
- * collaborators, A.N.D.E.R. puts Ultra Rari and Leggendari on top of the mail.
- */
-function findPriorityContact(state: GameState) {
-  if (state.network.schoolCount > 0 || state.collaborators.length >= 8) return undefined;
-  return state.contacts.find((contact) => contact.status === "available" &&
-    (contact.rarity === "ultra-rare" || contact.rarity === "legendary"));
-}
-
-/**
- * Chi riceve la prossima email: prima la scelta del giocatore, poi la
- * priorità automatica (ultra-rari e leggendari nella prima scuola), poi
- * il primo contatto disponibile in coda.
- */
-export function getNextEmailContact(state: GameState) {
-  return state.contacts.find(
-    (contact) => contact.status === "available" && contact.prioritizedForEmail,
-  ) ?? findPriorityContact(state) ??
-    state.contacts[getFirstAvailableContactIndex(state.contacts)];
-}
+export { getNextEmailContact };
 
 export function startNextCampaign(currentState: GameState, now: number): GameState {
   if (selectActiveEmail(currentState)) return currentState;
@@ -100,7 +80,7 @@ export function startNextCampaign(currentState: GameState, now: number): GameSta
     contacts: replaceById(state.contacts, nextContact.id, (contact) => ({
       ...contact,
       status: "writing",
-      // La priorità scelta si consuma con la email: la prossima volta tocca alla coda.
+      // Solo questo destinatario esce dalla coda quando si apre la sua bozza.
       prioritizedForEmail: false,
     })),
     emails: [...state.emails, email],
