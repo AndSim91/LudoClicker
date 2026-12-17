@@ -84,13 +84,14 @@ const THUMBS: Record<Thumb, ReactNode> = {
   ),
   social: (
     <>
-      <rect className="scene-fill scene-wave-line" x="80" y="14" width="40" height="76" rx="7" />
-      <circle className="scene-gold" cx="100" cy="38" r="8" />
-      <rect className="scene-foam" x="90" y="56" width="20" height="5" rx="2" />
-      <circle className="scene-heart" cx="128" cy="20" r="5" />
-      <path className="scene-heart" d="M60 54c-3-4-9-1-6 4l6 5 6-5c3-5-3-8-6-4z" />
-      <path className="scene-heart" d="M140 64c-3-4-9-1-6 4l6 5 6-5c3-5-3-8-6-4z" />
-      <path className="scene-fill" d="M0 100q50-10 100 0t100 0v20H0z" />
+      <rect className="scene-fill scene-wave-line" x="23" y="29" width="88" height="58" rx="5" />
+      <path className="scene-wave-line" d="M67 87v12M44 99h46M47 70l40-29" />
+      <path className="scene-gold-line" d="M47 41l40 29" />
+      <circle className="scene-gold" cx="67" cy="55" r="4" />
+      <circle className="scene-wave-line" cx="145" cy="57" r="32" fill="none" />
+      <rect className="scene-fill scene-wave-line" x="130" y="32" width="30" height="50" rx="5" />
+      <path className="scene-foam" d="M140 49l13 8-13 8Z" />
+      <path className="scene-heart" d="M171 26c-6-9-15 0-8 6l8 7 8-7c7-6-2-15-8-6Z" />
     </>
   ),
   gadget: (

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef, type RefObject } from "react";
 import { playScene } from "../sceneMotion";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { bindTypingPose } from "../applyTypingPose";
@@ -50,17 +50,43 @@ function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
   };
 }
 
-// Il ciclo grafico è indipendente dai salvataggi e dalla velocità di invio delle email.
-export const EditorialScene = memo(function EditorialScene({ active, social }: { active: boolean; social: boolean }) {
+// La finestra del primo post può coprire lo stesso ufficio ancora aperto.
+// Isoliamo i riferimenti SVG dopo aver collegato i gesti ai nodi della scena.
+function isolatePost(root: SVGSVGElement) {
+  const originals = new Map<Attr, string>();
+  for (const element of root.querySelectorAll("*")) {
+    for (const attr of element.attributes) {
+      if (attr.name === "id" ? attr.value.startsWith("rd-") : attr.value.includes("#rd-")) {
+        originals.set(attr, attr.value);
+        attr.value = attr.value.replace("rd-", "post-rd-");
+      }
+    }
+  }
+  return () => originals.forEach((value, attr) => { attr.value = value; });
+}
+
+type OfficeProps = { active: boolean; social: boolean; frameRef?: RefObject<ShowFrame | null> };
+
+// Il settore si ripete in autonomia. Il filmato pilota gli stessi gesti con il suo orologio.
+export const EditorialScene = memo(function EditorialScene({ active, social, frameRef }: OfficeProps) {
   const ref = useRef<SVGSVGElement>(null);
   const clipRef = useRef<ShowFrame>(null);
   const clock = useRef({ social, time: social ? 0 : 0.56 });
   useLayoutEffect(() => {
     if (clock.current.social !== social) clock.current = { social, time: social ? 0 : 0.56 };
     const progress = clock.current;
-    const draw = bindEditorialScene(ref.current!, social ? clipRef.current : null);
+    const root = ref.current!;
+    const draw = bindEditorialScene(root, social ? clipRef.current : null);
+    if (frameRef) {
+      const restore = isolatePost(root);
+      frameRef.current = draw;
+      return () => {
+        frameRef.current = null;
+        restore();
+      };
+    }
     return playScene(active, progress, draw, social ? 8.06 : 2.94);
-  }, [active, social]);
+  }, [active, social, frameRef]);
   return (
     <svg className={social ? "editorial-scene is-social" : "editorial-scene"} ref={ref} viewBox="0 0 1200 316" aria-hidden="true">
       <OfficeSetting />

@@ -77,7 +77,7 @@ function MomentArt({ content, finished }: { content: TimedContent; finished: boo
     );
   }
   if (content.kind === "chronicles") return <ChroniclesArt />;
-  if (content.kind === "social") return <SocialArt followers={content.followers} />;
+  if (content.kind === "social") return <SocialArt followers={content.followers} finished={finished} />;
   if (content.kind === "gadget") return <GadgetArt />;
   if (content.kind === "tappa") return <TappaOneArt still={motionReduced()} />;
   if (content.kind === "superba") return <SuperbaArt city={content.city} fameLabel={content.fameLabel} />;

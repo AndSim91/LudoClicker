@@ -5899,13 +5899,13 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   `SuperbaArt.tsx`, `SUPERBA_MOMENT` in `moments.ts`; testi in `SUPERBA_COPY`
   (`reptileUnlock.ts`), usati anche dal messaggio. Dalla v95 i salvataggi che
   sono già Superba la segnano come vista;
-- **la Redazione diventa Social** (dal 06/10, concept S1 «Il telefono»): al
-  15° collaboratore, prima del tutorial del Social. Un telefono sale dal mare e
-  si accende sul profilo dell'Ordine (lo stemma d'oro del gioco), il contatore
-  corre da 0 ai follower dello sblocco (pari alla Fama), salgono i cuori e
-  spunta un «+1». Testi: «15 collaboratori» / «La Redazione diventa Social» /
-  «La scuola sbarca online. Follower, sponsor e qualche balletto.» In Outlook
-  l'icona è il megafono. Codice: `SocialArt.tsx`, `SOCIAL_MOMENT`;
+- **La Redazione diventa Social** (17/12/2026). Al 15° collaboratore, prima
+  del tutorial, l'ufficio di Genova diventa uno studio. La regia segue il
+  primo video di un duello dal montaggio sul monitor alla pubblicazione
+  sul telefono. Il contatore sale fino ai follower effettivi della scuola
+  anche nelle repliche della LudoWiki. Dura 6,5 secondi. Con «Riduci
+  animazioni» il post è già pubblicato e il totale è visibile. In Outlook
+  rimane l'avviso con il megafono (`SocialArt.tsx`, `EditorialScene.tsx`).
 - **apre il Laboratorio Gadget** (dal 06/10, concept G2 «Il progetto sul
   banco»): alla prima vittoria nella Champion's Arena, subito dopo la scena
   della vittoria e prima del tutorial del Laboratorio. Su un foglio da progetto
