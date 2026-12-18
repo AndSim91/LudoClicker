@@ -1,4 +1,5 @@
 import { BRANCH_FORM_IDS, getFormDefinition } from "../../content/forms";
+import type { AthleteGender, HairStyle } from "../../content/athleteLooks";
 import type { GymRarity } from "../../content/gymStages";
 import { getAthleteWeapon } from "../../game/athleteStats";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
@@ -12,7 +13,8 @@ export interface AthleteProfile {
   uniform: AthleteUniform;
   form: MotionForm;
   branch?: FormBranch;
-  gender?: "male" | "female";
+  gender?: AthleteGender;
+  hair?: HairStyle;
 }
 export type PairProfiles = [AthleteProfile, AthleteProfile];
 export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };

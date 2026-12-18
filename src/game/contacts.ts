@@ -1,5 +1,6 @@
 import { getAthleteBaseBonus, getAthleteGeneticsMultiplier } from "./reputation";
 import { getUpgradeEffectTotal } from "../content/upgrades";
+import { prospectGender } from "./athleteAppearance";
 import { createRandomProspect } from "../content/prospectDirectory";
 import { createLegendaryEmailAddress } from "../content/emailAddresses";
 import { PERSON_RARITIES } from "../content/rarities";
@@ -311,6 +312,7 @@ export function createInitialContacts(
     return {
       id: makeGameId("contact", now, index),
       firstName,
+      gender: prospectGender(firstName),
       lastName,
       email,
       source: "tutorial" as const,
@@ -437,6 +439,7 @@ export function createAcquiredContacts(
       ...returningContact,
       id,
       firstName: returningContact?.firstName ?? firstName,
+      gender: returningContact?.gender ?? prospectGender(returningContact?.firstName ?? firstName),
       lastName: returningContact?.lastName ?? lastName,
       email: specialProfile ? email : returningContact?.email ?? email,
       source,
@@ -507,6 +510,7 @@ export function materializePooledContact(
   const contact: Contact = {
     id: makeGameId("contact", now, `pool-${suffix}`),
     firstName,
+    gender: prospectGender(firstName),
     lastName,
     email,
     source: entry.source,

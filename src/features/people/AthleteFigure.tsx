@@ -176,12 +176,13 @@ function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: 
 }
 
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
-export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling, twinColor, alternate, feet, bend, children }: {
+export function AthleteFigure({ x, facing, shape, uniform, gender, hair, body, rolling, twinColor, alternate, feet, bend, children }: {
   x: number;
   facing: 1 | -1;
   shape: FigurePose;
   uniform: AthleteUniform;
   gender?: AthleteProfile["gender"];
+  hair?: AthleteProfile["hair"];
   body?: FighterBody;
   rolling?: boolean;
   twinColor?: string;
@@ -215,11 +216,11 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, body, rolling
     </>
   );
   return (
-    <g className="athlete-figure" data-gender={gender} transform={shape.seat ? "translate(0 14)" : undefined}>
+    <g className="athlete-figure" data-gender={gender} data-hair={hair} transform={shape.seat ? "translate(0 14)" : undefined}>
       {gender && (
         <g className={body ? undefined : "athlete-torso"}>
           <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
-            <AthleteHair gender={gender} />
+            <AthleteHair gender={gender} hair={hair} />
           </g>
         </g>
       )}

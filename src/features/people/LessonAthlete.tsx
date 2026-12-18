@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AthleteArm, AthleteHead, AthleteTop, DualArm, TuckedTrousers } from "./AthleteFigure";
 import { DirectedLight, SportLight } from "./AthleteLights";
+import { ProfileHair } from "./AthleteHair";
 import { AthleteHalfLunge } from "./AthleteHalfLunge";
 import { POSES } from "./athletePoses";
 import type { Point } from "./athleteShape";
@@ -57,16 +58,17 @@ function Arm({ x, f, level, delay, children, joined = false, amplitude }: {
 
 
 /** Lo stesso attore per chi guida la lezione e per chi la segue dalla fila opposta. */
-export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sample }: {
+export function LessonAthlete({ x, f, level, delay, profile, color: defaultColor, tunic, sample }: {
   x: number;
   f: 1 | -1;
   level: KataLevel;
   delay: number;
-  profile?: AthleteProfile;
+  profile?: AthleteProfile & { saber?: string };
   color: string;
   tunic?: string;
   sample: SceneWeapon;
 }) {
+  const color = tunic ? defaultColor : profile?.saber ?? defaultColor;
   const form = profile?.form ?? level;
   const uniform = tunic ? "initiate" : profile?.uniform ?? NOVICE.uniform;
   const kind = profile ? specialty(profile.branch) ?? "long" : form <= 2 ? "long" : sample;
@@ -75,7 +77,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
     return (
       <div className="iscene-form k2" data-form={form} data-specialty="long">
         <svg viewBox={boxView(x)} aria-hidden="true">
-          <AthleteHalfLunge x={x} facing={f} uniform={uniform} color={color} tunic={tunic} delay={delay} />
+          <AthleteHalfLunge profile={tunic ? undefined : profile} x={x} facing={f} uniform={uniform} color={color} tunic={tunic} delay={delay} />
         </svg>
       </div>
     );
@@ -97,6 +99,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color, tunic, sampl
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back active={false} /></svg>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
+        {!tunic && <ProfileHair at={head} facing={f} profile={profile} />}
         <g className="lesson-legs"><Trousers x={x} stance={stance} /></g>
         {form === 4 && <TuckedTrousers x={x} facing={f} />}
         {tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :

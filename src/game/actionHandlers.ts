@@ -12,7 +12,7 @@ import { buyOfficialSword, maintainEquipment } from "./equipment";
 import { cancelAcquisitionEvent, startAcquisitionEvent } from "./eventFlow";
 import { markAllMessagesRead, markMessageRead } from "./inboxFlow";
 import { cancelMemberEnrollment } from "./membershipFlow";
-import { toggleMemberFavorite } from "./memberPreferences";
+import { setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
 import { setContactEmailPriority } from "./contactEmailPriority";
 import { playChroniclesHand } from "./chroniclesFlow";
 import {
@@ -218,6 +218,7 @@ export function createGameActionHandlers(
       action.assignment,
       action.toIndex,
     ),
+    SET_MEMBER_APPEARANCE: (state, action) => setMemberAppearance(state, action.contactId, action.appearance),
     TOGGLE_MEMBER_FAVORITE: (state, action) => toggleMemberFavorite(
       state,
       action.contactId,

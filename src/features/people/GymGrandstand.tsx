@@ -14,7 +14,7 @@ function Cheer({ fan, index }: { fan: GymAthlete; index: number }) {
   const angle = kind === "staff" ? 83 : Math.sign(x) * (10 + index * 7 % 17);
   return (
     <g className="gym-cheer">
-      <AthleteFigure x={0} facing={facing} shape={shape} body={body} uniform={fan.uniform} />
+      <AthleteFigure x={0} facing={facing} shape={shape} body={body} uniform={fan.uniform} gender={fan.gender} hair={fan.hair} />
       <SportLight kind={kind} x={x} y={y} angle={angle} color={fan.saber} twoHands={body === "win-sky"} />
       {kind === "dual" && shape.fist && (
         <SportLight kind="dual" x={shape.fist[0]} y={shape.fist[1]} angle={-angle} color={fan.saber} />
@@ -23,14 +23,18 @@ function Cheer({ fan, index }: { fan: GymAthlete; index: number }) {
   );
 }
 
+function fanId(fan: GymAthlete) {
+  return `gym-fan-${fan.uniform.replace("#", "")}-${fan.hair ?? "plain"}`;
+}
+
 // Le gradinate riutilizzano due file di iscritti. Si sposta l'inizio di
 // ciascun settore per distribuire in modo irregolare le luci sugli spalti.
 export function SpectatorLibrary({ audience, cheering = false }: { audience: GymAthlete[]; cheering?: boolean }) {
   return (
     <defs>
-      {[...new Set(audience.map((athlete) => athlete.uniform))].map((uniform) => (
-        <g key={uniform} id={`gym-fan-${uniform.replace("#", "")}`}>
-          <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={uniform} />
+      {[...new Map(audience.map(fan => [fanId(fan), fan])).entries()].map(([id, fan]) => (
+        <g key={id} id={id}>
+          <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={fan.uniform} gender={fan.gender} hair={fan.hair} />
         </g>
       ))}
       {(cheering ? [false, true] : [false]).map((active) => (
@@ -41,7 +45,7 @@ export function SpectatorLibrary({ audience, cheering = false }: { audience: Gym
             return (
               <g key={i} opacity={raised ? .86 : .74}
                 transform={`translate(${7 + i * 14} ${i * 7 % 5 - 4}) scale(${scale}) translate(0 -96)`}>
-                {raised ? <Cheer fan={fan} index={i} /> : <use href={`#gym-fan-${fan.uniform.replace("#", "")}`} />}
+                {raised ? <Cheer fan={fan} index={i} /> : <use href={`#${fanId(fan)}`} />}
               </g>
             );
           })}

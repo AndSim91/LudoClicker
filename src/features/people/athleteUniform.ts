@@ -1,9 +1,9 @@
+import { TUNICS } from "../../content/athleteLooks";
 import type { GymRarity } from "../../content/gymStages";
 import type { FormId, TrainingCourseId } from "../../game/types";
 
-const RED = "#ef4545";
-const YELLOW = "#ffda37";
-export const TUNICS = ["#32b87c", RED, YELLOW, "#ff892b", "#45cdff"] as const;
+export { TUNICS };
+const [, RED, YELLOW] = TUNICS;
 // Varianti di scena, escluse dal sorteggio degli Accademici.
 export const SALUTE_BLACK = "#0f1015";
 export const CELESTIAL_CREAM = "#fff2d6";

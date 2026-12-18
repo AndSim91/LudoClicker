@@ -21,7 +21,7 @@ export const GymWaiting = memo(function GymWaiting({ profiles, threshold }: { pr
                   data-waiting={pose.seat ?? "standing"}>
                   <ellipse cy="150" rx={pose.seat ? 20 : 13} ry="2.6" fill="#020913" opacity=".8" />
                   <g className="gym-onlooker" style={{ animationDelay: `${-index * 1.7}s` }}>
-                    <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} />
+                    <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} />
                   </g>
                 </g>
               );

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import { getStyleJudgeCount } from "../../game/styleJudging";
-import type { TournamentParticipant, TournamentResult } from "../../game/types";
+import { useGameSelector } from "../../game/GameStateContext";
+import { getContactsById } from "../../game/runtimeIndexes";
+import { memberProfile } from "../people/memberProfile";
+import type { Contact, TournamentParticipant, TournamentResult } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { FinalArena } from "./FinalArena";
@@ -15,7 +18,14 @@ import { applyEvent, buildTimeline, endView, startView, type DuelSheets } from "
 import { FinalServizioPhone } from "./FinalServizioPhone";
 import { participantName } from "./tournamentPresentation";
 
-function finalistKit(athlete: TournamentParticipant) {
+function finalistKit(athlete: TournamentParticipant, contacts?: ReadonlyMap<string, Contact>) {
+  const member = athlete.ownedContactId && contacts?.get(athlete.ownedContactId);
+  if (member) {
+    const profile = memberProfile(member, {
+      forms: formsOf(athlete), formBranchPreferences: athlete.weapon && [athlete.weapon],
+    }, "practice");
+    return { profile: { ...profile, branch: athlete.weapon ?? profile.branch }, blade: profile.saber };
+  }
   const id = athlete.ownedContactId ?? athlete.id;
   const profile = practiceProfile(formsOf(athlete), id, undefined, athlete.weapon ? [athlete.weapon] : [], athlete.rarity);
   return {
@@ -55,6 +65,7 @@ export function FinalDuelLayer({
   onShowResults?: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const contacts = useGameSelector(state => getContactsById(state.contacts), undefined, Object.is, () => undefined);
   const final = useMemo(() => getOwnedFinal(result), [result]);
   const match = final?.match;
   const script = useMemo<DuelScript>(() => (final ? getDuelScript(final) : { assaults: [], penalties: [], ending: { winner: "a", win: "win-sky", lose: "lose-head" } }), [final]);
@@ -89,8 +100,8 @@ export function FinalDuelLayer({
     getStyleJudgeCount(result.level, "final"),
   );
   const bestOf = Math.max(match.arenaScoreA, match.arenaScoreB) * 2 - 1;
-  const left = finalistKit(a);
-  const right = finalistKit(b);
+  const left = finalistKit(a, contacts);
+  const right = finalistKit(b, contacts);
   const sabers: Record<DuelSide, string> = { a: left.blade, b: right.blade };
 
   return (

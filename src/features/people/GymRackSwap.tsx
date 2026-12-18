@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R, ATHLETE_INK } from "./athleteShape";
-import { AthleteArms, AthleteTop } from "./AthleteFigure";
+import { ProfileHair } from "./AthleteHair";
+import { AthleteArms, AthleteHead, AthleteTop } from "./AthleteFigure";
 import { Trousers } from "./instructorUniform";
 import type { GymPair } from "./gymRoster";
 import { AthleteLight } from "./AthleteLights";
@@ -169,11 +169,12 @@ export function GymRackSwap({
               <GymLayer box={box} className="gym-body gym-walk-a"><Trousers x={homeX} /></GymLayer>
               <GymLayer box={box} className="gym-body gym-walk-b"><Trousers x={homeX} closed /></GymLayer>
               <GymLayer box={box} className="gym-body">
+                <ProfileHair at={shape.head} facing={look.facing} profile={profile} />
                 <AthleteArms shape={shape} uniform={uniform}>
                   <AthleteTop x={homeX} facing={look.facing} uniform={uniform} freeArm={!joined}
                     twinColor={special === "dual" && look.blade ? color : undefined} />
                 </AthleteArms>
-                <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+                <AthleteHead at={shape.head} />
               </GymLayer>
               <div className="gym-walker-blade" style={{ opacity: look.blade ? 1 : 0 }}>
                 <GymLayer box={box}><AthleteLight kind={special ?? "long"} shape={shape} color={color} /></GymLayer>

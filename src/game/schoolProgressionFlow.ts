@@ -115,6 +115,8 @@ export function foundSchool(
   const carried: Contact | undefined = follower && {
     id: follower.id,
     firstName: follower.firstName,
+    gender: follower.gender,
+    appearance: follower.appearance,
     lastName: follower.lastName,
     email: follower.email,
     source: follower.source,

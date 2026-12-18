@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { AthleteArm, AthleteHead, AthleteTop } from "./AthleteFigure";
+import { ProfileHair } from "./AthleteHair";
 import { SportLight } from "./AthleteLights";
-import { DRILL_MS } from "./athleteMotion";
+import { DRILL_MS, type AthleteProfile } from "./athleteMotion";
 import { POSES } from "./athletePoses";
 import type { Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
@@ -70,7 +71,8 @@ function Leg({ front = false }: { front?: boolean }) {
 }
 
 /** Allenamento a una mano. Le righe di allievi specchiano il movimento di chi guida. */
-export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay }: {
+export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay, profile }: {
+  profile?: AthleteProfile;
   x: number; facing: 1 | -1; color: string; uniform: AthleteUniform; tunic?: string; delay: number;
 }) {
   return (
@@ -79,6 +81,7 @@ export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay }: {
       <Leg />
       <Leg front />
       <g className="hl-joint" style={parts.torso}>
+        <ProfileHair at={[0, 96]} facing={1} profile={profile} />
         <g className="hl-joint" style={parts.balance}>
           <AthleteArm arm={[[0, 0], [0, 9.6], [3, 18.6]]} uniform={uniform} back />
         </g>

@@ -1,3 +1,5 @@
+import type { AthleteAppearance } from "./athleteAppearance";
+import type { AthleteGender } from "../content/athleteLooks";
 import type { ReputationSpending, ReputationUpgradeLevels } from "./reputation";
 import type { MusicSession } from "./musicSession";
 import type { SecretLegendaryId } from "../content/secretLegendaries";
@@ -85,6 +87,8 @@ export interface Contact {
   agonistCourseStyleBonus?: number;
   enrolledMonth?: number;
   favorite?: boolean;
+  readonly gender?: AthleteGender;
+  appearance?: AthleteAppearance;
   /** Le scelte più recenti hanno un numero maggiore. Nei vecchi salvataggi era un flag. */
   prioritizedForEmail?: number | boolean;
   /** Un contatto ordinario può ricevere al massimo una seconda prova. */
@@ -1521,6 +1525,7 @@ export type GameAction =
       toIndex: number;
     }
   | { type: "TOGGLE_MEMBER_FAVORITE"; contactId: string }
+  | { type: "SET_MEMBER_APPEARANCE"; contactId: string; appearance: AthleteAppearance }
   | { type: "SET_CONTACT_EMAIL_PRIORITY"; contactId: string }
   | { type: "CANCEL_MEMBER_ENROLLMENT"; contactId: string }
   | {

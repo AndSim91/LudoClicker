@@ -4,6 +4,7 @@ import {
   getSecretLegendaryForms,
   getSecretLegendarySecondWeapon,
 } from "../content/secretLegendaries";
+import { LEGENDARY_LOOKS } from "../content/athleteLooks";
 import { createLegendaryEmailAddress } from "../content/emailAddresses";
 import { isCourseXUnlocked } from "../content/upgrades";
 import { makeGameId } from "./ids";
@@ -31,6 +32,7 @@ export function createSecretLegendaryContact(
   return {
     id: makeGameId("secret", now, id),
     firstName: profile.firstName,
+    gender: LEGENDARY_LOOKS[id].gender,
     lastName: profile.lastName,
     email: createLegendaryEmailAddress(profile.firstName, profile.lastName),
     source: "tournament",

@@ -1,4 +1,5 @@
 import { getAthleteBaseBonus, getAthleteGeneticsMultiplier } from "./reputation";
+import { prospectGender } from "./athleteAppearance";
 import { createRandomProspect } from "../content/prospectDirectory";
 import { getAthleteImmunityStatus, getYearlyRiskReduction, isAthleteImmuneFromDeparture } from "./athleteImmunity";
 import { advanceRandomSeed, RARITY_BASE_RANGE, rollAthleteBaseStats } from "./athleteStats";
@@ -140,6 +141,7 @@ function isGroupable(
     !contact.specialProfileId &&
     !contact.secretLegendaryId &&
     !contact.favorite &&
+    !contact.appearance &&
     !contact.training &&
     !contact.tournamentExperience &&
     !keep.has(contact.id) &&
@@ -240,6 +242,7 @@ export function materializeGroupedMembers(
       created.push({
         id,
         firstName,
+        gender: prospectGender(firstName),
         lastName,
         email,
         source: group.source,

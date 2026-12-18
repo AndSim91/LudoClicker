@@ -1,8 +1,7 @@
+import { STUDENT_BLADES } from "../../content/athleteLooks";
 import type { FormBranch } from "../../game/types";
 import { GYM_SABER_COLORS, type GymRarity } from "../../content/gymStages";
 import type { AthleteUniform } from "./athleteUniform";
-
-const STUDENT_BLADES = [GYM_SABER_COLORS.common, GYM_SABER_COLORS.rare, "#ff52cc", "#f7fcff"];
 
 /** La precedenza è della divisa. Anche un leggendario prima di Y ha la luce blu. */
 export function trainingBlade(uniform: AthleteUniform, rarity: GymRarity, id: string): string {

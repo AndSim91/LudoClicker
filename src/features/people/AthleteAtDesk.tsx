@@ -63,7 +63,7 @@ export function AthleteAtDesk({ profile, headgear, children }: {
         <path d="M4.6 104Q6.6 106 6.4 116" stroke="#82ddf0" strokeWidth=".48" fill="none" />
         <g data-joint="head">
           <g data-joint="hair">
-            <AthleteHair gender={profile.gender} />
+            <AthleteHair gender={profile.gender} hair={profile.hair} />
           </g>
           <circle cy={96} r={ATHLETE_HEAD_R} stroke={`url(#${rim})`} strokeWidth=".51" fill={ATHLETE_INK} />
           <path d="M-6 93Q-5 90 -1 89.5" stroke="#ffdfa0" fill="none" strokeWidth=".32" />

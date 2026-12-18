@@ -1,3 +1,4 @@
+import { validAppearance } from "./athleteAppearance";
 import { isFundsHistoryValid } from "./fundsHistory";
 import { getTrainingSlot } from "./trainingSlots";
 import { validMusicIds, validMusicSession } from "./musicSession";
@@ -414,6 +415,8 @@ export function isValidGameState(value: unknown): value is GameState {
         contact.rarity === "legendary"
       ) &&
       isUniqueFormIdList(contact.forms) &&
+      (contact.gender === undefined || contact.gender === "male" || contact.gender === "female") &&
+      (contact.appearance === undefined || validAppearance(contact, contact.appearance)) &&
       (contact.favorite === undefined || typeof contact.favorite === "boolean") &&
       (contact.prioritizedForEmail === undefined || typeof contact.prioritizedForEmail === "boolean" ||
         isNonNegativeSafeInteger(contact.prioritizedForEmail)) &&

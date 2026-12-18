@@ -1,5 +1,6 @@
 import { getGymSaberRarities, type GymRarity, type GymRarityCounts } from "../../content/gymStages";
 import type { Collaborator, Contact, MemberGroup } from "../../game/types";
+import { memberProfile } from "./memberProfile";
 import { trainingBlade } from "./athleteEquipment";
 import { NOVICE, practiceProfile, type AthleteProfile } from "./athleteMotion";
 import { athleteRank } from "./athleteUniform";
@@ -12,10 +13,12 @@ export type GymSeat = (turn: number) => GymAthlete;
 export type GymPair = [GymAthlete, GymAthlete];
 
 type Student = Pick<Contact, "forms" | "training" | "formBranchPreferences">;
-type Enrolment = Pick<Contact, "id" | "status" | "rarity" | "secretLegendaryId"> & Student;
+type Enrolment = Pick<Contact, "id" | "status" | "rarity" | "secretLegendaryId" | "specialProfileId" | "appearance" | "gender">
+  & Partial<Pick<Contact, "firstName">> & Student;
 type Rank = ReturnType<typeof athleteRank>;
 
 interface Entry {
+  contact?: Enrolment;
   id: string;
   student: Student;
   rarity: GymRarity;
@@ -28,6 +31,7 @@ function pool() {
 type Pool = ReturnType<typeof pool>;
 
 function athlete(entry: Entry, offset: number): GymAthlete {
+  if (entry.contact) return memberProfile(entry.contact, entry.student, "practice");
   const { forms, training, formBranchPreferences } = entry.student;
   const id = "count" in entry.student ? `${entry.id}-${offset}` : entry.id;
   const profile = practiceProfile(forms, id, training?.formId, formBranchPreferences, entry.rarity);
@@ -95,7 +99,7 @@ export function gymRoster(
   for (const contact of contacts) {
     if (contact.status !== "enrolled") continue;
     add({
-      id: contact.id, student: byContact.get(contact.id) ?? contact, count: 1,
+      contact, id: contact.id, student: byContact.get(contact.id) ?? contact, count: 1,
       rarity: contact.secretLegendaryId ? "secret-legendary" : contact.rarity,
     });
   }

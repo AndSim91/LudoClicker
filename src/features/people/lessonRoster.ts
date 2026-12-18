@@ -2,12 +2,14 @@ import type { GymRarity } from "../../content/gymStages";
 import type { GameState } from "../../game/types";
 import { isSecretLegendaryId } from "../../game/legendaryAvailability";
 import { getTrainingPhase } from "../../game/teacherTrainingFlow";
+import { memberProfile } from "./memberProfile";
 import { athleteProfile, type AthleteProfile } from "./athleteMotion";
 import type { InstructorTeachingEntry } from "./instructorGroupPresentation";
 
 export interface LessonProfile extends AthleteProfile {
   id: string;
   rarity: GymRarity;
+  saber?: string;
 }
 
 /** Mantiene insieme corso, divisa, preferenze e rarità della stessa persona. */
@@ -34,7 +36,9 @@ export function lessonRoster(
     const secret = contact?.secretLegendaryId || isSecretLegendaryId(staff?.specialProfileId);
     const rarity = secret ? "secret-legendary" : contact?.rarity ?? staff?.rarity ?? "common";
     const preferences = staff?.formBranchPreferences ?? contact?.formBranchPreferences;
-    const profile = athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences, rarity);
+    const profile = contact
+      ? memberProfile(contact, { forms: entry.forms ?? [], training: entry.training, formBranchPreferences: preferences }, "lesson")
+      : athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences, rarity);
     pupils.push({ ...profile, id, rarity });
   }
   return pupils;

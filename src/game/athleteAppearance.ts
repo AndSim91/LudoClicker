@@ -1,0 +1,48 @@
+import { HAIR, LEGENDARY_LOOKS, TUNICS, bladeOptions, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
+import type { Contact, FormId } from "./types";
+
+export interface AthleteAppearance {
+  hair?: HairStyle;
+  tunic?: Tunic;
+  blade?: string;
+}
+
+export type ApplyAppearance = (id: string, appearance: AthleteAppearance) => void;
+
+type Identity = Pick<Contact, "id" | "specialProfileId" | "secretLegendaryId" | "gender"> & Partial<Pick<Contact, "firstName">>;
+
+// Nomi della rubrica del gioco. Per i salvataggi precedenti si ricostruisce
+// la stessa assegnazione senza consumare estrazioni della simulazione.
+const femaleNames = new Set([
+  "Alessia", "Alice", "Anna", "Aurora", "Beatrice", "Camilla", "Caterina", "Chiara", "Cristina",
+  "Elena", "Federica", "Francesca", "Giulia", "Ilaria", "Ludovica", "Maria", "Marta", "Martina",
+  "Paola", "Sara", "Sofia", "Valentina", "Veronica", "Vittoria", "Laura Maria", "Greta", "Viola",
+  "Irene", "Clara", "Eva", "Elisa", "Debora",
+]);
+
+export function prospectGender(firstName: string): AthleteGender {
+  return femaleNames.has(firstName) ? "female" : "male";
+}
+
+export function baseAppearance(person: Identity) {
+  const special = person.secretLegendaryId ?? person.specialProfileId;
+  if (special && Object.hasOwn(LEGENDARY_LOOKS, special)) return LEGENDARY_LOOKS[special];
+  let hash = 0;
+  for (const char of person.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
+  const gender = person.gender ?? (person.firstName ? prospectGender(person.firstName) : hash % 2 ? "male" : "female");
+  const cuts = Object.keys(HAIR[gender]) as HairStyle[];
+  return { gender, hair: cuts[hash % cuts.length] };
+}
+
+export function canChooseColors(forms: readonly FormId[]) {
+  return forms.includes("course-y");
+}
+
+export function validAppearance(contact: Contact, value: AthleteAppearance) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const rarity = contact.secretLegendaryId ? "secret-legendary" : contact.rarity;
+  return Object.keys(value).every(key => key === "hair" || key === "tunic" || key === "blade")
+    && (value.hair === undefined || (typeof value.hair === "string" && Object.hasOwn(HAIR[baseAppearance(contact).gender], value.hair)))
+    && (value.tunic === undefined || TUNICS.includes(value.tunic))
+    && (value.blade === undefined || bladeOptions(rarity).includes(value.blade));
+}
