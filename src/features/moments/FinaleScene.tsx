@@ -73,7 +73,7 @@ export function FinaleScene({ state, content, onDismiss }: {
   return (
     <>
       <audio {...player} preload="none" />
-      {!started ? <OrderSalute onNext={play} /> : (
+      {!started ? <OrderSalute state={state} onNext={play} /> : (
         <div ref={scene} className={`moment-layer is-finale${still ? " is-static" : ""}${finished ? " is-finished" : ""}`}
           data-music={phase} style={timings} onClick={finished ? onDismiss : undefined}
           role="dialog" aria-modal="true" aria-labelledby="moment-title" aria-describedby="moment-body">

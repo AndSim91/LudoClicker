@@ -1,12 +1,14 @@
 import { athletePose, athleteWalk, ponytail, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
-import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
+import { specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
 import { raiseBlade } from "./raiseBlade";
 import { walkForward } from "./walkForward";
+import { walkAcross } from "./walkAcross";
 import { raiseWalkingBlade } from "./raiseWalkingBlade";
+import { salute } from "./salute";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
 
@@ -75,20 +77,6 @@ function readyGuard(profile?: AthleteProfile, attacks = 0, phase: "idle" | "prep
   return {
     alternate, weapon,
     wave: weapon === "staff" ? { ...wave, ms: wave.ms * 1.12, lift: wave.lift * .8 } : wave,
-  };
-}
-
-/** Saluto collettivo. Il punto d'incontro è locale all'atleta, rispetto ai piedi. */
-function salute(targetX: number, targetY: number, lift: number) {
-  const { head, legs } = athleteWalk(0, 1);
-  const [hx, hy] = athletePose(0, 1, "guard").blade;
-  const shoulder = 110;
-  const angle = lift * Math.PI / 180;
-  const dx = targetX - (hx * Math.cos(angle) - (hy - shoulder) * Math.sin(angle));
-  const dy = targetY + 150 - shoulder - (hx * Math.sin(angle) + (hy - shoulder) * Math.cos(angle));
-  return {
-    head, legs, shoulder, hx, hy: hy - shoulder, torso: "M0 104V128 M0 110L-6 119L-4 125",
-    aim: Math.atan2(dy, dx) - angle, reach: (Math.hypot(dx, dy) + 8) / LIGHT_LENGTH.long,
   };
 }
 
@@ -193,6 +181,7 @@ export const POSES = {
   recovery: acrobatics,
   walk: walking,
   walkForward,
+  walkAcross,
   raiseWalkingBlade,
   carry,
   practice,
