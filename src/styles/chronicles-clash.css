@@ -24,18 +24,35 @@
 .chronicles-hand-replay span { font-size: 18px; }
 .chronicles-hand-replay:hover, .chronicles-hand-replay:focus-visible { background: #ffc96a17; }
 
+/* I due pesi della scena restano isolati dalla tipografia dei menu. */
+@font-face {
+  font-family: "Chronicles Display";
+  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chronicles Display";
+  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 .chronicles-clash {
-  width: min(94vw, 780px, 151dvh);
+  width: min(96vw, 780px, 150dvh);
+  aspect-ratio: 8 / 5;
   max-width: none;
+  max-height: none;
+  container-type: inline-size;
   padding: 0;
   margin: auto;
   overflow: hidden;
-  border: 1px solid #ba9b67;
+  border: 0;
   border-radius: 12px;
   color: #fff3cc;
-  background: #060e23;
+  background: #02081c;
   box-shadow: 0 20px 90px #000b;
-  font-family: var(--font-display, "Segoe UI", sans-serif);
+  font-family: "Chronicles Display", var(--font-display, "Segoe UI", sans-serif);
 }
 
 .chronicles-clash::backdrop {
@@ -43,29 +60,11 @@
   backdrop-filter: blur(5px);
 }
 
-.clash-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 15px 4px 23px;
-  color: #efd39c;
-}
-
-.clash-bar > span {
-  font: 500 clamp(11px, 1.5vw, 14px)/1.2 Georgia, serif;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
-
-.clash-bar::after, .clash-versus::before, .clash-versus::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #e7c780aa, transparent);
-}
-
-.clash-bar button {
-  order: 1;
+.clash-skip {
+  position: absolute;
+  right: 1.5%;
+  top: 7.125%;
+  transform: translateY(-50%);
   min-height: 36px;
   padding: 0 9px;
   border: 0;
@@ -76,66 +75,92 @@
   background: transparent;
 }
 
-.clash-bar button:is(:hover, :focus-visible) { background: #fff1; color: white; }
-
-.clash-scene {
+.clash-skip:is(:hover, :focus-visible) { background: #041334dc; color: white; }
+.clash-skip:focus-visible { outline: 1.5px solid #ffdc84; outline-offset: -2px; }
+.clash-sky, .clash-scene, .clash-board {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: auto;
-  background: url("/assets/chronicles-night.svg") center / cover no-repeat;
-  mask-image: linear-gradient(transparent, black 7% 93%, transparent);
+  pointer-events: none;
+}
+
+.clash-scene {
+  top: 8.5%;
+  mask-image: linear-gradient(transparent, black 10% 78%, transparent 93%);
 }
 
 .chronicles-clash [data-move="rock"] { color: #d7c3ff; }
 .chronicles-clash [data-move="paper"] { color: #a4e3ff; }
 .chronicles-clash [data-move="scissors"] { color: #ffc795; }
+.chronicles-clash [data-side="player"], .clash-board[data-outcome="player"] { color: #60e9ff; }
+.chronicles-clash [data-side="legendary"], .clash-board[data-outcome="legendary"] { color: #ff8098; }
 
 .clash-board {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) 32% minmax(0, 1fr);
-  padding: 3px 10% 21px;
-  text-align: center;
+  background:
+    radial-gradient(ellipse 25% 7% at 50% 6%, #00102bbf, transparent),
+    linear-gradient(transparent 62%, #060e23c9 78%, #020817fc 94%);
+  white-space: pre;
+}
+.clash-title { font-size: 33px; letter-spacing: 6px; }
+.clash-name { font-size: 43px; font-weight: 500; }
+.clash-choice { font-size: 71px; letter-spacing: -.6px; }
+.clash-stakes { font-size: 34px; letter-spacing: 4px; animation: clash-hide var(--duration) ease-in-out both; }
+.clash-verdict { animation: clash-verdict var(--duration) ease-in-out both; }
+.clash-before, .clash-board:not([data-outcome="draw"]) .clash-after {
+  animation: clash-score var(--duration) step-end both;
+}
+.clash-board:not([data-outcome="draw"]) .clash-after { --from: 0; --to: 1; }
+.clash-board[data-outcome="player"] .clash-after tspan:first-child,
+.clash-board[data-outcome="legendary"] .clash-after tspan:last-child { fill: currentColor; }
+.clash-earned { animation: clash-earned var(--duration) ease-in-out both; }
+.clash-award { filter: drop-shadow(0 0 7px currentColor); }
+.clash-award path {
+  stroke-dasharray: .3 1;
+  animation: clash-trail var(--duration) cubic-bezier(.38, 0, .32, 1) both;
+}
+.clash-award g {
+  offset-rotate: 0deg;
+  animation: clash-award var(--duration) cubic-bezier(.38, 0, .32, 1) both;
 }
 
-.clash-side {
-  display: grid;
-  gap: 4px;
-  font: 500 clamp(17px, 4vw, 26px)/1.15 Georgia, serif;
+@keyframes clash-hide {
+  0%, 58% { opacity: 1; }
+  69%, 100% { opacity: 0; }
+}
+@keyframes clash-verdict {
+  0%, 70% { opacity: 0; transform: translateY(12px); }
+  78%, 100% { opacity: 1; transform: none; }
+}
+@keyframes clash-score {
+  0% { opacity: var(--from, 1); }
+  74%, 100% { opacity: var(--to, 0); }
+}
+@keyframes clash-earned {
+  0%, 70% { opacity: 0; transform: scale(.2); }
+  76% { opacity: 1; transform: scale(2); }
+  92%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes clash-trail {
+  0%, 54% { stroke-dashoffset: .3; opacity: 0; }
+  59%, 70% { opacity: .8; }
+  74% { stroke-dashoffset: -.7; }
+  79%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes clash-award {
+  0%, 54% { offset-distance: 0%; opacity: 0; }
+  58% { opacity: 1; }
+  74% { offset-distance: 100%; opacity: 1; }
+  76%, 100% { offset-distance: 100%; opacity: 0; }
 }
 
-.clash-side b { font-weight: inherit; }
-
-.clash-side span {
-  color: #e1e9fb;
-  font: 600 clamp(11px, 2vw, 14px)/1.25 var(--font-display, "Segoe UI", sans-serif);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.clash-verdict {
-  display: grid;
-  place-items: center;
-  color: #ffdf97;
-  font: 500 clamp(13px, 2.6vw, 19px)/1.2 Georgia, serif;
-}
-
-.clash-verdict > * { grid-area: 1 / 1; }
-.clash-versus { display: flex; align-items: center; gap: 10px; width: 100%; color: #ffdf97; }
-.clash-points { display: grid; gap: 4px; }
-.clash-points strong { font-weight: inherit; }
-.clash-points b { color: #fff7db; font-size: 1.4em; line-height: 1; }
-.clash-verdict[data-outcome="legendary"] { color: #f3b4ac; }
-
-@media (max-width: 520px), (max-height: 460px) {
-  .chronicles-clash { width: min(96vw, 136dvh); }
-  .clash-board { padding: 5px 4% 16px; }
-  .clash-bar { padding: 5px 8px 3px 14px; gap: 6px; }
-  .clash-bar > span { letter-spacing: .07em; font-size: 11px; }
-  .clash-bar button { min-height: 32px; font-size: 13px; }
-  .clash-side { font-size: 17px; }
-  .clash-verdict { font-size: 13px; }
+@container (max-width: 500px) {
+  .clash-skip { font-size: 12px; top: max(18px, 7.125%); right: 0; }
+  .clash-title { font-size: 39px; letter-spacing: 4px; }
+  .clash-name { font-size: 50px; }
+  .clash-choice { font-size: 77px; }
+  .clash-stakes { font-size: 39px; }
 }
 
 :root.reduce-motion .chronicles-hand-replay { display: none; }

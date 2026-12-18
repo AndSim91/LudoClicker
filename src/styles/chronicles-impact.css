@@ -1,12 +1,10 @@
 /* Un unico tempo per la comparsa delle figure, lo scontro e il punteggio. */
-.chronicles-clash :where(g, path, .clash-points, .clash-versus) {
+.clash-scene :where(g, path) {
   animation-duration: var(--duration);
   animation-timing-function: ease-in-out;
   animation-fill-mode: both;
 }
 
-.clash-twinkle { animation-name: clash-twinkle; }
-.clash-dawn { animation-name: clash-dawn; }
 .clash-arrival { animation-name: clash-arrival; }
 .clash-figure { filter: drop-shadow(0 0 4px currentColor); }
 .clash-trace {
@@ -14,17 +12,6 @@
   stroke-width: 3;
   stroke-dasharray: 1;
   animation-name: clash-trace;
-}
-
-@keyframes clash-twinkle {
-  0%, 45%, 100% { opacity: .46; }
-  24%, 77% { opacity: 1; }
-}
-
-@keyframes clash-dawn {
-  0%, 40% { transform: scale(.5); opacity: .25; }
-  58% { transform: scale(1.5); opacity: .63; }
-  100% { transform: scale(.85); opacity: .53; }
 }
 
 @keyframes clash-arrival {
@@ -171,17 +158,4 @@
   0%, 47% { opacity: 0; transform: scale(0); }
   59% { opacity: 1; transform: scale(1.25); }
   85%, 100% { transform: scale(.84); }
-}
-
-.clash-versus { animation-name: clash-hide; }
-.clash-points { animation-name: clash-verdict; }
-
-@keyframes clash-hide {
-  0%, 42% { opacity: 1; }
-  52%, 100% { opacity: 0; }
-}
-
-@keyframes clash-verdict {
-  0%, 56% { opacity: 0; transform: translateY(6px); }
-  73%, 100% { opacity: 1; transform: none; }
 }

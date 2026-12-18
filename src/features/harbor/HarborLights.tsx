@@ -11,20 +11,20 @@ const stars = Array.from({ length: 6 }, (_, band) =>
   }).join(""),
 );
 
-export function HarborLights() {
-  const beam = useId(), glow = useId();
+function Glow({ id }: { id: string }) {
+  return (
+    <radialGradient id={id}>
+      <stop stopColor="#fff6bb" /><stop offset=".38" stopColor="#ffba52" stopOpacity=".36" />
+      <stop offset="1" stopColor="#ffb346" stopOpacity="0" />
+    </radialGradient>
+  );
+}
+
+export function HarborStars() {
+  const glow = useId();
   return (
     <>
-      <defs>
-        <linearGradient id={beam}>
-          <stop stopColor="#b5ecff" stopOpacity="0" /><stop offset=".65" stopColor="#fff4cc" stopOpacity=".23" />
-          <stop offset="1" stopColor="#fff3cd" stopOpacity=".72" />
-        </linearGradient>
-        <radialGradient id={glow}>
-          <stop stopColor="#fff6bb" /><stop offset=".38" stopColor="#ffba52" stopOpacity=".36" />
-          <stop offset="1" stopColor="#ffb346" stopOpacity="0" />
-        </radialGradient>
-      </defs>
+      <defs><Glow id={glow} /></defs>
       {stars.map((d, i) => <path key={i} className="genoa-stars" style={{ animationDelay: `${-.63 * i}s` }}
         d={d} stroke={i % 3 ? "#aadfff" : "#ffd795"} strokeWidth={i % 2 ? 1.65 : 1} />)}
       {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => (
@@ -39,6 +39,22 @@ export function HarborLights() {
           </g>
         </g>
       ))}
+    </>
+  );
+}
+
+export function HarborLights() {
+  const beam = useId(), glow = useId();
+  return (
+    <>
+      <HarborStars />
+      <defs>
+        <linearGradient id={beam}>
+          <stop stopColor="#b5ecff" stopOpacity="0" /><stop offset=".65" stopColor="#fff4cc" stopOpacity=".23" />
+          <stop offset="1" stopColor="#fff3cd" stopOpacity=".72" />
+        </linearGradient>
+        <Glow id={glow} />
+      </defs>
       <g transform="translate(1239 193)">
         <g className="genoa-beam" fill={`url(#${beam})`}>
           <path d={beams} /><path d={beams} transform="scale(1 .52)" opacity=".37" />

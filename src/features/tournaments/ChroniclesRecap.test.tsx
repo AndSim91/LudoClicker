@@ -138,12 +138,34 @@ describe("Chronicles hand animation", () => {
     const { click, dispatch, move, page } = start(doubleWinner(false));
     move(0);
     expect(page.getByRole("dialog")).toHaveAccessibleName(/Pareggio/);
+    expect(page.getByRole("dialog").querySelector(".clash-after")).toHaveTextContent("0 – 0");
+    expect(page.getByRole("dialog").querySelector(".clash-award, .clash-earned")).toBeNull();
     click("Gioca Carta");
     fireEvent.click(page.getByRole("button", { name: "Salta" }));
     click("Rivedi la mano di Arena");
     expect(page.getByRole("dialog")).toHaveAccessibleName(/Pareggio/);
     act(() => vi.advanceTimersByTime(2600));
     expect(page.queryByRole("dialog")).toBeNull();
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("lights the player's second diamond from 1–1 and replays the same point", () => {
+    const { click, dispatch, move, page } = start(play(play(doubleWinner(false), true), false));
+    move(1);
+    function checkPoint() {
+      const dialog = page.getByRole("dialog", { name: /Sfida vinta/ });
+      expect(dialog).toHaveTextContent("MANO DECISIVA");
+      expect(dialog.querySelector(".clash-before")).toHaveTextContent("1 – 1");
+      expect(dialog.querySelector(".clash-after")).toHaveTextContent("2 – 1");
+      expect(dialog.querySelectorAll(".clash-lit")).toHaveLength(2);
+      expect(dialog.querySelector('[data-side="player"] .clash-earned')).not.toBeNull();
+      expect(dialog.querySelector(".genoa-sky .genoa-stars")).not.toBeNull();
+      expect(dialog.querySelector(".genoa-beam, .genoa-ferry")).toBeNull();
+    }
+    checkPoint();
+    fireEvent.click(page.getByRole("button", { name: "Salta" }));
+    click("Rivedi la mano di Arena");
+    checkPoint();
     expect(dispatch).toHaveBeenCalledTimes(1);
   });
 
@@ -156,7 +178,11 @@ describe("Chronicles hand animation", () => {
     act(() => vi.advanceTimersByTime(2600));
     expect(view.getByText("Rivincita")).toBeVisible();
     click("Rivedi la mano di Arena");
-    expect(page.getByRole("dialog")).toHaveTextContent("0 – 2");
+    const dialog = page.getByRole("dialog");
+    expect(dialog).toHaveTextContent("PRIMO A 2");
+    expect(dialog.querySelector(".clash-before")).toHaveTextContent("0 – 1");
+    expect(dialog.querySelector(".clash-after")).toHaveTextContent("0 – 2");
+    expect(dialog.querySelector('[data-side="legendary"] .clash-earned')).not.toBeNull();
     fireEvent(page.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(page.queryByRole("dialog")).toBeNull();
     expect(dispatch).toHaveBeenCalledTimes(1);

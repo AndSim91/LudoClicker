@@ -4,8 +4,31 @@
 .genoa-ferry { transform: translate(971px, 643px); }
 .genoa-lift { transform: translate(24px, 83px); }
 
+.genoa-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.genoa-sky > div { position: absolute; mask-composite: intersect; }
+.genoa-sky .genoa-harbor { width: 100%; transform-origin: 40% 0; }
+.genoa-moon {
+  mask-image: linear-gradient(to right, black 71%, transparent), linear-gradient(black 74%, transparent);
+  transform-origin: 30% 30%;
+  --drift: translate(-2.3%, 1%) scale(1.046);
+}
+.genoa-high {
+  mask-image: linear-gradient(to right, transparent, black 25%), linear-gradient(black 79%, transparent);
+  --drift: translateX(2%);
+}
+.genoa-east {
+  mask-image: linear-gradient(to right, transparent, black 43%), linear-gradient(transparent, black 22% 85%, transparent);
+  --drift: translate(4.5%, 3%);
+}
+.genoa-west {
+  mask-image: linear-gradient(to right, black 70%, transparent), linear-gradient(transparent, black 35% 91%, transparent);
+  --drift: translate(-3%, 7%);
+}
+
 /* La scena ferma conserva tutti i dettagli, anche se il browser non esegue animazioni. */
 @media (prefers-reduced-motion: no-preference) {
+  .genoa-sky > div[class] { animation: genoa-drift var(--duration, 2.45s) ease-in-out both; }
+  .genoa-sky .genoa-harbor { animation: genoa-expand var(--duration, 2.45s) ease-in-out both; }
   .genoa-harbor[data-animated="true"] .genoa-beam { animation: genoa-turn 8s ease-in-out infinite; }
   .genoa-harbor[data-animated="true"] .genoa-flash { animation: genoa-flash 8s linear infinite; }
   .genoa-harbor[data-animated="true"] .genoa-stars { animation: genoa-twinkle 2.4s ease-in-out infinite alternate; }
@@ -21,6 +44,11 @@
 
 .reduce-motion .genoa-harbor[data-animated] * { animation: none !important; }
 
+@keyframes genoa-drift { 74%, 100% { transform: var(--drift); } }
+@keyframes genoa-expand {
+  30% { transform: scale(1.1); }
+  100% { transform: scale(1.142); }
+}
 @keyframes genoa-turn {
   0%, 100% { transform: scaleX(1); }
   50% { transform: scaleX(-1); }

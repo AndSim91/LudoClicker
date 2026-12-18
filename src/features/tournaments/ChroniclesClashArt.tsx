@@ -1,6 +1,6 @@
 import type { ChroniclesHand, RockPaperScissorsChoice } from "../../game/types";
 import { ChroniclesConstellation } from "./ChroniclesConstellation";
-import { ChroniclesSky, Starlight } from "./ChroniclesSky";
+import { Starlight } from "./ChroniclesSky";
 
 function EqualStars() {
   return (
@@ -119,7 +119,6 @@ export function ChroniclesClashArt({ hand }: { hand: ChroniclesHand }) {
 
   return (
     <svg className="clash-scene" data-trick={draw ? "draw" : winner} viewBox="0 0 720 300" aria-hidden="true">
-      <ChroniclesSky />
       {/* Quando vince l'avversario si inverte il campo, mantenendo ciascuna mossa sul suo lato. */}
       <g transform={`translate(360 128) scale(${fromLeft ? 1 : -1} 1)`}>
         {draw ? (

@@ -1,10 +1,11 @@
 import type { ComponentPropsWithoutRef } from "react";
-import { HarborLights } from "./HarborLights";
+import { HarborLights, HarborStars } from "./HarborLights";
 import { HarborWater } from "./HarborWater";
 import { LanternaMark } from "./LanternaMark";
 import "./genoaHarbor.css";
 
 type Props = ComponentPropsWithoutRef<"svg"> & { animated?: boolean };
+const panorama = "/assets/genova-notte.webp";
 
 function BigoLift() {
   return (
@@ -26,12 +27,41 @@ export function GenoaHarbor({ animated = true, className = "", children, ...prop
   return (
     <svg aria-hidden="true" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax meet"
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
-      <image href="/assets/genova-notte.webp" width="1440" height="810" />
+      <image href={panorama} width="1440" height="810" />
       <LanternaMark />
       <HarborLights />
       <BigoLift />
       <HarborWater />
       {children}
     </svg>
+  );
+}
+
+// Ritagli del panorama originale (2880 × 1620), disposti su un cielo 1280 × 800.
+// Ogni nuvola si sposta con il suo ritaglio, senza scoprire il profilo della città.
+function skyCrop(x: number, y: number, w: number, h: number, left: number, top: number, width: number) {
+  return {
+    left: `${left / 1280 * 100}%`,
+    top: `${top / 800 * 100}%`,
+    width: `${width / 1280 * 100}%`,
+    aspectRatio: `${w} / ${h}`,
+    backgroundImage: `url("${panorama}")`,
+    backgroundSize: `${2880 / w * 100}% ${1620 / h * 100}%`,
+    backgroundPosition: `${x / (2880 - w) * 100}% ${y / (1620 - h) * 100}%`,
+  };
+}
+
+export function GenoaSky() {
+  return (
+    <div className="genoa-sky" aria-hidden="true">
+      <div style={skyCrop(652, 2, 1516, 806, -142, -21, 1610)} />
+      <div className="genoa-moon" style={skyCrop(0, 0, 900, 480, -64, -15, 644)} />
+      <div className="genoa-high" style={skyCrop(2240, 0, 640, 300, 731, -9, 570)} />
+      <div className="genoa-east" style={skyCrop(2580, 475, 300, 348, 996, 202, 314)} />
+      <div className="genoa-west" style={skyCrop(0, 476, 540, 251, -17, 317, 514)} />
+      <svg className="genoa-harbor" data-animated="true" viewBox="0 0 1440 810">
+        <HarborStars />
+      </svg>
+    </div>
   );
 }

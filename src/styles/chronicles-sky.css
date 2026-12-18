@@ -1,0 +1,38 @@
+.clash-sky {
+  background:
+    radial-gradient(ellipse 32% 30% at 50% 36%, #05093240, transparent),
+    radial-gradient(ellipse 38% 29% at 29% 40%, #1663d74f, transparent),
+    radial-gradient(ellipse 31% 29% at 63% 21%, #585ce347, transparent);
+}
+.clash-mist { transform-origin: 640px 265px; animation: clash-mist var(--duration) ease-in-out both; }
+.clash-depth { transform-origin: 510px 0; animation: genoa-expand var(--duration) ease-in-out both; }
+.clash-depth use { animation: clash-twinkle 1.7s ease-in-out infinite alternate; }
+.clash-chain { animation: clash-rise var(--duration) ease-out both; color: #fff2c6; }
+.clash-chain polyline[pathLength] {
+  stroke-dasharray: 1;
+  animation: clash-join var(--duration) ease-in-out both;
+}
+.clash-chain[data-lit="true"] use { animation: clash-brighten var(--duration) ease-in-out both; }
+.clash-ring { animation: clash-ring var(--duration) ease-out both; }
+
+@keyframes clash-mist {
+  from { opacity: .39; }
+  60% { transform: scale(1.14); }
+  76%, 100% { opacity: .82; transform: scale(1.06); }
+}
+@keyframes clash-twinkle { from { opacity: .23; } to { opacity: .96; } }
+@keyframes clash-rise { 0% { opacity: .3; } 30%, 100% { opacity: .68; } }
+@keyframes clash-join {
+  0%, 51% { stroke-dashoffset: 1; }
+  86%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes clash-brighten {
+  0%, 52% { scale: 1; }
+  76% { scale: 2.1; }
+  100% { scale: 1.56; }
+}
+@keyframes clash-ring {
+  0%, 50% { transform: scale(.02); opacity: 0; }
+  54% { opacity: .48; }
+  87%, 100% { transform: scale(1); opacity: 0; }
+}
