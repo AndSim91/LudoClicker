@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Icon } from "../../components/common/Icon";
 import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import type {
   TournamentMatch,
@@ -456,7 +457,14 @@ export function TournamentResults({
         ) : null}
         <strong>Completato</strong>
         {ownedFinal ? (
-          <button type="button" className="results-watch-final" data-tutorial-region="tournament-final" onClick={() => setWatchingFinal(true)}>
+          <button
+            type="button"
+            className={result.level === "chronicles" ? "results-watch-final" : "results-watch-final watch-final"}
+            data-tutorial-region="tournament-final"
+            aria-haspopup="dialog"
+            onClick={() => setWatchingFinal(true)}
+          >
+            <Icon name="play" fill="currentColor" />
             {result.level === "chronicles" ? "Rivedi la finale" : "Guarda la finale"}
           </button>
         ) : null}

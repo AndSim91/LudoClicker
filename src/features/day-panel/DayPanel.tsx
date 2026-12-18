@@ -278,10 +278,11 @@ export function DayNotificationEntry({
           {notification.finalResultId && onWatchFinal ? (
             <button
               type="button"
-              className="day-watch-final"
+              className="day-watch-final watch-final"
+              aria-haspopup="dialog"
               onClick={() => onWatchFinal(notification.finalResultId!)}
             >
-              <Icon name="play" />
+              <Icon name="play" fill="currentColor" />
               Guarda la finale
             </button>
           ) : null}

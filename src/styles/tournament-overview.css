@@ -181,6 +181,15 @@
 }
 
 .recap-open:hover { filter: brightness(1.08); }
+.season-detail:has(.watch-final) .recap-open {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--stage-line);
+}
+.season-detail:has(.watch-final) .recap-open:hover {
+  color: var(--stage-focus);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 .tournament-recap > header { border-top: 1px solid var(--line); }
 .tournament-recap:has(.tournament-recap-facts) { padding-bottom: 10px; }
 .stage-note { justify-content: start; }
@@ -307,6 +316,7 @@
 
 @container (max-width: 550px) {
   .recap-open { flex-grow: 1; }
+  .season-results .watch-final { width: 100%; }
   .season-stages { grid-template-columns: 1fr; margin-top: 14px; }
   .season-stage {
     display: grid;

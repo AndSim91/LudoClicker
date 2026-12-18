@@ -242,10 +242,12 @@ describe("TournamentsView", () => {
     expect(view.getByRole("region", { name: "Risultati di Torneo Accademico Alpha, stagione 4" })).toBeVisible();
     expect(view.getByText("6 qualificati al Nazionale")).toBeVisible();
     expect(view.getByText("Nessuno della tua scuola")).toBeVisible();
+    expect(view.queryByRole("button", { name: "Guarda la finale" })).toBeNull();
     fireEvent.click(view.getByRole("button", { name: /Resoconto di Torneo Scolastico/ }));
     expect(academyStage).toHaveAttribute("aria-expanded", "false");
     expect(view.queryByRole("region", { name: /Risultati di Torneo Accademico/ })).toBeNull();
     expect(view.getByRole("region", { name: "Risultati di Torneo Scolastico, stagione 4" })).toBeVisible();
+    expect(view.getByRole("button", { name: "Guarda la finale" })).toHaveAttribute("aria-haspopup", "dialog");
     fireEvent.click(view.getByRole("button", { name: /Nazionale · Non disputato/ }));
     expect(view.queryByRole("region", { name: /Risultati di/ })).toBeNull();
     expect(view.getByText(/Nessun atleta della scuola si era qualificato/)).toBeVisible();

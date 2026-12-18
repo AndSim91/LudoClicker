@@ -193,4 +193,8 @@ Nella partita di prova a luglio della stagione 4, un clic sullo Scolastico o sul
 
 Su desktop a 1280 × 720 i gironi e il tabellone sono affiancati. Sotto il podio, «Vedi qualificati» mostra chi ha ottenuto i posti e distingue gli atleti della scuola. A 390 × 844, la classifica di ogni girone mostra vittorie, punti, stile ed esito senza scorrimento laterale. Il tabellone scorre nel suo riquadro. Superati i 36 test mirati.
 
+**Guarda la finale**
+
+Nella stessa partita, lo Scolastico permette di vedere la finale e l’Accademico non ha finalisti della scuola. Verificati il pulsante oro in modalità Onde, quello blu nel tema chiaro e la disposizione a tutta larghezza sul telefono. Alla chiusura del duello restano aperti i risultati dello Scolastico.
+
 final result: passed

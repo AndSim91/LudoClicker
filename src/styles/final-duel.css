@@ -757,7 +757,7 @@ svg g.gym-clash {
 
 /* Entry points: the «Torneo completato» notification and Tornei › Risultati. */
 .day-watch-final,
-.results-context .results-watch-final {
+.results-watch-final {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -779,7 +779,38 @@ svg g.gym-clash {
   white-space: nowrap;
 }
 
-.day-watch-final svg {
+.day-watch-final svg,
+.results-watch-final svg {
   width: 14px;
   height: 14px;
 }
+
+.watch-final {
+  --play-fill: var(--onde-gold-bright, var(--blue-600));
+  --play-ink: var(--onde-on-gold, white);
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px 0 10px;
+  border-color: var(--onde-gold-soft, var(--blue-700));
+  border-radius: var(--radius-md);
+  color: var(--play-ink);
+  background: linear-gradient(135deg, var(--onde-gold-soft, var(--blue-600)), var(--play-fill) 60%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--play-fill) 26%, transparent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.watch-final svg {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: var(--play-fill);
+  background: var(--play-ink);
+}
+
+.watch-final:hover {
+  background: var(--onde-gold-soft, var(--blue-700));
+}
+
+.watch-final:focus-visible { outline-offset: 3px; }
