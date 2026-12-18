@@ -1,4 +1,13 @@
+import { APPEARANCE_SHOP } from "../../../src/content/appearanceShop";
 import { athleteProfile } from "../../../src/features/people/athleteMotion";
+
+// Solo la partita del trailer possiede gli articoli richiesti dal copione.
+export function stagePurchases(looks) {
+  return APPEARANCE_SHOP
+    .filter(({ field, value }) => looks.some((look) => look[field] === value))
+    .map((item) => item.id);
+}
+
 export const known = (w, n = 5) => [
   "form-1",
   "course-x",

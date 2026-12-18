@@ -5,7 +5,7 @@ import { LessonAthlete } from "../../../src/features/people/LessonAthlete";
 import { LessonBackdrop } from "../../../src/features/people/LessonBackdrop";
 import { BRANCH_WEAPON } from "../../../src/features/people/athleteEquipment";
 import { memberProfile } from "../../../src/features/people/memberProfile";
-import { known } from "./profiles.js";
+import { known, stagePurchases } from "./profiles.js";
 import { gym } from "./gym.jsx";
 
 // La lezione usa per riferimento le definizioni SVG della palestra nello stesso documento.
@@ -28,11 +28,12 @@ export function firstClass() {
   );
 }
 function lessonProfile(weapon, form, tunic, blade) {
-  // Il copione usa anche colori esclusi dalla dotazione iniziale degli allievi.
+  const appearance = { tunic, blade };
   const p = memberProfile(
-    { id: "team-" + weapon, rarity: weapon === "long" ? "secret-legendary" : "rare", appearance: { tunic, blade } },
+    { id: "team-" + weapon, rarity: weapon === "long" ? "secret-legendary" : "rare", appearance },
     { forms: known(weapon, form) },
     "lesson",
+    stagePurchases([appearance]),
   );
   if (p.form !== form || p.uniform !== tunic || p.saber !== blade) throw Error("Profilo lezione inatteso: " + weapon);
   return { p, color: p.saber };

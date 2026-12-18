@@ -1,7 +1,7 @@
 import { createInitialState } from "../../../src/game/initialState";
 import { GymScene } from "../../../src/features/people/GymScene";
 import { InterpolateGymBouts } from "../../../src/features/people/gymBoutRenderer";
-import { known } from "./profiles.js";
+import { known, stagePurchases } from "./profiles.js";
 import { getGymFighterCount, GYM_SABER_COLORS } from "../../../src/content/gymStages";
 import { gymRoster } from "../../../src/features/people/gymRoster";
 import { gymSeating } from "../../../src/features/people/gymSeating";
@@ -65,7 +65,8 @@ export function gym(n) {
           },
         ];
   const slots = getGymFighterCount(n) + (n >= 250 ? gymSeating(n).seats.length * 2 : 0);
-  const seats = () => gymRoster(state.contacts, state.collaborators, [], slots);
+  state.appearancePurchases = stagePurchases(script.map(([, , blade, hair, tunic]) => ({ blade, hair, tunic })));
+  const seats = () => gymRoster(state.contacts, state.collaborators, [], slots, state.appearancePurchases);
   state.contacts = Array.from({ length: n }, (_, i) => ({
     id: "athlete-" + n + "-" + i,
     rarity: "common",
@@ -88,6 +89,7 @@ export function gym(n) {
         kind = BRANCH_WEAPON[p.branch] ?? "long";
       if (
         p.saber !== spec[2] ||
+        p.hair !== spec[3] ||
         kind !== (spec[0] === "double" ? "dual" : spec[0]) ||
         p.form !== spec[1] ||
         p.uniform !== (spec[4] ?? (spec[1] === 1 ? "novice" : "initiate"))
