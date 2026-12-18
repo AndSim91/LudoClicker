@@ -15,6 +15,15 @@ npm install
 npm run dev
 ```
 
+## Trailer verticale
+
+Con `npm run dev` il progetto controlla il trailer all'avvio e dopo i salvataggi.
+Quando cambiano le scene usate nella V11 o le loro risorse, genera un nuovo
+[`LudoClicker-trailer-9x16-45s.mp4`](./outputs/trailer/LudoClicker-trailer-9x16-45s.mp4).
+Per forzare l'esportazione usa `npm run trailer`.
+La [guida del generatore](./scripts/trailer/README.md) descrive i font necessari,
+le riprese e le opzioni di aggiornamento.
+
 ## Verifica
 
 ```bash

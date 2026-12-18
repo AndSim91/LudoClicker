@@ -11,3 +11,7 @@ test-results/
 # Motore di test (npm run motore)
 .motore/
 motore-risultati/
+
+# Esportazione locale del trailer e font di produzione
+outputs/trailer/
+.trailer/

@@ -1,0 +1,92 @@
+html,
+body {
+  overflow: hidden !important;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #030e1c !important;
+}
+#root {
+  --lg-hot: #ffad38;
+  --lg-rim: #fff0b0;
+  --moment-accent: #ffd166;
+  --kit-edge: #8c8690;
+  --kit-light: #fff0b0;
+  display: block !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0;
+  padding: 0;
+}
+#root > svg,
+#root > .iscene,
+#root > .gym-scene {
+  position: relative !important;
+  display: block !important;
+  inset: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  max-width: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+#root .gym-pan {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#root .gym-stage {
+  --s: calc(var(--scale) / var(--vb-h)) !important;
+}
+#root .gym-scene figcaption,
+.fd-title {
+  display: none !important;
+}
+#root .boot {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(at 50% 20%, #105079, #041728 85%);
+}
+.boot img {
+  /* Nel primissimo piano verticale si vedono solo i due terzi del display. */
+  width: 57%;
+  height: 60%;
+  object-fit: contain;
+}
+@font-face {
+  font-family: NeoCapture;
+  src: url("/neo-medium.otf") format("opentype");
+  font-weight: 100 600;
+}
+@font-face {
+  font-family: NeoCapture;
+  src: url("/neo-bold.otf") format("opentype");
+  font-weight: 601 1000;
+}
+#root text,
+#root tspan {
+  font-family: NeoCapture !important;
+}
+#root[data-shot="introLesson"] .iscene-box {
+  --bx: 183 !important;
+}
+#root[data-shot="introLesson"] .iscene-box.is-instructor {
+  --bx: 74 !important;
+}
+.promo-class .iscene-backdrop {
+  height: 119% !important;
+  top: -19% !important;
+}
+.promo-class .iscene-box:nth-of-type(-n + 2) {
+  transform: scale(0.91);
+  transform-origin: 50% 90%;
+}

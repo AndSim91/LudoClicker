@@ -1,5 +1,7 @@
-import { useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
+import { useContext, useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
 import { BoutPair } from "../arena/BoutPair";
+import { TournamentBout } from "../arena/TournamentBout";
+import { InterpolateGymBouts } from "./gymBoutRenderer";
 import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
 import { GymActor } from "./GymPair";
@@ -47,6 +49,7 @@ export function GymBoutPair({
   away?: [boolean, boolean];
 }) {
 
+  const Pair = useContext(InterpolateGymBouts) ? TournamentBout : BoutPair;
   const [view, setView] = useState<BoutView | { idle: BoutView["attacks"] }>(() => ({ idle: startBoutView().attacks }));
   const usesDual = useEffectEvent((side: BoutSide) => specialty(profiles[side === "a" ? 0 : 1].branch) === "dual");
   const match = !index || !!onPoint;
@@ -106,7 +109,7 @@ export function GymBoutPair({
   return (
     <GymLayer box={box} className="gym-bout">
       <g className="gym-pair is-sparring" style={{ "--gym-move": `${view.moveMs}ms` } as CSSProperties}>
-        <BoutPair view={view} stage={{ left: leftX, right: rightX }} sabers={{ a: profiles[0].saber, b: profiles[1].saber }} profiles={profiles} techniqueNames={false} />
+        <Pair view={view} stage={{ left: leftX, right: rightX }} sabers={{ a: profiles[0].saber, b: profiles[1].saber }} profiles={profiles} techniqueNames={false} />
       </g>
     </GymLayer>
   );
