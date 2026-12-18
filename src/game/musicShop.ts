@@ -1,5 +1,5 @@
 import { withFunds } from "./fundsHistory";
-import { CREDITS_TRACK, MUSIC_ALBUMS, type Album, type Track } from "../content/musicCatalog";
+import { musicAlbums, MUSIC_ALBUMS, type Album, type Track } from "../content/musicCatalog";
 import { roundCurrency } from "./economy";
 import type { GameState } from "./types";
 
@@ -30,10 +30,8 @@ export function albumOffers(purchased: string[], albums = MUSIC_ALBUMS): AlbumOf
   });
 }
 
-export function musicLibrary(offers: AlbumOffer[], completed: boolean) {
-  const tracks = offers.flatMap(({ available }) => available);
-  if (completed) tracks.push(CREDITS_TRACK);
-  return tracks;
+export function musicLibrary(offers: AlbumOffer[]) {
+  return offers.flatMap(({ available }) => available);
 }
 
 export function buyMusic(state: GameState, albumId: string, trackId?: string, albums = MUSIC_ALBUMS): GameState {
@@ -55,7 +53,9 @@ export function buyMusic(state: GameState, albumId: string, trackId?: string, al
 
 export function toggleMusicFavorite(state: GameState, id: string): GameState {
   const { favorites, purchased } = state.music;
-  if (!state.upgrades.jukebox || !musicLibrary(albumOffers(purchased), !!state.finale?.completato).some((track) => track.id === id)) return state;
+  if (!state.upgrades.jukebox) return state;
+  const offers = albumOffers(purchased, musicAlbums(!!state.finale?.completato));
+  if (!musicLibrary(offers).some((track) => track.id === id)) return state;
   return {
     ...state,
     music: { ...state.music, favorites: favorites.includes(id)

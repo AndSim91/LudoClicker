@@ -5749,7 +5749,7 @@ scorrevole delle copertine. Sugli schermi stretti scorrono in orizzontale
 sopra i brani. Il volume condiviso si regola nell’intestazione.
 Il ramo Attrezzatura e il riepilogo dei bonus restano in Potenziamenti.
 Il primo album acquistabile è **LudoClicker Vol. 1** di Ordine delle Onde.
-Quando tutti e cinque i brani sono in libreria si sbloccano gli acquisti
+Quando tutti e cinque i brani a pagamento sono in libreria si sbloccano gli acquisti
 di **The Muse** di MAGI, sia per i singoli sia per l'album. Prima dello
 sblocco si vede solo una custodia scura con lucchetto. Nome, artista,
 copertina, brani e anteprime restano nascosti nel negozio. Chi aveva già
@@ -5770,7 +5770,9 @@ Il volume e le preferenze audio restano sul dispositivo.
 
 **Finale.** Il saluto sfuma la musica in corso. «Avanti» avvia i titoli.
 All'uscita riprende solo la musica che stava suonando, anche nelle repliche
-da LudoWiki. Il brano dei titoli si aggiunge alla libreria a storia conclusa.
+da LudoWiki. Solo a storia conclusa, «A Story of LudoClicker» appare gratuitamente
+come sesta traccia di **LudoClicker Vol. 1**, in libreria e nel negozio.
+Prima del finale il Jukebox non anticipa la sua esistenza.
 Il volume è unico per lettore, anteprime e titoli. Parte al 40% se manca una
 preferenza e conserva anche lo zero.
 

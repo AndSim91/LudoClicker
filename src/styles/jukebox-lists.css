@@ -1,4 +1,4 @@
-.jukebox-tabs, .jukebox-filter, .jukebox-row, .jukebox-secret {
+.jukebox-tabs, .jukebox-filter, .jukebox-row {
   display: flex;
   align-items: center;
   gap: 8px;

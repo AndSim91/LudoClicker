@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { CREDITS_TRACK, MUSIC_ALBUMS } from "../../content/musicCatalog";
 import { createInitialState } from "../../game/initialState";
 import { buyMusic } from "../../game/musicShop";
 import { MusicProvider } from "./MusicProvider";
@@ -10,6 +11,53 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+});
+
+it("non anticipa la sorpresa e mostra il brano nel primo album appena finisce la storia", () => {
+  const collection = createInitialState(1000, "Alex").music;
+  const first = MUSIC_ALBUMS[0];
+  collection.purchased = first.tracks.map((track) => track.id);
+  const view = (completed: boolean) => <MusicProvider collection={collection} completed={completed}
+    darkMode blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
+    <JukeboxButton /><MusicShop funds={0} onBuy={vi.fn()} />
+  </MusicProvider>;
+  const ui = render(view(false));
+  fireEvent.click(screen.getByRole("button", { name: /^LudoClicker Vol/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Jukebox delle Onde" }));
+  const panel = within(screen.getByRole("dialog"));
+  const album = within(screen.getByRole("region", { name: first.title }));
+  expect(ui.container).not.toHaveTextContent(/Traccia segreta|Completa la storia|Titoli di coda|A Story of LudoClicker/i);
+  expect(album.getAllByRole("listitem")).toHaveLength(5);
+  fireEvent.change(panel.getByRole("combobox"), { target: { value: first.id } });
+  ui.rerender(view(true));
+  expect(panel.queryByRole("option", { name: "Titoli di coda" })).toBeNull();
+  expect(panel.getByRole("button", { name: CREDITS_TRACK.title })).toBeVisible();
+  expect(album.getAllByRole("listitem")).toHaveLength(6);
+  expect(album.getAllByRole("listitem")[5]).toHaveTextContent("A Story of LudoClicker");
+  expect(album.getByRole("button", { name: "Riproduci · A Story of LudoClicker" })).toBeEnabled();
+  fireEvent.change(panel.getByRole("combobox"), { target: { value: "all" } });
+  expect(panel.getAllByText(CREDITS_TRACK.title)).toHaveLength(1);
+});
+
+it("riapre la vecchia playlist del finale in Vol. 1 conservando posizione, preferito e coda", () => {
+  const collection = createInitialState(1000, "Alex").music;
+  const first = MUSIC_ALBUMS[0];
+  const id = CREDITS_TRACK.id;
+  collection.purchased = first.tracks.map((track) => track.id);
+  collection.favorites = [id];
+  collection.session = {
+    queue: { order: [id], known: [id], index: 0, playlist: "finale", shuffle: false, repeat: "off" },
+    elapsed: 29, playing: false,
+  };
+  render(<MusicProvider collection={collection} completed darkMode blocked={false}
+    openShop={vi.fn()} favorite={vi.fn()}><JukeboxButton /></MusicProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Jukebox delle Onde" }));
+  const panel = within(screen.getByRole("dialog"));
+  expect(panel.getByRole("combobox")).toHaveValue(first.id);
+  expect(panel.getByRole("button", { name: "Preferito" })).toHaveAttribute("aria-pressed", "true");
+  expect(panel.getByRole("slider", { name: "Posizione del brano" })).toHaveValue("29");
+  expect(panel.getByRole("button", { name: "Coda (0)" })).toBeVisible();
+  expect(panel.getByRole("button", { name: CREDITS_TRACK.title })).toHaveAttribute("aria-current", "true");
 });
 
 it("mostra il vinile, conserva il filtro tra Libreria e Coda e permette di ordinare i brani", () => {

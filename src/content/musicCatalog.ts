@@ -41,11 +41,23 @@ export function makeAlbum(data: Omit<Album, "cover" | "tracks"> & { tracks: Song
 export const MUSIC_ALBUMS = albums.map((album, index) => makeAlbum({
   ...album, requiresAlbum: album.requiresAlbum ?? albums[index - 1]?.id,
 }));
-export const CREDITS_TRACK: Track = {
+
+// Manteniamo l'ID dei vecchi salvataggi anche nel disco di LudoClicker.
+export const CREDITS_TRACK = {
   id: "finale:credits", title: "A Story of LudoClicker", seconds: 155, price: 0,
-  albumId: "finale", albumTitle: "Titoli di coda", cover: "/assets/ordine-emblem.webp",
+  albumId: "vol-2",
   src: "/assets/audio/a-story-of-ludoclicker.mp3",
 };
+
+const albumsAfterFinale = MUSIC_ALBUMS.map((album) => {
+  if (album.id !== CREDITS_TRACK.albumId) return album;
+  const credits = { ...CREDITS_TRACK, albumTitle: album.title, cover: album.cover };
+  return { ...album, tracks: [...album.tracks, credits] };
+});
+
+export function musicAlbums(completed: boolean): Album[] {
+  return completed ? albumsAfterFinale : MUSIC_ALBUMS;
+}
 
 export function musicTime(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds));

@@ -12,7 +12,6 @@ export interface Music {
   favorites: string[];
   favorite: (id: string) => void;
   openShop: () => void;
-  completed: boolean;
   darkMode: boolean;
   blocked: boolean;
 }

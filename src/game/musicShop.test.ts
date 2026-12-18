@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CREDITS_TRACK, makeAlbum, MUSIC_ALBUMS } from "../content/musicCatalog";
+import { CREDITS_TRACK, makeAlbum, musicAlbums, MUSIC_ALBUMS } from "../content/musicCatalog";
 import { getPermanentUpgradeLevels, getUpgradeCategoryPoints, getUpgradeCost, getUpgradeDefinition } from "../content/upgrades";
 import { createInitialState } from "./initialState";
 import { albumOffers, buyMusic, musicLibrary, toggleMusicFavorite } from "./musicShop";
@@ -29,7 +29,7 @@ describe("Jukebox", () => {
     expect(first).toMatchObject({ id: "vol-2", title: "LudoClicker Vol. 1", artist: "Ordine delle Onde" });
     expect(first.tracks).toHaveLength(5);
     expect(first.tracks.every((track) => track.price === 2500)).toBe(true);
-    expect(musicLibrary(albumOffers(initial.music.purchased), false)).toEqual([]);
+    expect(musicLibrary(albumOffers(initial.music.purchased))).toEqual([]);
     expect(albumOffers([])[0].remaining).toBe(12_500);
     let state = initial;
     for (const track of first.tracks) {
@@ -66,7 +66,7 @@ describe("Jukebox", () => {
     expect(magi.id).toBe("vol-1");
     expect(magi.tracks).toHaveLength(12);
     expect(magi.tracks.every((track) => track.price === 5000)).toBe(true);
-    expect(musicLibrary(albumOffers(initial.music.purchased, [magi]), false)).toEqual([]);
+    expect(musicLibrary(albumOffers(initial.music.purchased, [magi]))).toEqual([]);
     expect(albumOffers(initial.music.purchased)[1].remaining).toBe(60_000);
     let state = initial;
     for (const [index, track] of magi.tracks.entries()) {
@@ -75,7 +75,7 @@ describe("Jukebox", () => {
     }
     expect(initial.school.euros - state.school.euros).toBe(60_000);
     expect(state.school.euros).toBe(buyMusic(initial, magi.id).school.euros);
-    expect(musicLibrary(albumOffers(state.music.purchased, [magi]), false)).toEqual(magi.tracks);
+    expect(musicLibrary(albumOffers(state.music.purchased, [magi]))).toEqual(magi.tracks);
   });
 
   it("riconosce i singoli già salvati e scala il loro prezzo attuale dal costo dell'album", () => {
@@ -83,7 +83,7 @@ describe("Jukebox", () => {
     const magi = MUSIC_ALBUMS.find((entry) => entry.id === "vol-1")!;
     state.music.purchased = ["vol-1:01-the-quiet-law"];
     const restored = importGame(exportGame(state))!;
-    expect(musicLibrary(albumOffers(restored.music.purchased, [magi]), false)).toEqual([magi.tracks[0]]);
+    expect(musicLibrary(albumOffers(restored.music.purchased, [magi]))).toEqual([magi.tracks[0]]);
     expect(buyMusic(restored, magi.id, magi.tracks[0].id)).toBe(restored);
     expect(albumOffers(restored.music.purchased)[1].remaining).toBe(55_000);
     expect(buyMusic(restored, magi.id, magi.tracks[1].id)).toBe(restored);
@@ -115,7 +115,7 @@ describe("Jukebox", () => {
   it("addebita solo i brani mancanti, esclude quelli inclusi e impedisce addebiti duplicati", () => {
     const initial = unlocked();
     let state = initial;
-    expect(musicLibrary(albumOffers([], [album]), false)).toHaveLength(2);
+    expect(musicLibrary(albumOffers([], [album]))).toHaveLength(2);
     for (let i = 2; i < album.tracks.length; i++) {
       const song = album.tracks[i];
       state = buyMusic(state, album.id, song.id, [album]);
@@ -153,6 +153,28 @@ describe("Jukebox", () => {
     const imported = importGame(exportGame(next));
     expect(imported?.upgrades.jukebox).toBe(1);
     expect(imported?.music).toEqual({ purchased: ["test:2"], favorites: ["test:2"] });
+  });
+
+  it("aggiunge la traccia del finale solo a Vol. 1, senza influire su prezzi e sblocco di The Muse", () => {
+    const [first, magi] = MUSIC_ALBUMS;
+    const after = musicAlbums(true);
+    const bonus = after[0].tracks.at(-1)!;
+    expect(bonus).toEqual({ ...CREDITS_TRACK, albumId: first.id, albumTitle: first.title, cover: first.cover });
+    expect(after[0].tracks).toEqual([...first.tracks, bonus]);
+    expect(after[1]).toEqual(magi);
+    expect(musicAlbums(false)[0].tracks).toHaveLength(5);
+    const state = unlocked();
+    state.finale = { completato: true };
+    expect(buyMusic(state, first.id, bonus.id)).toBe(state);
+    expect(musicLibrary(albumOffers([], after))).toEqual([bonus]);
+    const partial = first.tracks.slice(0, 4).map((track) => track.id);
+    expect(albumOffers(partial, after)[1].locked).toBe(true);
+    const next = buyMusic(state, first.id);
+    expect(state.school.euros - next.school.euros).toBe(12_500);
+    expect(next.music.purchased).toEqual(first.tracks.map((track) => track.id));
+    const offers = albumOffers(next.music.purchased, after);
+    expect(offers[1].locked).toBe(false);
+    expect(musicLibrary(offers)).toEqual(after[0].tracks);
   });
 
   it("migra v120 e permette di aggiungere il brano segreto ai preferiti solo dopo il finale", () => {

@@ -1,4 +1,4 @@
-import type { Track } from "../../content/musicCatalog";
+import { CREDITS_TRACK, type Track } from "../../content/musicCatalog";
 import { validMusicQueue, type MusicQueue } from "../../game/musicSession";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 
@@ -49,11 +49,13 @@ export function nextSong(queue: MusicQueue, direction: 1 | -1, ended = false): M
 export function refreshQueue(queue: MusicQueue, library: Track[], favorites: string[]): MusicQueue {
   const allowed = new Set(library.map((track) => track.id));
   const order = queue.order.filter((id) => allowed.has(id));
-  const known = playlistTracks(library, favorites, queue.playlist).map((track) => track.id);
   if (!order.length) return startList(queue, "all", [...allowed]);
-  const additions = known.filter((id) => !queue.known.includes(id) && !order.includes(id));
+  // La vecchia playlist dei titoli ora apre il primo album senza allungare la coda salvata.
+  const playlist = queue.playlist === "finale" ? CREDITS_TRACK.albumId : queue.playlist;
+  const known = playlistTracks(library, favorites, playlist).map((track) => track.id);
+  const additions = playlist !== queue.playlist ? [] : known.filter((id) => !queue.known.includes(id) && !order.includes(id));
   const index = Math.max(0, order.indexOf(queue.order[queue.index]));
-  return { ...queue, order: order.concat(queue.shuffle ? shuffled(additions) : additions), index, known };
+  return { ...queue, playlist, order: order.concat(queue.shuffle ? shuffled(additions) : additions), index, known };
 }
 
 export function readQueue(library: Track[], favorites: string[]) {

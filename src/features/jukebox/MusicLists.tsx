@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
-import { ChartNoAxesColumn, ChevronDown, CirclePlay, GripVertical, Heart, ListPlus, ListStart, Lock, Play, X } from "lucide-react";
+import { ChartNoAxesColumn, ChevronDown, CirclePlay, GripVertical, Heart, ListPlus, ListStart, Play, X } from "lucide-react";
 import { musicTime } from "../../content/musicCatalog";
 import { usePlayback } from "./usePlayback";
 import { playlistTracks } from "./musicQueue";
 import "../../styles/jukebox-lists.css";
 
 function Library({ list, setList }: { list: string; setList: (id: string) => void }) {
-  const { player, queue, library, offers, completed, favorite, favorites, current, playing, preview } = usePlayback();
+  const { player, queue, library, offers, favorite, favorites, current, playing, preview } = usePlayback();
   const tracks = playlistTracks(library, favorites, list);
   return <>
     {library.length > 0 && <div className="jukebox-filter">
@@ -16,7 +16,6 @@ function Library({ list, setList }: { list: string; setList: (id: string) => voi
           <option value="favorites">Preferiti</option>
           {offers.map(({ album, available, locked }) => available.length > 0 &&
             <option key={album.id} value={album.id}>{locked ? "Album bloccato" : album.shortTitle ?? album.title}</option>)}
-          {completed && <option value="finale">Titoli di coda</option>}
         </select>
         <ChevronDown size={16} />
       </label>
@@ -46,7 +45,6 @@ function Library({ list, setList }: { list: string; setList: (id: string) => voi
       })}
       {!tracks.length && <p>{!library.length ? "Scegli un brano o un album nel negozio musicale." :
         list === "favorites" ? "Usa il cuore per aggiungere i tuoi preferiti." : "Nessun brano disponibile."}</p>}
-      {!completed && list === "all" && <p className="jukebox-secret"><Lock size={15} /> Traccia segreta · Completa la storia</p>}
     </div>
   </>;
 }
