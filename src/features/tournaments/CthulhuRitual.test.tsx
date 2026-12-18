@@ -5,6 +5,7 @@ import { getChallengers } from "../../game/cthulhu";
 import { beatDuration, RECOVERY_MS } from "../../game/cthulhuRitual";
 import { actionPose, EXCHANGE_MS, PREPARE_MS, ritualMove } from "./cthulhuChoreography";
 import { STRIKES } from "../arena/boutChoreography";
+import { cthulhuLineup } from "./cthulhuLineup";
 import { ritualCues } from "./cthulhuCues";
 import { useSealBeat } from "./useSealBeat";
 
@@ -16,7 +17,7 @@ afterEach(() => {
 it("shows the acting athlete for three turns and the team for the last two", () => {
   const state = createChallengeGame();
   const ids = getChallengers(state).slice(0, 6).map((person) => person.id).reverse();
-  const cues = ritualCues(state, ids);
+  const cues = ritualCues(cthulhuLineup(state, ids));
   expect(cues).toHaveLength(20);
   expect(cues[0].name).toBe(getChallengers(state)[5].name);
   for (let i = 0; i < 6; i++) {

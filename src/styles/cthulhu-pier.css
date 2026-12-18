@@ -1,0 +1,201 @@
+.pier-lobby {
+  scroll-margin-top: 14px;
+}
+@media (min-height: 890px) and (min-width: 920px) {
+  .pier-lobby {
+    scroll-margin-top: 98px;
+  }
+}
+.pier-lobby .pier-strength.abyss {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.pier-lobby :is(.chronicles-available, .chronicles-selected) {
+  scroll-margin-top: max(256px, min(29vw, 350px));
+}
+.pier-lobby .chronicles-selection {
+  margin-top: 14px;
+}
+.pier-lobby .chronicles-roster-list label {
+  scroll-margin-top: max(256px, min(29vw, 350px));
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-banner {
+  background: linear-gradient(110deg, #0c303e, #041525 50%);
+  border-color: #458f87;
+  position: sticky;
+  top: -17px;
+  z-index: 3;
+  box-shadow: 0 6px 6px -3px #0114269e;
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-banner strong {
+  color: #8df1d1;
+}
+:root[data-theme="dark"] #pier-cost {
+  font-size: 13px;
+  color: #badedb;
+  margin-top: 8px;
+}
+:root[data-theme="dark"] #pier-risk {
+  font-size: 13px;
+  color: #ffbfa2;
+  margin-top: 2px;
+}
+.pier-gate {
+  --kit-edge: #9f9ca0;
+  --kit-light: #ffe3a2;
+  overflow: hidden;
+}
+.pier-gate .abyss-eye {
+  opacity: var(--eye, 0);
+}
+.pier-gate .pier-number {
+  font:
+    26px Georgia,
+    serif;
+  paint-order: stroke;
+  stroke-width: 3px;
+  stroke: #031122cc;
+}
+.pier-lobby .pier-strength {
+  padding: 0 14px 12px;
+}
+.pier-lobby .pier-strength .abyss-hint {
+  padding: 8px 0 0;
+  border-top: 0;
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-selection {
+  --surface: #092331;
+  --blue-050: #113b44;
+  --blue-700: #8df1d1;
+  --blue-600: #70d7c2;
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-launch {
+  background: #0d2f3a;
+  border-color: #458f87;
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-launch .primary:enabled {
+  background: linear-gradient(#a6ffe4, #5ce3ca);
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-launch .primary:disabled {
+  background: #274451;
+}
+:root[data-theme="dark"] .pier-lobby .chronicles-roster-list label.is-selected {
+  box-shadow: inset 3px 0 #8df1d1;
+}
+@container (max-width:700px) {
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner > div {
+    background: linear-gradient(#06101f, #0c2e3e);
+  }
+  :root[data-theme="dark"] #pier-cost,
+  :root[data-theme="dark"] #pier-risk {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner {
+    top: -15px;
+  }
+}
+@media (max-height: 520px) {
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner {
+    position: relative;
+    top: 0;
+  }
+}
+@container (min-width: 701px) {
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner .pier-gate {
+    max-width: min(62%, 94vh);
+    margin-left: auto;
+  }
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner > div {
+    flex: 1;
+    max-width: 49%;
+  }
+}
+@container (max-width:700px) {
+  :root[data-theme="dark"] .pier-lobby .chronicles-banner .pier-gate {
+    max-height: 26vh;
+    background: #020e20;
+  }
+  .pier-lobby :is(.chronicles-available, .chronicles-selected) {
+    scroll-margin-top: calc(168px + min(38cqi, 26vh));
+  }
+  .pier-lobby .chronicles-roster-list label {
+    scroll-margin-top: calc(168px + min(38cqi, 26vh));
+    scroll-margin-bottom: 62px;
+  }
+}
+
+.pier-lobby .chronicles-selected li button.pier-swap {
+  font: inherit;
+  display: inline;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  text-align: left;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.pier-swap span {
+  color: var(--ink-muted);
+  margin-left: 0.2em;
+}
+.pier-lobby button.pier-swap:hover,
+.pier-lobby button.pier-swap[aria-pressed="true"] {
+  text-decoration: underline;
+}
+.pier-lobby .chronicles-stat .abyss-delta {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+}
+.pier-lobby .abyss-substitute {
+  padding: 8px 12px;
+  color: var(--gold);
+}
+.pier-lobby .abyss-substitute small {
+  display: block;
+}
+.pier-lobby .abyss-substitute button {
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .pier-embers {
+    animation: pier-drift 4s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .pier-rain {
+    animation: pier-rain 0.68s linear infinite;
+  }
+  :root:not(.reduce-motion) .pier-wave {
+    animation: pier-wave 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes pier-drift {
+  from {
+    translate: -10px 5px;
+  }
+  to {
+    translate: 10px -5px;
+  }
+}
+@keyframes pier-rain {
+  to {
+    translate: -44px 121px;
+  }
+}
+@keyframes pier-wave {
+  from {
+    translate: -20px -4px;
+  }
+  to {
+    translate: 20px 4px;
+  }
+}

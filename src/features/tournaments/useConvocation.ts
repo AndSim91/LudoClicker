@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motionReduced } from "../../shared/motion";
 
-const settled = 1.7;
-
 // Solo i nuovi convocati entrano in scena. Un cambio di aspetto o di posto
 // conserva il passo già raggiunto. A riposo non c'è alcun timer attivo.
-export function useConvocation(ids: string[]) {
+export function useConvocation(ids: string[], settled = 1.7) {
   const key = JSON.stringify(ids);
   const progress = useRef(new Map<string, number>());
   const [times, setTimes] = useState(() => new Map<string, number>());
@@ -32,6 +30,6 @@ export function useConvocation(ids: string[]) {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [key]);
+  }, [key, settled]);
   return ids.map(id => times.get(id) ?? 0);
 }

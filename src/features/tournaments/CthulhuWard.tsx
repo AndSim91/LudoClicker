@@ -1,7 +1,5 @@
-import { POSES } from "../people/athletePoses";
-import { BATTLE_FORMATION } from "./cthulhuPresentation";
-
-const [, , tipX, tipY] = POSES.stance(0, -1, "guard").blade!;
+import type { CthulhuLineup } from "./cthulhuLineup";
+import { LIGHT_LENGTH } from "../people/athleteEquipment";
 
 export function Thread({ x, y, saber }: { x: number; y: number; saber: string }) {
   const arc = `M${x} ${y}Q${x * .9} 254 0 295`;
@@ -14,24 +12,28 @@ export function Thread({ x, y, saber }: { x: number; y: number; saber: string })
   );
 }
 
-function Threads() {
+function Threads({ team }: { team: CthulhuLineup }) {
   return (
     <g className="abyss-threads">
-      {BATTLE_FORMATION.map(({ saber, x, y, scale, side }) => (
-        <Thread key={saber} saber={saber} x={x + side * tipX * scale} y={y + (tipY - 150) * scale} />
-      ))}
+      {team.map(({ profile, guard, x, y, scale, side }) => {
+        const { angle, hand, kind } = guard.lights[0];
+        const rad = angle * Math.PI / 180;
+        const tipX = hand[0] + LIGHT_LENGTH[kind] * Math.sin(rad);
+        const tipY = hand[1] - LIGHT_LENGTH[kind] * Math.cos(rad);
+        return <Thread key={profile.id} saber={profile.saber} x={x - side * tipX * scale} y={y + (tipY - 150) * scale} />;
+      })}
     </g>
   );
 }
 
-function Shield() {
+function Shield({ team }: { team: CthulhuLineup }) {
   return (
     <g className="abyss-ward" stroke="#ffe199">
       <path d="M0-75 64-37V37L0 75-64 37V-37Z" strokeWidth="2.5" fill="#052839" fillOpacity=".87" />
       <circle r="60" stroke="#acffed" />
       <circle className="abyss-orbit" r="52" strokeDasharray="1 7" strokeWidth="4" />
-      {BATTLE_FORMATION.map(({ saber }, i) => (
-        <g key={saber} transform={`rotate(${i * 60})`}>
+      {team.map(({ profile: { saber, id } }, i) => (
+        <g key={id} transform={`rotate(${i * 60})`}>
           <path d="M-62-36 0-48 62-36" opacity=".65" />
           <path d="M0-88 8-73 0-61-8-73Z" fill={saber} strokeWidth="1.5" />
         </g>
@@ -41,12 +43,12 @@ function Shield() {
   );
 }
 
-export function CthulhuWard({ id, victory }: { id: string; victory: boolean }) {
+export function CthulhuWard({ team, id, victory }: { team: CthulhuLineup; id: string; victory: boolean }) {
   return (
     <>
-      <Threads />
+      <Threads team={team} />
       <g transform="translate(0 295)">
-        <Shield />
+        <Shield team={team} />
         {victory ? (
           <g className="abyss-reply">
             <ellipse cy="-108" rx="76" ry="260" fill={`url(#${id}-light)`} />

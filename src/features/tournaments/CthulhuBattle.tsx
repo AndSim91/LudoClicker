@@ -1,3 +1,4 @@
+import type { CthulhuLineup } from "./cthulhuLineup";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { GreatOldOne, OrderSeal, RlyehPaint } from "./CthulhuArt";
 import { Pier, Sea, StormSky, Tide } from "./CthulhuSea";
@@ -32,9 +33,9 @@ function Roar({ id }: { id: string }) {
   );
 }
 
-type BattleProps = { victory: boolean; children?: never } | { victory?: never; children: ReactNode };
+type BattleProps = { victory: boolean; team: CthulhuLineup; children?: never } | { victory?: never; team?: never; children: ReactNode };
 
-export function CthulhuBattle({ victory, children }: BattleProps) {
+export function CthulhuBattle({ victory, children, team }: BattleProps) {
   const id = useId();
   const scene = victory === undefined ? "ritual" : victory ? "victory" : "defeat";
   return (
@@ -56,8 +57,8 @@ export function CthulhuBattle({ victory, children }: BattleProps) {
           <Pier />
           {victory === undefined ? children : (
             <>
-              <CthulhuWard id={id} victory={victory} />
-              <CthulhuTeam victory={victory} />
+              <CthulhuWard team={team} id={id} victory={victory} />
+              <CthulhuTeam team={team} victory={victory} />
             </>
           )}
           {victory === false && <Tide id={id} />}

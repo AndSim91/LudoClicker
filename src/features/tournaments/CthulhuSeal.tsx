@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { hitSeal, TEAM_SIZE } from "../../game/cthulhuRitual";
 import type { CthulhuTiming, FormBranch } from "../../game/types";
-import { TEAM_COLORS } from "./cthulhuPresentation";
+import type { CthulhuLineup } from "./cthulhuLineup";
 
 const trails: Record<FormBranch, string> = {
   "Spada Lunga": "M-170 44Q0 24 174-154Q51 11-170 44Z",
@@ -31,7 +31,8 @@ function Response({ timing, branch }: { timing: CthulhuTiming; branch: FormBranc
   );
 }
 
-export function CthulhuSeal({ active, timings, feedback, ring, branch, playing, index }: {
+export function CthulhuSeal({ team, active, timings, feedback, ring, branch, playing, index }: {
+  team: CthulhuLineup;
   active?: number;
   timings: CthulhuTiming[];
   playing: boolean;
@@ -42,7 +43,7 @@ export function CthulhuSeal({ active, timings, feedback, ring, branch, playing, 
 }) {
   return (
     <g transform={playing && active !== undefined ? "translate(0 253) scale(.88)" : "translate(0 295)"}
-      color={active === undefined ? "#ffdc99" : TEAM_COLORS[active]}>
+      color={active === undefined ? "#ffdc99" : team[active].profile.saber}>
       <circle r="77" fill="#04192c" fillOpacity=".87" stroke="#112f3a" strokeWidth="6" />
       <circle r="66" stroke="#85d2bd" strokeDasharray="1 6" strokeWidth="4" />
       <path d="M0-57 50-28V28L0 57-50 28V-28Z M0-57 50 28H-50ZM0 57-50-28H50Z"
@@ -50,13 +51,13 @@ export function CthulhuSeal({ active, timings, feedback, ring, branch, playing, 
       <image className="seal-icon" href="/assets/ordine-emblem.webp" x="-26" y="-35" width="52" height="70" />
       <text className="seal-now" textAnchor="middle" y="12" fontSize="34" fill="#fff5c3" fontWeight="700">Ora!</text>
       <circle className="seal-gold" r="77" stroke="#ffd076" strokeWidth="5" />
-      {TEAM_COLORS.map((saber, i) => {
+      {team.map(({profile: {id, saber}}, i) => {
         const wave = Math.floor(index / TEAM_SIZE);
         const slot = wave === 1 ? TEAM_SIZE - 1 - i : i;
         const mark = wave === 3 ? feedback : timings[wave * TEAM_SIZE + slot];
         const fill = mark ? hitSeal(mark) ? saber : "#fb8c78" : "#082438";
         return (
-          <g key={saber} transform={`rotate(${i * 60}) translate(0 -77)`}>
+          <g key={id} transform={`rotate(${i * 60}) translate(0 -77)`}>
             <path d="M0-12 9 0 0 12-9 0Z" fill={i === active && !mark ? "#fff9d8" : fill}
               stroke={i === active ? saber : "#ffd98e"} strokeWidth={i === active ? 4 : 1.6} />
             {mark === "perfect" && <circle r="4" fill="white" />}

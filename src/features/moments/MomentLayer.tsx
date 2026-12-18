@@ -7,6 +7,7 @@ import { LegendsBow } from "./chronicles/LegendsBow";
 import { ChroniclesArt } from "./chronicles/ChroniclesArt";
 import { CouncilArt } from "./council/CouncilArt";
 import { FinaleScene } from "./FinaleScene";
+import { cthulhuLineup } from "../tournaments/cthulhuLineup";
 import { CthulhuBattle } from "../tournaments/CthulhuBattle";
 import { FoundationArt } from "./foundation/FoundationArt";
 import { foundationDuration } from "./foundation/sequence";
@@ -46,8 +47,8 @@ const OUTLOOK_ICONS: Record<TimedContent["kind"], IconName> = {
 const SPORT_SWORD_LABEL = "Spada per combattimento sportivo";
 
 /* Modalità Onde art; the Outlook skin hides it and keeps the sober card. */
-function MomentArt({ content, finished }: { content: TimedContent; finished: boolean }) {
-  if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} />;
+function MomentArt({ content, finished, state }: { content: TimedContent; finished: boolean; state: GameState }) {
+  if (content.kind === "cthulhu") return <CthulhuBattle victory={content.battle.won} team={cthulhuLineup(state, content.battle.teamIds)} />;
   if (content.kind === "council") return <CouncilArt content={content} finished={finished} />;
   if (content.kind === "legendary") return <LegendaryArt content={content} finished={finished} />;
   if (content.kind === "inflation") return <InflationArt content={content} finished={finished} />;
@@ -88,10 +89,10 @@ export function MomentLayer({
   if (content.kind === "finale") {
     return <FinaleScene state={state} content={content} onDismiss={onDismiss} />;
   }
-  return <TimedMoment content={content} onDismiss={onDismiss} />;
+  return <TimedMoment state={state} content={content} onDismiss={onDismiss} />;
 }
 
-function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss: () => void }) {
+function TimedMoment({ content, onDismiss, state }: { state: GameState; content: TimedContent; onDismiss: () => void }) {
   const layer = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Static scenes («Riduci animazioni») are finished from the start.
@@ -135,7 +136,7 @@ function TimedMoment({ content, onDismiss }: { content: TimedContent; onDismiss:
       aria-labelledby="moment-title"
       aria-describedby={content.kind === "superba" ? "moment-body superba-fame" : "moment-body"}
     >
-      <MomentArt content={content} finished={finished} />
+      <MomentArt state={state} content={content} finished={finished} />
       <div className="moment-card">
         <span className="moment-progress" aria-hidden="true">
           <span style={content.kind === "foundation" || content.kind === "inflation" ? { animationDuration: `${duration}ms` } : undefined} />

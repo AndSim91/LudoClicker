@@ -1,4 +1,4 @@
-import { athletePose, athleteWalk, ponytail, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
+import { athletePose, athleteWalk, ponytail, type Arm, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
@@ -8,6 +8,8 @@ import { raiseBlade } from "./raiseBlade";
 import { walkForward } from "./walkForward";
 import { walkAcross } from "./walkAcross";
 import { raiseWalkingBlade } from "./raiseWalkingBlade";
+import { armedGesture } from "./armedGesture";
+import { presentWeapon } from "./presentWeapon";
 import { salute } from "./salute";
 import { bodyShape } from "./fighterBodies";
 import { gestureDistance, gesturePose } from "./athleteGestures";
@@ -38,7 +40,11 @@ function entrance() {
 
 function escape() {
   const walk = athleteWalk(0, 1);
-  return { ...walk, d: walk.d + " M0 110 L-15 101 L-14 90 M12 119 L20 109" };
+  const arms: Arm[] = [
+    [[5, 107], [12, 118], [19, 109]],
+    [[-5, 107], [-15, 101], [-14, 90]],
+  ];
+  return { ...walk, arms, stance: 7, d: walk.d + " M0 110 L-15 101 L-14 90 M12 119 L20 109" };
 }
 
 function carry(x: number, facing: Facing) {
@@ -183,6 +189,8 @@ export const POSES = {
   walkForward,
   walkAcross,
   raiseWalkingBlade,
+  presentWeapon,
+  armedGesture,
   carry,
   practice,
   entrance,

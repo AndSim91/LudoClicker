@@ -6,7 +6,7 @@ import { CthulhuAction } from "./CthulhuAction";
 import { CthulhuBattle } from "./CthulhuBattle";
 import { CthulhuTeam } from "./CthulhuTeam";
 import { CthulhuSeal } from "./CthulhuSeal";
-import { TEAM_COLORS } from "./cthulhuPresentation";
+import { cthulhuLineup } from "./cthulhuLineup";
 import { ritualCues, TIMING_TEXT } from "./cthulhuCues";
 import { ritualMove } from "./cthulhuChoreography";
 import { useSealBeat } from "./useSealBeat";
@@ -22,10 +22,10 @@ interface Props {
 
 export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Props) {
   const { timings, teamIds } = ritual;
-  const { contacts, collaborators, upgrades, network } = state;
+  const { contacts, collaborators } = state;
   const attempt = state.finale?.cthulhu?.attempts ?? 0;
-  const cues = useMemo(() => ritualCues({ contacts, collaborators, upgrades, network }, teamIds),
-    [contacts, collaborators, upgrades, network, teamIds]);
+  const team = useMemo(() => cthulhuLineup({ contacts, collaborators }, teamIds), [contacts, collaborators, teamIds]);
+  const cues = useMemo(() => ritualCues(team), [team]);
   const [phase, setPhase] = useState<"ready" | "active" | "feedback" | "paused">("ready");
   const modal = useRef<HTMLDialogElement>(null);
   const control = useRef<HTMLButtonElement>(null);
@@ -73,9 +73,9 @@ export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Pro
 
   const pause = () => { if (!done) setPhase(playing ? "paused" : "active"); };
   const returning = phase === "paused" || timings.length > 0;
-  const accent = cue.active === undefined ? "#ffdf9a" : TEAM_COLORS[cue.active];
+  const accent = cue.active === undefined ? "#ffdf9a" : team[cue.active].profile.saber;
   const seal = (
-    <CthulhuSeal active={playing ? cue.active : undefined} timings={timings} feedback={feedback}
+    <CthulhuSeal team={team} active={playing ? cue.active : undefined} timings={timings} feedback={feedback}
       index={index} playing={playing} ring={ring} branch={cue.branch} />
   );
   return (
@@ -88,8 +88,8 @@ export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Pro
       <CthulhuBattle>
         {cue.active !== undefined && seal}
         {playing && !still
-          ? <CthulhuAction key={index} active={cue.active} turn={turn} feedback={feedback} />
-          : <CthulhuTeam />}
+          ? <CthulhuAction team={team} index={index} key={index} active={cue.active} turn={turn} feedback={feedback} />
+          : <CthulhuTeam team={team} />}
         {cue.active === undefined && seal}
       </CthulhuBattle>
       <div className="seal-panel">

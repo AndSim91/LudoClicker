@@ -3,13 +3,14 @@ import { hitSeal, RECOVERY_MS } from "../../game/cthulhuRitual";
 import type { CthulhuTiming } from "../../game/types";
 import { ActionAthlete } from "../people/ActionAthlete";
 import { actionPose, EXCHANGE_MS, firstContact, PREPARE_MS, ritualMove, type RitualMove } from "./cthulhuChoreography";
-import { BATTLE_FORMATION } from "./cthulhuPresentation";
+import type { CthulhuLineup } from "./cthulhuLineup";
+import { TEAM_SIZE } from "../../game/cthulhuRitual";
 import { Thread } from "./CthulhuWard";
 import { CthulhuTeam } from "./CthulhuTeam";
 import "../../styles/cthulhu-action.css";
 
 type Pose = ReturnType<typeof actionPose>;
-type Turn = { turn: number; active?: number; feedback?: CthulhuTiming };
+type Turn = { turn: number; index: number; team: CthulhuLineup; active?: number; feedback?: CthulhuTiming };
 
 function Tendril({ move, feedback, elapsed, contact }: {
   move: RitualMove; feedback?: CthulhuTiming; elapsed: number; contact: Pose["contact"];
@@ -79,41 +80,44 @@ function useActionTime(feedback?: CthulhuTiming) {
   return elapsed;
 }
 
-function Action({ turn, active, feedback }: Turn) {
+function Action({ turn, active, feedback, team, index }: Turn) {
+  const alternate = index < 3 * TEAM_SIZE ? Math.floor(index / TEAM_SIZE) % 2 === 1 : index % 2 === 0;
   const elapsed = useActionTime(feedback);
   if (active === undefined) {
-    return BATTLE_FORMATION.map(({ x, y, side, saber }, i) => {
+    return team.map(({ x, y, side, profile, known }, i) => {
+      const { saber } = profile;
       const pose = actionPose(ritualMove(turn, i), feedback, elapsed, true);
       return (
-        <Fragment key={saber}>
+        <Fragment key={profile.id}>
           <g className="abyss-threads">
-            <Thread x={x - side * pose.tip.x} y={y + pose.tip.y - 150} saber={saber} />
+            <Thread x={x - side * pose.tip.x} y={y + pose.tip.y - 150 - pose.jump * 29} saber={saber} />
           </g>
           <g transform={`translate(${x} ${y}) scale(${-side} 1) translate(0 -150)`}>
-            <ActionAthlete className="seal-performer" pose={pose} saber={saber} />
+            <ActionAthlete profile={known ? profile : undefined} alternate={alternate} className="seal-performer" pose={pose} saber={saber} />
           </g>
         </Fragment>
       );
     });
   }
-  const { side, saber } = BATTLE_FORMATION[active];
+  const { side, profile, known } = team[active];
+  const { saber } = profile;
   const move = ritualMove(turn);
   const pose = actionPose(move, feedback, elapsed, false);
   return (
     <g transform={`translate(0 471) scale(${-side * 2} 2) translate(-50 -150)`} color={saber}>
       <Tendril move={move} contact={pose.contact} feedback={feedback} elapsed={elapsed} />
       <g className="seal-solo">
-        <ActionAthlete className="seal-performer" pose={pose} saber={saber} />
+        <ActionAthlete profile={known ? profile : undefined} alternate={alternate} className="seal-performer" pose={pose} saber={saber} />
       </g>
     </g>
   );
 }
 
-export function CthulhuAction({ active, turn, feedback }: Turn) {
+export function CthulhuAction(props: Turn) {
   return (
     <>
-      {active !== undefined && <CthulhuTeam resting={active} />}
-      <Action active={active} turn={turn} feedback={feedback} />
+      {props.active !== undefined && <CthulhuTeam team={props.team} resting={props.active} />}
+      <Action {...props} />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { SEAL_SIZE, TEAM_SIZE } from "../../game/cthulhuRitual";
-import { getAthleteWeapon } from "../../game/athleteStats";
-import { getChallengers } from "../../game/openRoster";
-import type { CthulhuTiming, GameState } from "../../game/types";
+import type { CthulhuTiming } from "../../game/types";
+import type { CthulhuLineup } from "./cthulhuLineup";
 
 export const TIMING_TEXT: Record<CthulhuTiming, string> = {
   perfect: "Perfetto", good: "Bene", early: "In anticipo", late: "In ritardo", miss: "Mancato",
@@ -9,12 +8,7 @@ export const TIMING_TEXT: Record<CthulhuTiming, string> = {
 
 const waves = ["La chiamata", "La tempesta", "Il ruggito", "L’ultima onda"];
 
-export function ritualCues(
-  state: Pick<GameState, "contacts" | "collaborators" | "upgrades" | "network">,
-  ids: string[],
-) {
-  const members = state.contacts.filter((person) => ids.includes(person.id));
-  const team = getChallengers(state, members);
+export function ritualCues(team: CthulhuLineup) {
   return Array.from({ length: SEAL_SIZE }, (_, index) => {
     const wave = Math.floor(index / TEAM_SIZE);
     const phase = waves[wave];
@@ -24,11 +18,7 @@ export function ritualCues(
     };
     const position = index % TEAM_SIZE;
     const active = wave === 1 ? TEAM_SIZE - 1 - position : position;
-    const id = ids[active];
-    const athlete = team.find((person) => person.id === id);
-    if (!athlete) return { phase, active, name: "Ordine", branch: "Spada Lunga" as const };
-    const preferences = members.find((person) => person.id === id)?.formBranchPreferences;
-    const branch = getAthleteWeapon(athlete.forms, preferences);
-    return { name: athlete.name, phase, active, branch };
+    const { name, profile } = team[active];
+    return { name, phase, active, branch: profile.branch ?? "Spada Lunga" as const };
   });
 }

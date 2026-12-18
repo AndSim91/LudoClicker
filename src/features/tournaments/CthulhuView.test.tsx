@@ -23,12 +23,12 @@ it("hides the secret tab until both objectives are met", () => {
 it("shows whole Arena and Stile values and rounds the team totals only after summing", () => {
   const state = createChallengeGame(16_006, 16_002);
   render(<TournamentsView state={state} focusCthulhu />);
-  const rows = within(screen.getByRole("region", { name: "Atleti disponibili" })).getAllByRole("button");
-  expect(within(rows[0]).getByText("17.607")).toBeVisible();
-  expect(within(rows[0]).getByText("17.602")).toBeVisible();
+  const rows = within(screen.getByRole("region", { name: "Atleti disponibili" })).getAllByRole("checkbox");
+  expect(within(rows[0].closest("label")!).getByText("17.607")).toBeVisible();
+  expect(within(rows[0].closest("label")!).getByText("17.602")).toBeVisible();
 
   rows.slice(0, 2).forEach((row) => fireEvent.click(row));
-  const team = within(screen.getByRole("region", { name: "Squadra" }));
+  const team = within(screen.getByRole("region", { name: "Squadra selezionata" }));
   expect(team.getByText("35.213")).toBeVisible();
   expect(team.getByText("35.204")).toBeVisible();
 });
@@ -38,17 +38,20 @@ it("selects the same six on both fronts, lets the player replace one and shows t
   const challenge = vi.fn();
   render(<TournamentsView state={state} focusCthulhu onChallengeCthulhu={challenge} />);
   const roster = within(screen.getByRole("region", { name: "Atleti disponibili" }));
-  const rows = roster.getAllByRole("button");
-  expect(screen.getByRole("button", { name: "Seleziona 6 atleti" })).toBeDisabled();
+  const rows = roster.getAllByRole("checkbox");
+  expect(screen.getByRole("button", { name: "Sfida Cthulhu · 666 €" })).toBeDisabled();
   rows.slice(0, 6).forEach((row) => fireEvent.click(row));
   expect(rows[6]).toBeDisabled();
   expect(screen.getAllByText("?????")).toHaveLength(2);
   expect(document.querySelectorAll(".abyss-current i")).toHaveLength(2);
-  expect(document.querySelector(".abyss")?.outerHTML).not.toMatch(/999\.?999|Superato|Da superare|Pareggio|data-passed/);
+  expect(document.querySelector(".pier-lobby")).not.toHaveTextContent(/999\.?999|Superato|Da superare|Pareggio/);
+  expect(document.querySelector(".pier-lobby [data-passed]")).toBeNull();
   fireEvent.click(screen.getAllByRole("button", { name: /Rimuovi/ })[0]);
   fireEvent.click(rows[6]);
   fireEvent.click(screen.getByRole("button", { name: "Sfida Cthulhu · 666 €" }));
-  expect(challenge).toHaveBeenCalledWith(state.contacts.filter((a) => a.status === "enrolled").slice(1, 7).map((a) => a.id));
+  const ids = getChallengers(state).sort((a,b) => b.arena - a.arena || a.name.localeCompare(b.name, "it", { sensitivity: "base" })).slice(1,7).map(a => a.id);
+  expect(challenge).toHaveBeenCalledWith(ids);
+  expect(Array.from(document.querySelectorAll(".pier-gate [data-athlete]"), el => el.getAttribute("data-athlete"))).toEqual(ids);
 });
 
 it("keeps independent lineups when switching between Cthulhu and Chronicles", () => {
@@ -56,7 +59,7 @@ it("keeps independent lineups when switching between Cthulhu and Chronicles", ()
   state.tournaments.chronicles = { unlocked: true, keys: 1 };
   render(<TournamentsView state={state} focusCthulhu />);
   const roster = within(screen.getByRole("region", { name: "Atleti disponibili" }));
-  roster.getAllByRole("button").slice(0, 6).forEach((row) => fireEvent.click(row));
+  roster.getAllByRole("checkbox").slice(0, 6).forEach((row) => fireEvent.click(row));
   fireEvent.click(screen.getByRole("tab", { name: "Chronicles" }));
   expect(screen.getByText("0 / 6")).toBeVisible();
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
@@ -71,17 +74,21 @@ it("opens the report after a battle, then previews and undoes a swap during the 
   const state = createChallengeGame(16_003, 100, now);
   const people = state.contacts.filter((person) => person.status === "enrolled");
   Object.assign(people[6], { firstName: "Gaia", lastName: "Cambio", arenaBase: 16_005, styleBase: 99 });
-  const ids = people.slice(0, 6).map(({ id }) => id);
+  const ids = people.slice(0, 6).map(({ id }) => id).reverse();
   const challenge = vi.fn();
   const { rerender } = render(<TournamentsView state={state} focusCthulhu onChallengeCthulhu={challenge} />);
   const roster = () => within(screen.getByRole("region", { name: "Atleti disponibili" }));
   const button = (name: string) => screen.getByRole("button", { name });
   const click = (name: string) => fireEvent.click(button(name));
-  fireEvent.change(roster().getByRole("combobox"), { target: { value: "style" } });
-  roster().getAllByRole("button").slice(0, 6).forEach((row) => fireEvent.click(row));
+  fireEvent.click(roster().getByRole("button", { name: "Ordina per Stile" }));
+  for (const id of ids) {
+    const athlete = getChallengers(state).find(a => a.id === id)!;
+    fireEvent.click(roster().getByText(athlete.name));
+  }
   click("Sfida Cthulhu · 666 €");
   expect(challenge).toHaveBeenCalledWith(ids);
   const lost = completeChallenge(state, ids, now);
+  expect(lost.finale!.cthulhu!.last.teamIds).toEqual(ids);
   rerender(<TournamentsView state={lost} focusCthulhu onChallengeCthulhu={challenge} />);
   expect(screen.getByText("Il ruggito di Cthulhu")).toBeVisible();
   const report = screen.getByRole("region", { name: "Resoconto della sfida" });
@@ -90,15 +97,15 @@ it("opens the report after a battle, then previews and undoes a swap during the 
   click("Prepara la rivincita");
   expect(button("Riprova tra 6 mesi")).toBeDisabled();
   fireEvent.click(screen.getAllByRole("button", { name: /^Cambia / })[0]);
-  const options = roster().getAllByRole("button", { pressed: false });
+  const options = roster().getAllByRole("checkbox");
   expect(options).toHaveLength(2);
-  const candidate = roster().getByRole("button", { name: /Gaia Cambio/ });
+  const candidate = roster().getByText("Gaia Cambio").closest("label")!;
   // 105619,8 → 105622. Arrotondando gli atleti prima della somma si otterrebbe invece +3.
   expect(within(candidate).getByText("+2")).toBeVisible();
   fireEvent.click(candidate);
-  const team = within(screen.getByRole("region", { name: "Squadra" }));
+  const team = within(screen.getByRole("region", { name: "Squadra selezionata" }));
   expect(team.getByText("+2")).toBeVisible();
-  click("Ripristina i sei");
+  click("Richiama ultima squadra");
   expect(team.getAllByText("±0")).toHaveLength(2);
   expect(challenge).toHaveBeenCalledTimes(1);
 });

@@ -279,6 +279,7 @@ export function TournamentsView({
               selectedIds={cthulhuTeam}
               onSelect={setCthulhuTeam}
               onChallenge={onChallengeCthulhu}
+              onApplyAppearance={onApplyAppearance}
             />
           ) : visibleOpenTournamentTab === "reptile" ? (
             <ReptileView

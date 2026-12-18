@@ -78,7 +78,8 @@ export function resolveCthulhu(state: GameState, now: number): GameState {
   const ritual = state.finale?.ritual;
   if (!ritual || ritual.timings.length !== SEAL_SIZE || !Number.isFinite(now)) return state;
   const team = getChallengers(state, state.contacts.filter((person) => ritual.teamIds.includes(person.id)));
-  if (team.length !== CTHULHU.teamSize) {
+  const byId = new Map(team.map(person => [person.id, person]));
+  if (byId.size !== CTHULHU.teamSize || ritual.teamIds.some(id => !byId.has(id))) {
     // Una formazione diventata indisponibile non deve bloccare la partita.
     return {
       ...state, finale: { ...getFinaleState(state), ritual: undefined },
@@ -89,11 +90,12 @@ export function resolveCthulhu(state: GameState, now: number): GameState {
   const previous = finale.cthulhu;
   const { result: score, nextSeed } = fightCthulhu(team, state.randomSeed, ritual.timings);
   const firstVictory = score.won && !previous?.wins;
+  // Il calcolo mantiene l'ordine storico. Scene e richiamo riprendono invece i posti scelti sul molo.
   const last: CthulhuResult = {
     ...score,
     timings: ritual.timings,
-    team: team.map((person) => person.name),
-    teamIds: team.map((person) => person.id),
+    team: ritual.teamIds.map(id => byId.get(id)!.name),
+    teamIds: [...ritual.teamIds],
     broken: score.won ? 0 : state.equipment.totalSwords - state.equipment.damagedSwords,
   };
   const next: GameState = {

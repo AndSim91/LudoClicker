@@ -96,12 +96,14 @@ describe("Cthulhu", () => {
     expect(founded.finale?.cthulhu?.attempts).toBe(1);
   });
 
-  it("saves the six identities in name order and still accepts results with names only", () => {
+  it("saves the six identities and names in selection order and still accepts results with names only", () => {
     const state = createChallengeGame(1200);
     const ids = roster(state);
     const played = completeChallenge(state, [...ids].reverse(), now);
     const last = played.finale!.cthulhu!.last;
-    expect(last.teamIds).toEqual(ids);
+    expect(last.teamIds).toEqual([...ids].reverse());
+    const names = new Map(getChallengers(state).map(a => [a.id, a.name]));
+    expect(last.team).toEqual([...ids].reverse().map(id => names.get(id)));
     expect(isValidGameState(played)).toBe(true);
     last.teamIds = Array(6).fill(ids[0]);
     expect(isValidGameState(played)).toBe(false);
