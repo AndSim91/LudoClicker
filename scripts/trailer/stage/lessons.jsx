@@ -3,8 +3,9 @@ import { getGymStageIndex } from "../../../src/content/gymStages";
 import { athleteProfile } from "../../../src/features/people/athleteMotion";
 import { LessonAthlete } from "../../../src/features/people/LessonAthlete";
 import { LessonBackdrop } from "../../../src/features/people/LessonBackdrop";
-import { BRANCH_WEAPON, trainingBlade } from "../../../src/features/people/athleteEquipment";
-import { profile } from "./profiles.js";
+import { BRANCH_WEAPON } from "../../../src/features/people/athleteEquipment";
+import { memberProfile } from "../../../src/features/people/memberProfile";
+import { known } from "./profiles.js";
 import { gym } from "./gym.jsx";
 
 // La lezione usa per riferimento le definizioni SVG della palestra nello stesso documento.
@@ -26,13 +27,15 @@ export function firstClass() {
     </>
   );
 }
-function lessonProfile(weapon, form, sub, blade) {
-  for (let n = 0; n < 128; n++) {
-    const p = profile(weapon, "team" + n, weapon === "long" ? "secret-legendary" : "rare", form);
-    const color = trainingBlade(p.uniform, p.rarity, p.id);
-    if (p.form === form && p.uniform === sub && color === blade) return { p, color };
-  }
-  throw Error("missing " + weapon);
+function lessonProfile(weapon, form, tunic, blade) {
+  // Il copione usa anche colori esclusi dalla dotazione iniziale degli allievi.
+  const p = memberProfile(
+    { id: "team-" + weapon, rarity: weapon === "long" ? "secret-legendary" : "rare", appearance: { tunic, blade } },
+    { forms: known(weapon, form) },
+    "lesson",
+  );
+  if (p.form !== form || p.uniform !== tunic || p.saber !== blade) throw Error("Profilo lezione inatteso: " + weapon);
+  return { p, color: p.saber };
 }
 export function advancedClass() {
   const pupils = [
