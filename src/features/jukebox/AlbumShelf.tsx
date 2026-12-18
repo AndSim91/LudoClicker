@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Check, LockKeyhole } from "lucide-react";
+import { Check } from "lucide-react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import type { AlbumOffer } from "../../game/musicShop";
+import { RecordSleeve } from "./RecordSleeve";
 
 export function AlbumShelf({ offers, selected, onSelect }: {
   offers: AlbumOffer[];
@@ -37,11 +38,7 @@ export function AlbumShelf({ offers, selected, onSelect }: {
         aria-label={locked ? `Album bloccato. ${hint}` : `${title} · ${album.artist} · ${progress}`}
         ref={isSelected ? active : null} aria-pressed={isSelected}
         onClick={() => onSelect(album.id)}>
-        <span className="music-sleeve">
-          <img className="music-vinyl" src="/assets/audio/vinyl.webp" alt="" />
-          {locked ? <span className="music-mystery"><LockKeyhole aria-hidden="true" /></span> :
-            <img className="music-cover" src={album.cover} alt="" />}
-        </span>
+        <RecordSleeve cover={album.cover} locked={locked} />
         {locked ? <span className="music-record-info">
           <strong>Album bloccato</strong>
           <span>{hint}</span>

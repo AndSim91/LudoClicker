@@ -1,0 +1,80 @@
+.jukebox-tabs, .jukebox-filter, .jukebox-row, .jukebox-secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.jukebox-tabs {
+  flex: none;
+  padding-left: 22px;
+  padding-right: 32px;
+  gap: 24px;
+  height: var(--heading-height);
+  border-bottom: 1px solid var(--line-strong);
+}
+.jukebox-tabs button {
+  height: 100%; padding: 0 20px; font: 600 17px var(--font-display, "Segoe UI"); border-radius: 0;
+}
+.jukebox-tabs button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -3px var(--music-accent); }
+.jukebox-filter { justify-content: space-between; padding: 8px 0; }
+.jukebox-filter label { position: relative; min-width: 0; }
+.jukebox-filter select {
+  field-sizing: content;
+  appearance: none;
+  max-width: 100%;
+  border: none;
+  padding: 4px 24px 4px 2px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px var(--font-display, "Segoe UI");
+  cursor: pointer;
+}
+.jukebox-filter option { color: var(--ink); background: var(--surface); }
+.jukebox-filter label svg { position: absolute; right: 2px; top: calc(50% - 8px); pointer-events: none; }
+.jukebox-filter button { color: var(--accent-ink); }
+.jukebox-rows { flex: 1 0 0; height: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.jukebox-rows p { font-size: 13px; color: var(--ink-muted); margin: 14px 0; }
+.jukebox-row {
+  min-height: 39px;
+  padding: 3px 4px 3px 8px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.jukebox-row:has([aria-current]) {
+  border-color: transparent;
+  background: var(--onde-selected, var(--surface-muted));
+  border-radius: 5px;
+}
+.jukebox-row:has([aria-current]) .jukebox-track svg { color: var(--accent-ink); }
+.jukebox-row svg { width: 17px; height: 17px; flex: none; }
+.jukebox-row .jukebox-grip { margin-left: -6px; cursor: grab; touch-action: none; color: var(--ink-soft); }
+.jukebox-grip:active { cursor: grabbing; }
+.jukebox-row .jukebox-track {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  font: 600 16px/1.2 var(--font-display, "Segoe UI");
+  text-align: left;
+  gap: 18px;
+}
+.jukebox-track span { overflow-wrap: anywhere; }
+.jukebox-row > span { margin-inline: 5px 16px; font-size: 13px; color: var(--ink-muted); }
+.jukebox-body .jukebox-store {
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  height: 48px;
+  font: 600 16px var(--font-display, "Segoe UI");
+  justify-content: flex-start;
+}
+.jukebox-store svg:last-child { margin-left: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .jukebox-row:not(:hover, :focus-within) .jukebox-extra:not([aria-pressed="true"]) { display: none; }
+}
+@media (max-width: 679px) {
+  .jukebox-tabs { padding: 0; gap: 8px; border-top: 1px solid var(--line-strong); }
+  .jukebox-tabs button { flex: 1; padding: 0 6px; font-size: 16px; }
+  .jukebox-rows { height: auto; flex: none; max-height: clamp(120px, 100dvh - 463px, 240px); }
+  .jukebox-row { padding-inline: 2px; gap: 2px; }
+  .jukebox-row .jukebox-track { gap: 6px; font-size: 14px; }
+  .jukebox-row > span { margin-inline: 3px; }
+  .jukebox-body .jukebox-store { height: 42px; }
+}

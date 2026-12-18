@@ -40,7 +40,7 @@
 :root[data-theme="dark"] .music-shop { --music-surface: rgb(10 58 87 / 55%); }
 .music-layout {
   display: grid;
-  grid-template-columns: clamp(286px, 32%, 376px) minmax(0, 1fr);
+  grid-template-columns: clamp(357.5px, 40%, 470px) minmax(0, 1fr);
   gap: 14px;
   height: 100%;
   font-size: 13px;
@@ -53,11 +53,11 @@
   background: var(--music-surface);
 }
 .music-shelf .music-record {
-  --sleeve: clamp(94px, 10.5cqw, 136px);
+  --sleeve: clamp(117.5px, 13.125cqw, 170px);
   flex: none;
-  gap: 14px;
+  gap: 17.5px;
   justify-content: start;
-  padding: 12px;
+  padding: 15px;
   text-align: left;
   font: inherit;
   overflow-wrap: anywhere;
@@ -69,26 +69,7 @@
   box-shadow: inset 3px 0 var(--music-accent);
 }
 .music-record:focus-visible { outline-offset: -3px; }
-.music-sleeve {
-  width: var(--sleeve);
-  margin-right: calc(var(--sleeve) * .22);
-  position: relative;
-  flex: none;
-  filter: drop-shadow(1px 3px 3px rgb(0 0 0 / 24%));
-}
-.music-vinyl, .music-cover, .music-mystery { display: block; width: 100%; aspect-ratio: 1; }
-.music-vinyl { position: absolute; left: 22%; filter: brightness(1.3); }
-.music-cover, .music-mystery { position: relative; border-radius: 4px; box-shadow: 2px 0 4px #0006; }
-.music-mystery {
-  display: grid;
-  place-items: center;
-  background: #071724;
-  border: 1px solid #304658;
-  color: #8ca6b7;
-}
-.music-mystery svg { width: 22%; height: auto; stroke-width: 1.4; }
 .music-record:disabled { opacity: 1; cursor: default; }
-.music-record:disabled .music-vinyl { filter: brightness(.58); }
 .music-record-info { display: grid; flex: 1; min-width: 0; gap: 3px; color: var(--ink-muted); }
 .music-record-info > strong, .music-heading h2 {
   margin: 0; font: 600 17px/1.15 var(--font-display, "Segoe UI"); overflow-wrap: anywhere; color: var(--ink);

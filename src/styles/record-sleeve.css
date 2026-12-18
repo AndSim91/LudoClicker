@@ -1,0 +1,20 @@
+.music-sleeve {
+  display: block;
+  width: var(--sleeve);
+  margin-right: calc(var(--sleeve) * .22);
+  position: relative;
+  flex: none;
+  filter: drop-shadow(1px 3px 3px rgb(0 0 0 / 24%));
+}
+.music-vinyl, .music-cover, .music-mystery { display: block; width: 100%; aspect-ratio: 1; }
+.music-vinyl { position: absolute; left: 22%; filter: brightness(1.3); }
+.music-cover, .music-mystery { position: relative; border-radius: 4px; box-shadow: 2px 0 4px #0006; }
+.music-mystery {
+  display: grid;
+  place-items: center;
+  background: #071724;
+  border: 1px solid #304658;
+  color: #8ca6b7;
+}
+.music-mystery svg { width: 22%; height: auto; stroke-width: 1.4; }
+.music-sleeve:has(.music-mystery) .music-vinyl { filter: brightness(.58); }

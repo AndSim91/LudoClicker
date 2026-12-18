@@ -27,9 +27,9 @@ export function JukeboxButton() {
       const box = trigger.current!.getBoundingClientRect();
       const popup = panel.current!;
       const center = box.left + box.width / 2;
-      const left = Math.min(window.innerWidth - popup.offsetWidth - 8, Math.max(8, center + 40 - popup.offsetWidth));
+      const left = Math.min(window.innerWidth - popup.offsetWidth - 8, Math.max(8, center - popup.offsetWidth * .375));
       popup.style.left = left + "px";
-      popup.style.top = box.bottom + 11 + "px";
+      popup.style.setProperty("--panel-top", box.bottom + 11 + "px");
       popup.style.setProperty("--note-x", center - left + "px");
     }
     function outside(event: Event) {
@@ -72,15 +72,19 @@ export function JukeboxButton() {
     {open && <div ref={panel} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
       style={{ "--note-x": "90%" } as CSSProperties}>
       <div className="jukebox-body">
-        <div className="jukebox-heading">
-          <strong>Jukebox delle Onde</strong>
-          <button type="button" aria-label="Chiudi Jukebox" onClick={close}><X size={21} /></button>
+        <div className="jukebox-player">
+          <div className="jukebox-heading">
+            <strong>Jukebox delle Onde</strong>
+            <button type="button" aria-label="Chiudi Jukebox" onClick={close}><X size={21} /></button>
+          </div>
+          <PlayerControls />
         </div>
-        <PlayerControls />
-        <MusicLists />
-        <button type="button" className="jukebox-store" onClick={() => { close(); openShop(); }}>
-          <Store size={19} /> Vai al negozio musicale <ChevronRight size={18} />
-        </button>
+        <div className="jukebox-browser">
+          <MusicLists />
+          <button type="button" className="jukebox-store" onClick={() => { close(); openShop(); }}>
+            <Store size={18} /> Negozio musicale <ChevronRight size={18} />
+          </button>
+        </div>
       </div>
     </div>}
   </div>;
