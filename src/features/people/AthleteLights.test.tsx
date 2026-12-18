@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { BLACK_BLADE } from "../../content/athleteLooks";
 import { Fighter, GymActor } from "./GymPair";
 import { LessonAthlete } from "./LessonAthlete";
 import { athleteProfile } from "./athleteMotion";
@@ -57,6 +58,18 @@ describe("Luci degli atleti", () => {
         [LIGHT_WIDTH.halo, LIGHT_WIDTH.color, LIGHT_WIDTH.core].forEach((width, index) => {
           expect(Number(parts[index].getAttribute("stroke-width")) * scale).toBeCloseTo(width * reference);
         });
+      }
+    }
+  });
+
+  it("mantiene il nucleo nero con bordo bianco su tutte le armi", () => {
+    for (const [branch, count] of [["long", 1], ["staff", 2], ["double", 2]] as const) {
+      const profile = athleteProfile([`form-3-${branch}`], "a");
+      const { container } = render(<svg><Fighter x={0} facing={1} saber={BLACK_BLADE} profile={profile} /></svg>);
+      const lights = container.querySelectorAll(".sport-glow");
+      expect(lights).toHaveLength(count);
+      for (const light of lights) {
+        expect(Array.from(light.children, path => path.getAttribute("stroke"))).toEqual(["#fff", "#fff", BLACK_BLADE]);
       }
     }
   });

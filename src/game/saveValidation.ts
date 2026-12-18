@@ -1,4 +1,5 @@
 import { validAppearance } from "./athleteAppearance";
+import { validAppearancePurchases } from "./appearanceShop";
 import { isFundsHistoryValid } from "./fundsHistory";
 import { getTrainingSlot } from "./trainingSlots";
 import { validMusicIds, validMusicSession } from "./musicSession";
@@ -570,6 +571,7 @@ export function isValidGameState(value: unknown): value is GameState {
     hasValidLegendaryAssignments(state) &&
     (state.upgrades?.jukebox === 0 || state.upgrades?.jukebox === 1) &&
     validMusicIds(state.music?.purchased) && validMusicIds(state.music?.favorites) &&
+    validAppearancePurchases(state.appearancePurchases) &&
     (state.music?.session === undefined || validMusicSession(state.music.session)) &&
     typeof state.upgrades?.["instructor-versatility"] === "number" &&
     typeof state.upgrades?.["technical-arena"] === "number" &&

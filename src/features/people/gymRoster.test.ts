@@ -57,10 +57,10 @@ describe("gym roster", () => {
     expect(after.map((seat) => seat(0).uniform)).toEqual(["#ef4545", "#ffda37"]);
   });
 
-  it("only gives ordinary academics blue, green, fuchsia or white", () => {
+  it("assegna agli Accademici ordinari solo i colori di partenza", () => {
     for (const rarity of ["common", "rare", "ultra-rare"] as const) {
       const colors = Array.from({ length: 30 }, (_, i) => trainingBlade("#32b87c", rarity, String(i)));
-      expect(new Set(colors)).toEqual(new Set(["#6fb6ff", "#6bf0b0", "#ff52cc", "#f7fcff"]));
+      expect(new Set(colors)).toEqual(new Set(["#6fb6ff", "#6bf0b0", "#ff6b6b"]));
     }
   });
 

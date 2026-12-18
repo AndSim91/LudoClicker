@@ -26,6 +26,7 @@ import { postponeLightInflationEvent } from "./lightInflation";
 import { updateProfileName } from "./profileFlow";
 import { foundSchool } from "./schoolProgressionFlow";
 import { buyMusic, toggleMusicFavorite } from "./musicShop";
+import { buyAppearance } from "./appearanceShop";
 import { confirmAnnualPlan } from "./annualPlanning";
 import {
   assignCollaborator,
@@ -158,6 +159,7 @@ export function createGameActionHandlers(
     FOUND_SCHOOL: (state, action) => foundSchool(state, action.details, action.now, action.spending),
     BUY_UPGRADE: (state, action) => buyUpgrade(state, action.upgradeId),
     BUY_MUSIC: (state, action) => buyMusic(state, action.albumId, action.trackId),
+    BUY_APPEARANCE: (state, action) => buyAppearance(state, action.itemId),
     TOGGLE_MUSIC_FAVORITE: (state, action) => toggleMusicFavorite(state, action.trackId),
     BUY_ALL_UPGRADES: (state) => buyAllAffordableUpgrades(state),
     SET_GAME_SPEED: (state, action) => setGameSpeed(state, action.speed),

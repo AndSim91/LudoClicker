@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { LEGENDARY_LOOKS } from "../content/athleteLooks";
+import { BLACK_BLADE, LEGENDARY_LOOKS } from "../content/athleteLooks";
+import { APPEARANCE_SHOP } from "../content/appearanceShop";
+import { buyAppearance } from "./appearanceShop";
 import { SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { baseAppearance, validAppearance } from "./athleteAppearance";
 import { createInitialState, gameReducer } from "./engine";
 import { getMemberFavorites, setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
 import { exportGame, importGame } from "./save";
+import { foundSchool } from "./schoolProgressionFlow";
 import type { Contact, FormId } from "./types";
 
 function member(forms: FormId[]) {
@@ -22,7 +25,7 @@ function member(forms: FormId[]) {
 describe("Aspetto degli iscritti", () => {
   it("conserva l'aspetto al rientro e lo elimina insieme alla stella", () => {
     const { state, contact } = member(["form-1", "form-2", "course-y"]);
-    const appearance = { hair: "braid", blade: "#ff52cc", tunic: "#32b87c" } as const;
+    const appearance = { hair: "braid", blade: "#ff6b6b", tunic: "#32b87c" } as const;
     const updated = gameReducer(state, { type: "SET_MEMBER_APPEARANCE", contactId: contact.id, appearance });
     expect(updated.randomSeed).toBe(state.randomSeed);
     expect(contact.appearance).toBeUndefined();
@@ -65,18 +68,80 @@ describe("Aspetto degli iscritti", () => {
     expect(setMemberAppearance(state, id, { tunic: "#32b87c" })).toBe(state);
     expect(setMemberAppearance(state, id, { hair: "bun" })).not.toBe(state);
     expect(validAppearance(contact, JSON.parse('{"gender":"male"}'))).toBe(false);
-    expect(validAppearance(contact, { blade: "#ffd166" })).toBe(false);
+    expect(setMemberAppearance(state, id, { blade: "#ffd166" })).toBe(state);
     expect(validAppearance(contact, { blade: "url(#custom)" })).toBe(false);
     expect(validAppearance(contact, { hair: "bob" })).toBe(true);
     expect(validAppearance({ ...contact, rarity: "legendary" }, { blade: "#ffd166" })).toBe(true);
   });
 
   it("ricostruisce le vecchie schede e assegna i preset per identità anche in una nuova scuola", () => {
+    expect(baseAppearance({ id: "andrea", specialProfileId: "andrea-simonazzi" })).toEqual({ gender: "male", hair: "topknot" });
     const ids = [...SPECIAL_COLLABORATORS.map(person => person.id), ...SECRET_LEGENDARY_IDS];
     for (const specialProfileId of ids) {
       expect(baseAppearance({ id: "nuova-scuola", specialProfileId })).toEqual(LEGENDARY_LOOKS[specialProfileId]);
     }
     const legacy = { id: "maria-1", firstName: "Maria" };
     expect(baseAppearance(legacy)).toEqual(baseAppearance({ ...legacy, gender: "female" }));
+  });
+});
+
+describe("Shop estetico", () => {
+  it("applica prezzi crescenti per categoria e addebita una sola volta il prezzo di catalogo", () => {
+    const { state } = member(["course-y"]);
+    state.school.euros = 250;
+    expect(new Set(APPEARANCE_SHOP.map(item => item.id)).size).toBe(APPEARANCE_SHOP.length);
+    for (const group of ["male", "female", "tunic", "blade"]) {
+      const prices = APPEARANCE_SHOP.filter(item => item.category === group).map(item => item.price);
+      expect(prices.every((price, i) => price > (prices[i - 1] ?? 0))).toBe(true);
+    }
+    expect(buyAppearance(state, "tunic:orange")).toBe(state);
+    expect(buyAppearance(state, "tunic:free")).toBe(state);
+    const bought = gameReducer(state, { type: "BUY_APPEARANCE", itemId: "tunic:yellow", now: state.lastSavedAt });
+    expect(bought.school.euros).toBe(0);
+    expect(bought.appearancePurchases).toEqual(["tunic:yellow"]);
+    const restored = importGame(exportGame(bought))!;
+    restored.school.euros = 1_000;
+    expect(buyAppearance(restored, "tunic:yellow")).toBe(restored);
+    for (const ids of [["unknown"], ["blade:black", "blade:black"]]) {
+      expect(importGame(exportGame({ ...state, appearancePurchases: ids }))).toBeNull();
+    }
+  });
+
+  it("condivide gli acquisti tra i preferiti e mantiene i vincoli di sesso e Corso Y", () => {
+    const { state, contact } = member(["form-1", "course-y"]);
+    state.school.euros = 50_000;
+    state.contacts.push({ ...contact, id: "student", forms: ["form-1"] }, { ...contact, id: "other" });
+    const look = { hair: "doubleBun", tunic: "#8e2346", blade: BLACK_BLADE } as const;
+    expect(setMemberAppearance(state, contact.id, { blade: BLACK_BLADE })).toBe(state);
+    expect(setMemberAppearance(state, contact.id, { tunic: "#8e2346" })).toBe(state);
+    expect(setMemberAppearance(state, contact.id, { hair: "doubleBun" })).toBe(state);
+    const bought = ["hair:doubleBun", "hair:topknot", "tunic:burgundy", "blade:black"].reduce(buyAppearance, state);
+    expect(setMemberAppearance(bought, "student", look)).toBe(bought);
+    expect(setMemberAppearance(bought, "student", { hair: "topknot" })).toBe(bought);
+    expect(setMemberAppearance(bought, "student", { hair: "doubleBun" })).not.toBe(bought);
+    const first = setMemberAppearance(bought, contact.id, look);
+    const second = setMemberAppearance(toggleMemberFavorite(first, contact.id), "other", look);
+    expect(second.contacts.find(c => c.id === "other")?.appearance).toEqual(look);
+    expect(second.appearancePurchases).toEqual(bought.appearancePurchases);
+  });
+
+  it("mantiene gli articoli in una nuova scuola", () => {
+    const state = createInitialState(1000, "Preside", false);
+    state.school.euros = 500;
+    state.tournaments.academyTitlesCurrentSchool = 1;
+    const next = foundSchool(buyAppearance(state, "hair:topknot"), { name: "Ordine", city: "Genova" }, 2000);
+    expect(next.network.schoolCount).toBe(1);
+    expect(importGame(exportGame(next))?.appearancePurchases).toEqual(["hair:topknot"]);
+  });
+
+  it("conserva un colore già salvato senza regalarlo agli altri iscritti", () => {
+    const { state, contact } = member(["course-y"]);
+    state.contacts.push({ ...contact, id: "other", email: "other@example.it" });
+    state.school.activeMembers++;
+    contact.appearance = { blade: "#ff52cc" };
+    const loaded = importGame(exportGame(state))!;
+    const updated = setMemberAppearance(loaded, contact.id, { blade: "#ff52cc", hair: "bun" });
+    expect(updated).not.toBe(loaded);
+    expect(setMemberAppearance(updated, "other", { blade: "#ff52cc" })).toBe(updated);
   });
 });

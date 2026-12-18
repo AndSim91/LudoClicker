@@ -27,6 +27,7 @@ import { SentMailDetail } from "../components/outlook-shell/SentMailDetail";
 import { TitleBar } from "../components/outlook-shell/TitleBar";
 import { OverviewView } from "../features/OverviewView";
 import { MusicProvider } from "../features/jukebox/MusicProvider";
+import { BuyAppearanceContext } from "../features/people/appearanceStore";
 import { DAY_PANEL_MEDIA_QUERY, DayPanel } from "../features/day-panel/DayPanel";
 import { DayAlerts } from "../features/day-panel/DayAlerts";
 import { useMediaQuery } from "../shared/useMediaQuery";
@@ -563,6 +564,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   );
   const buyMusic = useCallback((albumId: string, trackId?: string) =>
     dispatch({ type: "BUY_MUSIC", albumId, trackId, now: getGameNow() }), [dispatch, getGameNow]);
+  const buyAppearance = useCallback((itemId: string) =>
+    dispatch({ type: "BUY_APPEARANCE", itemId, now: getGameNow() }), [dispatch, getGameNow]);
   const favoriteMusic = useCallback((trackId: string) =>
     dispatch({ type: "TOGGLE_MUSIC_FAVORITE", trackId, now: getGameNow() }), [dispatch, getGameNow]);
   const startAcquisitionEvent = useCallback(
@@ -768,6 +771,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const needsName = !state.profile.displayName.trim();
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
+    <BuyAppearanceContext.Provider value={buyAppearance}>
     <MusicProvider key={musicSession} collection={state.music} completed={!!state.finale?.completato}
       unlocked={state.upgrades.jukebox > 0} onSessionChange={rememberMusic}
       darkMode={darkMode} favorite={favoriteMusic} openShop={openMusicShop}
@@ -1056,6 +1060,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
       </Suspense>
     </GameTimeProvider>
     </MusicProvider>
+    </BuyAppearanceContext.Provider>
     </GameStateStoreProvider>
   );
   return (

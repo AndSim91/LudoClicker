@@ -1,3 +1,4 @@
+import { LEGENDARY_LOOKS } from "../../../content/athleteLooks";
 import type { LudodexLegendary } from "../../../content/ludowiki";
 import { getSecretLegendaryForms } from "../../../content/secretLegendaries";
 import { athleteProfile, FORM_MOTION, type MotionForm } from "../../people/athleteMotion";
@@ -16,7 +17,8 @@ export function arrivalProfile(person?: LudodexLegendary) {
     person?.secretLegendaryId ? getSecretLegendaryForms(person.secretLegendaryId) : ["form-3-long"],
     person?.id ?? "legendary", undefined, ["Spada Lunga"], person?.kind === "secret" ? "secret-legendary" : "legendary",
   );
-  return { ...profile, tail: person?.id === "eva-parodi" };
+  const look = person && LEGENDARY_LOOKS[person.id];
+  return { ...profile, ...look, tail: look?.hair === "ponytail" };
 }
 
 export function escortPose(t: number, index: number, secret: boolean) {

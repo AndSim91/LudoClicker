@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { BLACK_BLADE } from "../../content/athleteLooks";
 import type { Arm, AthletePose, Point } from "./athleteShape";
 import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, WHITE_BLADE, type SceneWeapon } from "./athleteEquipment";
 export type { Specialty } from "./athleteEquipment";
@@ -21,12 +22,13 @@ function Glow({ start, end, color }: { start: number; end: number; color: string
   const d = `M0 ${-start}V${-end}`;
   // Sulla lama bianca il bordo argento separa il nucleo dall'alone diffuso.
   const white = color === WHITE_BLADE;
+  const black = color === BLACK_BLADE;
   return (
     <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-start}px` }}>
-      <path d={d} stroke={`var(--blade-halo, ${color})`} opacity={white ? .52 : .23} strokeWidth={LIGHT_WIDTH.halo * factor}
-        style={white ? { filter: `blur(${1.85 * factor}px)` } : undefined} />
-      <path d={d} stroke={white ? "#a5b9cd" : color} strokeWidth={LIGHT_WIDTH.color * factor} />
-      <path d={d} stroke={white ? "#fff" : "var(--blade-core, #fffde9)"} strokeWidth={LIGHT_WIDTH.core * factor} />
+      <path d={d} stroke={black ? "#fff" : `var(--blade-halo, ${color})`} opacity={white || black ? .52 : .23} strokeWidth={LIGHT_WIDTH.halo * factor}
+        style={white || black ? { filter: `blur(${1.85 * factor}px)` } : undefined} />
+      <path d={d} stroke={black ? "#fff" : white ? "#a5b9cd" : color} strokeWidth={LIGHT_WIDTH.color * factor} />
+      <path d={d} stroke={black ? BLACK_BLADE : white ? "#fff" : "var(--blade-core, #fffde9)"} strokeWidth={LIGHT_WIDTH.core * factor} />
     </g>
   );
 }

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { BLADE_NAMES, HAIR, TUNIC_NAMES, TUNICS, bladeOptions, type HairStyle } from "../../content/athleteLooks";
+import { useState } from "react";
+import { BLACK_BLADE, BLADE_NAMES, HAIR, TUNIC_NAMES, type HairStyle, type Tunic } from "../../content/athleteLooks";
+import { canWear } from "../../game/appearanceShop";
 import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
 import type { Contact } from "../../game/types";
-import { FORM_MOTION } from "./athleteMotion";
-import { memberProfile, type MemberProfile } from "./memberProfile";
-import { PresentationFigure } from "./PresentationFigure";
-import { ease, playScene } from "./sceneMotion";
-import { useOnScreen } from "./useOnScreen";
+import { memberProfile } from "./memberProfile";
+import { AppearancePreview } from "./AppearancePreview";
+import { AppearanceShopButton } from "./AppearanceShop";
+import { useAppearancePurchases } from "./appearanceStore";
 import "../../styles/appearance-editor.css";
 
 interface EditorProps {
@@ -15,24 +15,6 @@ interface EditorProps {
   onApply: ApplyAppearance;
   onClose: () => void;
   navigation?: { index: number; count: number; move: (step: number) => void };
-}
-
-function Preview({ profile }: { profile: MemberProfile }) {
-  const [ref, visible] = useOnScreen();
-  const [time, setTime] = useState(0);
-  const progress = useRef({ time: 0 });
-  useEffect(() => playScene(visible, progress.current, setTime, 1), [visible]);
-  const breath = Math.sin(time * Math.PI * 1000 / FORM_MOTION[profile.form].guard.ms);
-  return (
-    <div className="look-preview" ref={ref} aria-hidden="true">
-      <div className="look-beam" />
-      <div className="look-stage" />
-      <svg viewBox="-29 66 66 90" preserveAspectRatio="xMidYMax meet">
-        <PresentationFigure profile={profile} lift={1 - .026 * breath ** 2}
-          light={ease(0, .45, time)} />
-      </svg>
-    </div>
-  );
 }
 
 function Palette<T extends string>({ label, colors, names, current, onChoose, locked }: {
@@ -56,7 +38,8 @@ function Palette<T extends string>({ label, colors, names, current, onChoose, lo
           <button type="button" key={color}
             aria-label={`${label} ${names[color]}`} title={names[color]}
             aria-pressed={color === current} onClick={() => onChoose(color)}>
-            <i aria-hidden="true" style={{ backgroundColor: color }}>{color === current && "✓"}</i>
+            <i aria-hidden="true" className={color === BLACK_BLADE ? "black-blade" : undefined}
+              style={{ backgroundColor: color }}>{color === current && "✓"}</i>
           </button>
         ))}
       </div>
@@ -64,17 +47,19 @@ function Palette<T extends string>({ label, colors, names, current, onChoose, lo
   );
 }
 
-// I colori ordinati come nel selettore, senza cambiare l'assegnazione delle divise.
-const [green, red, yellow, orange, blue] = TUNICS;
-const tunics = [orange, yellow, green, blue, red];
-
 function AppearanceForm({ contact, student, onApply, onClose, navigation }: EditorProps) {
   const [draft, setDraft] = useState<AthleteAppearance>(contact.appearance ?? {});
   const [saved, setSaved] = useState(false);
   const unlocked = canChooseColors(student.forms);
   const original = memberProfile({ ...contact, appearance: undefined }, student);
   const profile = memberProfile({ ...contact, appearance: draft }, student);
-  const blades = bladeOptions(contact.secretLegendaryId ? "secret-legendary" : contact.rarity);
+  const owned = useAppearancePurchases();
+  // Ritornare alla dotazione originale non richiede alcun acquisto.
+  const available = (field: keyof AthleteAppearance, value: string, base: string) =>
+    value === base || canWear(owned, contact.appearance, field, value);
+  const cuts = Object.entries(HAIR[profile.gender]).filter(([id]) => available("hair", id, original.hair));
+  const tunics = (Object.keys(TUNIC_NAMES) as Tunic[]).filter(color => available("tunic", color, original.uniform));
+  const blades = Object.keys(BLADE_NAMES).filter(color => available("blade", color, original.saber));
   const changed = draft.hair !== contact.appearance?.hair || draft.tunic !== contact.appearance?.tunic
     || draft.blade !== contact.appearance?.blade;
 
@@ -91,7 +76,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
 
   return (
     <>
-      <Preview profile={profile} />
+      <AppearancePreview profile={profile} />
       <div className="look-detail">
         <div className="look-options">
           <label>Taglio di capelli
@@ -99,7 +84,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
               const hair = event.target.value as HairStyle;
               edit({ ...draft, hair: hair === original.hair ? undefined : hair });
             }}>
-              {Object.entries(HAIR[profile.gender]).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              {cuts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
           <Palette label="Sottotunica" colors={tunics} names={TUNIC_NAMES} current={profile.uniform}
@@ -112,6 +97,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
         {!unlocked && <p>Puoi scegliere i colori dopo aver superato il Corso Y.</p>}
         <div className="look-submit">
           <button type="button" onClick={() => edit({})}><span aria-hidden="true">↺ </span>Ripristina aspetto</button>
+          <AppearanceShopButton profile={profile} original={original} />
           <span role="status">{saved && !changed ? "Aspetto aggiornato" : ""}</span>
           <button type="button" disabled={!changed} onClick={apply}>Applica</button>
         </div>

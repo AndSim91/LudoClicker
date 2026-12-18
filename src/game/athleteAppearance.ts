@@ -1,4 +1,4 @@
-import { HAIR, LEGENDARY_LOOKS, TUNICS, bladeOptions, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
+import { BLADE_NAMES, HAIR, LEGENDARY_LOOKS, STARTING_HAIR, TUNIC_NAMES, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
 import type { Contact, FormId } from "./types";
 
 export interface AthleteAppearance {
@@ -30,7 +30,7 @@ export function baseAppearance(person: Identity) {
   let hash = 0;
   for (const char of person.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
   const gender = person.gender ?? (person.firstName ? prospectGender(person.firstName) : hash % 2 ? "male" : "female");
-  const cuts = Object.keys(HAIR[gender]) as HairStyle[];
+  const cuts = Object.keys(STARTING_HAIR[gender]) as HairStyle[];
   return { gender, hair: cuts[hash % cuts.length] };
 }
 
@@ -40,9 +40,8 @@ export function canChooseColors(forms: readonly FormId[]) {
 
 export function validAppearance(contact: Contact, value: AthleteAppearance) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const rarity = contact.secretLegendaryId ? "secret-legendary" : contact.rarity;
   return Object.keys(value).every(key => key === "hair" || key === "tunic" || key === "blade")
     && (value.hair === undefined || (typeof value.hair === "string" && Object.hasOwn(HAIR[baseAppearance(contact).gender], value.hair)))
-    && (value.tunic === undefined || TUNICS.includes(value.tunic))
-    && (value.blade === undefined || bladeOptions(rarity).includes(value.blade));
+    && (value.tunic === undefined || (typeof value.tunic === "string" && Object.hasOwn(TUNIC_NAMES, value.tunic)))
+    && (value.blade === undefined || (typeof value.blade === "string" && Object.hasOwn(BLADE_NAMES, value.blade)));
 }

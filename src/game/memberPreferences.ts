@@ -1,3 +1,4 @@
+import { canWear } from "./appearanceShop";
 import { canChooseColors, validAppearance, type AthleteAppearance } from "./athleteAppearance";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
 import type { Contact, GameState } from "./types";
@@ -34,6 +35,10 @@ export function setMemberAppearance(state: GameState, id: string, appearance: At
   if (!member?.favorite || member.status !== "enrolled" || !validAppearance(member, appearance)) return state;
   const student = getCollaboratorsByContactId(state.collaborators).get(id) ?? member;
   if ((appearance.tunic || appearance.blade) && !canChooseColors(student.forms)) return state;
+  for (const field of ["hair", "tunic", "blade"] as const) {
+    const value = appearance[field];
+    if (value && !canWear(state.appearancePurchases, member.appearance, field, value)) return state;
+  }
 
   const updated = { ...member };
   if (appearance.hair || appearance.tunic || appearance.blade) updated.appearance = { ...appearance };

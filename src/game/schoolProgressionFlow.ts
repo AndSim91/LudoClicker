@@ -188,6 +188,7 @@ export function foundSchool(
     // with the game speed the player had chosen.
     upgrades: { ...fresh.upgrades, ...getPermanentUpgradeLevels(state.upgrades) },
     music: state.music,
+    appearancePurchases: state.appearancePurchases,
     automation: state.automation.gameSpeed === undefined
       ? fresh.automation
       : { ...fresh.automation, gameSpeed: state.automation.gameSpeed },

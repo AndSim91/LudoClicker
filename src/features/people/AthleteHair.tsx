@@ -11,6 +11,20 @@ export function ProfileHair({ profile, at, facing }: { profile?: AthleteProfile;
 }
 
 const outlines = {
+  topknot: [
+    "M-7 95Q-7.6 89-2.4 86.6L-2.6 85.6Q-6 85.3-9.8 88L-9 85.9L-11.1 86.8Q-8.8 83.4-6.2 83.3C-6.4 79.6-.3 79.1.7 84L1 86.6Q5.9 87.7 7 94Z",
+    "M-8.4 85.2Q-5.4 82.5-2.3 84M-5.5 90.2Q-4 88.2-2.1 87.9M.3 87.7Q3 88.1 4.7 90",
+  ],
+  part: ["M-7 96Q-10 89-5 87C-1 84 4 87 8 85Q8 89 6 90L7 95Z", "M-6.6 91L-4.7 88L-4 90Q0 86.7 5 87.4"],
+  hawk: [
+    "M-4.4 91Q-4.1 87.9-6.9 86.1L-4.9 86.4Q-5 84.5-7.2 83.4Q-5.9 82.9-3.4 83.6L-4.4 82C1.7 81.4 4.2 84.6 3.8 90.5Z",
+    "M-4.1 84.8Q-2.5 85.5-1.9 87.8M-1.3 83.5Q1.8 85 2 88.1",
+  ],
+  mane: ["M-11 110Q-9 104-11 98L-9 99Q-14 91-8 88Q-6 83-1 85Q4 81 9 88L8 89Q12 91 10 99L9 97L12 107L8 105L7 111L4 98H-4L-6 109L-8 106Z", "M-8 98Q-10 90-4 87M0 87Q4 84 7 89M8 92Q10 94 8 101"],
+  pixie: ["M-7 99L-10 96L-8 95Q-12 89-5 86Q-1 83 4 85L8 84L7 87L10 87L8 90L9 95L6 98Z", "M-7 91Q-3 85 5 86M6 88L4 89"],
+  long: ["M-10 118Q-8 114-9 97Q-10 85-1 85Q9 84 9 96Q8 110 11 117L7 114L6 119L4 101H-4L-6 117L-8 115Z", "M-7.5 103Q-10 88-1 87M1 87Q9 88 8 106"],
+  sideTail: ["M-6 98Q-10 101-9 108Q-16 106-13 95Q-12 91-8 91Q-7 85 0 86Q9 86 7 96Z", "M-11 96Q-13 101-11 104M-6 90Q-3 86 3 88"],
+  doubleBun: ["M-7 97Q-10 86 0 86Q10 86 7 97Z", "M-5 90Q0 86 4 89"],
   bun: ["M-7 98Q-10 89-3 87Q-2 85 1 87Q10 87 7 99Z", "M-6 94Q-4 90 2 89"],
   bob: ["M-10 106Q-8 102-9 96Q-10 87-2 86Q6 84 8 92Q8 102 11 105Q8 109 4 108L3 101H-3L-5 109Q-9 108-10 106Z", "M-8 100Q-9 91-4 89M6 97L7 103"],
   braid: ["M-6 97Q-9 92-7 90Q-6 85 0 86Q8 86 8 94L6 97Z", "M-5 90Q0 86 4 89"],
@@ -21,14 +35,17 @@ const outlines = {
 // Origine e orientamento della testa standard dell'atleta (0, 96), verso destra.
 export function AthleteHair({ gender, hair = gender === "male" ? "spike" : "ponytail" }: Pick<AthleteProfile, "gender" | "hair">) {
   if (hair === "crew") return null;
-  if (hair === "bun" || hair === "braid" || hair === "bob" || hair === "curl" || hair === "wave") {
+  if (hair !== "spike" && hair !== "ponytail") {
     const [outline, shine] = outlines[hair];
     return (
       <g fill={ATHLETE_INK} stroke="var(--kit-light, #91acbe)" strokeWidth=".62" strokeLinejoin="round">
         {hair === "bun" && <ellipse cy="84" rx="5.4" ry="4.7" />}
+        {hair === "doubleBun" && [-7, 7].map(x => <circle key={x} cx={x} cy="86" r="4.2" />)}
         <path d={outline} />
         <path d={shine} fill="none" stroke="#54829c" />
         {hair === "bun" && <path d="M-4 87Q0 86 4 87" stroke="#e4b575" strokeWidth="1.3" />}
+        {hair === "topknot" && <path d="M-2.9 85.7L1 85.2" stroke="#e4b575" strokeWidth="1.25" />}
+        {hair === "sideTail" && <path d="M-9.5 91L-7.5 95" stroke="#e4b575" strokeWidth="1.2" />}
         {hair === "braid" && [-1, 1].map(side => (
           <g key={side} strokeWidth=".45">
             {Array.from({ length: 6 }, (_, i) =>

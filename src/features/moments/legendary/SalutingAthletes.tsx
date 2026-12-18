@@ -76,9 +76,9 @@ export function Arrival({ t, secret, profile, color, tail }: {
         <g id={id}>
           <g transform="translate(0 -150)"><WalkingTrousers {...pose} /></g>
           <g transform={torso}>
-            {tail && (
-              <g transform={`rotate(${tailAngle} -4 92)`} fill="none" strokeLinecap="round">
-                <AthleteHair gender="female" hair="ponytail" />
+            {profile.gender && (
+              <g transform={`translate(0 ${pose.nod}) rotate(${tail ? tailAngle : 0} -4 92)`} fill="none" strokeLinecap="round">
+                <AthleteHair gender={profile.gender} hair={profile.hair} />
               </g>
             )}
             <Torso pose={pose} uniform={profile.uniform} />

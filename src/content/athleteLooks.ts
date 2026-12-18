@@ -1,35 +1,38 @@
 import type { SpecialCollaboratorId } from "../game/types";
-import { GYM_SABER_COLORS, type GymRarity } from "./gymStages";
+import { GYM_SABER_COLORS } from "./gymStages";
 
-export const HAIR = {
+export const STARTING_HAIR = {
   female: { ponytail: "Coda alta", bun: "Chignon", bob: "Caschetto", braid: "Treccia" },
   male: { spike: "Ciuffo", curl: "Ricci", crew: "Rasato", wave: "Mossi" },
+};
+export const HAIR = {
+  female: { ...STARTING_HAIR.female, pixie: "Pixie", long: "Lunghi", sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
+  male: { ...STARTING_HAIR.male, part: "Riga laterale", topknot: "Muccetto", hawk: "Cresta", mane: "Chioma" },
 };
 export type AthleteGender = keyof typeof HAIR;
 export type HairStyle = keyof typeof HAIR.female | keyof typeof HAIR.male;
 
-// L'ordine fa parte dell'assegnazione stabile dei colori dei vecchi iscritti.
+// Tavolozza delle divise di scena. Gli iscritti partono dai primi due colori.
 export const TUNICS = ["#32b87c", "#ef4545", "#ffda37", "#ff892b", "#45cdff"] as const;
-export type Tunic = typeof TUNICS[number];
-export const TUNIC_NAMES: Record<Tunic, string> = {
+export const STARTING_TUNICS = [TUNICS[0], TUNICS[1]];
+export const TUNIC_NAMES = {
   "#32b87c": "Verde", "#ef4545": "Rosso", "#ffda37": "Giallo", "#ff892b": "Arancione", "#45cdff": "Azzurro",
+  "#090b11": "Nero", "#f7f8fa": "Bianco", "#172b60": "Blu notte", "#8e2346": "Bordeaux",
 };
-export const STUDENT_BLADES = [GYM_SABER_COLORS.common, GYM_SABER_COLORS.rare, "#ff52cc", "#f7fcff"];
+export type Tunic = keyof typeof TUNIC_NAMES;
+export const BLACK_BLADE = "#050509";
+export const STUDENT_BLADES = [GYM_SABER_COLORS.common, GYM_SABER_COLORS.rare, GYM_SABER_COLORS["secret-legendary"]];
 export const BLADE_NAMES: Record<string, string> = {
-  [GYM_SABER_COLORS.common]: "Blu", [GYM_SABER_COLORS.rare]: "Verde", "#ff52cc": "Fucsia", "#f7fcff": "Bianco",
-  [GYM_SABER_COLORS.legendary]: "Giallo", [GYM_SABER_COLORS["secret-legendary"]]: "Rosso",
+  [GYM_SABER_COLORS.common]: "Blu", [GYM_SABER_COLORS.rare]: "Verde", [GYM_SABER_COLORS["secret-legendary"]]: "Rosso",
+  "#2649e8": "Blu scuro", [GYM_SABER_COLORS.legendary]: "Giallo", "#ff52cc": "Fucsia",
+  "#f7fcff": "Bianco", "#aa5bff": "Viola", [BLACK_BLADE]: "Nera",
 };
-
-export function bladeOptions(rarity: GymRarity) {
-  return rarity === "legendary" || rarity === "secret-legendary"
-    ? [...STUDENT_BLADES, GYM_SABER_COLORS[rarity]] : STUDENT_BLADES;
-}
 
 // Preset artistici indicizzati per identità, anche quando si cambia scuola.
 const male = (hair: keyof typeof HAIR.male) => ({ gender: "male" as const, hair });
 const female = (hair: keyof typeof HAIR.female) => ({ gender: "female" as const, hair });
 export const LEGENDARY_LOOKS = {
-  "andrea-simonazzi": male("spike"),
+  "andrea-simonazzi": male("topknot"),
   "eva-parodi": female("ponytail"),
   "andrea-ferrari": male("wave"),
   "marco-gabriele-fedozzi": male("curl"),

@@ -1,4 +1,4 @@
-import { TUNICS } from "../../content/athleteLooks";
+import { STARTING_TUNICS, TUNICS, type Tunic } from "../../content/athleteLooks";
 import type { GymRarity } from "../../content/gymStages";
 import type { FormId, TrainingCourseId } from "../../game/types";
 
@@ -7,7 +7,7 @@ const [, RED, YELLOW] = TUNICS;
 // Varianti di scena, escluse dal sorteggio degli Accademici.
 export const SALUTE_BLACK = "#0f1015";
 export const CELESTIAL_CREAM = "#fff2d6";
-export type AthleteUniform = "novice" | "initiate" | typeof TUNICS[number] | typeof SALUTE_BLACK | typeof CELESTIAL_CREAM;
+export type AthleteUniform = "novice" | "initiate" | Tunic | typeof SALUTE_BLACK | typeof CELESTIAL_CREAM;
 
 export function athleteRank(forms: readonly FormId[], course?: TrainingCourseId) {
   // Le Forme sono già conseguite. Durante Y si è ancora Iniziati, superato Y si è Accademici.
@@ -26,7 +26,8 @@ export function athleteUniform(forms: readonly FormId[], id: string, course?: Tr
   if (rarity === "secret-legendary") return RED;
   if (rarity === "legendary") return YELLOW;
   // Colore stabile anche rivedendo la finale. Nessuna estrazione dalla partita.
+  const palette = rarity ? STARTING_TUNICS : TUNICS;
   let index = 0;
-  for (const char of id) index = (index * 31 + char.charCodeAt(0)) % TUNICS.length;
-  return TUNICS[index];
+  for (const char of id) index = (index * 31 + char.charCodeAt(0)) % palette.length;
+  return palette[index];
 }

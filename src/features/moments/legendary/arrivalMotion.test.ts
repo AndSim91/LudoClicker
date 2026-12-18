@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LUDODEX_LEGENDARIES } from "../../../content/ludowiki";
+import { LEGENDARY_LOOKS } from "../../../content/athleteLooks";
 import { LIGHT_LENGTH, LONG_HAND_OFFSET } from "../../people/athleteEquipment";
 import { FORM_MOTION } from "../../people/athleteMotion";
 import type { Point } from "../../people/athleteShape";
@@ -12,6 +13,7 @@ describe("Il Saluto", () => {
   it("ricava dal Ludodex la divisa del rituale per ogni identità", () => {
     for (const person of LUDODEX_LEGENDARIES) {
       expect(arrivalProfile(person)).toMatchObject({
+        ...LEGENDARY_LOOKS[person.id],
         uniform: person.kind === "secret" ? "#ef4545" : "#ffda37", branch: "Spada Lunga",
       });
     }

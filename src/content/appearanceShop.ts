@@ -1,0 +1,39 @@
+import { BLACK_BLADE, BLADE_NAMES, HAIR, TUNIC_NAMES, type Tunic } from "./athleteLooks";
+import { GYM_SABER_COLORS } from "./gymStages";
+
+// Gli identificativi salvati restano indipendenti da prezzi, nomi e tonalità.
+function haircut<G extends keyof typeof HAIR>(category: G, value: keyof typeof HAIR[G] & string, price: number) {
+  return { category, field: "hair" as const, id: `hair:${value}`, value, name: HAIR[category][value], price };
+}
+function tunic(id: string, value: Tunic, price: number) {
+  return { category: "tunic" as const, field: "tunic" as const, id: `tunic:${id}`, value, name: TUNIC_NAMES[value], price };
+}
+function blade(id: string, value: string, price: number) {
+  return { category: "blade" as const, field: "blade" as const, id: `blade:${id}`, value, name: BLADE_NAMES[value], price };
+}
+
+export const APPEARANCE_SHOP = [
+  haircut("male", "part", 250),
+  haircut("male", "topknot", 500),
+  haircut("male", "hawk", 1_000),
+  haircut("male", "mane", 2_500),
+  haircut("female", "pixie", 250),
+  haircut("female", "long", 500),
+  haircut("female", "sideTail", 1_000),
+  haircut("female", "doubleBun", 2_500),
+  tunic("yellow", "#ffda37", 250),
+  tunic("orange", "#ff892b", 500),
+  tunic("sky", "#45cdff", 1_000),
+  tunic("black", "#090b11", 2_500),
+  tunic("white", "#f7f8fa", 5_000),
+  tunic("midnight", "#172b60", 10_000),
+  tunic("burgundy", "#8e2346", 20_000),
+  blade("dark-blue", "#2649e8", 500),
+  blade("yellow", GYM_SABER_COLORS.legendary, 1_000),
+  blade("fuchsia", "#ff52cc", 2_500),
+  blade("white", "#f7fcff", 5_000),
+  blade("purple", "#aa5bff", 10_000),
+  blade("black", BLACK_BLADE, 20_000),
+];
+
+export type AppearanceItem = typeof APPEARANCE_SHOP[number];
