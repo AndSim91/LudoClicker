@@ -64,7 +64,24 @@ describe("LudoWikiView", () => {
     expect(screen.queryByText("Arena base")).not.toBeInTheDocument();
   });
 
-  it("opens a discovered dossier with base stats and a biography placeholder", () => {
+  it("distinguishes known names from complete dossiers, including external opponents", () => {
+    const state = createInitialState(1_000, "Verifica UI");
+    state.legendaryCollaborators.encounteredProfileIds = ["andrea-simonazzi", "eva-parodi", "daniele-maggi"];
+    state.legendaryCollaborators.enrolledProfileIds = ["andrea-simonazzi"];
+    render(<LudoWikiView state={state} />);
+
+    expect(screen.getByText("Leggendari incontrati").parentElement).toHaveTextContent("Leggendari incontrati3");
+    expect(screen.getByText(`1 / ${LUDODEX_LEGENDARIES.length}`)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Incontrati" }));
+    expect(screen.getAllByRole("button", { name: /Apri dossier di/ })).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: /Apri dossier di Daniele Maggi/ }));
+    expect(screen.getByText(/Sconfiggilo una volta/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Completi" }));
+    expect(screen.getAllByRole("button", { name: /Apri dossier di/ })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Andrea Simonazzi" })).toBeVisible();
+  });
+
+  it("opens a complete dossier without a placeholder for a missing biography", () => {
     const now = 2_000;
     const initial = createInitialState(now, "Verifica UI");
     const state = {
@@ -89,8 +106,8 @@ describe("LudoWikiView", () => {
     expect(screen.getByText("LudoSport Genova - Ordine delle Onde")).toBeVisible();
     expect(screen.getByText("10° contatto della scuola iniziale")).toBeVisible();
     expect(screen.getByText("Invia l'email, completa la prova in palestra e ottieni l'iscrizione.")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Biografia" })).toBeVisible();
-    expect(screen.getByText("La biografia di questo atleta sarà aggiunta in un secondo momento.")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Biografia" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/sarà aggiunta in un secondo momento/)).not.toBeInTheDocument();
   });
 
   it("reconstructs a permanent dossier after the contact is no longer in the current school", () => {
@@ -128,6 +145,13 @@ describe("LudoWikiView", () => {
     expect(screen.queryByText("Scoperta permanente")).not.toBeInTheDocument();
   });
 
+  it.each(["pausa", "VELOCITÀ", "velocita", "Il tempo è denaro"])("finds the speed controls in chapter text by '%s'", (term) => {
+    render(<LudoWikiView initialSection="manual" state={createInitialState(4_000, "Verifica UI")} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Cerca nel manuale" }), { target: { value: term } });
+    expect(screen.getByRole("heading", { name: "Pausa e velocità" })).toBeVisible();
+    expect(screen.getByText(/Usa Pausa e Riprendi/)).toBeVisible();
+  });
+
   it("provides searchable technical chapters, diagrams, numbers and related navigation", () => {
     render(<LudoWikiView state={createInitialState(4_000, "Verifica UI")} />);
 
@@ -135,6 +159,7 @@ describe("LudoWikiView", () => {
 
     expect(screen.getByRole("heading", { name: "Prove e iscrizioni" })).toBeVisible();
     expect(screen.getByText("15 s")).toBeVisible();
+    expect(screen.getByText(/A 500 iscritti attivi raggiunge il massimo di 160 €/)).toBeVisible();
     expect(screen.getByText("3 iscritti × € 40 = € 120 al mese")).toBeVisible();
     expect(screen.getByText(/Forme, attestati e qualifiche non la cambiano/)).toBeVisible();
     expect(screen.getByRole("figure", { name: "Schema del flusso: Prove e iscrizioni" })).toBeVisible();
@@ -146,7 +171,7 @@ describe("LudoWikiView", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Cerca nel manuale" }), {
       target: { value: "Gadget" },
     });
-    expect(screen.getByRole("button", { name: /Gadget/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Gadget" })).toBeVisible();
   });
 
   it("shows base and current chances only in the searchable rarity chapter", () => {

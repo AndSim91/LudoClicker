@@ -92,19 +92,25 @@ function SceneCard({ state, sceneKey, showPreview, onReplay }: {
 
 export function ScenesSection({ state, onReplay }: { state: GameState; onReplay?: (content: MomentContent) => void }) {
   const outlook = useOutlookTheme();
+  const [onlySeen, setOnlySeen] = useState(false);
   // I vecchi salvataggi con il finale di Eldorado non devono svelare i nomi segreti.
   const scenes = GALLERY_SCENES.filter((key) => key !== FINALE_MOMENT || state.finale?.cthulhu?.wins);
-  const unlocked = scenes.filter((key) => isSceneUnlocked(state, key)).length;
+  const seen = new Set(scenes.filter((key) => isSceneUnlocked(state, key)));
+  const unlocked = seen.size;
   return (
     <section className="scenes-section" aria-labelledby="scenes-title">
       <header className="scenes-summary">
         <strong id="scenes-title">{unlocked === 1 ? "1 scena vista" : `${unlocked} scene viste`}</strong>
         <small>{unlocked < scenes.length ? "Le altre si scoprono giocando." : "Le hai viste tutte."}</small>
+        <label>
+          <input type="checkbox" checked={onlySeen} onChange={(event) => setOnlySeen(event.target.checked)} />
+          Solo viste
+        </label>
       </header>
       <div className="scenes-grid">
-        {scenes.map((key) => isSceneUnlocked(state, key) ? (
+        {scenes.map((key) => seen.has(key) ? (
           <SceneCard key={key} state={state} sceneKey={key} showPreview={!outlook} onReplay={onReplay} />
-        ) : (
+        ) : onlySeen ? null : (
           <article key={key} className="scene-card is-locked" aria-label="Scena da scoprire">
             <div className="scene-art" aria-hidden="true"><span>???</span></div>
             <div className="scene-copy"><small>Da scoprire</small><strong>???</strong></div>

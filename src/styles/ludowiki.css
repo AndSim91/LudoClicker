@@ -84,7 +84,7 @@
 
 .ludodex-catalog {
   display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto) minmax(0, 1fr);
 }
 
 .ludodex-progress-copy {
@@ -102,10 +102,14 @@
 
 .ludodex-progress {
   height: 4px;
-  margin: 8px 0 16px;
+  margin: 8px 0;
   overflow: hidden;
   border-radius: 999px;
   background: var(--line-strong);
+}
+
+.ludodex-catalog .ludowiki-search {
+  margin-top: 12px;
 }
 
 .ludodex-progress span {
@@ -153,13 +157,14 @@
 
 .ludodex-filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 10px 0;
 }
 
 .ludodex-filters button {
   min-height: 30px;
-  padding: 0 13px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   color: var(--ink-muted);
@@ -957,6 +962,8 @@
     position: sticky;
     top: -14px;
     z-index: 2;
+    justify-content: space-between;
+    gap: 4px;
     background: var(--surface);
   }
 
@@ -1039,6 +1046,18 @@
   .ludowiki-numbers > div + div {
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .ludowiki-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(36px, auto);
+  }
+
+  .ludowiki-tabs button {
+    font-size: 13px;
   }
 }
 
@@ -1379,6 +1398,15 @@
 
 .scenes-summary strong { font-size: 16px; }
 .scenes-summary small { color: var(--ink-muted); }
+.scenes-summary label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.scenes-summary input { accent-color: var(--blue-600); }
 
 .scenes-grid {
   display: grid;

@@ -81,6 +81,7 @@ export function EventsView({
     [
       "acquisitionEvents",
       "activities",
+      "availableContactPool",
       "collaborators",
       "contacts",
       "equipment",
@@ -135,7 +136,7 @@ export function EventsView({
       <div className="event-notice">
         <Icon name="contact" />
         <div>
-          <strong>{selectContactsAwaitingEmail(state).toLocaleString("it-IT")} contatti da invitare</strong>
+          <strong>{quantityLabel(selectContactsAwaitingEmail(state), "contatto da invitare", "contatti da invitare")}</strong>
           <span>Ogni nuovo indirizzo riceve una sola campagna email.</span>
         </div>
       </div>
@@ -294,7 +295,7 @@ export function EventsView({
                 data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
                 onClick={() => (matching ? onCancel(matching.id) : onStart(definition.id))}
               >
-                {/* Fase 8: avanzamento e attesa riempiono il pulsante, la scheda non cambia altezza. */}
+                {/* Durante l'evento la barra scorre sotto il testo. In ricarica riempie il pulsante. */}
                 {matching || onCooldown ? (
                   <ProgressBar
                     className={matching ? "event-action-fill" : "event-action-fill is-cooldown"}

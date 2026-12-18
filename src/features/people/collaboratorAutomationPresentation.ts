@@ -332,5 +332,5 @@ export function getCollaboratorAutomationPresentation({
       : { title: "In attesa", detail: "Nessun progetto Gadget attivo" };
   }
 
-  return { title: "Non assegnato", detail: "Scegli un compito" };
+  return { title: "In attesa di un incarico" };
 }

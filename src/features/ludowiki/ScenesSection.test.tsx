@@ -40,6 +40,19 @@ describe("ScenesSection", () => {
     expect(screen.queryByRole("button", { name: /Rivedi/ })).not.toBeInTheDocument();
   });
 
+  it("filters to the three scenes already seen, including Lama di Luce", () => {
+    const onReplay = vi.fn();
+    render(<ScenesSection state={withScenes()} onReplay={onReplay} />);
+    const filter = screen.getByRole("checkbox", { name: "Solo viste" });
+    fireEvent.click(filter);
+    expect(screen.queryByLabelText("Scena da scoprire")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Rivedi/ })).toHaveLength(3);
+    fireEvent.click(screen.getAllByRole("button", { name: /Rivedi/ })[2]);
+    expect(onReplay).toHaveBeenCalledWith(expect.objectContaining({ kind: "inflation" }));
+    fireEvent.click(filter);
+    expect(screen.getAllByLabelText("Scena da scoprire")).toHaveLength(10);
+  });
+
   it("aggiorna le anteprime di Leggendario e sede senza avviare la replica", () => {
     const state = withScenes();
     state.network.schoolCount = 2;

@@ -659,9 +659,14 @@
   transform: none;
 }
 
-/* A running event stretches its fill with scaleX (the gradient and the sheen keep
-   their proportions to the filled part, as with a growing width) and draws the
-   glowing edge on the track, so nothing is repainted while the bar moves. */
+/* La barra corre sotto le due righe, anche quando il pulsante mostra Annulla. */
+.event-row > button.event-cancel-button .event-action-fill {
+  inset: auto 0 0;
+  height: 5px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .event-row > button.event-cancel-button .event-action-fill > span {
   overflow: hidden;
   transform: scaleX(var(--progress, 0));
@@ -719,7 +724,7 @@
 }
 
 .event-row > button.event-cancel-button:is(:hover, :focus-visible) .event-action-fill > span {
-  background: rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 65%);
 }
 
 .event-row > button.event-cancel-button:is(:hover, :focus-visible) .event-action-fill > span::before {

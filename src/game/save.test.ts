@@ -411,6 +411,17 @@ describe("local save", () => {
     expect(importGame(withForms(["form-1", "agonist-course"]))).toBeNull();
   });
 
+  it("replaces the retired provider without changing the draft recipient or progress", () => {
+    const state = createInitialState(1_000);
+    state.contacts[0].email = "mario.rossi@gspot.com";
+    state.emails[0].revealedCharacters = 30;
+    const restored = importGame(exportGame(state))!;
+    expect(restored.contacts[0].email).toMatch(/^mario\.rossi@/);
+    expect(restored.contacts[0].email).not.toContain("gspot.com");
+    expect(PROSPECT_EMAIL_PROVIDERS).not.toContain("gspot.com");
+    expect(restored.emails[0]).toMatchObject({ contactId: state.contacts[0].id, revealedCharacters: 30 });
+  });
+
   it("updates legacy prospect providers without resetting the save", () => {
     const state = createInitialState(1_000);
     const legacy = {

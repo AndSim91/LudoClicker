@@ -113,9 +113,8 @@ export function CrashReportPanel() {
         </div>
       </div>
       <p className="crash-report-note">
-        Un Out of Memory può chiudere il browser prima che JavaScript riceva un errore:
-        in quel caso il report conserva l'ultimo heartbeat, le azioni recenti e i conteggi
-        della partita. Non include nomi, email o il salvataggio completo.
+        Il report resta nel browser anche se azzeri la partita. Include le azioni recenti
+        e i conteggi di gioco. Esclude nomi, email e salvataggio completo. Puoi eliminarlo separatamente.
       </p>
       {downloadStatus ? <p role="status" className="settings-status">{downloadStatus}</p> : null}
     </section>

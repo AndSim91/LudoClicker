@@ -140,7 +140,7 @@ export const PROSPECT_EMAIL_PROVIDERS = [
   "cmail.com",
   "hotlook.it",
   "yabadabadoo.it",
-  "gspot.com",
+  "postapiccione.example",
   "postacenere.it"
 ] as const;
 

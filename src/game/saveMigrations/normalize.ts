@@ -13,7 +13,7 @@ import type { MigratableState } from "./types";
 
 const LEGACY_SYSTEM_SENDER = "Sistema Oggetto: Nuovi Iscritti";
 
-const LEGACY_PROSPECT_EMAIL_DOMAIN = "@esempio.test";
+const LEGACY_PROSPECT_EMAIL_DOMAIN = /@(?:esempio\.test|gspot\.com)$/i;
 
 function demoteLegendaryContact(contact: Contact): Contact {
   const ordinaryContact = { ...contact };
@@ -154,15 +154,15 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
 export function normalizeLegacySave(state: MigratableState): MigratableState {
   let migrated = state;
 
-  if (migrated.contacts?.some((contact) => contact.email.endsWith(LEGACY_PROSPECT_EMAIL_DOMAIN))) {
+  if (migrated.contacts?.some((contact) => LEGACY_PROSPECT_EMAIL_DOMAIN.test(contact.email))) {
     migrated = {
       ...migrated,
       contacts: migrated.contacts.map((contact, index) =>
-        contact.email.endsWith(LEGACY_PROSPECT_EMAIL_DOMAIN)
+        LEGACY_PROSPECT_EMAIL_DOMAIN.test(contact.email)
           ? {
               ...contact,
               email: createProspectEmail(
-                contact.email.slice(0, -LEGACY_PROSPECT_EMAIL_DOMAIN.length),
+                contact.email.split("@")[0],
                 index,
               ),
             }

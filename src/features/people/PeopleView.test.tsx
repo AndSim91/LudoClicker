@@ -2001,6 +2001,8 @@ describe("PeopleView", () => {
     const roster = screen.getByRole("region", { name: "Collaboratori delle Onde" });
     const rows = roster.querySelectorAll(".collaborator-row");
     expect(rows[0]).toHaveTextContent("Zeno Libero");
+    expect(rows[0].querySelector(".collaborator-current-role")).toHaveTextContent("Non assegnato");
+    expect(rows[0].querySelector(".collaborator-activity-title")).toHaveTextContent(/^In attesa di un incarico$/);
     expect(rows[0]).toHaveClass("is-unassigned");
     expect(rows[1]).not.toHaveClass("is-unassigned");
   });

@@ -35,19 +35,19 @@
 /* Below 1441px «La mia giornata» is a column only while the player keeps it open (G2, 07/10). */
 @media (max-width: 1440px) {
   .workspace {
-    grid-template-columns: 58px 190px 280px minmax(480px, 1fr);
+    grid-template-columns: var(--app-rail-width) 190px 280px minmax(0, 1fr);
   }
 
   .overview-workspace {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: var(--app-rail-width) minmax(0, 1fr);
   }
 
   .workspace.has-day-panel {
-    grid-template-columns: 58px 190px 280px minmax(0, 1fr) clamp(250px, 16vw, 310px);
+    grid-template-columns: var(--app-rail-width) 190px 280px minmax(0, 1fr) clamp(250px, 16vw, 310px);
   }
 
   .overview-workspace.has-day-panel {
-    grid-template-columns: 58px minmax(0, 1fr) clamp(250px, 16vw, 310px);
+    grid-template-columns: var(--app-rail-width) minmax(0, 1fr) clamp(250px, 16vw, 310px);
   }
 }
 
@@ -60,7 +60,7 @@
 /* La bozza e la lista si alternano quando le quattro colonne non entrano. */
 @media (max-width: 1007px) {
   .workspace:has(> .command-bar) {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: var(--app-rail-width) minmax(0, 1fr);
   }
 
   .workspace:has(> .folder-pane) {
@@ -107,16 +107,15 @@
   }
   .workspace.has-day-panel {
     position: relative;
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: var(--app-rail-width) minmax(0, 1fr);
   }
   .workspace > .day-panel {
     position: absolute;
     z-index: 4;
     inset: 0 0 0 auto;
-    width: min(320px, 100% - 58px);
+    width: min(320px, 100% - var(--app-rail-width));
     box-shadow: -8px 0 25px rgb(0 0 0 / 20%);
   }
-  .app-rail { overflow-y: auto; }
   .status-bar { gap: 12px; }
   .status-bar > span:not(:nth-child(2)) { display: none; }
   .status-bar > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

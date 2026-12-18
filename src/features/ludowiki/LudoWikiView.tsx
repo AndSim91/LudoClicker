@@ -16,6 +16,7 @@ import { useOfficialStatsTier } from "../../game/useOfficialStatsTier";
 import { getHiddenStatsHint } from "../../game/athleteStats";
 import { AchievementsSection } from "./AchievementsSection";
 import { RarityOverview } from "./RarityOverview";
+import { searchManual } from "./manualSearch";
 import { ScenesSection } from "./ScenesSection";
 import { describeMoment, type MomentContent } from "../moments/momentContent";
 import type { GameState, SpecialCollaboratorId } from "../../game/types";
@@ -29,7 +30,7 @@ import {
 import { KeywordText } from "../../components/common/KeywordText";
 
 export type LudoWikiSection = "ludodex" | "achievements" | "scenes" | "manual";
-type LudodexFilter = "all" | "discovered";
+type LudodexFilter = "all" | "met" | "discovered";
 
 const wikiIconNames: Record<LudoWikiVisualIcon, IconName> = {
   contact: "contact",
@@ -111,14 +112,14 @@ function LudodexListRow({
         <strong>{status === "unknown" ? "???" : getLegendaryName(legendary)}</strong>
         {dossier ? (
           <span>
-            {!statsVisible ? "Dossier aperto" : legendary.external
+            {!statsVisible ? "Dossier completo" : legendary.external
               ? `Arena da torneo ${formatStat(dossier.arenaBase)} · Stile da torneo ${formatStat(dossier.styleBase)}`
               : `Arena base ${formatStat(dossier.arenaBase)} · Stile base ${formatStat(dossier.styleBase)}`}
           </span>
         ) : status === "encountered" ? (
-          <span>Incontrato · si apre alla prima iscrizione</span>
+          <span>Incontrato · {legendary.external ? "sconfiggilo per aprire il dossier" : "si apre alla prima iscrizione"}</span>
         ) : (
-          <span>Completa l'iscrizione per sbloccare il dossier</span>
+          <span>Ancora da incontrare</span>
         )}
       </span>
       <Icon name={status === "enrolled" ? "spark" : status === "encountered" ? "search" : "lock"} />
@@ -150,7 +151,7 @@ function LegendaryDossierPanel({
               <Icon name="spark" />
               {legendary.kind === "secret" ? "Leggendario Segreto" : "Leggendario"}
             </p>
-            <span className="ludodex-discovery-status"><Icon name="search" />Incontrato · mai iscritto</span>
+            <span className="ludodex-discovery-status"><Icon name="search" />{legendary.external ? "Incontrato · mai sconfitto" : "Incontrato · mai iscritto"}</span>
           </div>
         </div>
         <dl className="ludodex-acquisition-info" aria-label="Provenienza">
@@ -161,7 +162,9 @@ function LegendaryDossierPanel({
         </dl>
         <div className="ludodex-permanence-note">
           <Icon name="book" />
-          <span><strong>Scheda parziale</strong>Valori, biografia e metodo di acquisizione si aprono quando si iscrive per la prima volta a una delle tue scuole.</span>
+          <span><strong>Scheda parziale</strong>{legendary.external
+            ? "Questo avversario non può iscriversi. Sconfiggilo una volta per completare il dossier."
+            : "Il dossier si completa alla prima iscrizione in una delle tue scuole."}</span>
         </div>
       </section>
     );
@@ -172,7 +175,7 @@ function LegendaryDossierPanel({
         <LegendaryMark legendary={legendary} status="unknown" large />
         <small>{formatLudodexNumber(legendary)}</small>
         <h2>Leggendario sconosciuto</h2>
-        <p>Questo dossier si aprirà quando il Leggendario si iscriverà per la prima volta a una delle tue scuole.</p>
+        <p>Al primo incontro scoprirai il nome. Per completare il dossier serve la prima iscrizione o, per gli avversari esterni, la prima vittoria contro di loro.</p>
         <div className="ludodex-permanence-note">
           <Icon name="book" />
           <span><strong>Registrazione permanente</strong>La scoperta resterà nella LudoWiki anche dopo un abbandono o la fondazione di una nuova scuola.</span>
@@ -238,10 +241,12 @@ function LegendaryDossierPanel({
         </div>
       </dl>
 
-      <section className="ludodex-biography" aria-labelledby="ludodex-biography-title">
-        <h3 id="ludodex-biography-title">Biografia</h3>
-        <p>La biografia di questo atleta sarà aggiunta in un secondo momento.</p>
-      </section>
+      {legendary.biography?.trim() && (
+        <section className="ludodex-biography" aria-labelledby="ludodex-biography-title">
+          <h3 id="ludodex-biography-title">Biografia</h3>
+          <p>{legendary.biography}</p>
+        </section>
+      )}
     </section>
   );
 }
@@ -255,6 +260,7 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
   const statusOf = (profileId: SpecialCollaboratorId) => getLudodexStatus(state, discoveredIds, profileId);
   const visibleLegendaries = LUDODEX_LEGENDARIES.filter((legendary) => {
     const status = statusOf(legendary.id);
+    if (filter === "met" && status === "unknown") return false;
     if (filter === "discovered" && status !== "enrolled") return false;
     if (!normalizedQuery) return true;
     return status !== "unknown" && getLegendaryName(legendary).toLocaleLowerCase("it-IT").includes(normalizedQuery);
@@ -265,6 +271,7 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
     (total, legendary) => total + Number(discoveredIds.has(legendary.id)),
     0,
   );
+  const metCount = LUDODEX_LEGENDARIES.filter(({ id }) => statusOf(id) !== "unknown").length;
   const completion = LUDODEX_LEGENDARIES.length === 0
     ? 0
     : discoveredCount / LUDODEX_LEGENDARIES.length;
@@ -273,7 +280,7 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
     <div className="ludodex-layout">
       <aside className="ludodex-catalog" aria-label="Catalogo Ludodex">
         <div className="ludodex-progress-copy">
-          <span>Collezione Ludodex</span>
+          <span>Dossier completi</span>
           <strong>{discoveredCount} / {LUDODEX_LEGENDARIES.length}</strong>
         </div>
         <div
@@ -286,6 +293,10 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
         >
           <span style={{ width: `${completion * 100}%` }} />
         </div>
+        <div className="ludodex-progress-copy">
+          <span>Leggendari incontrati</span>
+          <strong>{metCount}</strong>
+        </div>
         <label className="ludowiki-search">
           <Icon name="search" />
           <span className="sr-only">Cerca nel Ludodex</span>
@@ -297,7 +308,8 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
         </label>
         <div className="ludodex-filters" aria-label="Filtri Ludodex">
           <button type="button" className={filter === "all" ? "is-active" : ""} onClick={() => setFilter("all")} aria-pressed={filter === "all"}>Tutti</button>
-          <button type="button" className={filter === "discovered" ? "is-active" : ""} onClick={() => setFilter("discovered")} aria-pressed={filter === "discovered"}>Scoperti</button>
+          <button type="button" className={filter === "met" ? "is-active" : ""} onClick={() => setFilter("met")} aria-pressed={filter === "met"}>Incontrati</button>
+          <button type="button" className={filter === "discovered" ? "is-active" : ""} onClick={() => setFilter("discovered")} aria-pressed={filter === "discovered"}>Completi</button>
         </div>
         <div className="ludodex-list">
           {visibleLegendaries.length > 0 ? visibleLegendaries.map((legendary) => (
@@ -405,12 +417,10 @@ function ManualArticle({
 
 const ManualSection = memo(function ManualSection({ state }: { state?: GameState }) {
   const [query, setQuery] = useState("");
-  const [selectedChapterId, setSelectedChapterId] = useState("prove-iscrizioni");
-  const normalizedQuery = query.trim().toLocaleLowerCase("it-IT");
-  const visibleChapters = useMemo(() => LUDOWIKI_CHAPTERS.filter((chapter) =>
-    !normalizedQuery || `${chapter.title} ${chapter.summary}`.toLocaleLowerCase("it-IT").includes(normalizedQuery)
-  ), [normalizedQuery]);
-  const selectedChapter = visibleChapters.find((chapter) => chapter.id === selectedChapterId) ??
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const visibleChapters = useMemo(() => searchManual(query), [query]);
+  const preferredId = selectedChapterId ?? (query.trim() ? null : "prove-iscrizioni");
+  const selectedChapter = visibleChapters.find((chapter) => chapter.id === preferredId) ??
     visibleChapters[0];
   const openChapter = (chapterId: string) => {
     setQuery("");
@@ -423,7 +433,14 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
         <label className="ludowiki-search">
           <Icon name="search" />
           <span className="sr-only">Cerca nel manuale</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cerca nel manuale" />
+          <input
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setSelectedChapterId(null);
+            }}
+            placeholder="Cerca nel manuale"
+          />
         </label>
         <nav aria-label="Indice del manuale">
           {LUDOWIKI_CHAPTER_GROUPS.map((group) => {
@@ -449,7 +466,7 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
         </nav>
         {visibleChapters.length === 0 ? <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun capitolo trovato</strong><span>Prova con un termine più generale.</span></div> : null}
       </aside>
-      {selectedChapter ? <ManualArticle chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
+      {selectedChapter ? <ManualArticle key={selectedChapter.id} chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
     </div>
   );
 });

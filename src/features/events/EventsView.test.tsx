@@ -15,6 +15,15 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
+  it("uses the singular only for one pending invitation, including the draft", () => {
+    const state = createInitialState(1_000);
+    state.contacts = state.contacts.slice(0, 1);
+    const { rerender } = render(<EventsView state={state} onStart={vi.fn()} />);
+    expect(screen.getByText("1 contatto da invitare")).toBeVisible();
+    rerender(<EventsView state={{ ...state, contacts: [] }} onStart={vi.fn()} />);
+    expect(screen.getByText("0 contatti da invitare")).toBeVisible();
+  });
+
   it("has a distinct symbol for every event, including secret ones", () => {
     const { container } = render(
       <>{ACQUISITION_EVENTS.map(({ id }) => <EventArt key={id} id={id} />)}</>,

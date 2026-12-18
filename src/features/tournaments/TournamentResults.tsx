@@ -374,9 +374,9 @@ export function TournamentResults({
   const bracketStyle =
     bracketRoundCount > 0
       ? {
-          gridTemplateColumns: `repeat(${bracketRoundCount}, minmax(var(--bracket-round-width, 200px), 1fr))`,
-          minWidth: `${bracketRoundCount * 220 + Math.max(0, bracketRoundCount - 1) * 42}px`,
-          minHeight: `${Math.max(390, firstRoundMatchCount * 76 + 70)}px`,
+          gridTemplateColumns: `repeat(${bracketRoundCount}, minmax(var(--bracket-round-width, 260px), 1fr))`,
+          // Due righe per il nome e una per la scuola, per ciascuno dei due atleti.
+          minHeight: `${Math.max(390, firstRoundMatchCount * 96 + 70)}px`,
         }
       : undefined;
   const defaultMatch =

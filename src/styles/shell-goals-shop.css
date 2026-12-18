@@ -624,16 +624,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Two readable lines instead of one truncated line of 9px text. */
+/* La riga cresce con il nome più lungo del ramo. */
 .upgrade-node strong {
-  display: -webkit-box;
   width: 100%;
   min-height: 2.4em;
   margin-top: 2px;
-  overflow: hidden;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-wrap: balance;
   color: var(--ink);
   font-size: 12px;
   font-weight: 600;

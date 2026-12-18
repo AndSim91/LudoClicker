@@ -3477,19 +3477,20 @@ Presentate come report di campagna:
 La LudoWiki compare nella barra laterale con il primo traguardo (§ 26); nelle
 build di sviluppo è sempre visibile.
 
-Contiene tre aree: Ludodex, Traguardi (§ 26) e Manuale di gioco.
+Le quattro aree sono Ludodex, Traguardi (§ 26), Scene (§ 25.1) e Manuale di gioco.
 
-- **Ludodex**: collezione permanente dei Leggendari reclutabili, cioè delle
-  persone uniche con nome e cognome fissi. Ogni voce ha tre stati (piano 4.2):
-  *mai incontrato* (nessun nome, statistica o provenienza), *incontrato*
-  (scheda parziale con nome, rarità e luogo d'incontro, senza scena) e
-  *iscritto* (dossier completo, sbloccato dalla prima iscrizione in qualunque
-  scuola, con la scena animata del § 25.1). Il dossier resta dopo abbandoni o
-  nuove fondazioni; da lì in poi si aggiornano solo le statistiche, come
+- Il **Ludodex** distingue i Leggendari incontrati dai dossier completi.
+  «Incontrati» include tutti i nomi visibili. «Completi» mostra solo i dossier
+  che contribuiscono al completamento della collezione.
+  Chi non è mai stato incontrato resta anonimo. Al primo incontro si vedono
+  nome, rarità e luogo. La prima iscrizione in qualunque scuola completa il
+  dossier e avvia la scena del § 25.1. Per Panico e Maggi, che non possono
+  iscriversi, il dossier si completa alla prima vittoria contro di loro.
+  Il dossier resta dopo abbandoni o nuove fondazioni. Si aggiornano le statistiche, come
   «Iscritto N volte» (`legendaryCollaborators.enrollmentCounts`).
   I dossier scoperti mostrano soltanto i valori base di Arena e Stile, senza
-  Forme numeriche o esperienza tornei, e predispongono uno spazio dedicato a una
-  futura breve biografia dell'atleta. Ogni dossier indica inoltre la scuola di
+  Forme numeriche o esperienza tornei. La biografia compare solo quando il
+  testo è disponibile. Ogni dossier indica inoltre la scuola di
   appartenenza iniziale, il luogo d'incontro e il metodo di acquisizione. I
   Leggendari ordinari appartengono inizialmente a LudoSport Genova - Ordine
   delle Onde; per i Leggendari Segreti questi dati derivano dalla scuola e dal
@@ -3499,18 +3500,16 @@ Contiene tre aree: Ludodex, Traguardi (§ 26) e Manuale di gioco.
   #013 e Maggi #019 compresi; i Chronicles (#026–#032) nell'ordine delle
   sfide, da Girelli a Ferrario. Il numero non dipende dalla posizione nella
   lista; un nuovo Leggendario prende il primo numero libero in fondo.
-- **Manuale di gioco**: versione consultabile e orientata al giocatore delle
-  spiegazioni introdotte dai tutorial. Usa numeri correnti, esempi e schemi
+- Il **Manuale di gioco** raccoglie le spiegazioni dei tutorial. La ricerca
+  considera anche il testo dei capitoli, senza distinguere maiuscole e accenti.
+  «Pausa e velocità» spiega quando si sblocca il comando nella barra in alto.
+  Il manuale usa numeri correnti, esempi e schemi
   visivi, ma non espone identificativi interni, dettagli di implementazione o
   protezioni dalla sfortuna intenzionalmente nascoste.
   Nel capitolo **Rarità e Leggendari**, «Probabilità e rarità» mostra per ogni
   rarità la frequenza base in coda, le probabilità di prova e iscrizione
   (di base e attuali), il limite di iscrizione, la probabilità base di passare
   dall'email all'iscrizione e come diventare Collaboratore.
-
-Il completamento del Ludodex considera soltanto Leggendari che possono davvero
-iscriversi: un avversario dichiaratamente non reclutabile non può rendere
-impossibile il 100% della collezione.
 
 ---
 
@@ -4057,7 +4056,7 @@ nome.cognome@<provider inventato>
 
 La parte locale è `nome.cognome` in minuscolo, senza accenti e con i nomi
 composti uniti da punti. Il provider viene estratto fra cinque domini di
-fantasia: `cmail.com`, `hotlook.it`, `yabadabadoo.it`, `gspot.com`,
+fantasia: `cmail.com`, `hotlook.it`, `yabadabadoo.it`, `postapiccione.example`,
 `postacenere.it`. I profili Leggendari usano invece `nome.cognome@ludosport.net`
 e il mittente delle campagne è `genova@ludosport.net`.
 
@@ -5379,7 +5378,7 @@ tabelle) sono salvate a parte in `localStorage` e non fanno parte di
   nei campi, cioè il nome del profilo (usato nella firma) e i dati della nuova
   scuola alla fondazione;
 - gli indirizzi dei contatti ordinari usano domini inventati (cmail.com,
-  hotlook.it, yabadabadoo.it, gspot.com, postacenere.it); il mittente
+  hotlook.it, yabadabadoo.it, postapiccione.example, postacenere.it); il mittente
   (`genova@ludosport.net`) e i Leggendari usano invece il dominio
   `ludosport.net`;
 - nessun backend e nessuna richiesta di rete da parte del gioco;
@@ -6012,7 +6011,8 @@ ogni Leggendario già iscritto vale una iscrizione.
 
 **Galleria delle scene (LudoWiki › Scene).** Una bacheca di schede, una per
 scena: Consiglio, Leggendario, le quattro prime vittorie, Superba, Chiave delle Chronicles, nuova sede,
-Inflazione di Luce. Le scene mai viste sono schede «???» senza nome; le altre
+Inflazione di Luce. «Solo viste» nasconde le schede ancora da scoprire
+senza cambiare l'ordine del catalogo. Le scene mai viste sono schede «???» senza nome. Le altre
 hanno «▶ Rivedi», che rilancia la stessa scena a schermo intero con il gioco in
 pausa (in Outlook l'avviso fermo, senza disegni nelle schede). Le scene sono
 generiche: vittorie senza i nomi dei vincitori, Superba al livello 1,

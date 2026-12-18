@@ -31,6 +31,7 @@ export interface LudodexLegendary {
   initialSchool: string;
   foundAt: string;
   acquisition: string;
+  biography?: string;
 }
 
 /**
@@ -204,6 +205,8 @@ export const LUDOWIKI_CHAPTER_GROUPS: readonly LudoWikiChapterGroup[] = [
   "Competizioni",
 ];
 
+const lastFeeTier = GAME_CONFIG.membershipFeeTiers.at(-1)!;
+
 export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
   {
     id: "email-contatti",
@@ -224,6 +227,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     rules: [
       "La scrittura automatica e quella manuale completano la stessa campagna.",
+      "I domini degli indirizzi ordinari sono scherzosi. Le email restano nel gioco.",
       "Una risposta positiva prenota una prova; una negativa chiude il contatto.",
       "La rarità modifica la probabilità di ottenere la prova.",
       "La Creatività (ramo degli [[Upgrade]]) alza la probabilità di ottenere la prova fino al massimo della rarità e arricchisce l'aspetto dell'email.",
@@ -256,6 +260,29 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     related: ["collaboratori-settori", "upgrade", "gadget"],
   },
   {
+    id: "pausa-velocita",
+    group: "Primi passi",
+    title: "Pausa e velocità",
+    summary: "Come fermare il tempo e sbloccare le velocità da 2× a 5×.",
+    introduction: "Usa Pausa e Riprendi nella barra in alto per fermare e riavviare il tempo. Il pulsante della velocità compare accanto a Pausa quando compri «Il tempo è denaro», disponibile dopo la prima fondazione.",
+    steps: [
+      { icon: "trend", label: "Prima fondazione", detail: "Apri il ramo [[Network delle Onde]] negli [[Upgrade]]" },
+      { icon: "coin", label: "Il tempo è denaro", detail: "Compra il primo livello" },
+      { icon: "clock", label: "Velocità", detail: "Premi 1× per passare a 2×" },
+    ],
+    numbers: [
+      { label: "Livello 1", value: "2×", detail: "Il pulsante alterna 1× e 2×" },
+      { label: "Livelli 2, 3 e 4", value: "3×, 4× e 5×", detail: "Scegli dal menu una delle velocità sbloccate" },
+      { label: "Livello 5", value: "+10%", detail: "Aumentano i **Fondi** guadagnati. La velocità massima resta 5×" },
+    ],
+    rules: [
+      "Ogni livello richiede una fondazione in più. «Compra tutto» dà la precedenza a questo potenziamento appena hai abbastanza fondi.",
+      "La velocità agisce sulle attività automatiche. La scrittura manuale e i minigiochi mantengono il loro ritmo.",
+      "Nelle scuole successive conservi i livelli acquistati e la velocità scelta.",
+    ],
+    related: ["upgrade"],
+  },
+  {
     id: "prove-iscrizioni",
     group: "Primi passi",
     title: "Prove e iscrizioni",
@@ -270,13 +297,18 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     numbers: [
       { label: "Durata prova", value: seconds(GAME_CONFIG.trialDurationMs), detail: "durata base visibile" },
       { label: "Bonus immediato", value: `€ ${GAME_CONFIG.enrollmentBonus}`, detail: "accreditato all'iscrizione" },
-      { label: "Quota mensile", value: `€ ${GAME_CONFIG.monthlyMemberFee}`, detail: "base iniziale, sale con il record di **Iscritti**" },
+      {
+        label: "Quota mensile",
+        value: `Da ${GAME_CONFIG.monthlyMemberFee} €`,
+        detail: `La quota per persona sale con il record di **Iscritti** della scuola. A ${lastFeeTier.members} iscritti attivi raggiunge il massimo di ${lastFeeTier.fee} €.`,
+      },
     ],
     rules: [
       "Il risultato non è sempre garantito, anche dopo una prova prenotata.",
       "Un'iscrizione [[r:Leggendaria]] rende subito disponibile anche il Collaboratore.",
       "Il bonus di iscrizione è separato dalla quota ricorrente mensile.",
       "La quota è la stessa per tutti: Forme, attestati e qualifiche non la cambiano.",
+      "Se gli iscritti diminuiscono, la quota resta al livello raggiunto. Trovi tutte le soglie nel capitolo Economia della scuola.",
     ],
     example: {
       title: "Esempio: scuola appena aperta",
@@ -323,10 +355,11 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     numbers: [
       { label: "Mese di gioco", value: seconds(GAME_CONFIG.gameMonthMs), detail: "tempo attivo di base" },
-      { label: "Quota base", value: `€ ${GAME_CONFIG.monthlyMemberFee} → € ${GAME_CONFIG.membershipFeeTiers.at(-1)!.fee}`, detail: "sale con il record di **Iscritti**" },
+      { label: "Quota base", value: `€ ${GAME_CONFIG.monthlyMemberFee} → € ${lastFeeTier.fee}`, detail: "sale con il record di **Iscritti**" },
     ],
     rules: [
       "Le rette considerano soltanto gli iscritti attivi.",
+      "Premi **Fondi** nella barra in alto per aprire lo storico. Seleziona un mese e scegli Uscite o Automazioni per controllare le spese della scuola.",
       `La quota base sale quando la scuola raggiunge per la prima volta ${GAME_CONFIG.membershipFeeTiers.map((tier) => `${tier.members} iscritti (€ ${tier.fee})`).join(", ")}; non scende più, anche se qualcuno lascia, e riparte da € ${GAME_CONFIG.monthlyMemberFee} in una nuova scuola.`,
       "La formazione non alza le quote: serve ai tornei, agli Istruttori e alla **Fama**.",
       "**Follower** e scuole fondate aggiungono altre entrate ricorrenti quando i sistemi sono sbloccati.",
@@ -360,11 +393,11 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       "Occhio del Maestro decide quando si vedono Arena e Stile; Istruttori in e-Learning fa formare da soli gli Istruttori, che però imparano e insegnano più lentamente finché un Tecnico della Forma non li aggiorna; Eventi nel Multiverso fa girare più copie dello stesso evento, che costano il doppio e trovano meno **Contatti**.",
       "Calendario fitto accorcia le attese tra gli eventi, Chat di Gruppo trattiene gli iscritti, Porta un amico porta **Contatti**, Progetto Influencer porta **Follower** sicuri, Rhythm Gamer apre prima le rarità dei Gadget, Conto deposito paga interessi sui **Fondi**.",
       "Il [[Network delle Onde]] apre due nodi alla prima fondazione e uno a ogni fondazione successiva fino alla nona. Alcuni effetti crescono con il Network.",
-      "Il tempo è denaro ([[Network delle Onde]]) fa scegliere la velocità del gioco con il pulsante accanto alla pausa (dal 3× in su si apre un menu con le velocità sbloccate): 2× dal livello 1 (1 scuola fondata), 3× dal livello 2 (2 scuole fondate), 4× dal livello 3 (3 scuole fondate) e 5× dal livello 4 (4 scuole fondate). Il livello 5 (5 scuole fondate) dà +10% a tutti i Fondi guadagnati. Accelera tutto ciò che scorre da solo, non la scrittura delle email né i minigiochi. È un upgrade fisso: i livelli comprati e la velocità scelta restano anche nelle scuole dopo, e «Compra tutto» lo prende per primo appena i Fondi bastano.",
+      "«Il tempo è denaro» accelera le attività automatiche fino a 5×. Al quinto livello aumenta del 10% i **Fondi** guadagnati.",
       "Multitasking dà al laboratorio [[Gadget]] un secondo e un terzo banco: i collaudi in più aspettano in coda.",
       "I percorsi segreti compaiono soltanto dopo la loro scoperta nel gioco.",
     ],
-    related: ["economia-scuola", "collaboratori-settori", "gadget"],
+    related: ["pausa-velocita", "economia-scuola", "collaboratori-settori", "gadget"],
   },
   {
     id: "collaboratori-settori",

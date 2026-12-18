@@ -1321,10 +1321,10 @@
 }
 
 .bracket-match .tournament-athlete-name {
-  overflow: hidden;
   font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .bracket-match span b {
