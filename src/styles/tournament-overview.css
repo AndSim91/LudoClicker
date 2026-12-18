@@ -1,0 +1,334 @@
+.tournaments-view:has(.tournament-overview) {
+  container-type: inline-size;
+}
+
+.tournament-overview {
+  --stage-focus: var(--onde-gold-bright, var(--blue-700));
+  --stage-done: var(--success);
+  --stage-line: color-mix(in srgb, var(--ink) 35%, transparent);
+  --stage-size: 46px;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .tournament-overview {
+  --stage-done: #72e6c6;
+  --stage-focus: #ffca68;
+}
+
+.season-path {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-theme="dark"] .season-path::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 51%;
+  background: url("/assets/annual-waves.webp") center / 100% 100% no-repeat;
+  content: "";
+  opacity: 0.2;
+}
+
+.season-path h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.season-path > p {
+  margin: 3px 0 0;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.season-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+.season-stage {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.stage-marker {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--stage-size);
+  height: var(--stage-size);
+  margin: 7px 0 4px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.stage-marker svg { width: 52%; height: 52%; }
+
+.season-stage + .season-stage .stage-marker::before {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 2px);
+  width: calc(25cqi - var(--stage-size));
+  border-top: 2px dashed var(--ink-soft);
+  content: "";
+}
+
+.season-stage.is-connected .stage-marker::before {
+  border-top: 3px solid var(--stage-done);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--stage-done) 40%, transparent);
+}
+
+.season-stage.is-played .stage-marker { color: var(--stage-done); }
+.season-stage.is-next .stage-marker { color: var(--accent-ink); }
+
+.season-stage[aria-pressed="true"] .stage-marker,
+.season-stage:hover .stage-marker,
+.season-stage:focus-visible .stage-marker {
+  color: var(--stage-focus);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--stage-focus) 35%, transparent);
+}
+
+.season-stage strong { font-size: 15px; }
+.stage-date, .season-stage em { color: var(--ink-muted); font-size: 12px; }
+
+.season-stage[aria-pressed="true"] .stage-status {
+  color: var(--stage-focus);
+  font-weight: 600;
+}
+
+.stage-indicator {
+  position: absolute;
+  bottom: -3px;
+  width: 20px;
+  height: 15px;
+  color: var(--stage-focus);
+  transform: scaleX(1.45);
+}
+
+.tournament-overview .tournament-recap,
+.stage-note {
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius-lg);
+}
+
+.stage-note,
+.recap-bar,
+.fixture-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 11px 18px;
+}
+
+.recap-bar > span,
+.fixture-summary > span:not(:first-of-type) {
+  padding-inline-start: clamp(12px, 2.7cqi, 48px);
+  border-left: 1px solid var(--stage-line);
+  line-height: 1.5;
+}
+
+.recap-toggle,
+.fixture-summary,
+.stage-note button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.recap-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.recap-toggle svg:first-child { width: 1.35em; height: 1.35em; color: var(--stage-focus); }
+.recap-toggle strong, .fixture-title {
+  padding-left: 16px;
+  border-left: 1px solid var(--stage-line);
+}
+.recap-toggle:hover, .stage-note button { color: var(--stage-focus); }
+.recap-toggle[aria-expanded="true"] svg:last-child,
+.fixture-summary[aria-expanded="true"] .fixture-chevron { transform: rotate(180deg); }
+
+.recap-open {
+  min-height: 32px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--onde-on-gold, white);
+  background: var(--stage-focus);
+  font: inherit;
+  font-weight: 600;
+}
+
+.recap-open:hover { filter: brightness(1.08); }
+.tournament-recap > header { border-top: 1px solid var(--line); }
+.tournament-recap:has(.tournament-recap-facts) { padding-bottom: 10px; }
+.stage-note { justify-content: start; }
+.stage-note strong { font-size: 16px; }
+.stage-note button { margin-left: auto; text-decoration: underline; }
+
+.season-detail.has-results .season-detail-bar {
+  scroll-margin-block-end: min(30vh, 220px);
+}
+
+@container (min-width: 731px) {
+  .season-detail.has-results .season-detail-bar {
+    position: sticky;
+    top: calc(-1 * var(--tournaments-top));
+    z-index: 3;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+  }
+}
+
+.season-results .results-context {
+  min-height: 40px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 2px;
+}
+
+.season-results .results-context > b { display: none; }
+.season-results .group-selector { flex-wrap: wrap; }
+.season-results .result-view-tabs { overflow-x: auto; }
+.season-results .tournament-bracket-scroll {
+  scrollbar-color: var(--line-strong) var(--surface-muted);
+}
+.season-results .results-workspace {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  margin-top: 4px;
+}
+
+.tournament-qualifier-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  margin: 0 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 12px;
+}
+
+.tournament-qualifier-list li { display: grid; gap: 4px; }
+.tournament-qualifier-list small { color: var(--ink-muted); }
+
+@container (max-width: 1030px) {
+  .season-results .results-workspace { grid-template-columns: minmax(0, 1fr); }
+  .season-results .podium-qualification-rail > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .season-results .results-podium-list, .season-results .result-qualifiers {
+    padding: 0;
+    border-left: none;
+  }
+  .season-results .results-podium-list > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  }
+}
+
+.season-fixture {
+  margin-top: 16px;
+  border: 1px solid var(--accent-ink);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-ink) 10%, transparent);
+}
+
+.fixture-summary {
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 18px;
+  border-radius: inherit;
+}
+
+.fixture-summary:hover { background: color-mix(in srgb, var(--accent-ink) 9%, transparent); }
+.fixture-summary > svg:first-child { width: 2em; height: 2em; color: var(--accent-ink); }
+.fixture-title, .fixture-count { display: grid; gap: 2px; }
+.fixture-title small {
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.fixture-title strong { font-size: 18px; line-height: 1.2; }
+.fixture-clock { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.fixture-clock strong { font-size: 24px; line-height: 1; }
+.qualified-team > p { padding: 0 16px; }
+.season-fixture .qualified-team-list { max-height: 320px; overflow-y: auto; }
+
+@container (min-width: 931px) {
+  .fixture-summary {
+    display: grid;
+    grid-template-columns: 22px 1.35fr 1fr 0.8fr 0.85fr auto;
+  }
+  .fixture-summary > svg:first-child { width: 22px; height: 22px; }
+}
+
+@container (max-width: 930px) {
+  .recap-bar, .fixture-summary { gap: 10px; padding: 12px; }
+  .recap-toggle strong, .fixture-title { border: 0; padding: 0; }
+  .recap-bar > span, .fixture-summary > span:not(:first-of-type) { padding-inline-start: 10px; }
+  .fixture-title strong { font-size: 16px; }
+  .recap-open { padding-inline: 12px; }
+  .recap-toggle svg:first-child, .fixture-summary > svg:first-child { display: none; }
+  .fixture-clock { flex-direction: column; gap: 2px; }
+  .fixture-clock strong { font-size: 20px; }
+}
+
+@container (max-width: 730px) {
+  .recap-bar, .stage-note, .fixture-summary { flex-wrap: wrap; }
+  .recap-toggle, .stage-note strong { width: 100%; justify-content: center; }
+  .recap-bar > span, .fixture-summary > span:not(:first-of-type) { padding: 0; border: 0; }
+  .stage-note { justify-content: center; text-align: center; }
+  .stage-note button { margin: 0; }
+  .season-stage { padding-inline: 1px; }
+}
+
+@container (max-width: 550px) {
+  .recap-open { flex-grow: 1; }
+  .season-stages { grid-template-columns: 1fr; margin-top: 14px; }
+  .season-stage {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 8px 0;
+    text-align: left;
+  }
+  .season-stage > :not(.stage-marker) { grid-column: 2; }
+  .stage-indicator, .stage-marker::before { display: none; }
+  .stage-marker { grid-row: 1 / span 4; width: 38px; height: 38px; margin: 0; }
+  .fixture-summary { display: grid; grid-template-columns: 1fr auto; }
+  .fixture-title { grid-column: 1 / -1; }
+  .fixture-summary .fixture-clock { flex-direction: row; }
+  .fixture-chevron { display: none; }
+}
+
+@container (max-width: 320px) {
+  .season-results .tournament-bracket {
+    --bracket-round-width: clamp(200px, 100cqi - 32px, 260px);
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}

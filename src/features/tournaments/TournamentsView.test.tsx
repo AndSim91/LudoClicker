@@ -47,7 +47,7 @@ function createCompletedTournamentState() {
   };
 }
 
-/** The right panel shows the latest result: select the upcoming row to see the Qualificati. */
+/** Selecting the next stage opens its team below the fixture. */
 function showQualified(container: HTMLElement) {
   fireEvent.click(within(container).getByRole("button", { name: /^Qualificati per / }));
 }
@@ -65,9 +65,9 @@ describe("TournamentsView", () => {
     const { container } = render(<TournamentsView state={state} />);
     const view = within(container);
 
-    expect(view.getByText("Calendario della stagione")).toBeVisible();
+    expect(view.getByRole("heading", { name: "Stagione 1" })).toBeVisible();
     expect(view.getByText("6 iscritti")).toBeVisible();
-    expect(view.getByText("al Torneo Scolastico")).toBeVisible();
+    expect(view.getByText("Ne servono 8 con Forma 1")).toBeVisible();
     expect(view.queryByRole("tab", { name: "Atleti" })).not.toBeInTheDocument();
   });
 
@@ -180,7 +180,7 @@ describe("TournamentsView", () => {
     showQualified(container);
 
     expect(view.getByText("1 qualificato")).toBeVisible();
-    expect(view.getByText("al Torneo Accademico Alpha · 1 bye")).toBeVisible();
+    expect(view.getByText("1 bye")).toBeVisible();
     expect(view.getByText("1 atleta · 1 bye")).toBeVisible();
     expect(view.getByText(`${active.firstName} ${active.lastName}`)).toBeVisible();
     expect(view.queryByText(`${departed.firstName} ${departed.lastName}`)).not.toBeInTheDocument();
@@ -213,32 +213,92 @@ describe("TournamentsView", () => {
     expect(container.querySelectorAll(".qualified-team-list > div")).toHaveLength(2);
   });
 
-  it("explains a missing National qualification and removes delegation form", () => {
-    const initial = createStateWithForms(64);
-    const simulation = simulateTournament(
-      initial,
-      "academy",
-      1,
-      181_000,
-      getEligibleSchoolContacts(initial),
-    );
-    const state = {
-      ...initial,
+  it("keeps the July circuit separate from December and explains skipped and unreachable events", () => {
+    const { state, result } = createCompletedTournamentState();
+    const school = { ...result, season: 4 };
+    const academy = simulateTournament(state, "academy", 4, 181_000, []).result;
+    const july = {
+      ...state,
+      school: { ...state.school, currentMonth: 55 },
       tournaments: {
-        ...initial.tournaments,
-        results: [simulation.result],
+        ...state.tournaments,
+        results: [school, academy],
+        missedTournaments: [{ level: "national" as const, season: 4, reason: "not-qualified" as const }],
         qualification: undefined,
       },
     };
-    const { container } = render(<TournamentsView state={state} />);
-    showQualified(container);
-    const qualifiedTeam = within(container.querySelector<HTMLElement>(".qualified-team")!);
+    const { container, rerender } = render(<TournamentsView state={july} />);
+    const view = within(container);
+    expect(view.getByRole("heading", { name: "Stagione 4" })).toBeVisible();
+    expect(view.getByText("Il percorso della scuola si è concluso all’Accademico.")).toBeVisible();
+    expect(view.getByText("0 qualificati al Nazionale")).toBeVisible();
+    expect(view.getByText("Fine dicembre · Stagione 5")).toBeVisible();
+    expect(view.getByText("Fine giugno")).toBeVisible();
+    expect(view.getByText("Fine novembre")).toBeVisible();
+    expect(view.queryByText("In attesa")).toBeNull();
+    const academyStage = view.getByRole("button", { name: /Resoconto di Torneo Accademico Alpha, stagione 4/ });
+    expect(academyStage).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(academyStage);
+    expect(view.getByRole("region", { name: "Risultati di Torneo Accademico Alpha, stagione 4" })).toBeVisible();
+    expect(view.getByText("6 qualificati al Nazionale")).toBeVisible();
+    expect(view.getByText("Nessuno della tua scuola")).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /Resoconto di Torneo Scolastico/ }));
+    expect(academyStage).toHaveAttribute("aria-expanded", "false");
+    expect(view.queryByRole("region", { name: /Risultati di Torneo Accademico/ })).toBeNull();
+    expect(view.getByRole("region", { name: "Risultati di Torneo Scolastico, stagione 4" })).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /Nazionale · Non disputato/ }));
+    expect(view.queryByRole("region", { name: /Risultati di/ })).toBeNull();
+    expect(view.getByText(/Nessun atleta della scuola si era qualificato/)).toBeVisible();
+    expect(view.queryByRole("button", { name: "Apri risultati" })).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: /Arena · Fuori corsa/ }));
+    expect(view.getByText(/non può più qualificarsi.*dal Nazionale/)).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /Prossima gara della scuola/ }));
+    expect(view.getByRole("heading", { name: "Iscritti allo Scolastico" })).toBeVisible();
+    rerender(<TournamentsView state={{ ...july, school: { ...july.school, currentMonth: 60 } }} />);
+    expect(view.getByRole("heading", { name: "Stagione 5" })).toBeVisible();
+    expect(view.queryByText("Fuori corsa")).toBeNull();
+    expect(view.getByText("Torneo in arrivo")).toBeVisible();
+  });
 
-    expect(
-      qualifiedTeam.getByText("Nessun atleta qualificato per il Torneo Nazionale anno 1."),
-    ).toBeVisible();
-    expect(qualifiedTeam.getByText("In attesa del prossimo Torneo Scolastico.")).toBeVisible();
-    expect(within(container).queryByText("Forma della delegazione")).not.toBeInTheDocument();
+  it("distinguishes an upcoming Champion’s Arena from a missed one without inventing results", () => {
+    const initial = createStateWithForms();
+    const school = { ...initial.school, currentMonth: 59 };
+    const contactIds = getEligibleSchoolContacts(initial).slice(0, 1).map((c) => c.id);
+    const { container, rerender } = render(<TournamentsView state={{
+      ...initial, school, tournaments: {
+        ...initial.tournaments,
+        qualification: { level: "champions", season: 4, contactIds },
+      },
+    }} />);
+    const view = within(container);
+    expect(view.getByText("Fine novembre · Stagione 4")).toBeVisible();
+    expect(view.getByText("1 qualificato")).toBeVisible();
+    expect(view.getAllByText("Nessun resoconto")).toHaveLength(3);
+    expect(view.queryByText("Fuori corsa")).toBeNull();
+    rerender(<TournamentsView state={{
+      ...initial, school, tournaments: {
+        ...initial.tournaments,
+        missedTournaments: [{ level: "champions", season: 4, reason: "not-qualified" }],
+      },
+    }} />);
+    expect(view.getByText("Non disputata")).toBeVisible();
+    expect(view.getByText("Fine dicembre · Stagione 5")).toBeVisible();
+    expect(view.queryByText("Apri risultati")).toBeNull();
+  });
+
+  it("shows why a school tournament was skipped even before the next stage", () => {
+    const state = createStateWithForms();
+    const { container } = render(<TournamentsView state={{
+      ...state,
+      school: { ...state.school, currentMonth: 13 },
+      tournaments: {
+        ...state.tournaments,
+        missedTournaments: [{ level: "school", season: 1, reason: "insufficient-members" }],
+      },
+    }} />);
+    expect(container).toHaveTextContent("La scuola non aveva 8 iscritti con Forma 1");
+    expect(within(container).getAllByText("Fuori corsa")).toHaveLength(3);
+    expect(container).toHaveTextContent("Fine dicembre · Stagione 2");
   });
 
   it.each([true, false])("labels both disciplines and groups a double winner (same athlete: %s)", (same) => {
@@ -248,6 +308,7 @@ describe("TournamentsView", () => {
     result.arenaPodium[0].participantId = arena.id;
     result.stylePodium[0].participantId = style.id;
     const { container } = render(<TournamentsView state={state} />);
+    fireEvent.click(within(container).getByRole("button", { name: /Resoconto completo/ }));
     const facts = within(container.querySelector<HTMLElement>(".tournament-recap-facts")!);
     if (same) {
       expect(facts.getByText("Oro Arena e Stile").nextElementSibling).toHaveTextContent(arena.lastName);
@@ -258,9 +319,10 @@ describe("TournamentsView", () => {
     }
   });
 
-  it("shows the selected tournament's recap and opens its details", () => {
+  it("toggles results below the season from either the played stage or its recap", () => {
     const { state, result } = createCompletedTournamentState();
-    const { container } = render(<TournamentsView state={state} />);
+    const onOpenAthletes = vi.fn();
+    const { container } = render(<TournamentsView state={state} onOpenAthletes={onOpenAthletes} />);
     const view = within(container);
 
     const row = view.getByRole("button", {
@@ -268,18 +330,36 @@ describe("TournamentsView", () => {
     });
     expect(row).toHaveAttribute("aria-pressed", "true");
     const recap = within(container.querySelector<HTMLElement>(".tournament-recap")!);
+    expect(recap.getByText("6 in gara")).toBeVisible();
+    fireEvent.click(recap.getByRole("button", { name: /Resoconto completo/ }));
     expect(recap.getByRole("heading", { name: "Torneo Scolastico" })).toBeVisible();
     expect(recap.getByText(/tutti della scuola/)).toBeVisible();
 
     showQualified(container);
     expect(container.querySelector(".tournament-recap")).toBeNull();
     fireEvent.click(row);
-    fireEvent.click(view.getByRole("button", { name: "Apri dettagli" }));
-
-    expect(view.getByRole("tab", { name: "Risultati" })).toHaveAttribute("aria-selected", "true");
-    expect(view.getByText("Gironi")).toBeVisible();
-    expect(view.getByText("Eliminazione diretta")).toBeVisible();
-    expect(view.getByText("Podio e qualificazioni")).toBeVisible();
+    const results = view.getByRole("region", { name: `Risultati di Torneo Scolastico, stagione ${result.season}` });
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(row).toHaveAttribute("aria-controls", results.id);
+    expect(view.getByRole("tab", { name: "Panoramica" })).toHaveAttribute("aria-selected", "true");
+    expect(within(results).getByText("Gironi")).toBeVisible();
+    expect(within(results).getByText("Eliminazione diretta")).toBeVisible();
+    expect(within(results).getByText("Podio e qualificazioni")).toBeVisible();
+    fireEvent.click(within(results).getByRole("button", { name: "Vedi qualificati" }));
+    const qualifiers = within(results).getByRole("list", { name: "Atleti qualificati" });
+    expect(within(qualifiers).getAllByRole("listitem")).toHaveLength(result.qualifiers.length);
+    expect(onOpenAthletes).not.toHaveBeenCalled();
+    fireEvent.click(within(results).getByRole("button", { name: "Nascondi qualificati" }));
+    expect(qualifiers).not.toBeInTheDocument();
+    expect(view.queryByRole("combobox", { name: "Cambia torneo" })).toBeNull();
+    expect(view.queryByRole("button", { name: "Calendario" })).toBeNull();
+    fireEvent.click(row);
+    expect(results).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: "Apri risultati" }));
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(view.getByRole("tab", { name: "Panoramica" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(view.getByRole("button", { name: "Chiudi risultati" }));
+    expect(view.queryByText("Gironi")).toBeNull();
   });
 
   it("renders real group standings, bracket and podiums", () => {
@@ -289,6 +369,8 @@ describe("TournamentsView", () => {
 
     fireEvent.click(view.getByRole("tab", { name: "Risultati" }));
 
+    expect(view.getByRole("combobox", { name: "Cambia torneo" })).toBeVisible();
+    expect(view.getByRole("button", { name: "Calendario" })).toBeVisible();
     expect(view.getByRole("table", { name: "" })).toBeVisible();
     expect(view.getByRole("heading", { name: "Eliminazione diretta" })).toBeVisible();
     expect(container.querySelectorAll(".bracket-match").length).toBeGreaterThan(0);
@@ -566,7 +648,7 @@ describe("TournamentsView", () => {
     const view = within(container);
 
     expect(view.getByText("5 qualificati")).toBeVisible();
-    expect(view.getByText("al Torneo Nazionale")).toBeVisible();
+    expect(view.getByText("Torneo Nazionale")).toBeVisible();
     expect(view.queryByText("Delegazione incompleta")).not.toBeInTheDocument();
     expect(view.queryByText("5/6")).not.toBeInTheDocument();
   });
@@ -624,19 +706,31 @@ describe("TournamentsView", () => {
     expect(openTabs.getByRole("tab", { name: "Chronicles" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("shows the previous season's result, marked, until this season's is played", () => {
+  it("keeps last season’s result accessible separately while qualification is still open", () => {
     const { state, result } = createCompletedTournamentState();
-    const previous = { ...result, id: "previous-national", level: "national" as const, season: result.season - 1 };
+    const previous = { ...result, id: "previous-national", level: "national" as const, season: 1 };
     const { container } = render(
       <TournamentsView
-        state={{ ...state, tournaments: { ...state.tournaments, results: [previous, ...state.tournaments.results] } }}
+        state={{
+          ...state,
+          school: { ...state.school, currentMonth: 25 },
+          tournaments: {
+            ...state.tournaments,
+            qualification: { ...state.tournaments.qualification, season: 2 },
+            results: [previous, { ...result, season: 2 }],
+          },
+        }}
       />,
     );
-    const row = within(container).getByRole("button", {
-      name: `Resoconto di Torneo Nazionale, stagione ${previous.season}`,
-    });
-    expect(row).toHaveClass("is-previous");
-    expect(row).toHaveTextContent(`Completato · stagione ${previous.season}`);
+    const view = within(container);
+    fireEvent.click(view.getByRole("button", { name: /Nazionale · Qualificazione da ottenere/ }));
+    const lastSeason = view.getByRole("button", { name: `Risultati della stagione ${previous.season}` });
+    expect(view.queryByText("Completato")).not.toBeInTheDocument();
+    fireEvent.click(lastSeason);
+    expect(view.getByRole("region", { name: "Risultati di Torneo Nazionale, stagione 1" })).toBeVisible();
+    expect(view.getByRole("tab", { name: "Panoramica" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(view.getByRole("button", { name: "Chiudi risultati" }));
+    expect(lastSeason).toHaveTextContent("Risultati della stagione 1");
   });
 
   it("keeps Chronicles completely hidden until it is unlocked", () => {

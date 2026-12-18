@@ -1,11 +1,6 @@
 import { TOURNAMENT_DEFINITIONS, TOURNAMENT_LEVEL_ORDER } from "../../content/tournaments";
 import { GAME_CONFIG } from "../../game/config";
 import { getTournamentSeason } from "../../game/tournamentFlow";
-import {
-  getOwnedAthleteRating,
-  selectSchoolTournamentEntrantsFromRoster,
-  type OwnedAthleteRating,
-} from "../../game/tournamentSimulation";
 import type {
   GameState,
   TournamentLevel,
@@ -22,13 +17,6 @@ export const levelShortLabel: Record<TournamentLevel, string> = {
   national: "Nazionale",
   champions: "Champion's",
   chronicles: "Chronicles",
-};
-
-export const monthShortLabel: Record<number, string> = {
-  4: "APR",
-  6: "GIU",
-  11: "NOV",
-  12: "DIC",
 };
 
 export const knockoutStageLabel: Partial<Record<TournamentMatch["stage"], string>> = {
@@ -94,36 +82,6 @@ export function findUpcomingTournamentFromSchedule(
     };
   }
   return undefined;
-}
-
-export function getUpcomingDelegationContactIds(
-  state: GameState,
-  upcoming = findUpcomingTournament(state),
-): string[] {
-  return getUpcomingDelegationContactIdsFromRoster(
-    state.contacts,
-    state.collaborators,
-    state.tournaments.qualification,
-    upcoming,
-    getOwnedAthleteRating(state),
-  );
-}
-
-export function getUpcomingDelegationContactIdsFromRoster(
-  contacts: GameState["contacts"],
-  collaborators: GameState["collaborators"],
-  qualification: GameState["tournaments"]["qualification"],
-  upcoming: UpcomingTournament | undefined,
-  rating?: OwnedAthleteRating,
-): string[] {
-  if (!upcoming) return [];
-  if (upcoming.level === "school") {
-    return selectSchoolTournamentEntrantsFromRoster(contacts, collaborators, rating)
-      .selectedContacts
-      .map((contact) => contact.id);
-  }
-  if (qualification?.level !== upcoming.level || qualification.season !== upcoming.season) return [];
-  return qualification.contactIds;
 }
 
 export function formatTournamentCountdown(remainingMs: number): string {

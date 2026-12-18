@@ -22,7 +22,7 @@ import {
   ChroniclesTournamentLoading,
 } from "./ChroniclesTournamentLoading";
 import { TournamentOverview } from "./TournamentOverview";
-import { TournamentResults } from "./TournamentResults";
+import { TournamentResults, type TournamentResultsProps } from "./TournamentResults";
 import { isGameAreaUnlocked } from "../../game/progression";
 import type { TournamentTab } from "./tournamentPresentation";
 import { ReptileView } from "./ReptileView";
@@ -46,21 +46,8 @@ function haveSameTournamentContactForms(
 
 const StoredTournamentResults = memo(function StoredTournamentResults({
   state: stateOverride,
-  result,
-  results,
-  onSelectResult,
-  onBackToOverview,
-  onViewQualified,
-  chronicles,
-}: {
-  state?: GameState;
-  result: TournamentResult;
-  results: readonly TournamentResult[];
-  onSelectResult: (resultId: string) => void;
-  onBackToOverview: () => void;
-  onViewQualified: () => void;
-  chronicles: ChroniclesActions;
-}) {
+  ...props
+}: Omit<TournamentResultsProps, "knownFormsByContactId"> & { state?: GameState }) {
   const contacts = useGameSelector(
     selectTournamentContactForms,
     stateOverride,
@@ -70,18 +57,7 @@ const StoredTournamentResults = memo(function StoredTournamentResults({
     () => new Map(contacts.map((contact) => [contact.id, contact.forms] as const)),
     [contacts],
   );
-  return (
-    <TournamentResults
-      key={result.id}
-      result={result}
-      results={results}
-      onSelectResult={onSelectResult}
-      onBackToOverview={onBackToOverview}
-      onViewQualified={onViewQualified}
-      knownFormsByContactId={knownFormsByContactId}
-      chronicles={chronicles}
-    />
-  );
+  return <TournamentResults key={props.result.id} {...props} knownFormsByContactId={knownFormsByContactId} />;
 });
 
 export function TournamentsView({
@@ -189,10 +165,13 @@ export function TournamentsView({
       });
     }
   }, [visibleTab, visibleOpenTournamentTab, showChroniclesResult, chroniclesLoading, chroniclesStep]);
-  const openResult = (result: TournamentResult) => {
-    setSelectedResultId(result.id);
-    setTab("results");
-  };
+  const renderOverviewResults = (result: TournamentResult) => (
+    <StoredTournamentResults
+      state={stateOverride}
+      result={result}
+      chronicles={chronicles}
+    />
+  );
   // A tutorial step moves to its tab once, when the step asks for it (adjusted while rendering).
   const [shownTutorialTab, setShownTutorialTab] = useState<typeof tutorialTab>();
   if (tutorialTab !== shownTutorialTab) {
@@ -245,9 +224,9 @@ export function TournamentsView({
         <Icon name="trophy" className="page-header-icon" aria-hidden="true" />
         <div>
           <h1>Tornei</h1>
-          <p>{isGameAreaUnlocked("network", state)
-            ? "Segui la stagione, prepara la squadra, conquista la Champion’s Arena"
-            : "Vinci l’Accademico o il Nazionale in Arena o Stile per aprire il Network."}</p>
+          {!isGameAreaUnlocked("network", state) && (
+            <p>Vinci l’Accademico o il Nazionale in Arena o Stile per aprire il Network.</p>
+          )}
         </div>
       </header>
       <div className="people-tabs tournament-tabs" role="tablist" aria-label="Sezioni tornei" inert={chroniclesLoading}>
@@ -268,15 +247,14 @@ export function TournamentsView({
         <ChroniclesTournamentLoading durationMs={chroniclesLoadingMs} />
       ) : null}
       {!chroniclesLoading && visibleTab === "overview" ? (
-        <TournamentOverview state={stateOverride} onOpenResult={openResult} />
+        <TournamentOverview state={stateOverride} renderResults={renderOverviewResults} />
       ) : null}
       {!chroniclesLoading && visibleTab === "results" ? (
         selectedResult ? (
           <StoredTournamentResults
             state={stateOverride}
             result={selectedResult}
-            results={state.tournaments.results}
-            onSelectResult={setSelectedResultId}
+            archive={{ results: state.tournaments.results, onSelectResult: setSelectedResultId }}
             onBackToOverview={() => setTab("overview")}
             onViewQualified={onOpenAthletes}
             chronicles={chronicles}
@@ -317,8 +295,6 @@ export function TournamentsView({
             <StoredTournamentResults
               state={stateOverride}
               result={latestChroniclesResult}
-              results={[latestChroniclesResult]}
-              onSelectResult={() => undefined}
               onBackToOverview={() => setTab("overview")}
               onViewQualified={onOpenAthletes}
               chronicles={chronicles}

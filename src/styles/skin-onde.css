@@ -30,8 +30,6 @@
   --onde-on-gold: #0a1f33;
   --onde-gold-soft: #f3d79f;
   --onde-thread: rgb(224 166 74 / 30%);
-  --schedule-previous-bg: var(--onde-groove);
-  --recap-selected: var(--onde-gold);
   --recap-podium: var(--onde-gold-bright);
   /* The title bar gradient, fixed to the viewport, darkening towards the bottom. */
   --onde-page:
@@ -124,7 +122,6 @@
 :root[data-theme="dark"] .people-hero,
 :root[data-theme="dark"] .people-table,
 :root[data-theme="dark"] .collaborator-table,
-:root[data-theme="dark"] .season-schedule,
 :root[data-theme="dark"] .qualified-team,
 :root[data-theme="dark"] .tournament-recap {
   background: var(--onde-page);
@@ -477,10 +474,6 @@
   color: var(--onde-gold-bright);
 }
 
-:root[data-theme="dark"] .next-tournament {
-  border-color: var(--line-strong);
-}
-
 :root[data-theme="dark"] .save-assurance.is-pending {
   border-color: color-mix(in srgb, var(--onde-gold) 55%, var(--line));
   background: color-mix(in srgb, var(--onde-gold) 12%, var(--surface));
@@ -716,18 +709,6 @@
 /* ---- Tornei: gold is for trophies and winners ----------------------------- */
 /* Reptile keeps its own green identity on purpose; only the ordinary season
    screens are aligned with the Onde palette here. */
-
-:root[data-theme="dark"] .next-tournament-icon {
-  border-color: var(--onde-gold-bright);
-  color: var(--onde-gold-bright);
-  box-shadow: 0 0 16px rgb(240 184 90 / 30%);
-}
-
-/* The light theme draws these dividers in pale blue, which glares on navy. */
-:root[data-theme="dark"] .next-tournament-countdown {
-  border-right-color: var(--line-strong);
-  border-left-color: var(--line-strong);
-}
 
 :root[data-theme="dark"] .tournament-results-view {
   --owned-line: var(--onde-wave);

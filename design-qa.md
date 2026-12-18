@@ -160,3 +160,37 @@ Nessun problema bloccante. La verifica riguarda scenari locali con dati simulati
 [P3] Le curve decorative, la forma di alcune icone e la luminosità dello sfondo differiscono leggermente dall’illustrazione. La freccia aggiunta sul trofeo segnala che si possono leggere le altre menzioni.
 
 final result: passed
+
+## Tornei · Panoramica del circuito
+
+**Confronto del 18 dicembre 2026**
+
+- La proposta approvata mostra le quattro tappe della stagione, un riepilogo della gara selezionata e la prossima gara della scuola.
+- Il confronto nel browser usa la stessa partita simulata prima e dopo le rifiniture.
+- Immagine di riferimento da 1672 × 941 pixel ridotta a 1280 × 720, finestra del gioco da 1280 × 720 pixel CSS a densità 1. Luglio dell’anno scolastico 4, Accademico selezionato, nessun qualificato al Nazionale.
+
+**Verifica e correzioni**
+
+1. [P2, risolto] Il primo confronto mostrava la barra della prossima gara circa 16 pixel più in basso del previsto e una barra di scorrimento superflua. Ridotti gli spazi dell’intestazione e affiancato il suggerimento sul Network al titolo quando c’è spazio. Al secondo confronto il riepilogo inizia a circa 466 pixel e la prossima gara a 567. Entrambi sono visibili per intero a 1280 × 720.
+2. [P2, risolto] Aprendo l’elenco degli atleti si vedeva solo l’intestazione in fondo alla pagina. La vista ora scorre fino al riquadro aperto. Le acquisizioni di dettaglio mostrano i primi cinque atleti e la media, oppure il resoconto esteso con le due discipline, i vincitori, le qualificazioni e i premi.
+3. La linea continua verde acqua collega le tappe raggiunte, la selezione è dorata e le tappe successive usano la linea tratteggiata. Le diciture distinguono la gara saltata a giugno dall’esclusione per novembre. Il titolo in Barlow e i nomi delle tappe restano leggibili. La data indica la fine del mese. I piazzamenti e gli iscritti dipendono dalla partita.
+4. Verificati anche il tema chiaro e le finestre più strette, fino a 390 × 844. Per le colonne più strette di 550 pixel il percorso diventa verticale. Nelle finestre basse si scorre per raggiungere il fondo della pagina.
+5. Selezionate le tappe di giugno e novembre, riaperto l’Accademico, verificato il passaggio a Risultati e il ritorno alla Panoramica. Nessun errore nella console della prova. Superati 36 test mirati, ESLint, TypeScript e compilazione Vite.
+
+**Differenze minori**
+
+[P3] Le curve usano il motivo trasparente già presente in `public/assets/annual-waves.webp`. Le icone seguono la libreria del gioco. Le frecce aggiunte distinguono i due riepiloghi espandibili. La verifica ha usato dati di prova e ha lasciato intatta la partita del giocatore.
+
+**Revisione tipografica su richiesta del giocatore**
+
+Il titolo della stagione arrivava a 58 px nelle finestre grandi e superava quello della pagina. Il confronto con Eventi e Risultati ha portato a ripristinare l’intestazione comune e a usare 21 px per la stagione, 15 px per le tappe, 13 px per i testi e 12 px per le date. Le due barre sono più compatte e l’icona del calendario rimane vicina al nome della gara.
+
+Verificati il percorso verticale a 390 × 844, i temi chiaro e scuro a 1280 × 720 e la leggibilità a 1920 × 1080. Nella versione aggiornata le dimensioni dei caratteri rimangono stabili all’aumentare della larghezza. Compilazione Vite superata.
+
+**Risultati nella Panoramica**
+
+Nella partita di prova a luglio della stagione 4, un clic sullo Scolastico o sull’Accademico apre i risultati sotto le tappe. Verificati la sostituzione del torneo, la chiusura con il secondo clic e il pulsante «Apri risultati». Il Nazionale saltato mostra il motivo della mancata partecipazione. La scheda Risultati conserva lo storico.
+
+Su desktop a 1280 × 720 i gironi e il tabellone sono affiancati. Sotto il podio, «Vedi qualificati» mostra chi ha ottenuto i posti e distingue gli atleti della scuola. A 390 × 844, la classifica di ogni girone mostra vittorie, punti, stile ed esito senza scorrimento laterale. Il tabellone scorre nel suo riquadro. Superati i 36 test mirati.
+
+final result: passed

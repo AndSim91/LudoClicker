@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { TOURNAMENT_DEFINITIONS, getNextTournamentLevel } from "../../content/tournaments";
+import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import type {
   TournamentMatch,
   TournamentParticipant,
@@ -27,7 +27,8 @@ import {
 import { tournamentSchoolDisplayName } from "./tournamentSchoolPresentation";
 import { StyleJudgeSheet } from "./StyleJudgeSheet";
 import { StyleCardMark } from "./StyleCardMark";
-import { noTournamentRewardText, qualificationDestination } from "./tournamentRecap";
+import { noTournamentRewardText } from "./tournamentRecap";
+import { TournamentPodium } from "./TournamentPodium";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 
 function readSpotlight(): boolean {
@@ -55,12 +56,14 @@ const KNOCKOUT_STAGE_ORDER: TournamentMatch["stage"][] = [
   "final",
 ];
 
-interface TournamentResultsProps {
+export interface TournamentResultsProps {
   result: TournamentResult;
-  results: readonly TournamentResult[];
-  onSelectResult: (resultId: string) => void;
-  onBackToOverview: () => void;
-  onViewQualified: () => void;
+  archive?: {
+    results: readonly TournamentResult[];
+    onSelectResult: (resultId: string) => void;
+  };
+  onBackToOverview?: () => void;
+  onViewQualified?: () => void;
   knownFormsByContactId: ReadonlyMap<string, readonly FormId[]>;
   chronicles: ChroniclesActions;
 }
@@ -231,36 +234,6 @@ function BracketConnectors({
   );
 }
 
-function PodiumList({
-  title,
-  entries,
-  participantById,
-}: {
-  title: string;
-  entries: readonly TournamentPodiumEntry[];
-  participantById: ReadonlyMap<string, TournamentParticipant>;
-}) {
-  return (
-    <div className="results-podium-list">
-      <strong>{title}</strong>
-      <div>
-        {entries.map((entry) => (
-          <span
-            key={`${entry.discipline}-${entry.position}`}
-            className={participantById.get(entry.participantId)?.ownedContactId ? "is-owned" : ""}
-          >
-            <b>{entry.position}</b>
-            <TournamentParticipantIdentity
-              participant={participantById.get(entry.participantId)}
-            />
-            <small>{entry.discipline === "style" ? formatVote(entry.score) : "Arena"}</small>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function TournamentRewards({
   result,
   participantById,
@@ -346,8 +319,7 @@ function TournamentRewards({
 
 export function TournamentResults({
   result,
-  results,
-  onSelectResult,
+  archive,
   onBackToOverview,
   onViewQualified,
   knownFormsByContactId,
@@ -401,7 +373,7 @@ export function TournamentResults({
   const bracketStyle =
     bracketRoundCount > 0
       ? {
-          gridTemplateColumns: `repeat(${bracketRoundCount}, minmax(200px, 1fr))`,
+          gridTemplateColumns: `repeat(${bracketRoundCount}, minmax(var(--bracket-round-width, 200px), 1fr))`,
           minWidth: `${bracketRoundCount * 220 + Math.max(0, bracketRoundCount - 1) * 42}px`,
           minHeight: `${Math.max(390, firstRoundMatchCount * 76 + 70)}px`,
         }
@@ -425,7 +397,6 @@ export function TournamentResults({
   const finalMatch = result.matches.find((match) => match.stage === "final");
   const bronzeMatch = result.matches.find((match) => match.stage === "bronze");
   const champion = finalMatch ? participantById.get(finalMatch.winnerId) : undefined;
-  const nextLevel = getNextTournamentLevel(result.level);
   const preliminary = result.schoolPreliminary;
   const showPreliminary = preliminaryResultId === result.id && Boolean(preliminary);
   const tournamentPanelId = `tournament-result-panel-${result.id}`;
@@ -451,15 +422,17 @@ export function TournamentResults({
       ].filter(Boolean).join(" ")}
     >
       <section className="results-context">
-        <button type="button" className="back-to-calendar" onClick={onBackToOverview}>
-          <span aria-hidden="true">‹</span> Calendario
-        </button>
+        {onBackToOverview && (
+          <button type="button" className="back-to-calendar" onClick={onBackToOverview}>
+            <span aria-hidden="true">‹</span> Calendario
+          </button>
+        )}
         {result.level === "chronicles" ? (
           <span className="chronicles-results-emblem" aria-hidden="true">
             <ChroniclesKeyIcon />
           </span>
         ) : null}
-        <h2>{TOURNAMENT_DEFINITIONS[result.level].label}</h2>
+        {onBackToOverview && <h2>{TOURNAMENT_DEFINITIONS[result.level].label}</h2>}
         <span>Stagione {result.season}</span>
         <i aria-hidden="true" />
         <span>{result.participants.length} partecipanti</span>
@@ -501,15 +474,15 @@ export function TournamentResults({
             <span>Evidenzia la nostra scuola</span>
           </label>
         ) : null}
-        {(result.level !== "chronicles" || results.length > 1) && (
+        {archive && (result.level !== "chronicles" || archive.results.length > 1) && (
           <label className="results-switcher">
             <span>Cambia torneo</span>
             <select
               aria-label="Cambia torneo"
               value={result.id}
-              onChange={(event) => onSelectResult(event.target.value)}
+              onChange={(event) => archive.onSelectResult(event.target.value)}
             >
-              {[...results].reverse().map((entry) => (
+              {[...archive.results].reverse().map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {levelShortLabel[entry.level]} · Stagione {entry.season}
                 </option>
@@ -783,41 +756,7 @@ export function TournamentResults({
             </section>
           </div>
 
-          <section
-            className="podium-qualification-rail"
-            data-tutorial-region="tournament-podium"
-            aria-labelledby="podium-qualification-title"
-          >
-            <h2 id="podium-qualification-title">{result.level === "chronicles" ? "Podio" : "Podio e qualificazioni"}</h2>
-            <div>
-              <PodiumList
-                title="Arena"
-                entries={result.arenaPodium}
-                participantById={participantById}
-              />
-              <PodiumList
-                title="Stile"
-                entries={result.stylePodium}
-                participantById={participantById}
-              />
-              {result.level !== "chronicles" && (
-                <div className="result-qualifiers">
-                  <strong>
-                    {result.qualifiers.length} qualificati {qualificationDestination(nextLevel)}
-                  </strong>
-                  {result.qualificationAllocation ? (
-                    <small>
-                      {result.qualificationAllocation.slotCount} posti disponibili con{" "}
-                      {result.qualificationAllocation.activeMembers} iscritti attivi al momento del torneo
-                    </small>
-                  ) : null}
-                  <button type="button" onClick={onViewQualified}>
-                    Vedi qualificati
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
+          <TournamentPodium result={result} participantById={participantById} onViewQualified={onViewQualified} />
 
           {result.level !== "chronicles" && (
             <TournamentRewards result={result} participantById={participantById} />
