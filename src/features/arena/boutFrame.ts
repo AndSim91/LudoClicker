@@ -1,4 +1,5 @@
 import { POSES } from "../people/athletePoses";
+import { HILT_FRONT, LIGHT_LENGTH, specialty } from "../people/athleteEquipment";
 import type { BladeTarget } from "../people/bladeSweep";
 import type { PairProfiles } from "../people/athleteMotion";
 import type { Point } from "../people/athleteShape";
@@ -11,6 +12,26 @@ type Frame = Layout & {
   hands?: Partial<Record<BoutSide, Point>>;
   trails?: Partial<Record<BoutSide, string>>;
 };
+
+/** Durante l'avvicinamento le due lame possono già incrociarsi prima della
+ * battuta del copione. Si considerano i tratti luminosi, escludendo le else. */
+export function bladeContact(frame: Frame, profiles: PairProfiles) {
+  if (frame.contact) return frame.contact;
+  const { hands, tips, steps } = frame;
+  if (!hands?.a || !hands.b || !tips.a || !tips.b) return;
+  const [ax, ay] = hands.a, [bx, by] = hands.b;
+  const dx = tips.a.x - ax, dy = tips.a.y - ay;
+  const ex = tips.b.x - bx, ey = tips.b.y - by;
+  const det = dx * ey - dy * ex;
+  if (Math.abs(det) < .001) return;
+  const x = bx + steps[1] - ax - steps[0], y = by - ay;
+  const u = (x * ey - y * ex) / det, v = (x * dy - y * dx) / det;
+  const lit = (ratio: number, index: number) => {
+    const weapon = specialty(profiles[index].branch) ?? "long";
+    return ratio >= HILT_FRONT[weapon] / LIGHT_LENGTH[weapon] && ratio <= 1;
+  };
+  if (lit(u, 0) && lit(v, 1)) return { x: ax + steps[0] + dx * u, y: ay + dy * u };
+}
 
 // Il punto d'arrivo è quello della geometria di gara, anche quando il vecchio
 // copione ha già azzerato la posa del vincitore per il rientro.

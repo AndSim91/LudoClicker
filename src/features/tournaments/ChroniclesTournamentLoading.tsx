@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
-import { GAME_CONFIG } from "../../game/config";
-import { ChroniclesGate } from "./ChroniclesGate";
+import { useEffect, useRef, useState } from "react";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { CelestialArena } from "./celestial/CelestialArena";
+import { DURATION_MS } from "./celestial/sequence";
+import "../../styles/chronicles-arena.css";
 
-export const CHRONICLES_TOURNAMENT_LOADING_MS = 5_000;
+export const CHRONICLES_TOURNAMENT_LOADING_MS = DURATION_MS;
 
 const CHRONICLES_LOADING_PHASES = ["Gironi", "Eliminazione", "Classifica"] as const;
 
@@ -12,8 +14,11 @@ export function ChroniclesTournamentLoading({
   durationMs?: number;
 }) {
   const [activePhase, setActivePhase] = useState(0);
+  const scene = useRef<HTMLElement>(null);
+  const outlook = useOutlookTheme();
 
   useEffect(() => {
+    scene.current?.scrollIntoView?.({ block: "nearest" });
     const phaseDurationMs = durationMs / CHRONICLES_LOADING_PHASES.length;
     const timers = CHRONICLES_LOADING_PHASES.slice(1).map((_, index) =>
       window.setTimeout(
@@ -26,15 +31,15 @@ export function ChroniclesTournamentLoading({
 
   return (
     <section
+      ref={scene}
       className="chronicles-tournament-loading"
       aria-labelledby="chronicles-loading-title"
       aria-busy="true"
       role="status"
     >
-      <ChroniclesGate count={GAME_CONFIG.chroniclesTeamSize} />
-      <h2 id="chronicles-loading-title">Chronicles of Ludosport</h2>
-      <strong>Il torneo è in corso</strong>
-      <p>I sei atleti stanno affrontando le prove di Arena e Stile.</p>
+      <CelestialArena durationMs={durationMs} hidden={outlook} />
+      <h2 id="chronicles-loading-title">Chronicles<span className="sr-only"> of Ludosport</span></h2>
+      <p className={outlook ? undefined : "sr-only"}>Il torneo è in corso. I sei atleti si affrontano nell’Arena Celeste.</p>
       <ol className="chronicles-loading-progress" aria-label="Fasi del torneo">
         {CHRONICLES_LOADING_PHASES.map((label, index) => {
           const complete = index < activePhase;
@@ -46,13 +51,12 @@ export function ChroniclesTournamentLoading({
               aria-current={active ? "step" : undefined}
               style={{ animationDuration: `${durationMs / CHRONICLES_LOADING_PHASES.length}ms` }}
             >
-              <span aria-hidden="true">{complete ? "✓" : ""}</span>
+              <span aria-hidden="true" />
               <b>{label}</b>
             </li>
           );
         })}
       </ol>
-      <small>La cronaca ufficiale sarà disponibile tra pochi istanti.</small>
     </section>
   );
 }

@@ -4,9 +4,10 @@ import type { FormId, TrainingCourseId } from "../../game/types";
 const RED = "#ef4545";
 const YELLOW = "#ffda37";
 export const TUNICS = ["#32b87c", RED, YELLOW, "#ff892b", "#45cdff"] as const;
-// Riservata alla scorta del Saluto. Non partecipa al sorteggio degli Accademici.
+// Varianti di scena, escluse dal sorteggio degli Accademici.
 export const SALUTE_BLACK = "#0f1015";
-export type AthleteUniform = "novice" | "initiate" | typeof TUNICS[number] | typeof SALUTE_BLACK;
+export const CELESTIAL_CREAM = "#fff2d6";
+export type AthleteUniform = "novice" | "initiate" | typeof TUNICS[number] | typeof SALUTE_BLACK | typeof CELESTIAL_CREAM;
 
 export function athleteRank(forms: readonly FormId[], course?: TrainingCourseId) {
   // Le Forme sono già conseguite. Durante Y si è ancora Iniziati, superato Y si è Accademici.

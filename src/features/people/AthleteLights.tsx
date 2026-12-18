@@ -7,9 +7,9 @@ function Glow({ start, end, color }: { start: number; end: number; color: string
   const d = `M0 ${-start}V${-end}`;
   return (
     <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-start}px` }}>
-      <path d={d} stroke={color} opacity=".23" strokeWidth={LIGHT_WIDTH.halo} />
+      <path d={d} stroke={`var(--blade-halo, ${color})`} opacity=".23" strokeWidth={LIGHT_WIDTH.halo} />
       <path d={d} stroke={color} strokeWidth={LIGHT_WIDTH.color} />
-      <path d={d} stroke="#fffde9" strokeWidth={LIGHT_WIDTH.core} />
+      <path d={d} stroke="var(--blade-core, #fffde9)" strokeWidth={LIGHT_WIDTH.core} />
     </g>
   );
 }

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { TableSortResetButton } from "../../components/common/TableSortResetButton";
 import { getOfficialStatsVisibilityTier } from "../../content/upgrades";
@@ -215,6 +216,10 @@ export function ChroniclesView({
   const { athletes, byId, team: selected, activeIds, toggle } = useOpenTeam(
     state, { selectedIds, onSelect }, teamSize,
   );
+  if (keys && selected.length) {
+    preload("/assets/chronicles/celestial-hall.webp", { as: "image" });
+    preload("/assets/chronicles/celestial-floor.webp", { as: "image" });
+  }
   const previous = [...new Set(previousResult?.participants.flatMap(({ ownedContactId }) =>
     ownedContactId && byId.has(ownedContactId) ? [ownedContactId] : []
   ))].slice(0, teamSize);

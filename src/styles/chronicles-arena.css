@@ -1,0 +1,140 @@
+.chronicles-tournament-loading {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 1080px, 112dvh);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #030818;
+  color: #fff3cc;
+  text-align: center;
+  font-family: "Chronicles Display", var(--font-display, sans-serif);
+}
+
+.celestial-arena {
+  display: block;
+  width: 100%;
+  height: auto;
+  --kit-edge: #96a5b9;
+  --kit-light: #c3dfff;
+  --blade-halo: #a9e3ff;
+  --blade-core: #3bbaff;
+}
+.celestial-emblem { filter: drop-shadow(0 0 11px #8edfff); }
+.celestial-duel .sport-glow { filter: drop-shadow(0 0 3px #8fdcffbb); }
+.celestial-duel .gym-pair .gym-step[data-interpolated] :is(.athlete-torso, .athlete-free-arm) { transform: none; }
+:root:not(.reduce-motion) .celestial-duel .gym-step:not([data-contact]) .dual-arm {
+  --swap-time: var(--gym-move);
+}
+
+:root .chronicles-tournament-loading h2 {
+  position: absolute;
+  inset: 80.75% 0 auto;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  font: 700 3.36cqw/1 "Chronicles Display", var(--font-display, sans-serif);
+  letter-spacing: .36em;
+  text-indent: .36em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(white, #ffdfa3 55%, #e8ad62);
+  background-clip: text;
+}
+
+.chronicles-loading-progress {
+  position: absolute;
+  inset: 87.625% 1.95% auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #9fa9bc;
+  font-size: 3.44cqw;
+  line-height: 1;
+}
+
+.chronicles-loading-progress li { position: relative; }
+.chronicles-loading-progress b { display: block; margin-top: 2.1cqw; font-weight: 500; }
+.chronicles-loading-progress .is-complete { color: #ffdc95; }
+.chronicles-loading-progress .is-active { color: #faffff; }
+.chronicles-loading-progress .is-active b { font-weight: 700; }
+.chronicles-loading-progress li:not(:last-child)::after,
+.chronicles-loading-progress li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 54%;
+  width: 92%;
+  height: max(1px, .14cqw);
+  background: #66748b;
+}
+.chronicles-loading-progress li:not(:last-child)::after {
+  background: #fbd08a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.chronicles-loading-progress li.is-complete::after { transform: none; }
+.chronicles-loading-progress li.is-active::after {
+  animation: celestial-phase linear forwards;
+  animation-duration: inherit;
+}
+@keyframes celestial-phase { to { transform: scaleX(1); } }
+
+.chronicles-loading-progress span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: .9cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: max(1px, .13cqw) solid;
+}
+.chronicles-loading-progress :is(.is-active, .is-complete) span {
+  width: 1.8cqw;
+  border: none;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  clip-path: polygon(50% 0, 60% 39%, 90% 50%, 60% 61%, 50% 100%, 40% 61%, 10% 50%, 40% 39%);
+}
+.chronicles-loading-progress .is-active span { width: 3.1cqw; color: #dcfcff; }
+.chronicles-loading-progress .is-active b::before {
+  content: "";
+  position: absolute;
+  inset: -2.9cqw 18% auto;
+  height: 5.8cqw;
+  background: radial-gradient(ellipse at center, #6ae7ff52, transparent 70%);
+}
+
+@container (max-width: 510px) {
+  :root .chronicles-tournament-loading h2 { font-size: 4.1cqw; letter-spacing: .26em; }
+  .chronicles-loading-progress { font-size: max(11px, 4cqw); }
+}
+
+:root.reduce-motion .chronicles-loading-progress li.is-active::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .chronicles-loading-progress li.is-active::after { animation: none; }
+}
+
+/* La modalità Outlook mantiene lo stato e le tre fasi in formato testuale. */
+:root[data-theme="light"] .chronicles-tournament-loading {
+  padding: 32px 12px;
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--surface);
+}
+:root[data-theme="light"] .chronicles-tournament-loading h2,
+:root[data-theme="light"] .chronicles-loading-progress {
+  position: static;
+  transform: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:root[data-theme="light"] .chronicles-loading-progress li { color: inherit; background: none; }
+:root[data-theme="light"] .chronicles-loading-progress span,
+:root[data-theme="light"] .chronicles-loading-progress b::before,
+:root[data-theme="light"] .chronicles-loading-progress li::before,
+:root[data-theme="light"] .chronicles-loading-progress li::after { display: none; }
