@@ -3,7 +3,6 @@ import { Pencil } from "lucide-react";
 import { MEMBER_FAVORITE_LIMIT as LIMIT } from "../../game/memberPreferences";
 import type { Contact } from "../../game/types";
 import { MemberDialog } from "./MemberDialog";
-import { AppearanceShopButton } from "./AppearanceShop";
 import "../../styles/member-favorites.css";
 
 export function FavoriteControls({ count, filtered, editing, onFilter, onEdit }: {
@@ -25,7 +24,6 @@ export function FavoriteControls({ count, filtered, editing, onFilter, onEdit }:
           <Pencil size={14} aria-hidden="true" /> Personalizza
         </button>
       )}
-      {!editing && <AppearanceShopButton />}
     </div>
   );
 }

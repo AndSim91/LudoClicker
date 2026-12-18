@@ -1,6 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import type { Contact } from "../../src/game/types";
 import { createProgressedGameSave, installGameSave, readStoredGameSave } from "./support/gameSave";
+
+async function openShop(page: Page) {
+  await page.getByRole("button", { name: "Upgrade", exact: true }).click();
+  await page.getByRole("button", { name: "Negozio estetico" }).click();
+  const shop = page.getByRole("region", { name: "Negozio estetico" });
+  await expect(shop).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Compra tutto:/ })).toHaveCount(0);
+  return shop;
+}
 
 test("l'acquisto di un taglio aggiorna anche gli iscritti senza stella e resta stabile al rientro", async ({ page }) => {
   const state = createProgressedGameSave();
@@ -24,11 +33,12 @@ test("l'acquisto di un taglio aggiorna anche gli iscritti senza stella e resta s
   await school();
   const before = await cuts();
   expect(new Set(before)).toEqual(new Set(["crew", "spike"]));
-  await button("Shop estetico").click();
-  const shop = page.getByRole("dialog", { name: "Shop estetico" });
+  const shop = await openShop(page);
+  await expect(button("Negozio musicale")).toHaveCount(0);
   await shop.getByRole("button", { name: /Muccetto/ }).click();
   await shop.getByRole("button", { name: /Acquista ·/ }).click();
-  await button("Chiudi shop").click();
+  await button("Scuola").click();
+  await expect(portraits.first()).toBeVisible();
   const after = await cuts();
   expect(after).toContain("topknot");
   expect(after.every((hair, i) => hair === "topknot" || hair === before[i])).toBe(true);
@@ -51,22 +61,27 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
       specialProfileId: undefined, rarity: "common" },
   ];
   await installGameSave(page, { ...state, contacts, collaborators: [],
+    moments: { seen: [...state.moments.seen, "legendary:andrea-simonazzi"], queue: [] },
     school: { ...state.school, activeMembers: contacts.length, euros: 25_000 } });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
-  const shop = page.getByRole("dialog", { name: "Shop estetico" });
-  const hair = editor.getByRole("combobox", { name: "Taglio di capelli" });
+  const hair = editor.getByRole("button", { name: /^Taglio di capelli/ });
+  const picker = page.getByRole("dialog", { name: "Taglio di capelli" });
   await page.setViewportSize({ width: 1512, height: 980 });
   await page.goto("/");
   await button("Pausa").click();
   await button("Scuola").click();
-  await expect(button("Shop estetico")).toBeVisible();
+  await expect(button("Shop estetico")).toHaveCount(0);
   await button("Personalizza Andrea Simonazzi").click();
-  await expect(hair).toHaveValue("topknot");
+  await expect(hair).toHaveText("Muccetto");
+  await hair.click();
+  await expect(picker.getByRole("button", { name: "Muccetto" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(hair).toBeFocused();
   await expect(button("Lama Giallo")).toHaveAttribute("aria-pressed", "true");
-  await button("Shop estetico").click();
+  const shop = await openShop(page);
   await shop.getByRole("button", { name: /Muccetto/ }).click();
-  await expect(shop).toContainText("Già di serie");
+  await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "topknot");
   await button("Capelli donna").click();
   await shop.getByRole("button", { name: /Doppio chignon/ }).click();
   await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "doubleBun");
@@ -81,11 +96,14 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await expect(shop.getByRole("button", { name: "Acquistato", exact: true })).toBeDisabled();
   await shop.getByRole("button", { name: /Viola/ }).click();
   await expect(shop.getByRole("button", { name: /Acquista ·/ })).toBeDisabled();
-  await button("Chiudi shop").click();
   await page.setViewportSize({ width: 1512, height: 980 });
+  await button("Scuola").click();
+  await button("Personalizza Andrea Simonazzi").click();
   await expect(button("Lama Giallo")).toHaveAttribute("aria-pressed", "true");
   await button("Personalizza Luca Riva").click();
-  await expect(hair.locator("option")).toHaveText(["Rasato", "Ciuffo"]);
+  await hair.click();
+  await expect(picker.locator(".hair-options button")).toHaveText(["Rasato", "Ciuffo"]);
+  await button("Chiudi selezione taglio").click();
   await expect(editor.getByRole("group", { name: "Sottotunica" }).getByRole("button")).toHaveCount(2);
   await expect(editor.getByRole("group", { name: "Lama" }).getByRole("button")).toHaveCount(4);
   await button("Lama Nera").click();
@@ -103,7 +121,59 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await button("Scuola").click();
   await button("Personalizza Luca Riva").click();
   await expect(button("Lama Nera")).toHaveAttribute("aria-pressed", "true");
-  await button("Shop estetico").click();
+  await openShop(page);
   await button("Lame").click();
   await expect(shop.getByRole("button", { name: /Nera Acquistato/ })).toBeVisible();
+});
+
+test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto della preferita", async ({ page }) => {
+  const state = createProgressedGameSave();
+  const eva: Contact = {
+    id: "eva", firstName: "Eva", lastName: "Parodi", email: "eva@example.it",
+    specialProfileId: "eva-parodi", rarity: "legendary", gender: "female",
+    status: "enrolled", source: "event", acquiredAt: state.createdAt, favorite: true, forms: ["form-1"],
+  };
+  await installGameSave(page, { ...state, contacts: [eva], collaborators: [],
+    moments: { seen: [...state.moments.seen, "legendary:eva-parodi"], queue: [] },
+    upgrades: { ...state.upgrades, "official-supplier": 1, jukebox: 1 },
+    school: { ...state.school, activeMembers: 1 } });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await button("Pausa").click();
+  const shop = await openShop(page);
+  await button("Negozio musicale").click();
+  await expect(shop).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Album" })).toBeVisible();
+  await button("Negozio estetico").click();
+  await button("Capelli donna").click();
+  await shop.getByRole("button", { name: /Treccia/ }).click();
+  await shop.getByRole("button", { name: /Acquista ·/ }).click();
+  await expect(shop.getByRole("button", { name: "Acquistato", exact: true })).toBeDisabled();
+  await button("Potenziamenti").click();
+  await expect(page.getByRole("button", { name: /^Compra tutto:/ })).toBeVisible();
+  await button("Scuola").click();
+  await button("Personalizza Eva Parodi").click();
+  const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
+  await button("Taglio di capelli · Coda alta").click();
+  const picker = page.getByRole("dialog", { name: "Taglio di capelli" });
+  await expect(picker.locator(".hair-options button")).toHaveText(["Coda alta", "Lunghi", "Treccia"]);
+  await expect(picker.locator(".athlete-figure")).toHaveCount(3);
+  await expect(picker.getByRole("button", { name: "Treccia" }).locator(".athlete-figure")).toHaveAttribute("data-hair", "braid");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // Anche i ritratti senza la spunta devono restare dentro il proprio pulsante.
+  expect(await picker.locator(".hair-options .athlete-portrait").evaluateAll(icons => icons.every(icon => {
+    const portrait = icon.getBoundingClientRect();
+    const card = icon.parentElement!.getBoundingClientRect();
+    return portrait.height > 0 && portrait.top >= card.top && portrait.bottom <= card.bottom;
+  }))).toBe(true);
+  await button("Treccia").click();
+  await expect(picker).toHaveCount(0);
+  await expect(editor.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "braid");
+  await expect(editor.getByRole("group", { name: "Lama" }).getByRole("button")).toBeDisabled();
+  await button("Applica").click();
+  await expect(editor).toContainText("Aspetto aggiornato");
+  await button("Chiudi personalizzazione").click();
+  await button("Personalizza Eva Parodi").click();
+  await expect(button("Taglio di capelli · Treccia")).toBeVisible();
 });

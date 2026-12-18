@@ -8,8 +8,11 @@ import {
   type CSSProperties,
 } from "react";
 import { useUpgradeSpark } from "./useUpgradeSpark";
-import { Layers, Music } from "lucide-react";
+import { Music } from "lucide-react";
+import { getSpendableEuros } from "../../game/debt";
 import { MusicShop, MusicShopControls } from "../jukebox/MusicShop";
+import { AppearanceShop } from "../people/AppearanceShop";
+import { UpgradeNavigation, type UpgradeSection } from "./UpgradeNavigation";
 import { BuyAllDialog } from "./BuyAllDialog";
 import {
   getCategoryTitle,
@@ -685,27 +688,31 @@ export function UpgradesView({
   state: stateOverride,
   onBuyUpgrade,
   onBuyAllUpgrades,
-  musicShopOpen: musicShopRequested = false,
-  onMusicShopChange,
+  section = "upgrades",
+  onSectionChange,
   onBuyMusic,
+  onBuyAppearance,
 }: {
   state?: GameState;
   onBuyUpgrade: (upgradeId: UpgradeId) => void;
   /** Spends the funds on the cheapest upgrades, one after another, until nothing fits. */
   onBuyAllUpgrades?: () => void;
-  musicShopOpen?: boolean;
-  onMusicShopChange?: (open: boolean) => void;
+  section?: UpgradeSection;
+  onSectionChange?: (section: UpgradeSection) => void;
   onBuyMusic?: (albumId: string, trackId?: string) => void;
+  onBuyAppearance?: (itemId: string) => void;
 }) {
   const state = useGameStateSlices(
-    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades", "music"],
+    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades",
+      "music", "appearancePurchases", "debt"],
     stateOverride,
   );
-  const jukeboxUnlocked = state.upgrades.jukebox > 0;
-  const musicShopOpen = jukeboxUnlocked && musicShopRequested && !!onBuyMusic;
+  const musicAvailable = state.upgrades.jukebox > 0 && !!onBuyMusic;
+  const activeSection = (section === "music" && musicAvailable) || (section === "appearance" && onBuyAppearance)
+    ? section : "upgrades";
   const [showBuyAllDialog, setShowBuyAllDialog] = useState(false);
   const closeBuyAllDialog = useCallback(() => setShowBuyAllDialog(false), []);
-  const buyAllPlan = !musicShopOpen && onBuyAllUpgrades ? getBuyAllPreview(state) : null;
+  const buyAllPlan = activeSection === "upgrades" && onBuyAllUpgrades ? getBuyAllPreview(state) : null;
   const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
     ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
     : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
@@ -714,16 +721,10 @@ export function UpgradesView({
       <header className="upgrade-page-header">
         <Icon name="spark" />
         <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
-        {jukeboxUnlocked && onMusicShopChange && onBuyMusic && <nav className="music-nav" aria-label="Sezioni Upgrade">
-          <button type="button" aria-pressed={!musicShopOpen} onClick={() => onMusicShopChange(false)}>
-            <Layers size={21} /> Potenziamenti
-          </button>
-          <button type="button" aria-pressed={musicShopOpen} onClick={() => onMusicShopChange(true)}>
-            <Music size={21} /> Negozio musicale
-          </button>
-        </nav>}
+        {onSectionChange && <UpgradeNavigation section={activeSection} music={musicAvailable}
+          appearance={!!onBuyAppearance} onChange={onSectionChange} />}
         <div className="upgrade-header-actions">
-          {musicShopOpen && <MusicShopControls />}
+          {activeSection === "music" && <MusicShopControls />}
           {buyAllPlan ? (
             <button
               type="button"
@@ -765,7 +766,9 @@ export function UpgradesView({
         />
       ) : null}
 
-      {musicShopOpen ? (
+      {activeSection === "appearance" && onBuyAppearance ? (
+        <AppearanceShop funds={getSpendableEuros(state)} owned={state.appearancePurchases} onBuy={onBuyAppearance} />
+      ) : activeSection === "music" && onBuyMusic ? (
         <MusicShop funds={state.school.euros} onBuy={onBuyMusic} />
       ) : (
         <UpgradeTree state={stateOverride} onBuyUpgrade={onBuyUpgrade} />

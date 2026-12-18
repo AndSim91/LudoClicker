@@ -36,12 +36,13 @@ it("apre i dettagli sul nodo e lascia entrare nel negozio solo dopo l'acquisto e
   const switchTab = vi.fn();
   const view = (open = false) => <MusicProvider collection={state.music} completed={false} darkMode
     blocked={false} openShop={vi.fn()} favorite={vi.fn()}>
-    <UpgradesView state={state} onBuyUpgrade={buyUpgradeFromDialog} musicShopOpen={open}
-      onMusicShopChange={switchTab} onBuyMusic={vi.fn()} />
+    <UpgradesView state={state} onBuyUpgrade={buyUpgradeFromDialog} section={open ? "music" : "upgrades"}
+      onSectionChange={switchTab} onBuyMusic={vi.fn()} onBuyAppearance={vi.fn()} />
   </MusicProvider>;
   const node = () => screen.queryByRole("button", { name: /^Apri dettagli Jukebox:/ });
   const tab = () => screen.queryByRole("button", { name: "Negozio musicale" });
   const ui = render(view(true));
+  expect(screen.getByRole("button", { name: "Negozio estetico" })).toBeVisible();
   expect(node()).toBeNull();
   expect(tab()).toBeNull();
   expect(screen.queryByRole("region", { name: "Album" })).toBeNull();
@@ -60,14 +61,14 @@ it("apre i dettagli sul nodo e lascia entrare nel negozio solo dopo l'acquisto e
   expect(tab()).toHaveAttribute("aria-pressed", "false");
   expect(switchTab).not.toHaveBeenCalled();
   fireEvent.click(tab()!);
-  expect(switchTab).toHaveBeenCalledWith(true);
+  expect(switchTab).toHaveBeenCalledWith("music");
   ui.rerender(view(true));
   expect(screen.getByRole("region", { name: "Album" })).toBeVisible();
   expect(screen.queryByRole("region", { name: "Piano degli Upgrade" })).toBeNull();
   expect(screen.queryByRole("region", { name: "Jukebox delle Onde" })).toBeNull();
   expect(node()).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Potenziamenti" }));
-  expect(switchTab).toHaveBeenLastCalledWith(false);
+  expect(switchTab).toHaveBeenLastCalledWith("upgrades");
   ui.rerender(view());
   expect(screen.queryByRole("region", { name: "Album" })).toBeNull();
   fireEvent.click(node()!);

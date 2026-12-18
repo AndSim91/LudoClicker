@@ -29,7 +29,7 @@
   font-size: 13px;
 }
 #favorite-editor .member-look { border-block: 1px solid #b88e51; }
-.member-look button, .member-look select, .member-favorite-confirm button {
+.member-look button, .hair-picker button, .member-favorite-confirm button {
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid #38536b;
@@ -90,9 +90,48 @@
 .look-identity > button:nth-child(2) { margin-left: auto; }
 .look-detail { grid-area: 2 / 2; padding: 0 var(--pad) 14px; }
 .look-options { display: flex; align-items: start; gap: 11px 22px; flex-wrap: wrap; margin: 15px 0 9px; }
-.look-options label, .look-field { display: grid; gap: 5px; color: #e4efff; font-weight: 600; }
+.look-field { display: grid; gap: 5px; color: #e4efff; font-weight: 600; }
 .look-field b { font-weight: 500; color: var(--dim); padding-left: 4px; }
-.look-options select { min-width: 111px; padding-left: 7px; }
+.member-look .look-cut {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 144px;
+  padding: 2px 8px;
+}
+.look-cut svg:first-child { width: 32px; height: 35px; }
+.look-cut svg:last-child { margin-left: auto; }
+.hair-picker {
+  --kit-light: #c3dfff;
+  --kit-edge: #8799a6;
+  padding: 16px;
+  background: linear-gradient(120deg, #041529, #103150);
+}
+.hair-picker header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.hair-picker h2 { font: 600 21px/1.1 var(--font-display, sans-serif); color: #ffce71; margin: 0; }
+.hair-picker header button { display: grid; place-items: center; padding: 0; width: 36px; height: 36px; }
+.hair-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.hair-options button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 4px;
+  font-size: 15px;
+  background: radial-gradient(ellipse at 50% 40%, #214762, #071c34 80%);
+}
+.hair-options svg:first-child { width: 84px; height: 92px; }
+.hair-options button > .lucide-check { position: absolute; right: 7px; top: 7px; }
+.athlete-portrait { border-radius: 50%; }
+.hair-picker button:hover { border-color: #83b4da; }
+.hair-options button[aria-pressed="true"] {
+  color: #ffce71;
+  border-color: currentColor;
+  background: radial-gradient(ellipse at 50% 40%, #554736, #182f43 80%);
+}
+.look-colors .black-blade { border: 2px solid white; }
+.look-colors i:not(:empty) { color: white; text-shadow: -1px 0 1px #031320, 1px 0 1px #031320, 0 1px 1px #031320; }
 .look-colors { gap: 4px; flex-wrap: wrap; }
 .look-colors button, .look-colors button:disabled {
   width: 28px;
@@ -125,7 +164,6 @@
 @container (max-width: 740px) {
   .member-look { --pad: 12px; }
   .look-options { gap: 9px 14px; margin-top: 10px; }
-  .look-options label { width: 100%; display: flex; align-items: center; justify-content: space-between; }
 }
 @container (max-width: 540px) {
   .member-look { grid-template-columns: 34% minmax(0, 1fr); --pad: 8px; }
@@ -134,8 +172,12 @@
   .look-switch button { min-width: 22px; }
   .look-identity { justify-content: space-between; }
   .look-identity h3 { font-size: 18px; }
-  .look-options label { display: grid; justify-content: stretch; gap: 3px; }
-  .look-options select { min-width: 0; width: 100%; }
+  .look-options .look-field:first-child { width: 100%; }
+  .member-look .look-cut { min-width: 0; text-align: left; }
+  .hair-picker { padding: 10px; }
+  .hair-options { gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hair-options button { font-size: 13px; gap: 4px; padding: 7px 3px; }
+  .hair-options svg:first-child { width: 58px; height: 63px; }
   .look-options { gap: 5px 15px; }
   .look-submit { margin: 5px 0 0; padding-top: 5px; gap: 3px; }
   .look-submit button:last-child { padding-inline: 7px; }
@@ -148,7 +190,7 @@
   .look-colors i { width: 21px; height: 21px; }
 }
 @media (pointer: coarse) {
-  .look-options select { min-height: 42px; font-size: 16px; }
+  .member-look .look-cut, .hair-picker header button { min-height: 42px; }
   .look-identity button, .look-submit button, .look-colors button { min-height: 42px; }
   .look-colors button { width: 34px; }
 }

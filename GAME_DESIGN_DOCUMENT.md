@@ -2185,11 +2185,18 @@ Il ramo Gadget compare soltanto dopo lo sblocco del
 settore. Social non ha più un ramo
 separato: i suoi effetti sono distribuiti tra Scrittura e Creatività.
 
-**La pagina.** Il Jukebox compare dopo l'acquisto di Fornitore ufficiale.
-Si compra dalla stessa finestra di dettaglio degli altri potenziamenti,
-restando sulla pagina corrente. Solo dopo l'acquisto compaiono le schede
-**Potenziamenti** e **Negozio musicale** (§ 25). Il Jukebox è facoltativo
-e si compra solo a mano. Nella prima scheda c'è il pulsante **«Compra tutto ·
+**La pagina.** Upgrade si apre su **Potenziamenti**. Il **Negozio estetico**
+è disponibile da subito per acquistare tagli di capelli, colori delle
+sottotuniche e lame. In **Scuola → Personalizza** si sceglie il taglio
+da una finestra con nomi e ritratti dei soli tagli disponibili per l'atleta,
+compreso il suo taglio originale. **Applica** conferma le modifiche.
+I colori si possono cambiare dopo aver superato il Corso Y.
+
+Il Jukebox compare dopo l'acquisto di Fornitore ufficiale. Si compra dalla
+stessa finestra di dettaglio degli altri potenziamenti, restando sulla pagina
+corrente. Solo dopo l'acquisto si aggiunge la scheda **Negozio musicale**
+(§ 25). Il Jukebox è facoltativo e si compra solo a mano.
+In **Potenziamenti** c'è il pulsante **«Compra tutto ·
 N livelli»**, con sotto il totale e i fondi che restano dopo l'acquisto (dal più
 economico in su finché i fondi bastano; i Percorsi Segreti restano esclusi,
 tranne gli upgrade fissi. Dal 15/10 un upgrade fisso, se i fondi bastano, passa

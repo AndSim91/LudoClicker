@@ -652,10 +652,11 @@ test("personalizza i preferiti e libera un posto solo dopo la conferma", async (
   await button("Preferito precedente").click();
   await expect(editor).toContainText("Greta 50");
   await button("Personalizza Greta 0").click();
-  const hair = editor.getByRole("combobox", { name: "Taglio di capelli" });
-  const original = await hair.inputValue();
-  const changed = original === "long" ? "ponytail" : "long";
-  await hair.selectOption(changed);
+  const hair = editor.getByRole("button", { name: /^Taglio di capelli/ });
+  const original = await hair.innerText();
+  const changed = original === "Lunghi" ? "Coda alta" : "Lunghi";
+  await hair.click();
+  await page.getByRole("dialog", { name: "Taglio di capelli" }).getByRole("button", { name: changed }).click();
   await button("Applica").click();
   await expect(editor).toContainText("Aspetto aggiornato");
   await button("Schede").click();
@@ -665,13 +666,13 @@ test("personalizza i preferiti e libera un posto solo dopo la conferma", async (
   await button("Annulla").click();
   await button("Chiudi personalizzazione").click();
   await button("Personalizza Greta 0").click();
-  await expect(hair).toHaveValue(changed);
+  await expect(hair).toHaveText(changed);
   await button("Rimuovi Greta 0 dai preferiti").click();
   await button("Rimuovi dai preferiti").click();
   await expect(button("Aggiungi Greta 2 ai preferiti")).toBeEnabled();
   await button("Aggiungi Greta 0 ai preferiti").click();
   await button("Personalizza Greta 0").click();
-  await expect(hair).toHaveValue(original);
+  await expect(hair).toHaveText(original);
 });
 
 test("gestisce preferiti e cancellazione iscrizione con conferma accessibile", async ({ page }) => {

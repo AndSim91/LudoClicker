@@ -27,7 +27,7 @@ import { SentMailDetail } from "../components/outlook-shell/SentMailDetail";
 import { TitleBar } from "../components/outlook-shell/TitleBar";
 import { OverviewView } from "../features/OverviewView";
 import { MusicProvider } from "../features/jukebox/MusicProvider";
-import { BuyAppearanceContext } from "../features/people/appearanceStore";
+import type { UpgradeSection } from "../features/upgrades/UpgradeNavigation";
 import { DAY_PANEL_MEDIA_QUERY, DayPanel } from "../features/day-panel/DayPanel";
 import { DayAlerts } from "../features/day-panel/DayAlerts";
 import { useMediaQuery } from "../shared/useMediaQuery";
@@ -214,7 +214,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   useEffect(() => preloadLazyViews(), []);
   const gameStateStore = useGameStateStore(state);
   const [view, setView] = useState<AppView>(() => isGameAreaUnlocked("contacts", state) ? "contacts" : "mail");
-  const [musicShopOpen, setMusicShopOpen] = useState(false);
+  const [upgradeSection, setUpgradeSection] = useState<UpgradeSection>("upgrades");
   const [musicSession, setMusicSession] = useState(0);
   const [mailFolder, setMailFolder] = useState<MailFolder>("inbox");
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
@@ -395,7 +395,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   // The achievement toast opens LudoWiki › Traguardi; the key remounts the view if it is already open.
   const [wikiEntry, setWikiEntry] = useState<{ section: LudoWikiSection; key: number }>({ section: "ludodex", key: 0 });
   const changeView = useCallback((next: AppView) => {
-    setMusicShopOpen(false);
+    setUpgradeSection("upgrades");
     setShowMailList(false);
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ ...entry, section: "ludodex" }));
@@ -403,7 +403,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   }, []);
   const openMusicShop = useCallback(() => {
     changeView("upgrades");
-    setMusicShopOpen(true);
+    setUpgradeSection("music");
   }, [changeView]);
   const openCthulhu = useCallback(() => {
     setTournamentFocus((previous) => ({ cthulhu: true, key: (previous?.key ?? 0) + 1 }));
@@ -523,7 +523,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     if (!saveGame(imported, now)) return false;
     dispatch({ type: "REPLACE_STATE", state: imported });
     setMusicSession((session) => session + 1);
-    setMusicShopOpen(false);
+    setUpgradeSection("upgrades");
     return true;
   }, [dispatch]);
   const updateProfileName = useCallback((displayName: string) => {
@@ -771,7 +771,6 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const needsName = !state.profile.displayName.trim();
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
-    <BuyAppearanceContext.Provider value={buyAppearance}>
     <MusicProvider key={musicSession} collection={state.music} completed={!!state.finale?.completato}
       unlocked={state.upgrades.jukebox > 0} onSessionChange={rememberMusic}
       darkMode={darkMode} favorite={favoriteMusic} openShop={openMusicShop}
@@ -870,7 +869,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
             </>
           ) : activeView === "upgrades" ? (
             <StableUpgradesView onBuyUpgrade={buyUpgrade} onBuyAllUpgrades={buyAllUpgrades}
-              musicShopOpen={musicShopOpen} onMusicShopChange={setMusicShopOpen} onBuyMusic={buyMusic} />
+              section={upgradeSection} onSectionChange={setUpgradeSection}
+              onBuyMusic={buyMusic} onBuyAppearance={buyAppearance} />
           ) : activeView === "events" ? (
             <StableEventsView
               onStart={startAcquisitionEvent}
@@ -1060,7 +1060,6 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
       </Suspense>
     </GameTimeProvider>
     </MusicProvider>
-    </BuyAppearanceContext.Provider>
     </GameStateStoreProvider>
   );
   return (

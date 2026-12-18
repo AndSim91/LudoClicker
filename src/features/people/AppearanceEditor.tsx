@@ -5,7 +5,7 @@ import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from ".
 import type { Contact } from "../../game/types";
 import { memberProfile } from "./memberProfile";
 import { AppearancePreview } from "./AppearancePreview";
-import { AppearanceShopButton } from "./AppearanceShop";
+import { HairPicker } from "./HairPicker";
 import { useAppearancePurchases } from "./appearanceStore";
 import "../../styles/appearance-editor.css";
 
@@ -57,7 +57,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
   // Ritornare alla dotazione originale non richiede alcun acquisto.
   const available = (field: keyof AthleteAppearance, value: string, base: string) =>
     value === base || unlockedItem(owned, field, value);
-  const cuts = Object.entries(HAIR[profile.gender]).filter(([id]) => available("hair", id, original.hair));
+  const cuts = (Object.keys(HAIR[profile.gender]) as HairStyle[]).filter(id => available("hair", id, original.hair));
   const tunics = (Object.keys(TUNIC_NAMES) as Tunic[]).filter(color => available("tunic", color, original.uniform));
   const blades = Object.keys(BLADE_NAMES).filter(color => available("blade", color, original.saber));
   const changed = draft.hair !== contact.appearance?.hair || draft.tunic !== contact.appearance?.tunic
@@ -79,14 +79,8 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
       <AppearancePreview profile={profile} />
       <div className="look-detail">
         <div className="look-options">
-          <label>Taglio di capelli
-            <select value={profile.hair} onChange={event => {
-              const hair = event.target.value as HairStyle;
-              edit({ ...draft, hair: hair === original.hair ? undefined : hair });
-            }}>
-              {cuts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-            </select>
-          </label>
+          <HairPicker profile={profile} available={cuts}
+            onChoose={hair => edit({ ...draft, hair: hair === original.hair ? undefined : hair })} />
           <Palette label="Sottotunica" colors={tunics} names={TUNIC_NAMES} current={profile.uniform}
             locked={unlocked ? undefined : { name: profile.uniform === "novice" ? "Assente" : "Tortora", color: "#988878" }}
             onChoose={tunic => edit({ ...draft, tunic: tunic === original.uniform ? undefined : tunic })} />
@@ -97,7 +91,6 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
         {!unlocked && <p>Puoi scegliere i colori dopo aver superato il Corso Y.</p>}
         <div className="look-submit">
           <button type="button" onClick={() => edit({})}><span aria-hidden="true">↺ </span>Ripristina aspetto</button>
-          <AppearanceShopButton profile={profile} original={original} />
           <span role="status">{saved && !changed ? "Aspetto aggiornato" : ""}</span>
           <button type="button" disabled={!changed} onClick={apply}>Applica</button>
         </div>

@@ -1,0 +1,48 @@
+.shop-view { container: upgrades / inline-size; }
+:root[data-theme] .shop-view .upgrade-page-header { flex-wrap: wrap; }
+:root[data-theme] .shop-view .upgrade-page-header > div:nth-child(2) { flex: 0 1 auto; }
+.upgrade-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding-left: 14px;
+  margin-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+.upgrade-nav button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 18px var(--font-display, "Segoe UI");
+  border-bottom: 3px solid transparent;
+}
+.upgrade-nav button[aria-pressed="true"] { color: var(--onde-gold-bright, var(--accent-ink)); border-color: currentColor; }
+.upgrade-nav button:hover { background: var(--surface-muted); }
+@container upgrades (max-width: 1239px) {
+  .upgrade-nav { margin-left: 0; padding-left: 6px; gap: 3px; }
+  .upgrade-nav button { font-size: 16px; padding: 8px; }
+}
+@container upgrades (max-width: 1140px) {
+  .upgrade-nav { order: 5; width: 100%; padding: 0; border: 0; }
+  :root[data-theme] .shop-view .upgrade-page-header:has(.upgrade-nav) { gap: 6px 10px; padding-bottom: 0; }
+}
+@container upgrades (max-width: 580px) {
+  .upgrade-nav button { flex: 1; padding: 6px 2px; min-height: 44px; font-size: 15px; gap: 4px; }
+  .upgrade-nav svg { width: 16px; }
+  .shop-view .upgrade-page-header p { display: none; }
+}
+@container upgrades (max-width: 455px) {
+  .upgrade-nav:has(> :nth-child(3)) svg { display: none; }
+  .upgrade-nav button { font-size: 14px; }
+  :root[data-theme="light"] .shop-view .upgrade-buy-all-text { flex-direction: column; gap: 3px; }
+  :root[data-theme="light"] .shop-view .upgrade-buy-all-text small { white-space: normal; text-align: center; }
+  :root[data-theme] .shop-view .upgrade-buy-all-text strong { white-space: normal; }
+  .upgrade-header-actions:has(.upgrade-buy-all) { max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .overview-view.shop-view:has(.upgrade-nav) { padding-inline: 10px; }
+}
