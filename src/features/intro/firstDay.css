@@ -42,20 +42,20 @@
   overflow: hidden;
 }
 
-.first-day.is-playing .profile-gate {
-  z-index: 10000;
-  animation: pov-hide 1ms 750ms forwards;
-}
+.first-day.is-playing .profile-gate { z-index: 10000; }
+
+/* La schiuma copre il porto. Spegni anche le sue animazioni durante la ripresa. */
+.first-day.is-playing .pov-monitor[data-covered] .profile-gate { display: none; }
 
 .first-day.is-playing :is(.profile-dialog, .profile-mode-hint) {
-  animation: pov-fade 350ms both;
+  animation: pov-leave 390ms ease-in both;
 }
 
 .pov-controls {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 55%, #01091c40 100%);
-  animation: pov-arrive 900ms ease-out backwards, pov-fade 420ms 10.1s forwards;
+  animation: pov-arrive 900ms ease-out backwards, pov-fade 420ms calc(var(--pov-room-start) + 10.1s) forwards;
 }
 
 .pov-skip {
@@ -88,6 +88,6 @@
   color: #ffda7d;
 }
 
-@keyframes pov-hide { to { visibility: hidden; } }
+@keyframes pov-leave { to { opacity: 0; translate: 0 -21px; scale: .925; } }
 @keyframes pov-fade { to { opacity: 0; } }
 @keyframes pov-arrive { from { opacity: 0; } }

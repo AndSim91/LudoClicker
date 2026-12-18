@@ -5,13 +5,15 @@
   place-items: center;
   overflow: hidden;
   color: #fff3c9;
+  animation: pov-fade .41s calc(var(--pov-room-start) + 10.21s) forwards;
+}
+
+.pov-monitor[data-covered] .pov-loading {
   background: radial-gradient(ellipse at 50% 40%, #10516a, transparent 56%),
     linear-gradient(118deg, #061323, #0b2338, #021727, #03101d);
-  animation: pov-arrive .38s .2s backwards, pov-fade .41s 10.21s forwards;
 }
 
 .pov-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pov-waves path { stroke: #97eed144; stroke-width: 4; animation: pov-wave linear infinite; }
 
 .pov-loader {
   position: relative;
@@ -29,11 +31,13 @@
   text-shadow: 0 .06em #0a1427;
 }
 
+.pov-loader strong, .pov-meter { animation: pov-arrive .58s 2.54s backwards; }
+
 .pov-crest {
   position: relative;
   width: 10em;
   height: 13em;
-  animation: pov-float 2.1s ease-in-out infinite alternate;
+  animation: pov-reveal .8s 1.92s backwards, pov-float 2.1s 2.72s ease-in-out infinite alternate;
 }
 
 .pov-crest::before {
@@ -41,6 +45,7 @@
   position: absolute;
   inset: -50% -90%;
   background: radial-gradient(ellipse closest-side, #ffb2354c, transparent);
+  animation: pov-glow .94s 2.15s;
 }
 
 .pov-crest img { width: 100%; position: relative; }
@@ -68,7 +73,7 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #e78d35, #ffce68, #fff6ab);
-  animation: pov-fill 9.8s .3s linear both;
+  animation: pov-fill calc(var(--pov-room-start) + 7.3s) 2.8s linear both;
 }
 
 .pov-meter span::after {
@@ -81,7 +86,12 @@
   background: radial-gradient(ellipse closest-side, #ffdc73a3, transparent);
 }
 
-@keyframes pov-wave { to { translate: -720px; } }
+@keyframes pov-reveal {
+  from { opacity: 0; translate: 0 3.7em; scale: .77; }
+  86% { opacity: 1; scale: 1.04; }
+  to { translate: 0 -.36em; scale: 1; }
+}
+@keyframes pov-glow { 55% { scale: 1.35; filter: brightness(2.3); } }
 @keyframes pov-float { from { translate: 0 -.36em; } to { translate: 0 .36em; } }
 @keyframes pov-twinkle { 0%, 100% { scale: .2; } 50% { scale: 1; } }
 @keyframes pov-fill { from { width: 5%; } to { width: 100%; } }

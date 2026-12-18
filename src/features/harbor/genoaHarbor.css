@@ -1,0 +1,58 @@
+.genoa-harbor { display: block; overflow: hidden; pointer-events: none; }
+.genoa-meteor, .genoa-flash { opacity: 0; }
+.genoa-ripple, .genoa-stars { opacity: .48; }
+.genoa-ferry { transform: translate(971px, 643px); }
+.genoa-lift { transform: translate(24px, 83px); }
+
+/* La scena ferma conserva tutti i dettagli, anche se il browser non esegue animazioni. */
+@media (prefers-reduced-motion: no-preference) {
+  .genoa-harbor[data-animated="true"] .genoa-beam { animation: genoa-turn 8s ease-in-out infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-flash { animation: genoa-flash 8s linear infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-stars { animation: genoa-twinkle 2.4s ease-in-out infinite alternate; }
+  .genoa-harbor[data-animated="true"] .genoa-meteor { animation: genoa-trail 12s linear infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-lift { animation: genoa-lift 6.5s ease-in-out infinite alternate; }
+  .genoa-harbor[data-animated="true"] .genoa-ferry { animation: genoa-cross 67s -24s linear infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-bob { animation: genoa-bob 1.8s ease-in-out infinite alternate; }
+  .genoa-harbor[data-animated="true"] .genoa-wake { animation: genoa-wake 1s linear infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-ripple { animation: genoa-shimmer 1.25s ease-in-out infinite alternate; }
+  .genoa-harbor[data-animated="true"] .genoa-wave { animation: genoa-roll linear infinite; }
+  .genoa-harbor[data-animated="true"] .genoa-spray { animation: genoa-spray 1.8s ease-in-out infinite alternate; }
+}
+
+.reduce-motion .genoa-harbor[data-animated] * { animation: none !important; }
+
+@keyframes genoa-turn {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+}
+@keyframes genoa-flash {
+  0%, 20%, 30%, 100% { opacity: 0; }
+  25% { opacity: 1; }
+}
+@keyframes genoa-twinkle { from { opacity: .18; } to { opacity: .96; } }
+@keyframes genoa-trail {
+  0% { opacity: 0; transform: translate(0); }
+  5% { opacity: .95; }
+  11%, 100% { opacity: 0; transform: translate(-424px, 164px); }
+}
+@keyframes genoa-lift { from { transform: translate(24px, 130px); } to { transform: translate(24px, 36px); } }
+@keyframes genoa-cross {
+  from { transform: translate(1550px, 643px); }
+  77% { opacity: 1; }
+  85% { opacity: 0; }
+  to { transform: translate(-60px, 643px); opacity: 0; }
+}
+@keyframes genoa-bob {
+  from { transform: translateY(1.5px) rotate(.6deg); }
+  to { transform: translateY(-1.5px) rotate(-.6deg); }
+}
+@keyframes genoa-wake { to { stroke-dashoffset: -30; } }
+@keyframes genoa-shimmer {
+  from { opacity: .08; transform: translate(-3px, 0); }
+  to { opacity: .79; transform: translate(4px, 2px); }
+}
+@keyframes genoa-roll { to { transform: translateX(-720px); } }
+@keyframes genoa-spray {
+  from { opacity: .2; transform: translate(6px, 2px); }
+  to { opacity: .94; transform: translate(-3px, -2px); }
+}
