@@ -1,8 +1,11 @@
+import { HarborWindow } from "../../harbor/HarborWindow";
+import { frameHarbor } from "../../harbor/harborGeometry";
 import { ease } from "../../people/sceneMotion";
 import { seededRoll } from "../../tournaments/finalDuel";
 import { bell, degrees, jump, oscillation } from "./sequence";
 
 const random = seededRoll("ordini");
+const port = frameHarbor(183, -270, 880);
 const folders = Array.from({ length: 7 }, () => ({ x: random() * 11, angle: random() * 14 - 7 }));
 const chain = Array.from({ length: 24 }, (_, i) => <circle key={i} cy={1 + 4 * i} r="1.4" fill="#ffe29a" />);
 
@@ -36,6 +39,8 @@ export function Office({ time, elapsed, force }: { time: number; elapsed: number
   return (
     <>
       <image href="/assets/light-inflation/office.webp" x="-60" y="-60" width="1320" height="870" />
+      <HarborWindow view={port}
+        glass="M186 -60H224V104H186Z M251 -60H462V104H251Z M489 -60H834V104H489Z M862 -60H1056V104H862Z" />
       <image href="/assets/light-inflation/calendar.webp" x="-65" y="-89" width="142" height="140"
         transform={`translate(1028 ${131 - jump(elapsed, .27, 27 * force)}) rotate(${4.18 + oscillation(elapsed, 25, 5) * 8 * force})`} />
       <Folders elapsed={elapsed} force={force} />

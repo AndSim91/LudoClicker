@@ -1,3 +1,5 @@
+import { venueArt } from "../arena/venueArt";
+
 /** Il fondale è la sala delle Chronicles, allargata per le tre coppie. */
 export function ConvocationHall({ open, prefix }: { open: boolean; prefix: string }) {
   return (
@@ -16,11 +18,11 @@ export function ConvocationHall({ open, prefix }: { open: boolean; prefix: strin
       </defs>
       <image href="/assets/chronicles/convocation.webp" width="1280" height="554" />
       <g clipPath={`url(#${prefix}-arch)`}>
-        <image className="convocation-dial" href="/assets/chronicles/dial.webp" x="567" y="144" width="146" height="146" />
+        <image className="convocation-dial" href={venueArt.dial} x="567" y="144" width="146" height="146" />
         {[-1, 1].map(side => (
           <g key={side} transform={`translate(640 265) scale(${side} 1) translate(175 0)`}>
             <g className="convocation-door">
-              <image href="/assets/chronicles/door.webp" x="-176" y="-177" width="177" height="330" preserveAspectRatio="none" />
+              <image href={venueArt.door} x="-176" y="-177" width="177" height="330" preserveAspectRatio="none" />
               <path d="M-175-177V153" stroke="#ffe599" strokeWidth="2" />
             </g>
           </g>

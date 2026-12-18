@@ -49,12 +49,12 @@ describe("ScenesSection", () => {
     const [legend, school] = screen.getAllByLabelText("Dati da mostrare");
     const preview = (choice: HTMLElement) => choice.closest("article")?.querySelector("img");
     expect(container.querySelectorAll(".scene-art img")).toHaveLength(4);
-    expect(preview(legend)).toHaveAttribute("src", "/assets/scenes/legendary.webp");
-    expect(preview(school)).toHaveAttribute("src", "/assets/scenes/foundation-3.webp");
+    expect(preview(legend)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/legendary\.webp\?v=[a-f0-9]{16}$/));
+    expect(preview(school)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/foundation-3\.webp\?v=[a-f0-9]{16}$/));
     fireEvent.change(legend, { target: { value: "eva-parodi" } });
     fireEvent.change(school, { target: { value: "2" } });
-    expect(preview(legend)).toHaveAttribute("src", "/assets/scenes/legendary-tail.webp");
-    expect(preview(school)).toHaveAttribute("src", "/assets/scenes/foundation-2.webp");
+    expect(preview(legend)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/legendary-tail\.webp\?v=[a-f0-9]{16}$/));
+    expect(preview(school)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/foundation-2\.webp\?v=[a-f0-9]{16}$/));
     expect(onReplay).not.toHaveBeenCalled();
   });
 

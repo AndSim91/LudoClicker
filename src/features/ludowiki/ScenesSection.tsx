@@ -12,6 +12,7 @@ import {
   type MomentContent,
 } from "../moments/momentContent";
 import { GALLERY_SCENES, scenePreviewName } from "./sceneGallery";
+import { previewUrl } from "./previewUrl";
 
 /** Foundation and Inflazione di Luce play every time, so they are never in `seen`. */
 function isSceneUnlocked(state: GameState, key: MomentKey): boolean {
@@ -60,7 +61,7 @@ function SceneCard({ state, sceneKey, showPreview, onReplay }: {
     <article className="scene-card">
       {showPreview && (
         <div className="scene-art" aria-hidden="true">
-          <img src={`/assets/scenes/${scenePreviewName(content)}.webp`} alt="" loading="lazy" decoding="async" />
+          <img src={previewUrl(scenePreviewName(content))} alt="" loading="lazy" decoding="async" />
           {onReplay && <span className="scene-play">▶</span>}
         </div>
       )}

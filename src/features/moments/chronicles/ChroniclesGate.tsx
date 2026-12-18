@@ -1,3 +1,4 @@
+import { venueArt } from "../../arena/venueArt";
 import { ease, phase, pulse } from "../../people/sceneMotion";
 import { Sparks } from "../champions/PrizeLight";
 
@@ -77,7 +78,7 @@ export function ChroniclesGate({ time, open }: { time: number; open: number }) {
           <g key={side} transform={`translate(640 328) scale(${side} 1) translate(249 0)`}>
             {/* Ogni battente ruota sul cardine esterno. Il bordo interno arretra nella sala. */}
             <g className="chronicles-leaf" style={{ transform: `perspective(745px) rotateY(${-87.5 * open}deg)` }}>
-              <image href="/assets/chronicles/door.webp" x="-250" y="-252" width="250" height="468" />
+              <image href={venueArt.door} x="-250" y="-252" width="250" height="468" />
               <rect x="-250" y="-252" width="250" height="468" fill="#040919" opacity={.58 * open} />
               <path d="M-249 -249V215" stroke="#ffe199" strokeWidth="5" opacity={open} />
             </g>

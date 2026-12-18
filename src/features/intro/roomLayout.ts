@@ -1,3 +1,5 @@
+import { DAYLIGHT } from "../harbor/harborGeometry";
+
 // Metri, a partire dalla base del portatile. L'asse Z va verso la parete di fondo.
 export type Point = [number, number, number];
 export type Plane = { origin: Point; right: Point; down: Point; width: number; height: number };
@@ -32,7 +34,8 @@ export const room = {
 };
 
 export type Surface = keyof typeof room;
-export const texture = (name: Surface | "paralume" | "tazza-onde") => `/assets/intro/${name}.webp`;
+export const texture = (name: Surface | "paralume" | "tazza-onde") =>
+  name === "porto" ? DAYLIGHT.sunrise : `/assets/intro/${name}.webp`;
 export const firstDayTextures = [
   ...(Object.keys(room) as Surface[]).filter(key => key !== "bordo").map(texture),
   texture("paralume"),

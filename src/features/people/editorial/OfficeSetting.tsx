@@ -1,3 +1,9 @@
+import { HarborWindow } from "../../harbor/HarborWindow";
+import { frameHarbor } from "../../harbor/harborGeometry";
+
+// La tenda copre il bordo destro del vetro. Lasciamo la lampada alla sua sinistra.
+const view = frameHarbor(570, -56, 570);
+
 // Le superfici immobili sono già dipinte nel fondale. Solo le quinte che
 // proiettano luce, coprono gli attori o si muovono rimangono vettoriali.
 export function OfficeSetting() {
@@ -80,6 +86,13 @@ export function OfficeSetting() {
         </g>
       </defs>
       <image href="/assets/redazione/ufficio.webp" width="1200" height="316" />
+      <HarborWindow view={view} lights="stars"
+        glass="M757 0H1140V228H1061V210H1069V189H1009V205H1016V228H850L806 206H757Z">
+        <g transform={`translate(${view.lamp.x} ${view.lamp.y})`}>
+          <path className="desk-beam" d="M-2 -2L206 -22V27L-2 2Z" fill="url(#rd-ray)" opacity=".7" />
+          <ellipse rx="25" ry="17" fill="url(#rd-sun)" opacity=".56" />
+        </g>
+      </HarborWindow>
       <g id="rd-stationery">
         <ellipse cx="730" cy="231" rx="34" ry="6" fill="#070e1c" opacity=".69" />
         <path d="M711 214L697 154" stroke="#112433" strokeWidth="5" />
@@ -101,10 +114,6 @@ export function OfficeSetting() {
         <rect id="rd-key-near" x="19" y="8.4" width="8.1" height="3.3" rx=".6" opacity="0" />
         <rect id="rd-key-far" x="57" y="8.4" width="8.1" height="3.3" rx=".6" opacity="0" />
         <rect id="rd-key-enter" x="114" y="8.4" width="8.1" height="3.3" rx=".6" fill="#fffed0" opacity="0" />
-      </g>
-      <g transform="translate(983 39)">
-        <path className="desk-beam" d="M-2 -2L206 -22V27L-2 2Z" fill="url(#rd-ray)" opacity=".7" />
-        <ellipse rx="25" ry="17" fill="url(#rd-sun)" opacity=".56" />
       </g>
       <g className="desk-boats">
         <use href="#rd-sailing" transform="translate(811 172) scale(.81)" />

@@ -22,7 +22,7 @@ function bindRoom(root: SVGSVGElement, el: (id: string) => Part) {
   const steam = root.querySelectorAll<SVGElement>("#of-steam path");
   return (t: number) => {
     const a = (t * tau) / 16;
-    move(el("beam"), xy(121, 57) + sc(cos(a * 2), 1) + xy(-121, -57));
+    move(el("beam"), sc(cos(a * 2), 1));
     alpha(el("light"), 0.32 + 0.67 * pow(sin(a * 2), 8));
     move(
       el("ferry"),

@@ -1,12 +1,9 @@
+import { GenoaPromenade } from "../../harbor/GenoaDaylight";
+
 export function PortoAntico() {
   return (
     <>
       <defs>
-        <radialGradient id="pa-sun">
-          <stop stopColor="#ffffea" />
-          <stop offset=".18" stopColor="#fff495" stopOpacity=".78" />
-          <stop offset="1" stopColor="#ffb241" stopOpacity="0" />
-        </radialGradient>
         <linearGradient id="pa-shade" x2=".94" y2=".23">
           <stop stopColor="#1b344c" stopOpacity=".63" />
           <stop offset="1" stopColor="#253453" stopOpacity=".04" />
@@ -58,14 +55,6 @@ export function PortoAntico() {
           width="64"
           height="81"
         />
-        <path id="pa-star" d="M0 -7L1 -1L8 0L1 1L0 7L-1 1L-8 0L-1 -1Z" fill="#ffffdd" />
-        <g id="pa-yacht">
-          <path d="M-27 0L25 -4L16 4H-18Z" fill="#174468" />
-          <path d="M-27 0L25 -4L22 -1L-21 2Z" fill="#fff9cd" />
-          <path d="M-16 -2L-10 -7H4L12 -3" fill="#eea868" />
-          <path d="M-3 -5V-60M-22 0L-3 -58L20 -3" stroke="#255572" strokeWidth="1" fill="none" />
-          <path d="M-3 -57L8 -54L-3 -51Z" fill="#ff8657" />
-        </g>
         <g id="pa-bollard">
           <ellipse rx="23" ry="5" fill="#573953" opacity=".46" />
           <path
@@ -105,35 +94,7 @@ export function PortoAntico() {
           <rect x="-7" y="195" width="14" height="4" rx="1" fill="#244456" />
         </g>
       </defs>
-      <image href="/assets/eventi/porto-antico.webp" x="-720" width="2640" height="316" />
-      <circle id="pa-beacon" cx="100" cy="29" r="18" fill="url(#pa-sun)" />
-      <g id="pa-lift" fill="none">
-        <path d="M-5 -82L-5 -12M5 -82L5 -12M0 -82V-9" stroke="#54728c" strokeWidth="1" />
-        <path d="M-16 -6L-7 -13H7L16 -6V5H-16Z" fill="#ece7cf" stroke="#446e86" />
-        <path d="M-16 -6H16V2H-16Z" fill="#327ba1" />
-        <path d="M-9 -6V2M-3 -6V2M4 -6V2M10 -6V2" stroke="#c5e1dc" />
-      </g>
-      <g id="pa-skybirds" strokeLinecap="round" fill="none">
-        {Array.from({ length: 6 }, (_, i) => (
-          <path key={i} stroke={i < 3 ? "#244e66" : "#ffffdc"} strokeWidth="1.9" />
-        ))}
-      </g>
-      <g id="pa-ripples">
-        {Array.from({ length: 21 }, (_, i) => (
-          <use
-            key={i}
-            href="#pa-star"
-            transform={`translate(${i < 10 ? 100 + ((i * 37) % 109) : (i * 317) % 1200} ${146 + ((i * 19) % 39)}) scale(${0.32 + (i % 4) * 0.13})`}
-          />
-        ))}
-      </g>
-      <g id="pa-sail">
-        <path d="M-41 4Q-20 1 43 2L26 5L-58 6Z" fill="#fffccf" opacity=".7" />
-        <use href="#pa-yacht" />
-        <path d="M-5 -53Q-9 -31 -26 -10L-6 -9Z" fill="#fff8d8" />
-        <path d="M0 -51L0 -9L18 -8Z" fill="#ffe5ae" />
-        <path d="M-5 -28L-5 -21L-20 -17L-16 -23Z" fill="#ff8250" />
-      </g>
+      <GenoaPromenade />
       {Array.from({ length: 25 }, (_, i) => (
         <use key={i} href="#pa-link" x={-785 + i * 110} />
       ))}

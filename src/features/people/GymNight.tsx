@@ -1,8 +1,8 @@
-// Due inquadrature della stessa illustrazione del porto. La prima conserva
-// luna e nuvole, la seconda porta il molo appena sotto il bordo degli spalti.
-const harbor = "/assets/porto-genova.webp";
-const stars = Array.from({ length: 87 }, (_, i) =>
-  `M${(i * 181) % 1070 - 215} ${-147 + (i * 83) % 86}h${i % 5 === 0 ? 1 : .25}`).join("");
+import { GenoaHarbor } from "../harbor/GenoaHarbor";
+import { frameHarbor } from "../harbor/harborGeometry";
+
+// La cupola è molto larga. Avviciniamo la luna e teniamo la torre intera sotto l'arco.
+const shore = frameHarbor(324, -152, 260);
 
 const bursts = [
   [72, -111, 21, "#ffb953", -1.1],
@@ -78,9 +78,9 @@ export function GymNight() {
         <linearGradient id="gym-sky-top" x2="0" y2="1">
           <stop stopColor="black" /><stop offset="1" stopColor="black" stopOpacity="0" />
         </linearGradient>
-        <mask id="gym-shore" maskUnits="userSpaceOnUse" x="65" y="-147" width="560" height="94">
-          <rect x="65" y="-147" width="560" height="94" fill="url(#gym-sky-edge)" />
-          <rect x="65" y="-147" width="560" height="35" fill="url(#gym-sky-top)" />
+        <mask id="gym-shore" maskUnits="userSpaceOnUse" {...shore.frame}>
+          <rect {...shore.frame} fill="url(#gym-sky-edge)" />
+          <rect {...shore.frame} height="35" fill="url(#gym-sky-top)" />
         </mask>
         <linearGradient id="gym-beacon">
           <stop stopColor="#fff5c3" stopOpacity=".82" /><stop offset="1" stopColor="#ffe7ad" stopOpacity="0" />
@@ -97,10 +97,13 @@ export function GymNight() {
         </radialGradient>
       </defs>
       <rect x="-240" y="-154" width="1120" height="110" fill="#061a34" />
-      <image href={harbor} x="-185" y="-166" width="1064" height="598.5" mask="url(#gym-clouds)" />
-      <image href={harbor} x="65" y="-273" width="560" height="315" mask="url(#gym-shore)" />
-      <path d={stars} stroke="#b7e7ff" strokeLinecap="round" opacity=".8" />
-      <g className="gym-lanterna" transform="translate(547.4 -116.6)">
+      <g mask="url(#gym-clouds)">
+        <GenoaHarbor {...frameHarbor(-185, -166, 1064).frame} lights="stars" water={false} />
+      </g>
+      <g mask="url(#gym-shore)">
+        <GenoaHarbor {...shore.frame} lights={false} water={false} />
+      </g>
+      <g className="gym-lanterna" transform={`translate(${shore.lamp.x} ${shore.lamp.y})`}>
         <path className="gym-lantern-beam" d="M0 -1.5L143 -18V16L0 1.5Z" fill="url(#gym-beacon)" />
         <circle r="16" fill="url(#gym-spark-halo)" />
         <circle r="1.8" fill="#fff5c5" />

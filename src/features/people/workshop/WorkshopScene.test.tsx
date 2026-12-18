@@ -57,6 +57,9 @@ describe("Officina delle Onde", () => {
     );
     const { container, rerender } = render(view());
     expect(container.querySelector(".athlete-at-desk")).toBeNull();
+    expect(container.querySelector(".workshop-scene .genoa-harbor")).not.toBeNull();
+    expect(container.querySelectorAll("#of-ferry, .genoa-ferry")).toHaveLength(1);
+    expect(container.querySelectorAll("#of-beam, .genoa-beam")).toHaveLength(1);
     expect(container.querySelectorAll("#of-stock .sport-light")).toHaveLength(2);
     for (const key of Object.keys(parts)) {
       rerender(view(key));

@@ -1,12 +1,7 @@
 // Solo per la generazione delle copertine. Dati di esempio, nessun salvataggio.
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow-semi-condensed/600.css";
-import "../src/styles/tokens.css";
-import "../src/styles/global.css";
-import "../src/styles/sector-scenes.css";
+import "../src/appStyles";
 import { LUDODEX_LEGENDARIES } from "../src/content/ludowiki";
 import { createInitialState } from "../src/game/engine";
 import { getLightInflationEventDescription, LIGHT_INFLATION_CAUSES } from "../src/game/lightInflation";

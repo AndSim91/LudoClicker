@@ -1,3 +1,4 @@
+import { StadiumBackdrop } from "../../arena/VenueBackdrops";
 import { ArenaFlag } from "../ArenaFlag";
 import { CHAMPIONS_NATIONS as nations } from "../championsNations";
 import { seededRoll } from "../finalDuel";
@@ -100,7 +101,7 @@ export function Stadium({ id, international }: { id: string; international: bool
           <stop offset="1" stopColor="#84d2ff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <image href="/assets/legendary-arena.webp" width="640" height="400" preserveAspectRatio="xMidYMin slice" />
+      <StadiumBackdrop width={640} />
       <rect width="640" height="168" fill={international ? "#1d104c" : "#06263d"} opacity={international ? .28 : .18} />
       {international ? <WorldDome id={id} /> : <Tricolour id={id} />}
       {(international ? [101, 539] : [85, 180, 460, 555]).map((x, i) => (

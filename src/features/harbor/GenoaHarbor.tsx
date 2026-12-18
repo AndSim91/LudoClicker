@@ -7,12 +7,14 @@ import "./genoaHarbor.css";
 
 type Props = ComponentPropsWithoutRef<"svg"> & {
   animated?: boolean;
-  /** Le scene con cielo e fascio sincronizzati alla propria animazione li disegnano a parte. */
-  lights?: boolean;
+  /** "stars" lascia alla scena il fascio sincronizzato. false lascia anche il cielo. */
+  lights?: boolean | "stars";
+  /** Omette l'acqua nei ritagli del cielo o nelle scene con un traghetto sincronizzato. */
+  water?: boolean;
   /** Sagome immerse, sotto i riflessi e le onde del porto. */
   underwater?: ReactNode;
 };
-const panorama = "/assets/genova-notte.webp";
+const { panorama } = HARBOR;
 
 function BigoLift() {
   return (
@@ -30,16 +32,16 @@ function BigoLift() {
 
 /** Panorama 16:9 per sfondi HTML e scene SVG. Gli oggetti della scena ospite
  * usano lo stesso spazio 1440 × 810. Inquadratura e transizioni restano al chiamante. */
-export function GenoaHarbor({ animated = true, lights = true, className = "", underwater, children, ...props }: Props) {
+export function GenoaHarbor({ animated = true, lights = true, water = true, className = "", underwater, children, ...props }: Props) {
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${HARBOR.width} ${HARBOR.height}`} preserveAspectRatio="xMidYMax meet"
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
       <image href={panorama} width={HARBOR.width} height={HARBOR.height} />
       <LanternaMark />
-      {lights && <HarborLights />}
+      {lights === "stars" ? <HarborStars /> : lights && <HarborLights />}
       <BigoLift />
       {underwater}
-      <HarborWater />
+      {water && <HarborWater />}
       {children}
     </svg>
   );

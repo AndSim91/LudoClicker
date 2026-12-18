@@ -124,7 +124,7 @@ describe("GymScene", () => {
     const tournaments = { ...initial.tournaments, firstSchoolTournamentMonth: 12 };
     const view = render(<GymScene state={{ ...initial, tournaments, school }} />);
     const gym = screen.getByRole("region", { name: "Panorama della palestra" });
-    const firstPhoto = '.gym-photo[href="/assets/ander-games/primo-podio.webp"]';
+    const firstPhoto = '.gym-photo[href^="/assets/ander-games/primo-podio.webp?v="]';
     expect(gym.querySelectorAll(".gym-trophy")).toHaveLength(1);
     expect(gym.querySelector('[data-prize="school"]')).not.toBeNull();
     expect(gym.querySelectorAll(firstPhoto)).toHaveLength(1);
@@ -193,7 +193,9 @@ describe("GymScene", () => {
     const view = render(at(100));
     const gym = screen.getByRole("region", { name: "Panorama della palestra" });
     expect(getGymFighterCount(100)).toBe(6);
+    expect(gym.querySelector("#gym-walls .genoa-harbor .genoa-ripple")).not.toBeNull();
     view.rerender(at(500));
+    expect(gym.querySelector(".gym-academy .genoa-harbor")).not.toBeNull();
     expect(gym.querySelector(".gym-stage")).not.toHaveClass("is-hall");
     expect(view.container.querySelectorAll(".gym-judge")).toHaveLength(2);
     expect(view.container.querySelectorAll(".gym-judge .judge-uniform")).toHaveLength(2);
@@ -223,6 +225,8 @@ describe("GymScene", () => {
     expect(screen.getByText("Massimo livello raggiunto")).toBeInTheDocument();
     expect(screen.queryByText(/Prossimo traguardo/)).not.toBeInTheDocument();
     expect(gym.querySelector(".gym-roof")).toBeNull();
+    expect(gym.querySelectorAll(".gym-night .genoa-harbor")).toHaveLength(2);
+    expect(gym.querySelector(".gym-night .genoa-beam")).toBeNull();
     for (const selector of [".gym-led", ".gym-dome", ".gym-lanterna", ".gym-signal", ".gym-firework"]) {
       expect(gym.querySelector(selector)).not.toBeNull();
     }

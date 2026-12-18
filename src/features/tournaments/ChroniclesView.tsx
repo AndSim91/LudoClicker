@@ -1,3 +1,4 @@
+import { venueArt } from "../arena/venueArt";
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { getContactsById, getCollaboratorsByContactId } from "../../game/runtimeIndexes";
 import { MemberPortrait } from "../people/MemberPortrait";
@@ -230,8 +231,8 @@ export function ChroniclesView({
     return { athlete, contact, student, profile: memberProfile(contact, student) };
   });
   if (keys && selected.length) {
-    preload("/assets/chronicles/celestial-hall.webp", { as: "image" });
-    preload("/assets/chronicles/celestial-floor.webp", { as: "image" });
+    preload(venueArt.celestialHall, { as: "image" });
+    preload(venueArt.celestialFloor, { as: "image" });
   }
   const previous = [...new Set(previousResult?.participants.flatMap(({ ownedContactId }) =>
     ownedContactId && byId.has(ownedContactId) ? [ownedContactId] : []

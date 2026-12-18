@@ -35,6 +35,9 @@ describe("Redazione", () => {
     const { container, rerender, unmount } = render(writing(true));
     expect(frame).toBeUndefined();
     expect(container.querySelector(".athlete-at-desk")).toBeTruthy();
+    expect(container.querySelector(".athlete-at-desk .athlete-head")).toBeTruthy();
+    expect(container.querySelector(".editorial-scene .genoa-harbor")).toBeTruthy();
+    expect(container.querySelectorAll(".desk-beam, .genoa-beam")).toHaveLength(1);
     document.documentElement.classList.add("reduce-motion");
     rerender(writing(false));
     expect(frame).toBeUndefined();

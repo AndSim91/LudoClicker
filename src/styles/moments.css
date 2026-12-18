@@ -5,6 +5,9 @@
  * The scene lasts 6.5 s (MOMENT_DURATION_MS in MomentLayer.tsx).
  */
 .moment-layer.is-finished { cursor: pointer; }
+.moment-layer.is-finished .genoa-harbor * {
+  animation-play-state: paused !important;
+}
 
 .moment-layer {
   position: fixed;

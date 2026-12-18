@@ -1,12 +1,14 @@
-import { BladeScale, DirectedLight } from "../people/AthleteLights";
+import { AthleteHead } from "../people/AthleteFigure";
+import { AthleteHair } from "../people/AthleteHair";
+import { AthleteLight, BladeScale } from "../people/AthleteLights";
 import { memo, useState, type CSSProperties } from "react";
 import { POSES } from "../people/athletePoses";
-import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail } from "../people/athleteShape";
 import { Sleeve, Trousers, Uniform } from "../people/instructorUniform";
 import { TUNICS } from "../people/athleteUniform";
 
 const BLADES = ["#298aff", "#37f080", "#ffe32e", "#ff283b", "#ff34cf"];
-const [handX, handY, tipX, tipY] = POSES.stance(0, 1, "guard").blade!;
+const guard = POSES.stance(0, 1, "guard");
+const [handX, handY] = guard.blade;
 
 // Un'estrazione per scogliera e per proiezione, indipendente dal caso della partita.
 function drawBlades() {
@@ -37,19 +39,17 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
       <ellipse rx="20" ry="3" fill="#000b1d" />
       <g className="harbor-athlete" transform={`scale(${scale}) translate(0 -151)`}>
         <g className="harbor-steps">
-          <Trousers x={0} />
+          <Trousers x={0} stance={guard.stance} />
           <Trousers x={0} closed />
         </g>
         <g className="harbor-torso">
           <Uniform x={0} f={1} color={tunic} />
-          {index % 2 === (right ? 0 : 1) && (
-            <path d={ponytail(0, 1)} stroke={ATHLETE_INK} strokeWidth="5" strokeLinecap="round" fill="none" />
-          )}
-          <circle cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
+          {index % 2 === (right ? 0 : 1) && <AthleteHair gender="female" hair="ponytail" />}
+          <AthleteHead at={guard.head} />
           <g className="harbor-guard">
             <Sleeve x={0} hand={[handX, handY]} />
             <BladeScale scale={scale} reference={1.32}>
-              <DirectedLight kind="long" line={[handX, handY, tipX, tipY]} color={blade} />
+              <AthleteLight kind="long" shape={guard} color={blade} />
             </BladeScale>
           </g>
         </g>

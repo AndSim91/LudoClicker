@@ -29,6 +29,9 @@ describe("MomentLayer", () => {
     const dismiss = vi.fn();
     render(<MomentLayer state={state} momentKey="council" onDismiss={dismiss} />);
     const scene = screen.getByRole("dialog", { name: "Nasce il Consiglio delle Onde" });
+    expect(scene.querySelector('[clip-path="url(#council-bay)"] .genoa-harbor .genoa-stars')).toBeInTheDocument();
+    expect(scene.querySelector('[fill="url(#council-beam)"]')).toBeInTheDocument();
+    expect(scene.querySelector(".genoa-beam")).toBeNull();
     expect(scene.querySelectorAll(".council-member .athlete-figure")).toHaveLength(8);
     expect(scene.querySelectorAll('[data-uniform="novice"]')).toHaveLength(1);
     expect(scene.querySelectorAll('[data-uniform="initiate"]')).toHaveLength(1);
@@ -131,6 +134,7 @@ describe("MomentLayer", () => {
       // The causes are an inside joke that Andrea rewrites; the test follows the list.
       description: getLightInflationEventDescription(LIGHT_INFLATION_CAUSES[5]),
     })).toBeVisible();
+    expect(container.querySelector(".genoa-harbor .genoa-ripple")).toBeInTheDocument();
     expect(container.querySelector(".moment-price")).toHaveTextContent(
       "Spada per combattimento sportivo330,00 € → 445,50 € (+35%)",
     );
@@ -180,6 +184,8 @@ describe("MomentLayer", () => {
     const { container } = render(<MomentLayer state={state} momentKey={SUPERBA_MOMENT} onDismiss={vi.fn()} />);
     expect(screen.getByRole("dialog", { name: "Nasce il Torneo della Superba!" })).toBeVisible();
     expect(screen.getByText("Il Torneo Reptile si evolve")).toBeVisible();
+    expect(container.querySelector(".moment-superba-art .genoa-harbor .genoa-ripple")).toBeInTheDocument();
+    expect(container.querySelector(".genoa-beam")).toBeNull();
     expect(container.querySelector(".superba-tower .superba-lamp")).not.toBeNull();
     expect(container.querySelector(".reptile-medal")).toBeInTheDocument();
     expect(container.querySelector(".superba-medal")).toBeNull();

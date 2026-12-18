@@ -1,3 +1,6 @@
+import { SchoolBackdrop } from "../../arena/VenueBackdrops";
+import { GenoaHarbor } from "../../harbor/GenoaHarbor";
+import { frameHarbor } from "../../harbor/harborGeometry";
 import { seededRoll } from "../finalDuel";
 
 const orders = [
@@ -39,7 +42,7 @@ function Dust({ x }: { x: number }) {
 export function SchoolHall({ id }: { id: string }) {
   return (
     <>
-      <image href="/assets/ander-games/palestra.webp" width="640" height="300" preserveAspectRatio="xMidYMid slice" />
+      <SchoolBackdrop />
       <rect y="91" width="640" height="122" fill={`url(#${id}-shade)`} opacity=".55" />
       <Banner x={320} y={36} scale={1.13} logo="onde" />
       {[196, 444].map(x => (
@@ -104,7 +107,7 @@ export function AcademyHall({ id }: { id: string }) {
       </defs>
       <rect width="640" height="169" fill={`url(#${id}-stone)`} />
       <g clipPath={`url(#${id}-arches)`}>
-        <image href="/assets/porto-genova.webp" x="-4" y="-151" width="648" height="365" />
+        <GenoaHarbor {...frameHarbor(-4, -151, 648).frame} />
         <path d="M0 37H640V137H0Z" fill="#366e93" opacity=".29" />
         {windows.map(x => <path key={x} d={`M${x + 6} 37h15l-41 98h-15Z`} fill="#cefbfe" opacity=".12" />)}
       </g>

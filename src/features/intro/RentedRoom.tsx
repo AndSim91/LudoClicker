@@ -1,3 +1,4 @@
+import { GenoaSunrise } from "../harbor/GenoaDaylight";
 import type { ReactNode } from "react";
 import { room, texture, type Surface } from "./roomLayout";
 import "./rentedRoom.css";
@@ -8,25 +9,6 @@ function Panel({ name, children }: { name: Surface; children?: ReactNode }) {
   return <div data-plane={name} style={{ width, height, backgroundImage }}>{children}</div>;
 }
 
-function Sunrise() {
-  return (
-    <Panel name="porto">
-      <div className="pov-harbour" style={{ backgroundImage: `url("${texture("porto")}")` }}>
-        <svg viewBox="0 0 830 760">
-          {[0, 1, 2, 3, 4, 5].map(i => (
-            <g key={i} transform={`translate(${55 + 87 * i} ${192 + 43 * Math.sin(i * .63)}) scale(${.55 + .4 * Math.cos(i * 2.7) ** 2})`}>
-              <path className="pov-gull" style={{ animationDelay: `${-i * .24}s` }} d="M-12 -6Q-3 -7 0 0Q3 -7 12 -5" />
-            </g>
-          ))}
-          {Array.from({ length: 60 }, (_, i) =>
-            <rect key={i} x={(i * 273.19) % 830} y={638 + i * 57.43 % 116} width={8 + i % 23} height="2.8"
-              className="pov-glint" style={{ animationDelay: `${-i * .59}s` }} />)}
-        </svg>
-      </div>
-    </Panel>
-  );
-}
-
 export function RentedRoom() {
   return (
     <>
@@ -35,7 +17,7 @@ export function RentedRoom() {
       <Panel name="tubi" />
       <Panel name="campo" />
       <Panel name="parete" />
-      <Sunrise />
+      <Panel name="porto"><GenoaSunrise /></Panel>
       <Panel name="panca" />
       <canvas className="pov-light" />
       <Panel name="tavolo" />

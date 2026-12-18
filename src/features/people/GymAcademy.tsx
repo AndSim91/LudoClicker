@@ -1,3 +1,5 @@
+import { GenoaHarbor } from "../harbor/GenoaHarbor";
+import { frameHarbor } from "../harbor/harborGeometry";
 import type { GymLayout } from "./gymHall";
 import { GymStandards } from "./GymStandards";
 import { GymParquet } from "./GymParquet";
@@ -21,7 +23,7 @@ function Arches() {
         </linearGradient>
       </defs>
       <g clipPath="url(#gym-arches)">
-        <image href="/assets/porto-genova.webp" x="-4" y="-190" width="648" height="365" />
+        <GenoaHarbor {...frameHarbor(-4, -182, 648).frame} />
         <rect y="8" width="640" height="100" fill="url(#gym-harbor-glass)" />
         {bays.map((x) => <path key={x} d={`M${x} 12h25l-55 90h-25ZM${x + 38} 12h6l-55 90h-6Z`} fill="#d0faff" opacity=".12" />)}
       </g>

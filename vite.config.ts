@@ -2,11 +2,12 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { formatApplicationVersion } from "./src/shared/appVersion";
 import { trailerPlugin } from "./scripts/trailer/auto.mjs";
+import { scenePreviewPlugin } from "./scripts/scene-preview-auto.mjs";
 
 const appVersion = formatApplicationVersion(new Date());
 
 export default defineConfig({
-  plugins: [react(), trailerPlugin()],
+  plugins: [react(), trailerPlugin(), scenePreviewPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },

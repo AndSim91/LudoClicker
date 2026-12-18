@@ -3,7 +3,8 @@ import "../../styles/athlete-motion.css";
 import { GymLayer } from "./GymLayers";
 import { boxAround } from "./gymBox";
 import { POSES } from "./athletePoses";
-import { ATHLETE_HEAD_R, type Point } from "./athleteShape";
+import type { Point } from "./athleteShape";
+import { AthleteSilhouette } from "./Athlete";
 import { AthleteFigure } from "./AthleteFigure";
 import { NOVICE, specialty, type Acrobatics, type AthleteProfile } from "./athleteMotion";
 import { AthleteLight } from "./AthleteLights";
@@ -80,8 +81,7 @@ export function Fighter({
           alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
       ) : (
         <>
-          <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} />
-          <path d={shape.d} />
+          <AthleteSilhouette head={shape.head} d={shape.d} />
           {shape.fist && <circle className="gym-fist" cx={shape.fist[0]} cy={shape.fist[1]} r={2.6} />}
         </>
       )}

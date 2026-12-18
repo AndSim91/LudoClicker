@@ -77,16 +77,9 @@ export const PortEventScene = memo(function PortEventScene({
       )}
 
       <Gazebo setup={setup} />
-      <g id="pa-cast" fill="url(#pa-shade)" opacity=".73">
-        <path
-          transform="translate(675 256) scale(.83 .9)"
-          d="M-19 0L42 11L58 17L85 19L94 18L127 24L142 20L133 17L94 14L66 8L19 0L9 0L43 8L-11 0Z"
-        />
-        <path
-          transform="translate(826 256) scale(.83 .9)"
-          d="M-27 0L42 13L65 14L87 20L104 19L114 24L146 28L151 24L140 19L114 18L79 10L32 0L18 0L43 9L-16 0Z"
-        />
-      </g>
+      {/* Proietta la coppia del fotogramma corrente attorno alla linea dei piedi. */}
+      <use id="pa-cast" href="#pa-duel" transform="translate(0 257) matrix(1 0 -.84 -.16 0 0) translate(0 -257)"
+        filter="brightness(.12)" opacity=".26" />
       <g id="pa-duel" transform="translate(676.9 -35.5) scale(1.95)">
         <DemoBout ref={duel} live />
       </g>

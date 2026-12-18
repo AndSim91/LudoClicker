@@ -1,9 +1,10 @@
 import { useId } from "react";
 import { AthleteArms, AthleteHead, AthleteTop } from "../../people/AthleteFigure";
+import { AthleteHair } from "../../people/AthleteHair";
 import { BladeScale, SportLight } from "../../people/AthleteLights";
 import { HILT_FRONT, LIGHT_LENGTH } from "../../people/athleteEquipment";
 import type { AthleteProfile } from "../../people/athleteMotion";
-import { ATHLETE_INK, ponytail } from "../../people/athleteShape";
+import { ATHLETE_INK } from "../../people/athleteShape";
 import { SALUTE_BLACK, type AthleteUniform } from "../../people/athleteUniform";
 import { Trousers } from "../../people/instructorUniform";
 import { WalkingTrousers } from "../../people/WalkingTrousers";
@@ -77,9 +78,7 @@ export function Arrival({ t, secret, profile, color, tail }: {
           <g transform={torso}>
             {tail && (
               <g transform={`rotate(${tailAngle} -4 92)`} fill="none" strokeLinecap="round">
-                <path d={ponytail(0, 1)} stroke="#c0a376" strokeWidth="5.65" />
-                <path d={ponytail(0, 1)} stroke={ATHLETE_INK} strokeWidth="5.25" />
-                <path d="M-6 92l-2.4 2" stroke="#ffbe5c" strokeWidth="1.3" />
+                <AthleteHair gender="female" hair="ponytail" />
               </g>
             )}
             <Torso pose={pose} uniform={profile.uniform} />

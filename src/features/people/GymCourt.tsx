@@ -1,3 +1,5 @@
+import { venueArt } from "../arena/venueArt";
+
 /** The same centre line and foot plane run through the rented room and the stadium. */
 export function GymFloor({ bare = false }: { bare?: boolean }) {
   const width = 1080;
@@ -27,13 +29,13 @@ export function GymFloor({ bare = false }: { bare?: boolean }) {
           <defs>
             <pattern id="gym-boards" patternUnits="userSpaceOnUse" width="270" height="58" viewBox="126 37 119 255"
               preserveAspectRatio="none">
-              <image href="/assets/intro/parquet.webp" width="610" height="336" preserveAspectRatio="none" />
+              <image href={venueArt.parquet} width="610" height="336" preserveAspectRatio="none" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#gym-boards)" />
         </svg>
       ) : (
-        <image href="/assets/intro/parquet.webp" x={x} y="139" width={width} height="58"
+        <image href={venueArt.parquet} x={x} y="139" width={width} height="58"
           preserveAspectRatio="none" opacity=".68" />
       )}
       <rect x="-1400" y="139" width="3440" height="54" fill="url(#gym-varnish)" />

@@ -1,5 +1,5 @@
 import { DirectedLight } from "./AthleteLights";
-import { ATHLETE_HEAD_R } from "./athleteShape";
+import { AthleteSilhouette } from "./Athlete";
 import type { gesturePose } from "./athleteGestures";
 
 type Pose = ReturnType<typeof gesturePose> & { step: number; strength: number; jump: number };
@@ -41,8 +41,7 @@ export function ActionAthlete({ pose, saber, className }: { pose: Pose; saber: s
         {trail && <path d={trail} fill="currentColor" fillOpacity=".42" stroke="currentColor" strokeWidth=".7" />}
         {pose.edge && <path d={pose.edge} stroke="#fff9da" opacity=".8" strokeWidth="1.25" />}
         <g className="gym-fighter">
-          <circle cx={tilt} cy={96 + dip} r={ATHLETE_HEAD_R} />
-          <path d={`M${tilt} ${103 + dip}L${-tilt} ${hip}
+          <AthleteSilhouette head={[tilt, 96 + dip]} d={`M${tilt} ${103 + dip}L${-tilt} ${hip}
             L${foot * .6 + dip + jump * 7} ${hip + 8 - jump * 7}L${foot + stride * 5} ${150 - frontLift - jump * 11}
             M${-tilt} ${hip}L${-foot * .72 - jump * 4} ${hip + 11}L${-foot - 2 - stride * 4 - jump * 12} ${150 - backLift - jump * 9}`} />
           <Arms pose={pose} />

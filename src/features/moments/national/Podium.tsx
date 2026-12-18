@@ -1,3 +1,4 @@
+import { StadiumBackdrop } from "../../arena/VenueBackdrops";
 import { memo } from "react";
 import { AthleteFigure } from "../../people/AthleteFigure";
 import { POSES } from "../../people/athletePoses";
@@ -61,7 +62,7 @@ export const Podium = memo(function Podium({ t, uniforms }: { t: number; uniform
   return (
     <svg x="-640" y="-400" width="1280" height="800" viewBox="0 0 1280 800" overflow="hidden">
       <g transform={`translate(640 400) scale(${1 + 1.3 * zoom}) translate(-640 ${-400 - 48 * zoom})`}>
-        <image href="/assets/legendary-arena.webp" width="1280" height="800" />
+        <StadiumBackdrop />
         <Tricolore t={t} />
         {[-1, 1].map(side => {
           const x = 640 + 502 * side;

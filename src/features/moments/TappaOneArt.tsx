@@ -1,3 +1,4 @@
+import { SchoolBackdrop } from "../arena/VenueBackdrops";
 import type { CSSProperties } from "react";
 import { seededRoll } from "../tournaments/finalDuel";
 import { SchoolBout } from "./SchoolBout";
@@ -92,7 +93,7 @@ function SchoolHall({ still }: { still: boolean }) {
   return (
     <svg className="t1-hall" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
       <g className="t1-camera">
-        <image href="/assets/ander-games/palestra.webp" width="640" height="300" preserveAspectRatio="none" />
+        <SchoolBackdrop animated={!still} />
         <g className="t1-order">
           <SchoolSprite part="banner" x={271} y={2} width={98} height={99} />
           <image href="/assets/orders/onde.webp" x="296" y="10" width="48" height="64" />

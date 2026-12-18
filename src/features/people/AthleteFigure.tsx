@@ -12,9 +12,9 @@ const SHIRT = "#211f25";
 const SEAM = "#11131d";
 const EDGE = "var(--kit-edge, #596372)";
 
-export function AthleteHead({ at: [x, y] }: { at: Point }) {
+export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)" }: { at: Point; rim?: string }) {
   return (
-    <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".55" />
+    <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke={rim} strokeWidth=".55" />
   );
 }
 

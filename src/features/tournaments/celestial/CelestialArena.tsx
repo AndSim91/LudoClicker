@@ -1,3 +1,4 @@
+import { venueArt } from "../../arena/venueArt";
 import { ChroniclesDust, ChroniclesLight } from "../../moments/chronicles/ChroniclesLight";
 import { useMomentTime } from "../../moments/useMomentTime";
 import { ease } from "../../people/sceneMotion";
@@ -54,7 +55,7 @@ export function CelestialArena({ durationMs, hidden }: { durationMs: number; hid
     <svg className="celestial-arena" viewBox="0 0 1280 800" aria-hidden="true">
       <ChroniclesLight />
       <g transform={back}>
-        <image href="/assets/chronicles/celestial-hall.webp" width="1280" height="800" />
+        <image href={venueArt.celestialHall} width="1280" height="800" />
         <ellipse cx="640" cy="305" rx="411" ry="110" fill="url(#ck-sun)" opacity={.08 + .25 * ease(3.64, 4.47, time)} />
         <DuelScene duel={left} x={145} time={time} speed={speed} />
         <DuelScene duel={right} x={1135} time={time} speed={speed} />
@@ -62,7 +63,7 @@ export function CelestialArena({ durationMs, hidden }: { durationMs: number; hid
       <Eclipse time={time} />
       <ChroniclesDust time={time} />
       <g transform={front}>
-        <image href="/assets/chronicles/celestial-floor.webp" y="403" width="1280" height="272" />
+        <image href={venueArt.celestialFloor} y="403" width="1280" height="272" />
         <DuelScene duel={center} x={640} time={time} speed={speed} />
       </g>
       <rect width="1280" height="800" fill="url(#ck-vignette)" />

@@ -2,7 +2,7 @@ import { DirectedLight } from "../people/AthleteLights";
 import type { CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
 import { POSES } from "../people/athletePoses";
-import { ATHLETE_HEAD_R } from "../people/athleteShape";
+import { AthleteSilhouette } from "../people/Athlete";
 import { WIN_BODIES } from "../people/fighterBodies";
 import { BATTLE_FORMATION } from "./cthulhuPresentation";
 
@@ -31,8 +31,7 @@ function EscapePose() {
         {shape.legs.map((d) => <path key={d} d={d} />)}
       </g>
       <g transform="rotate(15 0 128)">
-        <circle cx={shape.head[0]} cy={shape.head[1]} r={ATHLETE_HEAD_R} />
-        <path d={shape.d} />
+        <AthleteSilhouette head={shape.head} d={shape.d} />
       </g>
     </g>
   );

@@ -1,3 +1,4 @@
+import { StadiumBackdrop } from "../arena/VenueBackdrops";
 import { useMemo } from "react";
 import { useMomentTime } from "./useMomentTime";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
@@ -24,7 +25,7 @@ export function LegendaryArt({ content, finished }: {
     <svg className="moment-art moment-legendary-art" viewBox="0 0 1280 800" aria-hidden="true">
       <LightingDefs />
       <g transform={`translate(640 353) scale(${1 + .027 * walk}) translate(-640 -353)`}>
-        <image href="/assets/legendary-arena.webp" width="1280" height="800" />
+        <StadiumBackdrop />
         <ArenaLights t={t} secret={secret} />
         <rect width="1280" height="800" fill="#010316" opacity={.96 * dim} />
         <Escort t={t} secret={secret} />

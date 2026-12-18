@@ -1,3 +1,4 @@
+import { venueArt } from "../../arena/venueArt";
 import { AthleteFigure } from "../../people/AthleteFigure";
 import { athleteProfile } from "../../people/athleteMotion";
 import { POSES } from "../../people/athletePoses";
@@ -22,7 +23,7 @@ function Constellation({ time }: { time: number }) {
   const y = 294 - 54 * ease(2.94, 5.1, time);
   return (
     <g transform={`translate(640 ${y})`}>
-      <image href="/assets/chronicles/dial.webp" x="-128" y="-128" width="256" height="256" />
+      <image href={venueArt.dial} x="-128" y="-128" width="256" height="256" />
       {GROUP.map(({ offset }, i) => (
         <g key={offset} transform={`rotate(${i * 60 + 30}) translate(0 -95)`}>
           <use href="#ck-flare" transform="scale(.34)" opacity={Math.sin(Math.PI * ease(3.19 + i * .17, 3.64 + i * .17, time))} />

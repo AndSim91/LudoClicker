@@ -1,7 +1,11 @@
+import { HarborWindow } from "../harbor/HarborWindow";
+import { frameHarbor } from "../harbor/harborGeometry";
 import { GymFloor } from "./GymCourt";
 import { GymRenovation } from "./GymRenovation";
 import { GymTapeRing } from "./GymTapeRing";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
+
+const windowView = frameHarbor(566, 17, 137);
 
 // Frame the original room from the introduction. Only stretches of bare wall
 // expand to make room for three pairs. Door, radiator and window keep their scale.
@@ -54,15 +58,18 @@ export function RoomBackdrop({ stage, group }: { stage: number; group: boolean }
       <WallPanel start={96} end={294} x={70} width={501} />
       <WallPanel start={294} end={410} x={570} width={151} />
       <WallPanel start={86} end={304} x={720} width={140} />
+      <HarborWindow view={windowView} lights="stars"
+        glass="M596 22H645V51H596Z M651 22H698V51H651Z M596 56H645V89H596Z M651 56H698V89H651Z">
+        <g className="gym-glint" fill="#ffdd91" transform={`translate(${windowView.lamp.x} ${windowView.lamp.y})`}>
+          <ellipse rx="1.8" ry="1.2" />
+          <path d="M-7 0H7" stroke="#ffe0a2" />
+        </g>
+      </HarborWindow>
       {stage >= 2 && <GymRenovation cooled={group} />}
       <rect x="-220" width="1080" height="141" fill="url(#gym-wings)" />
       <ellipse cx="651" cy="57" rx="109" ry="91" fill="url(#gym-glass)" />
       <path d="M595 20h48l-139 120h-93zM651 20h48L574 140h-64z" fill="#6fc8ff" opacity=".065" />
       <path d="M16 53H29" stroke="#6ffdba" strokeWidth="5" opacity=".22" className="gym-exit" />
-      <g className="gym-glint" fill="#ffdd91">
-        <ellipse cx="680" cy="58.7" rx="1.8" ry="1.2" />
-        <path d="M673 59h14m-7 24v5m-61-13h3m8 3h2" stroke="#ffe0a2" />
-      </g>
       <g id="gym-surface"><GymFloor bare={stage >= 1} /></g>
     </>
   );

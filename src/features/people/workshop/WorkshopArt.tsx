@@ -1,3 +1,5 @@
+import { GenoaHarbor } from "../../harbor/GenoaHarbor";
+import { frameHarbor } from "../../harbor/harborGeometry";
 import { SportLight } from "../AthleteLights";
 import type { WorkshopSetup } from "./workshopModel";
 
@@ -113,12 +115,18 @@ function Jukebox() {
   );
 }
 
+const windowView = frameHarbor(-207, 3, 402);
+
 function Window() {
   return (
     <>
       <g clipPath="url(#of-window)">
-        <path id="of-beam" d="M121 57L252 35V74Z" fill="#fff4b1" opacity=".4" />
-        <circle id="of-light" cx="121" cy="57" r="18" fill="url(#of-halo)" />
+        <GenoaHarbor {...windowView.frame} lights="stars" water={false} />
+        <rect width="195" height="218" fill="url(#of-dusk)" />
+        <g transform={`translate(${windowView.lamp.x} ${windowView.lamp.y})`}>
+          <path id="of-beam" d="M0 0L131 -22V17Z" fill="#fff4b1" opacity=".4" />
+          <circle id="of-light" r="18" fill="url(#of-halo)" />
+        </g>
         <g id="of-ferry">
           <path d="M-25 -1H22L17 6H-15Z" fill="#102442" />
           <path d="M-11 -2L-5 -11H12L16 -2Z" fill="#eee7c2" />
@@ -154,8 +162,15 @@ export function WorkshopArt({ setup }: { setup: WorkshopSetup }) {
           height="1043"
         />
         <clipPath id="of-window">
-          <path d="M18 105H78V213H18ZM86 12H158V213H86ZM166 100H194V213H166ZM166 50L184 65L191 88H166ZM40 53H78V88H40Z" />
+          <path d="M13 144L15 133L30 130V96H78V217H13Z M86 16Q124 9 158 30V89H86Z M86 96H158V217H86Z
+            M166 96H194V217H166Z M166 34L179 47L166 75Z M168 88L184 53Q194 67 194 88Z
+            M44 88L36 71L70 88Z M45 71L59 73L54 56L64 61L67 37L78 36V88Z" />
         </clipPath>
+        <linearGradient id="of-dusk" x2="0" y2="1">
+          <stop stopColor="#643e78" stopOpacity=".33" />
+          <stop offset=".54" stopColor="#ff9456" stopOpacity=".28" />
+          <stop offset="1" stopColor="#ffbb65" stopOpacity=".05" />
+        </linearGradient>
         <linearGradient id="of-iron" x2=".25" y2="1">
           <stop stopColor="#6497a5" />
           <stop offset=".21" stopColor="#27516a" />

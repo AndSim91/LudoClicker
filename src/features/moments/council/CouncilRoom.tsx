@@ -1,7 +1,11 @@
 import { memo } from "react";
+import { venueArt } from "../../arena/venueArt";
+import { GenoaHarbor } from "../../harbor/GenoaHarbor";
+import { frameHarbor } from "../../harbor/harborGeometry";
 import { SchoolSprite } from "../SchoolSprite";
 
 const arch = "M181 289V151C181 -85 1099 -85 1099 151V289Z";
+const { frame, lamp } = frameHarbor(181, -20, 918);
 
 function SidePanel() {
   return (
@@ -58,19 +62,15 @@ const CouncilRoom = memo(function CouncilRoom() {
         </radialGradient>
       </defs>
       <path d="M0 0H1280V800H0Z" fill="#0a1120" />
-      <image href="/assets/intro/parquet.webp" y="372" width="1280" height="428" preserveAspectRatio="xMidYMin slice" opacity=".23" />
+      <image href={venueArt.parquet} y="372" width="1280" height="428" preserveAspectRatio="xMidYMin slice" opacity=".23" />
       <path d="M152 0H1128V390H152Z" fill="url(#council-wood)" />
       <path d={arch} stroke="#080f21" strokeWidth="56" />
       <path d={arch} stroke="url(#council-brass)" strokeWidth="33" />
       <path d={arch} stroke="url(#council-wood)" strokeWidth="29" />
       <path d={arch} stroke="#b78242" strokeWidth="6" />
       <g clipPath="url(#council-bay)">
-        <image href="/assets/porto-genova.webp" x="181" y="-162" width="918" height="517" opacity=".84" />
+        <GenoaHarbor {...frame} lights="stars" opacity=".84" />
         <path d="M170 -5H1110V290H170Z" fill="url(#council-reflection)" />
-        {Array.from({ length: 42 }, (_, i) => (
-          <circle key={i} cx={234 + i * 389 % 829} cy={i * 47 % 153} r={i % 3 ? .75 : 1.3}
-            fill={i % 3 ? "#ebfaff" : "#ffd58f"} opacity=".64" />
-        ))}
       </g>
     </>
   );
@@ -106,7 +106,7 @@ export function HarborWindow({ t }: { t: number }) {
     <>
       <CouncilRoom />
       <g clipPath="url(#council-bay)">
-        <g transform={`translate(972 94) rotate(${12 * Math.sin(t * 1.2)})`}>
+        <g transform={`translate(${lamp.x} ${lamp.y}) rotate(${12 * Math.sin(t * 1.2)})`}>
           <path d="M0 -2L-420 -68V26L0 2Z" fill="url(#council-beam)" />
           <circle r="30" fill="url(#council-amber)" />
           <circle r="3.5" fill="#fffdca" />

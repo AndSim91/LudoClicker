@@ -1,3 +1,4 @@
+import { StadiumBackdrop } from "../../arena/VenueBackdrops";
 import { useOutlookTheme } from "../../../shared/useOutlookTheme";
 import { ease, phase } from "../../people/sceneMotion";
 import { ArenaFlag } from "../../tournaments/ArenaFlag";
@@ -90,7 +91,7 @@ export function ChampionsArt({ finished }: { finished: boolean }) {
     <svg className="moment-art champions-art" viewBox="0 0 1280 800" aria-hidden="true">
       <Lighting />
       <g transform={`translate(640 400) scale(${zoom}) translate(-640 ${-218 - 182 * move})`}>
-        <image href="/assets/legendary-arena.webp" width="1280" height="800" />
+        <StadiumBackdrop />
         <rect width="1280" height="800" fill="#010c1c" opacity={.73 - .13 * ease(.42, 2.6, time)} />
         <image href="/assets/champions/dais.webp" width="1280" height="800" />
         {PRIZES.map(prize => <Wings key={prize.metal} prize={prize} time={time} />)}

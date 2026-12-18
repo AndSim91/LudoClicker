@@ -1,6 +1,7 @@
 import { SUPERBA_EDITIONS } from "../../../content/superbaEditions";
 import { ease, phase, pulse } from "../../people/sceneMotion";
 import { Prize } from "../reptile/Prize";
+import { medalLift, medalY, TURN_END, TURN_START } from "./medalMotion";
 
 function Sparks({ time }: { time: number }) {
   if (time <= 2.39 || time >= 4.86) return null;
@@ -43,13 +44,13 @@ function SuperbaMedal({ time }: { time: number }) {
 
 // Il fascio incontra il centro della medaglia quando questa è di taglio (2,49 s).
 export function MedalTurn({ time }: { time: number }) {
-  const turn = Math.PI * ease(1.85, 3.13, time);
+  const turn = Math.PI * ease(TURN_START, TURN_END, time);
   const side = Math.cos(turn);
   const size = 1 + .1 * Math.sin(turn);
-  const lift = ease(.85, 3.2, time);
+  const lift = medalLift(time);
   const flash = pulse(2.09, 2.46, 2.56, 3.24, time);
   return (
-    <g transform={`translate(600 ${244 - 12 * lift})`}>
+    <g transform={`translate(600 ${medalY(time)})`}>
       <ellipse rx={338 + 55 * flash} ry="296" fill="url(#sb-ice)" opacity={lift * .65} />
       <g transform={`scale(${Math.max(.018, Math.abs(side)) * size} ${size})`}>
         {side > 0 ? (

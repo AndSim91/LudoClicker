@@ -1,13 +1,16 @@
+import { SchoolBackdrop } from "../arena/VenueBackdrops";
+import { GenoaHarbor } from "../harbor/GenoaHarbor";
+import { previewUrl } from "../ludowiki/previewUrl";
 import { GymTrophy } from "./GymTrophy";
 import { ReptileMedal } from "./ReptileMedal";
 import type { GymPrize } from "./gymHonours";
 
-function Photo({ at, src }: { at: string; src: string }) {
+function Photo({ at, children }: { at: string; children: React.ReactNode }) {
   return (
     <g className="gym-photo" transform={at}>
       <rect x=".6" y="1" width="23" height="17" fill="#190c09" opacity=".8" />
       <rect width="23" height="17" fill="#ece1c9" />
-      <image href={src} x="1" y="1" width="21" height="13" preserveAspectRatio="xMidYMid slice" />
+      {children}
       <circle cx="11" cy=".7" r="1.1" fill="#d26935" />
     </g>
   );
@@ -57,14 +60,24 @@ export function GymTrophies({ won, x, y, scale = 1, medalLogo }: {
         <>
           <Certificate at={firstPodium ? "translate(94 13) rotate(7) scale(1.14)" : "translate(30 12) rotate(6) scale(.8)"} ink="#763434" />
           {/* Stampa del fotogramma finale di TappaOneArt, senza rimontare la scena in palestra. */}
-          <image className="gym-photo" href="/assets/ander-games/primo-podio.webp" width="70" height="37"
+          <image className="gym-photo" href={previewUrl("primo-podio")} width="70" height="37"
             transform={firstPodium ? "translate(9 16) rotate(-3)" : "translate(5 13) rotate(-5) scale(.41)"} />
           <GymTrophy prize="school" x={firstPodium ? 86 : 15} y={60} />
         </>
       )}
-      {won.has("academy") && <Photo at="translate(44 10) rotate(7) scale(.8)" src="/assets/porto-genova.webp" />}
+      {won.has("academy") && (
+        <Photo at="translate(44 10) rotate(7) scale(.8)">
+          <GenoaHarbor animated={false} x="1" y="1" width="21" height="13" preserveAspectRatio="xMidYMid slice" />
+        </Photo>
+      )}
       {won.has("national") && <Certificate at="translate(63 10) rotate(2) scale(.83)" ink="#30486e" />}
-      {won.has("champions") && <Photo at="translate(76 13) rotate(-7) scale(.8)" src="/assets/ander-games/palestra.webp" />}
+      {won.has("champions") && (
+        <Photo at="translate(76 13) rotate(-7) scale(.8)">
+          <svg x="1" y="1" width="21" height="13" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
+            <SchoolBackdrop animated={false} />
+          </svg>
+        </Photo>
+      )}
       {won.has("chronicles") && <Certificate at="translate(100 11) rotate(5)" ink="#7f2924" />}
       {won.has("academy") && <GymTrophy prize="academy" x={31} y={60} />}
       {won.has("national") && <GymTrophy prize="national" x={51} y={60} />}
