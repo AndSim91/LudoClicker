@@ -3130,8 +3130,8 @@ Tornei ha l'icona in tutte e due le modalità. CSS di entrambe in
 il riquadro Spade non sta più in La mia giornata. Nella barra del titolo,
 dopo «Spade 14 su 31», c'è una spada laser disegnata. L'**elsa** (70 px:
 pomolo a tappo, impugnatura, anello di stato, emettitore a rocchetto) è il
-pulsante di riparazione manuale. La chiave inglese resta sull'impugnatura, il
-comando con il costo esatto sta accanto all'elsa. L'anello è verde quando le
+pulsante di riparazione manuale. La chiave inglese e il costo esatto compaiono
+insieme sull'impugnatura, tra il pomolo e l'anello. L'anello è verde quando le
 spade sono in ordine, oro per la riparazione completa, arancio per quella
 parziale, rosso se manca il minimo, grigio se l'usura è solo sulle spade in
 uso. La **lama** mostra tutte le spade dall'elsa verso la punta: libere,

@@ -33,7 +33,7 @@ function getBladeShares(equipment: EquipmentState) {
 
 const RIDGES = Array.from({ length: 15 }, (_, index) => 11 + index * 3.4);
 
-const SaberGrip = memo(function SaberGrip() {
+const SaberGrip = memo(function SaberGrip({ price, partial }: { price?: string; partial: boolean }) {
   const id = useId();
   const metal = `${id}-metal`;
   const grip = `${id}-grip`;
@@ -72,10 +72,18 @@ const SaberGrip = memo(function SaberGrip() {
         {/* The ring sits on top of the emitter: no gap, no visible overlap. */}
         <rect className="school-saber-ring" x="64.5" y="3" width="5" height="18" rx="1.6" />
       </svg>
-      <svg className="school-saber-wrench" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M10.6 1.8a3.6 3.6 0 0 0-3.4 4.7L2.3 11.4a1.3 1.3 0 0 0 1.8 1.8L9 8.3a3.6 3.6 0 0 0 4.7-3.4l-1.9 1.9-1.9-.3-.3-1.9z" />
-      </svg>
-      <span className="school-saber-dot" aria-hidden="true" />
+      <span className="school-saber-inlay">
+        <svg className="school-saber-wrench" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10.6 1.8a3.6 3.6 0 0 0-3.4 4.7L2.3 11.4a1.3 1.3 0 0 0 1.8 1.8L9 8.3a3.6 3.6 0 0 0 4.7-3.4l-1.9 1.9-1.9-.3-.3-1.9z" />
+        </svg>
+        <span className="school-saber-dot" />
+        {price ? (
+          <span className="school-saber-price">
+            <small>{partial ? "Parziale" : "Ripara"}</small>
+            {price}
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 });
@@ -123,13 +131,7 @@ export function SchoolSaber({
         disabled={!canRepair}
         onClick={onRepair}
       >
-        {!detail && price ? (
-          <span className="school-saber-price">
-            <small>{repair.kind === "partial" ? "Parziale" : "Ripara"}</small>
-            {price}
-          </span>
-        ) : null}
-        <SaberGrip />
+        <SaberGrip price={detail ? undefined : price} partial={repair.kind === "partial"} />
         {detail && repair.kind !== "none" ? <span className="school-saber-action">{label}</span> : null}
       </button>
       {bladeButton ? (

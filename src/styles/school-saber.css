@@ -59,42 +59,50 @@
   outline-offset: 2px;
 }
 
-/* Il costo è accanto all'elsa. Sull'impugnatura resta solo la chiave. */
-.school-saber-price {
-  padding: 3px 6px;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-
-.school-saber-price small {
-  display: block;
-  font-family: var(--font-body, inherit);
-  font-size: 11px;
-  font-weight: 400;
-}
-
 .school-saber-grip {
   position: relative;
+  display: grid;
+  /* Le proporzioni del disegno riservano la fascia centrale a chiave e prezzo. */
+  grid-template-columns: 7.5fr 57fr 23.2fr;
   flex: none;
-  width: 78.75px;
+  min-width: 78.75px;
+  width: max-content;
   height: 27px;
 }
 
 .school-saber-grip > svg:first-child {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
 
+.school-saber-inlay {
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding-inline: 2px;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #000;
+}
+
+.school-saber-price small {
+  display: none;
+}
+
 .school-saber-wrench {
-  position: absolute;
-  top: 50%;
-  left: 41%;
   width: 15px;
   height: 15px;
-  transform: translate(-50%, -50%);
+  flex: none;
   fill: currentColor;
+}
+
+.school-saber.is-bar .school-saber-wrench {
+  width: 10px;
+  height: 10px;
 }
 
 .school-saber-hilt:disabled .school-saber-wrench {
@@ -258,11 +266,15 @@
 }
 
 :root[data-theme="light"] .school-saber-grip {
-  order: -1;
   display: flex;
+  min-width: 0;
   width: auto;
   align-items: center;
   gap: 6px;
+}
+
+:root[data-theme="light"] .school-saber-inlay {
+  display: contents;
 }
 
 :root[data-theme="light"] .school-saber-grip > svg:first-child,
@@ -270,12 +282,10 @@
   display: none;
 }
 
-:root[data-theme="light"] .school-saber-wrench {
-  position: static;
+:root[data-theme="light"] .school-saber.is-bar .school-saber-wrench {
   display: block;
   width: 16px;
   height: 16px;
-  transform: none;
   fill: none;
   stroke: currentColor;
   stroke-linejoin: round;
@@ -290,9 +300,9 @@
   background: var(--saber-dot);
 }
 
-:root[data-theme="light"] .school-saber-price {
-  padding: 0;
-  border: 0;
+:root[data-theme="light"] .school-saber-price small {
+  display: block;
+  font-size: 11px;
 }
 
 :root[data-theme="light"] .school-saber-blade-button {

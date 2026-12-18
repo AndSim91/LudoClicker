@@ -55,17 +55,17 @@ describe("SchoolSaber", () => {
     expect(width(3)).toBeCloseTo((1 / 31) * 100);
   });
 
-  it("shows the exact price separately from the clickable grip and the blade", () => {
-    const props = propsFor(equipment({ damagedSwords: 7, wear: 75 }), 2_000);
+  it("shows the exact repair price inside the clickable grip and keeps the blade independent", () => {
+    const props = propsFor(equipment({ totalSwords: 17, availableSwords: 11, damagedSwords: 6, wear: 41 }), 2_000);
     const open = vi.fn();
     const { container } = render(<SchoolSaber {...props} bladeButton={{ onClick: open }} />);
     const grip = container.querySelector(".school-saber-grip")!;
-    expect(grip).not.toHaveTextContent("€");
-    expect(container.querySelector(".school-saber-price")?.textContent).toContain(formatWholeCurrency(1_900));
+    const price = grip.querySelector(".school-saber-price")!;
+    expect(price.textContent).toContain(formatWholeCurrency(1_582));
     fireEvent.click(container.querySelector(".school-saber-blade")!);
     expect(open).toHaveBeenCalledOnce();
     expect(props.onRepair).not.toHaveBeenCalled();
-    fireEvent.click(grip);
+    fireEvent.click(price);
     expect(props.onRepair).toHaveBeenCalledOnce();
   });
 });
