@@ -101,12 +101,17 @@ describe("Lettore musicale", () => {
     player.toggle();
     player.togglePreview(tracks[1]);
     expect(played[1].volume).toBe(.31);
+    played[1].currentTime = 7;
+    played[1].dispatchEvent(new Event("timeupdate"));
+    expect(player.getSnapshot().preview).toEqual({ track: tracks[1], elapsed: 7 });
     vi.advanceTimersByTime(7000);
     player.togglePreview(tracks[2]);
+    played[1].dispatchEvent(new Event("timeupdate"));
+    expect(player.getSnapshot().preview).toEqual({ track: tracks[2], elapsed: 0 });
     vi.advanceTimersByTime(14999);
-    expect(player.getSnapshot().previewId).toBe(ids[2]);
+    expect(player.getSnapshot().preview?.track.id).toBe(ids[2]);
     vi.advanceTimersByTime(1);
-    expect(player.getSnapshot().previewId).toBeUndefined();
+    expect(player.getSnapshot().preview).toBeUndefined();
     expect(played[3]).toBe(played[0]);
     player.toggle();
     player.togglePreview(tracks[3]);
@@ -124,7 +129,7 @@ describe("Lettore musicale", () => {
     player.togglePreview(tracks[1]);
     player.pause();
     vi.advanceTimersByTime(15_000);
-    expect(player.getSnapshot()).toMatchObject({ playing: false, previewId: undefined, elapsed: 12.3 });
+    expect(player.getSnapshot()).toMatchObject({ playing: false, preview: undefined, elapsed: 12.3 });
     expect(played).toHaveLength(2);
     player.toggle();
     expect(played[2]).toBe(played[0]);

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Check, LockKeyhole } from "lucide-react";
+import { ProgressBar } from "../../components/common/ProgressBar";
 import type { AlbumOffer } from "../../game/musicShop";
 
 export function AlbumShelf({ offers, selected, onSelect }: {
@@ -49,9 +50,9 @@ export function AlbumShelf({ offers, selected, onSelect }: {
           <span>{album.artist}</span>
           {!count || missing.length ? <span>{progress}</span> :
             <span className="music-complete">
-              <b><Check aria-hidden="true" /> Album completo</b>
-              <span>({count}/{count})</span>
+              <Check aria-hidden="true" /> Album completo <span>{count}/{count}</span>
             </span>}
+          {count > 0 && <ProgressBar className="music-collection-progress" value={available.length} max={count} ariaHidden />}
         </span>}
       </button>;
     })}

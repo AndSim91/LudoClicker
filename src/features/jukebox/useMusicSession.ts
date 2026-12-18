@@ -11,8 +11,8 @@ interface SessionOptions {
 
 export function useMusicSession(player: MusicPlayer, { darkMode, blocked, audible, remember }: SessionOptions) {
   const pending = useSyncExternalStore(player.subscribe, () => {
-    const { previewId, resumePending } = player.getSnapshot();
-    return previewId ? false : resumePending;
+    const { preview, resumePending } = player.getSnapshot();
+    return preview ? false : resumePending;
   });
 
   useLayoutEffect(() => {

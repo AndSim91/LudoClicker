@@ -44,6 +44,16 @@
 .mini-player-progress { --progress-transition-duration: .25s; background: rgb(255 255 255 / 22%); }
 :root[data-theme="dark"] .mini-player-progress { background: #186187; }
 .mini-player-progress > span { background: var(--onde-wave, white); }
+.mini-preview-title {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mini-preview-title > span { color: var(--mini-accent); font-weight: 600; }
+.mini-preview-title strong { flex: 1; min-width: 0; }
+.mini-preview-title + .mini-player-progress { margin-top: 3px; }
 .mini-player-seek { display: block; position: relative; margin-top: 3px; }
 .mini-player-seek:has(input:is(:hover, :active, :focus-visible)) .mini-player-progress {
   --progress-transition-duration: 0s;
@@ -129,14 +139,19 @@
 }
 
 /* La larghezza effettiva dipende anche da velocità, follower e mese. */
+@container musicbar (max-width: 268px) {
+  .mini-preview-title > span { display: none; }
+}
 @container musicbar (max-width: 212px) {
-  .jukebox-bar:has(.mini-player) { width: auto; }
-  .mini-player[data-ready="false"] .mini-player-track { display: none; }
+  .jukebox-bar:has(.mini-player[data-preview="false"]) { width: auto; }
+  .mini-player[data-ready="false"][data-preview="false"] .mini-player-track,
+  .mini-preview-title time { display: none; }
 }
 @container musicbar (max-width: 147px) {
   .mini-player .mini-player-volume { display: none; }
 }
 @container musicbar (max-width: 119px) {
+  .jukebox-bar:has(.mini-player) { width: auto; }
   .mini-player .mini-player-previous, .mini-player-track { display: none; }
 }
 @container musicbar (max-width: 91px) {

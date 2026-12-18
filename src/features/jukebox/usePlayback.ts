@@ -30,5 +30,5 @@ export function usePlayback() {
   const { order, index, repeat } = playback.queue;
   const current = library.find((entry) => entry.id === order[index]);
   const canSkipNext = index < order.length - 1 || repeat === "all";
-  return { ...music, ...playback, current, canSkipNext };
+  return { ...music, ...playback, previewId: playback.preview?.track.id, current, canSkipNext };
 }

@@ -104,7 +104,16 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   expect(song.currentTime).toBe(23);
   click("Anteprima di 15 secondi · Brano C");
   expect(screen.getByRole("button", { name: "Ferma anteprima · Brano C" })).toBeVisible();
-  const preview = within(screen.getByRole("group", { name: "Lettore rapido · Anteprima" }));
+  const preview = within(screen.getByRole("group", { name: "Lettore rapido · Anteprima · Brano C" }));
+  const progress = preview.getByRole("progressbar", { name: "Avanzamento anteprima" });
+  expect(preview.getByText("Brano C")).toBeVisible();
+  expect(progress).toHaveAttribute("aria-valuemax", "15");
+  expect(progress).toHaveAttribute("aria-valuenow", "0");
+  const sample = play.mock.contexts[2] as HTMLMediaElement;
+  sample.currentTime = 6.5;
+  fireEvent.timeUpdate(sample);
+  expect(progress).toHaveAttribute("aria-valuenow", "6.5");
+  expect(preview.getByText("0:09")).toBeVisible();
   expect(save).toHaveBeenLastCalledWith(expect.objectContaining({
     playing: true, elapsed: 23, queue: expect.objectContaining({ order: ["secondo:b"] }),
   }));
@@ -112,6 +121,7 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   expect(preview.queryByRole("slider")).toBeNull();
   expect(preview.queryByRole("button", { name: "Brano successivo" })).toBeNull();
   act(() => { vi.advanceTimersByTime(15_000); });
+  expect(progress).not.toBeInTheDocument();
   expect(screen.getByRole("group", { name: "Lettore rapido · Brano B" })).toBeVisible();
   expect(play.mock.contexts[3]).toBe(song);
   expect(buy).not.toHaveBeenCalled();

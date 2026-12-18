@@ -4,6 +4,7 @@ import { musicTime, type Track } from "../../content/musicCatalog";
 import type { AlbumOffer } from "../../game/musicShop";
 import { formatStat } from "../../shared/formatters";
 import { AlbumShelf } from "./AlbumShelf";
+import { PREVIEW_SECONDS } from "./musicPlayer";
 import { usePlayback } from "./usePlayback";
 import "../../styles/music-shop.css";
 
@@ -23,7 +24,7 @@ export function MusicShopControls() {
       style={{ "--progress": output.volume + "%" } as CSSProperties}
       onChange={(event) => output.changeVolume(event.currentTarget.valueAsNumber)} />
     <span>{output.volume}%</span>
-    <span>{previewId ? "Anteprima in corso" : "Anteprime di 15 s"}</span>
+    <span>{previewId ? "Anteprima in corso" : `Anteprime di ${PREVIEW_SECONDS} s`}</span>
   </div>;
 }
 
@@ -36,7 +37,7 @@ function TrackRow({ track, index, offer, onBuy, funds }: Props & {
   const selected = !previewId && current?.id === track.id;
   const active = selected && playing;
   const resume = selected && !playing && elapsed > 0;
-  const action = !owned ? (preview ? "Ferma anteprima" : "Anteprima di 15 secondi")
+  const action = !owned ? (preview ? "Ferma anteprima" : `Anteprima di ${PREVIEW_SECONDS} secondi`)
     : active ? "Pausa" : resume ? "Riprendi" : "Riproduci";
   const { price } = track;
   return <li className="music-song" data-active={preview || active}>
@@ -81,7 +82,7 @@ export function MusicShop({ funds, onBuy }: Props) {
         <div className="music-heading">
           <div>
             <h2 id="music-title">{album.shortTitle ?? album.title}</h2>
-            <span>{album.artist}</span>
+            <span>{album.artist} · {album.tracks.length === 1 ? "1 brano" : `${album.tracks.length} brani`}</span>
           </div>
           {remaining > 0 && <button type="button" className="music-purchase" disabled={funds < remaining}
             title={funds < remaining ? `Mancano ${formatStat(remaining - funds)} €` : "Acquista tutti i brani che mancano in libreria"}

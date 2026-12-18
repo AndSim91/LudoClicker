@@ -3,10 +3,12 @@ import type { MusicQueue, MusicSession } from "../../game/musicSession";
 import { applyVolume } from "./musicOutput";
 import { nextSong, readQueue, refreshQueue, saveQueue, startList, toggleShuffle } from "./musicQueue";
 
+export const PREVIEW_SECONDS = 15;
+
 interface Playback extends MusicSession {
   resumePending: false | "restore" | "gesture" | "outlook";
   duration: number;
-  previewId?: string;
+  preview?: { track: Track; elapsed: number };
   error?: string;
 }
 
@@ -57,7 +59,7 @@ export class MusicPlayer {
       this.update({ playing: false, resumePending: false, elapsed: 0, duration: 0 });
     }
     this.update({ queue });
-    const previewId = this.snapshot.previewId;
+    const previewId = this.snapshot.preview?.track.id;
     if (previewId && library.some((track) => track.id === previewId)) this.stopPreview();
   }
 
@@ -198,13 +200,13 @@ export class MusicPlayer {
 
   togglePreview(track: Track) {
     if (this.suspended) return;
-    if (this.snapshot.previewId === track.id) return this.stopPreview();
+    if (this.snapshot.preview?.track.id === track.id) return this.stopPreview();
     this.stopPreview(false);
     const audio = new Audio(track.src);
     this.preview = audio;
     this.main?.pause();
     applyVolume(audio, this.volume);
-    this.update({ previewId: track.id, error: undefined });
+    this.update({ preview: { track, elapsed: 0 }, error: undefined });
     const finish = () => { if (this.preview === audio) this.stopPreview(); };
     const fail = () => {
       if (this.preview !== audio) return;
@@ -213,8 +215,12 @@ export class MusicPlayer {
     };
     audio.onended = finish;
     audio.onerror = fail;
-    audio.ontimeupdate = () => { if (audio.currentTime >= 15) finish(); };
-    this.previewTimer = window.setTimeout(finish, 15_000);
+    audio.ontimeupdate = () => {
+      if (this.preview !== audio) return;
+      if (audio.currentTime >= PREVIEW_SECONDS) return finish();
+      this.update({ preview: { track, elapsed: audio.currentTime } });
+    };
+    this.previewTimer = window.setTimeout(finish, PREVIEW_SECONDS * 1000);
     void audio.play().catch(fail);
   }
 
@@ -223,7 +229,7 @@ export class MusicPlayer {
     window.clearTimeout(this.previewTimer);
     this.preview.pause();
     this.preview = undefined;
-    this.update({ previewId: undefined });
+    this.update({ preview: undefined });
     if (resume && this.snapshot.playing) this.playMain();
   }
 
