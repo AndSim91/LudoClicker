@@ -1,4 +1,8 @@
-import { useMemo, useRef, useState } from "react";
+import type { ApplyAppearance } from "../../game/athleteAppearance";
+import { getContactsById, getCollaboratorsByContactId } from "../../game/runtimeIndexes";
+import { MemberPortrait } from "../people/MemberPortrait";
+import { memberProfile } from "../people/memberProfile";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { TableSortResetButton } from "../../components/common/TableSortResetButton";
@@ -28,13 +32,14 @@ const CHRONICLES_DEFAULT_SORT: ChroniclesSort = {
   direction: "descending",
 };
 
-function Athlete({ athlete, best }: {
+function Athlete({ athlete, best, portrait }: {
+  portrait?: ReactNode;
   athlete: Challenger;
   best?: Record<ChroniclesSort["key"], number>;
 }) {
   return (
     <>
-      <strong className={`rarity-name rarity-${athlete.rarity}`}>{athlete.name}</strong>
+      <strong className={`rarity-name rarity-${athlete.rarity}`}>{portrait}{athlete.name}</strong>
       {CHRONICLES_SORT_KEYS.map((key) => {
         const leader = athlete.visible && best?.[key] === Math.round(athlete[key]);
         return (
@@ -201,10 +206,11 @@ function ChroniclesRoster({ athletes, selectedIds, hiddenHint, onToggle }: {
 }
 
 export function ChroniclesView({
-  state: override, selectedIds, onSelect, previousResult, onStartTournament,
+  state: override, selectedIds, onSelect, previousResult, onStartTournament, onApplyAppearance,
 }: OpenTeamDraft & {
   state?: GameState;
   previousResult?: TournamentResult;
+  onApplyAppearance?: ApplyAppearance;
   onStartTournament: (ids: string[]) => void;
 }) {
   const state = useGameStateSlices(
@@ -216,6 +222,13 @@ export function ChroniclesView({
   const { athletes, byId, team: selected, activeIds, toggle } = useOpenTeam(
     state, { selectedIds, onSelect }, teamSize,
   );
+  const contacts = getContactsById(state.contacts);
+  const staff = getCollaboratorsByContactId(state.collaborators);
+  const lineup = selected.map(athlete => {
+    const contact = contacts.get(athlete.id)!;
+    const student = staff.get(athlete.id) ?? contact;
+    return { athlete, contact, student, profile: memberProfile(contact, student) };
+  });
   if (keys && selected.length) {
     preload("/assets/chronicles/celestial-hall.webp", { as: "image" });
     preload("/assets/chronicles/celestial-floor.webp", { as: "image" });
@@ -233,7 +246,7 @@ export function ChroniclesView({
   return (
     <div className="chronicles-lobby">
       <header className="chronicles-banner">
-        <ChroniclesGate count={selected.length} />
+        <ChroniclesGate team={lineup.map(slot => slot.profile)} />
         <span className="chronicles-key-emblem"><ChroniclesKeyIcon /></span>
         <div>
           <h2>Chronicles of Ludosport</h2>
@@ -272,9 +285,10 @@ export function ChroniclesView({
             <span>Atleta</span><span data-discipline="arena">Arena</span><span data-discipline="style">Stile</span>
           </div>
           <ol>
-            {selected.map((person) => (
+            {lineup.map(({ athlete: person, contact, student }) => (
               <li key={person.id}>
-                <Athlete athlete={person} best={best} />
+                <Athlete athlete={person} best={best}
+                  portrait={<MemberPortrait contact={contact} student={student} onApply={onApplyAppearance} />} />
                 <button type="button" aria-label={`Rimuovi ${person.name}`} onClick={() => toggle(person.id)}>×</button>
               </li>
             ))}

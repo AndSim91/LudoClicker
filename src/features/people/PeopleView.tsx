@@ -1,3 +1,4 @@
+import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { useMemo } from "react";
 import { Icon } from "../../components/common/Icon";
 import { getGroupedMemberCount } from "../../game/memberGroups";
@@ -29,6 +30,7 @@ export function PeopleView({
   onToggleAutomaticTeaching,
   onQuickTeacherTraining,
   onToggleFavorite,
+  onApplyAppearance,
   onCancelEnrollment,
   onBookTechnicianCourse,
   onIncrementCollaboratorAssignment,
@@ -47,6 +49,7 @@ export function PeopleView({
   ) => void;
   onToggleAutomaticTeaching?: (enabled: boolean) => void;
   onQuickTeacherTraining?: (kind: "instructor" | "technician", max?: boolean) => void;
+  onApplyAppearance?: ApplyAppearance;
   onToggleFavorite?: (contactId: string) => void;
   onCancelEnrollment?: (contactId: string) => void;
   onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
@@ -179,6 +182,7 @@ export function PeopleView({
           collaboratorsByContactId={collaboratorsByContactId}
           collaboratorsById={collaboratorsById}
           onStartTraining={onStartTraining}
+          onApplyAppearance={onApplyAppearance}
           onToggleFavorite={onToggleFavorite ?? ignoreFavoriteToggle}
           onCancelEnrollment={onCancelEnrollment ?? ignoreFavoriteToggle}
         />

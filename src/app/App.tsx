@@ -1,3 +1,4 @@
+import type { ApplyAppearance } from "../game/athleteAppearance";
 import {
   lazy,
   memo,
@@ -623,6 +624,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     (contactId: string) => dispatch({ type: "TOGGLE_MEMBER_FAVORITE", contactId }),
     [dispatch],
   );
+  const setMemberAppearance = useCallback<ApplyAppearance>(
+    (contactId, appearance) => dispatch({ type: "SET_MEMBER_APPEARANCE", contactId, appearance }),
+    [dispatch],
+  );
   const cancelMemberEnrollment = useCallback(
     (contactId: string) => dispatch({ type: "CANCEL_MEMBER_ENROLLMENT", contactId }),
     [dispatch],
@@ -880,6 +885,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onQuickTeacherTraining={startQuickTeacherTraining}
               onToggleAutomaticTeaching={setAutomaticTeaching}
               onToggleFavorite={toggleMemberFavorite}
+              onApplyAppearance={setMemberAppearance}
               onCancelEnrollment={cancelMemberEnrollment}
               onOpenAnnualReport={openAnnualReport}
             />
@@ -895,6 +901,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onOpenAthletes={openMembers}
               onAssignCollaborator={assignCollaborator}
               onStartChronicles={startChronicles}
+              onApplyAppearance={setMemberAppearance}
               onPlayChroniclesHand={playChroniclesHand}
               onOrganizeReptile={organizeReptile}
               onCancelReptile={cancelReptile}

@@ -1,3 +1,4 @@
+import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { TabButton } from "../../components/common/TabButton";
@@ -88,6 +89,7 @@ export function TournamentsView({
   gameSpeed = 1,
   onOpenAthletes = () => undefined,
   onAssignCollaborator,
+  onApplyAppearance,
   onStartChronicles = () => undefined,
   focusCthulhu,
   onChallengeCthulhu,
@@ -111,6 +113,7 @@ export function TournamentsView({
   gameSpeed?: number;
   onOpenAthletes?: () => void;
   onAssignCollaborator?: AssignReptileStaff;
+  onApplyAppearance?: ApplyAppearance;
   onStartChronicles?: (contactIds: string[]) => void;
   focusCthulhu?: boolean;
   onChallengeCthulhu?: (contactIds: string[]) => void;
@@ -338,6 +341,7 @@ export function TournamentsView({
               selectedIds={chroniclesTeam}
               onSelect={setChroniclesTeam}
               previousResult={latestChroniclesResult}
+              onApplyAppearance={onApplyAppearance}
               onStartTournament={startChronicles}
             />
           )}

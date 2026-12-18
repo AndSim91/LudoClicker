@@ -1,3 +1,5 @@
+import type { ApplyAppearance } from "../../game/athleteAppearance";
+import { MemberPortrait } from "./MemberPortrait";
 import { getFormBonusMultiplier } from "../../game/reputation";
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
@@ -260,6 +262,7 @@ export function MemberList({
   collaboratorsById,
   onStartTraining,
   onToggleFavorite,
+  onApplyAppearance,
   onCancelEnrollment,
 }: {
   state?: GameState;
@@ -270,6 +273,7 @@ export function MemberList({
     formId: FormId,
     mode?: FormTrainingStartMode,
   ) => void;
+  onApplyAppearance?: ApplyAppearance;
   onToggleFavorite: (contactId: string) => void;
   onCancelEnrollment: (contactId: string) => void;
 }) {
@@ -637,6 +641,9 @@ export function MemberList({
         const memberStudent = presentation.student;
         const memberForms = memberStudent.forms;
         const preparation = presentation.preparation;
+        const portrait = contact.favorite && onApplyAppearance
+          ? <MemberPortrait contact={contact} student={memberStudent} onApply={onApplyAppearance} />
+          : null;
         const favoriteButton = (
           <button
             type="button"
@@ -703,6 +710,7 @@ export function MemberList({
               permanence={permanence}
               preparation={preparation}
               hiddenStatsHint={getHiddenStatsHint(sortContext.statsTier)}
+              portrait={portrait}
               favoriteButton={favoriteButton}
               cancelButton={cancelButton}
               training={training}
@@ -716,6 +724,7 @@ export function MemberList({
           >
             <div className="member-name" data-label="Nome">
               {favoriteButton}
+              {portrait}
               <span className="member-identity">
                 <PersonName
                   displayName={`${contact.firstName} ${contact.lastName}`}

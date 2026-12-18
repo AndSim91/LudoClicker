@@ -28,20 +28,43 @@
 .chronicles-banner :is(.chronicles-gate, strong svg) { display: none; }
 .chronicles-key-emblem { display: grid; flex-shrink: 0; place-items: center; }
 
-.chronicles-gate g {
-  color: #8096b0;
-  opacity: .48;
-}
 
-.chronicles-gate .is-present {
-  color: #ffe294;
-  opacity: 1;
-  filter: drop-shadow(0 0 4px #ffae46);
+.chronicles-gate {
+  --kit-light: #c3dfff;
+  --kit-edge: #8799a6;
+  flex: 0 0 62%;
+  width: 62%;
+  height: auto;
+  margin-left: -1%;
+  order: 1;
+  mask-image: linear-gradient(90deg, transparent, black 7%);
 }
+.convocation-door { transform-origin: 0 0; }
+.convocation-hall[data-open="true"] .convocation-door {
+  transform: perspective(520px) rotateY(-89.5deg);
+  filter: brightness(.5);
+}
+.convocation-hall[data-open="true"] .convocation-seal,
+.convocation-hall[data-open="false"] .convocation-threshold { opacity: 0; }
+.chronicles-gate .sport-glow, .convocation-star { filter: drop-shadow(0 0 2px currentColor); }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .chronicles-gate g { transition: color .25s, opacity .25s; }
+  :root:not(.reduce-motion) .convocation-door { transition: transform .38s, filter .38s; }
+  :root:not(.reduce-motion) [data-open="true"] .convocation-door { transition-duration: 1.02s; }
+  :root:not(.reduce-motion) .convocation-seal { transition: opacity .24s; }
+  :root:not(.reduce-motion) .convocation-threshold { transition: opacity .42s; }
+  :root:not(.reduce-motion) [data-open="true"] .convocation-threshold { transition-delay: .32s; }
+  :root:not(.reduce-motion) .chronicles-gate .sport-light > g {
+    animation: convocation-breathe 2.4s ease-in-out infinite alternate;
+  }
+  :root:not(.reduce-motion) .chronicles-gate .is-present:nth-child(odd) .sport-light > g { animation-delay: -1.6s; }
+  :root:not(.reduce-motion) .convocation-star,
+  :root:not(.reduce-motion) .convocation-dial { animation: convocation-glint 2.8s ease-in-out infinite alternate; }
+  :root:not(.reduce-motion) .convocation-dust { animation: convocation-dust 8s ease-in-out infinite alternate; }
 }
+@keyframes convocation-breathe { from { transform: rotate(-1.25deg); } to { transform: rotate(1.25deg); } }
+@keyframes convocation-glint { to { opacity: .67; } }
+@keyframes convocation-dust { to { transform: translateY(-42px); opacity: .42; } }
 
 :is(.chronicles-duel, .chronicles-recap) [data-outcome="player"] { --outcome: #91e8b3; }
 :is(.chronicles-duel, .chronicles-recap) [data-outcome="legendary"] { --outcome: #ffb59f; }
@@ -49,23 +72,14 @@
 :root[data-theme="dark"] .chronicles-banner {
   overflow: hidden;
   min-height: 166px;
-  padding: 18px 26px;
+  padding: 0;
   border: 1px solid #aa874f;
   border-radius: var(--radius-md);
   color: #f5f8ff;
   background: linear-gradient(110deg, #0c2647, #07142d 53%);
 }
 
-:root[data-theme="dark"] .chronicles-banner .chronicles-gate {
-  display: block;
-  position: absolute;
-  width: min(52%, 612px);
-  height: 100%;
-  right: 0;
-  bottom: 0;
-  mask-image: linear-gradient(90deg, transparent, black 23%);
-}
-
+:root[data-theme="dark"] .chronicles-banner .chronicles-gate { display: block; }
 :root[data-theme="dark"] .chronicles-key-emblem { display: none; }
 
 :root[data-theme="dark"] .chronicles-banner > div {
@@ -73,7 +87,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: min(52%, 530px);
+  width: 39%;
+  padding: 18px 0 18px 22px;
   text-shadow: 0 1px 5px #031022;
 }
 
@@ -92,7 +107,7 @@
 
 :root[data-theme="dark"] .chronicles-banner h2 {
   margin: 5px 0 7px;
-  font: 600 clamp(24px, 3cqi, 38px)/1.12 Georgia, serif;
+  font: 600 clamp(21px, 2.7cqi, 38px)/1.12 Georgia, serif;
   color: #ffedc5;
 }
 
@@ -114,6 +129,13 @@
 .chronicles-roster-head button.is-active i { font-weight: 900; }
 .chronicles-roster-head button:hover { text-decoration: underline; }
 .chronicles-star { margin-right: 3px; }
+
+.chronicles-selected .rarity-name {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  align-items: center;
+}
 
 .chronicles-selected .chronicles-vacancy {
   border-top-style: dashed;
@@ -158,24 +180,16 @@
   background: #ffe8ac;
 }
 
-@container (min-width: 641px) and (max-width: 1040px) {
-  :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
-    width: 51%;
-  }
-}
-
-@container (max-width: 640px) {
+@container (max-width: 700px) {
   :root[data-theme="dark"] .chronicles-banner {
     flex-direction: column-reverse;
-    padding: 0;
     background: #07142d;
   }
 
   :root[data-theme="dark"] .chronicles-banner .chronicles-gate {
-    position: static;
-    width: auto;
-    max-width: none;
-    height: clamp(95px, 30cqi, 140px);
+    flex: none;
+    width: 100%;
+    margin: 0;
     mask-image: none;
   }
 
