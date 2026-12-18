@@ -1,10 +1,15 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { HarborLights, HarborStars } from "./HarborLights";
+import { HARBOR } from "./harborGeometry";
 import { HarborWater } from "./HarborWater";
 import { LanternaMark } from "./LanternaMark";
 import "./genoaHarbor.css";
 
-type Props = ComponentPropsWithoutRef<"svg"> & { animated?: boolean };
+type Props = ComponentPropsWithoutRef<"svg"> & {
+  animated?: boolean;
+  /** Le scene con cielo e fascio sincronizzati alla propria animazione li disegnano a parte. */
+  lights?: boolean;
+};
 const panorama = "/assets/genova-notte.webp";
 
 function BigoLift() {
@@ -23,13 +28,13 @@ function BigoLift() {
 
 /** Panorama 16:9 per sfondi HTML e scene SVG. Gli oggetti della scena ospite
  * usano lo stesso spazio 1440 × 810. Inquadratura e transizioni restano al chiamante. */
-export function GenoaHarbor({ animated = true, className = "", children, ...props }: Props) {
+export function GenoaHarbor({ animated = true, lights = true, className = "", children, ...props }: Props) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax meet"
+    <svg aria-hidden="true" viewBox={`0 0 ${HARBOR.width} ${HARBOR.height}`} preserveAspectRatio="xMidYMax meet"
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
-      <image href={panorama} width="1440" height="810" />
+      <image href={panorama} width={HARBOR.width} height={HARBOR.height} />
       <LanternaMark />
-      <HarborLights />
+      {lights && <HarborLights />}
       <BigoLift />
       <HarborWater />
       {children}

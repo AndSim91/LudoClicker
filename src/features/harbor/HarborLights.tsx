@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { HARBOR } from "./harborGeometry";
 
 const beams = "M0 -6L-714 -55V124L0 6Z";
 const flare = "M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12Z";
@@ -55,7 +56,7 @@ export function HarborLights() {
         </linearGradient>
         <Glow id={glow} />
       </defs>
-      <g transform="translate(1239 193)">
+      <g transform={`translate(${HARBOR.lamp.x} ${HARBOR.lamp.y})`}>
         <g className="genoa-beam" fill={`url(#${beam})`}>
           <path d={beams} /><path d={beams} transform="scale(1 .52)" opacity=".37" />
         </g>

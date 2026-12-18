@@ -1,16 +1,25 @@
+import { GenoaHarbor } from "../../harbor/GenoaHarbor";
+import { HARBOR } from "../../harbor/harborGeometry";
 import { ease, phase, pulse } from "../../people/sceneMotion";
 import { bell, camera, light, points, sparks } from "./sequence";
 
-// L'origine della scia segue la posizione della lampada nell'immagine del porto.
+// La regia mantiene le coordinate originali. Allineiamo il panorama alla
+// lampada, così il fascio e la cometa conservano la stessa traiettoria.
+const anchor = { x: 1441, y: 466 };
+const portScale = 1672 / HARBOR.width;
+const port = (
+  <g transform={`translate(${anchor.x} ${anchor.y}) scale(${portScale}) translate(${-HARBOR.lamp.x} ${-HARBOR.lamp.y})`}
+    mask="url(#fn-port)">
+    <GenoaHarbor width={HARBOR.width} height={HARBOR.height} lights={false} />
+  </g>
+);
+
 function harbor(time: number) {
   const scale = 1355 * (1 + .083 * ease(0, 2.94, time)) / 1672;
   const x = 650 - 1672 * scale * .503 - 33 * ease(0, 1.58, time);
   const y = 375 - 941 * scale * .495 + 777 * camera(time);
   return { x, y, scale };
 }
-
-const quays = [134, 191, 254, 278, 316, 405, 463, 528, 668, 705, 826, 1008, 1114, 1214, 1295, 1376, 1428, 1520];
-const ripples = Array.from({ length: 14 }, (_, j) => `M${6 * Math.sin(j * 3) - j} ${12 + j * 9}h${6 + j * 1.25}`).join("");
 
 export function Lanterna({ time }: { time: number }) {
   if (time >= 2.56) return null;
@@ -28,10 +37,10 @@ export function Lanterna({ time }: { time: number }) {
           <stop stopColor="white" stopOpacity="0" /><stop offset=".1" stopColor="white" stopOpacity=".9" />
           <stop offset=".25" stopColor="white" />
         </linearGradient>
-        <mask id="fn-port"><rect width="1672" height="941" fill="url(#fn-horizon)" /></mask>
+        <mask id="fn-port"><rect width={HARBOR.width} height={HARBOR.height} fill="url(#fn-horizon)" /></mask>
       </defs>
-      <image href="/assets/porto-genova.webp" width="1672" height="941" mask="url(#fn-port)" />
-      <g transform="translate(1441 466)">
+      {port}
+      <g transform={`translate(${anchor.x} ${anchor.y})`}>
         <g transform={`rotate(${turn})`} fill="url(#fn-beam)">
           <path d="M-2 3L-1220 151V-174L0 -2Z" />
           <path opacity=".5" d="M0 0L-1070 24V-41Z" />
@@ -43,13 +52,6 @@ export function Lanterna({ time }: { time: number }) {
           <use href="#fn-pin" transform={`scale(${16 + s * 25})`} fill="#fff9e7" />
         </g>
       </g>
-      {quays.map((xx, i) => (
-        <g key={xx} transform={`translate(${xx + 4 * Math.sin(i + time * 2)} ${748 + 5 * Math.sin(i * 3 + time)})`}
-          opacity={.35 + .23 * Math.cos(time * 4 + i * 6)}>
-          <ellipse rx="23" ry="11" fill={light.gold} />
-          <path d={ripples} stroke={i % 4 ? "#ffbb58" : "#73dcff"} strokeWidth="2" />
-        </g>
-      ))}
     </g>
   );
 }
@@ -62,7 +64,7 @@ function curve(p: number, a: Point, b: Point, c: Point, d: Point) {
 }
 
 const start = harbor(.82);
-const lamp = { x: start.x + 1441 * start.scale, y: start.y + 466 * start.scale };
+const lamp = { x: start.x + anchor.x * start.scale, y: start.y + anchor.y * start.scale };
 const bend = { x: 462, y: 191 };
 function flight(time: number, pan: number) {
   const p = phase(.82, 2.58, time);

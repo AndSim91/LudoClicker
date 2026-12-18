@@ -35,6 +35,9 @@ it("porta in scena il passaggio reale dalla sesta sede alla settima e conserva l
   });
   const { container } = render(<MomentLayer momentKey={state.moments.queue[0]} state={state} onDismiss={vi.fn()} />);
   const scene = container.querySelector(".fn-scene")!;
+  expect(scene.querySelector(".genoa-harbor image")).toHaveAttribute("href", "/assets/genova-notte.webp");
+  expect(scene.querySelector(".genoa-beam")).toBeNull();
+  expect(scene.querySelector("#fn-beam")).not.toBeNull();
   expect(scene.querySelector(".fn-previous")).toHaveTextContent("Trieste12.345 di FamaOrdine dei Venti");
   expect(scene.querySelector(".fn-next")).toHaveTextContent("MessinaScuola dello Stretto");
   expect(scene.querySelectorAll(".moment-star")).toHaveLength(13);
@@ -52,7 +55,9 @@ it("nella replica dell'undicesima sede mostra le 25 stelle prima dello stemma, p
   const dismiss = vi.fn();
   const { container } = render(<MomentLayer content={describeFoundation(state, 11)} state={state} onDismiss={dismiss} />);
   const scene = container.querySelector(".fn-scene")!;
+  expect(scene.querySelector(".genoa-harbor")).not.toBeNull();
   act(() => { vi.advanceTimersByTime(5_000); });
+  expect(scene.querySelector(".genoa-harbor")).toBeNull();
   expect(scene.querySelector(".fn-previous")).toHaveTextContent("Città 101.000 di FamaScuola 10");
   expect(scene.querySelector(".fn-next")).toHaveTextContent("Città 11Scuola 11");
   expect(scene).not.toHaveTextContent("Trieste");
