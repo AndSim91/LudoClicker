@@ -4,7 +4,7 @@ import type { TournamentResult } from "../../game/types";
 import { formatCurrency, formatVote } from "../../shared/formatters";
 import { TournamentParticipantIdentity } from "./TournamentAthleteIdentity";
 import { participantName } from "./tournamentPresentation";
-import { qualificationDestination, summarizeTournament, type OwnedBest } from "./tournamentRecap";
+import { noTournamentRewardText, qualificationDestination, summarizeTournament, type OwnedBest } from "./tournamentRecap";
 
 const MAX_QUALIFIER_PILLS = 4;
 
@@ -85,7 +85,7 @@ export function TournamentRecapPanel({
             {summary.euros > 0 || summary.followers > 0
               ? [summary.euros > 0 ? `+${formatCurrency(summary.euros)}` : "", summary.followers > 0 ? `+${summary.followers} follower` : ""]
                   .filter(Boolean).join(" · ")
-              : "Nessun premio"}
+              : noTournamentRewardText(result.level)}
           </dd>
         </div>
       </dl>

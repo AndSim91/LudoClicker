@@ -22,6 +22,7 @@ import {
 } from "./ChroniclesTournamentLoading";
 import { TournamentOverview } from "./TournamentOverview";
 import { TournamentResults } from "./TournamentResults";
+import { isGameAreaUnlocked } from "../../game/progression";
 import type { TournamentTab } from "./tournamentPresentation";
 import { ReptileView } from "./ReptileView";
 import type { AssignReptileStaff } from "./ReptileAssignment";
@@ -241,7 +242,9 @@ export function TournamentsView({
         <Icon name="trophy" className="page-header-icon" aria-hidden="true" />
         <div>
           <h1>Tornei</h1>
-          <p>Segui la stagione, prepara la squadra, conquista la Champion’s Arena</p>
+          <p>{isGameAreaUnlocked("network", state)
+            ? "Segui la stagione, prepara la squadra, conquista la Champion’s Arena"
+            : "Vinci l’Accademico o il Nazionale in Arena o Stile per aprire il Network."}</p>
         </div>
       </header>
       <div className="people-tabs tournament-tabs" role="tablist" aria-label="Sezioni tornei" inert={chroniclesLoading}>

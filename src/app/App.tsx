@@ -479,11 +479,20 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     [dispatch, getGameNow],
   );
 
+  const openComposer = useCallback(() => {
+    setShowMailList(false);
+    setView("mail");
+    setMailFolder("inbox");
+    setSelectedMessageId(null);
+    // Let the draft mount before returning keyboard input to it.
+    requestAnimationFrame(() => composerBody.current?.focus({ preventScroll: true }));
+  }, []);
   const selectMessage = useCallback((messageId: string | null, options?: { keepListOpen: boolean }) => {
+    if (messageId === null && !options?.keepListOpen) return openComposer();
     if (!options?.keepListOpen) setShowMailList(false);
     if (messageId && !getGymMail(messageId)) dispatch({ type: "MARK_MESSAGE_READ", messageId });
     setSelectedMessageId(messageId);
-  }, [dispatch]);
+  }, [dispatch, openComposer]);
   const selectSentEmail = useCallback((id: string) => {
     setSelectedSentEmailId(id);
     setShowMailList(false);
@@ -492,14 +501,6 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     setMailFolder(folder);
     setSelectedMessageId(null);
     setSelectedSentEmailId(null);
-  }, []);
-  const openComposer = useCallback(() => {
-    setShowMailList(false);
-    setView("mail");
-    setMailFolder("inbox");
-    setSelectedMessageId(null);
-    // Let the draft mount before returning keyboard input to it.
-    requestAnimationFrame(() => composerBody.current?.focus({ preventScroll: true }));
   }, []);
   const setContactEmailPriority = useCallback((contactId: string) => {
     dispatch({ type: "SET_CONTACT_EMAIL_PRIORITY", contactId });
@@ -827,6 +828,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
                     onOpenMembers={openMembers}
                   />
                   <StableMessageList
+                    isPaused={isPaused}
                     folder={mailFolder}
                     selectedMessageId={selectedMessage?.id ?? null}
                     selectedSentEmailId={selectedSentEmail?.id ?? null}
@@ -849,6 +851,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
                 <MessageDetail message={selectedMessage} schoolName={state.school.name} />
               ) : (
                 <StableComposer
+                  isPaused={isPaused}
                   bodyRef={composerBody}
                   onWrite={write}
                   onSend={sendEmail}
@@ -955,6 +958,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               reduceMotion={reduceMotion}
               onReduceMotionChange={setReduceMotion}
               onAnnualPlanningChange={setAnnualPlanning}
+              onPracticeRunningChange={setPracticePaused}
             />
           )}
           </Suspense>

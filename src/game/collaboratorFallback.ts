@@ -114,6 +114,12 @@ export function getShiftSummary(state: GameState): ShiftSummary {
   return { receiver, helpers, idleRoles };
 }
 
+/** La bozza può avanzare anche grazie ai turni di un altro settore. */
+export function hasAutomaticWriter(state: GameState): boolean {
+  return state.collaborators.some((person) => person.assignment === "writing") ||
+    getCollaboratorFallbackProductivity(state, "writing") > 0;
+}
+
 export function getCollaboratorFallbackProductivity(
   state: GameState,
   target: CollaboratorMasteryRole,

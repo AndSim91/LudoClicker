@@ -1,5 +1,5 @@
 import { getFormDefinition, getVisibleForms } from "../../content/forms";
-import type { AthleteImmunityReason, AthleteImmunityStatus } from "../../game/athleteImmunity";
+import { COURSE_IMMUNITY_MEMBER_LIMIT, getYearlyRiskReduction, type AthleteImmunityReason, type AthleteImmunityStatus } from "../../game/athleteImmunity";
 import { GAME_CONFIG } from "../../game/config";
 import { getMemberAnnualDepartureChance } from "../../game/formulas";
 import type { FormId, PersonRarity } from "../../game/types";
@@ -60,7 +60,10 @@ function getCourseDetail(courseRiskReduction: number): string | null {
   return null;
 }
 
-function getRenewalHelp(courseRiskReduction: number, hasChat: boolean): string {
+function getRenewalHelp(courseRiskReduction: number, hasChat: boolean, courseGuaranteesRenewal: boolean): string {
+  if (courseGuaranteesRenewal) {
+    return `Avvia un corso per questo allievo entro giugno. Sotto i ${COURSE_IMMUNITY_MEMBER_LIMIT} iscritti, il corso garantisce il rinnovo.`;
+  }
   const course = getCourseDetail(courseRiskReduction);
   if (course && hasChat) return `${course} e la Chat di Gruppo riducono il rischio di abbandono.`;
   if (course) return `${course} riduce il rischio di abbandono.`;
@@ -73,6 +76,7 @@ export function getMemberPermanence(
   rarity: PersonRarity,
   immunity: Pick<AthleteImmunityStatus, "annualRollout" | "reasons" | "courseRiskReduction">,
   chatRiskReduction = 0,
+  courseGuaranteesRenewal = false,
 ): MemberPermanence {
   if (immunity.annualRollout) {
     return { level: 0, label: PERMANENCE_LABELS[0], detail: PROTECTED_RENEWAL[immunity.reasons[0]] };
@@ -80,13 +84,13 @@ export function getMemberPermanence(
   const chance = getMemberAnnualDepartureChance(
     forms,
     rarity,
-    1 - (1 - chatRiskReduction) * (1 - immunity.courseRiskReduction),
+    getYearlyRiskReduction(immunity, chatRiskReduction),
   );
   const level = getPermanenceLevel(chance);
   const label = PERMANENCE_LABELS[level];
   const detail = chance === 0
     ? "Con la Forma e la rarità attuali, il rinnovo di giugno è garantito."
-    : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, chatRiskReduction > 0)}`;
+    : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, chatRiskReduction > 0, courseGuaranteesRenewal)}`;
   return { level, label, detail };
 }
 

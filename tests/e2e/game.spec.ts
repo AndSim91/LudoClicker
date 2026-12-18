@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GADGET_MINIGAME_DIFFICULTIES } from "../../src/content/gadgets";
 import { createGadgetRhythmNotes } from "../../src/game/gadgetMinigame";
+import { STORAGE_KEYS } from "../../src/shared/storageKeys";
 import {
   createProgressedGameSave,
   E2E_PLAYER_NAME,
@@ -64,6 +65,71 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
   await composer.click();
   await expect(page.getByText(/2 \/ \d+ caratteri/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Eventi", exact: true })).toHaveCount(0);
+});
+
+test("una seconda scheda non segnala un’interruzione della partita ancora aperta", async ({ page }) => {
+  await openProgressedGame(page);
+  const activeSession = (tab: Page) => tab.evaluate((key) => {
+    const stored = JSON.parse(localStorage.getItem(key) ?? "null");
+    return stored?.status === "running" ? stored.sessionId as string : null;
+  }, STORAGE_KEYS.crashSession);
+  await expect.poll(() => activeSession(page)).toBeTruthy();
+  const previous = await activeSession(page);
+  const other = await page.context().newPage();
+  await other.goto("/");
+  await expect(other.getByText(`Profilo: ${E2E_PLAYER_NAME}`)).toBeVisible();
+  await page.close();
+  await expect.poll(async () => {
+    const active = await activeSession(other);
+    return active !== null && active !== previous;
+  }).toBe(true);
+  expect(await other.evaluate(key => localStorage.getItem(key), STORAGE_KEYS.crashReport)).toBeNull();
+  await other.close();
+});
+
+test("aprire la bozza dalla lista riattiva subito la tastiera anche con invio automatico", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const state = createProgressedGameSave();
+  state.automation.autoSendEmails = true;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Posta", exact: true }).click();
+  await page.getByRole("button", { name: /Bozza per .*Apri e scrivi la bozza/ }).click();
+  await expect(page.getByRole("button", { name: /Corpo del messaggio/ })).toBeFocused();
+  await page.keyboard.press("a");
+  await expect(page.getByText(/^1 \/ \d+ caratteri/)).toBeVisible();
+});
+
+test("ripete il primo invito senza modificare la partita e rispetta la pausa manuale", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openProgressedGame(page);
+  await saveNow(page);
+  const before = await readStoredGameSave(page);
+  const replay = page.getByRole("button", { name: "Rivedi il tutorial" });
+  await replay.click();
+  await expect(page.getByRole("dialog", { name: "Il primo giorno da Preside" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(replay).toBeVisible();
+  await replay.click();
+  for (let step = 0; step < 3; step++) {
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+  }
+  const draft = page.getByRole("dialog", { name: "Invia la tua prima mail" });
+  await draft.getByRole("checkbox", { name: "Invio automatico" }).uncheck();
+  await draft.getByRole("button", { name: /Corpo del messaggio/ }).click();
+  const progress = draft.getByText(/^1 \/ \d+ caratteri/);
+  const total = Number((await progress.textContent())?.match(/\/ (\d+) caratteri/)?.[1]);
+  await page.keyboard.type("a".repeat(total - 1));
+  await draft.getByRole("button", { name: "Invia", exact: true }).click();
+  await page.getByRole("button", { name: "Torna alla partita" }).click();
+  await expect(page.getByRole("button", { name: "Riprendi" })).toBeVisible();
+  await saveNow(page);
+  const after = await readStoredGameSave(page);
+  expect(after.emails.map((e) => [e.id, e.status, e.revealedCharacters]))
+    .toEqual(before.emails.map((e) => [e.id, e.status, e.revealedCharacters]));
+  expect(after.statistics).toEqual(before.statistics);
+  expect(after.tutorial).toEqual(before.tutorial);
+  expect(after.school.fundsHistory).toEqual(before.school.fundsHistory);
 });
 
 test("azzera da Posta inviata in pausa e conta il primo invito senza dover riprendere", async ({ page }) => {

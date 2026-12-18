@@ -5,7 +5,7 @@ import { LIGHT_INFLATION_MOMENT, processSeptemberLightInflation } from "../../..
 import { formatCurrency } from "../../../shared/formatters";
 import { MomentLayer } from "../MomentLayer";
 import { describeGenericMoment, describeMoment } from "../momentContent";
-import { CUP, cupPose, HIT, inflationImpact, stampPose } from "./sequence";
+import { CUP, cupPose, HIT, inflationImpact, stampPose, STAMP_ANCHOR } from "./sequence";
 
 afterEach(() => {
   cleanup();
@@ -24,6 +24,23 @@ function september(purchased: number) {
 }
 
 describe("Inflazione di Luce", () => {
+  it("al +53% il timbro colpisce la nuova impronta prima che compaia il prezzo aggiornato", () => {
+    vi.useFakeTimers();
+    const state = september(43);
+    const content = describeMoment(state, LIGHT_INFLATION_MOMENT);
+    expect(content).toMatchObject({ rate: .53 });
+    const { container } = render(<MomentLayer state={state} momentKey={LIGHT_INFLATION_MOMENT} onDismiss={vi.fn()} />);
+    act(() => { vi.advanceTimersByTime(HIT * 1000 + 80); });
+    const stamp = container.querySelector('image[href$="/stamp.webp"]');
+    expect(stamp?.parentElement?.getAttribute("transform")).toContain(STAMP_ANCHOR);
+    expect(container.querySelector('[mask="url(#ld-ink)"]')).toHaveAttribute("transform", STAMP_ANCHOR);
+    const price = container.querySelector('.ld-office text[fill="#0e4346"]');
+    expect(price).toHaveAttribute("opacity", "0");
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(stamp).not.toBeInTheDocument();
+    expect(price).toHaveAttribute("opacity", "1");
+  });
+
   it("aumenta la corsa del timbro e il sobbalzo a ogni punto percentuale, senza spostare l'impronta", () => {
     let previous = inflationImpact(.1);
     for (let percent = 11; percent <= 100; percent++) {

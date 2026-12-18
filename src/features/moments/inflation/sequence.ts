@@ -3,7 +3,9 @@ import type { MomentContent } from "../momentContent";
 
 export type Decree = Extract<MomentContent, { kind: "inflation" }>;
 export const HIT = 4.72;
-export const PAPER = { x: 600, y: 350, angle: -1.2, stampY: 179, stampAngle: -5.7 };
+export const PAPER = { x: 600, y: 350, angle: -1.2, stampX: 143, stampY: 195, stampAngle: -5.7 };
+// L'impronta resta sotto il nuovo prezzo. Il manico entra dal bordo inferiore del tavolo.
+export const STAMP_ANCHOR = `translate(${PAPER.stampX} ${PAPER.stampY}) rotate(${PAPER.stampAngle})`;
 export const CUP = { x: 1062, y: 505 };
 
 /** Il tasso è una frazione, come nell'evento di settembre. Solo un raddoppio rovescia la tazzina. */

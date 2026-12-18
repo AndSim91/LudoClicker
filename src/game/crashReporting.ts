@@ -213,7 +213,7 @@ function createErrorDetails(error: unknown, componentStack = ""): CrashErrorDeta
 function getCrashSummary(reason: CrashReason): string {
   switch (reason) {
     case "unexpected-termination":
-      return "La sessione precedente si è interrotta senza una chiusura regolare.";
+      return "All’avvio mancava la conferma di chiusura della sessione precedente. La causa è sconosciuta.";
     case "unhandled-rejection":
       return "Un'operazione asincrona è terminata con un errore non gestito.";
     case "react-error":
@@ -262,6 +262,8 @@ export class CrashReporter {
   private runtime = createRuntimeContext();
   private recentActions: CrashActionBreadcrumb[] = [];
   private started = false;
+  private monitoring?: AbortController;
+  private ownsSession = false;
 
   constructor(options: CrashReporterOptions = {}) {
     this.storageOverride = options.storage;
@@ -277,28 +279,10 @@ export class CrashReporter {
     if (this.started) return this.getLatestReport();
     this.started = true;
 
-    const previousSession = this.readSession();
-    if (previousSession?.status === "running") {
-      this.persistReport(
-        this.createReport("unexpected-termination", previousSession, null),
-      );
-    }
-
-    const now = this.now();
     this.recentActions = [];
-    this.session = {
-      schemaVersion: CRASH_REPORT_SCHEMA_VERSION,
-      sessionId: this.createId(),
-      status: "running",
-      startedAt: now,
-      heartbeatAt: now,
-      environment: this.readEnvironment(),
-      runtime: this.runtime,
-      recentActions: [],
-      memorySamples: [],
-    };
-    this.captureHeartbeat();
+    this.session = null;
     this.installWindowListeners();
+    this.handleVisibility();
     if (this.heartbeatIntervalMs > 0 && typeof window !== "undefined") {
       this.heartbeatId = window.setInterval(
         () => this.captureHeartbeat(),
@@ -315,7 +299,7 @@ export class CrashReporter {
       this.heartbeatId = undefined;
     }
     this.removeWindowListeners();
-    if (markClean) this.markClean();
+    this.releaseSession(markClean);
     this.started = false;
   }
 
@@ -347,7 +331,7 @@ export class CrashReporter {
     error: unknown,
     componentStack = "",
   ): CrashReport {
-    if (!this.session) this.createAdHocSession();
+    if (!this.session) this.createSession();
     const now = this.now();
     this.syncRuntimeContext();
     this.session = {
@@ -371,7 +355,7 @@ export class CrashReporter {
   }
 
   captureHeartbeat(): void {
-    if (!this.session) return;
+    if (!this.session || !this.ownsSession) return;
     const now = this.now();
     this.syncRuntimeContext();
     this.session = { ...this.session, heartbeatAt: now };
@@ -410,7 +394,7 @@ export class CrashReporter {
     this.notifyReportUpdated();
   }
 
-  private createAdHocSession(): void {
+  private createSession(): void {
     const now = this.now();
     this.session = {
       schemaVersion: CRASH_REPORT_SCHEMA_VERSION,
@@ -481,7 +465,7 @@ export class CrashReporter {
   }
 
   private persistSession(): void {
-    if (!this.session) return;
+    if (!this.session || !this.ownsSession) return;
     this.writeKey(STORAGE_KEYS.crashSession, JSON.stringify(this.session));
   }
 
@@ -540,30 +524,60 @@ export class CrashReporter {
     this.recordError("unhandled-rejection", event.reason);
   };
 
-  private readonly handlePageExit = () => this.markClean();
+  private releaseSession(clean: boolean): void {
+    if (clean && this.ownsSession) this.markClean();
+    this.ownsSession = false;
+    this.monitoring?.abort();
+    this.monitoring = undefined;
+  }
 
-  private readonly handlePageShow = () => {
-    if (!this.session || this.session.status !== "clean") return;
-    this.session = { ...this.session, status: "running" };
+  private readonly handlePageExit = () => this.releaseSession(true);
+
+  private readonly claimSession = () => {
+    if (this.ownsSession) return;
+    this.ownsSession = true;
+    const previous = this.readSession();
+    if (previous?.status === "running" && previous.sessionId !== this.session?.sessionId) {
+      this.persistReport(this.createReport("unexpected-termination", previous, null));
+    }
+    if (this.session) this.session = { ...this.session, status: "running" };
+    else this.createSession();
     this.captureHeartbeat();
+  };
+
+  // Su mobile il passaggio in background può essere l'ultimo evento prima della chiusura.
+  // Una sola scheda visibile gestisce il registro condiviso. Tutte rilevano gli errori espliciti.
+  private readonly handleVisibility = () => {
+    if (typeof document !== "undefined" && document.hidden) return this.handlePageExit();
+    if (this.monitoring || this.ownsSession || !this.started) return;
+    if (typeof navigator === "undefined" || !navigator.locks) return this.claimSession();
+    this.monitoring = new AbortController();
+    const { signal } = this.monitoring;
+    void navigator.locks.request(STORAGE_KEYS.crashSession, { signal }, () => {
+      if (signal.aborted) return;
+      this.claimSession();
+      return new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
+    }).catch(() => {
+      if (!signal.aborted) this.claimSession();
+    });
   };
 
   private installWindowListeners(): void {
     if (typeof window === "undefined") return;
     window.addEventListener("error", this.handleWindowError);
     window.addEventListener("unhandledrejection", this.handleUnhandledRejection);
-    window.addEventListener("beforeunload", this.handlePageExit);
     window.addEventListener("pagehide", this.handlePageExit);
-    window.addEventListener("pageshow", this.handlePageShow);
+    window.addEventListener("pageshow", this.handleVisibility);
+    document.addEventListener("visibilitychange", this.handleVisibility);
   }
 
   private removeWindowListeners(): void {
     if (typeof window === "undefined") return;
     window.removeEventListener("error", this.handleWindowError);
     window.removeEventListener("unhandledrejection", this.handleUnhandledRejection);
-    window.removeEventListener("beforeunload", this.handlePageExit);
     window.removeEventListener("pagehide", this.handlePageExit);
-    window.removeEventListener("pageshow", this.handlePageShow);
+    window.removeEventListener("pageshow", this.handleVisibility);
+    document.removeEventListener("visibilitychange", this.handleVisibility);
   }
 }
 

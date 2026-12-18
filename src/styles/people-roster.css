@@ -906,7 +906,7 @@
   white-space: normal;
 }
 
-.member-permanence:focus-visible .member-permanence-tip {
+.member-permanence:focus .member-permanence-tip {
   display: block;
 }
 

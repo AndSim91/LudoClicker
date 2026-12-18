@@ -180,7 +180,10 @@ function getDisplayedMemberStatus(
     student,
     false,
   );
-  const permanence = getMemberPermanence(student.forms, contact.rarity, immunity, context.departureRiskReduction);
+  const permanence = getMemberPermanence(
+    student.forms, contact.rarity, immunity, context.departureRiskReduction,
+    (context.immunityContext.activeMembers ?? 0) < COURSE_IMMUNITY_MEMBER_LIMIT,
+  );
   return { status: permanence.label, permanence };
 }
 
@@ -333,7 +336,7 @@ export function MemberList({
       departureRiskReduction: getDepartureRiskReduction(state.upgrades),
       courseXUnlocked,
       statsTier: getOfficialStatsVisibilityTier(state.upgrades),
-      formBonusMultiplier: getFormBonusMultiplier(state),
+      formBonusMultiplier: getFormBonusMultiplier({ network: state.network }),
       collaboratorsByContactId,
     }),
     [

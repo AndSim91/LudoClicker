@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 import { ease, phase, pulse } from "../../people/sceneMotion";
-import { bell, degrees, jump, mix, oscillation, PAPER, penTip, type Decree } from "./sequence";
+import { bell, degrees, jump, mix, oscillation, PAPER, penTip, STAMP_ANCHOR, type Decree } from "./sequence";
 
 const seal = <image href="/assets/light-inflation/wax.webp" x="-85" y="-83" width="170" height="170" />;
 
@@ -79,9 +79,9 @@ const Heading = memo(function Heading({ content }: { content: Decree }) {
 
 function Price({ content, time, elapsed }: { content: Decree; time: number; elapsed: number }) {
   const { first, second } = penTip(time);
-  const arrow = ease(.29, .64, elapsed);
+  const arrow = ease(.37, .68, elapsed);
   const longPrice = content.newPrice.length > 9;
-  const reveal = ease(.42, .91, elapsed);
+  const reveal = ease(.5, .91, elapsed);
   const scale = .84 + .16 * reveal + .07 * bell((elapsed - .88) / .108);
   return (
     <>
@@ -92,7 +92,7 @@ function Price({ content, time, elapsed }: { content: Decree; time: number; elap
       {second > 0 && <path d={`M-32 85l${-182 * second} ${27 * second}`} stroke="#cd3027" strokeWidth="2.5" />}
       {elapsed >= 0 && (
         <>
-          <g transform={`translate(0 ${PAPER.stampY}) rotate(${PAPER.stampAngle})`} fill="#b5231e" mask="url(#ld-ink)">
+          <g transform={STAMP_ANCHOR} fill="#b5231e" mask="url(#ld-ink)">
             <g stroke="#b5231e" fill="none">
               <rect x="-116" y="-43" width="232" height="86" rx="8" strokeWidth="5" />
               <rect x="-108" y="-35" width="216" height="70" rx="3" strokeWidth="1.6" />

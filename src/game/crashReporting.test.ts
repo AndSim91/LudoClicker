@@ -78,6 +78,35 @@ describe("CrashReporter", () => {
     second.stop();
   });
 
+  it("does not mistake a background tab discarded without pagehide for a crash", () => {
+    const first = createReporter(() => 1000, ["session-1"]);
+    first.start();
+    try {
+      Object.defineProperty(document, "hidden", { configurable: true, value: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+      first.captureHeartbeat();
+    } finally {
+      first.stop(false);
+      Reflect.deleteProperty(document, "hidden");
+    }
+    const next = createReporter(() => 2000, ["session-2"]);
+    expect(next.start()).toBeNull();
+    next.stop();
+  });
+
+  it("resumes diagnostics after a page is restored and distinguishes activity from detection", () => {
+    const first = createReporter(() => 1000, ["session-1"]);
+    first.start();
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
+    first.stop(false);
+    const next = createReporter(() => 2000, ["report", "session-2"]);
+    expect(next.start()).toMatchObject({
+      reason: "unexpected-termination", detectedAt: 2000, session: { heartbeatAt: 1000 },
+    });
+    next.stop();
+  });
+
   it("keeps bounded actions, memory samples and error text", () => {
     let now = 1_000;
     const reporter = createReporter(() => now, ["session-1", "report-1"]);

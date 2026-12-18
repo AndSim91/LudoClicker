@@ -10,7 +10,7 @@ import {
 } from "../../game/crashReporting";
 
 const REASON_LABELS: Record<CrashReason, string> = {
-  "unexpected-termination": "Sessione interrotta in modo anomalo",
+  "unexpected-termination": "Chiusura della sessione precedente non confermata",
   "javascript-error": "Errore JavaScript non gestito",
   "unhandled-rejection": "Operazione asincrona non gestita",
   "react-error": "Errore di rendering React",
@@ -75,13 +75,18 @@ export function CrashReportPanel() {
       className="settings-section crash-report-section"
       aria-labelledby="settings-crash-report-title"
     >
-      <h2 id="settings-crash-report-title">Diagnostica crash</h2>
+      <h2 id="settings-crash-report-title">Diagnostica</h2>
       <div className="crash-report-card">
         <span className="crash-report-icon"><Icon name="warning" /></span>
         <div className="crash-report-copy">
-          <h3>Crash registrato</h3>
-          <p>{REASON_LABELS[report.reason]} · {formatReportDate(report.detectedAt)}</p>
-          <small>{report.summary}</small>
+          <h3>{REASON_LABELS[report.reason]}</h3>
+          {report.reason === "unexpected-termination" && (
+            <p>Ultima attività registrata · {formatReportDate(report.session.heartbeatAt)}</p>
+          )}
+          <p>Rilevamento · {formatReportDate(report.detectedAt)}</p>
+          <small>{report.reason === "unexpected-termination"
+            ? "All’avvio la sessione precedente risultava ancora aperta. L’orario indica quando il gioco se ne è accorto. La causa è sconosciuta."
+            : report.summary}</small>
           {report.error?.message ? <code>{report.error.message}</code> : null}
           <details>
             <summary>Mostra riepilogo tecnico</summary>

@@ -40,6 +40,9 @@ describe("TitleBar", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /^Fondi:/ }));
     const dialog = screen.getByRole("dialog", { name: "Storico dei fondi" });
+    expect(dialog).toHaveTextContent("Primo movimento disponibile · Gennaio · Anno 0");
+    expect(dialog).toHaveTextContent("Saldo di apertura 99,50 €");
+    expect(dialog).toHaveTextContent("Fino a 300 movimenti della scuola attuale");
     expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Forma 2");
     fireEvent.click(screen.getByRole("button", { name: "Automazioni" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(1);

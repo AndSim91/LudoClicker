@@ -1826,7 +1826,7 @@ describe("PeopleView", () => {
       unlocks: { ...initial.unlocks, collaborators: true },
     };
     const onAssign = vi.fn();
-    render(<PeopleView state={state} onAssign={onAssign} onStartTraining={() => undefined} />);
+    const { rerender } = render(<PeopleView state={state} onAssign={onAssign} onStartTraining={() => undefined} />);
 
     expect(screen.getByRole("heading", { name: "Scuola" })).toBeVisible();
     expect(screen.queryByRole("tab", { name: /Potenziali interessati/ })).not.toBeInTheDocument();
@@ -1855,6 +1855,12 @@ describe("PeopleView", () => {
     expect(screen.queryByText(/Potere VIP ×2/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Dettagli di Andrea Simonazzi" }));
     expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).not.toHaveTextContent("VIP");
+    expect(screen.getByText("1 attestato · 0 qualifiche da Tecnico")).toBeVisible();
+    rerender(<PeopleView state={{
+      ...state,
+      collaborators: [{ ...state.collaborators[0], instructorForms: ["form-1", "form-2"], technicianForms: ["form-1"] }],
+    }} onAssign={onAssign} onStartTraining={() => undefined} />);
+    expect(screen.getByText("2 attestati · 1 qualifica da Tecnico")).toBeVisible();
     fireEvent.change(screen.getByRole("combobox", { name: "Assegnazione" }), {
       target: { value: "writing" },
     });
@@ -2746,7 +2752,8 @@ describe("PeopleView", () => {
     expect(getMoods().sort()).toEqual(["Indifferente", "Infelice", "Ostile"]);
     const tip = (mood: string) => screen.getByText(mood).querySelector('[role="tooltip"]');
     expect(tip("Ostile")).toHaveTextContent("A fine giugno probabilmente lascerà la scuola.");
-    expect(tip("Ostile")).toHaveTextContent("Iniziare un corso riduce il rischio di abbandono.");
+    expect(tip("Ostile")).toHaveTextContent("Avvia un corso per questo allievo entro giugno.");
+    expect(tip("Ostile")).toHaveTextContent("Sotto i 500 iscritti, il corso garantisce il rinnovo");
     expect(tip("Ostile")).not.toHaveTextContent("Forma 2");
     expect(tip("Infelice")).toHaveTextContent("potrebbe lasciare la scuola");
     expect(tip("Indifferente")).toHaveTextContent("decidendo se rinnovare");

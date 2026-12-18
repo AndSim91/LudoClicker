@@ -11,6 +11,7 @@ import { CrashReportPanel } from "./settings/CrashReportPanel";
 import { GameDataDialog } from "./settings/GameDataDialog";
 import { SaveStatusPanel } from "./settings/SaveStatusPanel";
 import { SaveTransferRows } from "./settings/SaveTransferRows";
+import { InvitationPractice } from "./tutorial/InvitationPractice";
 
 type OverviewViewName = Extract<AppView, "settings">;
 
@@ -34,6 +35,7 @@ interface OverviewViewProps {
   onReduceMotionChange: (enabled: boolean) => void;
   /** Pianificazione delle Onde a fine anno: shown once it is unlocked (no spoilers). */
   onAnnualPlanningChange?: (enabled: boolean) => void;
+  onPracticeRunningChange?: (running: boolean) => void;
 }
 
 export function OverviewView({
@@ -51,11 +53,13 @@ export function OverviewView({
   reduceMotion,
   onReduceMotionChange,
   onAnnualPlanningChange,
+  onPracticeRunningChange,
 }: OverviewViewProps) {
   const state = useGameStateSlices(["annual", "network", "profile", "tournaments", "version"], stateOverride);
   const showAnnualPlanning = onAnnualPlanningChange && isAnnualPlanningUnlocked(state);
   const [title, subtitle] = titles[view];
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const [practicing, setPracticing] = useState(false);
 
   const reset = () => {
     setShowResetDialog(false);
@@ -103,12 +107,20 @@ export function OverviewView({
               <OutlookMusicSetting />
             </section>
 
-            {showAnnualPlanning ? (
-              <section className="settings-section" aria-labelledby="settings-game-title">
-                <h2 id="settings-game-title">Partita</h2>
+            <section className="settings-section" aria-labelledby="settings-game-title">
+              <h2 id="settings-game-title">Partita</h2>
+              <div className="settings-data-row">
+                <span><strong>Il primo invito</strong><small>Ripeti il tutorial con una bozza di prova. La partita resta in pausa.</small></span>
+                <button type="button" onClick={() => setPracticing(true)}>Rivedi il tutorial</button>
+              </div>
+              {practicing && (
+                <InvitationPractice displayName={state.profile.displayName} onRunningChange={onPracticeRunningChange}
+                  onClose={() => setPracticing(false)} />
+              )}
+              {showAnnualPlanning && (
                 <label className="settings-toggle-row"><span><strong>Pianificazione delle Onde</strong><small>A inizio luglio il gioco si ferma su pagella e piano dell'anno nuovo. Spenta, l'anno scorre senza pause: la pagella resta nel Report annuale.</small></span><input type="checkbox" checked={state.annual?.planningDisabled !== true} onChange={(event) => onAnnualPlanningChange(event.target.checked)} /></label>
-              </section>
-            ) : null}
+              )}
+            </section>
           </div>
 
           <div className="settings-column">

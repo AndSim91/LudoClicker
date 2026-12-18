@@ -27,7 +27,7 @@ import {
 import { tournamentSchoolDisplayName } from "./tournamentSchoolPresentation";
 import { StyleJudgeSheet } from "./StyleJudgeSheet";
 import { StyleCardMark } from "./StyleCardMark";
-import { qualificationDestination } from "./tournamentRecap";
+import { noTournamentRewardText, qualificationDestination } from "./tournamentRecap";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 
 function readSpotlight(): boolean {
@@ -276,6 +276,9 @@ function TournamentRewards({
     style: result.stylePodium,
   };
   const totalEuros = result.rewards.reduce((total, reward) => total + reward.euros, 0);
+  const hasRewards = result.rewards.some((reward) =>
+    reward.euros > 0 || getTournamentRewardFollowers(reward) > 0 || getTournamentRewardBonus(reward),
+  );
   const totalFollowers = result.rewards.reduce(
     (total, reward) => total + getTournamentRewardFollowers(reward),
     0,
@@ -287,8 +290,8 @@ function TournamentRewards({
 
   return (
     <section className="tournament-rewards" aria-labelledby="tournament-rewards-title">
-      <h2 id="tournament-rewards-title">Premi ricevuti</h2>
-      {result.rewards.length > 0 ? (
+      <h2 id="tournament-rewards-title">{hasRewards ? "Premi ricevuti" : "Premi"}</h2>
+      {hasRewards ? (
         <div>
           <div className="tournament-reward-summary">
             <span>
@@ -334,7 +337,7 @@ function TournamentRewards({
         </div>
       ) : (
         <p className="empty-tournaments">
-          Questo torneo non ha assegnato premi economici o follower.
+          {noTournamentRewardText(result.level)}
         </p>
       )}
     </section>

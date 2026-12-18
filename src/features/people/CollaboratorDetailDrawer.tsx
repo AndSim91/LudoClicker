@@ -49,6 +49,8 @@ export function CollaboratorDetailDrawer({
 }) {
   const state = useGameStateSlices(["equipment", "unlocks", "upgrades"], stateOverride);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
+  const certificates = getVisibleForms(collaborator.instructorForms, courseXUnlocked).length;
+  const qualifications = getVisibleForms(collaborator.technicianForms ?? [], courseXUnlocked).length;
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -195,8 +197,10 @@ export function CollaboratorDetailDrawer({
 
         <section className="collaborator-detail-section collaborator-detail-certificates">
           <h3>Attestati da istruttore</h3>
-          <span>{getVisibleForms(collaborator.instructorForms, courseXUnlocked).length} attestati</span>
-          <span>{getVisibleForms(collaborator.technicianForms ?? [], courseXUnlocked).length} qualifiche da Tecnico</span>
+          <span>
+            {certificates} {certificates === 1 ? "attestato" : "attestati"} ·{" "}
+            {qualifications} {qualifications === 1 ? "qualifica" : "qualifiche"} da Tecnico
+          </span>
         </section>
 
         {allowAssignment ? (

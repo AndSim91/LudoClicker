@@ -42,7 +42,7 @@ export const SHORT_GOALS: Record<ShortGoalId, ShortGoalDefinition> = {
   "book-trials": {
     id: "book-trials",
     title: "Agenda in movimento",
-    description: "Ottieni nuove prenotazioni per una lezione di prova.",
+    description: "Ogni prova prenotata conta, anche se già in agenda. Gli inviti contano solo alla conferma.",
     metric: "trialsBooked",
     baseTarget: 2,
     targetGrowth: 1,

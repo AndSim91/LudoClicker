@@ -32,6 +32,12 @@ export interface TournamentRecapSummary {
   followers: number;
 }
 
+export function noTournamentRewardText(level: TournamentResult["level"]) {
+  return level === "school"
+    ? "Lo Scolastico assegna qualificazioni all’Accademico, senza premi in denaro o follower."
+    : "La tua scuola non ha ottenuto premi. Serve un podio in Arena o Stile.";
+}
+
 export function qualificationDestination(level: ReturnType<typeof getNextTournamentLevel>): string {
   if (level === "academy") return "all'Accademico";
   if (level === "national") return "al Nazionale";

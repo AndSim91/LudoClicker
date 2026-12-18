@@ -36,7 +36,7 @@ export function FoundationDialog({
   onCancel: () => void;
   onConfirm: (details: SchoolFoundationDetails, spending: ReputationSpending) => void;
 }) {
-  const [details, setDetails] = useState<SchoolFoundationDetails>({ name: "", city: "" });
+  const [details, setDetails] = useState<SchoolFoundationDetails>({ name: "", city: state.school.city });
   const [added, setAdded] = useState<Partial<Record<ReputationUpgradeId | "rent", number>>>({});
 
   useEffect(() => {
@@ -86,9 +86,10 @@ export function FoundationDialog({
               <input name="name" required maxLength={60} autoFocus placeholder="Es. Ordine delle Onde" value={details.name} onChange={(event) => setDetails({ ...details, name: event.target.value })} />
             </label>
             <label>Città
-              <input name="city" required maxLength={40} placeholder="Es. Genova" value={details.city} onChange={(event) => setDetails({ ...details, city: event.target.value })} />
+              <input name="city" required maxLength={40} placeholder="Inserisci la città" aria-describedby="foundation-city-help" value={details.city} onChange={(event) => setDetails({ ...details, city: event.target.value })} />
             </label>
           </div>
+          <small id="foundation-city-help">Puoi tenere la città attuale oppure sceglierne un’altra.</small>
 
           <p className="foundation-budget">
             <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>

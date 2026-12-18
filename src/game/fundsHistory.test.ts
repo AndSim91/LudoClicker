@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { addAdminMembers } from "./adminFlow";
 import { processAutomaticEquipmentRepair, processAutomaticTeaching } from "./automationFlow";
 import { maintainEquipment } from "./equipment";
@@ -6,13 +6,15 @@ import { cancelAcquisitionEvent, startAcquisitionEvent } from "./eventFlow";
 import { FUNDS_HISTORY_LIMIT, withFunds, withMonthlyIncome } from "./fundsHistory";
 import { createInitialState } from "./initialState";
 import { collectFees } from "./membershipFlow";
-import { exportGame, importGame } from "./save";
+import { exportGame, importGame, loadGame, saveGame } from "./save";
 import { startAgonistCourse, startFormTraining } from "./trainingFlow";
 import { createTrainingStartPlan } from "./trainingStartPlan";
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import type { GameState } from "./types";
 
 describe("school funds history", () => {
+  afterEach(() => localStorage.clear());
+
   it("explains the two 187.50 charges separately from a simultaneous 50 euro event", () => {
     const base = addAdminMembers(createInitialState(1_000), 20);
     const ready: GameState = {
@@ -67,6 +69,22 @@ describe("school funds history", () => {
     const split = withMonthlyIncome(next.school, 10.01, { fees: 5.005, social: 5.005 });
     expect(split.fundsHistory?.map((row) => row.amount)).toEqual([80, 5.01, 5]);
     expect(split.fundsHistory?.at(-1)?.balance).toBe(split.euros);
+  });
+
+  it("preserves the ledger of an older school across compressed saves and month changes", () => {
+    const state = createInitialState(1_000, "Preside");
+    state.school = { ...state.school, currentMonth: 40, euros: 2476.50 };
+    for (let i = 0; i < 311; i++) {
+      state.school = withFunds(state.school, state.school.euros + 1, "Premio");
+      if (i === 10 || i === 299 || i === 310) {
+        expect(saveGame(state, 1_000)).toBe(true);
+        const loaded = loadGame(1_000);
+        expect(loaded.school.fundsHistory).toEqual(state.school.fundsHistory);
+        expect(loaded.school.fundsHistory).toHaveLength(Math.min(i + 1, FUNDS_HISTORY_LIMIT));
+        state.school = { ...loaded.school, currentMonth: loaded.school.currentMonth + 1 };
+      }
+    }
+    expect(state.school.fundsHistory?.[0].balance).toBe(2488.50);
   });
 
   it("keeps a bounded history through save import and starts old games at their own balance", () => {

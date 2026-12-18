@@ -71,7 +71,7 @@ export function ContactPriorityDialog({
       >
         <header>
           <div>
-            <span>Posta in arrivo</span>
+            <span>In attesa di email</span>
             <h2 id="contact-priority-title">Contatti · {formatExactNumber(total)}</h2>
           </div>
           <button ref={closeButtonRef} type="button" className="secondary" onClick={onClose}>

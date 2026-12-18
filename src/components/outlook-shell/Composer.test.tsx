@@ -83,6 +83,19 @@ describe("Composer", () => {
     expect(screen.getByText("240 email/min")).toBeInTheDocument();
   });
 
+  it("distinguishes manual writing from automatic sending and names the available sector", () => {
+    const state = createInitialState(1_000);
+    state.unlocks.collaborators = true;
+    const view = (social: boolean) => <Composer
+      state={{ ...state, unlocks: { ...state.unlocks, social } }}
+      onWrite={vi.fn()} onSend={vi.fn()} onAutomaticSendingChange={vi.fn()} />;
+    const { rerender } = render(view(false));
+    expect(screen.getByText(/Premi i tasti o tocca la bozza.*assegna un collaboratore a Redazione/)).toBeVisible();
+    expect(screen.queryByText(/Digitazione in corso/)).toBeNull();
+    rerender(view(true));
+    expect(screen.getByText(/assegna un collaboratore a Social/)).toBeVisible();
+  });
+
   it("says the Redazione is writing with the player below the rush pace", () => {
     const initial = createInitialState(1_000);
     const state = {

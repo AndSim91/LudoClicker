@@ -1,0 +1,58 @@
+.invitation-practice {
+  width: min(660px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  margin: auto;
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+
+.invitation-practice::backdrop { background: rgb(2 10 26 / 72%); }
+.invitation-practice :is(header, footer) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.invitation-practice header strong { color: var(--accent-ink); font-size: 14px; }
+.invitation-practice :is(header, footer) button {
+  min-height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--blue-700);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--blue-700);
+  font: inherit;
+  font-weight: 600;
+}
+.invitation-practice button.secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.invitation-practice :is(header, footer) button:hover { border-color: var(--accent-ink); }
+.invitation-practice h2 { margin: 12px 0; font-size: clamp(20px, 4vw, 26px); }
+.invitation-practice p { margin: 10px 0; line-height: 1.4; }
+.invitation-practice footer { margin-top: 16px; }
+.invitation-practice footer button:not(.secondary) { margin-left: auto; }
+.invitation-practice .composer {
+  height: clamp(310px, 96dvh - 260px, 420px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+@media (max-width: 500px), (max-height: 650px) {
+  .invitation-practice .mail-fields > div:first-child { display: none; }
+  .invitation-practice .mail-fields > div { min-height: 30px; }
+  .invitation-practice .composer .mail-fields > div:last-of-type strong { padding: 3px 0; font-size: 14px; }
+  .invitation-practice .composer { height: 334px; }
+  .invitation-practice h2 { margin: 6px 0; }
+  .invitation-practice p { margin: 6px 0; font-size: 14px; }
+  .invitation-practice footer { margin-top: 8px; }
+}

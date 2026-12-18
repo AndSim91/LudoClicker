@@ -202,9 +202,24 @@ describe("OverviewView settings", () => {
       .toBeInTheDocument();
   });
 
+  it("labels an open session as detected on restart without claiming a crash", () => {
+    const options = { storage: localStorage, heartbeatIntervalMs: 0 };
+    const first = new CrashReporter(options);
+    first.start();
+    const second = new CrashReporter(options);
+    second.start();
+    render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
+    expect(screen.getByRole("heading", { name: /Chiusura della sessione precedente/ })).toBeVisible();
+    expect(screen.getByText(/La causa è sconosciuta/)).toBeVisible();
+    expect(screen.queryByText(/crash/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Elimina report" }));
+    first.stop();
+    second.stop();
+  });
+
   it("shows diagnostics only while there is a crash report", () => {
     render(<OverviewView view="settings" state={createInitialState(1_000)} {...callbacks} />);
-    expect(screen.queryByRole("heading", { name: "Diagnostica crash" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Diagnostica" })).not.toBeInTheDocument();
 
     const reporter = new CrashReporter({
       storage: localStorage,
@@ -222,12 +237,10 @@ describe("OverviewView settings", () => {
     });
     reporter.stop();
 
-    expect(screen.getByRole("heading", { name: "Diagnostica crash" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Crash registrato" })).toBeInTheDocument();
-    expect(screen.getByText(/Errore JavaScript non gestito/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Diagnostica" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Errore JavaScript non gestito" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Scarica report" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Elimina report" }));
-    expect(screen.queryByRole("heading", { name: "Diagnostica crash" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Crash registrato")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Diagnostica" })).not.toBeInTheDocument();
   });
 });

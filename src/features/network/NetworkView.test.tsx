@@ -66,8 +66,10 @@ it("explains incomplete details and allows the current city without spending poi
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
   fireEvent.click(screen.getByRole("button", { name: "Fonda una nuova scuola…" }));
   const submit = screen.getByRole("button", { name: "Fonda la scuola" });
-  expect(submit).toHaveAccessibleDescription(/Nome e città sono obbligatori/);
+  expect(submit).toHaveAccessibleDescription(/Inserisci il nome della scuola/);
+  expect(screen.getByLabelText("Città")).toHaveValue(state.school.city);
   fireEvent.change(screen.getByLabelText("Nome della scuola"), { target: { value: "Faro" } });
+  expect(submit).toBeEnabled();
   fireEvent.change(screen.getByLabelText("Città"), { target: { value: "  " } });
   expect(submit).toBeDisabled();
   expect(submit).toHaveAccessibleDescription(/Inserisci la città. Puoi usare quella attuale/);
@@ -93,7 +95,7 @@ it("founds a new school from one page: name and city, old points white and fixed
 
   expect(screen.queryByLabelText("Colore")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Nome della scuola")).toHaveAttribute("placeholder", "Es. Ordine delle Onde");
-  expect(screen.getByLabelText("Città")).toHaveAttribute("placeholder", "Es. Genova");
+  expect(screen.getByLabelText("Città")).toHaveAccessibleDescription(/Puoi tenere la città attuale/);
 
   // The 3 points spent in an earlier school show, white, and cannot be taken back.
   expect(screen.getByLabelText("Genetica: 3")).toHaveTextContent(/^3$/);

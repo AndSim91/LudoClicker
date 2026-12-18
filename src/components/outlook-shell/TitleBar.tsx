@@ -193,10 +193,11 @@ export function TitleBar({
         <span
           className="title-resource"
           data-tutorial-region="contacts-counter"
+          title="Contatti in attesa di email, incluse bozze e posta in uscita"
           aria-label={`Contatti da contattare: ${formatExactNumber(contactsAwaitingEmail)}`}
         >
           <small>Contatti</small>
-          <strong title={formatExactNumber(contactsAwaitingEmail)}>
+          <strong title={`${formatExactNumber(contactsAwaitingEmail)} ${contactsAwaitingEmail === 1 ? "contatto" : "contatti"} in attesa di email`}>
             {formatCompactNumber(contactsAwaitingEmail)}
           </strong>
         </span>

@@ -60,6 +60,7 @@ export const FundsHistoryDialog = memo(function FundsHistoryDialog({ state, onCl
   }, []);
 
   const history = school.fundsHistory ?? [];
+  const oldest = history[0];
   const months = [...new Set(history.map((entry) => entry.month))].reverse();
   const month = months.includes(selectedMonth) ? selectedMonth : 0;
   const period = month ? history.filter((entry) => entry.month === month) : history;
@@ -96,7 +97,7 @@ export const FundsHistoryDialog = memo(function FundsHistoryDialog({ state, onCl
           </select>
         </div>
         <div className="funds-totals" aria-label="Totali del periodo selezionato">
-          <span>Saldo iniziale <b>{money(opening)}</b></span>
+          <span title="Fondi disponibili prima del primo movimento del periodo selezionato">Saldo di apertura <b>{money(opening)}</b></span>
           <span className="is-income">Entrate <b>{signedMoney(incoming)}</b></span>
           <span className="is-expense">Uscite <b>{signedMoney(outgoing)}</b></span>
         </div>
@@ -119,9 +120,12 @@ export const FundsHistoryDialog = memo(function FundsHistoryDialog({ state, onCl
             : "Qui vedrai le prossime entrate e uscite della scuola."}</p>
         )}
         <footer>
-          <span>{history.length === FUNDS_HISTORY_LIMIT
-            ? `Ultimi ${FUNDS_HISTORY_LIMIT} movimenti. Il mese più vecchio può essere parziale.`
-            : `Fino a ${FUNDS_HISTORY_LIMIT} movimenti della scuola attuale.`}</span>
+          <span>
+            {oldest && <>Primo movimento disponibile · <b>{monthLabel(oldest.month)}</b>. </>}
+            {history.length === FUNDS_HISTORY_LIMIT
+              ? `Restano gli ultimi ${FUNDS_HISTORY_LIMIT} movimenti della scuola. Il primo mese può essere parziale.`
+              : `Fino a ${FUNDS_HISTORY_LIMIT} movimenti della scuola attuale. Le operazioni precedenti all’attivazione del registro non sono disponibili.`}
+          </span>
           <span aria-live="polite">{visible.length} di {period.length}</span>
         </footer>
       </div>

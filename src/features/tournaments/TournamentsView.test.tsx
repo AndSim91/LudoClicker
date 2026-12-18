@@ -296,6 +296,25 @@ describe("TournamentsView", () => {
     expect(view.getByText("Stile", { selector: ".results-podium-list > strong" })).toBeVisible();
   });
 
+  it("distinguishes qualification-only school tournaments from a missed academy podium", () => {
+    const { state, result } = createCompletedTournamentState();
+    const view = (level: "school" | "academy") => <TournamentsView state={{
+      ...state,
+      tournaments: {
+        ...state.tournaments,
+        results: [{ ...result, level, rewards: level === "school"
+          ? [{ discipline: "arena", position: 1, euros: 0, followers: 0, contacts: 0 }]
+          : [] }],
+      },
+    }} />;
+    const { container, rerender } = render(view("school"));
+    fireEvent.click(within(container).getByRole("tab", { name: "Risultati" }));
+    expect(container).toHaveTextContent(/Lo Scolastico assegna qualificazioni/);
+    expect(container).not.toHaveTextContent(/Totale premi|Nessun bonus aggiuntivo/);
+    rerender(view("academy"));
+    expect(container).toHaveTextContent(/La tua scuola non ha ottenuto premi. Serve un podio/);
+  });
+
   it("shows the detailed rewards received by the school", () => {
     const { state: completed, result } = createCompletedTournamentState();
     const podiumEntry = result.arenaPodium[0];

@@ -1,4 +1,6 @@
 import type { Ref } from "react";
+import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
+import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
 import { getEmailBuildLength } from "../../content/emailBuild";
 import { EMAIL_PRESENTATION_LEVELS } from "../../content/emailPresentation";
@@ -22,6 +24,21 @@ import { COMPOSER_FONTS, COMPOSER_SIZES, useComposerFont } from "./useComposerFo
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
 export const EMAIL_RUSH_PER_MINUTE = 30;
 
+function draftGuidance(ready: boolean, paused: boolean, { writing, sector, automaticSending }: {
+  writing: boolean;
+  sector: string | null;
+  automaticSending: boolean;
+}) {
+  if (ready) return "Email completa · premi Invia per spedirla";
+  if (writing) {
+    if (paused) return "Scrittura automatica in pausa · premi Riprendi";
+    return sector === "Social" ? "Social scrive con te" : "Digitazione in corso… · la Redazione scrive con te";
+  }
+  const action = "Premi i tasti o tocca la bozza.";
+  if (sector) return `${action} Per delegare, in Scuola assegna un collaboratore a ${sector}.`;
+  return automaticSending ? `${action} L’invio parte a bozza completa.` : `${action} Quando hai finito, premi Invia.`;
+}
+
 function InvitationProgress({ state }: { state?: GameState }) {
   const remaining = useGameSelector((game) => {
     if (game.network.schoolCount || game.shortGoal.completedCount ||
@@ -41,31 +58,35 @@ function InvitationProgress({ state }: { state?: GameState }) {
 
 export function Composer({
   state: stateOverride,
+  isPaused = false,
+  practice = false,
   bodyRef,
   onWrite,
   onSend,
   onAutomaticSendingChange,
 }: {
   state?: GameState;
+  isPaused?: boolean;
+  practice?: boolean;
   bodyRef?: Ref<HTMLDivElement>;
   onWrite: () => void;
   onSend: () => void;
   onAutomaticSendingChange: (enabled: boolean) => void;
 }) {
   const selection = useGameSelector(
-    (state) => ({
-      email: selectActiveEmail(state),
-      contact: selectActiveContact(state),
-      writingPower: state.player.writingPower,
-      automaticSending: state.automation.autoSendEmails,
-      sending: getSendingEmails(state.emails).length > 0,
-      hasWritingCollaborator: state.collaborators.some(
-        (collaborator) => collaborator.assignment === "writing",
-      ),
-      rushRate: state.collaborators.some((collaborator) => collaborator.assignment === "writing")
-        ? selectRecentEmailsPerMinute(state)
-        : 0,
-    }),
+    (state) => {
+      const writing = hasAutomaticWriter(state);
+      return {
+        email: selectActiveEmail(state),
+        contact: selectActiveContact(state),
+        writingPower: state.player.writingPower,
+        automaticSending: state.automation.autoSendEmails,
+        sending: getSendingEmails(state.emails).length > 0,
+        writing,
+        sector: state.unlocks.collaborators ? getCollaboratorAssignmentLabel("writing", state.unlocks.social) : null,
+        rushRate: writing ? selectRecentEmailsPerMinute(state) : 0,
+      };
+    },
     stateOverride,
     (left, right) =>
       left.email === right.email &&
@@ -73,7 +94,8 @@ export function Composer({
       left.writingPower === right.writingPower &&
       left.automaticSending === right.automaticSending &&
       left.sending === right.sending &&
-      left.hasWritingCollaborator === right.hasWritingCollaborator &&
+      left.writing === right.writing &&
+      left.sector === right.sector &&
       left.rushRate === right.rushRate,
   );
   const { email, contact } = selection;
@@ -88,7 +110,7 @@ export function Composer({
     );
   }
   const buildLength = getEmailBuildLength(email);
-  const rush = selection.rushRate >= EMAIL_RUSH_PER_MINUTE;
+  const rush = !isPaused && email.status === "writing" && selection.rushRate >= EMAIL_RUSH_PER_MINUTE;
   const plainText = email.presentationLevel < 3 && !rush;
   const displayedRevealedCharacters = Math.floor(email.revealedCharacters);
   const displayedWritingPower = Math.round(selection.writingPower);
@@ -101,7 +123,7 @@ export function Composer({
     <main className="composer" data-email-status={email.status}>
       <div className="composer-toolbar">
         <strong>{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
-        {plainText && (
+        {plainText && !practice && (
           <>
             <select
               aria-label="Tipo di carattere"
@@ -136,7 +158,7 @@ export function Composer({
           className={`rarity-address ${getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId))}`}
           data-tutorial-region="composer-recipient"
           data-tutorial-target="true"
-        >{contact.firstName} {contact.lastName} &lt;{contact.email}&gt;</mark></div>
+        >{contact.firstName} {contact.lastName}{!practice && ` <${contact.email}>`}</mark></div>
         <div><span>Oggetto:</span><strong>{email.presentationLevel === 0 ? <LevelZeroProofreadText text={email.subject} typos={email.typos?.subject} /> : email.subject}</strong></div>
         <InvitationProgress state={stateOverride} />
       </div>
@@ -154,7 +176,7 @@ export function Composer({
         {rush ? (
           <div className="composer-rush">
             <Icon name="send" />
-            <span>La Redazione sta scrivendo</span>
+            <span>{selection.sector === "Social" ? "Social sta scrivendo" : "La Redazione sta scrivendo"}</span>
             <strong>{selection.rushRate.toLocaleString("it-IT")} email/min</strong>
           </div>
         ) : (
@@ -170,7 +192,7 @@ export function Composer({
       <div className="composer-status">
         {/* Decorative: the exact count stays in the text on the right. */}
         <span className="composer-progress" aria-hidden="true" style={{ width: `${progressPercent}%` }} />
-        <label className="composer-auto-send-toggle">
+        <label className="composer-auto-send-toggle" title="Spedisce l’email appena la bozza è completa. La scrittura è separata.">
           <span>Invio automatico</span>
           <input
             type="checkbox"
@@ -178,11 +200,7 @@ export function Composer({
             onChange={(event) => onAutomaticSendingChange(event.currentTarget.checked)}
           />
         </label>
-        <em>{readyToSend
-            ? "Email completa · premi Invia per spedirla"
-            : selection.hasWritingCollaborator
-              ? "Digitazione in corso… · la Redazione scrive con te"
-              : "Digitazione in corso…"}</em>
+        <em>{draftGuidance(readyToSend, isPaused, selection)}</em>
         <WritingFlowMeter state={stateOverride} />
         <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri · {displayedWritingPower} per input</span>
       </div>

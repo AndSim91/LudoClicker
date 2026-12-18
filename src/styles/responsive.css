@@ -78,8 +78,7 @@
   .application-shell .achievement-toast { bottom: 82px; }
 
   .folder-pane :is(.folder-rule, .folder-note, .pane-heading),
-  .command-bar :is(.icon-command, .command-divider),
-  .composer-status em {
+  .command-bar :is(.icon-command, .command-divider) {
     display: none;
   }
 

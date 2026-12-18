@@ -2990,6 +2990,8 @@ I numeri del gioco vengono nascosti in elementi plausibili:
   quando se ne visualizza una parte. Le quote e le rate sono attribuite al mese
   che si chiude. Le spese del piano di luglio compaiono solo alla conferma.
   Il salvataggio conserva gli ultimi 300 movimenti della scuola attuale.
+  La finestra indica il primo mese disponibile e segnala quando può essere
+  parziale. Il saldo di apertura precede la prima operazione del periodo.
   Le partite precedenti iniziano dal saldo esistente. Una nuova scuola riparte
   con lo storico vuoto. **Al mese** rimane la stima delle entrate mensili,
   con il dettaglio al passaggio del mouse.
@@ -3263,7 +3265,10 @@ Azioni:
 La composizione ha l'interruttore **Invio automatico**: attivo, la bozza
 completata parte da sola; disattivo, si invia solo con il pulsante **Invia**. Dopo l'acquisto di Ritmo di battitura la composizione
 mostra anche l'indicatore del Flusso. La Posta in arrivo è divisa in
-**Evidenziata** e **Altra**. Quando la lista è corta, fino a tre messaggi
+**Evidenziata** e **Altra**. Aprire una bozza dalla lista porta la tastiera
+nel corpo del messaggio. Senza Redazione, Social o aiuti da altri settori
+la bozza richiede i tasti o i tocchi del giocatore.
+Quando la lista è corta, fino a tre messaggi
 di colore compaiono sotto **Dalla palestra**. Sono già letti e lasciano posto
 agli avvisi della scuola. Non entrano nei contatori o nel salvataggio.
 
@@ -5302,6 +5307,9 @@ disponibile come opzione.
   il backup, e un backup valido non viene mai sostituito da un principale
   corrotto;
 - export/import JSON nelle Impostazioni;
+- **Impostazioni → Partita → Rivedi il tutorial** apre i quattro passaggi del
+  primo invito su una partita di prova temporanea. La partita principale resta
+  ferma e alla chiusura mantiene un'eventuale pausa manuale.
 - con «Azzera partita» e poi «Azzera definitivamente» si cancellano il
   salvataggio principale e la copia di sicurezza. La nuova partita mantiene
   le preferenze, riparte senza le pause precedenti e apre la prima bozza
@@ -5377,7 +5385,10 @@ tabelle) sono salvate a parte in `localStorage` e non fanno parte di
 - nessun backend e nessuna richiesta di rete da parte del gioco;
 - tutto il progresso rimane nel browser dell'utente; anche gli eventuali report
   di crash restano in `localStorage` e si possono solo scaricare dalle
-  Impostazioni.
+  Impostazioni. La diagnostica distingue l'ultima attività della sessione
+  precedente dal rilevamento alla riapertura. Il controllo si sospende quando
+  la pagina è nascosta. Nei browser con Web Locks una sola scheda visibile
+  alla volta registra l'attività, mentre tutte rilevano gli errori espliciti.
 
 ---
 

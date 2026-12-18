@@ -123,7 +123,7 @@ export function isAthleteImmuneFromDeparture(
 }
 
 /** Risk reduction (Chat di Gruppo) with the course of the year on top: the two multiply. */
-export function getYearlyRiskReduction(status: AthleteImmunityStatus, riskReduction = 0): number {
+export function getYearlyRiskReduction(status: Pick<AthleteImmunityStatus, "courseRiskReduction">, riskReduction = 0): number {
   return status.courseRiskReduction > 0
     ? 1 - (1 - riskReduction) * (1 - status.courseRiskReduction)
     : riskReduction;

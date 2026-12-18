@@ -1,6 +1,6 @@
 import { ease, phase, pulse } from "../../people/sceneMotion";
 import { seededRoll } from "../../tournaments/finalDuel";
-import { degrees, jump, mix, oscillation, PAPER, penTip, stampPose, type Impact } from "./sequence";
+import { degrees, jump, mix, oscillation, PAPER, penTip, stampPose, STAMP_ANCHOR, type Impact } from "./sequence";
 
 export function FountainPen({ time, elapsed, force }: { time: number; elapsed: number; force: number }) {
   const reach = ease(2.46, 3.21, time) - ease(3.88, 4.52, time);
@@ -49,10 +49,10 @@ export function Stamp({ elapsed, impact }: { elapsed: number; impact: Impact }) 
   const { x, y, angle, scale, compression } = stampPose(elapsed, impact);
   // A contatto il centro della base e l'impronta hanno la stessa origine e inclinazione.
   return (
-    <g transform={`translate(${PAPER.x} ${PAPER.y}) rotate(${PAPER.angle}) translate(0 ${PAPER.stampY}) rotate(${PAPER.stampAngle})`}>
+    <g transform={`translate(${PAPER.x} ${PAPER.y}) rotate(${PAPER.angle}) ${STAMP_ANCHOR}`}>
       <ellipse rx="208" ry="81" fill="url(#ld-shadow)" opacity={pulse(-.51, -.14, .11, .47, elapsed)} />
       <image href="/assets/light-inflation/stamp.webp" x="-154" y="-232" width="334" height="324"
-        transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale} ${scale * compression})`} />
+        transform={`translate(${x} ${-y}) rotate(${angle}) scale(${scale} ${scale * compression * .68})`} />
       <Shock elapsed={elapsed} force={.2 + .8 * impact.strength} />
     </g>
   );

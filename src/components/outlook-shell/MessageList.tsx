@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getInboxCategory, type InboxCategory } from "../../game/messages";
 import { isGameAreaUnlocked } from "../../game/progression";
@@ -34,13 +35,12 @@ function selectMessageListState(state: GameState): GameState {
 
 function getActiveDraftPresentation(state: GameState) {
   const email = selectActiveEmail(state);
-  const contact = email
-    ? state.contacts.find((candidate) => candidate.id === email.contactId)
-    : undefined;
+  const contact = email ? getContactsById(state.contacts).get(email.contactId) : undefined;
   return {
     emailId: email?.id,
     subject: email?.subject,
     status: email?.status,
+    writing: email?.status === "writing" && hasAutomaticWriter(state),
     createdAt: email?.createdAt,
     contactId: contact?.id,
     firstName: contact?.firstName,
@@ -61,6 +61,7 @@ function haveSameInboxPresentation(left: GameState, right: GameState): boolean {
   return previous.emailId === current.emailId &&
     previous.subject === current.subject &&
     previous.status === current.status &&
+    previous.writing === current.writing &&
     previous.createdAt === current.createdAt &&
     previous.contactId === current.contactId &&
     previous.firstName === current.firstName &&
@@ -119,6 +120,7 @@ function InboxRow({
 
 export function MessageList({
   state: stateOverride,
+  isPaused = false,
   folder,
   selectedMessageId,
   selectedSentEmailId,
@@ -126,6 +128,7 @@ export function MessageList({
   onSelectSentEmail,
 }: {
   state?: GameState;
+  isPaused?: boolean;
   folder: MailFolder;
   selectedMessageId: string | null;
   selectedSentEmailId: string | null;
@@ -226,7 +229,9 @@ export function MessageList({
                 </strong>
                 <small>{activeEmail.status === "readyToSend"
                     ? "Pronta per l’invio: premi Invia"
-                    : "Digitazione in corso…"}</small>
+                    : !hasAutomaticWriter(state)
+                      ? "Apri e scrivi la bozza"
+                      : isPaused ? "Scrittura automatica in pausa" : "Scrittura automatica in corso"}</small>
               </span>
               <time>{time(activeEmail.createdAt)}</time>
             </button>
