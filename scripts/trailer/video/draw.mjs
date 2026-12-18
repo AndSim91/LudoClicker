@@ -8,12 +8,13 @@ const stage = createCanvas(W, H),
   g = stage.getContext("2d");
 let logo;
 export async function init(fonts, logoBytes) {
-  for (const [alias, path] of [
-    ["OndeDisplay", fonts.headline],
-    ["OndeBold", fonts.body],
-  ]) {
-    if (!GlobalFonts.registerFromPath(path, alias)) throw Error("Impossibile caricare " + path);
-  }
+  if (fonts.headline)
+    for (const [alias, path] of [
+      ["OndeDisplay", fonts.headline],
+      ["OndeBold", fonts.body],
+    ]) {
+      if (!GlobalFonts.registerFromPath(path, alias)) throw Error("Impossibile caricare " + path);
+    }
   logo = await loadImage(logoBytes);
 }
 const mix = (a, b, t) => a + (b - a) * t,

@@ -2,8 +2,11 @@ import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { pipeline } from "node:stream/promises";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import ffmpeg from "@ffmpeg-installer/ffmpeg";
-import { clip, song } from "./assets.mjs";
+import { artwork, clip, song } from "./assets.mjs";
+import { useArtwork } from "./video/lettering.mjs";
 import { fps, plan, total } from "./timeline.mjs";
 import { init, W, H } from "./video/draw.mjs";
 import { render } from "./video/render.mjs";
@@ -28,6 +31,7 @@ export function extractSport(dir) {
 
 export async function encode(dir, path, { faces, logo }) {
   await init(faces, logo);
+  if (!faces.headline) useArtwork(JSON.parse(gunzipSync(readFileSync(artwork))));
   const args = [
     "-v",
     "error",

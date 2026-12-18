@@ -1,12 +1,26 @@
+import { Path2D } from "@napi-rs/canvas";
 import { g, luma, glow, layer, place, polygon, out, ease, line, star } from "./draw.mjs";
 const { max, sin } = Math,
   P = Math.PI;
 const faces = Object.freeze({ headline: "OndeDisplay", sub: "OndeBold" });
 // The published mobile hero uses 900 italic, -.045em tracking and .92 line height.
 // Optical left and right bounds keep the italic overhang inside the phone margins.
-const metrics = new Map();
+export const metrics = new Map();
+let outlined = false;
+export function useArtwork(labels) {
+  for (const [key, { path, ...bounds }] of Object.entries(labels)) {
+    metrics.set(key, { ...bounds, path: new Path2D(path) });
+  }
+  outlined = true;
+}
+
 function measure(t, size, face, spacing) {
   const key = [face, t, size, spacing].join("|");
+  if (outlined) {
+    if (!metrics.has(key))
+      throw Error("Titolo mancante, esegui npm run trailer:titles per aggiornare «" + t + "»");
+    return metrics.get(key);
+  }
   g.font = size + "px " + face;
   g.textAlign = "left";
   g.textBaseline = "alphabetic";
@@ -14,6 +28,7 @@ function measure(t, size, face, spacing) {
   if (!metrics.has(key)) {
     const m = g.measureText(t);
     metrics.set(key, {
+      advance: m.width,
       start: m.actualBoundingBoxLeft,
       width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
     });
@@ -40,9 +55,15 @@ function ink(
   stable = false,
 ) {
   g.save();
-  const { start, width } = measure(t, size, face, spacing);
+  const { start, width, advance, path } = measure(t, size, face, spacing);
+  const drawLabel = (left, top) => {
+    if (!path) return g.fillText(t, left, top);
+    const shape = new Path2D();
+    shape.addPath(path, { a: 1, b: 0, c: 0, d: 1, e: left, f: top });
+    g.fill(shape);
+  };
   const l = stable
-    ? x - g.measureText(t).width
+    ? x - advance
     : x + start - (align === "center" ? width / 2 : align === "right" ? width : 0);
   const c = styles[kind];
   const high = kind === "emblem" || kind === "sun" || kind === "arena";
@@ -55,16 +76,16 @@ function ink(
   g.shadowBlur = 14;
   g.shadowColor = "#010917cf";
   g.fillStyle = "#02101f";
-  g.fillText(t, l, y + 2);
+  drawLabel(l, y + 2);
   g.shadowOffsetY = 0;
   g.shadowBlur = 0;
   g.shadowColor = "transparent";
   if (high) {
     g.fillStyle = kind === "sun" ? "#894212" : "#805321";
-    g.fillText(t, l - 0.8, y + 3.3);
+    drawLabel(l - 0.8, y + 3.3);
   }
   g.fillStyle = fill;
-  g.fillText(t, l, y);
+  drawLabel(l, y);
   g.restore();
   return width;
 }

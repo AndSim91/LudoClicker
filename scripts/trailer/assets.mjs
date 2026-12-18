@@ -5,9 +5,13 @@ import { build } from "vite";
 export const base = import.meta.dirname;
 export const game = resolve(base, "../..");
 export const clip = join(base, "media/atleti.mp4");
+export const artwork = join(base, "media/titoli.json.gz");
 const logoPath = join(game, "public/assets/ludoclicker-logo.png");
 export const song = join(game, "public/assets/audio/a-story-of-ludoclicker.mp3");
-export const output = join(game, "outputs/trailer/LudoClicker-trailer-9x16-45s.mp4");
+// Se il sistema di build ha ripristinato la cache, --if-changed verifica le riprese
+// prima di riutilizzarle. La cache non fa parte dei file distribuiti.
+const dir = process.env.VERCEL === "1" ? "node_modules/.cache/ludoclicker-trailer" : "outputs/trailer";
+export const output = join(game, dir, "LudoClicker-trailer-9x16-45s.mp4");
 
 function font(weight) {
   const file = "Neo Sans Std " + weight + ".otf";
@@ -31,6 +35,12 @@ function font(weight) {
   );
 }
 export function fonts() {
+  if (process.env.TRAILER_PORTABLE === "1") {
+    // I titoli in Neo Sans sono già tracciati. Nei disegni usiamo il font del gioco.
+    const barlow = (weight) =>
+      join(game, "node_modules/@fontsource/barlow/files", `barlow-latin-${weight}-normal.woff2`);
+    return { body: barlow(600), medium: barlow(500) };
+  }
   return { headline: font("Black Italic"), body: font("Bold"), medium: font("Medium") };
 }
 

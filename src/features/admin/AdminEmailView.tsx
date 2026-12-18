@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { getGameMonthName } from "../../game/calendar";
 import { formatCurrency } from "../../shared/formatters";
+import { AdminTrailer } from "./AdminTrailer";
 
 const ADMIN_GAME_SPEED_MAX = 20;
 const ADMIN_GAME_SPEED_SHORTCUTS = [1, 5, 10, 20] as const;
@@ -71,10 +72,12 @@ export function AdminEmailView({
         <Icon name="admin" />
         <div>
           <h1>Admin</h1>
-          <p>Strumenti di sviluppo per modificare la partita corrente</p>
+          <p>Strumenti di sviluppo e gestione della partita</p>
         </div>
         <span className="dev-only-badge">DEV ONLY</span>
       </header>
+
+      <AdminTrailer />
 
       <section className="admin-resource-tools" aria-labelledby="admin-resource-title">
         <div className="admin-resource-heading">

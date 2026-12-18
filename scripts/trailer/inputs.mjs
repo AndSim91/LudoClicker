@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { base, game, song, output } from "./assets.mjs";
+import { base, game, song, output, artwork } from "./assets.mjs";
 
 export const manifest = join(dirname(output), "trailer.json");
 
@@ -17,7 +17,7 @@ export function signature(assets, paths) {
     if (!/\.(?:mjs|js|jsx|css|mp4)$/.test(name) || name.includes(".test.")) continue;
     add(name, readFileSync(join(base, name)));
   }
-  for (const file of [assets.faces.headline, song]) add("source", readFileSync(file));
+  for (const file of [assets.faces.headline ?? artwork, song]) add("source", readFileSync(file));
   for (const name of paths) {
     if (!/^\/(?:[a-z]+-)?assets\//.test(name) || name.includes("..") || name.includes("\\"))
       throw Error("Percorso risorsa non valido");

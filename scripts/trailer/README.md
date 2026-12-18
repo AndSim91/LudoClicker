@@ -40,7 +40,28 @@ Video, dati di confronto e font locali sono esclusi da Git.
 Per disattivare temporaneamente le riprese avvia il server con `TRAILER_AUTO=0`.
 In PowerShell imposta `$env:TRAILER_AUTO='0'` e poi esegui `npm run dev`.
 Per ripristinarle rimuovi la variabile con `Remove-Item Env:TRAILER_AUTO` e riavvia il server.
-La build pubblica del gioco non avvia il generatore e non pubblica il video.
+
+## Esportazione da Admin
+
+Apri il gioco con `?admin=true`, scegli **Admin** e premi **Genera ed esporta il trailer**.
+Il browser monta le tracce senza ricomprimerle e avvia il download. Se il browser blocca
+il salvataggio automatico, usa **Scarica di nuovo**. Il pulsante è disponibile anche
+in sviluppo dopo la prima generazione locale.
+
+Su Vercel, `postbuild` prepara le riprese dalla versione del gioco da pubblicare.
+Se la cache è presente, ne verifica il contenuto prima del riutilizzo. Un errore
+nelle riprese interrompe la nuova pubblicazione. Il browser carica video, audio e
+strumenti di montaggio solo al clic. Il parametro Admin rende visibile il comando
+e non rappresenta una protezione di accesso. Le tracce sono file pubblici.
+
+Per riprodurre la pubblicazione locale usa `npm run build` e poi `npm run trailer:publish`.
+Il secondo comando prepara le tracce in `dist/trailer` anche senza Neo Sans installato.
+Una normale build locale riutilizza il video di sviluppo, quando disponibile.
+
+I titoli online usano i tracciati delle frasi e del contatore della V11, i testi
+interni alle scene usano Barlow. Se cambi le scritte, le dimensioni o il contatore,
+esegui `npm run trailer:titles` con i font originali e includi `media/titoli.json.gz`
+nel commit. I file dei caratteri Neo Sans restano locali.
 
 ## Regia V11
 
