@@ -1,0 +1,154 @@
+.member-dialog {
+  width: min(700px, 94vw);
+  max-width: 94vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #c99c59;
+  border-radius: 10px;
+  background: #0c233f;
+  color: #eef6ff;
+  box-shadow: 0 24px 80px #020d20a6;
+  color-scheme: dark;
+}
+.member-dialog[role="alertdialog"] { width: min(410px, 94vw); }
+.member-dialog::backdrop { background: #020a18ba; }
+.member-dialog, #favorite-editor { container-type: inline-size; }
+.member-look {
+  --gold: #ffce71;
+  --dim: #c0d3eb;
+  --edge: #38536b;
+  --pad: 17px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  background: linear-gradient(97deg, #041328, #0c2948 80%);
+  color: #eef6ff;
+  color-scheme: dark;
+  font-size: 13px;
+}
+#favorite-editor .member-look { border-block: 1px solid #b88e51; }
+.member-look button, .member-look select, .member-favorite-confirm button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #38536b;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: #041a30;
+  cursor: pointer;
+}
+.member-look button:enabled:hover, .member-favorite-confirm button:hover { filter: brightness(1.2); }
+.member-look button:disabled { color: #a6b8ca; background: #182e43; border-color: #344b60; cursor: not-allowed; }
+.member-look :focus-visible, .member-dialog :focus-visible { outline: 2px solid #9de8ff; outline-offset: 2px; }
+
+.look-preview {
+  position: relative;
+  grid-area: 1 / 1 / 3 / 2;
+  min-height: 210px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 84%, #194468, transparent 67%), linear-gradient(120deg, #06162e, #05132a);
+}
+.look-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(1.5px 1.5px at 14% 30%, #bbd2f3, transparent) 0 0 / 69px 97px,
+    radial-gradient(1.5px 1.5px at 90% 86%, #ffcc7b, transparent) 0 0 / 93px 59px;
+  opacity: .48;
+}
+.look-beam {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(35% 0, 65% 0, 98% 90%, 2% 90%);
+  background: linear-gradient(180deg, #ffcc7717, transparent 90%);
+}
+.look-stage {
+  position: absolute;
+  width: 72%;
+  height: 12%;
+  bottom: 4%;
+  left: 14%;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: #030d1dc4;
+  box-shadow: 0 0 18px #ffbc4938, inset 0 0 6px #ffbd4626;
+}
+.look-stage::after { position: absolute; inset: 3px 7px; content: ""; border-radius: 50%; border: 1px solid #ffcd7447; }
+.look-preview svg { position: absolute; width: 100%; height: 94%; top: 2%; filter: drop-shadow(0 1px 5px #8cd0ff3d); }
+
+.look-identity, .look-switch, .look-submit, .look-colors { display: flex; align-items: center; gap: 8px; }
+.look-identity { grid-column: 2; align-self: end; align-items: start; padding: 13px var(--pad) 0; }
+.look-identity small { color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; }
+.look-identity h3 { margin: 2px 0 0; font: 600 21px/1.2 var(--font-display, sans-serif); color: inherit; overflow-wrap: anywhere; }
+.member-look p { color: var(--dim); margin: 4px 0 0; font-size: 13px; }
+.look-switch { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.look-identity button { min-width: 32px; font-size: 22px; font-weight: 500; padding: 0; }
+.look-identity > button { border: 0; background: transparent; color: #ccdae6; }
+.look-identity > button:nth-child(2) { margin-left: auto; }
+.look-detail { grid-area: 2 / 2; padding: 0 var(--pad) 14px; }
+.look-options { display: flex; align-items: start; gap: 11px 22px; flex-wrap: wrap; margin: 15px 0 9px; }
+.look-options label, .look-field { display: grid; gap: 5px; color: #e4efff; font-weight: 600; }
+.look-field b { font-weight: 500; color: var(--dim); padding-left: 4px; }
+.look-options select { min-width: 111px; padding-left: 7px; }
+.look-colors { gap: 4px; flex-wrap: wrap; }
+.look-colors button, .look-colors button:disabled {
+  width: 28px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+}
+.look-colors i {
+  height: 23px;
+  width: 23px;
+  border: 1px solid #ffffff63;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  color: #031320;
+  font: 800 14px/1 Arial;
+}
+.look-colors button[aria-pressed="true"] i { box-shadow: 0 0 0 2px #0b213e, 0 0 0 3px #ffe2a1; }
+.look-colors button:enabled:hover i { transform: scale(1.1); }
+.look-colors button:disabled i { filter: grayscale(.45); opacity: .7; }
+.look-detail p { color: #ffdc99; }
+.look-submit { border-top: 1px solid var(--edge); margin-top: 10px; padding-top: 10px; flex-wrap: wrap; }
+.look-submit button:first-child { border: none; background: transparent; padding: 0; }
+.look-submit button:last-child { margin-left: auto; padding-inline: 20px; }
+.look-submit button:last-child:enabled { background: linear-gradient(#ffe49e, #ebba61); color: #082137; border-color: #ffcd70; }
+.look-submit [role="status"] { font-size: 12px; color: #8ef0c8; }
+@container (max-width: 740px) {
+  .member-look { --pad: 12px; }
+  .look-options { gap: 9px 14px; margin-top: 10px; }
+  .look-options label { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+}
+@container (max-width: 540px) {
+  .member-look { grid-template-columns: 34% minmax(0, 1fr); --pad: 8px; }
+  .look-preview { min-height: 0; max-height: 215px; height: 43cqi; align-self: center; border-radius: 4px; margin-left: 5px; }
+  .look-switch { position: absolute; left: 6px; top: 7px; width: 31%; gap: 3px; justify-content: space-between; font-size: 12px; }
+  .look-switch button { min-width: 22px; }
+  .look-identity { justify-content: space-between; }
+  .look-identity h3 { font-size: 18px; }
+  .look-options label { display: grid; justify-content: stretch; gap: 3px; }
+  .look-options select { min-width: 0; width: 100%; }
+  .look-options { gap: 5px 15px; }
+  .look-submit { margin: 5px 0 0; padding-top: 5px; gap: 3px; }
+  .look-submit button:last-child { padding-inline: 7px; }
+  .look-submit button:first-child { font-size: 12px; }
+  .look-submit [role="status"] { order: 1; }
+}
+@container (max-width: 295px) {
+  .look-colors { gap: 2px; }
+  .look-colors button { width: 26px; }
+  .look-colors i { width: 21px; height: 21px; }
+}
+@media (pointer: coarse) {
+  .look-options select { min-height: 42px; font-size: 16px; }
+  .look-identity button, .look-submit button, .look-colors button { min-height: 42px; }
+  .look-colors button { width: 34px; }
+}

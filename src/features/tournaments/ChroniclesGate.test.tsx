@@ -76,13 +76,14 @@ describe("La convocazione dei sei", () => {
     expect(screen.getAllByRole("button", { name: /Personalizza/ })).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Personalizza Ada 1" }));
     const locked = within(screen.getByRole("dialog"));
-    expect(locked.getByRole("combobox", { name: "Lama" })).toBeDisabled();
-    expect(locked.getByRole("combobox", { name: "Sottotunica" })).toBeDisabled();
+    expect(locked.getByRole("button", { name: "Lama Blu" })).toBeDisabled();
+    expect(locked.getByText(/dopo aver superato il Corso Y/)).toBeVisible();
+    expect(locked.queryByRole("button", { name: "Sottotunica Verde" })).toBeNull();
     fireEvent.click(locked.getByRole("button", { name: /Chiudi/ }));
     expect(apply).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Personalizza Ada 0" }));
     const editor = within(screen.getByRole("dialog"));
-    expect(editor.getByRole("combobox", { name: "Lama" })).toHaveValue("#ff52cc");
+    expect(editor.getByRole("button", { name: "Lama Fucsia" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(editor.getByRole("button", { name: "Ripristina aspetto" }));
     fireEvent.click(editor.getByRole("button", { name: "Applica" }));
     expect(apply).toHaveBeenCalledWith("member-0", {});

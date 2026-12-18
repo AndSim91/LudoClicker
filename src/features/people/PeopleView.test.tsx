@@ -1435,6 +1435,8 @@ describe("PeopleView", () => {
     });
     expect(star).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(star);
+    expect(onToggleFavorite).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Rimuovi dai preferiti" }));
     expect(onToggleFavorite).toHaveBeenCalledWith(favorite.id);
   });
 

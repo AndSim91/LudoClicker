@@ -4,7 +4,7 @@ import { SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { baseAppearance, validAppearance } from "./athleteAppearance";
 import { createInitialState, gameReducer } from "./engine";
-import { setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
+import { getMemberFavorites, setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
 import { exportGame, importGame } from "./save";
 import type { Contact, FormId } from "./types";
 
@@ -20,18 +20,41 @@ function member(forms: FormId[]) {
 }
 
 describe("Aspetto degli iscritti", () => {
-  it("salva solo modifiche valide dei preferiti e le conserva al rientro e togliendo la stella", () => {
+  it("conserva l'aspetto al rientro e lo elimina insieme alla stella", () => {
     const { state, contact } = member(["form-1", "form-2", "course-y"]);
     const appearance = { hair: "braid", blade: "#ff52cc", tunic: "#32b87c" } as const;
     const updated = gameReducer(state, { type: "SET_MEMBER_APPEARANCE", contactId: contact.id, appearance });
-    const removed = toggleMemberFavorite(updated, contact.id);
-    expect(setMemberAppearance(removed, contact.id, {})).toBe(removed);
     expect(updated.randomSeed).toBe(state.randomSeed);
     expect(contact.appearance).toBeUndefined();
-    const restored = importGame(exportGame(removed))!;
+    const restored = importGame(exportGame(updated))!;
     expect(restored.contacts.find(c => c.id === contact.id)).toMatchObject({ gender: "female", appearance });
-    const reset = setMemberAppearance(toggleMemberFavorite(restored, contact.id), contact.id, {});
-    expect(reset.contacts.find(c => c.id === contact.id)?.appearance).toBeUndefined();
+    const removed = toggleMemberFavorite(restored, contact.id);
+    expect(setMemberAppearance(removed, contact.id, appearance)).toBe(removed);
+    const original = importGame(exportGame(removed))!.contacts.find(c => c.id === contact.id)!;
+    expect(original.favorite).toBeFalsy();
+    expect(original.appearance).toBeUndefined();
+    expect(baseAppearance(original)).toEqual(baseAppearance(contact));
+    expect(getMemberFavorites(toggleMemberFavorite(removed, contact.id).contacts)[0].appearance).toBeUndefined();
+    expect(getMemberFavorites(setMemberAppearance(restored, contact.id, {}).contacts)[0].appearance).toBeUndefined();
+  });
+
+  it("conserva le stelle delle vecchie scuole e permette aggiunte solo sotto le 50", () => {
+    const { state, contact } = member(["form-1"]);
+    state.contacts = Array.from({ length: 52 }, (_, i) => ({
+      ...contact, id: String(i), email: `greta${i}@esempio.it`, favorite: i < 51,
+    }));
+    state.school.activeMembers = state.contacts.length;
+    const restored = importGame(exportGame(state))!;
+    expect(getMemberFavorites(restored.contacts)).toHaveLength(51);
+    const add = { type: "TOGGLE_MEMBER_FAVORITE", contactId: "51" } as const;
+    expect(gameReducer(restored, add)).toBe(restored);
+    const full = toggleMemberFavorite(restored, "0");
+    expect(gameReducer(full, add)).toBe(full);
+    const available = toggleMemberFavorite(full, "1");
+    const added = gameReducer(available, add);
+    expect(getMemberFavorites(added.contacts)).toHaveLength(50);
+    expect(added.contacts.find(c => c.id === "51")?.favorite).toBe(true);
+    expect(toggleMemberFavorite(added, "1")).toBe(added);
   });
 
   it("protegge sesso, divisa e lama anche quando l'azione arriva fuori dall'editor", () => {

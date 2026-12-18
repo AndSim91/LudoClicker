@@ -1,4 +1,7 @@
 import type { ApplyAppearance } from "../../game/athleteAppearance";
+import { getMemberFavorites } from "../../game/memberPreferences";
+import { AppearanceEditor } from "./AppearanceEditor";
+import { FavoriteControls, FavoriteLimitNotice, FavoriteStar } from "./MemberFavorites";
 import { MemberPortrait } from "./MemberPortrait";
 import { getFormBonusMultiplier } from "../../game/reputation";
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
@@ -286,6 +289,20 @@ export function MemberList({
     () => state.contacts.filter((contact) => contact.status === "enrolled"),
     [state.contacts],
   );
+  const favorites = useMemo(() => getMemberFavorites(members), [members]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingIndex = favorites.findIndex(contact => contact.id === editingId);
+  const editing = favorites[editingIndex];
+  const editorRef = useRef<HTMLDivElement>(null);
+  const focusEditor = useCallback((element: HTMLDivElement | null) => {
+    editorRef.current = element;
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView?.({ block: "nearest" });
+  }, []);
+  const toggleFavorite = (id: string) => {
+    if (editingId === id) setEditingId(favorites.find(contact => contact.id !== id)?.id ?? null);
+    onToggleFavorite(id);
+  };
   const [requestedPage, setRequestedPage] = useState(0);
   const [view, setView] = useState<MemberView>(readMemberView);
   const outlook = useOutlookTheme();
@@ -516,7 +533,11 @@ export function MemberList({
           setRequestedPage(0);
           setSearch(value);
         }}
-        favorites={{ active: filters.favorites, onToggle: () => updateFilters({ favorites: !filters.favorites }) }}
+        favorites={
+          <FavoriteControls count={favorites.length} filtered={filters.favorites} editing={!!editing}
+            onFilter={() => updateFilters({ favorites: !filters.favorites })}
+            onEdit={onApplyAppearance ? () => setEditingId(editing ? null : favorites[0]?.id ?? null) : undefined} />
+        }
         drawerOpen={filters.open}
         onToggleDrawer={() => setFilters((current) => ({ ...current, open: !current.open }))}
         activeFilters={activeFilters}
@@ -615,6 +636,18 @@ export function MemberList({
           ))}
         </FilterGroup>
       </ListFilterBar>
+      <FavoriteLimitNotice count={favorites.length} />
+      {editing && onApplyAppearance && (
+        <div id="favorite-editor" ref={focusEditor} tabIndex={-1}>
+          <AppearanceEditor contact={editing} student={getMemberPresentation(editing).student}
+            onApply={onApplyAppearance} onClose={() => setEditingId(null)}
+            navigation={{
+              index: editingIndex,
+              count: favorites.length,
+              move: step => setEditingId(favorites[(editingIndex + step + favorites.length) % favorites.length].id),
+            }} />
+        </div>
+      )}
       <div className="people-row people-head member-row">
         <SortableHeader label="Nome" sortKey="name" sort={sort} onSort={handleSort} />
         <SortableHeader label="Rarità" sortKey="rarity" sort={sort} onSort={handleSort} />
@@ -642,19 +675,14 @@ export function MemberList({
         const memberForms = memberStudent.forms;
         const preparation = presentation.preparation;
         const portrait = contact.favorite && onApplyAppearance
-          ? <MemberPortrait contact={contact} student={memberStudent} onApply={onApplyAppearance} />
+          ? <MemberPortrait contact={contact} student={memberStudent} onApply={onApplyAppearance}
+              selected={contact.id === editingId} onEdit={() => {
+                setEditingId(contact.id);
+                focusEditor(editorRef.current);
+              }} />
           : null;
         const favoriteButton = (
-          <button
-            type="button"
-            className={`member-favorite${contact.favorite ? " is-favorite" : ""}`}
-            aria-label={`${contact.favorite ? "Rimuovi" : "Aggiungi"} ${contact.firstName} ${contact.lastName} ${contact.favorite ? "dai" : "ai"} preferiti`}
-            aria-pressed={contact.favorite === true}
-            title={contact.favorite ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}
-            onClick={() => onToggleFavorite(contact.id)}
-          >
-            <span aria-hidden="true">★</span>
-          </button>
+          <FavoriteStar contact={contact} count={favorites.length} onToggle={toggleFavorite} />
         );
         const cancelButton = (
           <button

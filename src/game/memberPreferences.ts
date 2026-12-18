@@ -1,6 +1,12 @@
 import { canChooseColors, validAppearance, type AthleteAppearance } from "./athleteAppearance";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
-import type { GameState } from "./types";
+import type { Contact, GameState } from "./types";
+
+export const MEMBER_FAVORITE_LIMIT = 50;
+
+export function getMemberFavorites(contacts: readonly Contact[]) {
+  return contacts.filter(contact => contact.status === "enrolled" && contact.favorite);
+}
 
 export function toggleMemberFavorite(state: GameState, contactId: string): GameState {
   const member = state.contacts.find(
@@ -10,12 +16,17 @@ export function toggleMemberFavorite(state: GameState, contactId: string): GameS
   );
   if (!member) return state;
 
-  return {
-    ...state,
-    contacts: state.contacts.map((contact) =>
-      contact.id === contactId ? { ...contact, favorite: !contact.favorite } : contact,
-    ),
-  };
+  // Le vecchie scuole sopra il limite mantengono le stelle già assegnate.
+  if (!member.favorite && getMemberFavorites(state.contacts).length >= MEMBER_FAVORITE_LIMIT) return state;
+
+  const updated = { ...member };
+  if (member.favorite) {
+    delete updated.favorite;
+    delete updated.appearance;
+  } else {
+    updated.favorite = true;
+  }
+  return { ...state, contacts: state.contacts.map(contact => contact === member ? updated : contact) };
 }
 
 export function setMemberAppearance(state: GameState, id: string, appearance: AthleteAppearance): GameState {

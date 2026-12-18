@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GADGET_MINIGAME_DIFFICULTIES } from "../../src/content/gadgets";
 import { createGadgetRhythmNotes } from "../../src/game/gadgetMinigame";
+import type { Contact } from "../../src/game/types";
 import { STORAGE_KEYS } from "../../src/shared/storageKeys";
 import {
   createProgressedGameSave,
@@ -629,6 +630,50 @@ test("acquista un Upgrade, salva e mantiene il livello dopo il reload", async ({
   ).toBeVisible();
 });
 
+test("personalizza i preferiti e libera un posto solo dopo la conferma", async ({ page }) => {
+  const state = createProgressedGameSave();
+  const contacts = Array.from({ length: 51 }, (_, i): Contact => ({
+    id: `atleta-${i}`, firstName: "Greta", lastName: String(i), email: `greta${i}@esempio.it`,
+    source: "event", acquiredAt: state.createdAt, rarity: "common", status: "enrolled",
+    gender: "female", favorite: i !== 1 && i !== 2, forms: ["form-1", "course-x", "form-2", "course-y"],
+  }));
+  await installGameSave(page, {
+    ...state, contacts, collaborators: [], school: { ...state.school, activeMembers: contacts.length },
+  });
+  await page.goto("/");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Pausa").click();
+  await button("Scuola").click();
+  await button("Aggiungi Greta 1 ai preferiti").click();
+  await expect(button("Preferiti 50 / 50")).toBeVisible();
+  await expect(button("Aggiungi Greta 2 ai preferiti")).toBeDisabled();
+  await button("Personalizza").click();
+  const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
+  await button("Preferito precedente").click();
+  await expect(editor).toContainText("Greta 50");
+  await button("Personalizza Greta 0").click();
+  const hair = editor.getByRole("combobox", { name: "Taglio di capelli" });
+  const original = await hair.inputValue();
+  const changed = original === "braid" ? "bun" : "braid";
+  await hair.selectOption(changed);
+  await button("Applica").click();
+  await expect(editor).toContainText("Aspetto aggiornato");
+  await button("Schede").click();
+  await expect(button("Aggiungi Greta 2 ai preferiti")).toBeDisabled();
+  await button("Rimuovi Greta 0 dai preferiti").click();
+  await expect(page.getByRole("alertdialog")).toContainText("aspetto originale");
+  await button("Annulla").click();
+  await button("Chiudi personalizzazione").click();
+  await button("Personalizza Greta 0").click();
+  await expect(hair).toHaveValue(changed);
+  await button("Rimuovi Greta 0 dai preferiti").click();
+  await button("Rimuovi dai preferiti").click();
+  await expect(button("Aggiungi Greta 2 ai preferiti")).toBeEnabled();
+  await button("Aggiungi Greta 0 ai preferiti").click();
+  await button("Personalizza Greta 0").click();
+  await expect(hair).toHaveValue(original);
+});
+
 test("gestisce preferiti e cancellazione iscrizione con conferma accessibile", async ({ page }) => {
   const state = await openProgressedGame(page);
   const member = state.contacts.find(
@@ -652,6 +697,12 @@ test("gestisce preferiti e cancellazione iscrizione con conferma accessibile", a
     }),
   ).toBeDisabled();
   await removeFavorite.click();
+  const removeDialog = page.getByRole("alertdialog", { name: `Rimuovere ${displayName} dai preferiti?` });
+  await expect(removeDialog.getByRole("button", { name: "Annulla" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(removeFavorite).toBeFocused();
+  await removeFavorite.click();
+  await removeDialog.getByRole("button", { name: "Rimuovi dai preferiti" }).click();
 
   const cancelEnrollment = page.getByRole("button", {
     name: `Annulla l'iscrizione di ${displayName}`,

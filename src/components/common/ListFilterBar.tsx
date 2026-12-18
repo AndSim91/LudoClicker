@@ -46,7 +46,7 @@ export function ListFilterBar<K extends string>({
   search: string;
   searchLabel: string;
   onSearch: (value: string) => void;
-  favorites?: { active: boolean; onToggle: () => void };
+  favorites?: ReactNode;
   drawerOpen: boolean;
   onToggleDrawer: () => void;
   activeFilters: ActiveListFilter[];
@@ -87,16 +87,7 @@ export function ListFilterBar<K extends string>({
         {activeCount > 0 || search !== "" ? (
           <button type="button" className="list-filter-reset" onClick={onResetFilters}>Azzera filtri</button>
         ) : null}
-        {favorites ? (
-          <button
-            type="button"
-            className="list-filter-favorites"
-            aria-pressed={favorites.active}
-            onClick={favorites.onToggle}
-          >
-            <span aria-hidden="true">★</span> Preferiti
-          </button>
-        ) : null}
+        {favorites}
         <span className={`list-filter-sort${sort ? " is-active" : ""}`}>
           <label>
             <span>Ordina</span>
