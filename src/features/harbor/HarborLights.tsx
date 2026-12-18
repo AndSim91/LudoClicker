@@ -3,10 +3,11 @@ import { HARBOR } from "./harborGeometry";
 
 const beams = "M0 -6L-714 -55V124L0 6Z";
 const flare = "M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12Z";
+const skyHeight = 386;
 const stars = Array.from({ length: 6 }, (_, band) =>
   Array.from({ length: 29 }, (_, j) => {
     const n = 29 * band + j;
-    const x = (n * 273.21) % 1440, y = (n * n * 79.51) % 386;
+    const x = (n * 273.21) % HARBOR.width, y = (n * n * 79.51) % skyHeight;
     if (x > 1180 && x < 1285 && y > 148) return "";
     return `M${Math.round(x)} ${Math.round(y)}h${j % 7 ? 1 : 2}`;
   }).join(""),
@@ -41,6 +42,16 @@ export function HarborStars() {
         </g>
       ))}
     </>
+  );
+}
+
+/** Prolunga il cielo sopra il panorama quando la scena è più alta del porto. */
+export function HarborSkyExtension({ className }: { className: string }) {
+  return (
+    <svg className={`genoa-harbor ${className}`} data-animated="true" aria-hidden="true"
+      viewBox={`0 0 ${HARBOR.width} ${skyHeight}`} preserveAspectRatio="xMidYMin slice">
+      <HarborStars />
+    </svg>
   );
 }
 

@@ -64,7 +64,6 @@
 }
 :root[data-theme="dark"] .is-finale .moment-skip:hover { border-color: var(--ending-gold); }
 :root[data-theme="dark"] .ending-art { display: block; position: absolute; inset: 0; pointer-events: none; }
-.ending-harbor { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
 .ending-title, .ending-emblem { position: absolute; left: 50%; transform: translate(-50%, -50%); }
 .ending-title {
   top: 12%;
@@ -99,13 +98,6 @@
 }
 .ending-emblem image { filter: brightness(1.25) saturate(.76); }
 .ending-spark { animation: ending-glint 3s 2s infinite both; }
-.ending-beam { animation: ending-beam 8s linear infinite; }
-.ending-lamp { filter: drop-shadow(0 0 12px #ffda7c); animation: ending-glint 4s infinite; }
-.ending-ripple {
-  opacity: .8;
-  stroke-dasharray: 9 2 4 6;
-  animation: ending-water 1.3s steps(6) infinite alternate;
-}
 .ending-burst { opacity: 0; animation: ending-burst 12s linear infinite; }
 
 :root[data-theme="dark"] .is-finale:not(.is-static) .ending-credits {
@@ -119,7 +111,8 @@
 .is-finale:not(.is-static) .ending-credits .ending-page { align-items: center; }
 :root[data-theme="dark"] .is-finale:not(.is-static) .ending-page {
   position: absolute;
-  width: min(88vw, 1340px);
+  /* Le due colonne restano nel cielo libero tra la luna e la Lanterna. */
+  width: min(70vw, 124dvh, 1340px);
   top: 22%;
   height: 43%;
   left: 50%;
@@ -221,11 +214,6 @@
 
 @keyframes ending-appear { from { opacity: 0; } }
 @keyframes ending-glint { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes ending-beam {
-  0%, 100% { transform: scaleX(1); opacity: .7; }
-  25%, 75% { transform: scaleX(.02); opacity: 0; }
-  50% { transform: scaleX(-1); opacity: .8; }
-}
 @keyframes ending-water { from { stroke-dashoffset: 0; opacity: .08; } to { stroke-dashoffset: 21; } }
 @keyframes ending-burst {
   0% { opacity: 0; transform: scale(.04); }
@@ -243,13 +231,8 @@
   100% { opacity: 0; translate: 0 -12px; }
 }
 
-@media (max-aspect-ratio: 7/5) {
-  .ending-harbor { height: auto; mask-image: linear-gradient(transparent, black 26%); }
-}
 @media (min-aspect-ratio: 2/1), (max-height: 490px) and (orientation: landscape) {
-  .ending-harbor { mask-image: linear-gradient(#0006, #0008 46%, black 70%); }
   :root[data-theme="dark"] .is-finale:not(.is-static) .ending-page {
-    width: 74vw;
     font-size: min(2.4vw, 4.1vh);
   }
   :root[data-theme="dark"] .ending-caption p { font-size: min(2.1vw, 3.6vh); margin-top: 2px; }
@@ -280,7 +263,7 @@
   :root[data-theme="dark"] .is-finale:not(.is-static) .ending-farewell {
     top: 19%;
     height: 51%;
-    width: 88vw;
+    width: min(88vw, 138dvh);
   }
   :root[data-theme="dark"] .is-finale:not(.is-static) .ending-farewell small { line-height: 1.1; }
 }

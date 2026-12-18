@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-function Sailboat() {
+export function Sailboat() {
   return (
     <g className="harbor-boat" shapeRendering="crispEdges">
       <path className="harbor-wake" stroke="#9fe7fb" strokeWidth="2" d="M-91 4H12M-63 7H-8M-30 2H33" />
@@ -26,10 +26,10 @@ function Sailboat() {
 
 // L'ombra passa sotto i riflessi. Le strisce della maschera lasciano visibili
 // le increspature originali del porto anche sulla parte più scura della sagoma.
-function DeepShadow() {
+export function DeepShadow() {
   const mask = useId();
   return (
-    <g transform="translate(0 858)">
+    <g transform="translate(0 811) scale(1 .8)">
       <defs>
         <mask id={mask} maskUnits="userSpaceOnUse" x="260" y="-75" width="1150" height="150">
           <path d="M260-75H1410V75H260Z" fill="white" />
@@ -54,15 +54,6 @@ function DeepShadow() {
           </g>
         </g>
       </g>
-    </g>
-  );
-}
-
-export function HarborWater() {
-  return (
-    <g className="harbor-water">
-      <DeepShadow />
-      <Sailboat />
     </g>
   );
 }

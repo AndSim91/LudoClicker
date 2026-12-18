@@ -32,7 +32,7 @@ test("dalla vittoria alla replica in LudoWiki, il porto resta animato e il volum
     const times = (selector: string) => Array.from(root.querySelectorAll(selector), (el) =>
       el.getAnimations()[0].effect!.getComputedTiming());
     const lastArrival = Math.max(...times(".harbor-lookout").map((time) => Number(time.endTime)));
-    const ignitions = times(".harbor-ignite").map((time) => time.delay);
+    const ignitions = times(".harbor-guard .sport-glow").map((time) => time.delay);
     return { lastArrival, ignitions };
   });
   expect(timings.ignitions).toEqual(Array(10).fill(111_680));
@@ -46,9 +46,9 @@ test("dalla vittoria alla replica in LudoWiki, il porto resta animato e il volum
   await expect(audio).toHaveJSProperty("paused", false);
   await expect(finale).toHaveAttribute("data-music", "playing");
   await expect(finale.locator(".ending-credits")).toBeHidden();
-  await expect(finale.locator(".harbor-ignite").filter({ visible: true })).toHaveCount(10);
-  const harbor = finale.locator(".harbor-boat, .harbor-shadow, .ending-burst");
-  await expect(harbor).toHaveCount(6);
+  await expect(finale.locator(".harbor-guard .sport-glow").filter({ visible: true })).toHaveCount(10);
+  const harbor = finale.locator(".ending-harbor").locator(".genoa-beam, .genoa-ferry, .harbor-boat, .harbor-shadow, .ending-burst");
+  await expect(harbor).toHaveCount(8);
   expect(await harbor.evaluateAll((elements) => elements.every((el) =>
     el.getAnimations().some((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity)
   ))).toBe(true);

@@ -42,6 +42,14 @@ export function HarborWater() {
           strokeWidth="2.7" style={{ animationDelay: `${-i * .71}s` }} />
       ))}
       <Ferry />
+      <Waves />
+    </>
+  );
+}
+
+function Waves() {
+  return (
+    <g className="genoa-waves">
       {["#074363", "#08557b", "#04284a"].map((color, i) => (
         <g key={color} transform={`translate(0 ${779 + 32 * i})`}>
           <g className="genoa-wave" style={{ animationDuration: `${13 - i * 2}s`, animationDelay: `${-3.7 * i}s`,
@@ -63,6 +71,6 @@ export function HarborWater() {
           </g>
         </g>
       ))}
-    </>
+    </g>
   );
 }

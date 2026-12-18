@@ -1,8 +1,6 @@
 import { useId } from "react";
 import { FinaleHarbor } from "./FinaleHarbor";
 import { HarborSky } from "./HarborSky";
-import { HarborTeam } from "./HarborTeam";
-import { HarborWater } from "./HarborWater";
 import "../../styles/finale.css";
 import "../../styles/harbor.css";
 
@@ -42,10 +40,7 @@ function Emblem() {
 export function FinaleArt() {
   return (
     <div className="ending-art" aria-hidden="true">
-      <FinaleHarbor water={<HarborWater />}>
-        <HarborTeam />
-        <HarborTeam right />
-      </FinaleHarbor>
+      <FinaleHarbor />
       <HarborSky />
       <div className="ending-signature">
         <GameTitle />

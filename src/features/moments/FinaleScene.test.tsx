@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChallengeGame } from "../../game/testing/finale";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
+import { GenoaHarbor } from "../harbor/GenoaHarbor";
 import { CREDIT_GROUPS, creditStart, FAREWELL_MS, FINALE_DURATION_MS, HARBOR_MS, SPECIAL_THANKS_START_MS } from "./endingSequence";
 import { MomentLayer } from "./MomentLayer";
 import { describeFinale } from "./momentContent";
@@ -49,14 +50,18 @@ describe("Titoli con la colonna sonora", () => {
     expect(container.querySelectorAll(".harbor-order .harbor-star")).toHaveLength(25);
   });
 
-  it("disegna i riflessi sopra l'ombra e dietro tutti gli atleti", () => {
+  it("usa il porto condiviso con i riflessi sopra l'ombra e le onde dietro gli atleti", () => {
     const { container } = open();
-    const layers = container.querySelectorAll(".harbor-shadow, .ending-ripple, .harbor-team");
-    expect(layers[0]).toHaveClass("harbor-shadow");
-    expect(layers[1]).toHaveClass("ending-ripple");
-    expect(layers[layers.length - 3]).toHaveClass("ending-ripple");
-    expect(layers[layers.length - 2]).toHaveClass("harbor-team");
-    expect(layers[layers.length - 1]).toHaveClass("harbor-team");
+    const shared = render(<GenoaHarbor />).container.querySelector("svg")!;
+    const harbor = container.querySelector(".ending-harbor.genoa-harbor")!;
+    expect(harbor.getAttribute("viewBox")).toBe(shared.getAttribute("viewBox"));
+    expect(harbor.querySelector("image")!.getAttribute("href")).toBe(shared.querySelector("image")!.getAttribute("href"));
+    expect(harbor.querySelectorAll(".genoa-beam")).toHaveLength(1);
+    const layer = (selector: string) => harbor.querySelector<SVGElement>(selector)!;
+    expect(layer(".harbor-shadow")).toAppearBefore(layer(".genoa-ripple"));
+    expect(layer(".genoa-ripple")).toAppearBefore(layer(".genoa-waves"));
+    expect(layer(".genoa-waves")).toAppearBefore(layer(".harbor-boat"));
+    expect(layer(".harbor-boat")).toAppearBefore(layer(".harbor-team"));
   });
 
   it("mostra cinque atleti in divisa per lato e mantiene le spade estratte anche dopo il primo ascolto", () => {

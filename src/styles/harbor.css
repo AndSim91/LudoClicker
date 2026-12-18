@@ -4,31 +4,33 @@
   isolation: isolate;
 }
 .ending-art .ending-harbor {
+  position: absolute;
+  bottom: 0;
   left: 50%;
   translate: -50% 0;
-  width: min(100%, 177.68dvh);
+  width: min(100%, 100dvh * 16 / 9);
   height: auto;
-  mask-image: none;
 }
-@media (max-aspect-ratio: 17/10) {
+/* Le creste si dissolvono prima degli scogli su cui camminano gli atleti. */
+.ending-harbor .genoa-waves {
+  mask: linear-gradient(90deg, transparent 18%, black 25% 75%, transparent 82%) view-box;
+}
+@media (aspect-ratio < 16/9) {
   .ending-art .ending-harbor { mask-image: linear-gradient(transparent, black 6%); }
 }
-@media (min-aspect-ratio: 18/10) {
-  .ending-art::before {
-    content: "";
-    position: absolute;
-    inset: -22px;
-    background: url("/assets/porto-genova.webp") center bottom / 100% 100% no-repeat;
-    filter: blur(17px) brightness(.6);
+@media (aspect-ratio > 16/9) {
+  .ending-art {
+    background: linear-gradient(#010a20, #03224d 54%, #061a36 65%, #211e30 74%, #032649 79%, #020f2a);
   }
-  .ending-art .ending-harbor { mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent); }
+  .ending-art .ending-harbor { mask-image: linear-gradient(90deg, transparent, black 1.5% 98.5%, transparent); }
 }
 .ending-signature {
   position: absolute;
   inset: 0;
+  background: linear-gradient(transparent 14%, #010b247d 28%, #010b2452 47%, transparent 68%);
   animation: ending-clear 1.7s ease-in-out calc(var(--harbor-start) - 1.7s) both;
 }
-.is-finale.is-static :is(.harbor-water, .harbor-team, .harbor-meteor, .harbor-order) { display: none; }
+.is-finale.is-static :is(.harbor-shadow, .harbor-boat, .harbor-team, .harbor-order) { display: none; }
 .harbor-sky {
   position: absolute;
   inset: 0 0 min(41%, 23vw);
@@ -36,12 +38,14 @@
 }
 .harbor-firmament {
   width: 100%;
-  height: 100%;
+  height: max(0px, 100dvh - 100vw * 9 / 16);
   mask-image: linear-gradient(black 63%, transparent);
   opacity: .8;
   animation: ending-starlight 3s var(--harbor-start) backwards;
 }
-.harbor-firmament path { animation: ending-twinkle 7s ease-in-out infinite alternate; }
+@media (min-aspect-ratio: 16/9) {
+  .harbor-firmament { display: none; }
+}
 .harbor-order {
   position: absolute;
   left: 50%;
@@ -59,28 +63,11 @@
 }
 .harbor-star { animation: ending-appear 1.8s both; }
 .harbor-star path { animation: ending-twinkle 3s ease-in-out infinite alternate; }
-.harbor-meteor {
-  position: absolute;
-  left: 75%;
-  top: 14%;
-  width: min(12vw, 170px);
-  height: 2px;
-  background: linear-gradient(90deg, #fffcdf, #61cfff88 24%, transparent);
-  rotate: -26deg;
-  opacity: 0;
-  animation: ending-meteor 25s ease-in calc(var(--harbor-start) + 9.5s) infinite;
-}
-.harbor-meteor + .harbor-meteor { left: 32%; top: 21%; animation-delay: calc(var(--harbor-start) + 47.5s); }
 
 @keyframes ending-clear { to { opacity: 0; } }
 @keyframes ending-starlight { from { opacity: .31; } }
 @keyframes ending-twinkle { from { opacity: .26; } to { opacity: 1; } }
 @keyframes ending-connect { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; } }
-@keyframes ending-meteor {
-  0% { transform: translateX(40%) scaleX(.1); }
-  1.15%, 3.1% { opacity: .96; }
-  5%, 100% { opacity: 0; transform: translateX(-235%); }
-}
 
 .harbor-boat {
   opacity: 0;
@@ -96,10 +83,10 @@
 .harbor-wings { animation: ending-fin 4.5s ease-in-out infinite alternate; }
 .harbor-tendrils { animation: ending-drift 2.7s ease-in-out infinite alternate; }
 @keyframes ending-crossing {
-  0% { transform: translate(412px, 773px) scale(.8); }
+  0% { transform: translate(412px, 797px) scale(.8); }
   6%, 92% { opacity: 1; }
-  52% { transform: translate(912px, 785px) scale(.97); }
-  100% { transform: translate(1380px, 776px) scale(.82); }
+  52% { transform: translate(912px, 809px) scale(.97); }
+  100% { transform: translate(1380px, 800px) scale(.82); }
 }
 @keyframes ending-swell { from { transform: translateY(2px) rotate(2deg); } to { transform: translateY(-2px) rotate(-2deg); } }
 @keyframes ending-fin { from { transform: scaleY(.66); } to { transform: scaleY(1.11); } }
