@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import { GameStateProvider } from "../../game/GameStateContext";
 import type { Contact, GameState } from "../../game/types";
 import { gymRoster } from "../people/gymRoster";
 import { memberProfile } from "../people/memberProfile";
@@ -8,6 +9,7 @@ import { ChroniclesView } from "./ChroniclesView";
 
 function roster() {
   const state = createInitialState(1000);
+  state.appearancePurchases = ["hair:braid", "hair:bun", "blade:fuchsia"];
   state.tournaments.chronicles = { unlocked: true, keys: 1 };
   state.contacts = Array.from({ length: 6 }, (_, index): Contact => ({
     ...state.contacts[0], id: `member-${index}`, status: "enrolled", rarity: "common",
@@ -19,8 +21,10 @@ function roster() {
 }
 
 function view(state: GameState, selectedIds: string[], onApplyAppearance = vi.fn()) {
-  return <ChroniclesView state={state} selectedIds={selectedIds} onSelect={vi.fn()} onStartTournament={vi.fn()}
-    onApplyAppearance={onApplyAppearance} />;
+  return <GameStateProvider state={state}>
+    <ChroniclesView state={state} selectedIds={selectedIds} onSelect={vi.fn()} onStartTournament={vi.fn()}
+      onApplyAppearance={onApplyAppearance} />
+  </GameStateProvider>;
 }
 
 afterEach(() => {
@@ -90,12 +94,12 @@ describe("La convocazione dei sei", () => {
   });
 
   it("legge il grado dal collaboratore e condivide aspetto e colori con la palestra", () => {
-    const contact = roster().contacts[0];
+    const { contacts: [contact], appearancePurchases } = roster();
     const student = { contactId: contact.id, forms: contact.forms };
     const before = { ...contact, forms: ["form-1" as const] };
     expect(memberProfile(before, before)).toMatchObject({ uniform: "novice", saber: "#6fb6ff" });
-    const kit = memberProfile(before, student);
+    const kit = memberProfile(before, student, "presentation", appearancePurchases);
     expect(kit).toMatchObject({ uniform: "#32b87c", saber: "#ff52cc", hair: "braid" });
-    expect(gymRoster([before], [student], [], 1)[0](0)).toEqual(kit);
+    expect(gymRoster([before], [student], [], 1, appearancePurchases)[0](0)).toEqual(kit);
   });
 });

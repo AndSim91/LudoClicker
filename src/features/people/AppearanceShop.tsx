@@ -95,9 +95,9 @@ function AppearanceShop({ profile, original, buy, close }: FittingProps & {
         <footer>
           <div>
             <strong aria-live="polite">{selected.name}</strong>
-            <p>{included && !acquired ? "Già di serie per questo atleta. Acquistalo per gli altri preferiti."
+            <p>{included && !acquired ? "Già di serie per questo atleta. Sbloccalo per gli altri."
               : otherGender ? "Anteprima su un altro atleta." : selected.field === "hair"
-              ? selected.category === "male" ? "Per tutti gli uomini tra i preferiti." : "Per tutte le donne tra i preferiti."
+              ? "Può comparire anche sugli allievi senza stella."
               : "Per tutti i preferiti che hanno superato il Corso Y."}</p>
             <p role="status">{acquired ? "Sbloccato in Personalizza." : !affordable ? "Fondi insufficienti."
               : "L’acquisto resta valido anche cambiando scuola."}</p>

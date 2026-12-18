@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLACK_BLADE, LEGENDARY_LOOKS } from "../content/athleteLooks";
+import { BLACK_BLADE, HAIR, LEGENDARY_LOOKS, STARTING_HAIR } from "../content/athleteLooks";
 import { APPEARANCE_SHOP } from "../content/appearanceShop";
 import { buyAppearance } from "./appearanceShop";
 import { SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
@@ -25,7 +25,7 @@ function member(forms: FormId[]) {
 describe("Aspetto degli iscritti", () => {
   it("conserva l'aspetto al rientro e lo elimina insieme alla stella", () => {
     const { state, contact } = member(["form-1", "form-2", "course-y"]);
-    const appearance = { hair: "braid", blade: "#ff6b6b", tunic: "#32b87c" } as const;
+    const appearance = { hair: "long", blade: "#ff6b6b", tunic: "#32b87c" } as const;
     const updated = gameReducer(state, { type: "SET_MEMBER_APPEARANCE", contactId: contact.id, appearance });
     expect(updated.randomSeed).toBe(state.randomSeed);
     expect(contact.appearance).toBeUndefined();
@@ -66,7 +66,8 @@ describe("Aspetto degli iscritti", () => {
     expect(setMemberAppearance(state, id, { hair: "curl" })).toBe(state);
     expect(setMemberAppearance(state, id, { blade: "#ff52cc" })).toBe(state);
     expect(setMemberAppearance(state, id, { tunic: "#32b87c" })).toBe(state);
-    expect(setMemberAppearance(state, id, { hair: "bun" })).not.toBe(state);
+    expect(setMemberAppearance(state, id, { hair: "bun" })).toBe(state);
+    expect(setMemberAppearance(state, id, { hair: "long" })).not.toBe(state);
     expect(validAppearance(contact, JSON.parse('{"gender":"male"}'))).toBe(false);
     expect(setMemberAppearance(state, id, { blade: "#ffd166" })).toBe(state);
     expect(validAppearance(contact, { blade: "url(#custom)" })).toBe(false);
@@ -86,6 +87,42 @@ describe("Aspetto degli iscritti", () => {
 });
 
 describe("Shop estetico", () => {
+  it("offre due tagli iniziali per sesso e vende tutti gli altri una volta sola", () => {
+    expect(Object.keys(STARTING_HAIR.male)).toEqual(["crew", "spike"]);
+    expect(Object.keys(STARTING_HAIR.female)).toEqual(["ponytail", "long"]);
+    for (const gender of ["male", "female"] as const) {
+      const paid = APPEARANCE_SHOP.filter(item => item.category === gender).map(item => item.value);
+      expect(paid).toEqual(Object.keys(HAIR[gender]).filter(hair => !Object.hasOwn(STARTING_HAIR[gender], hair)));
+    }
+    const { state } = member(["form-1"]);
+    state.appearancePurchases = ["hair:long", "hair:pixie"];
+    const previous = importGame(exportGame(state))!;
+    expect(previous.appearancePurchases).toEqual(state.appearancePurchases);
+    expect(buyAppearance(previous, "hair:long")).toBe(previous);
+  });
+
+  it("rende disponibile ogni acquisto a una parte degli allievi, senza rimescolare gli altri", () => {
+    const ids = APPEARANCE_SHOP.map(item => item.id);
+    for (const gender of ["male", "female"] as const) {
+      const pupils = Array.from({ length: 240 }, (_, i) => ({ id: `pupil-${i}`, gender }));
+      const initial = pupils.map(p => baseAppearance(p).hair);
+      expect(new Set(initial)).toEqual(new Set(Object.keys(STARTING_HAIR[gender])));
+      const all = pupils.map(p => baseAppearance(p, ids).hair);
+      expect(new Set(all)).toEqual(new Set(Object.keys(HAIR[gender])));
+      expect(pupils.map(p => baseAppearance(p, [...ids].reverse()).hair)).toEqual(all);
+      for (const item of APPEARANCE_SHOP) {
+        const after = pupils.map(p => baseAppearance(p, [item.id]).hair);
+        if (item.category === gender) {
+          expect(after).toContain(item.value);
+          expect(after.every((hair, i) => hair === initial[i] || hair === item.value)).toBe(true);
+        } else expect(after).toEqual(initial);
+      }
+    }
+    for (const [special, preset] of Object.entries(LEGENDARY_LOOKS)) {
+      expect(baseAppearance({ id: "legend", specialProfileId: special as keyof typeof LEGENDARY_LOOKS }, ids)).toEqual(preset);
+    }
+  });
+
   it("applica prezzi crescenti per categoria e addebita una sola volta il prezzo di catalogo", () => {
     const { state } = member(["course-y"]);
     state.school.euros = 250;
@@ -140,7 +177,7 @@ describe("Shop estetico", () => {
     state.school.activeMembers++;
     contact.appearance = { blade: "#ff52cc" };
     const loaded = importGame(exportGame(state))!;
-    const updated = setMemberAppearance(loaded, contact.id, { blade: "#ff52cc", hair: "bun" });
+    const updated = setMemberAppearance(loaded, contact.id, { blade: "#ff52cc", hair: "long" });
     expect(updated).not.toBe(loaded);
     expect(setMemberAppearance(updated, "other", { blade: "#ff52cc" })).toBe(updated);
   });

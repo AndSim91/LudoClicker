@@ -9,7 +9,7 @@ export interface AthleteAppearance {
 
 export type ApplyAppearance = (id: string, appearance: AthleteAppearance) => void;
 
-type Identity = Pick<Contact, "id" | "specialProfileId" | "secretLegendaryId" | "gender"> & Partial<Pick<Contact, "firstName">>;
+type Identity = Pick<Contact, "id" | "specialProfileId" | "secretLegendaryId" | "gender"> & Partial<Pick<Contact, "firstName" | "rarity">>;
 
 // Nomi della rubrica del gioco. Per i salvataggi precedenti si ricostruisce
 // la stessa assegnazione senza consumare estrazioni della simulazione.
@@ -24,14 +24,32 @@ export function prospectGender(firstName: string): AthleteGender {
   return femaleNames.has(firstName) ? "female" : "male";
 }
 
-export function baseAppearance(person: Identity) {
+// Ogni coppia atleta/taglio ha un punteggio stabile. Aggiungendo un taglio
+// cambia solo chi lo preferisce a tutti quelli già disponibili.
+function hairScore(seed: number, hair: HairStyle) {
+  let score = seed;
+  for (const char of hair) score = Math.imul(score ^ char.charCodeAt(0), 16777619);
+  score = Math.imul(score ^ (score >>> 16), 0x7feb352d);
+  score = Math.imul(score ^ (score >>> 15), 0x846ca68b);
+  return (score ^ (score >>> 16)) >>> 0;
+}
+
+export function baseAppearance(person: Identity, owned?: readonly string[]) {
   const special = person.secretLegendaryId ?? person.specialProfileId;
   if (special && Object.hasOwn(LEGENDARY_LOOKS, special)) return LEGENDARY_LOOKS[special];
   let hash = 0;
   for (const char of person.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
   const gender = person.gender ?? (person.firstName ? prospectGender(person.firstName) : hash % 2 ? "male" : "female");
-  const cuts = Object.keys(STARTING_HAIR[gender]) as HairStyle[];
-  return { gender, hair: cuts[hash % cuts.length] };
+  const starters = STARTING_HAIR[gender];
+  const cuts = owned?.length && person.rarity !== "legendary" ? HAIR[gender] : starters;
+  let hair: HairStyle = gender === "male" ? "crew" : "ponytail";
+  let best = -1;
+  for (const cut of Object.keys(cuts) as HairStyle[]) {
+    if (!Object.hasOwn(starters, cut) && !owned?.includes(`hair:${cut}`)) continue;
+    const score = hairScore(hash, cut);
+    if (score > best) { hair = cut; best = score; }
+  }
+  return { gender, hair };
 }
 
 export function canChooseColors(forms: readonly FormId[]) {

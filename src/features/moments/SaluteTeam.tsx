@@ -14,7 +14,7 @@ function SalutingAthlete({ member, time }: { member: SaluteMember; time: number 
       <ellipse cx="9" rx="26" ry="4" fill={color} opacity={.13 * lit} />
       <use href={`#${id}`} transform="scale(1 -.27)" opacity=".15" />
       <g id={id} transform="translate(0 -150)">
-        <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} feet={feet} bend={bend}>
+        <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} feet={feet} bend={bend}>
           <BladeScale scale={size}>
             <SportLight kind="long" x={hand[0]} y={hand[1]} angle={angle} color={color} off={!lit} />
           </BladeScale>

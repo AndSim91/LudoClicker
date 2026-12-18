@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { FormId, MemberGroup } from "../../game/types";
 import { trainingBlade } from "./athleteEquipment";
 import { gymRoster } from "./gymRoster";
+import { memberProfile } from "./memberProfile";
+import { lessonRoster } from "./lessonRoster";
+import { createInitialState } from "../../game/initialState";
+import { buyAppearance } from "../../game/appearanceShop";
 
 function member(id: string, ...forms: FormId[]) {
   return { id, status: "enrolled" as const, rarity: "common" as const, forms };
@@ -12,6 +16,47 @@ function group(count: number, ...forms: FormId[]): MemberGroup {
 }
 
 describe("gym roster", () => {
+  it("mantiene lo stesso taglio in palestra, a lezione e nel ritratto anche senza stella", () => {
+    const state = createInitialState(1000);
+    state.school.euros = 500;
+    state.contacts = Array.from({ length: 50 }, (_, i) => ({
+      ...state.contacts[0], ...member(`male-${i}`, "course-y"), gender: "male" as const,
+      specialProfileId: undefined, secretLegendaryId: undefined, favorite: false,
+    }));
+    const bought = buyAppearance(state, "hair:topknot");
+    expect(bought.contacts).toBe(state.contacts);
+    expect(bought.randomSeed).toBe(state.randomSeed);
+    const owned = bought.appearancePurchases;
+    const seats = gymRoster(state.contacts, [], [], 50, owned);
+    const profiles = seats.map(seat => seat(0));
+    const pupil = profiles.find(p => p.hair === "topknot")!;
+    const contact = state.contacts.find(c => c.id === pupil.id)!;
+    const [lesson] = lessonRoster([{
+      id: pupil.id, forms: contact.forms, displayName: "Allievo", instructorId: "teacher",
+      training: { formId: "form-3-long", startedAt: 1, completesAt: 10 },
+    }], state.contacts, [], 1, owned);
+    expect(lesson.hair).toBe(pupil.hair);
+    expect(memberProfile(contact, contact, "presentation", owned).hair).toBe(pupil.hair);
+    const grouped = gymRoster([], [], [group(100, "course-y")], 100, owned);
+    expect(grouped.some(seat => seat(0).hair === "topknot")).toBe(true);
+  });
+
+  it("riserva la dotazione di Andrea ad Andrea fino all'acquisto e rispetta le scelte manuali", () => {
+    const forms = { forms: ["course-y" as const] };
+    const ordinary = { id: "male-1", rarity: "common" as const, gender: "male" as const };
+    const andrea = { ...ordinary, specialProfileId: "andrea-simonazzi" as const, rarity: "legendary" as const };
+    const saved = { hair: "topknot" as const, tunic: "#ffda37" as const, blade: "#ffd166" };
+    const preset = { hair: "topknot", uniform: "#ffda37", saber: "#ffd166" };
+    expect(memberProfile(andrea, forms)).toMatchObject(preset);
+    expect(memberProfile({ ...ordinary, appearance: saved }, forms)).toEqual(memberProfile(ordinary, forms));
+    const owned = ["hair:topknot", "tunic:yellow", "blade:yellow", "hair:curl"];
+    expect(memberProfile({ ...ordinary, appearance: saved }, forms, "practice", owned)).toMatchObject(preset);
+    expect(memberProfile(andrea, forms, "lesson", owned)).toMatchObject(preset);
+    for (const member of [ordinary, andrea]) {
+      expect(memberProfile({ ...member, appearance: { hair: "curl" } }, forms, "presentation", owned).hair).toBe("curl");
+    }
+  });
+
   it("counts grouped members in proportion, both on the floor and on the sides", () => {
     const people = Array.from({ length: 50 }, (_, i) => member(String(i), "form-1"));
     const seats = gymRoster(people, [], [group(50, "form-2"), group(100, "course-y")], 20);

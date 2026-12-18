@@ -46,7 +46,7 @@ export function OpenTeamSelection({
   const lineup = selected.map((athlete) => {
     const contact = contacts.get(athlete.id)!;
     const student = staff.get(athlete.id) ?? contact;
-    return { athlete, contact, student, profile: memberProfile(contact, student) };
+    return { athlete, contact, student, profile: memberProfile(contact, student, "presentation", state.appearancePurchases) };
   });
   const teamRef = useRef<HTMLElement>(null);
   const replacing = swap?.replacing;

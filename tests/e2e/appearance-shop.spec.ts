@@ -2,6 +2,41 @@ import { expect, test } from "@playwright/test";
 import type { Contact } from "../../src/game/types";
 import { createProgressedGameSave, installGameSave, readStoredGameSave } from "./support/gameSave";
 
+test("l'acquisto di un taglio aggiorna anche gli iscritti senza stella e resta stabile al rientro", async ({ page }) => {
+  const state = createProgressedGameSave();
+  const contacts = Array.from({ length: 16 }, (_, i): Contact => ({
+    id: `male-${i}`, firstName: "Luca", lastName: String(i), email: `luca-${i}@example.it`,
+    rarity: "common", gender: "male", status: "enrolled", source: "event", acquiredAt: state.createdAt,
+    forms: ["form-1"],
+  }));
+  await installGameSave(page, { ...state, contacts, collaborators: [],
+    school: { ...state.school, activeMembers: contacts.length } });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const portraits = page.locator(".member-portrait .athlete-figure");
+  const cuts = () => portraits.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-hair")));
+  const school = async () => {
+    await button("Pausa").click();
+    await button("Scuola").click();
+    await expect(button("Personalizza")).toBeDisabled();
+    await expect(portraits.first()).toBeVisible();
+  };
+  await page.goto("/");
+  await school();
+  const before = await cuts();
+  expect(new Set(before)).toEqual(new Set(["crew", "spike"]));
+  await button("Shop estetico").click();
+  const shop = page.getByRole("dialog", { name: "Shop estetico" });
+  await shop.getByRole("button", { name: /Muccetto/ }).click();
+  await shop.getByRole("button", { name: /Acquista ·/ }).click();
+  await button("Chiudi shop").click();
+  const after = await cuts();
+  expect(after).toContain("topknot");
+  expect(after.every((hair, i) => hair === "topknot" || hair === before[i])).toBe(true);
+  await page.reload();
+  await school();
+  expect(await cuts()).toEqual(after);
+});
+
 test("prova e acquista un aspetto per i preferiti senza modificare il preset del Leggendario", async ({ page }) => {
   const state = createProgressedGameSave();
   const andrea: Contact = {
@@ -50,7 +85,7 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await page.setViewportSize({ width: 1512, height: 980 });
   await expect(button("Lama Giallo")).toHaveAttribute("aria-pressed", "true");
   await button("Personalizza Luca Riva").click();
-  await expect(hair.locator("option")).toHaveCount(4);
+  await expect(hair.locator("option")).toHaveText(["Rasato", "Ciuffo"]);
   await expect(editor.getByRole("group", { name: "Sottotunica" }).getByRole("button")).toHaveCount(2);
   await expect(editor.getByRole("group", { name: "Lama" }).getByRole("button")).toHaveCount(4);
   await button("Lama Nera").click();

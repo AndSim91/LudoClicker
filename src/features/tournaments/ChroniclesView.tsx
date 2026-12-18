@@ -26,7 +26,7 @@ export function ChroniclesView({
   onApplyAppearance?: ApplyAppearance;
   onStartTournament: (ids: string[]) => void;
 }) {
-  const state = useGameStateSlices(["contacts", "collaborators", "upgrades", "network", "tournaments"], override);
+  const state = useGameStateSlices(["contacts", "collaborators", "appearancePurchases", "upgrades", "network", "tournaments"], override);
   const { tournaments } = state;
   const { keys } = tournaments.chronicles;
   const canRecruit = getAvailableChroniclesLegendaryIds(state).length > 0;

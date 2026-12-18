@@ -1,5 +1,7 @@
 import type { GameState, TournamentParticipant, TournamentResult } from "../../../game/types";
-import { athleteProfile } from "../../people/athleteMotion";
+import { getContactsById } from "../../../game/runtimeIndexes";
+import { athleteProfile, type AthleteProfile } from "../../people/athleteMotion";
+import { memberProfile } from "../../people/memberProfile";
 import { gymHonours } from "../../people/gymHonours";
 import { formsOf } from "../../tournaments/finalDuel";
 
@@ -16,7 +18,7 @@ export const SAMPLE_PHOTO = {
   academyCup: true,
 };
 
-export type TeamPhoto = typeof SAMPLE_PHOTO;
+export type TeamPhoto = typeof SAMPLE_PHOTO & { profiles?: AthleteProfile[] };
 
 function uniform(person: TournamentParticipant) {
   return athleteProfile(formsOf(person), person.ownedContactId ?? person.id, undefined,
@@ -26,6 +28,7 @@ function uniform(person: TournamentParticipant) {
 export function nationalPhoto(state: GameState, result?: TournamentResult): TeamPhoto {
   const { tournaments } = state;
   const uniforms = [...SAMPLE_PHOTO.uniforms];
+  const profiles: AthleteProfile[] = [];
   if (result) {
     // I due posti centrali spettano ai vincitori. Una doppietta vale un solo volto.
     const team = new Map(result.participants.filter((p) => p.ownedContactId).map((p) => [p.id, p]));
@@ -35,10 +38,16 @@ export function nationalPhoto(state: GameState, result?: TournamentResult): Team
     for (const id of order) {
       const person = team.get(id);
       if (!person) continue;
-      uniforms[seats[index++]] = uniform(person);
+      const seat = seats[index++];
+      const contact = person.ownedContactId && getContactsById(state.contacts).get(person.ownedContactId);
+      if (contact) {
+        const profile = memberProfile(contact, { forms: formsOf(person) }, "presentation", state.appearancePurchases);
+        uniforms[seat] = profile.uniform;
+        profiles[seat] = profile;
+      } else uniforms[seat] = uniform(person);
       if (index === seats.length) break;
     }
   }
   const won = gymHonours(tournaments, 0);
-  return { school: state.school.name, uniforms, schoolCup: won.has("school"), academyCup: won.has("academy") };
+  return { school: state.school.name, uniforms, profiles, schoolCup: won.has("school"), academyCup: won.has("academy") };
 }

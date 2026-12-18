@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BLACK_BLADE, BLADE_NAMES, HAIR, TUNIC_NAMES, type HairStyle, type Tunic } from "../../content/athleteLooks";
-import { canWear } from "../../game/appearanceShop";
+import { unlockedItem } from "../../game/appearanceShop";
 import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
 import type { Contact } from "../../game/types";
 import { memberProfile } from "./memberProfile";
@@ -51,12 +51,12 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
   const [draft, setDraft] = useState<AthleteAppearance>(contact.appearance ?? {});
   const [saved, setSaved] = useState(false);
   const unlocked = canChooseColors(student.forms);
-  const original = memberProfile({ ...contact, appearance: undefined }, student);
-  const profile = memberProfile({ ...contact, appearance: draft }, student);
   const owned = useAppearancePurchases();
+  const original = memberProfile({ ...contact, appearance: undefined }, student, "presentation", owned);
+  const profile = memberProfile({ ...contact, appearance: draft }, student, "presentation", owned);
   // Ritornare alla dotazione originale non richiede alcun acquisto.
   const available = (field: keyof AthleteAppearance, value: string, base: string) =>
-    value === base || canWear(owned, contact.appearance, field, value);
+    value === base || unlockedItem(owned, field, value);
   const cuts = Object.entries(HAIR[profile.gender]).filter(([id]) => available("hair", id, original.hair));
   const tunics = (Object.keys(TUNIC_NAMES) as Tunic[]).filter(color => available("tunic", color, original.uniform));
   const blades = Object.keys(BLADE_NAMES).filter(color => available("blade", color, original.saber));

@@ -674,13 +674,13 @@ export function MemberList({
         const memberStudent = presentation.student;
         const memberForms = memberStudent.forms;
         const preparation = presentation.preparation;
-        const portrait = contact.favorite && onApplyAppearance
-          ? <MemberPortrait contact={contact} student={memberStudent} onApply={onApplyAppearance}
-              selected={contact.id === editingId} onEdit={() => {
-                setEditingId(contact.id);
-                focusEditor(editorRef.current);
-              }} />
-          : null;
+        const portrait = (
+          <MemberPortrait contact={contact} student={memberStudent} onApply={onApplyAppearance}
+            selected={contact.id === editingId} onEdit={() => {
+              setEditingId(contact.id);
+              focusEditor(editorRef.current);
+            }} />
+        );
         const favoriteButton = (
           <FavoriteStar contact={contact} count={favorites.length} onToggle={toggleFavorite} />
         );

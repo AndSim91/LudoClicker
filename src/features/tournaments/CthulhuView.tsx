@@ -67,7 +67,7 @@ export function CthulhuView({
   onChallenge?: (ids: string[]) => void;
 }) {
   const state = useGameStateSlices(
-    ["contacts", "collaborators", "upgrades", "network", "school", "debt", "finale"],
+    ["contacts", "collaborators", "appearancePurchases", "upgrades", "network", "school", "debt", "finale"],
     override,
   );
   const teamDraft = useOpenTeam(state, { selectedIds, onSelect }, CTHULHU.teamSize);

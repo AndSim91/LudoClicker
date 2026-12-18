@@ -74,7 +74,7 @@ export function NationalArt({ photo = SAMPLE_PHOTO, finished }: { photo?: TeamPh
       <g className="national-photo" transform={`translate(${640 - 225 * close} ${400 - 105 * close}) rotate(${-4.64 * close}) scale(${1 - .548 * close})`}>
         <rect x="-665" y="-415" width="1342" height="949" fill="#080411" opacity=".58" />
         <rect x="-671" y="-432" width="1342" height="949" fill="#f7edd3" />
-        <Podium t={Math.min(3.35, t)} uniforms={photo.uniforms} />
+        <Podium t={Math.min(3.35, t)} uniforms={photo.uniforms} profiles={photo.profiles} />
         <text y="476" textAnchor="middle" fill="#3d3630" fontSize={Math.min(54, 1700 / photo.school.length)}
           fontFamily="var(--font-display)" fontWeight="700" letterSpacing="1.3">{photo.school}</text>
         <g opacity={ease(4.54, 4.82, t)}>

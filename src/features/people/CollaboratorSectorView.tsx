@@ -372,7 +372,7 @@ function InstructorSectorCard({
   onQuickTeacherTraining?: (kind: "instructor" | "technician", max?: boolean) => void;
 }) {
   const state = useGameStateSlices(
-    ["acquisitionEvents", "automation", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "memberGroups", "network", "school", "unlocks", "upgrades"],
+    ["acquisitionEvents", "appearancePurchases", "automation", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "memberGroups", "network", "school", "unlocks", "upgrades"],
     stateOverride,
   );
   const isPaused = useGameTimeSource()?.isPaused ?? false;
@@ -427,8 +427,8 @@ function InstructorSectorCard({
   const studentCount = [...activity.values()].reduce((total, rings) => total + (rings.students?.count ?? 0), 0);
   const maxVisible = getSceneStudentCount(studentCount, state.school.activeMembers, false);
   const studentProfiles = useMemo(
-    () => lessonRoster(entries, state.contacts, state.collaborators, maxVisible),
-    [entries, state.contacts, state.collaborators, maxVisible],
+    () => lessonRoster(entries, state.contacts, state.collaborators, maxVisible, state.appearancePurchases),
+    [entries, state.contacts, state.collaborators, maxVisible, state.appearancePurchases],
   );
   const staffInTraining = instructors.filter((instructor) =>
     instructor.instructorCourse ||

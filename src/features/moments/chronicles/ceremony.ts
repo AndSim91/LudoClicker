@@ -1,14 +1,22 @@
-import type { TournamentParticipant } from "../../../game/types";
+import type { GameState, TournamentParticipant } from "../../../game/types";
+import { getContactsById } from "../../../game/runtimeIndexes";
+import { memberProfile } from "../../people/memberProfile";
 import { HILT_FRONT, trainingBlade } from "../../people/athleteEquipment";
 import { athleteProfile } from "../../people/athleteMotion";
 import { POSES } from "../../people/athletePoses";
 import { ease, phase } from "../../people/sceneMotion";
 import { formsOf } from "../../tournaments/finalDuel";
 
-export function chroniclesChampion(person?: TournamentParticipant) {
+export function chroniclesChampion(person?: TournamentParticipant, state?: GameState) {
   const id = person?.ownedContactId ?? person?.id ?? "elena-serra-19";
   const rarity = person?.secretLegendaryId ? "secret-legendary" : person?.rarity ?? "rare";
   const forms = person ? formsOf(person) : ["form-4-long"] as const;
+  const contact = person?.ownedContactId && state && getContactsById(state.contacts).get(person.ownedContactId);
+  if (contact) {
+    const profile = memberProfile(contact, { forms, formBranchPreferences: person?.weapon && [person.weapon] },
+      "presentation", state?.appearancePurchases);
+    return { ...profile, color: profile.saber };
+  }
   const profile = athleteProfile(forms, id, undefined, person?.weapon && [person.weapon], rarity);
   return { ...profile, color: trainingBlade(profile.uniform, rarity, id) };
 }

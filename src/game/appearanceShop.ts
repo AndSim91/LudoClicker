@@ -6,10 +6,12 @@ import { withFunds } from "./fundsHistory";
 import type { GameState } from "./types";
 
 const items = new Map(APPEARANCE_SHOP.map(item => [item.id, item]));
+// I salvataggi precedenti possono contenere il vecchio acquisto di Lunghi, ora gratuito.
+const validIds = new Set([...items.keys(), "hair:long"]);
 
 export function validAppearancePurchases(ids: unknown) {
-  return ids === undefined || (Array.isArray(ids) && ids.length <= items.size &&
-    ids.every(id => items.has(id)) && new Set(ids).size === ids.length);
+  return ids === undefined || (Array.isArray(ids) && ids.length <= validIds.size &&
+    ids.every(id => validIds.has(id)) && new Set(ids).size === ids.length);
 }
 
 export function buyAppearance(state: GameState, itemId: string): GameState {
@@ -24,10 +26,7 @@ export function buyAppearance(state: GameState, itemId: string): GameState {
   };
 }
 
-// Conserva le scelte dei vecchi salvataggi su quell'atleta, senza sbloccarle per tutti.
-export function canWear(owned: readonly string[] | undefined, previous: AthleteAppearance | undefined,
-  field: keyof AthleteAppearance, value: string) {
-  if (previous?.[field] === value) return true;
+export function unlockedItem(owned: readonly string[] | undefined, field: keyof AthleteAppearance, value: string) {
   const item = APPEARANCE_SHOP.find(entry => entry.field === field && entry.value === value);
   return !item || !!owned?.includes(item.id);
 }

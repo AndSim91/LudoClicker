@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import type { Contact } from "../../game/types";
 import { AppearanceEditor } from "./AppearanceEditor";
+import { useAppearancePurchases } from "./appearanceStore";
 import { MemberDialog } from "./MemberDialog";
 import { PresentationFigure } from "./PresentationFigure";
 import { memberProfile } from "./memberProfile";
@@ -15,10 +16,11 @@ export function MemberPortrait({ contact, student, onApply, onEdit, selected }: 
   selected?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const owned = useAppearancePurchases();
   const title = `Personalizza ${contact.firstName} ${contact.lastName}`;
   const image = (
     <svg viewBox="-15.5 78 31 33" aria-hidden="true">
-      <PresentationFigure profile={memberProfile(contact, student)} portrait />
+      <PresentationFigure profile={memberProfile(contact, student, "presentation", owned)} portrait />
     </svg>
   );
   if (!contact.favorite || !onApply) return <span className="member-portrait">{image}</span>;

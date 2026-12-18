@@ -2,12 +2,14 @@ import type { SpecialCollaboratorId } from "../game/types";
 import { GYM_SABER_COLORS } from "./gymStages";
 
 export const STARTING_HAIR = {
-  female: { ponytail: "Coda alta", bun: "Chignon", bob: "Caschetto", braid: "Treccia" },
-  male: { spike: "Ciuffo", curl: "Ricci", crew: "Rasato", wave: "Mossi" },
+  female: { ponytail: "Coda alta", long: "Lunghi" },
+  male: { crew: "Rasato", spike: "Ciuffo" },
 };
 export const HAIR = {
-  female: { ...STARTING_HAIR.female, pixie: "Pixie", long: "Lunghi", sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
-  male: { ...STARTING_HAIR.male, part: "Riga laterale", topknot: "Muccetto", hawk: "Cresta", mane: "Chioma" },
+  female: { ...STARTING_HAIR.female, bob: "Caschetto", bun: "Chignon", pixie: "Pixie", braid: "Treccia",
+    sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
+  male: { ...STARTING_HAIR.male, wave: "Mossi", curl: "Ricci", part: "Riga laterale",
+    topknot: "Muccetto", hawk: "Cresta", mane: "Chioma" },
 };
 export type AthleteGender = keyof typeof HAIR;
 export type HairStyle = keyof typeof HAIR.female | keyof typeof HAIR.male;

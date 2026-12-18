@@ -654,7 +654,7 @@ test("personalizza i preferiti e libera un posto solo dopo la conferma", async (
   await button("Personalizza Greta 0").click();
   const hair = editor.getByRole("combobox", { name: "Taglio di capelli" });
   const original = await hair.inputValue();
-  const changed = original === "braid" ? "bun" : "braid";
+  const changed = original === "long" ? "ponytail" : "long";
   await hair.selectOption(changed);
   await button("Applica").click();
   await expect(editor).toContainText("Aspetto aggiornato");

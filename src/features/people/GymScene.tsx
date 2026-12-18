@@ -148,6 +148,7 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
   const contacts = useGameSelector((state) => state.contacts, stateOverride);
+  const owned = useGameSelector((state) => state.appearancePurchases, stateOverride);
   const collaborators = useGameSelector((state) => state.collaborators, stateOverride);
   const groups = useGameSelector((state) => state.memberGroups, stateOverride);
   const tournaments = useGameSelector((state) => state.tournaments, stateOverride);
@@ -161,8 +162,8 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
   const waiting = judges && layout.venue !== "hall";
   const audienceSize = layout.venue === "hall" ? 36 : waiting ? gymSeating(layout.threshold).seats.length * 2 : 0;
   const sampleSize = fighterCount + audienceSize;
-  const seats = useMemo(() => gymRoster(contacts, collaborators, groups ?? [], sampleSize),
-    [contacts, collaborators, groups, sampleSize]);
+  const seats = useMemo(() => gymRoster(contacts, collaborators, groups ?? [], sampleSize, owned),
+    [contacts, collaborators, groups, sampleSize, owned]);
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
   const rack = useRackSwaps(stage >= 1 && fighterCount >= 2, fighterCount, layout);

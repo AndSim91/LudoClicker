@@ -1,8 +1,7 @@
 import { getGymSaberRarities, type GymRarity, type GymRarityCounts } from "../../content/gymStages";
 import type { Collaborator, Contact, MemberGroup } from "../../game/types";
 import { memberProfile } from "./memberProfile";
-import { trainingBlade } from "./athleteEquipment";
-import { NOVICE, practiceProfile, type AthleteProfile } from "./athleteMotion";
+import type { AthleteProfile } from "./athleteMotion";
 import { athleteRank } from "./athleteUniform";
 
 export interface GymAthlete extends AthleteProfile {
@@ -30,17 +29,17 @@ function pool() {
 }
 type Pool = ReturnType<typeof pool>;
 
-function athlete(entry: Entry, offset: number): GymAthlete {
-  if (entry.contact) return memberProfile(entry.contact, entry.student, "practice");
-  const { forms, training, formBranchPreferences } = entry.student;
-  const id = "count" in entry.student ? `${entry.id}-${offset}` : entry.id;
-  const profile = practiceProfile(forms, id, training?.formId, formBranchPreferences, entry.rarity);
-  return { ...profile, id, saber: trainingBlade(profile.uniform, entry.rarity, id) };
+function athlete(entry: Entry, offset: number, owned?: readonly string[]): GymAthlete {
+  const member = entry.contact ?? {
+    id: `${entry.id}-${offset}`,
+    rarity: entry.rarity === "secret-legendary" ? "legendary" : entry.rarity,
+  };
+  return memberProfile(member, entry.student, "practice", owned);
 }
 
 // Ogni posto ha una fila disgiunta. Il primo giro dà visibilità alle rarità
 // presenti nel grado. Poi entrano gli altri iscritti, senza espandere i gruppi.
-function rotation({ seats, entries, counts, count }: Pool): GymSeat[] {
+function rotation({ seats, entries, counts, count }: Pool, owned?: readonly string[]): GymSeat[] {
   if (!seats) return [];
   const picks = getGymSaberRarities(counts, seats);
   const taken: GymRarityCounts = {};
@@ -57,7 +56,7 @@ function rotation({ seats, entries, counts, count }: Pool): GymSeat[] {
       index -= item.count;
       return false;
     })!;
-    const person = athlete(entry, entry.count - 1);
+    const person = athlete(entry, entry.count - 1, owned);
     entry.count--;
     return person;
   });
@@ -68,7 +67,7 @@ function rotation({ seats, entries, counts, count }: Pool): GymSeat[] {
       if (round === 0) return person;
       let index = slot + seats * (round - 1);
       for (const entry of entries) {
-        if (index < entry.count) return athlete(entry, index);
+        if (index < entry.count) return athlete(entry, index, owned);
         index -= entry.count;
       }
       return person;
@@ -83,6 +82,7 @@ export function gymRoster(
   collaborators: readonly (Student & Pick<Collaborator, "contactId">)[],
   groups: readonly MemberGroup[],
   slots: number,
+  owned?: readonly string[],
 ): GymSeat[] {
   if (!slots) return [];
   const byContact = new Map(collaborators.map((student) => [student.contactId, student]));
@@ -113,12 +113,13 @@ export function gymRoster(
     const next = pools.reduce((a, b) => deficit(b) > deficit(a) ? b : a);
     return { pool: next, seat: next.seats++ };
   });
-  const queues = new Map(pools.map((bucket) => [bucket, rotation(bucket)]));
+  const queues = new Map(pools.map((bucket) => [bucket, rotation(bucket, owned)]));
   const result = order.map(({ pool, seat }) => queues.get(pool)![seat]);
   // I vecchi salvataggi possono avere un contatore senza schede individuali.
   while (result.length < slots) {
     const id = `novice-${result.length}`;
-    result.push(() => ({ ...NOVICE, id, saber: trainingBlade(NOVICE.uniform, "common", id) }));
+    const novice = memberProfile({ id, rarity: "common" }, { forms: [] }, "practice", owned);
+    result.push(() => novice);
   }
   return result;
 }

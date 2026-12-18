@@ -14,6 +14,7 @@ afterEach(cleanup);
 
 function mixedTeam() {
   const state = createChallengeGame();
+  state.appearancePurchases = ["hair:braid", "blade:white", "blade:fuchsia"];
   const people = state.contacts
     .filter((person) => person.status === "enrolled")
     .slice(1, 7)
@@ -28,17 +29,17 @@ function mixedTeam() {
     state,
     people.map((person) => person.id),
   );
-  return { people, team };
+  return { people, team, owned: state.appearancePurchases };
 }
 
 it.each([true, false])("preserves order, appearance, repeated colors and all weapons on outcome %s", (victory) => {
-  const { team, people } = mixedTeam();
+  const { team, people, owned } = mixedTeam();
   const cues = ritualCues(team);
   const { container } = render(<CthulhuBattle team={team} victory={victory} />);
   const slots = container.querySelectorAll("[data-athlete]");
   expect(slots).toHaveLength(6);
   people.forEach((person, i) => {
-    const profile = memberProfile(person, person);
+    const profile = memberProfile(person, person, "presentation", owned);
     const kind = ["dual", "staff", "long"][i % 3];
     expect(cues[i].branch).toBe(profile.branch);
     expect(team[i].profile).toEqual(profile);

@@ -17,6 +17,8 @@ import { getReptileFameLevel } from "../../game/reptilePreparation";
 import { SUPERBA_COPY } from "../../game/reptileUnlock";
 import { GAME_CONFIG } from "../../game/config";
 import { isSecretLegendaryId } from "../../game/legendaryAvailability";
+import { getContactsById } from "../../game/runtimeIndexes";
+import { memberProfile } from "../people/memberProfile";
 import { athleteProfile, type AthleteProfile } from "../people/athleteMotion";
 import type { CthulhuResult, GameState, MomentKey, TournamentResult } from "../../game/types";
 import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars, STAR_SCHOOLS, type FoundationStar } from "../../content/constellation";
@@ -320,9 +322,12 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
       kicker: "Otto collaboratori",
       title: "Nasce il Consiglio delle Onde",
       body: "I Collaboratori hanno scelto i loro rappresentanti: da oggi il Consiglio guida tutte le squadre, settore per settore.",
-      seats: state.collaborators.slice(0, COUNCIL_SEATS).map((person) =>
-        athleteProfile(person.forms, person.contactId, person.training?.formId, person.formBranchPreferences,
-          isSecretLegendaryId(person.specialProfileId) ? "secret-legendary" : person.rarity)),
+      seats: state.collaborators.slice(0, COUNCIL_SEATS).map((person) => {
+        const contact = getContactsById(state.contacts).get(person.contactId);
+        if (contact) return memberProfile(contact, person, "lesson", state.appearancePurchases);
+        return athleteProfile(person.forms, person.contactId, person.training?.formId, person.formBranchPreferences,
+          isSecretLegendaryId(person.specialProfileId) ? "secret-legendary" : person.rarity);
+      }),
     };
   }
   if (key === FOUNDATION_MOMENT) {
@@ -367,7 +372,7 @@ export function describeMoment(state: GameState, key: MomentKey): MomentContent 
     if (level === "chronicles") {
       return {
         kind: "victory", level, kicker: copy.kicker, title: copy.title,
-        champions: winners.map(chroniclesChampion),
+        champions: winners.map(person => chroniclesChampion(person, state)),
         body: names.length ? `Le Leggende di LudoSport si inchinano a ${names.join(" e ")}.` : copy.note,
       };
     }

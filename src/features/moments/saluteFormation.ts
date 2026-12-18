@@ -2,6 +2,7 @@ import { getCollaboratorsByContactId, getContactsById } from "../../game/runtime
 import type { GameState } from "../../game/types";
 import { trainingBlade } from "../people/athleteEquipment";
 import { athleteProfile } from "../people/athleteMotion";
+import { memberProfile } from "../people/memberProfile";
 import { POSES } from "../people/athletePoses";
 import { ease, phase, pulse } from "../people/sceneMotion";
 import { TEAM_COLORS } from "../tournaments/cthulhuPresentation";
@@ -20,7 +21,7 @@ const rows = [
   { azimuth: 66, size: 1.15, aim: 8, guard: 3, startX: 88, startY: 57, raise: .8 },
 ];
 
-export function saluteFormation(state: Pick<GameState, "contacts" | "collaborators" | "finale">) {
+export function saluteFormation(state: Pick<GameState, "contacts" | "collaborators" | "finale" | "appearancePurchases">) {
   const last = state.finale?.cthulhu?.last;
   return TEAM_COLORS.map((_, i) => {
     const row = Math.min(i, TEAM_COLORS.length - 1 - i);
@@ -34,9 +35,8 @@ export function saluteFormation(state: Pick<GameState, "contacts" | "collaborato
       return { row, side, profile, color: trainingBlade(profile.uniform, "common", key) };
     }
     const student = getCollaboratorsByContactId(state.collaborators).get(contact.id) ?? contact;
-    const rarity = contact.secretLegendaryId ? "secret-legendary" : contact.rarity;
-    const profile = athleteProfile(student.forms, contact.id, student.training?.formId, student.formBranchPreferences, rarity);
-    return { row, side, profile, color: trainingBlade(profile.uniform, rarity, contact.id) };
+    const profile = memberProfile(contact, student, "lesson", state.appearancePurchases);
+    return { row, side, profile, color: profile.saber };
   });
 }
 

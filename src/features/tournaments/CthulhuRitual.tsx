@@ -22,9 +22,10 @@ interface Props {
 
 export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Props) {
   const { timings, teamIds } = ritual;
-  const { contacts, collaborators } = state;
+  const { contacts, collaborators, appearancePurchases } = state;
   const attempt = state.finale?.cthulhu?.attempts ?? 0;
-  const team = useMemo(() => cthulhuLineup({ contacts, collaborators }, teamIds), [contacts, collaborators, teamIds]);
+  const team = useMemo(() => cthulhuLineup({ contacts, collaborators, appearancePurchases }, teamIds),
+    [contacts, collaborators, appearancePurchases, teamIds]);
   const cues = useMemo(() => ritualCues(team), [team]);
   const [phase, setPhase] = useState<"ready" | "active" | "feedback" | "paused">("ready");
   const modal = useRef<HTMLDialogElement>(null);

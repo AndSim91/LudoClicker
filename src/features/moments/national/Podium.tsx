@@ -57,7 +57,7 @@ function Confetti({ t }: { t: number }) {
 }
 
 // La ripresa resta identica dentro la foto, compresi luce, salti e coriandoli.
-export const Podium = memo(function Podium({ t, uniforms }: { t: number; uniforms: TeamPhoto["uniforms"] }) {
+export const Podium = memo(function Podium({ t, uniforms, profiles }: { t: number } & Pick<TeamPhoto, "uniforms" | "profiles">) {
   const zoom = 1 - ease(.04, 2.45, t);
   return (
     <svg x="-640" y="-400" width="1280" height="800" viewBox="0 0 1280 800" overflow="hidden">
@@ -81,7 +81,8 @@ export const Podium = memo(function Podium({ t, uniforms }: { t: number; uniform
             <g key={x} transform={`translate(${x - side * 172 * (1 - enter)} ${y})`} opacity={enter}>
               <ellipse rx="128" ry="26" fill="url(#it-shadow)" opacity={1 - height / 110} />
               <g transform={`translate(0 ${-height}) scale(${scale * side} ${scale}) translate(0 -150)`}>
-                <AthleteFigure x={0} facing={1} uniform={uniforms[i]} shape={pose} />
+                <AthleteFigure x={0} facing={1} uniform={uniforms[i]} shape={pose}
+                  gender={profiles?.[i]?.gender} hair={profiles?.[i]?.hair} />
               </g>
             </g>
           );

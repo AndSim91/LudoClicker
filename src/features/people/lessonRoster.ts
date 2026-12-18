@@ -1,5 +1,6 @@
 import type { GymRarity } from "../../content/gymStages";
 import type { GameState } from "../../game/types";
+import { baseAppearance } from "../../game/athleteAppearance";
 import { isSecretLegendaryId } from "../../game/legendaryAvailability";
 import { getTrainingPhase } from "../../game/teacherTrainingFlow";
 import { memberProfile } from "./memberProfile";
@@ -18,6 +19,7 @@ export function lessonRoster(
   contacts: GameState["contacts"],
   collaborators: GameState["collaborators"],
   limit: number,
+  owned?: readonly string[],
 ): LessonProfile[] {
   const pupils: LessonProfile[] = [];
   if (!limit) return pupils;
@@ -37,8 +39,9 @@ export function lessonRoster(
     const rarity = secret ? "secret-legendary" : contact?.rarity ?? staff?.rarity ?? "common";
     const preferences = staff?.formBranchPreferences ?? contact?.formBranchPreferences;
     const profile = contact
-      ? memberProfile(contact, { forms: entry.forms ?? [], training: entry.training, formBranchPreferences: preferences }, "lesson")
-      : athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences, rarity);
+      ? memberProfile(contact, { forms: entry.forms ?? [], training: entry.training, formBranchPreferences: preferences }, "lesson", owned)
+      : { ...athleteProfile(entry.forms ?? [], id, entry.training.formId, preferences, rarity),
+          ...baseAppearance({ id, specialProfileId: staff?.specialProfileId, rarity: staff?.rarity }, owned) };
     pupils.push({ ...profile, id, rarity });
   }
   return pupils;

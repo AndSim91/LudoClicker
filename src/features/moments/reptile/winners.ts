@@ -2,14 +2,18 @@ import { firstReptileVictory } from "../../../game/superbaHistory";
 import type { GameState, ReptileAthlete } from "../../../game/types";
 import { trainingBlade } from "../../people/athleteEquipment";
 import { athleteProfile } from "../../people/athleteMotion";
+import { memberProfile } from "../../people/memberProfile";
 
 function winner(side: 0 | 1, person?: ReptileAthlete, state?: GameState) {
   const contact = person?.ownedContactId ? state?.contacts.find(c => c.id === person.ownedContactId) : undefined;
   const member = person?.ownedContactId ? state?.collaborators.find(c => c.contactId === person.ownedContactId) : undefined;
+  if (contact) {
+    const profile = memberProfile(contact, member ?? contact, "presentation", state?.appearancePurchases);
+    return { ...profile, color: profile.saber };
+  }
   const id = person?.ownedContactId ?? person?.id ?? (side ? "marco-7" : "alice-4");
   const rarity = person?.secretLegendaryId ? "secret-legendary" : person?.rarity ?? "common";
-  const profile = athleteProfile(member?.forms ?? contact?.forms ?? ["form-5-long"], id, undefined,
-    member?.formBranchPreferences ?? contact?.formBranchPreferences, rarity);
+  const profile = athleteProfile(member?.forms ?? ["form-5-long"], id, undefined, member?.formBranchPreferences, rarity);
   return { ...profile, color: trainingBlade(profile.uniform, rarity, id) };
 }
 

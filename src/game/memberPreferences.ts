@@ -1,4 +1,4 @@
-import { canWear } from "./appearanceShop";
+import { unlockedItem } from "./appearanceShop";
 import { canChooseColors, validAppearance, type AthleteAppearance } from "./athleteAppearance";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
 import type { Contact, GameState } from "./types";
@@ -37,7 +37,8 @@ export function setMemberAppearance(state: GameState, id: string, appearance: At
   if ((appearance.tunic || appearance.blade) && !canChooseColors(student.forms)) return state;
   for (const field of ["hair", "tunic", "blade"] as const) {
     const value = appearance[field];
-    if (value && !canWear(state.appearancePurchases, member.appearance, field, value)) return state;
+    // Non perdere una vecchia scelta in attesa di sblocco quando si modifica un altro campo.
+    if (value && value !== member.appearance?.[field] && !unlockedItem(state.appearancePurchases, field, value)) return state;
   }
 
   const updated = { ...member };

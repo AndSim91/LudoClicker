@@ -27,7 +27,8 @@ function CeremonyAthlete({ profile, gender, pose, bend, hand, angle, lit, feet, 
       <ellipse cx="16" rx="33" ry="5" fill={feet ? "url(#ck-ice)" : "url(#bow-red)"} opacity={.5 * lit} />
       <use href={`#${id}`} transform="scale(1 -.57)" opacity=".18" />
       <g id={id} transform="translate(0 -150)">
-        <AthleteFigure x={0} facing={1} gender={gender} uniform={profile.uniform} shape={pose} bend={bend} feet={feet}>
+        <AthleteFigure x={0} facing={1} gender={profile.gender ?? gender} hair={profile.hair}
+          uniform={profile.uniform} shape={pose} bend={bend} feet={feet}>
           <SportLight kind="long" x={hand[0]} y={hand[1]} angle={angle} color={profile.color} off={!lit} extent={extent} gripBands />
           {!!lit && (
             <g transform={`translate(${hand}) rotate(${angle}) translate(0 ${-extent})`}>

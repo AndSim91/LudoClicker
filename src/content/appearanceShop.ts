@@ -13,12 +13,16 @@ function blade(id: string, value: string, price: number) {
 }
 
 export const APPEARANCE_SHOP = [
+  haircut("male", "wave", 100),
+  haircut("male", "curl", 150),
   haircut("male", "part", 250),
   haircut("male", "topknot", 500),
   haircut("male", "hawk", 1_000),
   haircut("male", "mane", 2_500),
+  haircut("female", "bob", 100),
+  haircut("female", "bun", 150),
   haircut("female", "pixie", 250),
-  haircut("female", "long", 500),
+  haircut("female", "braid", 500),
   haircut("female", "sideTail", 1_000),
   haircut("female", "doubleBun", 2_500),
   tunic("yellow", "#ffda37", 250),
