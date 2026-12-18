@@ -1,15 +1,32 @@
+import { createContext, useContext, type ReactNode } from "react";
 import type { Arm, AthletePose, Point } from "./athleteShape";
-import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, type SceneWeapon } from "./athleteEquipment";
+import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, WHITE_BLADE, type SceneWeapon } from "./athleteEquipment";
 export type { Specialty } from "./athleteEquipment";
+
+const BladeWidthFactor = createContext(1);
+
+/** Compensa la prospettiva del singolo atleta. Lo zoom dell'intera scena
+ * resta invariato, così come elsa, presa e distanza dalla punta. */
+export function BladeScale({ scale, reference = 1, children }: {
+  scale: number;
+  reference?: number;
+  children: ReactNode;
+}) {
+  return <BladeWidthFactor.Provider value={reference / scale}>{children}</BladeWidthFactor.Provider>;
+}
 
 /** Una sola sezione luminosa anche per le due estremità del bastone. */
 function Glow({ start, end, color }: { start: number; end: number; color: string }) {
+  const factor = useContext(BladeWidthFactor);
   const d = `M0 ${-start}V${-end}`;
+  // Sulla lama bianca il bordo argento separa il nucleo dall'alone diffuso.
+  const white = color === WHITE_BLADE;
   return (
     <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-start}px` }}>
-      <path d={d} stroke={`var(--blade-halo, ${color})`} opacity=".23" strokeWidth={LIGHT_WIDTH.halo} />
-      <path d={d} stroke={color} strokeWidth={LIGHT_WIDTH.color} />
-      <path d={d} stroke="var(--blade-core, #fffde9)" strokeWidth={LIGHT_WIDTH.core} />
+      <path d={d} stroke={`var(--blade-halo, ${color})`} opacity={white ? .52 : .23} strokeWidth={LIGHT_WIDTH.halo * factor}
+        style={white ? { filter: `blur(${1.85 * factor}px)` } : undefined} />
+      <path d={d} stroke={white ? "#a5b9cd" : color} strokeWidth={LIGHT_WIDTH.color * factor} />
+      <path d={d} stroke={white ? "#fff" : "var(--blade-core, #fffde9)"} strokeWidth={LIGHT_WIDTH.core * factor} />
     </g>
   );
 }

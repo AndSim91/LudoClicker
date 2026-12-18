@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Fighter, GymActor } from "./GymPair";
 import { LessonAthlete } from "./LessonAthlete";
 import { athleteProfile } from "./athleteMotion";
-import { SportLight } from "./AthleteLights";
+import { BladeScale, SportLight } from "./AthleteLights";
 import { POSES } from "./athletePoses";
-import { LIGHT_LENGTH } from "./athleteEquipment";
+import { LIGHT_LENGTH, LIGHT_WIDTH, WHITE_BLADE } from "./athleteEquipment";
 
 describe("Luci degli atleti", () => {
   for (const [branch, kind, count, length] of [
@@ -38,6 +38,43 @@ describe("Luci degli atleti", () => {
       }
     });
   }
+
+  it("mantiene lo spessore di ogni lama alla stessa scala della scena, anche fra file diverse", () => {
+    const reference = 1.1;
+    for (const [branch, scale, count] of [["long", .905, 1], ["staff", 1.155, 2], ["double", .86, 2]] as const) {
+      const profile = athleteProfile([`form-3-${branch}`], "b");
+      const { container } = render(<svg>
+        <g transform={`scale(${scale})`}>
+          <BladeScale scale={scale} reference={reference}>
+            <Fighter x={0} facing={1} saber="#55ddff" profile={profile} />
+          </BladeScale>
+        </g>
+      </svg>);
+      const blades = container.querySelectorAll(".sport-glow");
+      expect(blades).toHaveLength(count);
+      for (const blade of blades) {
+        const parts = blade.querySelectorAll("path");
+        [LIGHT_WIDTH.halo, LIGHT_WIDTH.color, LIGHT_WIDTH.core].forEach((width, index) => {
+          expect(Number(parts[index].getAttribute("stroke-width")) * scale).toBeCloseTo(width * reference);
+        });
+      }
+    }
+  });
+
+  it("sfuma l'alone bianco e separa il nucleo dal bordo senza allargare la lama", () => {
+    const { container } = render(<svg>
+      <SportLight kind="long" x={0} y={0} angle={0} color={WHITE_BLADE} />
+      <SportLight kind="long" x={20} y={0} angle={0} color="#6fb6ff" />
+    </svg>);
+    const [white, blue] = container.querySelectorAll(".sport-glow");
+    const widths = (glow: Element) => Array.from(glow.children, part => part.getAttribute("stroke-width"));
+    expect(widths(white)).toEqual(widths(blue));
+    const [halo, edge, core] = white.querySelectorAll("path");
+    expect(halo.style.filter).toContain("blur(");
+    expect(halo.getAttribute("stroke")).toContain(WHITE_BLADE);
+    expect(edge.getAttribute("stroke")).not.toBe(WHITE_BLADE);
+    expect(core).toHaveAttribute("stroke", "#fff");
+  });
 
   it("esulta con il bastone sopra la testa o le due spade a braccia aperte", () => {
     for (const facing of [-1, 1] as const) {

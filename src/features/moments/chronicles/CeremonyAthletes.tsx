@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { AthleteFigure } from "../../people/AthleteFigure";
-import { SportLight } from "../../people/AthleteLights";
+import { BladeScale, SportLight } from "../../people/AthleteLights";
 import { HILT_FRONT, LIGHT_LENGTH } from "../../people/athleteEquipment";
 import { POSES } from "../../people/athletePoses";
 import type { FigurePose, Point } from "../../people/athleteShape";
@@ -50,7 +50,9 @@ export function BowingLegend({ time, guard }: { time: number; guard: Guard }) {
   return (
     <g className="bow-legend" transform={`translate(${x} ${y}) scale(${-side * size} ${size})`} opacity={.92 + .08 * lit}>
       <ellipse cx="6" cy="-39" rx="26" ry="42" fill="url(#bow-red)" opacity={.14 + .14 * lit} />
-      <CeremonyAthlete profile={legend} gender={gender} pose={pose} hand={hand} angle={angle} bend={bend} lit={lit} />
+      <BladeScale scale={size} reference={3}>
+        <CeremonyAthlete profile={legend} gender={gender} pose={pose} hand={hand} angle={angle} bend={bend} lit={lit} />
+      </BladeScale>
     </g>
   );
 }

@@ -64,9 +64,11 @@ describe("InstructorScene", () => {
     const { container } = render(<InstructorScene {...props} studentsInCourses={3} profiles={profiles} />);
     for (const pupil of profiles) {
       const selector = '.iscene-box:not(.is-instructor) [data-form="' + pupil.form + '"]';
-      const colors = container.querySelectorAll(selector + " .sport-glow path:nth-child(2)");
-      expect(colors).toHaveLength(pupil.branch === "Spada Lunga" ? 1 : 2);
-      for (const path of colors) expect(path).toHaveAttribute("stroke", trainingBlade(pupil.uniform, pupil.rarity, pupil.id));
+      const blades = container.querySelectorAll(selector + " .sport-glow");
+      expect(blades).toHaveLength(pupil.branch === "Spada Lunga" ? 1 : 2);
+      for (const blade of blades) {
+        expect(blade.closest(".sport-light")).toHaveAttribute("color", trainingBlade(pupil.uniform, pupil.rarity, pupil.id));
+      }
     }
   });
 

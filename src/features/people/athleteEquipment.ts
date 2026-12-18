@@ -3,6 +3,8 @@ import type { FormBranch } from "../../game/types";
 import { GYM_SABER_COLORS, type GymRarity } from "../../content/gymStages";
 import type { AthleteUniform } from "./athleteUniform";
 
+export const WHITE_BLADE = "#f7fcff";
+
 /** La precedenza è della divisa. Anche un leggendario prima di Y ha la luce blu. */
 export function trainingBlade(uniform: AthleteUniform, rarity: GymRarity, id: string): string {
   if (uniform === "novice" || uniform === "initiate") return GYM_SABER_COLORS.common;

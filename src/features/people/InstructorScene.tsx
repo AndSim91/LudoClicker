@@ -5,7 +5,7 @@ import { motionReduced } from "../../shared/motion";
 import { AthleteHead } from "./AthleteFigure";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
-import { SportLight } from "./AthleteLights";
+import { BladeScale, SportLight } from "./AthleteLights";
 import { trainingBlade } from "./athleteEquipment";
 import type { LessonProfile } from "./lessonRoster";
 import { LessonBackdrop } from "./LessonBackdrop";
@@ -51,15 +51,19 @@ const boxView = (x: number) => `${x - 50} 60 100 100`;
 type PupilProfile = AthleteProfile & Partial<Pick<LessonProfile, "id" | "rarity">>;
 
 function Pupil({ student, level, profile }: { student: SceneStudent; level: KataLevel; profile?: PupilProfile }) {
+  const scale = student.back ? .86 : 1;
   const color = trainingBlade(
     profile?.uniform ?? "novice",
     profile?.rarity ?? student.rarity,
     profile?.id ?? `pupil-${student.delay}`,
   );
   return (
-    <FigureBox x={student.x} className={student.back ? "is-back-row" : undefined}>
-      <LessonAthlete x={student.x} f={-1} level={level} delay={student.delay} profile={profile}
-        sample={student.weapon} color={color} />
+    <FigureBox x={student.x} className={student.back ? "is-back-row" : undefined}
+      style={student.back ? { transform: `scale(${scale})` } : undefined}>
+      <BladeScale scale={scale}>
+        <LessonAthlete x={student.x} f={-1} level={level} delay={student.delay} profile={profile}
+          sample={student.weapon} color={color} />
+      </BladeScale>
     </FigureBox>
   );
 }

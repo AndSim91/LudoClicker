@@ -71,7 +71,6 @@
 .iscene-box.is-back-row {
   filter: brightness(.84);
   top: calc(60.15625% - 90 * var(--s));
-  transform: scale(.86);
   transform-origin: 50% 90%;
 }
 

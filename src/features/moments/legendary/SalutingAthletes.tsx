@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { AthleteArms, AthleteHead, AthleteTop } from "../../people/AthleteFigure";
-import { SportLight } from "../../people/AthleteLights";
+import { BladeScale, SportLight } from "../../people/AthleteLights";
 import { HILT_FRONT, LIGHT_LENGTH } from "../../people/athleteEquipment";
 import type { AthleteProfile } from "../../people/athleteMotion";
 import { ATHLETE_INK, ponytail } from "../../people/athleteShape";
@@ -27,11 +27,13 @@ function Torso({ pose, uniform }: { pose: Pose; uniform: AthleteUniform }) {
   );
 }
 
-function Sword({ pose, color }: { pose: Pose; color: string }) {
+function Sword({ pose, color, size }: { pose: Pose; color: string; size: number }) {
   const extent = HILT_FRONT.long + (LIGHT_LENGTH.long - HILT_FRONT.long) * pose.lit;
   return (
-    <SportLight kind="long" x={pose.hand[0]} y={pose.hand[1]} angle={pose.angle}
-      extent={extent} off={!pose.lit} twoHands={pose.joined} color={color} gripBands={"walking" in pose} />
+    <BladeScale scale={size} reference={ROWS[1].size}>
+      <SportLight kind="long" x={pose.hand[0]} y={pose.hand[1]} angle={pose.angle}
+        extent={extent} off={!pose.lit} twoHands={pose.joined} color={color} gripBands={"walking" in pose} />
+    </BladeScale>
   );
 }
 
@@ -47,7 +49,7 @@ export function Escort({ t, secret }: { t: number; secret: boolean }) {
           <Trousers x={0} stance={pose.stance} />
           <Torso pose={pose} uniform={SALUTE_BLACK} />
           <g opacity={pose.glow}>
-            <Sword pose={pose} color={secret ? "#d8eaff" : "#68ceff"} />
+            <Sword pose={pose} size={size} color={secret ? "#d8eaff" : "#68ceff"} />
           </g>
         </g>
       </g>
@@ -89,7 +91,7 @@ export function Arrival({ t, secret, profile, color, tail }: {
       <use href={`#${id}`} style={{ filter: `brightness(${.08 + .92 * ease(2.42, 4.1, t)}) drop-shadow(0 0 1.5px var(--lg-rim))` }} />
       <g transform={torso}>
         <ellipse cx={pose.tip[0]} cy={pose.tip[1]} rx="9" ry="9" fill="url(#lg-glow)" opacity={pose.lit * .54} />
-        <Sword pose={pose} color={color} />
+        <Sword pose={pose} size={scale} color={color} />
         <g transform={`translate(${pose.hand.join(" ")})`} opacity={ignition}>
           <ellipse rx="100" ry="2" fill="url(#lg-flare)" />
           <ellipse rx="11" ry="14" fill="url(#lg-flare)" />

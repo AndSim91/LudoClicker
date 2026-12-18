@@ -1,4 +1,4 @@
-import { DirectedLight } from "../people/AthleteLights";
+import { BladeScale, DirectedLight } from "../people/AthleteLights";
 import { memo, useState, type CSSProperties } from "react";
 import { POSES } from "../people/athletePoses";
 import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail } from "../people/athleteShape";
@@ -27,6 +27,7 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
     "--steps": stops * 2,
   } as CSSProperties;
   const tunic = TUNICS[(index + (right ? 2 : 0)) % TUNICS.length];
+  const scale = index % 2 ? 1.27 : 1.38;
   return (
     <g className="harbor-lookout" style={style}>
       <g className="harbor-rock-light" fill="currentColor">
@@ -34,7 +35,7 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
         <ellipse rx="22" ry="5" />
       </g>
       <ellipse rx="20" ry="3" fill="#000b1d" />
-      <g className="harbor-athlete" transform={`scale(${index % 2 ? 1.27 : 1.38}) translate(0 -151)`}>
+      <g className="harbor-athlete" transform={`scale(${scale}) translate(0 -151)`}>
         <g className="harbor-steps">
           <Trousers x={0} />
           <Trousers x={0} closed />
@@ -47,7 +48,9 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
           <circle cy={96} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} />
           <g className="harbor-guard">
             <Sleeve x={0} hand={[handX, handY]} />
-            <DirectedLight kind="long" line={[handX, handY, tipX, tipY]} color={blade} />
+            <BladeScale scale={scale} reference={1.32}>
+              <DirectedLight kind="long" line={[handX, handY, tipX, tipY]} color={blade} />
+            </BladeScale>
           </g>
         </g>
       </g>
