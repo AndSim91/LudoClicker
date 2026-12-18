@@ -66,7 +66,7 @@ describe("ScenesSection", () => {
     expect(preview(school)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/foundation-3\.webp\?v=[a-f0-9]{16}$/));
     fireEvent.change(legend, { target: { value: "eva-parodi" } });
     fireEvent.change(school, { target: { value: "2" } });
-    expect(preview(legend)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/legendary-tail\.webp\?v=[a-f0-9]{16}$/));
+    expect(preview(legend)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/legendary-long\.webp\?v=[a-f0-9]{16}$/));
     expect(preview(school)).toHaveAttribute("src", expect.stringMatching(/^\/assets\/scenes\/foundation-2\.webp\?v=[a-f0-9]{16}$/));
     expect(onReplay).not.toHaveBeenCalled();
   });

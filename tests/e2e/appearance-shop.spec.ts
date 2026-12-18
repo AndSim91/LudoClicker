@@ -154,7 +154,7 @@ test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto
   await button("Scuola").click();
   await button("Personalizza Eva Parodi").click();
   const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
-  await button("Taglio di capelli · Coda alta").click();
+  await button("Taglio di capelli · Lunghi").click();
   const picker = page.getByRole("dialog", { name: "Taglio di capelli" });
   await expect(picker.locator(".hair-options button")).toHaveText(["Coda alta", "Lunghi", "Treccia"]);
   await expect(picker.locator(".athlete-figure")).toHaveCount(3);
@@ -176,4 +176,7 @@ test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto
   await button("Chiudi personalizzazione").click();
   await button("Personalizza Eva Parodi").click();
   await expect(button("Taglio di capelli · Treccia")).toBeVisible();
+  await button("Ripristina aspetto").click();
+  await expect(button("Taglio di capelli · Lunghi")).toBeVisible();
+  await expect(editor.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "long");
 });

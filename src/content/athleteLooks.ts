@@ -35,7 +35,7 @@ const male = (hair: keyof typeof HAIR.male) => ({ gender: "male" as const, hair 
 const female = (hair: keyof typeof HAIR.female) => ({ gender: "female" as const, hair });
 export const LEGENDARY_LOOKS = {
   "andrea-simonazzi": male("topknot"),
-  "eva-parodi": female("ponytail"),
+  "eva-parodi": female("long"),
   "andrea-ferrari": male("wave"),
   "marco-gabriele-fedozzi": male("curl"),
   "matteo-scarzello": male("crew"),
