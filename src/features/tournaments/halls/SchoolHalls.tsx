@@ -2,10 +2,19 @@ import { SchoolBackdrop } from "../../arena/VenueBackdrops";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { frameHarbor } from "../../harbor/harborGeometry";
 import { seededRoll } from "../finalDuel";
+import cripta from "/assets/orders/cripta.webp?inline";
+import elementi from "/assets/orders/elementi.webp?inline";
+import spirale from "/assets/orders/spirale.webp?inline";
+import minerva from "/assets/orders/minerva.webp?inline";
+import onde from "/assets/orders/onde.webp?inline";
+import equilibrio from "/assets/orders/equilibrio.webp?inline";
+import vento from "/assets/orders/vento.webp?inline";
+import mura from "/assets/orders/mura.webp?inline";
+import prometeo from "/assets/orders/prometeo.webp?inline";
 
 const orders = [
-  ["cripta", "Cripta"], ["elementi", "Elementi"], ["spirale", "Spirale"], ["minerva", "Minerva"], ["onde", "Onde"],
-  ["equilibrio", "Equilibrio"], ["vento", "Vento"], ["mura", "Mura"], ["prometeo", "Prometeo"],
+  [cripta, "Cripta"], [elementi, "Elementi"], [spirale, "Spirale"], [minerva, "Minerva"], [onde, "Onde"],
+  [equilibrio, "Equilibrio"], [vento, "Vento"], [mura, "Mura"], [prometeo, "Prometeo"],
 ] as const;
 
 const windows = Array.from({ length: 8 }, (_, i) => 78.5 + i * 69);
@@ -13,15 +22,24 @@ const windows = Array.from({ length: 8 }, (_, i) => 78.5 + i * 69);
 function Banner({ x, y, logo, scale, name }: { x: number; y: number; logo: string; scale: number; name?: string }) {
   return (
     <g className="fd-banner" transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path d="M-23 3H27V61L2 75L-23 61Z" fill="#030916" opacity=".65" />
-      <path d="M-24 0H24V58L0 72L-24 58Z" fill="#0b0c11" stroke="#ad7843" strokeWidth="2" />
-      <path d="M-21 1V56L0 68L21 56V1" fill="none" stroke="#ebcc91" strokeWidth=".85" />
-      <path d="M-19 1L-14 59L-8 1M9 1L15 59L19 1" fill="#ffefdf" opacity=".055" />
-      <image href={`/assets/orders/${logo}.webp`} x="-18" y="6" width="36" height="49" preserveAspectRatio="xMidYMid meet" />
-      <path d="M-29 1H29" stroke="#734429" strokeWidth="4" />
-      <path d="M-29 0H29" stroke="#ffdda0" strokeWidth="1.5" />
-      <path d="M-29 0h.1M29 0h.1" stroke="#edba68" strokeWidth="5" strokeLinecap="round" />
-      {name && <text x="0" y="87" textAnchor="middle" className="fd-banner-name">{name}</text>}
+      <g transform={name ? "scale(1.16 1.25)" : undefined}>
+        <path d="M-23 3H27V61L2 75L-23 61Z" fill="#030916" opacity=".65" />
+        <path d="M-24 0H24V58L0 72L-24 58Z" fill="#0b0c11" stroke="#ad7843" strokeWidth="2" />
+        <path d="M-21 1V56L0 68L21 56V1" fill="none" stroke="#ebcc91" strokeWidth=".85" />
+        <path d="M-19 1L-14 59L-8 1M9 1L15 59L19 1" fill="#ffefdf" opacity=".055" />
+        <path d="M-29 1H29" stroke="#734429" strokeWidth="4" />
+        <path d="M-29 0H29" stroke="#ffdda0" strokeWidth="1.5" />
+        <path d="M-29 0h.1M29 0h.1" stroke="#edba68" strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <image href={logo} x="-18" y="6" width="36" height="49" preserveAspectRatio="xMidYMid meet" />
+      {name && (
+        <text
+          x="0" y="67" textAnchor="middle" className="fd-banner-name"
+          textLength={name.length >= 8 ? 42 : undefined} lengthAdjust="spacingAndGlyphs"
+        >
+          {name}
+        </text>
+      )}
     </g>
   );
 }
@@ -44,7 +62,7 @@ export function SchoolHall({ id }: { id: string }) {
     <>
       <SchoolBackdrop />
       <rect y="91" width="640" height="122" fill={`url(#${id}-shade)`} opacity=".55" />
-      <Banner x={320} y={36} scale={1.13} logo="onde" />
+      <Banner x={320} y={36} scale={1.13} logo={onde} />
       {[196, 444].map(x => (
         <g key={x}>
           <ellipse className="fd-beam" cx={x} cy="48" rx="54" ry="33" fill={`url(#${id}-light)`} style={{ animationDelay: `-${x % 5}s` }} />
@@ -84,7 +102,7 @@ function AcademyParquet({ id }: { id: string }) {
       <ellipse cx="320" cy="236" rx="250" ry="52" fill="#fcb957" fillOpacity=".08" stroke="#231b27" strokeWidth="3" className="fd-ring" />
       <ellipse cx="320" cy="236" rx="244" ry="50" fill="none" stroke="#ffe0a2" strokeWidth=".8" />
       <g transform="translate(320 237) scale(1 .26)" opacity=".73">
-        <image href="/assets/orders/onde.webp" x="-49" y="-65" width="98" height="130" style={{ filter: "brightness(.13)" }} />
+        <image href={onde} x="-49" y="-65" width="98" height="130" style={{ filter: "brightness(.13)" }} />
       </g>
     </g>
   );
@@ -123,10 +141,10 @@ export function AcademyHall({ id }: { id: string }) {
       <path d="M0 28H640M0 140H640" stroke="#151724" strokeWidth="7" />
       <path d="M0 30H640M0 138H640" stroke="#e0a669" strokeWidth="1.3" />
       {orders.map(([logo, name], i) => (
-        <g key={logo}>
+        <g key={name}>
           <path d={`M${44 + 69 * i} 32V168`} stroke="#171725" strokeWidth="16" />
           <path d={`M${38 + 69 * i} 32V168m12 0V32`} stroke="#90613f" strokeWidth="1.2" />
-          <Banner x={44 + i * 69} y={36} scale={logo === "onde" ? 1 : .78} logo={logo} name={name} />
+          <Banner x={44 + i * 69} y={36} scale={logo === onde ? 1 : .84} logo={logo} name={name} />
         </g>
       ))}
       <AcademyParquet id={id} />

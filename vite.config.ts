@@ -11,7 +11,12 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
+  build: {
+    // Per i file pubblici Vite applica la soglia anche con ?inline. Gli stemmi devono entrare tutti nella scena.
+    assetsInlineLimit: file => file.includes("/public/assets/orders/") ? true : undefined,
+  },
   test: {
+    alias: { "/assets/orders": "/public/assets/orders" },
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
     css: true,

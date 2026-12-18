@@ -469,10 +469,7 @@
   fill: #ffdfaa;
   font-size: 11px;
   font-weight: 600;
-  paint-order: stroke;
-  stroke: #120f21;
-  stroke-width: 3px;
-  stroke-linejoin: round;
+  text-rendering: geometricPrecision;
 }
 
 .fd-beam {

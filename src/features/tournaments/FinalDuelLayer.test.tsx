@@ -57,6 +57,18 @@ function result(ownedFinalist: boolean, completedAt = 70_000): TournamentResult 
 }
 
 describe("Guarda la finale (4.3)", () => {
+  it("mostra i nomi e incorpora i nove stemmi negli stendardi dell'Accademico", () => {
+    const final: TournamentResult = { ...result(true), level: "academy" };
+    const { container } = render(<FinalDuelLayer result={final} onClose={vi.fn()} />);
+    const banners = [...container.querySelectorAll(".fd-banner")];
+    expect(banners.map(banner => banner.querySelector("text")?.textContent)).toEqual([
+      "Cripta", "Elementi", "Spirale", "Minerva", "Onde", "Equilibrio", "Vento", "Mura", "Prometeo",
+    ]);
+    const logos = banners.map(banner => banner.querySelector("image")?.getAttribute("href"));
+    expect(logos.every(logo => logo?.startsWith("data:image/webp;base64,"))).toBe(true);
+    expect(new Set(logos).size).toBe(banners.length);
+  });
+
   it("mantiene la sottotunica gialla o rossa dei finalisti leggendari", () => {
     document.documentElement.dataset.theme = "dark";
     const final = result(true);
