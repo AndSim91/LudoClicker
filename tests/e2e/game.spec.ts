@@ -110,14 +110,41 @@ test("il tutorial Spade si completa a 320 px e il menu resta utilizzabile", asyn
   await swords.click();
   const panel = page.getByRole("dialog", { name: "Spade della scuola" });
   await expect(panel).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("dialog", { name: "Spade nuove" })).toBeVisible();
+  const tutorial = page.getByRole("dialog", { name: "Spade nuove" });
+  await expect(tutorial).toBeVisible();
+  await panel.getByRole("button", { name: /Ripara tutto/ }).click();
+  await expect(swords).toHaveAccessibleName(/6 su 6; 0 rotte/);
+  await expect(tutorial).toBeVisible();
+  await expect(panel).toContainText("In ordine");
   await next.click();
   await expect(panel).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await swords.click();
-  await panel.getByRole("button", { name: /Ripara tutto/ }).click();
+  await expect(panel).toBeVisible();
   await expect(swords).toHaveAccessibleName(/6 su 6; 0 rotte/);
+});
+
+test("l'elsa del menu Spade addebita solo i punti di usura anticipati nel preventivo", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.school.euros = 172.5;
+  state.equipment.wear = 94;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pausa", exact: true }).click();
+  await page.getByRole("button", { name: "Dettaglio delle spade" }).click();
+  const panel = page.getByRole("dialog", { name: "Spade della scuola" });
+  const repair = panel.getByRole("button", { name: /Riparazione parziale · 172\s€/ });
+  await expect(repair).toHaveAccessibleDescription(/86 pt su 94.*Saldo residuo 0,50/);
+  await repair.locator(".school-saber-grip").click();
+  await expect(panel).toContainText("8 pt di usura");
+  await expect(panel.getByRole("button", { name: /Servono 2/ })).toBeDisabled();
+  const funds = page.getByRole("button", { name: /Fondi: 0,50/ });
+  await expect(funds).toContainText("0,50 €");
+  await funds.click();
+  const movement = page.getByRole("listitem").filter({ hasText: "Riparazione · 86 pt di usura" });
+  await expect(movement).toContainText("−172,00 €");
+  await expect(movement).toContainText("Saldo 0,50 €");
 });
 
 test("in Modalità Outlook il tutorial parte senza caricare la palestra", async ({ page }) => {

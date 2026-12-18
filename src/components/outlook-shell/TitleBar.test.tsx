@@ -205,6 +205,8 @@ describe("TitleBar", () => {
     expect(formatCompactBalance(139_500)).toBe("139,5K €");
     expect(formatCompactBalance(999_960)).toBe("1,0 Mln €");
     expect(formatCompactBalance(950)).toBe("950 €");
+    expect(formatCompactBalance(172.5)).toBe(formatExactCurrency(172.5));
+    expect(formatCompactBalance(0.5)).toBe(formatExactCurrency(0.5));
   });
 
   it("exposes the contacts counter as a dedicated tutorial region", () => {

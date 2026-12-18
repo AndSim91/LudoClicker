@@ -3130,20 +3130,21 @@ Tornei ha l'icona in tutte e due le modalità. CSS di entrambe in
 il riquadro Spade non sta più in La mia giornata. Nella barra del titolo,
 dopo «Spade 14 su 31», c'è una spada laser disegnata. L'**elsa** (70 px:
 pomolo a tappo, impugnatura, anello di stato, emettitore a rocchetto) è il
-pulsante di riparazione manuale: sull'impugnatura c'è il costo, preceduto da
-una piccola chiave inglese (decisione di Andrea dell'08/10: è lì che si
-riparano le spade), e l'anello
-prende il colore di quello che i fondi permettono, verde niente da riparare
-(impugnatura vuota), oro riparazione completa, arancio riparazione parziale
-con tutti i fondi, rosso fondi insufficienti (mostra il minimo), grigio se
-l'usura è solo sulle spade in uso. Dopo il clic l'anello sfuma al verde, senza
-scritte. La **lama** mostra tutte le spade dall'elsa verso la punta: libere,
+pulsante di riparazione manuale. La chiave inglese resta sull'impugnatura, il
+comando con il costo esatto sta accanto all'elsa. L'anello è verde quando le
+spade sono in ordine, oro per la riparazione completa, arancio per quella
+parziale, rosso se manca il minimo, grigio se l'usura è solo sulle spade in
+uso. La **lama** mostra tutte le spade dall'elsa verso la punta: libere,
 usurate (con un minimo visibile del 4%), in uso, rotte. La scritta e la lama
 aprono il dettaglio (si chiude con Esc o cliccando fuori): numero grande delle
 spade libere, la spada più grande, la legenda con i numeri, gli addetti
 all'attrezzatura e l'acquisto in evidenza. Nel dettaglio si può premere
 l'elsa oppure la scritta «Ripara tutto» o «Riparazione parziale» con il costo.
-Se i fondi non bastano compare «Riparazione non possibile - Fondi esauriti».
+Il preventivo mostra la spesa effettiva. Se i fondi coprono solo una parte,
+indica anche la disponibilità, il costo completo, le spade e i punti di usura
+che si possono riparare e il saldo residuo. Se manca il minimo, il pulsante
+è disabilitato e il dettaglio indica quanto manca. Il menu è utilizzabile
+anche durante il passo «Spade nuove» del tutorial.
 Fino a 1.000 pixel di larghezza la barra mostra in alto a sinistra il pulsante
 «Spade» con il numero di spade libere. Il menu rimane accessibile in entrambi
 i temi anche dopo il tutorial.
@@ -3154,10 +3155,9 @@ dopo «Spade 14 su 31» c'è una barra di capacità sottile (4 px, gli stessi
 quattro tratti della lama) e, dopo, un pulsante con la chiave inglese, un
 pallino nel colore dello stato e il costo; il pulsante sparisce quando non c'è
 niente da riparare. Nel dettaglio la barra prende tutta la larghezza e la
-riparazione è un pulsante blu («Ripara tutto · 770 €», «Servono 250 €»)
-accanto all'acquisto, che diventa secondario; da bloccato l'acquisto è un
-pulsante grigio con il lucchetto. Angoli da 4 px, niente bagliori né
-transizioni.
+riparazione è un pulsante blu con il prezzo esatto. L'acquisto è secondario
+e, se ancora da sbloccare, appare come un pulsante grigio con il lucchetto.
+Angoli da 4 px, niente bagliori né transizioni.
 
 La pagina Scuola (Fase 8) tiene scena, colori, icone ed emblemi; sono stati
 tolti i maiuscoletti e le scritte sotto i 12 px, lo «Iscritto» ripetuto su ogni
@@ -3607,8 +3607,10 @@ pagina si allunga e scorre. La stessa regola vale per Pagella e Report annuale.
   Stati: «Partecipanti al massimo», «Fondi esauriti» / «Limite del debito»,
   «Non disponibile · …». Senza il tutorial delle Forme: logo della SIS e
   «Prossimamente». I corsi partono alla conferma.
-- **Spade della Scuola**: la scheda del menu delle spade (elsa che ripara,
-  legenda, «Acquista N spade» con ×1 / ×10 / ×100 / Max; con «Anticipo di cassa»
+- **Spade della Scuola**. «Programma riparazione» aggiunge al piano la
+  riparazione completa se il budget lo consente. La spesa avviene solo alla
+  conferma. La scheda mantiene la legenda e il comando «Acquista N spade»
+  (×1 / ×10 / ×100 / Max, con «Anticipo di cassa»
   sempre tutte le quantità). Si pagano al prezzo di oggi ma contano per
   l'Inflazione di Luce di settembre. Senza «Fornitore ufficiale» solo la scritta
   «Spade acquistabili solo dopo aver sbloccato «Fornitore ufficiale» negli Upgrade».

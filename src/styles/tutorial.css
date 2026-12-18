@@ -837,9 +837,36 @@
   }
 }
 
-/* The open menu is part of the explanation. Keep «Salta» inside the card. */
+/* Durante «Spade nuove» la scheda resta attiva, il velo sotto il menu
+   continua a intercettare i clic sul resto del gioco. */
+.tutorial-layer.is-dialog[data-step="sword-purchase-supplier"] {
+  pointer-events: none;
+}
+
 .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-skip {
   display: none;
+}
+
+@media (max-width: 539px), (min-width: 1001px), (min-height: 681px) {
+  :root:has(.tutorial-layer[data-step="sword-purchase-supplier"]) {
+    --sword-tutorial-height: min(320px, 40dvh);
+    --sword-tutorial-gap: clamp(8px, 100dvh - 720px, 7dvh);
+  }
+
+  .title-equipment[data-tutorial-treatment="focus"] > .title-equipment-popover {
+    max-height: calc(100dvh - var(--sword-tutorial-height, 0px) - var(--sword-tutorial-gap, 8px) - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tutorial-layer.is-dialog[data-step="sword-purchase-supplier"] {
+    padding-bottom: var(--sword-tutorial-gap);
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card {
+    max-height: var(--sword-tutorial-height);
+    overflow-y: auto;
+  }
 }
 
 @media (max-height: 680px) {
@@ -847,8 +874,19 @@
     padding: 8px;
   }
 
+  .title-equipment[data-tutorial-treatment="focus"] .equipment-quick-card {
+    padding: 10px 12px;
+  }
+
+  .title-equipment[data-tutorial-treatment="focus"] .equipment-quick-total {
+    margin-block: 2px;
+  }
+
+  .title-equipment[data-tutorial-treatment="focus"] :is(.equipment-legend, .equipment-quick-actions) {
+    margin-top: 6px;
+  }
+
   .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card {
-    max-height: max(180px, 100dvh - 320px);
     padding: 12px 14px;
     overflow-y: auto;
   }
@@ -858,11 +896,21 @@
     padding: 8px 14px;
   }
 
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-card h2 {
+    margin-block: 6px;
+    font-size: 18px;
+  }
+
+  .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-copy {
+    gap: 5px;
+  }
+
   .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-actions {
     margin-top: 10px;
   }
 
   .tutorial-layer[data-step="sword-purchase-supplier"] .tutorial-copy p {
+    font-size: 13px;
     line-height: 1.35;
   }
 }

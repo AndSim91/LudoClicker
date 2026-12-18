@@ -60,26 +60,53 @@ export function getEquipmentMinimumMaintenanceCost(equipment: EquipmentState): n
     : 0;
 }
 
-/**
- * What the manual repair can do right now: nothing to fix, blocked (only swords
- * in use are worn), the full repair, a partial one with every euro, or the
- * minimum the school is missing.
- */
+/** Preventivo della riparazione manuale, usato anche per l'addebito. */
 export type EquipmentRepairStatus =
   | { kind: "none" | "blocked" }
-  | { kind: "full" | "partial" | "short"; amount: number };
+  | { kind: "short"; minimum: number; availableEuros: number; missing: number }
+  | {
+      kind: "full" | "partial";
+      repairedSwords: number;
+      repairedWear: number;
+      amount: number;
+      fullCost: number;
+      availableEuros: number;
+      remainingEuros: number;
+    };
 
 export function getEquipmentRepairStatus(
   equipment: EquipmentState,
   euros: number,
+  mode: "manual" | "plan" = "manual",
 ): EquipmentRepairStatus {
   const damagedSwords = getEffectiveDamagedSwords(equipment);
   if (damagedSwords === 0 && equipment.wear <= 0) return { kind: "none" };
   if (damagedSwords === 0 && getAvailableSwords(equipment) <= 0) return { kind: "blocked" };
-  const minimum = getEquipmentMinimumMaintenanceCost(equipment);
-  if (euros < minimum) return { kind: "short", amount: minimum };
-  const cost = getEquipmentMaintenanceCost(equipment);
-  return euros < cost ? { kind: "partial", amount: euros } : { kind: "full", amount: cost };
+  const fullCost = getEquipmentMaintenanceCost(equipment);
+  const minimum = mode === "plan" ? fullCost : getEquipmentMinimumMaintenanceCost(equipment);
+  const availableEuros = roundCurrency(euros);
+  if (availableEuros < minimum) {
+    return { kind: "short", minimum, availableEuros, missing: roundCurrency(minimum - availableEuros) };
+  }
+
+  // Prima le spade rotte. Solo dopo l'ultima si può spendere per l'usura.
+  const swordCost = GAME_CONFIG.equipmentDamagedSwordRepairCost;
+  const pointCost = GAME_CONFIG.equipmentMaintenanceCostPerLoad;
+  const repairedSwords = Math.min(damagedSwords, Math.floor(availableEuros / swordCost));
+  const swordExpense = repairedSwords * swordCost;
+  const repairedWear = repairedSwords < damagedSwords
+    ? 0
+    : Math.min(Math.ceil(equipment.wear), Math.floor((availableEuros - swordExpense) / pointCost));
+  const amount = swordExpense + repairedWear * pointCost;
+  return {
+    kind: amount < fullCost ? "partial" : "full",
+    repairedSwords,
+    repairedWear,
+    amount,
+    fullCost,
+    availableEuros,
+    remainingEuros: roundCurrency(availableEuros - amount),
+  };
 }
 
 export function synchronizeEquipmentAvailability(equipment: EquipmentState): EquipmentState {
@@ -293,31 +320,15 @@ export function repairLabel(swords: number, wear: number): string {
 }
 
 export function maintainEquipment(state: GameState): GameState {
-  if (state.equipment.wear <= 0 && state.equipment.damagedSwords <= 0) return state;
-
-  let remainingEuros = Math.max(0, state.school.euros);
-  const repairedSwords = Math.min(
-    state.equipment.damagedSwords,
-    Math.floor(remainingEuros / GAME_CONFIG.equipmentDamagedSwordRepairCost),
-  );
-  remainingEuros -= repairedSwords * GAME_CONFIG.equipmentDamagedSwordRepairCost;
-  let equipment = repairDamagedSwords(state.equipment, repairedSwords);
-  const repairedWear = equipment.damagedSwords > 0 || getAvailableSwords(equipment) <= 0
-    ? 0
-    : Math.min(
-        Math.ceil(equipment.wear),
-        Math.floor(remainingEuros / GAME_CONFIG.equipmentMaintenanceCostPerLoad),
-      );
-  remainingEuros -= repairedWear * GAME_CONFIG.equipmentMaintenanceCostPerLoad;
-  equipment = applyEquipmentWear(equipment, -repairedWear);
-  const restoredCondition =
-    repairedWear + repairedSwords * GAME_CONFIG.equipmentBreakLoad;
-  if (restoredCondition <= 0) return state;
+  const repair = getEquipmentRepairStatus(state.equipment, state.school.euros);
+  if (repair.kind !== "full" && repair.kind !== "partial") return state;
+  const { repairedSwords, repairedWear, remainingEuros } = repair;
+  const equipment = repairDamagedSwords(state.equipment, repairedSwords);
 
   return {
     ...state,
-    school: withFunds(state.school, roundCurrency(remainingEuros), repairLabel(repairedSwords, repairedWear)),
-    equipment,
+    school: withFunds(state.school, remainingEuros, repairLabel(repairedSwords, repairedWear)),
+    equipment: applyEquipmentWear(equipment, -repairedWear),
     statistics: recordSwordRepairs(state.statistics, repairedSwords),
   };
 }

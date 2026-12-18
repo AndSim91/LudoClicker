@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { EquipmentDetailPanel } from "../equipment/EquipmentDetailPanel";
 import { SchoolSaber } from "../equipment/SchoolSaber";
-import { getAvailableSwords, getEffectiveDamagedSwords, getReservedSwords } from "../../game/equipment";
+import { getAvailableSwords, getEffectiveDamagedSwords, getEquipmentRepairStatus, getReservedSwords } from "../../game/equipment";
 import type { GameState } from "../../game/types";
 import { formatExactNumber } from "./resourceFormatting";
 
@@ -31,6 +31,7 @@ export function TitleEquipment({
   const availableSwords = getAvailableSwords(equipment);
   const damagedSwords = getEffectiveDamagedSwords(equipment);
   const reservedSwords = getReservedSwords(equipment);
+  const wear = Math.ceil(equipment.wear);
   const status = damagedSwords > 0 ? "critical" : equipment.wear > 0 ? "warning" : "healthy";
   const toggle = () => setIsOpen(!isOpen);
   // Le spade prenotate non si vedono dal numero in alto: il dettaglio
@@ -66,7 +67,7 @@ export function TitleEquipment({
         type="button"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        aria-label={`Spade disponibili: ${availableSwords} su ${equipment.totalSwords}; ${damagedSwords} rotte; ${Math.round(equipment.wear)} punti di usura${reservedLabel}`}
+        aria-label={`Spade disponibili: ${availableSwords} su ${equipment.totalSwords}; ${damagedSwords} ${damagedSwords === 1 ? "rotta" : "rotte"}; ${wear} ${wear === 1 ? "punto" : "punti"} di usura${reservedLabel}`}
         title={`Spade disponibili: ${availableSwords} su ${equipment.totalSwords}${reservedLabel}`}
         onClick={toggle}
       >
@@ -76,7 +77,7 @@ export function TitleEquipment({
       </button>
       <SchoolSaber
         equipment={equipment}
-        euros={euros}
+        repair={getEquipmentRepairStatus(equipment, euros)}
         onRepair={onMaintainEquipment}
         bladeButton={{
           "aria-label": "Dettaglio delle spade",

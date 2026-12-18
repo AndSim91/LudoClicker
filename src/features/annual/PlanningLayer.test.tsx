@@ -22,6 +22,26 @@ function august() {
 }
 
 describe("PlanningLayer", () => {
+  it("programma solo la riparazione completa e la applica alla conferma", () => {
+    const state = august();
+    state.equipment.damagedSwords = 2;
+    state.equipment.availableSwords = 4;
+    state.school.euros = 400;
+    const onConfirm = vi.fn();
+    const { rerender } = render(<PlanningLayer state={state} now={0} onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Pianificazione" }));
+    expect(screen.getByRole("button", { name: /Servono 500\s€ per la riparazione completa/ })).toBeDisabled();
+    expect(screen.queryByText(/Riparazione parziale/)).not.toBeInTheDocument();
+
+    const funded = { ...state, school: { ...state.school, euros: 500 } };
+    rerender(<PlanningLayer state={funded} now={0} onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("button", { name: /Programma riparazione · 500/ }));
+    expect(screen.getByText("Riparazione in programma")).toBeVisible();
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Conferma il piano" }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ repair: true }));
+  });
+
   it("keeps the same planning window and keyboard focus when switching between grades and plan", () => {
     const onConfirm = vi.fn();
     render(<PlanningLayer state={august()} now={0} onConfirm={onConfirm} />);

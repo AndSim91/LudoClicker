@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../game/config";
+import { getEquipmentRepairStatus } from "../game/equipment";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "../game/progression";
 import { isOfficialSwordSupplierUnlocked, isSISTechnicianCourseUnlocked } from "./upgrades";
@@ -15,6 +16,16 @@ export { FORMS_TEACHING_TUTORIAL_SCENE_ID };
 function getTutorialInstructor(state: GameState) {
   return state.collaborators.find((collaborator) => collaborator.specialProfileId === "andrea-simonazzi") ??
     state.collaborators[0];
+}
+
+function getRepairTip(state: GameState) {
+  switch (getEquipmentRepairStatus(state.equipment, state.school.euros).kind) {
+    case "full": return "Puoi usare «Ripara tutto» già da qui.";
+    case "partial": return "«Riparazione parziale» indica cosa puoi riparare con i fondi che hai.";
+    case "short": return "Qui vedi quanto manca per la prossima riparazione.";
+    case "blocked": return "Per ridurre l’usura, aspetta che si liberi una spada.";
+    case "none": return "Spade in ordine! Qui vedrai i costi per ripararle.";
+  }
 }
 
 export const TUTORIAL_REGION_IDS = [
@@ -694,7 +705,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Spade nuove",
         body: ({ state }) => [
-          "Qui controlli le spade libere, in uso e rotte. Puoi già ripararle se hai i fondi.",
+          getRepairTip(state),
           isOfficialSwordSupplierUnlocked(state.upgrades)
             ? "Puoi anche comprarne altre da Lama di Luce. Occhio ai prezzi, cambiano spesso!"
             : "Per comprarne altre sblocca «Fornitore ufficiale» in [[Upgrade]] → Attrezzatura.",
@@ -753,7 +764,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Spade per l'anno nuovo",
         body: ({ state }) => [
-          "Premi l'elsa per riparare le spade preparandoci al prossimo anno accademico.",
+          "Se ci sono spade da sistemare, dopo il tutorial puoi scegliere «Programma riparazione». Il costo entra nel piano e paghi solo alla conferma.",
           isOfficialSwordSupplierUnlocked(state.upgrades)
             ? "Quelle nuove le paghi a prezzo di mercato, prima che Lama di Luce si accorga di dover ritoccare i listini."
             : "Per comprarne di nuove serve «Fornitore ufficiale», nel ramo Attrezzatura degli [[Upgrade]].",

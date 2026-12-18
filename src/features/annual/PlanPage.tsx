@@ -4,7 +4,6 @@ import { SchoolSaber } from "../../components/equipment/SchoolSaber";
 import { getFormDefinition } from "../../content/forms";
 import { isSISTechnicianCourseUnlocked } from "../../content/upgrades";
 import {
-  getFullRepairCost,
   getNextCourseCost,
   getPlanSwordPrice,
   type AnnualForecast,
@@ -16,6 +15,7 @@ import { isDebtBlocked } from "../../game/debt";
 import {
   getAvailableSwords,
   getEffectiveDamagedSwords,
+  getEquipmentRepairStatus,
   getReservedSwords,
 } from "../../game/equipment";
 import { getTeacherCourseCandidates, type QuickTrainingKind } from "../../game/quickTeacherTraining";
@@ -247,10 +247,8 @@ function PlanSwords({ context }: { context: PlanContext }) {
   const equipment = state.equipment;
   const planned = outcome.state.equipment;
   const damaged = getEffectiveDamagedSwords(equipment);
-  const needsRepair = damaged > 0 || equipment.wear > 0;
-  const repairCost = getFullRepairCost(state);
-  const repairAffordable = plan.repair || headroom + 0.005 >= repairCost;
-  const free = getAvailableSwords(equipment);
+  const free = getAvailableSwords(equipment) + (plan.repair ? damaged : 0);
+  const repair = getEquipmentRepairStatus(plan.repair ? planned : equipment, headroom, "plan");
   const price = getPlanSwordPrice(state);
   const blocked = isDebtBlocked(state);
   const maxSwords = Math.floor(Math.max(0, headroom) / price);
@@ -263,10 +261,7 @@ function PlanSwords({ context }: { context: PlanContext }) {
   const canBuy = !blocked && amount > 0 && headroom + 0.005 >= amount * price;
   const condition = damaged > 0 && !plan.repair
     ? `${count(damaged)} ${damaged === 1 ? "rotta" : "rotte"}`
-    : equipment.wear > 0 && !plan.repair ? `${Math.round(equipment.wear)} pt di usura` : "In ordine";
-  const hint = !needsRepair ? "" : plan.repair
-    ? "Riparazione in programma"
-    : repairAffordable ? "Premi l'elsa per riparare le spade" : "Riparazione non possibile - Fondi esauriti";
+    : equipment.wear > 0 && !plan.repair ? `${Math.ceil(equipment.wear)} pt di usura` : "In ordine";
 
   return (
     <div className="title-equipment-popover annual-swords">
@@ -278,24 +273,23 @@ function PlanSwords({ context }: { context: PlanContext }) {
       <p className="equipment-quick-total">
         <strong>{count(free)}</strong>
         <span>
-          libere su {count(equipment.totalSwords)}
+          {free === 1 ? "libera" : "libere"} su {count(equipment.totalSwords)}
           {plan.swords > 0 ? <> · <em className="annual-swords-arriving">+{count(plan.swords)} in arrivo</em></> : null}
         </span>
       </p>
       <SchoolSaber
         equipment={planned}
-        euros={plan.repair || repairAffordable ? Math.max(headroom, repairCost) : 0}
+        repair={repair}
+        planning
         onRepair={() => context.onRepair(true)}
         size="large"
       />
-      {hint ? (
-        <p className={`equipment-repair-hint${!plan.repair && !repairAffordable ? " is-short" : ""}`}>{hint}</p>
-      ) : null}
+      {plan.repair ? <p className="equipment-quick-note">Riparazione in programma</p> : null}
       <ul className="equipment-legend">
         <li className="is-healthy">Libere <strong>{count(getAvailableSwords(planned))}</strong></li>
         <li className="is-in-use">In uso <strong>{count(getReservedSwords(planned))}</strong></li>
         <li className="is-broken">Rotte <strong>{count(getEffectiveDamagedSwords(planned))}</strong></li>
-        <li className="is-wear">Usura <strong>{Math.round(planned.wear)} pt</strong></li>
+        <li className="is-wear">Usura <strong>{Math.ceil(planned.wear)} pt</strong></li>
       </ul>
       <div className="equipment-quick-actions">
         {!isOfficialSwordSupplierVisible(state) ? (

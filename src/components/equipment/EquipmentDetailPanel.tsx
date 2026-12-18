@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ProgressBar } from "../common/ProgressBar";
 import { getSpendableEuros, isDebtBlocked } from "../../game/debt";
 import { SchoolSaber } from "./SchoolSaber";
-import { GAME_CONFIG } from "../../game/config";
+import { getEquipmentSwordRepairWork } from "../../content/upgrades";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import {
   getAvailableSwords,
@@ -39,7 +39,7 @@ export function EquipmentDetailPanel({
   onBuyOfficialSwords: (amount: PurchaseAmount) => void;
 }) {
   const state = useGameStateSlices(
-    ["automation", "collaborators", "debt", "equipment", "lightInflation", "school"],
+    ["automation", "collaborators", "debt", "equipment", "lightInflation", "school", "upgrades"],
     stateOverride,
   );
   const [purchaseIndex, setPurchaseIndex] = useState(0);
@@ -66,17 +66,16 @@ export function EquipmentDetailPanel({
     automaticTarget === "sword"
       ? Math.min(
           100,
-          (state.automation.equipmentBuffer / GAME_CONFIG.equipmentSwordRepairWork) * 100,
+          (state.automation.equipmentBuffer / getEquipmentSwordRepairWork(state.upgrades)) * 100,
         )
       : Math.min(100, state.automation.equipmentBuffer * 100);
-  const repairKind = getEquipmentRepairStatus(equipment, state.school.euros).kind;
   const condition = damagedSwords > 0 ? "critical" : equipment.wear > 0 ? "warning" : "healthy";
   const count = (value: number) => value.toLocaleString("it-IT");
   const conditionLabel =
     damagedSwords > 0
       ? `${count(damagedSwords)} ${damagedSwords === 1 ? "rotta" : "rotte"}`
       : equipment.wear > 0
-        ? `${Math.round(equipment.wear)} pt di usura`
+        ? `${Math.ceil(equipment.wear)} pt di usura`
         : "In ordine";
 
   let automaticLabel = "Controllo automatico attivo";
@@ -87,11 +86,10 @@ export function EquipmentDetailPanel({
   // Fase 8: one big number, the sword (its hilt repairs), the legend, one line of context.
   const note = [
     availableSwords === 0 && equipment.totalSwords > 0 ? "Nessuna spada libera: le prove nuove aspettano." : "",
-    equipmentCollaborators > 0
-      ? automaticRepairBlocked
-        ? "Gli addetti aspettano i fondi per riparare."
-        : `${count(equipmentCollaborators)} ${equipmentCollaborators === 1 ? "addetto ripara" : "addetti riparano"} da ${equipmentCollaborators === 1 ? "solo" : "soli"}.`
-      : "",
+    equipmentCollaborators > 0 && `${count(equipmentCollaborators)} ${equipmentCollaborators === 1 ? "addetto" : "addetti"} alle riparazioni automatiche.`,
+    equipmentCollaborators > 0 && automaticTarget &&
+      `${formatCurrency(automaticUnitCost)} per ${automaticTarget === "sword" ? "spada" : "punto di usura"}.`,
+    equipmentCollaborators > 0 && automaticRepairBlocked && "In attesa di fondi.",
   ].filter(Boolean).join(" ");
 
   return (
@@ -102,23 +100,20 @@ export function EquipmentDetailPanel({
       </div>
       <p className="equipment-quick-total">
         <strong>{count(availableSwords)}</strong>
-        <span>libere su {count(equipment.totalSwords)}</span>
+        <span>{availableSwords === 1 ? "libera" : "libere"} su {count(equipment.totalSwords)}</span>
       </p>
 
       <SchoolSaber
         equipment={equipment}
-        euros={state.school.euros}
+        repair={getEquipmentRepairStatus(equipment, state.school.euros)}
         onRepair={onMaintainEquipment}
         size="large"
       />
-      {repairKind === "short" ? (
-        <p className="equipment-repair-hint">Riparazione non possibile - Fondi esauriti</p>
-      ) : null}
       <ul className="equipment-legend">
         <li className="is-healthy">Libere <strong>{count(availableSwords)}</strong></li>
         <li className="is-in-use">In uso <strong>{count(reservedSwords)}</strong></li>
         <li className="is-broken">Rotte <strong>{count(damagedSwords)}</strong></li>
-        <li className="is-wear">Usura <strong>{Math.round(equipment.wear)} pt</strong></li>
+        <li className="is-wear">Usura <strong>{Math.ceil(equipment.wear)} pt</strong></li>
       </ul>
 
       {note ? <p className="equipment-quick-note">{note}</p> : null}

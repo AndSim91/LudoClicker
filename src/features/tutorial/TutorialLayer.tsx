@@ -105,7 +105,7 @@ export function TutorialLayer({
         className="tutorial-card"
         data-voice={voice.id}
         role={step.kind === "dialog" ? "dialog" : "status"}
-        aria-modal={step.kind === "dialog" ? "true" : undefined}
+        aria-modal={step.kind === "dialog" && !step.opensEquipment ? "true" : undefined}
         aria-labelledby={step.title ? "tutorial-step-title" : undefined}
         aria-label={!step.title && step.kind === "dialog" ? voice.name : undefined}
         aria-describedby="tutorial-step-copy"

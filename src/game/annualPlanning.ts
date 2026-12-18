@@ -3,11 +3,7 @@ import { getUpgradeDefinition } from "../content/upgrades";
 import { getCalendarMonth, getSchoolYearStartMonth, getSchoolYear } from "./calendar";
 import { addDebt, getCashAdvanceRate, getDebtTotal, isDebtBlocked } from "./debt";
 import { roundCurrency } from "./economy";
-import {
-  buyOfficialSword,
-  getEquipmentMaintenanceCost,
-  maintainEquipment,
-} from "./equipment";
+import { buyOfficialSword, maintainEquipment } from "./equipment";
 import { getOfficialSwordUnitCost } from "./lightInflation";
 import { getMonthlyOperationalIncome } from "./membershipEconomy";
 import {
@@ -150,10 +146,6 @@ export function getNextCourseCost(simulated: GameState, formId: FormId, track: Q
   if (!candidate) return undefined;
   const after = startTeacherCourse(simulated, candidate.id, formId, track, now);
   return after === simulated ? undefined : roundCurrency(simulated.school.euros - after.school.euros);
-}
-
-export function getFullRepairCost(state: GameState): number {
-  return getEquipmentMaintenanceCost(state.equipment);
 }
 
 export function getPlanSwordPrice(state: GameState): number {

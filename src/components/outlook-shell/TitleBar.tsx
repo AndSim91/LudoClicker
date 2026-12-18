@@ -27,7 +27,7 @@ function RollingBalance({ euros }: { euros: number }) {
   return (
     // Keyed on the rises so «Scatto» replays; the exact figure stays in title and aria-label.
     <strong key={balance.pops} className={balance.pops ? "is-rising" : undefined} title={formatExactCurrency(euros)}>
-      {formatCompactBalance(Math.round(balance.shown))}
+      {formatCompactBalance(balance.shown === euros ? euros : Math.round(balance.shown))}
     </strong>
   );
 }

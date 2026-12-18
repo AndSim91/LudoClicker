@@ -1,35 +1,18 @@
-import { useId, type ButtonHTMLAttributes } from "react";
+import { memo, useId, type ButtonHTMLAttributes } from "react";
 
 import {
   getAvailableSwords,
   getEffectiveDamagedSwords,
-  getEquipmentRepairStatus,
   getReservedSwords,
   type EquipmentRepairStatus,
 } from "../../game/equipment";
 import type { GameState } from "../../game/types";
-import { formatCurrency, formatShortCurrency } from "../../shared/formatters";
+import { describeRepair } from "./repairPresentation";
 
 type EquipmentState = GameState["equipment"];
 
 /** Wear is tiny next to the whole capacity: give it a sliver so it stays visible. */
 const MINIMUM_VISIBLE_WEAR = 0.04;
-
-/** In the popover, the repair button spells out the action and the price. */
-function getHiltText(status: EquipmentRepairStatus): { label: string; price: string; action: string } {
-  switch (status.kind) {
-    case "none":
-      return { label: "Spade in ordine", price: "", action: "" };
-    case "blocked":
-      return { label: "Riparazione non disponibile: l'usura è sulle spade in uso", price: "", action: "Usura sulle spade in uso" };
-    case "short":
-      return { label: `Servono almeno ${formatCurrency(status.amount)} per riparare`, price: formatShortCurrency(status.amount), action: `Servono ${formatShortCurrency(status.amount)}` };
-    case "partial":
-      return { label: `Riparazione parziale · ${formatCurrency(status.amount)}`, price: formatShortCurrency(status.amount), action: `Riparazione parziale · ${formatShortCurrency(status.amount)}` };
-    default:
-      return { label: `Ripara tutto · ${formatCurrency(status.amount)}`, price: formatShortCurrency(status.amount), action: `Ripara tutto · ${formatShortCurrency(status.amount)}` };
-  }
-}
 
 function getBladeShares(equipment: EquipmentState) {
   const total = Math.max(1, Math.floor(equipment.totalSwords));
@@ -50,34 +33,76 @@ function getBladeShares(equipment: EquipmentState) {
 
 const RIDGES = Array.from({ length: 15 }, (_, index) => 11 + index * 3.4);
 
-/**
- * The school's sword: the hilt is the manual repair button (price on the grip,
- * a ring coloured by what the funds allow), the blade is the state of every
- * sword, from the hilt out: free, worn, in use, broken.
- * Outlook (light theme) draws no sword: a thin capacity meter and the hilt as a
- * wrench button after it (Concept B, Andrea 06/10). Only CSS tells the two apart.
- */
-export function SchoolSaber({
-  equipment,
-  euros,
-  onRepair,
-  size = "bar",
-  bladeButton,
-}: {
-  equipment: EquipmentState;
-  euros: number;
-  onRepair: () => void;
-  size?: "bar" | "large";
-  bladeButton?: ButtonHTMLAttributes<HTMLButtonElement>;
-}) {
+const SaberGrip = memo(function SaberGrip() {
   const id = useId();
-  const status = getEquipmentRepairStatus(equipment, euros);
-  const { label, price, action } = getHiltText(status);
-  const canRepair = status.kind === "full" || status.kind === "partial";
-  const blade = getBladeShares(equipment);
   const metal = `${id}-metal`;
   const grip = `${id}-grip`;
 
+  return (
+    <span className="school-saber-grip" aria-hidden="true">
+      {/* Proportions approved by Andrea (04/10): cap pommel, spool emitter; drawn at 78.75 × 27 px in the 45 px bar. */}
+      <svg viewBox="0 0 87.7 24" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={metal} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#e3e9ee" />
+            <stop offset=".45" stopColor="#7d8b97" />
+            <stop offset="1" stopColor="#26313b" />
+          </linearGradient>
+          <linearGradient id={grip} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4a5662" />
+            <stop offset=".5" stopColor="#1c252e" />
+            <stop offset="1" stopColor="#0d141a" />
+          </linearGradient>
+        </defs>
+        <rect x="1" y="5" width="7" height="14" rx="2.2" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".6" />
+        <rect x="5.6" y="5" width=".7" height="14" fill="rgb(0 0 0 / 40%)" />
+        <rect x="7.5" y="5" width="57" height="14" rx="1.5" fill={`url(#${grip})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".8" />
+        {RIDGES.map((x) => (
+          <g key={x} fill="rgb(0 0 0 / 55%)">
+            <rect x={x} y="5" width="1.3" height="2" />
+            <rect x={x} y="17" width="1.3" height="2" />
+          </g>
+        ))}
+        <g transform="translate(69.5 0) scale(.743 1) translate(-69.5 0) translate(0 3) scale(1 .75)">
+          <rect x="69.3" y="3.6" width="3.2" height="16.8" rx=".8" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".7" />
+          <rect x="71.2" y="3.6" width=".7" height="16.8" fill="rgb(0 0 0 / 40%)" />
+          <path d="M72.4 4.6 Q81.3 9 90.2 2.2 H94 V21.8 H90.2 Q81.3 15 72.4 19.4 Z" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".7" />
+          <rect x="90.2" y="2.2" width="1" height="19.6" fill="rgb(0 0 0 / 35%)" />
+        </g>
+        {/* The ring sits on top of the emitter: no gap, no visible overlap. */}
+        <rect className="school-saber-ring" x="64.5" y="3" width="5" height="18" rx="1.6" />
+      </svg>
+      <svg className="school-saber-wrench" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M10.6 1.8a3.6 3.6 0 0 0-3.4 4.7L2.3 11.4a1.3 1.3 0 0 0 1.8 1.8L9 8.3a3.6 3.6 0 0 0 4.7-3.4l-1.9 1.9-1.9-.3-.3-1.9z" />
+      </svg>
+      <span className="school-saber-dot" aria-hidden="true" />
+    </span>
+  );
+});
+
+/** L'elsa e il comando nel dettaglio sono un unico pulsante. La lama in alto apre il menu. */
+export function SchoolSaber({
+  equipment,
+  repair,
+  onRepair,
+  size = "bar",
+  planning = false,
+  bladeButton,
+}: {
+  equipment: EquipmentState;
+  repair: EquipmentRepairStatus;
+  onRepair: () => void;
+  size?: "bar" | "large";
+  planning?: boolean;
+  bladeButton?: ButtonHTMLAttributes<HTMLButtonElement>;
+}) {
+  const id = useId();
+  const { label, price, hint } = describeRepair(
+    repair, getEffectiveDamagedSwords(equipment), equipment.wear, planning,
+  );
+  const canRepair = repair.kind === "full" || repair.kind === "partial";
+  const detail = size === "large";
+  const blade = getBladeShares(equipment);
   const bladeBody = (
     <span className="school-saber-blade" aria-hidden="true">
       <span className="is-healthy" style={{ width: blade.healthy }} />
@@ -88,69 +113,33 @@ export function SchoolSaber({
   );
 
   return (
-    <span className={`school-saber is-${size} repair-${status.kind}`}>
+    <span className={`school-saber is-${size} repair-${repair.kind}`}>
       <button
         className="school-saber-hilt"
         type="button"
         aria-label={label}
-        title={label}
-        aria-disabled={!canRepair}
-        onClick={canRepair ? onRepair : undefined}
+        aria-describedby={detail && hint ? `${id}-hint` : undefined}
+        title={hint ? `${label}. ${hint}` : label}
+        disabled={!canRepair}
+        onClick={onRepair}
       >
-        {/* Proportions approved by Andrea (04/10): cap pommel, spool emitter; drawn at 78.75 × 27 px in the 45 px bar. */}
-        <svg viewBox="0 0 87.7 24" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id={metal} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#e3e9ee" />
-              <stop offset=".45" stopColor="#7d8b97" />
-              <stop offset="1" stopColor="#26313b" />
-            </linearGradient>
-            <linearGradient id={grip} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#4a5662" />
-              <stop offset=".5" stopColor="#1c252e" />
-              <stop offset="1" stopColor="#0d141a" />
-            </linearGradient>
-          </defs>
-          <rect x="1" y="5" width="7" height="14" rx="2.2" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".6" />
-          <rect x="5.6" y="5" width=".7" height="14" fill="rgb(0 0 0 / 40%)" />
-          <rect x="7.5" y="5" width="57" height="14" rx="1.5" fill={`url(#${grip})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".8" />
-          {RIDGES.map((x) => (
-            <g key={x} fill="rgb(0 0 0 / 55%)">
-              <rect x={x} y="5" width="1.3" height="2" />
-              <rect x={x} y="17" width="1.3" height="2" />
-            </g>
-          ))}
-          <g transform="translate(69.5 0) scale(.743 1) translate(-69.5 0) translate(0 3) scale(1 .75)">
-            <rect x="69.3" y="3.6" width="3.2" height="16.8" rx=".8" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".7" />
-            <rect x="71.2" y="3.6" width=".7" height="16.8" fill="rgb(0 0 0 / 40%)" />
-            <path d="M72.4 4.6 Q81.3 9 90.2 2.2 H94 V21.8 H90.2 Q81.3 15 72.4 19.4 Z" fill={`url(#${metal})`} stroke="rgb(0 0 0 / 50%)" strokeWidth=".7" />
-            <rect x="90.2" y="2.2" width="1" height="19.6" fill="rgb(0 0 0 / 35%)" />
-          </g>
-          {/* The ring sits on top of the emitter: no gap, no visible overlap. */}
-          <rect className="school-saber-ring" x="64.5" y="3" width="5" height="18" rx="1.6" />
-        </svg>
-        <svg className="school-saber-wrench" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M10.6 1.8a3.6 3.6 0 0 0-3.4 4.7L2.3 11.4a1.3 1.3 0 0 0 1.8 1.8L9 8.3a3.6 3.6 0 0 0 4.7-3.4l-1.9 1.9-1.9-.3-.3-1.9z" />
-        </svg>
-        <span className="school-saber-dot" aria-hidden="true" />
-        <span className="school-saber-price">
-          {price ? (
-            // Chiave inglese sull'impugnatura (Andrea, 08/10): qui si riparano le spade.
-            <svg className="school-saber-price-wrench" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10.6 1.8a3.6 3.6 0 0 0-3.4 4.7L2.3 11.4a1.3 1.3 0 0 0 1.8 1.8L9 8.3a3.6 3.6 0 0 0 4.7-3.4l-1.9 1.9-1.9-.3-.3-1.9z" />
-            </svg>
-          ) : null}
-          {price}
-        </span>
-        <span className="school-saber-action">{action}</span>
+        {!detail && price ? (
+          <span className="school-saber-price">
+            <small>{repair.kind === "partial" ? "Parziale" : "Ripara"}</small>
+            {price}
+          </span>
+        ) : null}
+        <SaberGrip />
+        {detail && repair.kind !== "none" ? <span className="school-saber-action">{label}</span> : null}
       </button>
       {bladeButton ? (
         <button className="school-saber-blade-button" type="button" {...bladeButton}>
           {bladeBody}
         </button>
       ) : (
-        bladeBody
+        <span className="school-saber-meter">{bladeBody}</span>
       )}
+      {detail && hint ? <span className="equipment-repair-hint" id={`${id}-hint`}>{hint}</span> : null}
     </span>
   );
 }

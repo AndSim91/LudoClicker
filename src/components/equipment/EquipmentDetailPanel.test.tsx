@@ -66,6 +66,27 @@ describe("EquipmentDetailPanel", () => {
     expect(screen.getByRole("button", { name: /Acquista 1 spada/ })).toBeInTheDocument();
   });
 
+  it("spiega la riparazione parziale e il minimo successivo senza dare i fondi per esauriti", () => {
+    const state = createInitialState(1_000);
+    const onMaintainEquipment = vi.fn();
+    const panel = (euros: number, wear: number) => (
+      <EquipmentDetailPanel
+        state={{ ...state, school: { ...state.school, euros }, equipment: { ...state.equipment, wear } }}
+        onMaintainEquipment={onMaintainEquipment}
+        onBuyOfficialSwords={vi.fn()}
+      />
+    );
+    const { rerender } = render(panel(172.5, 94));
+    const repair = screen.getByRole("button", { name: /Riparazione parziale · 172\s€/ });
+    expect(repair).toHaveAccessibleDescription(/Fondi insufficienti.*188.*86 pt su 94.*0,50/);
+    rerender(panel(0.5, 8));
+    const blocked = screen.getByRole("button", { name: /Servono 2\s€ per un punto di usura/ });
+    expect(blocked).toBeDisabled();
+    expect(blocked).toHaveAccessibleDescription(/Mancano 1,50/);
+    fireEvent.click(blocked);
+    expect(onMaintainEquipment).not.toHaveBeenCalled();
+  });
+
   it("says when no sword is free", () => {
     const initial = createInitialState(1_000);
     render(
@@ -77,7 +98,7 @@ describe("EquipmentDetailPanel", () => {
     );
 
     expect(screen.getByText(/Nessuna spada libera/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Spade in ordine" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Spade in ordine" })).toBeDisabled();
   });
 
   it("reserves the automatic repair progress space while there is no repair work", () => {
@@ -128,6 +149,25 @@ describe("EquipmentDetailPanel", () => {
     expect(
       screen.getByRole("progressbar", { name: "Riduzione automatica dell'usura" }),
     ).toBeVisible();
+    expect(container.querySelector(".equipment-quick-note")).toHaveTextContent("1,50 € per punto di usura");
+
+    rerender(
+      <EquipmentDetailPanel
+        state={{
+          ...idleState,
+          school: { ...idleState.school, euros: 200 },
+          equipment: { ...idleState.equipment, availableSwords: 5, damagedSwords: 1 },
+          automation: { ...idleState.automation, equipmentBuffer: 30 },
+          upgrades: { ...idleState.upgrades, "essential-parts": 5 },
+        }}
+        onMaintainEquipment={vi.fn()}
+        onBuyOfficialSwords={vi.fn()}
+      />,
+    );
+    expect(container.querySelector(".equipment-quick-note")).toHaveTextContent("187,50 € per spada");
+    expect(screen.getByRole("progressbar", { name: "Riparazione automatica di una spada" }))
+      .toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByRole("button", { name: /Servono 250/ })).toBeDisabled();
   });
 
   it("offers x10 only when the school can afford ten swords", () => {

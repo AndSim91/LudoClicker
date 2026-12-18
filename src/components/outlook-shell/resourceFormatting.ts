@@ -48,6 +48,8 @@ const balanceMantissa = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 
 
 export function formatCompactBalance(value: number): string {
   const magnitude = Math.abs(value);
+  // Sotto i mille euro i centesimi entrano nello spazio del contatore.
+  if (magnitude < 1_000 && !Number.isInteger(value)) return exactCurrency.format(value);
   for (const [size, suffix] of COMPACT_UNITS) {
     if (magnitude >= size * 0.99995) return `${balanceMantissa.format(value / size)}${suffix} €`;
   }
