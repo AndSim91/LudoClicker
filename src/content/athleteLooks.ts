@@ -59,7 +59,7 @@ export const LEGENDARY_LOOKS = {
   "marco-palena": male("short"),
   "lorenzo-todaro": male("wave"),
   "elisa-brondolo": female("lowBun"),
-  "ruggero-pini": male("spike"),
+  "ruggero-pini": male("short"),
   "adriano-panico": male("crew"),
   "pietro-scarica": male("wave"),
   "piero-dipalo": male("curl"),
