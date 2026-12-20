@@ -1,10 +1,22 @@
+import type { HairStyle } from "../../content/athleteLooks";
 import type { MemberProfile } from "./memberProfile";
 import { PresentationFigure } from "./PresentationFigure";
 
+// Mantiene visibili le punte e i raccolti laterali nel ritaglio circolare.
+const portraitFrames: Partial<Record<HairStyle, string>> = {
+  windsweptMane: "-20.5 81.6 32 33",
+  mane: "-16 81 32 33",
+  layeredMane: "-16 81 32 33",
+  fringe: "-16 81 32 33",
+  lowBun: "-16.5 79.5 30 31",
+  ribbonPony: "-19.5 80 33 34",
+  sidecut: "-14 80 31 32",
+  longCurls: "-17 81 34 35",
+  sideBraid: "-21 81 35 36",
+};
+
 export function AthletePortrait({ profile }: { profile: MemberProfile }) {
-  // Le punte della chioma arrivano sotto le spalle o si estendono dietro la nuca.
-  const viewBox = profile.hair === "windsweptMane" ? "-20.5 81.6 32 33"
-    : profile.hair === "mane" || profile.hair === "layeredMane" ? "-16 81 32 33" : "-15.5 78 31 33";
+  const viewBox = portraitFrames[profile.hair] ?? "-15.5 78 31 33";
   return (
     <svg className="athlete-portrait" viewBox={viewBox} aria-hidden="true">
       <PresentationFigure profile={profile} portrait />

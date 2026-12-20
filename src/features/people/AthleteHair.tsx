@@ -1,5 +1,8 @@
+import { BraidHairline, CrownBraid, SideBraid } from "./AthleteBraids";
 import { Afro, AfroHairline, RingletFringe, Ringlets, ShortCurls, TousledCurls } from "./AthleteCurls";
+import { BluntCut, BluntFringe, CurlyHairline, LongCurls, Sidecut, WavyBob, WavyFringe } from "./AthleteLooseHair";
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
+import { LowBun, LowBunHairline, RibbonHairline, RibbonPony } from "./AthleteUpdos";
 import { TempleFade } from "./TempleFade";
 import type { AthleteProfile } from "./athleteMotion";
 import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail, type Point } from "./athleteShape";
@@ -26,6 +29,14 @@ const HAIRLINES = {
   mane: { front: StraightFringe, back: StraightMane },
   layeredMane: { front: LayeredFringe, back: LayeredMane },
   windsweptMane: { front: WindsweptFringe, back: WindsweptMane },
+  fringe: { front: BluntFringe, back: BluntCut },
+  wavyBob: { front: WavyFringe, back: WavyBob },
+  ribbonPony: { front: RibbonHairline, back: RibbonPony },
+  sidecut: { front: Sidecut },
+  lowBun: { front: LowBunHairline, back: LowBun },
+  longCurls: { front: CurlyHairline, back: LongCurls },
+  sideBraid: { front: BraidHairline, back: SideBraid },
+  crownBraid: { front: CrownBraid },
 };
 
 function hasHairline(hair: AthleteProfile["hair"]): hair is keyof typeof HAIRLINES {

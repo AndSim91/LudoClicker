@@ -57,6 +57,16 @@ describe("gym roster", () => {
     }
   });
 
+  it("mostra lo chignon basso di Elisa anche prima dello sblocco e conserva i tagli personalizzati", () => {
+    const forms = { forms: ["course-y" as const] };
+    const elisa = { id: "elisa", rarity: "legendary" as const, secretLegendaryId: "elisa-brondolo" as const };
+    const preset = { gender: "female", hair: "lowBun", uniform: "#ef4545", saber: "#ff6b6b" };
+    expect(memberProfile(elisa, forms)).toMatchObject(preset);
+    expect(memberProfile(elisa, forms, "practice", ["hair:bun"])).toMatchObject(preset);
+    const custom = { ...elisa, appearance: { hair: "bun" as const } };
+    expect(memberProfile(custom, forms, "lesson", ["hair:bun"]).hair).toBe("bun");
+  });
+
   it("counts grouped members in proportion, both on the floor and on the sides", () => {
     const people = Array.from({ length: 50 }, (_, i) => member(String(i), "form-1"));
     const seats = gymRoster(people, [], [group(50, "form-2"), group(100, "course-y")], 20);

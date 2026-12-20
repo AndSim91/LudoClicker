@@ -6,8 +6,10 @@ export const STARTING_HAIR = {
   male: { crew: "Rasato", spike: "Ciuffo" },
 };
 export const HAIR = {
-  female: { ...STARTING_HAIR.female, bob: "Caschetto", bun: "Chignon", pixie: "Pixie", braid: "Treccia",
-    sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
+  female: { ...STARTING_HAIR.female, fringe: "Frangia", bob: "Caschetto", wavyBob: "Caschetto mosso",
+    bun: "Chignon", ribbonPony: "Coda con fiocco", sidecut: "Rasatura laterale", pixie: "Pixie", braid: "Treccia",
+    lowBun: "Chignon basso", sideTail: "Coda laterale", longCurls: "Ricci lunghi", doubleBun: "Doppio chignon",
+    sideBraid: "Treccia laterale", crownBraid: "Treccia a corona" },
   male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi",
     shortCurls: "Ricci corti", curl: "Ricci ribelli", afro: "Afro", ringlets: "Boccoli", part: "Riga laterale",
     topknot: "Muccetto", shortHawk: "Cresta corta", hawk: "Cresta", lowTail: "Coda bassa",
@@ -46,7 +48,7 @@ export const LEGENDARY_LOOKS = {
   "niccolo-efrati": male("short"),
   "marco-palena": male("short"),
   "lorenzo-todaro": male("wave"),
-  "elisa-brondolo": female("bun"),
+  "elisa-brondolo": female("lowBun"),
   "ruggero-pini": male("spike"),
   "adriano-panico": male("crew"),
   "pietro-scarica": male("wave"),

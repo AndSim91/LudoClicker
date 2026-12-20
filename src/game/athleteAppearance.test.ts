@@ -80,6 +80,7 @@ describe("Aspetto degli iscritti", () => {
     expect(baseAppearance({ id: "marco", specialProfileId: "marco-gabriele-fedozzi" })).toEqual({ gender: "male", hair: "lowTail" });
     expect(baseAppearance({ id: "niccolo", specialProfileId: "niccolo-efrati" })).toEqual({ gender: "male", hair: "short" });
     expect(baseAppearance({ id: "palena", secretLegendaryId: "marco-palena" })).toEqual({ gender: "male", hair: "short" });
+    expect(baseAppearance({ id: "elisa", secretLegendaryId: "elisa-brondolo" })).toEqual({ gender: "female", hair: "lowBun" });
     const ids = [...SPECIAL_COLLABORATORS.map(person => person.id), ...SECRET_LEGENDARY_IDS];
     for (const specialProfileId of ids) {
       expect(baseAppearance({ id: "nuova-scuola", specialProfileId })).toEqual(LEGENDARY_LOOKS[specialProfileId]);
@@ -90,6 +91,12 @@ describe("Aspetto degli iscritti", () => {
 });
 
 describe("Shop estetico", () => {
+  it("offre lo stesso numero di tagli e le stesse fasce di prezzo per uomo e donna", () => {
+    expect(Object.keys(HAIR.female)).toHaveLength(Object.keys(HAIR.male).length);
+    const prices = (gender: "male" | "female") => APPEARANCE_SHOP.filter(item => item.category === gender).map(item => item.price);
+    expect(prices("female")).toEqual(prices("male"));
+  });
+
   it("offre due tagli iniziali per sesso e vende tutti gli altri una volta sola", () => {
     expect(Object.keys(STARTING_HAIR.male)).toEqual(["crew", "spike"]);
     expect(Object.keys(STARTING_HAIR.female)).toEqual(["ponytail", "long"]);
