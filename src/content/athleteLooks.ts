@@ -9,7 +9,8 @@ export const HAIR = {
   female: { ...STARTING_HAIR.female, bob: "Caschetto", bun: "Chignon", pixie: "Pixie", braid: "Treccia",
     sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
   male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi", curl: "Ricci", part: "Riga laterale",
-    topknot: "Muccetto", hawk: "Cresta", lowTail: "Coda bassa", mane: "Chioma" },
+    topknot: "Muccetto", shortHawk: "Cresta corta", hawk: "Cresta", lowTail: "Coda bassa",
+    mane: "Chioma liscia", layeredMane: "Chioma scalata", windsweptMane: "Chioma al vento" },
 };
 export type AthleteGender = keyof typeof HAIR;
 export type HairStyle = keyof typeof HAIR.female | keyof typeof HAIR.male;

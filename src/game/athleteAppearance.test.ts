@@ -104,6 +104,26 @@ describe("Shop estetico", () => {
     expect(buyAppearance(previous, "hair:long")).toBe(previous);
   });
 
+  it.each([
+    ["hawk", "Cresta"],
+    ["mane", "Chioma liscia"],
+  ] as const)("conserva acquisto e taglio dei preferiti nei salvataggi con hair:%s", (hair, name) => {
+    const { state, contact } = member(["form-1"]);
+    state.contacts = [{ ...contact, firstName: "Luca", gender: "male", appearance: { hair } }];
+    state.appearancePurchases = [`hair:${hair}`];
+    state.school.euros = 10_000;
+    const restored = importGame(exportGame(state))!;
+    expect(getMemberFavorites(restored.contacts)[0].appearance).toEqual({ hair });
+    expect(APPEARANCE_SHOP.find(item => item.id === `hair:${hair}`)?.name).toBe(name);
+    expect(buyAppearance(restored, `hair:${hair}`)).toBe(restored);
+    for (const cut of ["shortHawk", "layeredMane", "windsweptMane"] as const) {
+      expect(setMemberAppearance(restored, contact.id, { hair: cut })).toBe(restored);
+      const bought = buyAppearance(restored, `hair:${cut}`);
+      const updated = setMemberAppearance(bought, contact.id, { hair: cut });
+      expect(getMemberFavorites(updated.contacts)[0].appearance).toEqual({ hair: cut });
+    }
+  });
+
   it("rende disponibile ogni acquisto a una parte degli allievi, senza rimescolare gli altri", () => {
     const ids = APPEARANCE_SHOP.map(item => item.id);
     for (const gender of ["male", "female"] as const) {

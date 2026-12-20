@@ -142,7 +142,7 @@
     --open: 0;
     --closed: 1;
   }
-  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] .athlete-head {
+  :root:not(.reduce-motion) .gym-pair [data-motion="roll"] :is(.athlete-head, .athlete-nape) {
     transform-origin: calc(var(--actor-x) * 1px) 106px;
     animation: form-nod var(--gym-move) ease-in-out;
   }

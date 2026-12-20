@@ -215,8 +215,10 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair, body, r
     <g className="athlete-figure" data-gender={gender} data-hair={hair} transform={shape.seat ? "translate(0 14)" : undefined}>
       {gender && (
         <g className={body ? undefined : "athlete-torso"}>
-          <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
-            <AthleteHair gender={gender} hair={hair} />
+          <g className="athlete-nape">
+            <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
+              <AthleteHair gender={gender} hair={hair} />
+            </g>
           </g>
         </g>
       )}
