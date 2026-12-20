@@ -58,8 +58,8 @@ export function Escort({ t, secret }: { t: number; secret: boolean }) {
   }));
 }
 
-export function Arrival({ t, secret, profile, color, tail }: {
-  t: number; secret: boolean; profile: AthleteProfile; color: string; tail: boolean;
+export function Arrival({ t, secret, profile, color }: {
+  t: number; secret: boolean; profile: AthleteProfile; color: string;
 }) {
   const id = useId();
   const pose = arrivalPose(t, profile.form);
@@ -68,7 +68,6 @@ export function Arrival({ t, secret, profile, color, tail }: {
   const scale = 1.065 * (2.57 + pose.progress * 2.15);
   const torso = `translate(0 ${pose.lift - 150}) rotate(${pose.lean} 0 128)`;
   const ignition = pulse(1.98, 2.21, 2.26, 2.78, t);
-  const tailAngle = -4.6 + 8 * Math.sin(pose.step - .51) * pose.walking - 12.6 * pulse(3.67, 4.2, 4.22, 4.76, t);
   return (
     <g className="lg-arrival" data-form={profile.form} transform={`translate(${x} ${y}) scale(${scale})`}
       opacity={ease(1.4, 2.47, t)}>
@@ -77,7 +76,7 @@ export function Arrival({ t, secret, profile, color, tail }: {
           <g transform="translate(0 -150)"><WalkingTrousers {...pose} /></g>
           <g transform={torso}>
             {profile.gender && (
-              <g transform={`translate(0 ${pose.nod}) rotate(${tail ? tailAngle : 0} -4 92)`} fill="none" strokeLinecap="round">
+              <g transform={`translate(0 ${pose.nod})`} fill="none" strokeLinecap="round">
                 <AthleteHair gender={profile.gender} hair={profile.hair} />
               </g>
             )}

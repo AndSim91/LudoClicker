@@ -1,4 +1,4 @@
-import { BLADE_NAMES, HAIR, LEGENDARY_LOOKS, STARTING_HAIR, TUNIC_NAMES, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
+import { BLADE_NAMES, HAIR, LEGENDARY_LOOKS, STARTING_HAIR, TUNIC_NAMES, WOLF_CUT, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
 import type { Contact, FormId } from "./types";
 
 export interface AthleteAppearance {
@@ -42,7 +42,7 @@ export function baseAppearance(person: Identity, owned?: readonly string[]) {
   const gender = person.gender ?? (person.firstName ? prospectGender(person.firstName) : hash % 2 ? "male" : "female");
   const starters = STARTING_HAIR[gender];
   const cuts = owned?.length && person.rarity !== "legendary" ? HAIR[gender] : starters;
-  let hair: HairStyle = gender === "male" ? "crew" : "ponytail";
+  let hair: HairStyle = gender === "male" ? "crew" : WOLF_CUT;
   let best = -1;
   for (const cut of Object.keys(cuts) as HairStyle[]) {
     if (!Object.hasOwn(starters, cut) && !owned?.includes(`hair:${cut}`)) continue;

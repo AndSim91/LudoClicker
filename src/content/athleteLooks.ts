@@ -1,15 +1,20 @@
 import type { SpecialCollaboratorId } from "../game/types";
 import { GYM_SABER_COLORS } from "./gymStages";
 
+// Le chiavi storiche conservano acquisti, scelte dei preferiti e assegnazioni degli allievi.
+export const WOLF_CUT = "ponytail" as const;
+export const RETRO_WAVES = "doubleBun" as const;
+export const BIXIE = "crownBraid" as const;
+
 export const STARTING_HAIR = {
-  female: { ponytail: "Coda alta", long: "Lunghi" },
+  female: { [WOLF_CUT]: "Wolf cut", long: "Lunghi" },
   male: { crew: "Rasato", spike: "Ciuffo" },
 };
 export const HAIR = {
   female: { ...STARTING_HAIR.female, fringe: "Frangia", bob: "Caschetto", wavyBob: "Caschetto mosso",
     bun: "Chignon", ribbonPony: "Coda con fiocco", sidecut: "Rasatura laterale", pixie: "Pixie", braid: "Treccia",
-    lowBun: "Chignon basso", sideTail: "Coda laterale", longCurls: "Ricci lunghi", doubleBun: "Doppio chignon",
-    sideBraid: "Treccia laterale", crownBraid: "Treccia a corona" },
+    lowBun: "Chignon basso", sideTail: "Coda laterale", longCurls: "Ricci lunghi", [RETRO_WAVES]: "Onde rétro",
+    sideBraid: "Treccia laterale", [BIXIE]: "Bixie" },
   male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi",
     shortCurls: "Ricci corti", curl: "Ricci ribelli", afro: "Afro", ringlets: "Boccoli", part: "Riga laterale",
     topknot: "Muccetto", shortHawk: "Cresta corta", hawk: "Cresta", lowTail: "Coda bassa",
@@ -17,6 +22,11 @@ export const HAIR = {
 };
 export type AthleteGender = keyof typeof HAIR;
 export type HairStyle = keyof typeof HAIR.female | keyof typeof HAIR.male;
+
+// Anche per le comparse prive di scheda, nuca e frangia devono usare lo stesso taglio.
+export function defaultSceneHair(gender?: AthleteGender): HairStyle | undefined {
+  return gender === "female" ? WOLF_CUT : gender === "male" ? "spike" : undefined;
+}
 
 // Tavolozza delle divise di scena. Gli iscritti partono dai primi due colori.
 export const TUNICS = ["#32b87c", "#ef4545", "#ffda37", "#ff892b", "#45cdff"] as const;

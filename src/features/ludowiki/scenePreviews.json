@@ -1,10 +1,10 @@
 {
-  "source": "76d9ab924250b3d5",
+  "source": "33646c52e030c224",
   "images": {
-    "tappa": "b155c8fd787b9d43",
-    "primo-podio": "d03a78195a02942a",
+    "tappa": "2694de0274fae589",
+    "primo-podio": "dec3d9f12a151510",
     "council": "38c31c60e594366e",
-    "social": "e5b31c830283e3ea",
+    "social": "f17a73b507bc3eaf",
     "legendary": "8fa7bbd226d26e71",
     "legendary-topknot": "6c3efee55d30933a",
     "legendary-long": "aeeb9f0bdac3c9c5",
@@ -34,10 +34,10 @@
     "victory-national": "ed36f619dc52d793",
     "victory-champions": "705241c7fbf39f9c",
     "gadget": "957a9f928ee8d771",
-    "victory-reptile": "a4a305f4af44106e",
+    "victory-reptile": "3c4eb1b76ba955bf",
     "superba": "b48c515678ebaca4",
     "chronicles": "4d4cdeb694b19792",
-    "victory-chronicles": "cd106f6932788833",
+    "victory-chronicles": "f67a765898e9380d",
     "foundation-2": "df51833fa4e92053",
     "foundation-3": "6cdaae301f9b5878",
     "foundation-4": "62495ab1a2ecbc70",
@@ -50,6 +50,6 @@
     "foundation-11": "bacb262e94b990f2",
     "foundation-12": "022dcd01d95e1940",
     "inflation": "5f2b5303c0c9ac8f",
-    "finale": "199a2a32a6e88d40"
+    "finale": "cb6ec558942f9cd4"
   }
 }

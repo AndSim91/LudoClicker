@@ -99,7 +99,7 @@ describe("Shop estetico", () => {
 
   it("offre due tagli iniziali per sesso e vende tutti gli altri una volta sola", () => {
     expect(Object.keys(STARTING_HAIR.male)).toEqual(["crew", "spike"]);
-    expect(Object.keys(STARTING_HAIR.female)).toEqual(["ponytail", "long"]);
+    expect(STARTING_HAIR.female).toEqual({ ponytail: "Wolf cut", long: "Lunghi" });
     for (const gender of ["male", "female"] as const) {
       const paid = APPEARANCE_SHOP.filter(item => item.category === gender).map(item => item.value);
       expect(paid).toEqual(Object.keys(HAIR[gender]).filter(hair => !Object.hasOwn(STARTING_HAIR[gender], hair)));
@@ -109,6 +109,23 @@ describe("Shop estetico", () => {
     const previous = importGame(exportGame(state))!;
     expect(previous.appearancePurchases).toEqual(state.appearancePurchases);
     expect(buyAppearance(previous, "hair:long")).toBe(previous);
+  });
+
+  it.each([
+    ["ponytail", "Wolf cut", 0],
+    ["doubleBun", "Onde rétro", 2_500],
+    ["crownBraid", "Bixie", 3_500],
+  ] as const)("aggiorna il taglio femminile %s senza perdere personalizzazioni o acquisti", (hair, name, price) => {
+    const { state, contact } = member(["form-1"]);
+    const id = `hair:${hair}`;
+    state.school.euros = 5_000;
+    contact.appearance = { hair };
+    state.appearancePurchases = price ? [id] : [];
+    const restored = importGame(exportGame(state))!;
+    expect(getMemberFavorites(restored.contacts)[0].appearance).toEqual({ hair });
+    expect(HAIR.female[hair]).toBe(name);
+    expect(APPEARANCE_SHOP.find(item => item.id === id)?.price ?? 0).toBe(price);
+    expect(buyAppearance(restored, id)).toBe(restored);
   });
 
   it.each([

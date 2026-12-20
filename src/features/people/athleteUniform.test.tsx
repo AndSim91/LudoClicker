@@ -55,6 +55,9 @@ describe("Divise LudoSport", () => {
     for (const side of ["left", "right"]) {
       const crowd = view.container.querySelector(`.t1-crowd.is-${side}`)!;
       expect(crowd.querySelectorAll('.athlete-figure [data-uniform="novice"]')).toHaveLength(2);
+      const spectator = crowd.querySelector('[data-gender="female"]')!;
+      expect(spectator.querySelector(".athlete-nape .athlete-mane")).toBeInTheDocument();
+      expect(spectator.querySelector(".athlete-head path")).toBeInTheDocument();
       expect(crowd.querySelector("image, .sport-light")).toBeNull();
     }
     view.unmount();

@@ -1,4 +1,4 @@
-import { BLACK_BLADE, BLADE_NAMES, HAIR, TUNIC_NAMES, type Tunic } from "./athleteLooks";
+import { BIXIE, BLACK_BLADE, BLADE_NAMES, HAIR, RETRO_WAVES, TUNIC_NAMES, type Tunic } from "./athleteLooks";
 import { GYM_SABER_COLORS } from "./gymStages";
 
 // Gli identificativi salvati restano indipendenti da prezzi, nomi e tonalità.
@@ -38,9 +38,9 @@ export const APPEARANCE_SHOP = [
   haircut("female", "lowBun", 750),
   haircut("female", "sideTail", 1_000),
   haircut("female", "longCurls", 1_500),
-  haircut("female", "doubleBun", 2_500),
+  haircut("female", RETRO_WAVES, 2_500),
   haircut("female", "sideBraid", 3_000),
-  haircut("female", "crownBraid", 3_500),
+  haircut("female", BIXIE, 3_500),
   tunic("yellow", "#ffda37", 250),
   tunic("orange", "#ff892b", 500),
   tunic("sky", "#45cdff", 1_000),

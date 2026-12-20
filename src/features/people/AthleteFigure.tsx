@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { defaultSceneHair } from "../../content/athleteLooks";
 import { ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
@@ -172,7 +173,8 @@ function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: 
 }
 
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
-export function AthleteFigure({ x, facing, shape, uniform, gender, hair, body, rolling, twinColor, alternate, feet, bend, children }: {
+export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaultSceneHair(gender),
+  body, rolling, twinColor, alternate, feet, bend, children }: {
   x: number;
   facing: 1 | -1;
   shape: FigurePose;

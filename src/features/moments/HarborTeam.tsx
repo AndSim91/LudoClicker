@@ -1,3 +1,4 @@
+import { WOLF_CUT } from "../../content/athleteLooks";
 import { AthleteHead } from "../people/AthleteFigure";
 import { AthleteHair } from "../people/AthleteHair";
 import { AthleteLight, BladeScale } from "../people/AthleteLights";
@@ -29,6 +30,7 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
     "--steps": stops * 2,
   } as CSSProperties;
   const tunic = TUNICS[(index + (right ? 2 : 0)) % TUNICS.length];
+  const hair = index % 2 === (right ? 0 : 1) ? WOLF_CUT : undefined;
   const scale = index % 2 ? 1.27 : 1.38;
   return (
     <g className="harbor-lookout" style={style}>
@@ -43,9 +45,9 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
           <Trousers x={0} closed />
         </g>
         <g className="harbor-torso">
+          {hair && <AthleteHair gender="female" hair={hair} />}
           <Uniform x={0} f={1} color={tunic} />
-          {index % 2 === (right ? 0 : 1) && <AthleteHair gender="female" hair="ponytail" />}
-          <AthleteHead at={guard.head} />
+          <AthleteHead at={guard.head} hair={hair} />
           <g className="harbor-guard">
             <Sleeve x={0} hand={[handX, handY]} />
             <BladeScale scale={scale} reference={1.32}>

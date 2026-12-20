@@ -18,7 +18,7 @@ export function arrivalProfile(person?: LudodexLegendary) {
     person?.id ?? "legendary", undefined, ["Spada Lunga"], person?.kind === "secret" ? "secret-legendary" : "legendary",
   );
   const look = person && LEGENDARY_LOOKS[person.id];
-  return { ...profile, ...look, tail: look?.hair === "ponytail" };
+  return { ...profile, ...look };
 }
 
 export function escortPose(t: number, index: number, secret: boolean) {

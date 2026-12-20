@@ -36,7 +36,6 @@ export function scenePreviewName(content: MomentContent): string {
     const base = content.secret ? `legendary-secret-${profile.form}` : "legendary";
     // Il rasato non aggiunge tratti alla sagoma. Per gli altri usiamo la
     // pettinatura effettiva del motore, senza una tabella di nomi per persona.
-    if (profile.tail) return `${base}-tail`;
     if (!profile.hair || profile.hair === "crew") return base;
     return `${base}-${profile.hair}`;
   }
