@@ -1,0 +1,190 @@
+.workspace .events-view { padding: 0 8px 12px; }
+
+.phone-event-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 8px 0;
+  color: var(--ink);
+  text-align: center;
+  font-size: 13px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-inline: -8px;
+}
+@media (min-height: 520px) {
+  .phone-event-resources { position: sticky; top: 0; z-index: 2; }
+  .workspace .events-view { scroll-padding-top: 62px; }
+  .workspace .events-view:has(.phone-event-resources small) { scroll-padding-top: 82px; }
+}
+.phone-event-resources span + span { border-left: 1px solid var(--line); }
+.phone-event-resources strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 700 19px/1.1 var(--font-display, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  overflow-wrap: anywhere;
+}
+.phone-event-resources strong svg { width: 17px; height: 17px; flex: none; }
+.phone-event-resources span:first-child strong { color: var(--onde-gold-bright, var(--accent-ink)); }
+.phone-event-resources small { grid-column: 1 / -1; margin-top: 5px; font-size: 14px; }
+
+:root[data-theme] .events-view .event-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-width: 660px;
+  margin: 8px auto 0;
+  border: 0;
+}
+:root[data-theme] .events-view .event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  min-height: 0;
+  padding: 8px 11px 10px;
+  gap: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .events-view .event-row {
+  background: linear-gradient(110deg, var(--surface-muted), var(--surface) 85%);
+}
+:root[data-theme] .events-view .event-row[data-state="running"] { border-color: var(--accent-ink); }
+.phone-event-description { grid-column: 1 / -1; min-width: 0; }
+.phone-event-description summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.phone-event-description summary::-webkit-details-marker { display: none; }
+.phone-event-description summary:has(.event-art) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.phone-event-description .event-art {
+  grid-area: 1 / 1 / 3;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--onde-groove) 55%, transparent);
+  border-radius: 10px;
+}
+.phone-event-description summary > svg:last-child {
+  grid-area: 1 / -2 / 3;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-ink);
+}
+.phone-event-description[open] summary > svg:last-child { transform: rotate(180deg); }
+.phone-event-description h2 { align-self: end; font-size: 19px; line-height: 1.1; margin: 0; }
+.phone-event-description summary > span { align-self: start; color: var(--ink-muted); font-size: 14px; }
+.phone-event-description p { margin: 8px 0 2px; font-size: 15px; line-height: 1.4; }
+.phone-event-requirements {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px clamp(8px, 3vw, 14px);
+  padding-block: 0 7px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink);
+}
+.phone-event-requirements span, .events-view .event-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.phone-event-requirements svg { color: var(--accent-ink); width: 16px; height: 16px; }
+.events-view .event-row > .event-copy {
+  grid-row: auto;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.events-view .event-risk { color: var(--risk-color, var(--ink-muted)); }
+.events-view .event-risk svg { width: 15px; height: 15px; flex: none; }
+.events-view .event-potential { gap: 5px; font-size: inherit; color: var(--ink); }
+.events-view .event-potential-meter { color: var(--success); }
+
+.events-view .event-row > button {
+  width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.events-view .event-row > button.event-action {
+  grid-column: 2;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 46px;
+  padding: 5px 8px;
+  gap: 7px;
+  border-radius: 9px;
+}
+.events-view .event-row:is([data-state="ready"], [data-state="blocked"]) > button.event-action {
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+}
+:root[data-theme="dark"] .events-view .event-row[data-state="ready"] > button.event-action {
+  background: var(--onde-wave);
+  color: var(--onde-on-gold);
+  border: none;
+}
+.events-view .event-row[data-state="ready"] .event-action-text {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.events-view .event-row[data-state="ready"] .event-action:active { filter: brightness(.9); }
+.events-view .event-action-main { font-size: 15px; }
+.events-view .event-action-detail { font-size: 13px; opacity: 1; }
+.events-view .event-row[data-state="cooldown"] .event-action-detail { display: none; }
+.events-view .event-row[data-state="ready"] .event-action-detail {
+  font: 700 18px/1.15 var(--font-display, "Segoe UI", sans-serif);
+}
+:root[data-theme="dark"] .events-view .event-row[data-state="ready"] .event-action-detail {
+  border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding-left: clamp(5px, 2vw, 8px);
+}
+.events-view .event-action-ring { width: 26px; height: 26px; }
+.events-view .event-action-ring > span { font-size: 12px; }
+:root[data-theme] .events-view .event-row > button:disabled {
+  color: var(--ink-muted);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--ink-muted) 9%, var(--surface));
+}
+.events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) {
+  background: var(--event-run-bg);
+  border-color: var(--event-run-border);
+  color: var(--event-run-ink);
+}
+.events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) > .event-action-text:not(.event-action-cancel) {
+  opacity: 1;
+  transform: none;
+}
+.events-view .event-row > button.event-copy-action { grid-column: 1 / -1; font-size: 14px; }
+.phone-cancel-event { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.phone-cancel-event strong { flex-basis: 100%; }
+.phone-cancel-event button { flex: 1; min-height: 44px; color: var(--ink); background: var(--surface-muted); border: 1px solid var(--line); border-radius: 8px; }
+.phone-cancel-event button:last-child { background: #ad3131; color: white; }
+
+@media (max-width: 370px) {
+  .phone-event-requirements { gap: 4px 8px; font-size: 13px; }
+  .phone-event-requirements span { gap: 2px; }
+  .phone-event-requirements svg { width: 14px; height: 14px; }
+  .events-view .event-potential-meter { gap: 1px; }
+  .events-view .event-potential-meter i { width: 3px; }
+}
+@media (max-width: 349px) {
+  .phone-event-requirements { font-family: var(--font-display, "Segoe UI", sans-serif); }
+  .events-view .event-row > .event-copy { font-size: 12px; }
+  .events-view .event-row > button.event-action { padding-inline: 5px; gap: 5px; }
+  .events-view .event-row[data-state="ready"] .event-action-text { gap: 0 5px; }
+  .events-view .event-row[data-state="ready"] .event-action-detail { font-size: 17px; }
+}

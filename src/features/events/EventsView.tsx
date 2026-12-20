@@ -19,9 +19,10 @@ import { getAvailableSwords, getEffectiveDamagedSwords } from "../../game/equipm
 import { selectAvailableEventMembers, selectContactsAwaitingEmail } from "../../game/selectors";
 import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialScenePending } from "../../game/tutorialProgress";
 import type { AcquisitionEvent, GameState } from "../../game/types";
-import { formatCurrency } from "../../shared/formatters";
+import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { EventArt } from "./EventArt";
+import { PhoneEventInfo } from "./PhoneEventInfo";
 
 const POTENTIAL_LEVELS = ["Molto bassa", "Bassa", "Media", "Alta", "Altissima"] as const;
 
@@ -131,18 +132,18 @@ export function EventsView({
   );
   return (
     <main className="overview-view events-view">
-      <header>
+      {phone ? <h1 className="sr-only">Eventi</h1> : <header>
         <Icon name="flag" />
         <div>
           <h1>Eventi</h1>
           <p>Farsi vedere fuori dalla palestra.</p>
         </div>
-      </header>
+      </header>}
       {phone ? (
         <section className="phone-event-resources" aria-label="Risorse disponibili per gli eventi">
-          <span><strong>{selectContactsAwaitingEmail(state).toLocaleString("it-IT")}</strong>Da invitare</span>
-          <span><strong>{availableMembers}/{state.school.activeMembers}</strong>Iscritti liberi</span>
-          <span><strong>{availableSwords}/{state.equipment.totalSwords}</strong>Spade pronte</span>
+          <span><strong><Icon name="mail" />{selectContactsAwaitingEmail(state).toLocaleString("it-IT")}</strong>Da invitare</span>
+          <span><strong><Icon name="people" />{availableMembers}/{state.school.activeMembers}</strong>Iscritti liberi</span>
+          <span><strong><Icon name="saber" />{availableSwords}/{state.equipment.totalSwords}</strong>Spade pronte</span>
           {damagedSwords > 0 && <small>{quantityLabel(damagedSwords, "spada rotta", "spade rotte")} · Ripara dal menu Spade</small>}
         </section>
       ) : <>
@@ -263,6 +264,8 @@ export function EventsView({
             main = action;
             ring = { value: 0, label: "!" };
           }
+          const readyOnPhone = phone && !matching && !disabled;
+          const risk = <span className="event-risk"><Icon name="warning" />Esito {OUTCOME_LABELS[definition.risk]}</span>;
 
           return (
             <article
@@ -275,20 +278,27 @@ export function EventsView({
               }
               data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
             >
+              {phone && (
+                <PhoneEventInfo
+                  event={definition}
+                  illustrated={!outlook}
+                  seconds={Math.round(displayedDurationMs / 1_000)}
+                  wear={matching?.wearAdded ?? plannedWear}
+                />
+              )}
               <div className="event-copy">
-                {!outlook && <EventArt id={definition.id} />}
-                <div className="event-meta">
-                  <span><Icon name="clock" />{Math.round(displayedDurationMs / 1_000)} secondi</span>
-                  <span className="event-risk"><Icon name="warning" />Esito {OUTCOME_LABELS[definition.risk]}</span>
-                  <span><Icon name="people" />{memberRequirement(definition.requiredMembers)}</span>
-                  <span><Icon name="wrench" />{quantityLabel(definition.requiredSwords, "spada", "spade")}</span>
-                </div>
-                <h2>{definition.title}</h2>
-                <strong>{definition.location}</strong>
-                {phone ? <details className="phone-event-description">
-                  <summary>Descrizione</summary>
+                {phone ? risk : <>
+                  {!outlook && <EventArt id={definition.id} />}
+                  <div className="event-meta">
+                    <span><Icon name="clock" />{Math.round(displayedDurationMs / 1_000)} secondi</span>
+                    {risk}
+                    <span><Icon name="people" />{memberRequirement(definition.requiredMembers)}</span>
+                    <span><Icon name="wrench" />{quantityLabel(definition.requiredSwords, "spada", "spade")}</span>
+                  </div>
+                  <h2>{definition.title}</h2>
+                  <strong>{definition.location}</strong>
                   <p>{definition.description}</p>
-                </details> : <p>{definition.description}</p>}
+                </>}
                 <small className="event-potential">
                   <span className="event-potential-meter" aria-hidden="true">
                     {POTENTIAL_LEVELS.map((level, index) => (
@@ -331,13 +341,15 @@ export function EventsView({
                     }
                   />
                 ) : null}
-                <EventRing value={ring.value} label={ring.label} />
+                {(!phone || matching || onCooldown) && <EventRing value={ring.value} label={ring.label} />}
                 <span className="event-action-text">
                   <span className="event-action-main">{main}</span>
-                  <span className="event-action-detail">{detail}</span>
+                  <span className="event-action-detail">
+                    {readyOnPhone ? (definition.cost === 0 ? "Gratis" : formatWholeCurrency(definition.cost)) : detail}
+                  </span>
                 </span>
                 {/* Fase 8: «Annulla» si vede solo sotto il puntatore o con il focus. */}
-                {matching ? (
+                {matching && !phone ? (
                   <span className="event-action-text event-action-cancel" aria-hidden="true">
                     <span className="event-action-main">Annulla</span>
                     <span className="event-action-detail">l'evento si ferma qui</span>
