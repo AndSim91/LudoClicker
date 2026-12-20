@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameSelector } from "../../game/GameStateContext";
@@ -39,7 +40,7 @@ const CALM = ["Il pubblico applaude", "Foto ricordo con il sindaco", "Un genitor
 
 const TUTORIAL_STEPS: readonly { kind: Kind; sector: ReptileSector; tip: string }[] = [
   { kind: "normal", sector: "events", tip: "Una segnalazione. Cliccala prima che l'anello si svuoti." },
-  { kind: "big", sector: "equipment", tip: "Guaio grosso: servono tre clic." },
+  { kind: "big", sector: "equipment", tip: "Guaio grosso. Colpiscilo tre volte." },
   { kind: "urgent", sector: "social", tip: "Urgente: pulsa e dura poco, ma vale doppio." },
   { kind: "calm", sector: "instructors", tip: "Tratteggiato: è tutto a posto. Lascialo stare." },
 ];
@@ -325,6 +326,7 @@ export function ReptileIncidentsLayer({
     setStage("paused");
   }, [publish]);
 
+  usePhoneBack(stage === "running", pause);
   const resume = useCallback(() => {
     const run = runRef.current;
     if (!run || run.pausedAt === undefined) return;
@@ -344,10 +346,12 @@ export function ReptileIncidentsLayer({
       if (mode !== "play" && stage !== "running") onClose();
       else pause();
     };
+    window.addEventListener("orientationchange", pause);
     window.addEventListener("blur", pause);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("orientationchange", pause);
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);

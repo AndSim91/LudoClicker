@@ -15,6 +15,10 @@ import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { reloadOnStaleChunk } from "./reloadOnStaleChunk";
 import { Icon } from "../components/common/Icon";
 import { FirstDay } from "../features/intro/FirstDay";
+import { usePhone } from "../shared/usePhone";
+import { usePhoneBack } from "../shared/usePhoneBack";
+import { PhoneMailBar } from "../components/outlook-shell/PhoneMailBar";
+import type { SchoolPage } from "../features/people/SchoolTabs";
 import { AppRail, type AppView } from "../components/outlook-shell/AppRail";
 import { CommandBar } from "../components/outlook-shell/CommandBar";
 import { Composer } from "../components/outlook-shell/Composer";
@@ -211,7 +215,9 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     saveStatus,
     saveNow,
   } = useGameEngine({ initialState, cadenceMs: getTickStepMs(darkMode, reduceMotion) });
-  useEffect(() => preloadLazyViews(), []);
+  const phone = usePhone();
+  useEffect(() => phone ? undefined : preloadLazyViews(), [phone]);
+  const [schoolPage, setSchoolPage] = useState<SchoolPage>("gym");
   const gameStateStore = useGameStateStore(state);
   const [view, setView] = useState<AppView>(() => isGameAreaUnlocked("contacts", state) ? "contacts" : "mail");
   const [upgradeSection, setUpgradeSection] = useState<UpgradeSection>("upgrades");
@@ -307,19 +313,23 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
 
   // «La mia giornata» below 1441px is a column the player opens and closes (G2, 07/10);
   // the choice survives reloads and the tutorial opens it when it points at it.
-  const [dayPanelOpen, setDayPanelOpen] = useState(
+  const [phoneDay, setPhoneDay] = useState(false);
+  const [desktopDay, setDesktopDay] = useState(
     () => localStorage.getItem(STORAGE_KEYS.dayPanelOpen) === "true",
   );
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.dayPanelOpen, String(dayPanelOpen));
-  }, [dayPanelOpen]);
-  const toggleDayPanel = useCallback(() => setDayPanelOpen((open) => !open), []);
-  const openDayPanel = useCallback(() => setDayPanelOpen(true), []);
+    localStorage.setItem(STORAGE_KEYS.dayPanelOpen, String(desktopDay));
+  }, [desktopDay]);
+  const dayPanelOpen = phone ? phoneDay : desktopDay;
+  const toggleDayPanel = useCallback(() => {
+    if (phone) setPhoneDay(open => !open);
+    else setDesktopDay(open => !open);
+  }, [phone]);
+  const openDayPanel = useCallback(() => phone ? setPhoneDay(true) : setDesktopDay(true), [phone]);
   const dayPanelAlwaysOpen = useMediaQuery(DAY_PANEL_MEDIA_QUERY, true);
-  const closeDayPanel = useCallback(() => setDayPanelOpen(false), []);
-  const tutorialShowsDay = tutorial.activeStep
-    ? resolveTutorialRegions(tutorial.activeStep.focusRegions, tutorial.context).includes("day-panel")
-    : false;
+  const closeDayPanel = useCallback(() => phone ? setPhoneDay(false) : setDesktopDay(false), [phone]);
+  const tutorialTargets = tutorial.activeStep && resolveTutorialRegions(tutorial.activeStep.focusRegions, tutorial.context);
+  const tutorialShowsDay = Boolean(tutorialTargets?.includes("day-panel"));
   const draftNeedsSpace = compactMail && tutorial.activeScene?.id === "first-invitation";
   const dayPanelShown = tutorialShowsDay || (dayPanelOpen && !draftNeedsSpace);
   const dayPanelToggle = useMemo(
@@ -387,6 +397,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const showFinalResults = useCallback(() => {
     if (!watchedFinal) return;
     const resultId = watchedFinal.id;
+    setPhoneDay(false);
     setTournamentFocus((previous) => ({ resultId, key: (previous?.key ?? 0) + 1 }));
     setWatchedFinal(undefined);
     setView("tournaments");
@@ -395,6 +406,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   // The achievement toast opens LudoWiki › Traguardi; the key remounts the view if it is already open.
   const [wikiEntry, setWikiEntry] = useState<{ section: LudoWikiSection; key: number }>({ section: "ludodex", key: 0 });
   const changeView = useCallback((next: AppView) => {
+    setPhoneDay(false);
+    setSchoolPage("gym");
     setUpgradeSection("upgrades");
     setShowMailList(false);
     setTournamentFocus((focus) => focus && { key: focus.key });
@@ -540,7 +553,27 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     window.location.replace(updateUrl);
   }, [saveNow]);
 
-  const openMembers = useCallback(() => setView("contacts"), []);
+  const openMembers = useCallback(() => {
+    setSchoolPage("members");
+    setView("contacts");
+  }, []);
+
+  const home = isGameAreaUnlocked("contacts", state) ? "contacts" : "mail";
+  usePhoneBack(activeView !== home && !tutorial.activeScene && !hasActiveGadgetMinigame && !hasBlockingReptileFlow,
+    () => changeView(home));
+  usePhoneBack(activeView === "upgrades" && upgradeSection !== "upgrades", () => setUpgradeSection("upgrades"));
+  usePhoneBack(activeView === "contacts" && schoolPage !== "gym", () => setSchoolPage("gym"));
+  usePhoneBack(activeView === "mail" && (listingMail || Boolean(selectedMessage || selectedSentEmail)), () => {
+    if (listingMail) openComposer();
+    else setShowMailList(true);
+  });
+  usePhoneBack(phoneDay, closeDayPanel);
+  usePhoneBack(equipmentOpen, () => setEquipmentOpen(false));
+  usePhoneBack(contactsDialogOpen, closeContacts);
+  usePhoneBack(annualReportOpen, closeAnnualReport);
+  usePhoneBack(Boolean(replayedMoment && !activeMoment), closeReplayedMoment);
+  usePhoneBack(reptileTutorialOpen, () => setReptileTutorialOpen(false));
+  usePhoneBack(Boolean(watchedFinal), closeFinal);
   const markAllMessagesRead = useCallback(
     () => dispatch({ type: "MARK_ALL_MESSAGES_READ" }),
     [dispatch],
@@ -814,11 +847,22 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           onEquipmentOpenChange={setEquipmentOpen}
         />
         <div className={`${activeView === "mail" ? "workspace" : "workspace overview-workspace"}${dayPanelShown ? " has-day-panel" : ""}`}>
-          <StableAppRail view={activeView} onChange={changeView} />
-          <Suspense fallback={null}>
+          <StableAppRail view={activeView} onChange={changeView}
+            highlight={tutorialTargets?.find(target => target.endsWith("-navigation"))} />
+          <Suspense fallback={phone ? <div className="phone-loading" role="status">Caricamento…</div> : null}>
           {activeView === "mail" ? (
             <>
-              <CommandBar
+              {phone ? (
+                <PhoneMailBar
+                  composing={!listingMail && mailFolder === "inbox" && !selectedMessage}
+                  folder={mailFolder}
+                  onCompose={openComposer}
+                  onFolder={folder => { selectFolder(folder); setShowMailList(true); }}
+                  onContacts={openContacts}
+                  unread={visibleInboxMessages.filter(message => message.unread).length}
+                  onRead={listingMail && mailFolder === "inbox" ? markAllMessagesRead : undefined}
+                />
+              ) : <CommandBar
                 onCompose={openComposer}
                 onOpenList={compactMail && !listingMail ? () => setShowMailList(true) : undefined}
                 onMarkAllRead={markAllMessagesRead}
@@ -826,15 +870,15 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
                   mailFolder === "inbox" &&
                   visibleInboxMessages.some((message) => message.unread)
                 }
-              />
+              />}
               {(!compactMail || listingMail) && (
                 <>
-                  <StableFolderPane
+                  {!phone && <StableFolderPane
                     folder={mailFolder}
                     onSelectFolder={selectFolder}
                     onOpenContacts={openContacts}
                     onOpenMembers={openMembers}
-                  />
+                  />}
                   <StableMessageList
                     isPaused={isPaused}
                     folder={mailFolder}
@@ -878,6 +922,11 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
             />
           ) : activeView === "contacts" ? (
             <StablePeopleView
+              page={phone && !tutorial.activeScene ? schoolPage : undefined}
+              onPageChange={setSchoolPage}
+              onOpenDay={openDayPanel}
+              onCompose={openComposer}
+              onOpenEvents={changeView}
               onAssign={assignCollaborator}
               onIncrementCollaboratorAssignment={incrementCollaboratorAssignment}
               onDecrementCollaboratorAssignment={decrementCollaboratorAssignment}

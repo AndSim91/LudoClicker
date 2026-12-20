@@ -1,3 +1,4 @@
+import { mobileOfflinePlugin } from "./scripts/mobile-offline.mjs";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { formatApplicationVersion } from "./src/shared/appVersion";
@@ -7,7 +8,7 @@ import { scenePreviewPlugin } from "./scripts/scene-preview-auto.mjs";
 const appVersion = formatApplicationVersion(new Date());
 
 export default defineConfig({
-  plugins: [react(), trailerPlugin(), scenePreviewPlugin()],
+  plugins: [react(), trailerPlugin(), scenePreviewPlugin(), mobileOfflinePlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },

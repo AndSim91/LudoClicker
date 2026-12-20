@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "../../components/common/Icon";
 
@@ -16,6 +17,7 @@ export function GameDataDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  usePhoneBack(true, onClose);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
 

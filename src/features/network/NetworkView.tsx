@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useEffect, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { ACHIEVEMENT_TOTAL } from "../../content/achievements";
@@ -41,6 +42,7 @@ export function NetworkView({
     stateOverride,
   );
   const [founding, setFounding] = useState(false);
+  usePhoneBack(founding, () => setFounding(false));
   useEffect(() => {
     onFoundationOpenChange?.(founding);
     return () => onFoundationOpenChange?.(false);

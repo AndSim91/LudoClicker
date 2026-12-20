@@ -1,3 +1,4 @@
+import { usePhone } from "../../shared/usePhone";
 import type { Ref } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import { hasAutomaticWriter } from "../../game/collaboratorFallback";
@@ -73,6 +74,7 @@ export function Composer({
   onSend: () => void;
   onAutomaticSendingChange: (enabled: boolean) => void;
 }) {
+  const phone = usePhone();
   const selection = useGameSelector(
     (state) => {
       const writing = hasAutomaticWriter(state);
@@ -118,7 +120,8 @@ export function Composer({
   const progressPercent = Math.min(100, (email.revealedCharacters / Math.max(1, buildLength)) * 100);
   const bodyLabel = readyToSend
     ? "Corpo del messaggio. Email completata. Premi Invia per spedirla."
-    : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
+    : phone ? "Corpo del messaggio. Tocca per continuare a scrivere."
+      : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
   return (
     <main className="composer" data-email-status={email.status}>
       <div className="composer-toolbar">
@@ -146,7 +149,7 @@ export function Composer({
             Liv. {email.presentationLevel} · {EMAIL_PRESENTATION_LEVELS[email.presentationLevel].label}
           </span>
         )}
-        <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>
+        {!phone && <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>}
       </div>
       <div
         className="mail-fields"
@@ -185,6 +188,7 @@ export function Composer({
             revealedCharacters={email.revealedCharacters}
             showCaret={email.status === "writing"}
             showHtmlEditor
+            touch={phone}
           />
         )}
         {selection.sending && !rush ? <div className="sending-toast"><Icon name="send" /> Invio in corso…</div> : null}
@@ -200,9 +204,15 @@ export function Composer({
             onChange={(event) => onAutomaticSendingChange(event.currentTarget.checked)}
           />
         </label>
-        <em>{draftGuidance(readyToSend, isPaused, selection)}</em>
+        {!phone && <em>{draftGuidance(readyToSend, isPaused, selection)}</em>}
         <WritingFlowMeter state={stateOverride} />
-        <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri · {displayedWritingPower} per input</span>
+        <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri{!phone && ` · ${displayedWritingPower} per input`}</span>
+        {phone && (
+          <button type="button" className="phone-write" data-tutorial-region="composer-body"
+            onClick={readyToSend ? onSend : onWrite}>
+            {readyToSend ? <><Icon name="send" /> Invia</> : <>Tocca per scrivere <b>+{displayedWritingPower}</b></>}
+          </button>
+        )}
       </div>
     </main>
   );

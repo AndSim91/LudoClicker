@@ -1,3 +1,5 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
+import { usePhone } from "../../shared/usePhone";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hitSeal, RECOVERY_MS, SEAL_SIZE, TEAM_SIZE } from "../../game/cthulhuRitual";
 import type { CthulhuRitual as Ritual, GameAction, GameState } from "../../game/types";
@@ -35,6 +37,8 @@ export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Pro
   const index = Math.min(SEAL_SIZE - 1, timings.length - Number(phase === "feedback"));
   const cue = cues[index];
   const feedback = phase === "feedback" ? timings[index] : undefined;
+  const phone = usePhone();
+  usePhoneBack(playing && !done, () => setPhase("paused"));
   const still = !enabled || motionReduced();
   const turn = index + attempt;
   const move = ritualMove(turn, cue.active === undefined ? 0 : undefined);
@@ -68,9 +72,14 @@ export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Pro
     const suspend = () => {
       if (document.hidden && playing && !done) setPhase("paused");
     };
+    const rotate = () => { if (playing && !done) setPhase("paused"); };
     document.addEventListener("visibilitychange", suspend);
-    return () => document.removeEventListener("visibilitychange", suspend);
-  }, [done, playing]);
+    if (phone) window.addEventListener("orientationchange", rotate);
+    return () => {
+      document.removeEventListener("visibilitychange", suspend);
+      window.removeEventListener("orientationchange", rotate);
+    };
+  }, [done, playing, phone]);
 
   const pause = () => { if (!done) setPhase(playing ? "paused" : "active"); };
   const returning = phase === "paused" || timings.length > 0;
@@ -114,8 +123,8 @@ export function CthulhuRitual({ ritual, state, dispatch, resolve, enabled }: Pro
           </>
         ) : (
           <>
-            <p id="seal-help">{still ? "Tocca o premi Spazio quando compare «Ora!»." :
-              "Tocca o premi Spazio quando il cerchio raggiunge l’anello dorato."}
+            <p id="seal-help">{phone ? "Tocca" : "Tocca o premi Spazio"} {still ? "quando compare «Ora!»." :
+              "quando il cerchio raggiunge l’anello dorato."}
               <br />Ogni tocco a tempo rafforza i sei. Ogni errore li indebolisce.</p>
             <button ref={control} type="button" className="seal-start" onClick={pause}>
               {returning ? "Riprendi" : "Guida i sei"}

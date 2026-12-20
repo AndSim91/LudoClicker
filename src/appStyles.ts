@@ -16,3 +16,4 @@ import "./styles/sector-scenes.css";
 import "./styles/table-sorting.css";
 import "./styles/list-filter-bar.css";
 import "./styles/keywords.css";
+import "./styles/mobile/index.css";

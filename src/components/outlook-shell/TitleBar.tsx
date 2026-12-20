@@ -1,3 +1,6 @@
+import { usePhone } from "../../shared/usePhone";
+import { PhoneSummary } from "./PhoneSummary";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Icon } from "../common/Icon";
@@ -48,6 +51,7 @@ function TitleSpeed({
   onChangeGameSpeed: (speed: number) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  usePhoneBack(isOpen, () => setIsOpen(false));
   const rootRef = useRef<HTMLSpanElement>(null);
   const hasMenu = maxGameSpeed > 2;
 
@@ -175,6 +179,8 @@ export function TitleBar({
   const [localEquipmentOpen, setLocalEquipmentOpen] = useState(false);
   const [fundsOpen, setFundsOpen] = useState(false);
   const closeFunds = useCallback(() => setFundsOpen(false), []);
+  const phone = usePhone();
+  usePhoneBack(fundsOpen, closeFunds);
   const liveNow = useGameTime(providedNow === undefined, GAME_CONFIG.progressUpdateIntervalMs);
   const now = providedNow ?? liveNow;
   const monthName = getGameMonthName(currentMonth);
@@ -232,7 +238,7 @@ export function TitleBar({
           <RollingBalance euros={euros} />
         </button>
         {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
-        <MonthlyIncomeSummary state={monthlyIncomeState} />
+        {!phone && <MonthlyIncomeSummary state={monthlyIncomeState} />}
       </div>
       {jukeboxUnlocked && <JukeboxButton />}
       <TitleEquipment
@@ -275,10 +281,12 @@ export function TitleBar({
         className="title-month"
         aria-label={`Mese corrente: ${monthName}, anno scolastico ${currentSchoolYear}`}
       >
+        {phone ? <PhoneSummary month={monthName} year={currentSchoolYear} contacts={contactsAwaitingEmail}
+          members={activeMembers} fame={fame} followers={followers} state={monthlyIncomeState} /> :
         <span className="title-month-copy">
           <strong>{monthName}</strong>
           <small>Anno scolastico {currentSchoolYear}</small>
-        </span>
+        </span>}
         <ProgressBar
           className="month-progress"
           label={`Avanzamento di ${monthName}, anno scolastico ${currentSchoolYear}`}

@@ -1,0 +1,64 @@
+:root .workspace .people-view > .people-hero > .people-hero-waves { display: none; }
+:root .workspace .people-view { gap: 10px; padding: 6px 8px 18px; }
+.school-tabs { position: sticky; top: -6px; z-index: 3; }
+.school-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.school-shortcuts button {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 12px 4px;
+  min-height: 48px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.school-shortcuts strong { color: var(--accent-ink); font-size: 21px; }
+.school-shortcuts button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.people-view .people-section-heading { flex-wrap: wrap; }
+.people-view .people-section-heading button { min-height: 42px; }
+.people-view .collaborator-sector-grid { grid-template-columns: minmax(0, 1fr); }
+.people-view .collaborator-sector-placeholder { display: none; }
+
+.collaborator-sector-panel, .collaborator-sector-panel.is-instructor {
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: auto;
+}
+.collaborator-sector-panel .sector-panel-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  padding: 8px;
+  gap: 8px 0;
+  overflow: auto;
+  max-height: 34dvh;
+}
+.collaborator-sector-panel .sector-panel-summary > span { min-width: 0; padding-inline: 5px; overflow-wrap: anywhere; }
+.collaborator-sector-panel .sector-panel-mastery-summary { gap: 3px; }
+.sector-panel-summary small { white-space: normal; }
+.people-view :is(.sector-manage-button, .instructor-courses-link, .sector-card-head button),
+.collaborator-sector-panel button { min-height: 42px; }
+.people-view :is(.sector-card-head, .instructor-sector-head) button { min-width: 44px; }
+
+.member-development-list :is(.list-filter-bar, .member-view-switch, .list-pagination) button { min-height: 42px; }
+.member-development-list .list-filter-bar :is(input, select) { min-height: 42px; font-size: 16px; }
+.member-development-list .member-card-grid :is(button, select) { min-height: 40px; }
+.member-development-list .member-card-grid button:has(> svg:only-child) { min-width: 40px; }
+.member-development-list .member-card-grid .member-email { white-space: normal; overflow-wrap: anywhere; }
+
+.people-view .school-shortcuts { margin-top: 6px; }
+.people-view .phone-mission { display: grid; gap: 8px; margin-top: 8px; }
+.phone-mission .short-goal-card { width: 100%; margin: 0; }
+.phone-mission > div { display: flex; gap: 8px; }
+.phone-mission button { flex: 1; background: var(--surface-muted); color: var(--accent-ink); min-height: 46px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+.phone-mission button:first-child { color: white; background: var(--blue-600); }
+:root[data-theme="dark"] .phone-mission button:first-child { color: #04283e; background: #f5cd80; }
+
+.phone-mission .short-goal-card > p { font-size: 14px; line-height: 1.4; }
+.phone-mission .short-goal-card > strong { font-size: 17px; }
+.phone-mission .short-goal-card .short-goal-heading { font-size: 12px; }
+.member-card-grid .member-card-identity > strong { white-space: normal; overflow-wrap: anywhere; }
+.people-view .collaborator-row :is(button, select) { min-height: 42px; }
+
+.people-view .collaborator-sector-card > header .sector-staffing-stepper { grid-template-columns: 48px minmax(38px, 1fr) 48px; }
+.people-view .sector-staffing-stepper button { min-height: 44px; }

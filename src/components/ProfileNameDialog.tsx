@@ -1,3 +1,4 @@
+import { usePhone } from "../shared/usePhone";
 import { useState, type FormEvent } from "react";
 import { GAME_CONFIG } from "../game/config";
 import { useOutlookTheme } from "../shared/useOutlookTheme";
@@ -6,6 +7,7 @@ import { OndeSea } from "./OndeSea";
 export function ProfileNameDialog({ onSubmit }: { onSubmit: (displayName: string) => void }) {
   const [displayName, setDisplayName] = useState("");
   const isOutlook = useOutlookTheme();
+  const phone = usePhone();
   const normalizedName = displayName.trim();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -16,6 +18,7 @@ export function ProfileNameDialog({ onSubmit }: { onSubmit: (displayName: string
   return (
     <main className="profile-gate">
       <OndeSea />
+      {phone && !isOutlook && <img className="phone-brand" alt="LudoClicker · Ordine delle Onde" src="/assets/ludoclicker-logo.png" />}
       <section
         className="profile-dialog"
         role="dialog"
@@ -26,8 +29,10 @@ export function ProfileNameDialog({ onSubmit }: { onSubmit: (displayName: string
         <span className="profile-eyebrow">LudoSport Genova</span>
         <h1 id="profile-dialog-title">Come ti chiami?</h1>
         <p id="profile-dialog-description">
-          Da oggi la scuola ha un nuovo Preside! Qualcuno dovrà pur firmare le email dell&apos;Ordine delle Onde!
-          Il nome si può cambiare in ogni momento dalle Impostazioni.
+          {phone ? "Sei il nuovo Preside! Userai questo nome per firmare gli inviti dell’Ordine delle Onde. Puoi cambiarlo nelle Impostazioni." : <>
+            Da oggi la scuola ha un nuovo Preside! Qualcuno dovrà pur firmare le email dell&apos;Ordine delle Onde!
+            Il nome si può cambiare in ogni momento dalle Impostazioni.
+          </>}
         </p>
         <form onSubmit={submit}>
           <input
@@ -36,7 +41,8 @@ export function ProfileNameDialog({ onSubmit }: { onSubmit: (displayName: string
             name="displayName"
             type="text"
             autoComplete="name"
-            autoFocus
+            autoFocus={!phone}
+            enterKeyHint={phone ? "done" : undefined}
             maxLength={GAME_CONFIG.profileNameMaxLength}
             placeholder="es. Ander"
             value={displayName}

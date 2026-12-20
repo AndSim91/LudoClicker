@@ -16,11 +16,13 @@ export function CampaignEmailContent({
   revealedCharacters = getEmailBuildLength(email),
   showCaret = false,
   showHtmlEditor = false,
+  touch = false,
 }: {
   email: CampaignEmail;
   revealedCharacters?: number;
   showCaret?: boolean;
   showHtmlEditor?: boolean;
+  touch?: boolean;
 }) {
   const level = email.presentationLevel;
   const format = EMAIL_PRESENTATION_LEVELS[level];
@@ -77,7 +79,9 @@ export function CampaignEmailContent({
         </>
       )}
       {showCaret && showHtmlEditor && !visible && (
-        <span className="draft-hint" aria-hidden="true">Premi un tasto o fai clic qui per iniziare…</span>
+        <span className="draft-hint" aria-hidden="true">
+          {touch ? "Tocca qui per iniziare…" : "Premi un tasto o fai clic qui per iniziare…"}
+        </span>
       )}
     </div>
   );

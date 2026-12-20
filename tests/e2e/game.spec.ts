@@ -60,7 +60,7 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
   await expect(page.getByRole("status", { name: "Invia la tua prima mail" })).toBeVisible();
 
   const composer = page.getByRole("button", {
-    name: "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.",
+    name: "Corpo del messaggio. Tocca per continuare a scrivere.",
   });
   await page.keyboard.press("A");
   await composer.click();
@@ -328,7 +328,13 @@ test("il tutorial della Forma 1 riapre Scuola se l'Istruttore è già assegnato"
 });
 
 test("carica il salvataggio predefinito e apre tutte le aree sbloccate", async ({ page }) => {
-  await openProgressedGame(page);
+  const state = createProgressedGameSave();
+  // Twenty new members alone do not qualify the school for tournaments.
+  state.unlocks.tournaments = true;
+  await installGameSave(page, state);
+  await page.goto("/?admin=true");
+  await expect(page.getByText(`Profilo: ${E2E_PLAYER_NAME}`)).toBeVisible();
+  await page.getByRole("button", { name: "Pausa" }).click();
 
   await expect(page.getByLabel("Iscritti attivi: 20")).toBeVisible();
   await expect(page.locator('[aria-label^="Fondi:"]')).toHaveAttribute(
@@ -371,9 +377,11 @@ test("completa il collaudo Gadget con controlli touch accessibili", async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await installGameSave(page, state);
   await page.goto("/");
-  await expect(page.getByText(`Profilo: ${E2E_PLAYER_NAME}`)).toBeVisible();
+  await expect(page.getByRole("group", { name: "Scuola" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Gadget", exact: true }).click();
+  const gadget = page.getByRole("button", { name: "Gadget", exact: true });
+  if (!await gadget.isVisible()) await page.getByRole("button", { name: "Altro" }).click();
+  await gadget.click();
   await page.getByRole("button", { name: "Avvia collaudo" }).click();
 
   const minigame = page.getByRole("dialog", { name: "Polsino" });
@@ -410,6 +418,8 @@ test("completa il collaudo Gadget con controlli touch accessibili", async ({ pag
   await expect(fallingNote).toHaveAttribute("class", spawnClass ?? "");
   expect(await fallingNote.getAttribute("style")).not.toBe(spawnPosition);
 
+  await minigame.getByRole("button", { name: "Pausa collaudo" }).click();
+  await expect(minigame.getByRole("button", { name: "Riprendi" })).toBeVisible();
   await minigame.getByRole("button", { name: "Abbandona il tentativo" }).click();
   await expect(page.getByText("La qualità massima resta al 0%.")).toBeVisible();
   // 15/10/2026: the collaudo puts the product on sale at once; the result only closes.
@@ -484,6 +494,7 @@ test("mostra accordi su corsie diverse alle rarità Gadget più alte", async ({ 
 
 test("completa e invia una mail senza invio automatico", async ({ page }) => {
   await openProgressedGame(page);
+  await page.getByRole("button", { name: "Posta", exact: true }).click();
   await page.getByRole("button", { name: "Riprendi" }).click();
 
   const progressLabel = await page.getByText(/\d+ \/ \d+ caratteri/).textContent();

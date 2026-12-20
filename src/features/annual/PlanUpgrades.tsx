@@ -1,3 +1,4 @@
+import { usePhone } from "../../shared/usePhone";
 import { useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
@@ -59,6 +60,7 @@ export function PlanUpgrades({
   onAdd: (upgradeIds: UpgradeId[]) => void;
 }) {
   const [selection, setSelection] = useState<{ upgradeId: UpgradeId; anchor: HTMLButtonElement }>();
+  const phone = usePhone();
   const room = view.school.euros;
   const queue = useMemo(() => planBuyAllUpgrades(view), [view]);
   const next = useMemo(() => findCheapestPurchase(view, view.school.euros), [view]);
@@ -73,6 +75,7 @@ export function PlanUpgrades({
   const node = (definition: UpgradeDefinition, index: number) => {
     const style = { gridColumn: index + 1, "--node-y": `${nodeY(index)}px` } as CSSProperties;
     if (isUpgradeHidden(view, definition)) {
+      if (phone) return null;
       return <span key={definition.id} className="annual-up-node is-hidden" style={style} aria-label="Da scoprire">?</span>;
     }
     const level = view.upgrades[definition.id];
@@ -86,7 +89,7 @@ export function PlanUpgrades({
         key={definition.id}
         type="button"
         className={`annual-up-node is-${status}${place === 1 ? " is-next" : ""}${index % 2 ? " is-low" : ""}`}
-        style={style}
+        style={phone ? undefined : style}
         title={`${definition.title} · ${level}/${definition.maxLevel}${done ? "" : ` · ${formatCurrency(cost)}`}${planned > 0 ? ` · +${planned} nel piano` : ""}`}
         aria-label={`${definition.title}, livello ${level} di ${definition.maxLevel}`}
         onClick={(event) => {
@@ -94,6 +97,7 @@ export function PlanUpgrades({
           setSelection((current) => current?.upgradeId === definition.id ? undefined : { upgradeId: definition.id, anchor });
         }}
       >
+        {phone && <span>{definition.title}{!done && ` · ${formatCurrency(cost)}`}</span>}
         {done && planned === 0 ? <Icon name="check" /> : null}
         {place ? <i className="annual-up-rank" aria-hidden="true">{place}</i> : null}
         {done ? null : <small aria-hidden="true">{level}/{definition.maxLevel}</small>}

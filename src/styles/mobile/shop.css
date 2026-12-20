@@ -1,0 +1,62 @@
+.workspace .shop-view { padding: 8px; }
+.shop-view .upgrade-tree-legend { display: none; }
+.shop-view .upgrade-benefits-summary > summary { min-height: 42px; align-content: center; }
+.shop-view .upgrade-lane { display: block; padding: 0 10px; border-radius: 12px; }
+.phone-branch {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto 18px;
+  min-height: 70px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  scroll-margin-top: 6px;
+}
+.phone-branch strong { display: block; font-size: 16px; }
+.phone-branch small { color: var(--ink-muted); font-size: 13px; overflow-wrap: anywhere; }
+.phone-branch span:nth-child(3) { font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.phone-branch b { font-size: 22px; color: var(--accent-ink); }
+.shop-view .upgrade-lane-track { overflow: visible; padding: 0 0 10px; }
+.upgrade-lane-track > p { margin: 0 0 10px; font-size: 14px; }
+.shop-view .upgrade-lane-canvas { width: 100%; min-width: 0; height: auto; }
+.upgrade-lane-canvas > small { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-muted); }
+.shop-view .upgrade-lane-nodes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; }
+.shop-view .upgrade-node-item { flex-direction: row; padding-top: 0 !important; border-top: 1px solid var(--line); }
+.shop-view .upgrade-node {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  min-width: 0;
+  max-width: none;
+  gap: 4px 8px;
+  text-align: left;
+  justify-items: start;
+  min-height: 60px;
+  padding: 8px 0;
+}
+.shop-view .upgrade-node-icon { grid-row: 1 / 3; }
+.shop-view .upgrade-node strong { font-size: 15px; min-height: 0; }
+.shop-view :is(.upgrade-node-lock, .upgrade-node-level) { font-size: 14px; }
+.shop-view .upgrade-quick-buy { min-height: 48px; width: 85px; font-size: 14px; }
+.phone-shop-shade { position: fixed; inset: 0; z-index: 48; background: rgb(0 13 25 / 62%); touch-action: none; }
+body > .phone-shop-shade { z-index: calc(var(--z-moment) + 9); }
+:root .shop-view .upgrade-dialog, :root body > .upgrade-dialog {
+  inset: auto env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin: 0 auto;
+  width: min(100% - env(safe-area-inset-left) - env(safe-area-inset-right), 480px);
+  max-height: calc(92dvh - env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  animation: none;
+}
+.upgrade-dialog .upgrade-dialog-arrow, .shop-view .branch-comet { display: none; }
+.upgrade-dialog .upgrade-dialog-content { overscroll-behavior: contain; }
+.upgrade-dialog .upgrade-dialog-content header button { min-width: 44px; min-height: 44px; }
+.upgrade-dialog .upgrade-dialog-buy { min-height: 48px; font-size: 16px; }
+.upgrade-dialog .upgrade-dialog-stats { overflow-wrap: anywhere; }
+
+.shop-view :is(.music-purchase, .music-audition, .shop-categories button, .shop-checkout button, .upgrade-nav button) { min-height: 44px; }
+#jukebox-panel .jukebox-heading button { min-width: 44px; min-height: 44px; }
+#jukebox-panel .jukebox-browser button { min-height: 40px; }
+.shop-view .upgrade-tree-heading p { font-size: 14px; }

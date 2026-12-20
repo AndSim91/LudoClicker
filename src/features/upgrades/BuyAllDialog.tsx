@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
 import type { UpgradeLevels } from "../../game/types";
@@ -39,6 +40,7 @@ export function BuyAllDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  usePhoneBack(true, onClose);
   const benefits = useMemo(
     () => getBuyAllBenefits(currentLevels, levels, schoolCount),
     [currentLevels, levels, schoolCount],

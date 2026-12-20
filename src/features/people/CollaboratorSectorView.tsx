@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
@@ -629,6 +630,7 @@ function InstructorSectorCard({
 }
 
 export function CollaboratorSectorView({
+  page,
   state: stateOverride,
   collaboratorsById,
   onIncrement,
@@ -638,6 +640,7 @@ export function CollaboratorSectorView({
   onToggleAutomaticTeaching,
   onQuickTeacherTraining,
 }: {
+  page?: "training" | "staff";
   state?: GameState;
   collaboratorsById: Map<string, Collaborator>;
   onIncrement: (assignment: CollaboratorMasteryRole) => void;
@@ -653,6 +656,7 @@ export function CollaboratorSectorView({
   );
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const [openRole, setOpenRole] = useState<CollaboratorMasteryRole | null>(null);
+  usePhoneBack(openRole !== null, () => setOpenRole(null));
   const assignmentCounts = useMemo(
     () => getCollaboratorAssignmentCounts(state),
     [state],
@@ -708,7 +712,7 @@ export function CollaboratorSectorView({
       aria-label="Gestione aggregata dei collaboratori"
       data-tutorial-region="collaborator-sectors"
     >
-      <InstructorSectorCard
+      {page !== "staff" && <InstructorSectorCard
         state={stateOverride}
         actual={assignmentCounts.instructor}
         target={targets.instructor ?? 0}
@@ -720,9 +724,9 @@ export function CollaboratorSectorView({
         onOpen={() => setOpenRole("instructor")}
         onToggleAutomaticTeaching={onToggleAutomaticTeaching ?? ignoreAutomaticTeachingToggle}
         onQuickTeacherTraining={onQuickTeacherTraining}
-      />
+      />}
 
-      <div className="collaborator-sector-grid">
+      {page !== "training" && <div className="collaborator-sector-grid">
         {(state.unlocks.gadget
           ? [...STANDARD_ROLES, "gadget" as const]
           : STANDARD_ROLES
@@ -747,7 +751,7 @@ export function CollaboratorSectorView({
             <span>In arrivo</span>
           </div>
         ) : null}
-      </div>
+      </div>}
 
       {openRole ? (
         <CollaboratorSectorPanel

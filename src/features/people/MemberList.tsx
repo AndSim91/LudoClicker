@@ -4,6 +4,8 @@ import { AppearanceEditor } from "./AppearanceEditor";
 import { FavoriteControls, FavoriteLimitNotice, FavoriteStar } from "./MemberFavorites";
 import { MemberPortrait } from "./MemberPortrait";
 import { getFormBonusMultiplier } from "../../game/reputation";
+import { usePhone } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { Icon } from "../../components/common/Icon";
@@ -89,17 +91,18 @@ const MEMBERS_PER_PAGE = 25;
 const MEMBER_CARDS_PER_PAGE = 24;
 type MemberView = "table" | "cards";
 
-function readMemberView(): MemberView {
+function readMemberView(phone: boolean): MemberView {
   try {
-    return window.localStorage.getItem(STORAGE_KEYS.memberView) === "cards" ? "cards" : "table";
+    const selected = window.localStorage.getItem(phone ? STORAGE_KEYS.phoneMemberView : STORAGE_KEYS.memberView);
+    return selected === "cards" || selected === "table" ? selected : phone ? "cards" : "table";
   } catch {
-    return "table";
+    return phone ? "cards" : "table";
   }
 }
 
-function storeMemberView(view: MemberView): void {
+function storeMemberView(view: MemberView, phone: boolean): void {
   try {
-    window.localStorage.setItem(STORAGE_KEYS.memberView, view);
+    window.localStorage.setItem(phone ? STORAGE_KEYS.phoneMemberView : STORAGE_KEYS.memberView, view);
   } catch {
     // ponytail: a blocked storage only forgets the choice.
   }
@@ -304,11 +307,12 @@ export function MemberList({
     onToggleFavorite(id);
   };
   const [requestedPage, setRequestedPage] = useState(0);
-  const [view, setView] = useState<MemberView>(readMemberView);
+  const phone = usePhone();
+  const [view, setView] = useState<MemberView>(() => readMemberView(phone));
   const outlook = useOutlookTheme();
   const pageSize = view === "cards" ? MEMBER_CARDS_PER_PAGE : MEMBERS_PER_PAGE;
   const changeView = (next: MemberView) => {
-    storeMemberView(next);
+    storeMemberView(next, phone);
     setView(next);
     setRequestedPage(0);
   };
@@ -324,6 +328,8 @@ export function MemberList({
   const [search, setSearch] = useState("");
   const [filters, setFilters] = usePersistentFilters<MemberFilters>("members", MEMBER_FILTER_DEFAULTS);
   const [cancellationTarget, setCancellationTarget] = useState<Contact | null>(null);
+  usePhoneBack(Boolean(cancellationTarget), () => setCancellationTarget(null));
+  usePhoneBack(Boolean(editingId), () => setEditingId(null));
   const cancellationTriggerRef = useRef<HTMLButtonElement | null>(null);
   const deferredSearch = useDeferredValue(search);
   const currentMonth = state.school.currentMonth;

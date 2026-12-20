@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronRight, Music, Store, X } from "lucide-react";
 import { usePlayback } from "./usePlayback";
@@ -21,6 +22,7 @@ export function JukeboxButton() {
     trigger.current?.focus({ preventScroll: true });
   }
 
+  usePhoneBack(open, close);
   useLayoutEffect(() => {
     if (!open) return;
     function position() {

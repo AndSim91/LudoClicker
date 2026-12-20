@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   reduceMotion: `${PREFIX}reduce-motion`,
   tableSortPrefix: `${PREFIX}table-sort.v1`,
   listFiltersPrefix: `${PREFIX}list-filters.v1`,
+  phoneMemberView: `${PREFIX}phone-member-view`,
   memberView: `${PREFIX}member-view`,
   dayPanelOpen: `${PREFIX}day-panel-open`,
   tournamentSpotlight: `${PREFIX}tournament-spotlight`,

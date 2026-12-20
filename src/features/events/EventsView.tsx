@@ -1,3 +1,5 @@
+import { usePhone } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
@@ -77,6 +79,8 @@ export function EventsView({
   onCancel?: (eventId: string) => void;
 }) {
   const outlook = useOutlookTheme();
+  const phone = usePhone();
+  const [cancelId, setCancelId] = useState<string | null>(null);
   const state = useGameStateSlices(
     [
       "acquisitionEvents",
@@ -113,6 +117,7 @@ export function EventsView({
     }
     return first;
   }, [runningEvents]);
+  usePhoneBack(Boolean(cancelId && runningEvents.some(event => event.id === cancelId)), () => setCancelId(null));
   const runningCounts = getRunningEventCounts(state.acquisitionEvents);
   const extraCopies = getEventExtraCopies(state.upgrades);
   const availableMembers = selectAvailableEventMembers(state);
@@ -156,7 +161,7 @@ export function EventsView({
             <strong>
               {quantityLabel(availableSwords, "spada pronta", "spade pronte")} su {state.equipment.totalSwords.toLocaleString("it-IT")}
             </strong>
-            <small>
+            <small className={damagedSwords > 0 ? "needs-repair" : undefined}>
               {damagedSwords > 0
                 ? `${quantityLabel(damagedSwords, "spada rotta", "spade rotte")}. ${damagedSwords === 1 ? "Riparala" : "Riparale"} dal menu Spade.`
                 : "Le spade impegnate tornano in rastrelliera a fine evento."}
@@ -293,7 +298,11 @@ export function EventsView({
                   definition.id === "park-sparring" ? "park-sparring-action" : undefined
                 }
                 data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
-                onClick={() => (matching ? onCancel(matching.id) : onStart(definition.id))}
+                onClick={() => {
+                  if (!matching) onStart(definition.id);
+                  else if (phone) setCancelId(matching.id);
+                  else onCancel(matching.id);
+                }}
               >
                 {/* Durante l'evento la barra scorre sotto il testo. In ricarica riempie il pulsante. */}
                 {matching || onCooldown ? (
@@ -323,6 +332,13 @@ export function EventsView({
                   </span>
                 ) : null}
               </button>
+              {phone && matching && cancelId === matching.id && (
+                <div className="phone-cancel-event" role="group" aria-label="Interrompere l’evento?">
+                  <strong>Interrompere l’evento?</strong>
+                  <button type="button" onClick={() => setCancelId(null)}>Continua</button>
+                  <button type="button" onClick={() => { setCancelId(null); onCancel(matching.id); }}>Interrompi</button>
+                </div>
+              )}
               {canOfferCopy ? (
                 <button
                   className="event-copy-action"

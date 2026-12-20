@@ -1,3 +1,5 @@
+import { usePhone } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   GADGET_DEFINITIONS,
@@ -164,6 +166,7 @@ export function GadgetRhythmGame({
   const [bestCombo, setBestCombo] = useState(0);
   const [lastJudgment, setLastJudgment] = useState<string>("");
   const [hitFeedback, setHitFeedback] = useState<HitFeedback>();
+  const phone = usePhone();
   const [paused, setPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState("Gioco in pausa");
   const startedAtRef = useRef<number | undefined>(undefined);
@@ -206,6 +209,7 @@ export function GadgetRhythmGame({
     [minigame.status],
   );
 
+  usePhoneBack(minigame.status === "running" && !paused, () => pauseRun("Gioco in pausa"));
   const resumeRun = useCallback(() => {
     if (pausedAtRef.current === undefined) return;
     if (startedAtRef.current !== undefined) {
@@ -545,12 +549,13 @@ export function GadgetRhythmGame({
 
         <footer>
           <p>
-            Premi la corsia quando la nota raggiunge la linea. Usa frecce o WASD, oppure tocca i
-            pulsanti.
+            {phone
+              ? "Tocca la corsia quando la nota raggiunge la linea."
+              : "Premi la corsia quando la nota raggiunge la linea. Usa frecce o WASD, oppure tocca i pulsanti."}
           </p>
-          <button type="button" onClick={() => finishRun(0)}>
-            Abbandona il tentativo
-          </button>
+          {phone
+            ? <button type="button" onClick={() => pauseRun("Gioco in pausa")}>Pausa collaudo</button>
+            : <button type="button" onClick={() => finishRun(0)}>Abbandona il tentativo</button>}
         </footer>
 
         {paused ? (
@@ -562,6 +567,7 @@ export function GadgetRhythmGame({
           >
             <h3 id="gadget-pause-title">{pauseReason}</h3>
             <p>Il conto alla rovescia riprenderà da dove si è fermato.</p>
+            {phone && <button type="button" onClick={() => finishRun(0)}>Abbandona il tentativo</button>}
             <button type="button" className="primary" onClick={resumeRun} autoFocus>
               Riprendi
             </button>

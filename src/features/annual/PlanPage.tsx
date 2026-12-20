@@ -1,3 +1,4 @@
+import { usePhone } from "../../shared/usePhone";
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 import { SchoolSaber } from "../../components/equipment/SchoolSaber";
@@ -150,6 +151,7 @@ function CourseCard({ context, formId, track }: { context: PlanContext; formId: 
  * never chase each other (the CSS zoom of the first version did: crash 08/10, React #185).
  */
 function FittedMap({ children }: { children: ReactNode }) {
+  const phone = usePhone();
   const boxRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<{ scale: number; height?: number }>({ scale: 1 });
   useLayoutEffect(() => {
@@ -168,7 +170,8 @@ function FittedMap({ children }: { children: ReactNode }) {
     observer.observe(box);
     observer.observe(map);
     return () => observer.disconnect();
-  }, []);
+  }, [phone]);
+  if (phone) return <div className="phone-form-map">{children}</div>;
   return (
     <div ref={boxRef} className="annual-map-fit" style={{ height: fit.height }}>
       <div className="annual-map-scale" style={{ transform: `scale(${fit.scale})` }}>{children}</div>

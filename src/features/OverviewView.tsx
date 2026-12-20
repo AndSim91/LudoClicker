@@ -1,3 +1,6 @@
+import { usePhone } from "../shared/usePhone";
+import { usePhoneBack } from "../shared/usePhoneBack";
+import { OfflineGame } from "./settings/OfflineGame";
 import { useState } from "react";
 import { OutlookMusicSetting } from "./jukebox/MusicProvider";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
@@ -60,6 +63,8 @@ export function OverviewView({
   const [title, subtitle] = titles[view];
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [practicing, setPracticing] = useState(false);
+  const phone = usePhone();
+  usePhoneBack(practicing, () => setPracticing(false));
 
   const reset = () => {
     setShowResetDialog(false);
@@ -102,11 +107,12 @@ export function OverviewView({
 
             <section className="settings-section" aria-labelledby="settings-appearance-title">
               <h2 id="settings-appearance-title">Aspetto</h2>
-              <label className="settings-toggle-row"><span><strong>Tema scuro · Modalità Onde</strong><small>La veste di gioco dell'Ordine delle Onde. Premi F9 per passare subito alla vista chiara da ufficio e tornare indietro.</small></span><input type="checkbox" checked={darkMode} onChange={(event) => onDarkModeChange(event.target.checked)} /></label>
+              <label className="settings-toggle-row"><span><strong>Tema scuro · Modalità Onde</strong><small>La veste di gioco dell'Ordine delle Onde.<span className="keyboard-hint"> Premi F9 per passare subito alla vista chiara da ufficio e tornare indietro.</span></small></span><input type="checkbox" checked={darkMode} onChange={(event) => onDarkModeChange(event.target.checked)} /></label>
               <label className="settings-toggle-row"><span><strong>Riduci animazioni</strong><small>Disattiva transizioni, barre animate e cursore lampeggiante.</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => onReduceMotionChange(event.target.checked)} /></label>
               <OutlookMusicSetting />
             </section>
 
+            {phone && <OfflineGame />}
             <section className="settings-section" aria-labelledby="settings-game-title">
               <h2 id="settings-game-title">Partita</h2>
               <div className="settings-data-row">

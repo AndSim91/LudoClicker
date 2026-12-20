@@ -1,0 +1,54 @@
+.workspace .phone-mail { flex-direction: column; padding: 4px 8px; gap: 2px; }
+.phone-mail b { margin-left: 3px; padding: 1px 4px; background: var(--blue-600); color: white; font-size: 11px; border-radius: 8px; }
+.phone-read { min-height: 38px; color: var(--accent-ink); background: transparent; align-self: flex-end; }
+.workspace .composer { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.composer .composer-toolbar { min-height: 34px; padding: 2px 10px; }
+.composer .composer-toolbar select { height: 36px; min-width: 75px; font-size: 16px; }
+.workspace .composer .mail-fields > div:first-child { display: none; }
+.workspace .composer .mail-fields > div { min-height: 30px; }
+.workspace .composer .mail-fields mark { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 100%; }
+.workspace .composer .mail-fields > div:last-of-type strong { font-size: 14px; padding-block: 4px; }
+.workspace .composer .composer-status { gap: 3px 10px; padding: 5px 10px 8px; justify-content: space-between; }
+.composer .composer-auto-send-toggle { min-height: 38px; }
+.composer .composer-status-count { font-size: 13px; }
+.composer .phone-write {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-weight: 650;
+  font-size: 16px;
+  min-height: 50px;
+  background: var(--blue-600);
+  color: white;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.composer .phone-write b { font-size: 14px; border-radius: 6px; padding: 2px 6px; background: rgb(0 0 0 / 15%); }
+.composer .phone-write:active { box-shadow: inset 0 2px 6px rgb(0 0 0 / 30%); }
+:root[data-theme="dark"] .composer .phone-write { color: #04283e; background: #f5cd80; }
+:root[data-theme="dark"] .composer[data-email-status="readyToSend"] .phone-write { background: #7ee4c5; }
+@media (max-height: 480px) {
+  .workspace .phone-mail { padding-block: 0; flex-direction: row; }
+  .workspace .phone-tabs button { min-height: 36px; }
+  .workspace .composer { grid-template-columns: minmax(0, 1fr) 175px; grid-template-rows: auto minmax(0, 1fr); }
+  .workspace .composer .composer-toolbar { grid-area: 1 / 2; padding: 2px; }
+  .workspace .composer .mail-fields { grid-area: 1 / 1; }
+  .workspace .composer .mail-body { grid-area: 2 / 1; }
+  .workspace .composer .composer-status { grid-area: 2 / 2; align-content: end; overflow: auto; padding: 3px; }
+  .workspace .composer .mail-fields > div:last-of-type strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace .composer .composer-toolbar { display: flex; gap: 4px; justify-content: center; }
+  .workspace .composer .composer-toolbar strong:has(+ select), .workspace .composer .composer-format { display: none; }
+  .workspace .composer .composer-toolbar select { width: 80px; padding: 0 2px; }
+  .workspace .composer .phone-write { font-size: 14px; padding: 4px; gap: 4px; }
+  .workspace .composer .phone-write b { flex-shrink: 0; }
+}
+.workspace .composer .phone-write b { white-space: nowrap; }
+
+.invitation-practice .composer .composer-status { gap: 3px; padding: 5px 8px; }
+.invitation-practice .composer .mail-fields mark { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.invitation-practice .composer .composer-status-count { font-size: 12px; }
+.invitation-practice .composer .phone-write { min-height: 44px; }
+.invitation-practice .composer .composer-toolbar { min-height: 30px; }

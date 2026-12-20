@@ -1,0 +1,130 @@
+.workspace .events-view { padding: 10px; gap: 10px; }
+.workspace .events-view > header { padding-bottom: 6px; }
+.events-view .event-notice, .events-view .event-capacity-note > div { padding: 8px 10px; }
+.events-view .event-capacity-note { margin-bottom: 4px; }
+.events-view .event-capacity-note small:not(.needs-repair), .events-view .event-notice span { display: none; }
+.events-view .event-row { padding: 12px; gap: 8px; }
+.events-view .event-action { width: 100%; min-height: 52px; }
+.events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) > .event-action-text:not(.event-action-cancel) {
+  opacity: 1;
+  transform: none;
+}
+.events-view .event-cancel-button .event-action-cancel { display: none; }
+.phone-cancel-event { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.phone-cancel-event strong { flex-basis: 100%; }
+.phone-cancel-event button { flex: 1; min-height: 44px; color: var(--ink); background: var(--surface-muted); border-radius: 8px; }
+.phone-cancel-event button:last-child { background: #ad3131; color: white; }
+.fd-body .fd-main .fd-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; align-items: start; }
+.fd-board .fd-board-score { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+.fd-board .fd-board-side { flex-direction: column; align-items: flex-start; gap: 4px; overflow-wrap: anywhere; }
+.fd-board .fd-board-side.is-b { flex-direction: column; align-items: flex-end; }
+.fd-board .fd-board-side .fd-board-stats { border: 0; padding: 0; white-space: normal; }
+.fd-board .fd-board-side .fd-board-stats div { flex-wrap: wrap; }
+.fd-board .fd-board-who { max-width: 100%; }
+.fd-body { grid-template-columns: minmax(0, 1fr); }
+
+.workspace .tournaments-view { padding: 8px; gap: 10px; }
+.tournaments-view :is(.tournament-tabs button, .watch-final, .results-switcher select) { min-height: 44px; }
+.tournaments-view .podium-qualification-rail > div { grid-template-columns: minmax(0, 1fr); }
+.tournaments-view .tournament-bracket-scroll { overscroll-behavior-inline: contain; }
+.final-duel-layer, .annual-layer {
+  padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.final-duel-layer .final-duel { padding: 12px; gap: 10px; }
+.final-duel .final-duel-close { min-width: 44px; min-height: 44px; }
+.annual-layer .annual-window { height: 100%; }
+.annual-layer .annual-top { padding: 8px 12px; gap: 4px; }
+.annual-layer .annual-top-side { gap: 6px; }
+.annual-layer .annual-page { padding: 8px; }
+.annual-layer .annual-nav { padding: 6px 10px; gap: 6px; }
+.annual-layer :is(.annual-nav, .annual-tabs, .annual-items-foot, .annual-up-actions) button,
+.annual-layer :is(.annual-course-minus, .annual-course-all) { min-height: 44px; padding-inline: 9px; }
+.annual-layer .annual-plan {
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: "sis" "swords" "funds" "up" "market";
+}
+.annual-layer .annual-cell { overflow: visible; }
+.annual-layer .annual-cell > .annual-fit { position: static; transform: none; width: auto; height: auto; }
+.annual-layer .annual-up-body { grid-template-columns: minmax(0, 1fr); }
+.annual-up-body .annual-up-side { grid-row: 1; }
+.annual-up-lanes .annual-up-lane { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
+.annual-up-lane .annual-up-name { font-size: 14px; }
+.annual-up-lane .annual-up-waves { display: none; }
+.annual-up-lane .annual-up-track { height: auto; }
+.annual-up-track .annual-up-nodes { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.annual-up-nodes button.annual-up-node {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 0;
+  text-align: left;
+}
+.annual-up-nodes button.annual-up-node small { position: static; transform: none; font-size: 13px; color: inherit; }
+.annual-up-nodes .annual-up-node.is-planned { color: #04283e; }
+.annual-up-nodes .annual-up-node.is-next::after { display: none; }
+.phone-form-map .form-path-map.is-coverage { display: grid; justify-items: center; gap: 4px; }
+.phone-form-map .form-path-map.is-coverage .form-path-segment { justify-content: center; }
+.phone-form-map .form-cover-node.is-selectable { min-height: 44px; min-width: 44px; }
+.gadget-minigame-overlay .gadget-minigame-shell {
+  width: 100%; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.gadget-minigame-shell .gadget-lane-controls button { touch-action: none; -webkit-touch-callout: none; user-select: none; }
+@media (max-height: 480px) {
+  .annual-layer .annual-title span, .annual-layer .annual-pause { display: none; }
+  .annual-layer .annual-top { padding-block: 4px; }
+  .annual-layer .annual-tabs button { min-height: 36px; }
+  .annual-layer .annual-nav { padding-block: 2px; }
+  .gadget-minigame-overlay { padding: 0; }
+  .gadget-minigame-shell > header { padding: 4px 10px; }
+  .gadget-minigame-shell > header .gadget-minigame-stats { max-width: none; }
+  .gadget-minigame-shell > footer { flex-direction: row; align-items: center; padding: 4px 12px; }
+  .gadget-minigame-shell > footer p { font-size: 12px; }
+}
+
+.annual-up-node .annual-up-rank { position: static; order: -1; flex-shrink: 0; font-size: 12px; height: auto; padding: 2px 3px; }
+.workspace :is(.network-view, .ludowiki-view) { padding: 10px; gap: 12px; }
+.network-view .network-map-bar button, .foundation-dialog :is(footer, .foundation-stepper) button { min-height: 44px; }
+.foundation-dialog .foundation-stepper button { min-width: 44px; }
+.foundation-dialog .foundation-names input { font-size: 16px; height: 44px; }
+.foundation-dialog .foundation-body { scroll-padding-block: 12px; }
+.ludowiki-view .ludowiki-tabs { top: -10px; }
+.ludowiki-view :is(.ludowiki-tabs, .ludodex-filters, .ludowiki-chapters) button,
+.ludowiki-view .ludowiki-search { min-height: 44px; }
+.ludowiki-view .ludowiki-search input { font-size: 16px; }
+.ludowiki-view .ludodex-list { max-height: none; }
+.phone-index { width: 100%; color: var(--accent-ink); background: var(--surface-muted); text-align: left; min-height: 46px; padding: 6px 12px; border-radius: 8px; }
+.ludowiki-view :is(.ludodex-layout, .ludowiki-manual-layout) { display: block; height: auto; }
+.ludowiki-view :is(.ludodex-catalog, .ludowiki-chapters) { max-height: none; padding-right: 0; border-right: 0; }
+.ludowiki-view :is(.ludodex-dossier, .ludowiki-article) { padding: 12px 0 18px; overflow: visible; }
+.reptile-incidents-layer .reptile-incidents-frame { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.reptile-incidents-layer .reptile-incident { touch-action: manipulation; -webkit-touch-callout: none; }
+.reptile-incidents-layer .reptile-incidents-overlay { overflow: auto; }
+
+.gadget-minigame-shell .gadget-minigame-pause { gap: 8px; overflow: auto; }
+.gadget-minigame-shell .gadget-minigame-pause button { min-height: 46px; min-width: 180px; }
+.gadget-minigame-pause button.primary { grid-row: 3; }
+.gadget-minigame-overlay .gadget-lane-controls button > span { display: none; }
+.gadget-minigame-overlay .gadget-minigame-result { padding: 18px 12px; overflow: auto; max-height: 100dvh; }
+@media (max-height: 480px) {
+  .gadget-minigame-overlay .gadget-minigame-result { min-height: 0; }
+}
+
+:root[data-theme="dark"] .tournaments-view .pier-lobby .chronicles-banner { position: static; }
+.tournaments-view .pier-lobby :is(.chronicles-available, .chronicles-selected, .chronicles-roster-list label) { scroll-margin-block: 10px 76px; }
+.tournaments-view .chronicles-selection :is(.chronicles-review, input[type="search"], .table-sort-reset-button) { min-height: 44px; }
+.tournaments-view .chronicles-roster-list label { min-height: 46px; }
+.tournaments-view .chronicles-selection input[type="checkbox"] { width: 20px; height: 20px; }
+.moment-layer .moment-actions { top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+.moment-layer .moment-skip { min-height: 44px; }

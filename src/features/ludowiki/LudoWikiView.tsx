@@ -1,3 +1,5 @@
+import { usePhone } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { memo, useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
@@ -255,6 +257,8 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<LudodexFilter>("all");
   const [selectedId, setSelectedId] = useState<SpecialCollaboratorId | null>(null);
+  const phone = usePhone();
+  usePhoneBack(Boolean(selectedId), () => setSelectedId(null));
   const discoveredIds = useMemo(() => getDiscoveredLegendaryIds(state), [state]);
   const normalizedQuery = query.trim().toLocaleLowerCase("it-IT");
   const statusOf = (profileId: SpecialCollaboratorId) => getLudodexStatus(state, discoveredIds, profileId);
@@ -278,7 +282,7 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
 
   return (
     <div className="ludodex-layout">
-      <aside className="ludodex-catalog" aria-label="Catalogo Ludodex">
+      {phone && selectedId ? <button type="button" className="phone-index" onClick={() => setSelectedId(null)}>‹ Catalogo Ludodex</button> : <aside className="ludodex-catalog" aria-label="Catalogo Ludodex">
         <div className="ludodex-progress-copy">
           <span>Dossier completi</span>
           <strong>{discoveredCount} / {LUDODEX_LEGENDARIES.length}</strong>
@@ -319,14 +323,17 @@ function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts"
               legendary={legendary}
               status={statusOf(legendary.id)}
               selected={selectedLegendary?.id === legendary.id}
-              onSelect={() => setSelectedId(legendary.id)}
+              onSelect={() => {
+                setSelectedId(legendary.id);
+                if (phone) scrollToWikiSection();
+              }}
             />
           )) : (
             <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun dossier trovato</strong><span>Prova a cambiare ricerca o filtro.</span></div>
           )}
         </div>
-      </aside>
-      {selectedLegendary ? (
+      </aside>}
+      {phone && !selectedId ? null : selectedLegendary ? (
         <LegendaryDossierPanel
           onReplay={onReplay}
           state={state}
@@ -415,9 +422,15 @@ function ManualArticle({
   );
 }
 
+function scrollToWikiSection() {
+  requestAnimationFrame(() => document.querySelector(".ludowiki-tabs")?.scrollIntoView?.({ block: "start" }));
+}
+
 const ManualSection = memo(function ManualSection({ state }: { state?: GameState }) {
   const [query, setQuery] = useState("");
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const phone = usePhone();
+  usePhoneBack(Boolean(selectedChapterId), () => setSelectedChapterId(null));
   const visibleChapters = useMemo(() => searchManual(query), [query]);
   const preferredId = selectedChapterId ?? (query.trim() ? null : "prove-iscrizioni");
   const selectedChapter = visibleChapters.find((chapter) => chapter.id === preferredId) ??
@@ -425,11 +438,12 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
   const openChapter = (chapterId: string) => {
     setQuery("");
     setSelectedChapterId(chapterId);
+    if (phone) scrollToWikiSection();
   };
 
   return (
     <div className="ludowiki-manual-layout">
-      <aside className="ludowiki-chapters" aria-label="Capitoli del manuale">
+      {phone && selectedChapterId ? <button type="button" className="phone-index" onClick={() => setSelectedChapterId(null)}>‹ Capitoli del manuale</button> : <aside className="ludowiki-chapters" aria-label="Capitoli del manuale">
         <label className="ludowiki-search">
           <Icon name="search" />
           <span className="sr-only">Cerca nel manuale</span>
@@ -453,7 +467,10 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
                     type="button"
                     key={chapter.id}
                     className={selectedChapter?.id === chapter.id ? "is-active" : ""}
-                    onClick={() => setSelectedChapterId(chapter.id)}
+                    onClick={() => {
+                      setSelectedChapterId(chapter.id);
+                      if (phone) scrollToWikiSection();
+                    }}
                     aria-current={selectedChapter?.id === chapter.id ? "page" : undefined}
                   >
                     <span>{chapter.title}</span>
@@ -465,8 +482,8 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
           })}
         </nav>
         {visibleChapters.length === 0 ? <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun capitolo trovato</strong><span>Prova con un termine più generale.</span></div> : null}
-      </aside>
-      {selectedChapter ? <ManualArticle key={selectedChapter.id} chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
+      </aside>}
+      {phone && !selectedChapterId ? null : selectedChapter ? <ManualArticle key={selectedChapter.id} chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
     </div>
   );
 });

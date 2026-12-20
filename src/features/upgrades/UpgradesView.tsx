@@ -1,3 +1,5 @@
+import { usePhone } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { getFlowCap, getPerfectPhraseChance } from "../../game/writingRhythm";
 import {
   useCallback,
@@ -495,8 +497,11 @@ export function UpgradeDetailsDialog({
     .filter((entry) => entry.category === definition.category && !entry.hidden)
     .findIndex((entry) => entry.id === definition.id);
 
+  const phone = usePhone();
+  usePhoneBack(true, onClose);
   // Next to the clicked node: below it, or above when the screen has more room there.
   useLayoutEffect(() => {
+    if (phone) return;
     const updatePosition = () => {
       const panel = dialogRef.current;
       if (!panel) return;
@@ -540,7 +545,7 @@ export function UpgradeDetailsDialog({
       window.removeEventListener("resize", updatePosition);
       document.removeEventListener("scroll", updatePosition, true);
     };
-  }, [anchor, definition.id]);
+  }, [anchor, definition.id, phone]);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -558,14 +563,16 @@ export function UpgradeDetailsDialog({
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handlePointerDown);
+    if (!phone) document.addEventListener("pointerdown", handlePointerDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handlePointerDown);
     };
-  }, [anchor, onClose]);
+  }, [anchor, onClose, phone]);
 
   return (
+    <>
+    {phone && <div className="phone-shop-shade" onClick={onClose} />}
     <section
       ref={dialogRef}
       className="upgrade-dialog"
@@ -574,7 +581,7 @@ export function UpgradeDetailsDialog({
       aria-describedby="upgrade-dialog-description"
       data-placement={position?.placement ?? "bottom"}
       data-state={completed ? "completed" : lockReason ? "locked" : canBuy ? "buy" : "unaffordable"}
-      style={{
+      style={phone ? undefined : {
         left: position?.left ?? -9999,
         top: position?.top ?? -9999,
         maxHeight: position?.maxHeight,
@@ -671,6 +678,7 @@ export function UpgradeDetailsDialog({
         )}
       </div>
     </section>
+    </>
   );
 }
 
@@ -785,6 +793,9 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
     ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
     stateOverride,
   );
+  const phone = usePhone();
+  const [branch, setBranch] = useState<string | null>(null);
+  usePhoneBack(Boolean(branch), () => setBranch(null));
   const [selection, setSelection] = useState<{
     upgradeId: UpgradeId;
     anchor: HTMLButtonElement;
@@ -872,6 +883,11 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
               (definition) => definition.category === category.id && !definition.hidden,
             );
             const isSecrets = category.id === "secrets";
+            const expanded = !phone || branch === category.id;
+            const buyable = phone && !isSecrets ? definitions.filter(item =>
+              !isUpgradeHidden(state, item) && getUpgradeStatus(state, item) === "available" &&
+              getUpgradeCost(item, state.upgrades[item.id], state.upgrades) <= state.school.euros
+            ).length : 0;
             const points = getUpgradeCategoryPoints(state.upgrades, category.id);
             const branchComplete = !isSecrets && definitions.every(
               (definition) => definition.optional || state.upgrades[definition.id] >= definition.maxLevel,
@@ -892,7 +908,24 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                 key={category.id}
                 aria-labelledby={`upgrade-branch-${category.id}`}
               >
-                <div className="upgrade-lane-heading">
+                {phone ? (
+                  <button type="button" className="phone-branch" aria-expanded={expanded}
+                    onClick={event => {
+                      setBranch(expanded ? null : category.id);
+                      const button = event.currentTarget;
+                      if (!expanded) requestAnimationFrame(() => button.scrollIntoView({ block: "start" }));
+                    }}>
+                    <span className="upgrade-branch-icon"><Icon name={categoryIcons[category.id]} /></span>
+                    <span>
+                      <strong id={`upgrade-branch-${category.id}`}>{category.title}</strong>
+                      <small>{getCategorySummary(state, category.id).replace(/^1 caratteri /, "1 carattere ")}</small>
+                    </span>
+                    <span>
+                      {branchComplete ? "Completo" : buyable ? `${buyable} in vendita` : isSecrets ? "Indizi" : `${points} pt`}
+                    </span>
+                    <b aria-hidden="true">{expanded ? "−" : "+"}</b>
+                  </button>
+                ) : <div className="upgrade-lane-heading">
                   <div className="upgrade-lane-title">
                     <span className="upgrade-branch-icon"><Icon name={categoryIcons[category.id]} /></span>
                     <h3 id={`upgrade-branch-${category.id}`}>
@@ -913,20 +946,22 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                       <strong>{points}</strong> {points === 1 ? "punto" : "punti"} nel ramo
                     </span>
                   )}
-                </div>
-                <div className="upgrade-lane-track">
+                </div>}
+                {expanded && <div className="upgrade-lane-track">
+                  {phone && <p><KeywordText text={category.description} /></p>}
                   <div
                     className="upgrade-lane-canvas"
                     style={{ "--lane-columns": Math.max(LANE_COLUMNS, definitions.length) } as CSSProperties}
                   >
-                    <UpgradeLaneWave
+                    {!phone && <UpgradeLaneWave
                       count={definitions.length}
                       visibleTo={visibleTo}
                       litTo={litTo}
                       columns={Math.max(LANE_COLUMNS, definitions.length)}
-                    />
+                    />}
                     <ol className="upgrade-lane-nodes">
                       {definitions.map((definition, index) =>
+                        phone && !isSecrets && isUpgradeHidden(state, definition) ? null :
                         isSecrets &&
                         !state.secretUpgradeDiscoveries.includes(
                           definition.id as SecretUpgradeId,
@@ -950,8 +985,10 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                         )
                       )}
                     </ol>
+                    {phone && !isSecrets && visibleTo < definitions.length - 1 &&
+                      <small>Ancora da scoprire nel ramo · {definitions.length - 1 - visibleTo}</small>}
                   </div>
-                </div>
+                </div>}
               </section>
             );
           })}

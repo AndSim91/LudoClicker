@@ -15,6 +15,8 @@ import { AutomaticAssignmentControl } from "./AutomaticAssignmentControl";
 import { ShiftControl } from "./ShiftControl";
 import { CollaboratorList } from "./CollaboratorList";
 import { CollaboratorSectorView } from "./CollaboratorSectorView";
+import { PhoneMission } from "./PhoneMission";
+import { SchoolTabs, type SchoolPage } from "./SchoolTabs";
 import { GymScene } from "./GymScene";
 import { MemberCompositionBar } from "./MemberCompositionBar";
 import { MemberList } from "./MemberList";
@@ -24,6 +26,11 @@ const ignoreCollaboratorAssignmentChange = () => undefined;
 const ignoreAutomaticTeachingToggle = () => undefined;
 
 export function PeopleView({
+  page,
+  onPageChange,
+  onOpenDay,
+  onCompose,
+  onOpenEvents,
   state: stateOverride,
   onAssign,
   onStartTraining,
@@ -40,6 +47,11 @@ export function PeopleView({
   onChangeAutomaticShare,
   onOpenAnnualReport,
 }: {
+  page?: SchoolPage;
+  onOpenDay?: () => void;
+  onCompose?: () => void;
+  onOpenEvents?: (view: "events") => void;
+  onPageChange?: (page: SchoolPage) => void;
   state?: GameState;
   onAssign: (collaboratorId: string, assignment: CollaboratorAssignment) => void;
   onStartTraining: (
@@ -90,13 +102,17 @@ export function PeopleView({
   );
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
+  const current = page === "training" && !showAggregateCollaborators ? "gym" : page;
+  const total = (members.length + getGroupedMemberCount(state)).toLocaleString("it-IT");
   const availableCollaborators = state.collaborators.filter(
     (collaborator) => collaborator.assignment === null,
   ).length;
 
   return (
-    <main className="overview-view people-view">
-      <header className="people-hero">
+    <main key={current ?? "full"} className="overview-view people-view">
+      {current && onPageChange ? (
+        <SchoolTabs page={current} staff={showCollaborators} training={showAggregateCollaborators} onChange={onPageChange} />
+      ) : <header className="people-hero">
         <span className="people-page-mark" aria-hidden="true">
           <Icon name="people" />
         </span>
@@ -117,14 +133,30 @@ export function PeopleView({
           <path d="M0 96 C117 57 216 108 328 65 C400 37 462 30 520 25" />
           <path d="M42 96 C151 70 232 111 342 72 C410 48 468 41 520 35" />
         </svg>
-      </header>
-      <GymScene state={stateOverride} />
-      {showCollaborators ? (
+      </header>}
+      {(!current || current === "gym") && <GymScene state={stateOverride} />}
+      {current === "gym" && onPageChange && (
+        <div className="school-shortcuts">
+          <button type="button" onClick={() => onPageChange("members")}><strong>{total}</strong> Iscritti attivi</button>
+          {showCollaborators && (
+            <button type="button" onClick={() => onPageChange("staff")}>
+              <strong>{availableCollaborators}/{state.collaborators.length}</strong> Collaboratori liberi
+            </button>
+          )}
+          {showAggregateCollaborators && onOpenAnnualReport &&
+            <button type="button" onClick={onOpenAnnualReport}>Report annuale</button>}
+        </div>
+      )}
+      {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
+        <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
+      )}
+      {showCollaborators && (!current || current === "staff" || current === "training") ? (
         <section
           className="people-section"
           data-tutorial-region="collaborator-section"
           data-tutorial-target="true"
         >
+          {current !== "training" && <>
           <div className="people-section-heading is-inline-count">
             <h2>Collaboratori</h2>
             <span>{showAggregateCollaborators
@@ -148,8 +180,10 @@ export function PeopleView({
           {onMoveOperationalPriority ? (
             <ShiftControl state={stateOverride} onMove={onMoveOperationalPriority} />
           ) : null}
+          </>}
           {showAggregateCollaborators ? (
             <CollaboratorSectorView
+              page={current}
               state={stateOverride}
               collaboratorsById={collaboratorsById}
               onIncrement={onIncrementCollaboratorAssignment ?? ignoreCollaboratorAssignmentChange}
@@ -171,10 +205,10 @@ export function PeopleView({
         </section>
       ) : null}
 
-      <section className="people-section">
+      {(!current || current === "members") && <section className="people-section">
         <div className="people-section-heading is-inline-count">
           <h2>Iscritti attivi</h2>
-          <span>{(members.length + getGroupedMemberCount(state)).toLocaleString("it-IT")}</span>
+          <span>{total}</span>
         </div>
         <MemberCompositionBar members={members} groups={state.memberGroups ?? []} />
         <MemberList
@@ -186,7 +220,7 @@ export function PeopleView({
           onToggleFavorite={onToggleFavorite ?? ignoreFavoriteToggle}
           onCancelEnrollment={onCancelEnrollment ?? ignoreFavoriteToggle}
         />
-      </section>
+      </section>}
     </main>
   );
 }

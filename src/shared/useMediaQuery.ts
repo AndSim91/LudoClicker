@@ -21,6 +21,10 @@ export function useMediaQuery(query: string, fallback = false): boolean {
 
     const mediaQuery = window.matchMedia(query);
     const handleChange = () => listener();
+    if (!mediaQuery.addEventListener) {
+      mediaQuery.addListener?.(handleChange);
+      return () => mediaQuery.removeListener?.(handleChange);
+    }
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, [query]);

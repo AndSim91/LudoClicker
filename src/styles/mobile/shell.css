@@ -1,0 +1,217 @@
+:root {
+  --app-rail-width: 0px;
+  --phone-nav: calc(62px + env(safe-area-inset-bottom));
+  --phone-top: calc(48px + env(safe-area-inset-top));
+}
+html, body, #root { overflow: clip; overscroll-behavior: none; }
+body .application-shell {
+  grid-template-rows: var(--phone-top) minmax(0, 1fr) var(--phone-nav);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  width: 100%;
+}
+.application-shell > .title-bar { padding-top: env(safe-area-inset-top); }
+.status-bar, .profile-mode-hint, .keyboard-hint { display: none; }
+.application-shell > .workspace,
+.application-shell > .workspace.has-day-panel,
+.application-shell > .workspace:has(> .command-bar) { grid-template-columns: minmax(0, 1fr); }
+.application-shell .workspace > .command-bar { grid-column: 1; }
+.application-shell .workspace > .day-panel { width: min(390px, 100%); z-index: 16; }
+.day-panel .day-panel-close { width: 44px; height: 44px; }
+.application-shell .workspace:has(.phone-more) > .app-rail { z-index: 49; }
+.phone-loading { margin: auto; color: var(--ink-muted); }
+button, [role="button"], label { touch-action: manipulation; }
+button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { filter: brightness(1.16); }
+button:focus-visible { outline-offset: -3px; }
+input:is([type="text"], [type="search"], [type="number"], [type="email"]), textarea { font-size: 16px; }
+:root .workspace > .app-rail {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--phone-nav);
+  z-index: 20;
+  flex-direction: row;
+  padding: 3px max(4px, env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  border: 0;
+  border-top: 1px solid var(--line);
+  gap: 2px;
+  overflow: visible;
+  box-shadow: 0 -3px 12px rgb(0 0 0 / 8%);
+}
+:root .app-rail .rail-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  gap: 3px;
+  color: var(--ink-muted);
+  border-radius: 9px;
+}
+:root .app-rail .rail-item span { font-size: 12px; line-height: 1.1; font-weight: 600; }
+:root .app-rail .rail-item.active { box-shadow: none; color: var(--accent-ink); background: color-mix(in srgb, currentColor 12%, transparent); }
+:root .app-rail .rail-item.active::before { inset: -4px 26% auto; width: auto; height: 3px; background: currentColor; }
+.phone-dimmer { position: fixed; inset: 0 0 var(--phone-nav); background: rgb(0 14 29 / 54%); }
+.phone-more {
+  position: fixed;
+  inset: auto env(safe-area-inset-right) var(--phone-nav) env(safe-area-inset-left);
+  margin: auto;
+  max-width: 540px;
+  max-height: calc(100dvh - var(--phone-nav) - var(--phone-top));
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+}
+:root .phone-more .rail-item { min-height: 72px; background: var(--surface-muted); color: var(--ink); }
+.phone-tabs {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  padding: 3px;
+}
+.phone-tabs button {
+  flex: 1;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0 3px;
+  min-height: 44px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.phone-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 16%), inset 0 -3px currentColor;
+}
+:root .tutorial-layer .tutorial-skip { display: none; }
+:root .tutorial-layer .tutorial-skip-inline { min-height: 36px; }
+:root .tutorial-layer.is-objective .tutorial-card {
+  width: min(440px, 100% - 16px);
+  bottom: calc(var(--phone-nav) + 6px);
+  right: 8px;
+  left: auto;
+  max-height: 42dvh;
+  overflow: auto;
+  padding: 10px 12px;
+}
+:root .tutorial-layer[data-step="write-first-email"] .tutorial-card {
+  top: max(6px, env(safe-area-inset-top));
+  bottom: auto;
+}
+:root .tutorial-layer.is-dialog { padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+:root .tutorial-layer.is-dialog .tutorial-card { max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; }
+@media (max-height: 480px) {
+  :root { --phone-nav: calc(44px + env(safe-area-inset-bottom)); --phone-top: calc(45px + env(safe-area-inset-top)); }
+  :root .app-rail > .rail-item { flex-direction: row; gap: 6px; }
+  :root .tutorial-layer.is-objective .tutorial-card { width: min(56%, 410px); max-height: 56dvh; }
+}
+@media (max-width: 365px) {
+  :root .app-rail .rail-item span { font-size: 11px; }
+  .phone-tabs button { font-size: 13px; }
+}
+
+.application-shell .title-bar .title-month { width: 46px; min-width: 0; padding: 0; }
+.title-bar :is(.title-pause, .title-speed, .jukebox-trigger, .day-panel-toggle, .phone-month) { min-width: 42px; min-height: 44px; }
+.title-bar .title-resources > .title-balance {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 44px;
+  min-width: 0;
+  padding-inline: 4px;
+  max-width: 100%;
+}
+.title-bar .title-balance strong { white-space: nowrap; }
+.title-bar .title-resources { flex-wrap: nowrap; }
+.phone-month { background: transparent; color: inherit; font-weight: 600; padding: 0; }
+.phone-summary-shade { position: fixed; inset: 0; z-index: 65; background: rgb(0 13 25 / 56%); }
+.phone-summary {
+  position: fixed;
+  z-index: 66;
+  top: var(--phone-top);
+  right: max(8px, env(safe-area-inset-right));
+  width: min(390px, 100vw - 16px);
+  max-height: calc(100dvh - var(--phone-top) - max(10px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  border-radius: 12px;
+  padding: 6px 14px 14px;
+  font-size: 15px;
+}
+.phone-summary header, .phone-summary dl > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.phone-summary header button { font-size: 24px; width: 44px; height: 44px; background: transparent; color: inherit; }
+.phone-summary dl { display: grid; gap: 6px; margin: 0 0 14px; }
+.phone-summary dd { margin: 0; font-weight: 600; }
+.phone-summary .title-monthly-income { display: block; height: auto; }
+.phone-summary .title-monthly-income-trigger { flex-direction: row; justify-content: start; color: var(--accent-ink); padding: 0; gap: 6px; height: 32px; }
+.phone-summary .title-monthly-income-trigger small { color: inherit; }
+.phone-summary .title-monthly-income-tooltip {
+  position: static;
+  visibility: visible;
+  opacity: 1;
+  width: 100%;
+  transform: none;
+  padding: 12px;
+  box-shadow: none;
+}
+.workspace .day-alerts { top: calc(var(--phone-top) + 4px); width: min(340px, 100% - 24px); }
+.day-alert .day-alert-close { width: 42px; height: 42px; }
+@media (max-width: 360px) {
+  .title-bar :is(.title-pause, .title-speed, .jukebox-trigger) { min-width: 37px; padding-inline: 2px; }
+  .title-bar .title-speed { width: 37px; }
+}
+@media (min-width: 721px) {
+  .application-shell .title-resources > .title-resource:not(.title-balance, [data-tutorial-treatment="focus"]) { display: none; }
+  .application-shell .title-resources > .title-balance { margin: 0; }
+}
+@media (max-height: 480px) {
+  .title-bar #jukebox-panel { max-height: calc(100dvh - var(--phone-top) - 16px); overflow: auto; }
+}
+
+.profile-dialog :is(input,button), .settings-section :is(button, input:not([type="checkbox"])) { min-height: 44px; }
+.profile-dialog input, .settings-section input[type="text"] { font-size: 16px; }
+.profile-gate { overflow: auto; scroll-padding-block: 14px; }
+.phone-summary .title-monthly-income-trigger strong { font-size: 16px; }
+
+.phone-offline p { font-size: 14px; line-height: 1.4; margin: 0; color: var(--ink-muted); }
+.settings-section.phone-offline :is(a, button) {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 12px;
+  color: var(--accent-ink);
+  background: var(--surface-muted);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-height: 480px) {
+  :root .tutorial-layer[data-step="write-first-email"] .tutorial-card { max-height: 62dvh; }
+  .tutorial-layer.is-objective .tutorial-copy p { font-size: 14px; line-height: 1.25; }
+  .tutorial-layer.is-objective .tutorial-card > h2 { font-size: 17px; margin-block: 4px; }
+}
+:root[data-theme="dark"] .app-rail .rail-item.active { color: var(--onde-gold-bright); }
+
+.phone-brand { display: none; }
+:root[data-theme="dark"] .profile-gate { overflow-y: auto; min-height: 0; align-content: safe center; }
+:root[data-theme="dark"] .profile-gate .profile-dialog { position: relative; }
+:root[data-theme="dark"] .profile-gate .profile-dialog button:not(:disabled) { background: #f5cd80; color: #04283e; }
+@media (orientation: portrait) and (min-height: 640px) {
+  :root[data-theme="dark"] .profile-gate { gap: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: min(42vw, 100dvh - 510px); }
+  .phone-brand { display: block; position: relative; width: auto; height: clamp(88px, 15dvh, 156px); }
+}
+@media (max-height: 480px) {
+  :root[data-theme="dark"] .profile-gate .profile-dialog { width: min(440px, 100%); }
+}

@@ -1,3 +1,4 @@
+import { PHONE_QUERY } from "../../shared/usePhone";
 import { useLayoutEffect, type RefObject } from "react";
 
 const MIN_SCALE = 0.75;
@@ -45,7 +46,7 @@ export function useSharedFit(rootRef: RefObject<HTMLElement | null>, key: unknow
     };
     const fit = () => {
       frame = 0;
-      if (cells().length === 0 || window.matchMedia?.("(max-width: 760px)").matches) {
+      if (cells().length === 0 || window.matchMedia?.(`(max-width: 760px), ${PHONE_QUERY}`).matches) {
         set("--fit-scale", 1);
         set("--fit-stretch", 1);
         return;

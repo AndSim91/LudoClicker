@@ -1,3 +1,4 @@
+import { usePhone } from "../../shared/usePhone";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { FoundedSchool } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
@@ -56,7 +57,8 @@ export function NetworkMap({
   const currentIndex = nodes.length - 2;
   const [selected, setSelected] = useState(currentIndex);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const fits = nodes.length <= FIT_NODES;
+  const phone = usePhone();
+  const fits = !phone && nodes.length <= FIT_NODES;
   // Fitting maps are drawn on 1000 units stretched to the band; scrolling ones in pixels.
   const total = fits ? 1000 : MARGIN * 2 + STEP * (nodes.length - 1);
   const margin = fits ? 80 : MARGIN;
@@ -73,8 +75,16 @@ export function NetworkMap({
   // Opens on the school in progress; the parent remounts the map when a school is founded.
   useLayoutEffect(() => {
     const element = scrollRef.current;
-    if (element) element.scrollLeft = element.scrollWidth;
-  }, []);
+    if (!element) return;
+    const showCurrent = () => {
+      element.scrollLeft = phone ? MARGIN + currentIndex * STEP - element.clientWidth / 2 : element.scrollWidth;
+    };
+    showCurrent();
+    if (!phone || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(showCurrent);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [currentIndex, phone]);
 
   const goTo = (index: number, edge: "start" | "end") => {
     const element = scrollRef.current;

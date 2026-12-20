@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/common/Icon";
@@ -184,6 +185,7 @@ export function TournamentsView({
       setOpenTournamentTab("reptile");
     }
   }
+  usePhoneBack(visibleTab === "results" && !tutorialTab, () => setTab("overview"));
   const reptileShown = visibleTab === "open" && visibleOpenTournamentTab === "reptile";
   useEffect(() => {
     onReptileShownChange?.(reptileShown);
