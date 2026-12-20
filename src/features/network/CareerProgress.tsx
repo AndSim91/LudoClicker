@@ -4,7 +4,7 @@ import {
   FINALE_REQUIRED_SECRET_LEGENDARIES,
   getFinaleRequirements,
 } from "../../game/finale";
-import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, getLitStars } from "../../content/constellation";
+import { CONSTELLATION_PRESTIGES, CONSTELLATION_SIZE, CONSTELLATION_SLOTS, EDGES, getLitStars } from "../../content/constellation";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 
@@ -33,7 +33,23 @@ function nextMilestone(schools: number) {
   return `${event.title} · ${left === 1 ? "alla prossima fondazione" : `tra ${left} fondazioni`} e con ${formatStat(event.unlockMembers)} di Fama nella nuova scuola.`;
 }
 
-export function CareerProgress({ state, onOpenCthulhu }: { state: GameState; onOpenCthulhu?: () => void }) {
+function OrderSymbol({ lit }: { lit: number }) {
+  return (
+    <svg className="network-symbol" viewBox="-12 -8 208 256" aria-hidden="true">
+      {EDGES.map(([a, b]) => {
+        const [from, x1, y1] = CONSTELLATION_SLOTS[a];
+        const [to, x2, y2] = CONSTELLATION_SLOTS[b];
+        return <line key={from + to} x1={x1} y1={y1} x2={x2} y2={y2}
+          stroke={Math.max(a, b) < lit ? "var(--onde-wave)" : "var(--line-strong)"} strokeWidth={2.6} />;
+      })}
+      {CONSTELLATION_SLOTS.map(([key, cx, cy], index) => (
+        <circle key={key} cx={cx} cy={cy} r={index ? 4 : 6} fill={index < lit ? "#ffe39b" : "var(--line-strong)"} />
+      ))}
+    </svg>
+  );
+}
+
+export function CareerProgress({ state, onOpenCthulhu, showSymbol }: { state: GameState; onOpenCthulhu?: () => void; showSymbol?: boolean }) {
   const progress = getFinaleRequirements(state);
   const won = Boolean(state.finale?.cthulhu?.wins);
   const event = nextMilestone(progress.schools);
@@ -43,7 +59,8 @@ export function CareerProgress({ state, onOpenCthulhu }: { state: GameState; onO
     ["Segreti scoperti", progress.secretLegendaries, FINALE_REQUIRED_SECRET_LEGENDARIES],
   ] as const;
   return (
-    <section className="network-career" aria-label="Progressi di carriera">
+    <section id="network-career" className="network-career" aria-label="Progressi di carriera">
+      {showSymbol && <OrderSymbol lit={progress.stars} />}
       <div>
         <h2>{won ? "L’Ordine completo · Modalità libera" : progress.unlocked ? "R’lyeh è emersa" : "La costellazione dell’Ordine"}</h2>
         {progress.unlocked ? (
@@ -52,7 +69,7 @@ export function CareerProgress({ state, onOpenCthulhu }: { state: GameState; onO
           </button>
         ) : (
           <p>{progress.schools < CONSTELLATION_PRESTIGES
-            ? `Prestigi ${progress.schools}/${CONSTELLATION_PRESTIGES} · La prossima fondazione accende ${getLitStars(progress.schools + 1) - progress.stars} stelle. Completa il simbolo e tutte le schede dei Leggendari Segreti per rivelare la sfida finale.`
+            ? `Fondazioni ${progress.schools}/${CONSTELLATION_PRESTIGES} · La prossima fondazione accende ${getLitStars(progress.schools + 1) - progress.stars} stelle. Completa il simbolo e tutte le schede dei Leggendari Segreti per rivelare la sfida finale.`
             : "Simbolo completo. Scopri i Leggendari Segreti che mancano nel Ludodex per rivelare la sfida finale."}</p>
         )}
         {upgrades && <p>{upgrades}</p>}

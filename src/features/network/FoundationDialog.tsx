@@ -28,11 +28,15 @@ function foundationHint(name: string, city: string, validSpending: boolean) {
 export function FoundationDialog({
   state,
   preview,
+  inline = false,
+  ready = true,
   onCancel,
   onConfirm,
 }: {
   state: Pick<GameState, "network" | "school">;
   preview: PrestigeReputationPreview;
+  inline?: boolean;
+  ready?: boolean;
   onCancel: () => void;
   onConfirm: (details: SchoolFoundationDetails, spending: ReputationSpending) => void;
 }) {
@@ -54,7 +58,7 @@ export function FoundationDialog({
   const name = details.name.trim();
   const city = details.city.trim();
   const validSpending = isValidReputationSpending(state, spending, available);
-  const valid = name !== "" && city !== "" && validSpending;
+  const valid = ready && name !== "" && city !== "" && validSpending;
   // Points spent in earlier schools are the floor: only the ones added now can be taken back.
   const change = (key: ReputationUpgradeId | "rent", delta: number) =>
     setAdded((current) => ({ ...current, [key]: Math.max(0, (current[key] ?? 0) + delta) }));
@@ -64,19 +68,19 @@ export function FoundationDialog({
   const rentAdded = Math.round(preview.rentPerPoint * spending.rent);
 
   return (
-    <div className="foundation-backdrop">
+    <div className={inline ? "network-preparation" : "foundation-backdrop"}>
       <form
         className="foundation-dialog"
-        role="dialog"
-        aria-modal="true"
+        role={inline ? undefined : "dialog"}
+        aria-modal={inline ? undefined : true}
         aria-labelledby="foundation-title"
         onSubmit={(event) => {
           event.preventDefault();
-          if (valid) onConfirm({ name, city }, spending);
+          if (valid && !inline) onConfirm({ name, city }, spending);
         }}
       >
         <header>
-          <h2 id="foundation-title">Fonda una nuova scuola</h2>
+          <h2 id="foundation-title">{inline ? "Prepara la nuova scuola" : "Fonda una nuova scuola"}</h2>
           <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola parte con Fama zero. Conservi la Reputazione e i suoi potenziamenti.</p>
         </header>
 
@@ -91,7 +95,7 @@ export function FoundationDialog({
           </div>
           <small id="foundation-city-help">Puoi tenere la città attuale oppure sceglierne un’altra.</small>
 
-          <p className="foundation-budget">
+          <p className="foundation-budget" aria-live="polite">
             <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>
             <b className={left < 0 ? "is-over" : undefined}>{points(left)} da spendere su {formatStat(available)}</b>
           </p>
@@ -115,8 +119,11 @@ export function FoundationDialog({
 
         <footer>
           <button type="button" className="secondary" onClick={onCancel}>Annulla</button>
-          <span id="foundation-hint" role="status">{foundationHint(name, city, validSpending)}</span>
-          <button type="submit" className="danger" disabled={!valid} aria-describedby="foundation-hint">{name ? `Fonda ${name}` : "Fonda la scuola"}</button>
+          <span id="foundation-hint" role="status">{ready ? foundationHint(name, city, validSpending) : "Non puoi ancora fondare una scuola."}</span>
+          <button type={inline ? "button" : "submit"} className="danger" disabled={!valid} aria-describedby="foundation-hint"
+            onClick={inline ? () => onConfirm({ name, city }, spending) : undefined}>
+            {name ? `Fonda ${name}` : "Fonda la scuola"}
+          </button>
         </footer>
       </form>
     </div>

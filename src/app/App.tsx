@@ -975,7 +975,13 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           ) : activeView === "ludowiki" ? (
             <StableLudoWikiView key={wikiEntry.key} initialSection={wikiEntry.section} onReplayMoment={replayMoment} />
           ) : activeView === "network" ? (
-            <StableNetworkView onFoundSchool={foundSchool} onFoundationOpenChange={setFoundationPaused} onOpenCthulhu={openCthulhu} />
+            <StableNetworkView
+              darkMode={darkMode}
+              tutorialDetails={tutorialTargets?.includes("network-upgrades") || tutorialTargets?.includes("network-keeps")}
+              onFoundSchool={foundSchool}
+              onFoundationOpenChange={setFoundationPaused}
+              onOpenCthulhu={openCthulhu}
+            />
           ) : activeView === "admin" ? (
             <AdminEmailView
               totalContacts={state.contacts.length}

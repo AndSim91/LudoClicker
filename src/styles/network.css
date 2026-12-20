@@ -2,7 +2,6 @@
 .overview-view.network-view {
   --network-rep: #8a5a00;
   --network-on-rep: #ffffff;
-  --network-node: var(--blue-600);
   display: grid;
   grid-auto-rows: max-content;
   grid-template-columns: minmax(0, 1fr);
@@ -14,7 +13,6 @@
 :root[data-theme="dark"] .overview-view.network-view {
   --network-rep: var(--onde-gold);
   --network-on-rep: var(--onde-on-gold);
-  --network-node: var(--onde-gold);
 }
 
 .network-view > header {
@@ -53,10 +51,6 @@
   background: var(--surface-muted);
 }
 
-:root[data-theme="dark"] .network-map {
-  background: radial-gradient(120% 160% at 85% 0%, var(--onde-teal) 0%, #0e4563 42%, var(--onde-abyss) 100%);
-}
-
 .network-map-scroll {
   overflow-x: auto;
   overflow-y: hidden;
@@ -66,249 +60,17 @@
 
 .network-map-track {
   position: relative;
-  min-width: 100%;
-  height: 110px;
-}
-
-/* Outlook: an org chart row, the line drawn by CSS. */
-.network-map-track::before {
-  position: absolute;
-  top: 64px;
-  right: 0;
-  left: 0;
-  border-top: 1.5px solid var(--line-strong);
-  content: "";
-}
-
-.network-map-track svg {
-  position: absolute;
-  inset: 0;
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-
-:root[data-theme="dark"] .network-map-track {
-  height: 190px;
-}
-
-:root[data-theme="dark"] .network-map-track::before {
-  display: none;
-}
-
-:root[data-theme="dark"] .network-map-track svg {
-  display: block;
-}
-
-.network-map-track path {
-  fill: none;
-  vector-effect: non-scaling-stroke;
-}
-
-.network-map-sea {
-  stroke: var(--onde-wave);
-  stroke-width: 1.2;
-  opacity: 0.35;
-}
-
-.network-map-wire {
-  stroke: var(--onde-wave);
-  stroke-linecap: round;
-  stroke-width: 2.4;
-}
-
-.network-map-wire.is-next {
-  stroke-dasharray: 2 7;
-  stroke-width: 2.2;
-  opacity: 0.8;
 }
 
 .network-node {
-  --size: 26px;
-  --glow: 0;
-  position: absolute;
-  top: calc(64px - 22px);
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 160px;
-  padding: 0;
-  border: 0;
   color: var(--ink);
-  background: none;
   font: inherit;
-  text-align: center;
-  transform: translateX(-50%);
-}
-
-button.network-node {
-  cursor: pointer;
-}
-
-.network-node > strong,
-.network-node > small {
-  display: none;
-}
-
-.network-node-orb {
-  display: grid;
-  justify-items: start;
-  width: 136px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
-  text-align: left;
-}
-
-.network-node-orb > b {
-  display: none;
-}
-
-.network-node-card {
-  display: grid;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.network-node-card b,
-.network-node-card small,
-.network-node > strong,
-.network-node > small {
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.network-node-card b {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.network-node-card small {
-  color: var(--ink-muted);
-  font-size: 11px;
-}
-
-.network-node.is-current .network-node-orb {
-  border-color: var(--blue-600);
-  color: var(--blue-700);
-  background: var(--blue-050);
-}
-
-.network-node.is-selected .network-node-orb {
-  border-color: var(--blue-600);
-  box-shadow: inset 0 0 0 1px var(--blue-600);
-}
-
-.network-node.is-older .network-node-orb,
-.network-node.is-next .network-node-orb {
-  justify-items: center;
-  align-content: center;
-  border-style: dashed;
-  box-shadow: none;
-  color: var(--ink-muted);
-  background: transparent;
-}
-
-.network-node.is-older > strong,
-.network-node.is-next > small {
-  display: block;
-  margin-top: 4px;
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
 .network-node:focus-visible {
-  border-radius: var(--radius-md);
   outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-/* Onde: glowing orbs on the wave, bigger when the school had more Fama. */
-:root[data-theme="dark"] .network-node {
-  top: calc(var(--node-y) - var(--size) / 2);
-  width: 140px;
-}
-
-:root[data-theme="dark"] .network-node > strong,
-:root[data-theme="dark"] .network-node > small {
-  display: block;
-}
-
-:root[data-theme="dark"] .network-node > strong {
-  color: var(--onde-foam);
-  font: 600 13.5px/1.15 var(--font-display);
-}
-
-:root[data-theme="dark"] .network-node > small {
-  color: #cfe3e3;
-  font-size: 11.5px;
-}
-
-:root[data-theme="dark"] .network-node-orb {
-  place-items: center;
-  width: var(--size);
-  min-height: 0;
-  height: var(--size);
-  margin-bottom: 4px;
-  padding: 0;
-  border: 3px solid var(--network-node);
-  border-radius: 50%;
-  color: var(--network-node);
-  background: var(--onde-abyss);
-  box-shadow: 0 0 calc(var(--glow) * 22px) color-mix(in srgb, var(--onde-gold) 70%, transparent);
-  font: 600 12px var(--font-display);
-  transition: transform 0.15s;
-}
-
-:root[data-theme="dark"] .network-node-orb > b {
-  display: inline;
-}
-
-:root[data-theme="dark"] .network-node-card {
-  display: none;
-}
-
-:root[data-theme="dark"] .network-node:hover .network-node-orb,
-:root[data-theme="dark"] .network-node.is-selected .network-node-orb {
-  transform: scale(1.12);
-}
-
-:root[data-theme="dark"] .network-node.is-selected .network-node-orb {
-  color: var(--network-on-rep);
-  background: var(--network-rep);
-}
-
-:root[data-theme="dark"] .network-node.is-current .network-node-orb {
-  border-color: var(--onde-wave);
-  color: var(--onde-abyss);
-  background: var(--onde-wave);
-  animation: network-pulse 2.4s ease-in-out infinite;
-}
-
-:root[data-theme="dark"] .network-node.is-older .network-node-orb {
-  border: 2px dotted var(--network-node);
-  background: transparent;
-}
-
-:root[data-theme="dark"] .network-node.is-next .network-node-orb {
-  border: 1.5px dashed var(--onde-wave);
-  background: transparent;
-  box-shadow: none;
-}
-
-:root[data-theme="dark"] .network-node.is-older > strong,
-:root[data-theme="dark"] .network-node.is-next > small {
-  color: #cfe3e3;
-}
-
-@keyframes network-pulse {
-  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--onde-wave) 25%, transparent); }
+  outline-offset: 3px;
 }
 
 .network-map-bar {
@@ -320,10 +82,6 @@ button.network-node {
   border-top: 1px solid var(--line);
   background: var(--surface);
   font-size: 12.5px;
-}
-
-:root[data-theme="dark"] .network-map-bar {
-  background: color-mix(in srgb, var(--onde-abyss) 55%, transparent);
 }
 
 .network-map-bar span {
@@ -943,11 +701,5 @@ button.network-node {
 
   .foundation-stepper {
     grid-column: 2;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-theme="dark"] .network-node.is-current .network-node-orb {
-    animation: none;
   }
 }
