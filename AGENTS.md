@@ -35,6 +35,14 @@
 - Se un controllo ampio è necessario, eseguire prima i controlli rapidi e non
   ripetere inutilmente test già superati.
 
+## Pubblicazione
+
+- Quando l'utente chiede di applicare modifiche al codice, eseguire i controlli
+  pertinenti e pubblicare subito con commit e push su `main`, senza chiedere
+  una seconda conferma, salvo indicazioni diverse.
+- Includere solo le modifiche richieste. Verificare il commit remoto e la
+  versione effettivamente online su Vercel. Segnalare eventuali blocchi.
+
 ## Regole di gioco
 
 - Ogni ramo degli Upgrade ha al massimo **10 potenziamenti** visibili
