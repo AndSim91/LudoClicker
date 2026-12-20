@@ -96,6 +96,7 @@ describe("Aspetto degli iscritti", () => {
     expect(baseAppearance({ id: "pini", secretLegendaryId: "andrea-pini" })).toEqual({ gender: "male", hair: "crew" });
     expect(baseAppearance({ id: "antonio", secretLegendaryId: "antonio-rocchitelli" })).toEqual({ gender: "male", hair: "ringlets" });
     expect(baseAppearance({ id: "paolo", secretLegendaryId: "paolo-scalzulli" })).toEqual({ gender: "male", hair: "wave" });
+    expect(baseAppearance({ id: "carlos", secretLegendaryId: "carlos-jimenez-moyano" })).toEqual({ gender: "male", hair: "spike" });
     const ids = [...SPECIAL_COLLABORATORS.map(person => person.id), ...SECRET_LEGENDARY_IDS];
     for (const specialProfileId of ids) {
       expect(baseAppearance({ id: "nuova-scuola", specialProfileId })).toEqual(LEGENDARY_LOOKS[specialProfileId]);

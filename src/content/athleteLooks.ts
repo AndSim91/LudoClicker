@@ -76,7 +76,7 @@ export const LEGENDARY_LOOKS = {
   "antonio-rocchitelli": male("ringlets"),
   "ugo-cesare-tonelli": male("crew"),
   "paolo-scalzulli": male("wave"),
-  "carlos-jimenez-moyano": male("wave"),
+  "carlos-jimenez-moyano": male("spike"),
   "debora-girelli": female("ribbonPony"),
   "andrea-pini": male("crew"),
   "lorenzo-ferrario": male("spike"),
