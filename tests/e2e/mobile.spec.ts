@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getEmailBuildLength } from "../../src/content/emailBuild";
 import { GAME_CONFIG } from "../../src/game/config";
 import { collectFees } from "../../src/game/membershipFlow";
 import { createOwnedFinalResult, createProgressedGameSave, installGameSave } from "./support/gameSave";
@@ -53,6 +54,7 @@ test("si scrive col pollice senza cambiare la forza di scrittura anche dopo la r
 });
 
 test("ogni dito scrive una volta anche in cinque raffiche da dieci tocchi simultanei", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openSchool(page);
   await button(page, "Posta").tap();
   const body = page.locator(".mail-body");
@@ -71,8 +73,64 @@ test("ogni dito scrive una volta anche in cinque raffiche da dieci tocchi simult
   }
   await client.detach();
   await expect(page.locator(".composer-status-count")).toHaveText(/^50 \/ /);
+  await expect(page.locator(".phone-writing-effects [data-gain]")).toHaveCount(0);
   await body.tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^51 \/ /);
+});
+
+test("scorrere la bozza non scrive e il tocco successivo mostra il guadagno", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const state = createProgressedGameSave();
+  state.emails[0].body = state.emails[0].body.repeat(10);
+  state.emails[0].revealedCharacters = 500;
+  state.player.writingPower = 4;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Posta").tap();
+  const body = page.locator(".mail-body");
+  const box = await body.boundingBox();
+  if (!box) throw new Error("Bozza non visibile");
+  const scrollTop = () => body.evaluate(element => element.scrollTop);
+  const start = await scrollTop();
+  expect(start).toBeGreaterThan(0);
+  const client = await page.context().newCDPSession(page);
+  const point = { id: 1, x: box.x + box.width / 2, y: box.y + box.height * 0.25 };
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  for (const distance of [10, 30, 60, 90]) {
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove", touchPoints: [{ ...point, y: point.y + distance }],
+    });
+  }
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await client.detach();
+  await expect.poll(scrollTop).toBeLessThan(start);
+  await expect(page.locator(".composer-status-count")).toHaveText(/^500 \/ /);
+  await body.tap();
+  await expect(page.locator(".composer-status-count")).toHaveText(/^504 \/ /);
+  await expect(page.locator('.phone-writing-effects [data-gain="+4"]')).toHaveCount(1);
+});
+
+test("il primo traguardo lascia scrivere nella bozza successiva", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.automation.autoSendEmails = true;
+  const email = state.emails[0];
+  email.revealedCharacters = getEmailBuildLength(email) - 1;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Posta").tap();
+  const body = page.locator(".mail-body");
+  await body.tap();
+  const notice = page.locator(".phone-achievement");
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole("button")).toHaveCount(0);
+  await expect(notice).toHaveCSS("pointer-events", "none");
+  const bounds = await notice.boundingBox();
+  const draft = await body.boundingBox();
+  if (!bounds || !draft) throw new Error("Traguardo o bozza non visibile");
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(draft.y);
+  await page.touchscreen.tap(draft.x + draft.width / 2, draft.y + draft.height * 0.8);
+  await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
+  await expect(notice).toHaveCount(0);
 });
 
 test("il promemoria è temporaneo e il tocco al centro raggiunge la bozza", async ({ page }) => {
@@ -138,6 +196,34 @@ test("il tutorial porta un nuovo reparto nella barra e lascia libero il pulsante
   await expect(target).toBeInViewport({ ratio: 1 });
   await target.tap();
   await expect(page.getByRole("dialog", { name: "Il motore del capitalismo" })).toBeVisible();
+});
+
+test("ruotando il telefono il tutorial lascia libero Partecipa gratis", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.tutorial.skippedSceneIds = state.tutorial.skippedSceneIds.filter(id => id !== "first-event");
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Eventi").tap();
+  await button(page, "Continua").tap();
+  const action = button(page, "Partecipa gratis");
+  const expectActionFree = async () => {
+    await expect.poll(() => action.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const card = document.querySelector(".tutorial-card")!.getBoundingClientRect();
+      const view = element.closest("main")!.getBoundingClientRect();
+      return rect.top >= view.top && rect.bottom <= card.top;
+    })).toBe(true);
+  };
+  await expectActionFree();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expectActionFree();
+  await button(page, "Istruzioni").tap();
+  await expect(page.locator(".tutorial-copy")).toBeVisible();
+  await expectActionFree();
+  await button(page, "Riduci").tap();
+  await expectActionFree();
+  await action.tap();
+  await expect(page.locator('[data-step="wait-free-sparring"]')).toBeVisible();
 });
 
 test("un secondo tocco non interrompe l'evento appena partito", async ({ page }) => {

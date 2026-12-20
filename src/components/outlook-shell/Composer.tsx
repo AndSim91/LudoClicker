@@ -21,6 +21,7 @@ import { WritingFlowMeter } from "./WritingFlowMeter";
 import { CampaignEmailContent } from "./CampaignEmailContent";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 import { PhoneWritingHint } from "./PhoneWritingHint";
+import { usePhoneWriting } from "./usePhoneWriting";
 import { COMPOSER_FONTS, COMPOSER_SIZES, useComposerFont } from "./useComposerFont";
 
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
@@ -83,6 +84,7 @@ export function Composer({
         email: selectActiveEmail(state),
         contact: selectActiveContact(state),
         writingPower: state.player.writingPower,
+        inputs: state.statistics.inputs,
         automaticSending: state.automation.autoSendEmails,
         sending: getSendingEmails(state.emails).length > 0,
         writing,
@@ -95,6 +97,7 @@ export function Composer({
       left.email === right.email &&
       left.contact === right.contact &&
       left.writingPower === right.writingPower &&
+      left.inputs === right.inputs &&
       left.automaticSending === right.automaticSending &&
       left.sending === right.sending &&
       left.writing === right.writing &&
@@ -103,6 +106,10 @@ export function Composer({
   );
   const { email, contact } = selection;
   const { font, changeFont } = useComposerFont();
+  const buildLength = email ? getEmailBuildLength(email) : 0;
+  const { handlers, effects } = usePhoneWriting(phone && email && contact ? {
+    id: email.id, progress: email.revealedCharacters, length: buildLength, inputs: selection.inputs,
+  } : null, onWrite);
   if (!email || !contact) {
     return (
       <main className="empty-composer">
@@ -112,7 +119,6 @@ export function Composer({
       </main>
     );
   }
-  const buildLength = getEmailBuildLength(email);
   const rush = !isPaused && email.status === "writing" && selection.rushRate >= EMAIL_RUSH_PER_MINUTE;
   const plainText = email.presentationLevel < 3 && !rush;
   const displayedRevealedCharacters = Math.floor(email.revealedCharacters);
@@ -175,10 +181,7 @@ export function Composer({
         role="button"
         tabIndex={0}
         aria-label={bodyLabel}
-        // Ogni dito genera un pointerdown. Il click successivo non deve scrivere due volte.
-        onPointerDown={phone && !readyToSend ? (event) => {
-          if (event.button === 0) onWrite();
-        } : undefined}
+        {...(!readyToSend && handlers)}
         onClick={(event) => {
           if (!phone || (!readyToSend && event.detail === 0)) onWrite();
         }}
@@ -200,6 +203,11 @@ export function Composer({
         )}
         {selection.sending && !rush ? <div className="sending-toast"><Icon name="send" /> Invio in corso…</div> : null}
       </div>
+      {phone && (
+        <div className="phone-writing-effects" ref={effects} aria-hidden="true">
+          <span /><span /><span /><span /><span /><span />
+        </div>
+      )}
       {phone && email.status === "writing" && !selection.writing && (
         <PhoneWritingHint key={email.id} progress={email.revealedCharacters} />
       )}

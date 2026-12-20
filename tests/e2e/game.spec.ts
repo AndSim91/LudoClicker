@@ -401,6 +401,16 @@ test("completa il collaudo Gadget con controlli touch accessibili", async ({ pag
   }
 
   const board = minigame.getByLabel("Quattro corsie del collaudo");
+  // Anche lontano dal disco, entrambi i bordi della fascia devono attivare la corsia corretta.
+  const lanesRespond = await laneControls.evaluateAll(buttons => {
+    const strip = buttons[0].parentElement!.getBoundingClientRect();
+    const width = strip.width / buttons.length;
+    return buttons.map((button, lane) => [0.05, 0.95].every(offset => {
+      const target = document.elementFromPoint(strip.x + (lane + offset) * width, strip.y + strip.height / 2);
+      return target?.closest("button") === button;
+    }));
+  });
+  expect(lanesRespond).toEqual([true, true, true, true]);
   const fallingNote = minigame.getByRole("button", { name: /^Nota corsia/ }).first();
   await expect(fallingNote).toBeVisible({ timeout: 4_000 });
   await expect

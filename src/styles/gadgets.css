@@ -636,6 +636,12 @@
   gap: 4px;
   justify-self: center;
   color: white;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.gadget-lane-controls button,
+.gadget-lane-controls button::before {
   background: linear-gradient(
     145deg,
     color-mix(in srgb, var(--gadget-rarity-color) 70%, #314052),
@@ -646,8 +652,6 @@
   box-shadow:
     0 0 0 5px color-mix(in srgb, var(--gadget-rarity-color) 18%, transparent),
     0 9px 20px rgb(0 0 0 / 36%);
-  pointer-events: auto;
-  touch-action: none;
 }
 
 .gadget-lane-controls strong {

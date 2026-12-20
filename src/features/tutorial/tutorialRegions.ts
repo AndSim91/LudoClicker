@@ -57,7 +57,7 @@ export const REGION_SELECTORS: Record<TutorialRegionId, string> = {
 
 export type TutorialTreatment = "focus" | "muted" | "hidden";
 
-export function scrollToTutorialRegion(region: TutorialRegionId, card: HTMLElement | null): boolean {
+export function scrollToTutorialRegion(region: TutorialRegionId, card: HTMLElement | null, phone: boolean): boolean {
   const target = document.querySelector<HTMLElement>(REGION_SELECTORS[region]);
   if (!target) return false;
   const main = target.closest<HTMLElement>("main");
@@ -76,6 +76,14 @@ export function scrollToTutorialRegion(region: TutorialRegionId, card: HTMLEleme
       ? (bounds.top + hint.top) / 2
       : (hint.bottom + bounds.bottom) / 2;
     targetTop = center - rect.height / 2;
+  } else if (phone && card) {
+    // Conserva il titolo dell'evento se c'è spazio. Altrimenti fai emergere
+    // il comando evidenziato da sotto la scheda, lasciando visibile la cornice.
+    const action = target.querySelector<HTMLButtonElement>('button[data-tutorial-treatment="focus"]');
+    if (action) {
+      const bottom = action.getBoundingClientRect().bottom - rect.top;
+      targetTop = Math.min(bounds.top, card.getBoundingClientRect().top - 14 - bottom);
+    }
   }
   main.scrollTo({ top: main.scrollTop + rect.top - targetTop, left: main.scrollLeft, behavior: "auto" });
   return true;

@@ -3,8 +3,11 @@ import { ACHIEVEMENT_TOTAL, describeAchievementGoal, describeAchievementKey } fr
 import { useGameSelector } from "../../game/GameStateContext";
 import type { AchievementKey, GameState } from "../../game/types";
 import { KeywordText } from "../../components/common/KeywordText";
+import { Icon } from "../../components/common/Icon";
+import { usePhone } from "../../shared/usePhone";
 
 const TOAST_LIFETIME_MS = 5_000;
+const PHONE_TOAST_LIFETIME_MS = 2_500;
 
 interface ToastContent {
   id: number;
@@ -47,6 +50,7 @@ function describeBatch(added: readonly AchievementKey[], total: number, id: numb
  */
 export function AchievementToast({ state: stateOverride, onOpen }: { state?: GameState; onOpen?: () => void }) {
   const achievements = useGameSelector(selectAchievements, stateOverride);
+  const phone = usePhone();
   const knownRef = useRef(new Set(achievements));
   const nextIdRef = useRef(0);
   const [toast, setToast] = useState<ToastContent | null>(null);
@@ -61,11 +65,23 @@ export function AchievementToast({ state: stateOverride, onOpen }: { state?: Gam
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), TOAST_LIFETIME_MS);
+    const timer = window.setTimeout(() => setToast(null), phone ? PHONE_TOAST_LIFETIME_MS : TOAST_LIFETIME_MS);
     return () => window.clearTimeout(timer);
-  }, [toast]);
+  }, [toast, phone]);
 
   if (!toast) return null;
+  if (phone) {
+    return (
+      <div key={toast.id} className="phone-achievement" role="status">
+        <Icon name="trophy" />
+        <div>
+          <small>{toast.label}</small>
+          <strong>{toast.title}</strong>
+          <span className="sr-only">{toast.detail}</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div key={toast.id} className={`achievement-toast is-${toast.tier}`} role="status">
       <button

@@ -1,5 +1,6 @@
 import { usePhone } from "../../shared/usePhone";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useMediaQuery } from "../../shared/useMediaQuery";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   resolveTutorialBody,
   resolveTutorialRegions,
@@ -41,6 +42,11 @@ export function TutorialLayer({
   const focusRegions = resolveTutorialRegions(step.focusRegions, context);
   const hiddenRegions = resolveTutorialRegions(step.hiddenRegions, context);
   const phone = usePhone();
+  const shortScreen = useMediaQuery("(max-height: 480px)");
+  const [expandedStep, setExpandedStep] = useState<string | null>(null);
+  const scrollRegion = step.scrollToRegion;
+  const compact = phone && shortScreen && step.kind === "objective" && !!scrollRegion && !isReviewing;
+  const expanded = expandedStep === step.id;
   const body = resolveTutorialBody(step.body, context, phone)
     .map(line => phone ? line.replaceAll("a sinistra", "in basso") : line);
   const voice = getStepVoice(scene, stepIndex);
@@ -55,10 +61,10 @@ export function TutorialLayer({
       ? hiddenRegionKey.split(",") as TutorialRegionId[]
       : [];
     // A lazy view can mount after its step. Scroll once, as soon as the target exists.
-    let pendingScroll = step.scrollToRegion;
+    let pendingScroll = scrollRegion;
     const apply = () => {
       const restore = applyTutorialTreatments(focused, hidden);
-      if (pendingScroll && scrollToTutorialRegion(pendingScroll, cardRef.current)) {
+      if (pendingScroll && scrollToTutorialRegion(pendingScroll, cardRef.current, phone)) {
         pendingScroll = undefined;
       }
       return restore;
@@ -75,12 +81,23 @@ export function TutorialLayer({
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    // Ricalcola lo spazio libero alla rotazione o all'apertura delle istruzioni.
+    // Lo scorrimento manuale, invece, non deve riportare il giocatore al pulsante.
+    const card = cardRef.current;
+    let resize: ResizeObserver | undefined;
+    if (phone && scrollRegion && card && typeof ResizeObserver !== "undefined") {
+      resize = new ResizeObserver(() => scrollToTutorialRegion(scrollRegion, card, phone));
+      resize.observe(card);
+      if (card.parentElement) resize.observe(card.parentElement);
+    }
+
     return () => {
       isObserving = false;
+      resize?.disconnect();
       observer.disconnect();
       restoreTreatments();
     };
-  }, [focusRegionKey, hiddenRegionKey, step.scrollToRegion]);
+  }, [focusRegionKey, hiddenRegionKey, scrollRegion, phone]);
 
   useEffect(() => {
     if (step.kind === "dialog") continueButtonRef.current?.focus();
@@ -107,6 +124,7 @@ export function TutorialLayer({
         ref={cardRef}
         className="tutorial-card"
         data-voice={voice.id}
+        data-compact={compact || undefined}
         role={step.kind === "dialog" ? "dialog" : "status"}
         aria-modal={step.kind === "dialog" && !step.opensEquipment ? "true" : undefined}
         aria-labelledby={step.title ? "tutorial-step-title" : undefined}
@@ -132,7 +150,7 @@ export function TutorialLayer({
           </span>
         </header>
         {step.title ? <h2 id="tutorial-step-title">{step.title}</h2> : null}
-        <div id="tutorial-step-copy" className="tutorial-copy">
+        <div id="tutorial-step-copy" className="tutorial-copy" hidden={compact && !expanded}>
           {body.map((paragraph) => <p key={paragraph}><KeywordText text={paragraph} /></p>)}
         </div>
         {step.formLogos ? (
@@ -169,6 +187,11 @@ export function TutorialLayer({
               onClick={onContinue}
             >
               Continua
+            </button>
+          ) : compact ? (
+            <button type="button" className="tutorial-back" aria-controls="tutorial-step-copy"
+              aria-expanded={expanded} onClick={() => setExpandedStep(expanded ? null : step.id)}>
+              {expanded ? "Riduci" : "Istruzioni"}
             </button>
           ) : (
             <div className="tutorial-waiting" aria-live="polite">
