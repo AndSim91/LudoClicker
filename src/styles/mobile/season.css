@@ -1,0 +1,64 @@
+/* Un unico scorrimento verticale, incluso il riepilogo di fine anno. */
+.tournaments-view .tournament-overview { gap: 10px; }
+.tournaments-view .season-path { padding: 6px 0; }
+.tournaments-view .season-path > h2 { font: 600 24px var(--phone-display); }
+.tournaments-view .season-path .season-stages { gap: 0; }
+.tournaments-view .season-stages .season-stage {
+  min-height: 60px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.tournaments-view .season-stage .stage-status { font-size: 14px; }
+.tournaments-view .season-detail .season-fixture { padding: 10px 12px; }
+.tournaments-view .results-context { gap: 8px; padding: 4px 0; }
+.tournaments-view .results-context .results-watch-final { min-height: 44px; }
+.tournaments-view .results-workspace :is(.group-stage, .knockout-stage) { padding: 9px; }
+.tournaments-view .results-workspace .group-table :is(td,th) { padding: 6px 4px; }
+.final-duel-layer .final-duel { padding: 9px 10px; gap: 8px; }
+.final-duel .fd-main { gap: 8px; }
+.final-duel .fd-board { padding: 8px; }
+.final-duel .fd-phone-rows { gap: 2px; font-variant-numeric: tabular-nums; }
+.final-duel .fd-phone .fd-phone-row { min-height: 27px; padding-block: 3px; }
+.final-duel .fd-phone .fd-phone-name { font-size: 14px; }
+.tournaments-view .open-tournament-tabs .open-tournament-tab { padding: 6px; min-height: 48px; }
+:root[data-theme="dark"] .tournaments-view .open-tournament-tabs .open-tab-crest { display: none; }
+:root[data-theme="dark"] .tournaments-view .reptile-hero-art { display: none; }
+:root[data-theme="dark"] .tournaments-view .reptile-hero-copy { grid-area: 1 / 1; width: 100%; padding: 10px 12px; }
+:root[data-theme="dark"] .tournaments-view .reptile-hero h2 { font-size: 24px; }
+:root[data-theme="dark"] .tournaments-view .reptile-hero-stats { padding: 8px; }
+.tournaments-view .reptile-page .reptile-panel { padding: 10px; gap: 8px; }
+.tournaments-view .reptile-panel .reptile-check { padding: 8px; }
+.tournaments-view .reptile-panel .reptile-staff-actions button { min-height: 44px; }
+:root[data-theme="dark"] .tournaments-view .chronicles-lobby .chronicles-banner { min-height: 0; }
+:root[data-theme="dark"] .tournaments-view .chronicles-lobby .chronicles-gate { display: none; }
+:root[data-theme="dark"] .tournaments-view .chronicles-lobby .chronicles-banner > div { width: 100%; padding: 12px; align-items: flex-start; text-align: left; }
+.tournaments-view .chronicles-selection .chronicles-selected { padding: 8px; }
+
+.tournaments-view .pier-lobby .chronicles-banner { padding-block: 8px; }
+.tournaments-view .pier-lobby .chronicles-selection { padding: 8px; gap: 8px; }
+.tournaments-view .pier-lobby .chronicles-roster-list { gap: 4px; }
+
+.annual-window .annual-page { scroll-padding-block: 10px 68px; }
+.annual-window .annual-top .annual-title h1 { font-size: 22px; }
+.annual-window .annual-top .annual-title > span { display: none; }
+.annual-window .annual-pagella { gap: 8px; }
+.annual-window .annual-pagella .review-grades details > .review-row {
+  padding: 8px;
+  gap: 4px 8px;
+  min-height: 54px;
+  align-items: center;
+}
+.annual-window .review-row .review-values { font-size: 14px; }
+.annual-window .review-grades:not(.has-previous) summary .review-values small { display: none; }
+.annual-window .review-votes .review-vote { font-size: 20px; }
+.annual-window .annual-plan {
+  grid-template-areas: "funds" "sis" "swords" "up" "market";
+  gap: 8px;
+}
+.annual-window .annual-cell > .annual-fit { padding: 10px; }
+.annual-window .annual-cell .annual-funds { padding: 0; gap: 8px; }
+.annual-window .annual-cell .annual-funds b { font-size: clamp(16px,5vw,22px); }
+.annual-window .annual-cell .annual-sis { gap: 8px; }
+.annual-window .annual-plan .annual-up-node { padding: 6px; border-radius: 5px; }
+.annual-window .annual-nav .next { min-height: 46px; }

@@ -218,9 +218,10 @@ export function Composer({
         {/* Decorative: the exact count stays in the text on the right. */}
         <span className="composer-progress" aria-hidden="true" style={{ width: `${progressPercent}%` }} />
         <label className="composer-auto-send-toggle" title="Spedisce l’email appena la bozza è completa. La scrittura è separata.">
-          <span>Invio automatico</span>
+          <span>{phone ? "Invio auto" : "Invio automatico"}</span>
           <input
             type="checkbox"
+            aria-label="Invio automatico"
             checked={selection.automaticSending}
             onChange={(event) => onAutomaticSendingChange(event.currentTarget.checked)}
           />
@@ -232,7 +233,7 @@ export function Composer({
             <Icon name="send" /> Invia
           </button>
         ) : (
-          <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri{!phone && ` · ${displayedWritingPower} per input`}</span>
+          <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength}{!phone && ` caratteri · ${displayedWritingPower} per input`}</span>
         )}
       </div>
     </main>

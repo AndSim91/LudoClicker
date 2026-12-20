@@ -1,3 +1,4 @@
+import { usePhone } from "../../shared/usePhone";
 import { useMemo, useState } from "react";
 import {
   ACHIEVEMENT_CATEGORIES,
@@ -93,6 +94,7 @@ function Medal({ tier, glyph, large = false }: { tier: MedalTier; glyph: string;
 }
 
 export function AchievementsSection({ state }: { state: GameState }) {
+  const phone = usePhone();
   const [filter, setFilter] = useState<Filter>("Tutti");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const cards = useMemo(() => buildCards(state), [state]);
@@ -120,7 +122,14 @@ export function AchievementsSection({ state }: { state: GameState }) {
           <div><Medal tier="bronze" glyph="" /><span>Bronzo</span><strong>{counts.bronze}</strong></div>
           <div><span>Completamento</span><strong className="achievements-completion">{completion}%</strong></div>
         </div>
-        <div className="achievements-filters" role="group" aria-label="Categorie">
+        {phone ? (
+          <label className="phone-achievement-filter">
+            Categoria
+            <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
+              {["Tutti", ...ACHIEVEMENT_CATEGORIES].map(category => <option key={category}>{category}</option>)}
+            </select>
+          </label>
+        ) : <div className="achievements-filters" role="group" aria-label="Categorie">
           {(["Tutti", ...ACHIEVEMENT_CATEGORIES] as Filter[]).map((category) => (
             <button
               key={category}
@@ -132,7 +141,7 @@ export function AchievementsSection({ state }: { state: GameState }) {
               {category}
             </button>
           ))}
-        </div>
+        </div>}
         <ul className="achievements-grid">
           {visible.map((card) => (
             <li key={card.id}>

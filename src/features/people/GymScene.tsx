@@ -143,7 +143,7 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
   return { turns, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
 }
 
-export function GymScene({ state: stateOverride }: { state?: GameState }) {
+export function GymScene({ state: stateOverride, compact }: { state?: GameState; compact?: boolean }) {
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
@@ -240,10 +240,15 @@ export function GymScene({ state: stateOverride }: { state?: GameState }) {
           Scorri
         </small>
         <span>
-          {next
+          {next && compact
+            ? `${formatStat(activeMembers)} iscritti su ${formatStat(next.threshold)}`
+            : next
             ? `Prossimo traguardo a ${formatStat(next.threshold)} iscritti`
             : "Massimo livello raggiunto"}
         </span>
+        {compact && next && (
+          <progress aria-label="Verso il prossimo traguardo" value={activeMembers} max={next.threshold} />
+        )}
       </figcaption>
     </figure>
   );

@@ -264,7 +264,7 @@ const GadgetProductCard = memo(function GadgetProductCard({
             disabled={slotBusy || !canAffordProject}
             onClick={() => onStartProject(productId)}
           >
-            Avvia progetto · {formatCurrency(definition.projectCost)}
+            <span className="gadget-start-label">Avvia progetto · </span>{formatCurrency(definition.projectCost)}
           </button>
         ) : minigame?.status === "ready" ? (
           <>

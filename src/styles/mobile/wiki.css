@@ -1,0 +1,75 @@
+/* Indici senza intestazioni ripetute, schede di lettura a tutta larghezza. */
+:root[data-theme] .ludowiki-view .ludodex-catalog { display: flex; flex-direction: column; gap: 9px; }
+.ludodex-catalog .ludowiki-search { order: -1; }
+.ludodex-catalog .ludodex-progress-copy { font-size: 14px; }
+:root[data-theme] .ludowiki-view .ludodex-row { min-height: 62px; padding: 7px 4px; gap: 10px; border-radius: 0; }
+.ludowiki-view .ludodex-row .ludodex-mark { width: 40px; height: 40px; }
+:root .ludowiki-view .ludodex-dossier-identity { gap: 10px; padding: 4px 0; }
+.ludowiki-view .ludodex-dossier-identity .ludodex-mark { width: 64px; height: 64px; }
+.ludowiki-view .ludodex-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+.ludowiki-view .ludodex-stats > div { padding: 8px; }
+.ludowiki-view .ludodex-acquisition-info { padding: 8px; }
+.ludowiki-view .scene-replay { min-height: 44px; }
+:root[data-theme] .ludowiki-view .scenes-grid { display: flex; flex-direction: column; gap: 0; }
+:root[data-theme] .ludowiki-view .scene-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ludowiki-view .scenes-grid .scene-card.is-locked { order: 1; }
+.ludowiki-view .scenes-grid .scene-art { flex: 0 0 26%; aspect-ratio: 16/10; height: auto; min-height: 0; border-radius: 6px; }
+.ludowiki-view .scene-art span { font-size: 17px; }
+.ludowiki-view .scenes-grid .scene-copy {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  gap: 3px 6px;
+  overflow-wrap: anywhere;
+}
+.ludowiki-view .scene-copy .scene-replay { grid-area: 1 / 2 / span 2; padding-inline: 7px; width: auto; }
+.ludowiki-view .scene-copy select { grid-column: 1 / -1; min-height: 44px; font-size: 16px; }
+:root .ludowiki-view .achievements-summary { display: flex; gap: 0; padding: 6px 0; }
+:root .ludowiki-view .achievements-summary > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 3px;
+  background: none;
+  border: 0;
+  min-width: 0;
+  padding: 2px 4px;
+  text-align: center;
+}
+:root .ludowiki-view .achievements-summary > div:first-child { flex: 1.6; }
+:root .ludowiki-view .achievements-summary > div:last-child { flex: 1.9; }
+.ludowiki-view .achievements-summary svg { display: none; }
+.ludowiki-view .achievements-summary strong { font: 600 20px var(--phone-display); color: var(--accent-ink); }
+.ludowiki-view .achievements-summary span { font: 600 13px var(--phone-display); overflow-wrap: anywhere; }
+.phone-achievement-filter { display: flex; align-items: center; gap: 10px; }
+.phone-achievement-filter select { flex: 1; font-size: 16px; color: var(--ink); background: var(--surface); padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; }
+.ludowiki-view .achievements-grid { grid-template-columns: 1fr; gap: 0; }
+:root[data-theme] .ludowiki-view .achievement-tile {
+  min-height: 0;
+  padding: 9px 6px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.ludowiki-view .achievement-tile:not([aria-pressed=true]) { background: transparent; }
+.ludowiki-view .ludowiki-chapters button { font-size: 16px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.ludowiki-view .ludowiki-chapters button small { font-size: 14px; }
+:root .ludowiki-view .ludowiki-article { display: flex; flex-direction: column; gap: 14px; font-size: 16px; line-height: 1.42; }
+.ludowiki-view .ludowiki-article > header { order: -2; }
+.ludowiki-view .ludowiki-numbers { order: -1; }
+.ludowiki-view .ludowiki-diagram { margin: 0; padding-block: 10px; }

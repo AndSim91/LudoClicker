@@ -15,10 +15,10 @@ export function PhoneMission({ state: override, onOpenDay, onCompose, onOpenEven
     <section className="phone-mission">
       <ShortGoalCard state={override} />
       <div>
+        <button type="button" onClick={onOpenDay}>La mia giornata</button>
         {state.shortGoal.definitionId === "complete-event"
           ? <button type="button" onClick={() => onOpenEvents("events")}>Scegli evento</button>
           : <button type="button" onClick={onCompose}>Scrivi invito</button>}
-        <button type="button" onClick={onOpenDay}>La mia giornata</button>
       </div>
     </section>
   );

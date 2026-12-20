@@ -1,6 +1,7 @@
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { useMemo } from "react";
 import { Icon } from "../../components/common/Icon";
+import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
 import { getGroupedMemberCount } from "../../game/memberGroups";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type {
@@ -103,7 +104,9 @@ export function PeopleView({
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
   const current = page === "training" && !showAggregateCollaborators ? "gym" : page;
-  const total = (members.length + getGroupedMemberCount(state)).toLocaleString("it-IT");
+  const enrolled = members.length + getGroupedMemberCount(state);
+  const total = enrolled.toLocaleString("it-IT");
+  const nextStage = GYM_STAGES[getGymStageIndex(enrolled) + 1];
   const availableCollaborators = state.collaborators.filter(
     (collaborator) => collaborator.assignment === null,
   ).length;
@@ -134,7 +137,6 @@ export function PeopleView({
           <path d="M42 96 C151 70 232 111 342 72 C410 48 468 41 520 35" />
         </svg>
       </header>}
-      {(!current || current === "gym") && <GymScene state={stateOverride} />}
       {current === "gym" && onPageChange && (
         <div className="school-shortcuts">
           <button type="button" onClick={() => onPageChange("members")}><strong>{total}</strong> Iscritti attivi</button>
@@ -143,10 +145,14 @@ export function PeopleView({
               <strong>{availableCollaborators}/{state.collaborators.length}</strong> Collaboratori liberi
             </button>
           )}
+          {nextStage && !showAggregateCollaborators && (
+            <span><strong>{nextStage.threshold.toLocaleString("it-IT")}</strong> Traguardo</span>
+          )}
           {showAggregateCollaborators && onOpenAnnualReport &&
             <button type="button" onClick={onOpenAnnualReport}>Report annuale</button>}
         </div>
       )}
+      {(!current || current === "gym") && <GymScene state={stateOverride} compact={current === "gym"} />}
       {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
         <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
       )}

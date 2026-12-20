@@ -48,6 +48,7 @@ export function PhoneRail({ items, view, highlight, renderItem }: {
           {open && <>
             <div className="phone-dimmer" onClick={close} />
             <div className="phone-more" role="group" aria-label="Altre sezioni">
+              <h2>Altre sezioni</h2>
               {more.map(item => renderItem(item, () => setOpen(false)))}
             </div>
           </>}

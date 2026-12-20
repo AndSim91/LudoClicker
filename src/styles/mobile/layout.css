@@ -1,0 +1,81 @@
+/* Palette e ritmo della vista compatta. La modalità Outlook mantiene i suoi colori. */
+:root[data-theme] .workspace > .overview-view:not(.admin-view),
+:root[data-theme] .workspace > :is(.composer, .message-list, .message-detail, .events-view) {
+  background: var(--phone-bg);
+}
+:root[data-theme] .workspace > .overview-view:not(.admin-view,.events-view) { padding: 8px 12px 16px; gap: 12px; }
+:root[data-theme] .workspace > .overview-view:not(.admin-view) > header {
+  padding: 0 2px;
+  min-height: 0;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+}
+:root[data-theme] .workspace > .overview-view:not(.admin-view) > header h1 {
+  font: 600 26px/1.12 var(--phone-display);
+  margin: 0;
+}
+:root[data-theme] .workspace :is(.settings-view, .ludowiki-view, .gadget-view) > header > :is(svg,.icon),
+.workspace :is(.settings-view, .ludowiki-view, .gadget-view) > header > div > p,
+:root[data-theme] .workspace .tournaments-view > header > :is(svg,.icon) { display: none; }
+:root[data-theme] .workspace .people-view > .school-tabs,
+:root[data-theme] .workspace .ludowiki-tabs {
+  background: var(--phone-bar);
+  top: -8px;
+  margin: -8px -12px 0;
+  width: auto;
+  align-self: stretch;
+  border-radius: 0;
+}
+:root[data-theme] .workspace .ludowiki-view > header { display: none; }
+:root[data-theme] .workspace :is(.upgrade-nav, .phone-upgrade-tabs, .ludowiki-tabs, .tournament-tabs) {
+  display: flex;
+  padding: 0;
+  border-radius: 0;
+  gap: 3px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--phone-bar);
+}
+:root[data-theme] .workspace :is(.upgrade-nav, .phone-upgrade-tabs, .ludowiki-tabs, .tournament-tabs) button {
+  flex: 1 0 auto;
+  border: 0;
+  min-height: 44px;
+  padding: 2px 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-muted);
+  font: 600 clamp(14px,4vw,16px)/1.1 var(--phone-display);
+  border-radius: 0;
+}
+:root[data-theme] .workspace :is(.upgrade-nav, .phone-upgrade-tabs, .ludowiki-tabs, .tournament-tabs)
+  button:is([aria-pressed=true],[aria-selected=true],.active,.is-active) {
+  color: var(--accent-ink);
+  box-shadow: inset 0 -2px;
+}
+:root .application-shell .title-bar .title-equipment > .title-equipment-popover {
+  position: fixed;
+  inset: var(--phone-top) auto auto max(8px,env(safe-area-inset-left));
+  width: min(390px,100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height: calc(100dvh - var(--phone-top) - env(safe-area-inset-bottom) - 8px);
+  overflow-y: auto;
+}
+.title-equipment .equipment-quick-card { padding: 12px; gap: 10px; }
+.title-equipment .equipment-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.title-equipment .equipment-quick-actions button { min-height: 44px; }
+.phone-summary > dl { display: flex; padding: 9px 0; gap: 0; }
+.phone-summary > dl > div { flex: 1; text-align: center; flex-direction: column-reverse; gap: 4px; padding: 0 4px; }
+.phone-summary > dl > div + div { border-left: 1px solid var(--line); }
+.phone-summary > dl dd { font: 600 21px var(--phone-display); color: var(--accent-ink); overflow-wrap: anywhere; }
+.phone-summary > dl dt { font: 600 14px/1.15 var(--phone-display); }
+:root .workspace .day-panel { background: var(--phone-bar); padding-inline: 14px; }
+.day-panel .appointment-entry { margin: 0; border-bottom: 1px solid var(--line); }
+:root[data-theme] .day-panel .appointment-entry .appointment { margin: 0; padding: 10px 6px; border-radius: 0; box-shadow: none; }
+:root .day-panel .phone-day-write { position: sticky; bottom: 0; background: var(--surface-muted); }
+.funds-sheet .funds-totals { padding: 8px 0; gap: 6px; }
+.funds-sheet .funds-filters button { min-height: 44px; }
+.funds-sheet ul li { padding: 9px 0; font-size: 15px; }
+.funds-sheet .funds-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) {
+  :root[data-theme] .workspace .ludowiki-tabs button { font-size: 13px; padding-inline: 3px; }
+}

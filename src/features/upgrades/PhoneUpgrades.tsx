@@ -62,9 +62,9 @@ function UpgradeRow({ item, state, onBuy, onSelect }: Actions & { item: UpgradeD
         aria-label={mystery ? "Percorso segreto · Indizio" : `${item.title} · Dettagli · livello ${level} di ${item.maxLevel} · ${benefit}`}>
         <span key={spark.id} className="phone-upgrade-icon" style={spark.style}><SymbolIcon /></span>
         <span>
-          <small>{getCategoryTitle(item.category)}{!mystery && ` · ${level}/${item.maxLevel}`}
-            {!mystery && isPermanentUpgrade(item.id) && " · Fisso"}</small>
-          <strong>{mystery ? "???" : item.title}</strong>
+          <strong>{mystery ? "???" : item.title}{" "}
+            {!mystery && <small>{level}/{item.maxLevel}{isPermanentUpgrade(item.id) && " · Fisso"}</small>}
+          </strong>
           <span><KeywordText text={benefit ?? ""} /></span>
         </span>
       </button>
@@ -131,7 +131,12 @@ function AvailableUpgrades({ affordable, ...props }: Actions & {
   const [rows, setRows] = useState(affordable);
   const added = affordable.filter(item => !rows.includes(item));
   if (added.length) setRows([...rows, ...added]);
-  return rows.map(item => <UpgradeRow key={item.id} {...props} item={item} />);
+  return rows.map((item, index) => (
+    <div key={item.id}>
+      {rows[index - 1]?.category !== item.category && <h3>{getCategoryTitle(item.category)}</h3>}
+      <UpgradeRow {...props} item={item} />
+    </div>
+  ));
 }
 
 function NextUpgrades({ available, ...props }: Actions & { available: UpgradeDefinition[] }) {
@@ -179,10 +184,11 @@ export function PhoneUpgrades({ buyAll, benefits, ...props }: Actions & { buyAll
       </button>
       <button type="button" aria-pressed={showAll} onClick={() => setShowAll(true)}>Tutti i rami</button>
     </div>
-    <div className="phone-upgrade-tools">{benefits}{buyAll}</div>
+    <div className="phone-upgrade-tools">{benefits}</div>
     {showAll ? <UpgradeBranches {...props} />
       : affordable.length ? <AvailableUpgrades {...props} affordable={affordable} />
         : <NextUpgrades {...props} available={available} />}
+    <div className="phone-upgrade-bulk">{buyAll}</div>
     <PurchaseNotice state={state} available={available} />
   </section>;
 }

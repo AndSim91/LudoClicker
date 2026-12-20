@@ -9,6 +9,14 @@ import { isAdminMode } from "../../app/adminMode";
 
 export type { AppView } from "./appRailItems";
 
+const phoneDescriptions: Partial<Record<AppView, string>> = {
+  tournaments: "Stagione e risultati",
+  gadget: "Laboratorio e catalogo",
+  network: "Scuole e Reputazione",
+  ludowiki: "Manuale, scene e traguardi",
+  settings: "Profilo e partita",
+};
+
 export function AppRail({
   view,
   highlight,
@@ -36,6 +44,7 @@ export function AppRail({
       key={item.id}
       type="button"
       className={view === item.id ? "rail-item active" : "rail-item"}
+      aria-label={phone ? item.label : undefined}
       data-view={item.id}
       data-tutorial-region={item.tutorialRegion}
       data-tutorial-target={item.tutorialRegion ? "true" : undefined}
@@ -43,7 +52,9 @@ export function AppRail({
       aria-current={view === item.id ? "page" : undefined}
     >
       <Icon name={item.icon} />
-      <span>{item.label}</span>
+      <span>{item.label}{phone && phoneDescriptions[item.id] && (
+        <small aria-hidden="true">{phoneDescriptions[item.id]}</small>
+      )}</span>
     </button>
   );
   return (

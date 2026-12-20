@@ -64,16 +64,21 @@ export function MemberCard({
         {favoriteButton}
         {showDetails && cancelButton}
       </header>
-      <div className="member-card-path">
+      {phone && !expanded ? (
+        <div className="member-meta">
+          <span className="member-card-path">{path}</span>
+          {memberStatus}
+        </div>
+      ) : <div className="member-card-path">
         <strong className={`member-rarity rarity-name ${rarityClass}`}>
           {getPresentedRarityLabel(contact.rarity, secret)}
         </strong>
         {pathMap && showDetails ? null : <span>{path}</span>}
-      </div>
-      {phone && memberStatus}
+      </div>}
+      {phone && expanded && memberStatus}
       {phone && <button type="button" className="member-expand" aria-expanded={expanded}
         aria-label={`Dettagli e corsi di ${name}`} onClick={() => setExpanded(!expanded)}>
-        {expanded ? "Riduci scheda −" : "Dettagli e corsi +"}
+        {expanded ? "Riduci scheda −" : <span className="sr-only">Dettagli e corsi</span>}
       </button>}
       {showDetails && (pathMap ? (
         <FormPathMap

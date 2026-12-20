@@ -1,3 +1,4 @@
+import { Wallet } from "lucide-react";
 import { usePhone } from "../../shared/usePhone";
 import { PhoneSummary } from "./PhoneSummary";
 import { usePhoneBack } from "../../shared/usePhoneBack";
@@ -234,7 +235,7 @@ export function TitleBar({
           title="Apri lo storico delle entrate e delle uscite"
           onClick={() => setFundsOpen(true)}
         >
-          <small>Fondi</small>
+          {phone ? <Wallet aria-hidden="true" size={18} /> : <small>Fondi</small>}
           <RollingBalance euros={euros} />
         </button>
         {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}

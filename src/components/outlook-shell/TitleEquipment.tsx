@@ -1,3 +1,5 @@
+import { Sword } from "lucide-react";
+import { usePhone } from "../../shared/usePhone";
 import { useEffect, useRef } from "react";
 
 import { EquipmentDetailPanel } from "../equipment/EquipmentDetailPanel";
@@ -26,6 +28,7 @@ export function TitleEquipment({
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const phone = usePhone();
   const setIsOpen = onOpenChange;
   const rootRef = useRef<HTMLDivElement>(null);
   const availableSwords = getAvailableSwords(equipment);
@@ -71,7 +74,7 @@ export function TitleEquipment({
         title={`Spade disponibili: ${availableSwords} su ${equipment.totalSwords}${reservedLabel}`}
         onClick={toggle}
       >
-        <small>Spade</small>
+        {phone ? <Sword size={18} aria-hidden="true" /> : <small>Spade</small>}
         <strong>{formatExactNumber(availableSwords)}</strong>
         <span>su {formatExactNumber(equipment.totalSwords)}</span>
       </button>
