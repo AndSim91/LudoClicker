@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { usePhone } from "../../shared/usePhone";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import type { Collaborator, Contact, FormId } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
@@ -41,9 +42,15 @@ export function MemberCard({
   /** Modalità Onde draws the whole curriculum instead of the learned logos. */
   pathMap?: boolean;
 }) {
+  const phone = usePhone();
+  const [expanded, setExpanded] = useState(false);
+  const showDetails = !phone || expanded;
   const secret = Boolean(contact.secretLegendaryId);
   const rarityClass = getRarityClassName(contact.rarity, secret);
   const name = `${contact.firstName} ${contact.lastName}`;
+  const memberStatus = (
+    <p className="member-card-status">{permanence ? <MemberPermanenceLabel permanence={permanence} /> : status}</p>
+  );
   return (
     <article className={`member-card ${rarityClass}`} aria-label={name}>
       <header>
@@ -52,18 +59,23 @@ export function MemberCard({
         </span>}
         <span className="member-card-identity">
           <PersonName displayName={name} rarity={contact.rarity} secretLegendary={secret} />
-          <span className={`member-email rarity-address ${rarityClass}`}>{contact.email}</span>
+          {showDetails && <span className={`member-email rarity-address ${rarityClass}`}>{contact.email}</span>}
         </span>
         {favoriteButton}
-        {cancelButton}
+        {showDetails && cancelButton}
       </header>
       <div className="member-card-path">
         <strong className={`member-rarity rarity-name ${rarityClass}`}>
           {getPresentedRarityLabel(contact.rarity, secret)}
         </strong>
-        {pathMap ? null : <span>{path}</span>}
+        {pathMap && showDetails ? null : <span>{path}</span>}
       </div>
-      {pathMap ? (
+      {phone && memberStatus}
+      {phone && <button type="button" className="member-expand" aria-expanded={expanded}
+        aria-label={`Dettagli e corsi di ${name}`} onClick={() => setExpanded(!expanded)}>
+        {expanded ? "Riduci scheda −" : "Dettagli e corsi +"}
+      </button>}
+      {showDetails && (pathMap ? (
         <FormPathMap
           forms={forms}
           instructorForms={collaborator?.instructorForms}
@@ -78,8 +90,8 @@ export function MemberCard({
           eLearningForms={collaborator?.eLearningInstructorForms}
           showLabels={false}
         />
-      )}
-      <dl className="member-card-stats">
+      ))}
+      {showDetails && <dl className="member-card-stats">
         <div>
           <dt>Arena</dt>
           <dd>{preparation ? <OfficialStatValue value={preparation.arena} /> : <span title={hiddenStatsHint}>???</span>}</dd>
@@ -88,9 +100,9 @@ export function MemberCard({
           <dt>Stile</dt>
           <dd>{preparation ? <OfficialStatValue value={preparation.style} /> : <span title={hiddenStatsHint}>???</span>}</dd>
         </div>
-      </dl>
-      <p className="member-card-status">{permanence ? <MemberPermanenceLabel permanence={permanence} /> : status}</p>
-      <div className="member-card-training">{training}</div>
+      </dl>}
+      {!phone && memberStatus}
+      {showDetails && <div className="member-card-training">{training}</div>}
     </article>
   );
 }

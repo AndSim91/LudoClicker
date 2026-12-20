@@ -57,6 +57,7 @@ import { exportGame, resetGame, saveGame } from "../game/save";
 import type { ReputationSpending } from "../game/reputation";
 import {
   selectAvailableContacts,
+  selectActiveEmail,
   selectContactsAwaitingEmail,
   selectSentEmails,
 } from "../game/selectors";
@@ -502,6 +503,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     // Let the draft mount before returning keyboard input to it.
     requestAnimationFrame(() => composerBody.current?.focus({ preventScroll: true }));
   }, []);
+  const writeFromDay = useCallback(() => {
+    closeDayPanel();
+    openComposer();
+  }, [closeDayPanel, openComposer]);
   const selectMessage = useCallback((messageId: string | null, options?: { keepListOpen: boolean }) => {
     if (messageId === null && !options?.keepListOpen) return openComposer();
     if (!options?.keepListOpen) setShowMailList(false);
@@ -900,7 +905,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
                   </main>
                 )
               ) : selectedMessage ? (
-                <MessageDetail message={selectedMessage} schoolName={state.school.name} />
+                <MessageDetail message={selectedMessage} schoolName={state.school.name} onOpenArea={changeView} />
               ) : (
                 <StableComposer
                   isPaused={isPaused}
@@ -1031,6 +1036,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           <StableDayPanel
             onWatchFinal={watchFinal}
             open={dayPanelShown}
+            onWrite={phone && dayPanelShown && !tutorial.activeScene && selectActiveEmail(state) ? writeFromDay : undefined}
             onClose={closeDayPanel}
           />
           {/* G4: avvisi only while the giornata is closed and nothing covers the game. */}

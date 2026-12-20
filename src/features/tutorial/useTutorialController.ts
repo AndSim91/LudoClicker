@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  FIRST_COLLABORATOR_TUTORIAL_SCENE_ID,
   TUTORIAL_SCENES,
   type TutorialRuntimeContext,
   type TutorialSceneId,
 } from "../../content/tutorialScenes";
 import type { GameAction, GameState } from "../../game/types";
+import { usePhone } from "../../shared/usePhone";
 
 interface TutorialStepProgress {
   gameCreatedAt: number;
@@ -42,9 +44,13 @@ export function useTutorialController({
     () => ({ state, activeView, equipmentOpen, reptileOpen }),
     [activeView, equipmentOpen, reptileOpen, state],
   );
+  // Let the player spend the first funds before starting the staff tour.
+  const phone = usePhone();
+  const deferStaff = phone && activeView === "upgrades" && !stepIndexes[FIRST_COLLABORATOR_TUTORIAL_SCENE_ID];
   const unavailableSceneIds = new Set([
     ...state.tutorial.completedSceneIds,
     ...state.tutorial.skippedSceneIds,
+    ...(deferStaff ? [FIRST_COLLABORATOR_TUTORIAL_SCENE_ID] : []),
   ]);
   const candidateScene = TUTORIAL_SCENES.find(
     (scene) => !unavailableSceneIds.has(scene.id) && scene.canStart(context),
@@ -53,6 +59,10 @@ export function useTutorialController({
   const furthestStepIndex = candidateScene ? furthestIndexes[candidateScene.id] ?? 0 : 0;
   while (candidateScene) {
     const step = candidateScene.steps[resolvedStepIndex];
+    if (phone && step?.desktopOnly) {
+      resolvedStepIndex += 1;
+      continue;
+    }
     // An objective revisited with «Indietro» waits for «Continua», even when already done.
     if (step?.kind !== "objective" || resolvedStepIndex < furthestStepIndex || !step.isComplete(context)) break;
     resolvedStepIndex += 1;
@@ -101,11 +111,10 @@ export function useTutorialController({
 
   const continueScene = useCallback(() => {
     if (!activeScene) return;
-    if (resolvedStepIndex >= activeScene.steps.length - 1) {
-      finishScene(false);
-      return;
-    }
-    const nextStep = activeScene.steps[resolvedStepIndex + 1];
+    let nextIndex = resolvedStepIndex + 1;
+    while (phone && activeScene.steps[nextIndex]?.desktopOnly) nextIndex += 1;
+    const nextStep = activeScene.steps[nextIndex];
+    if (!nextStep) return finishScene(false);
     if (nextStep.navigateTo) onNavigate?.(nextStep.navigateTo);
     setStepProgress((current) => {
       const currentIndexes = current.gameCreatedAt === state.createdAt
@@ -115,37 +124,41 @@ export function useTutorialController({
         gameCreatedAt: state.createdAt,
         indexes: {
           ...currentIndexes,
-          [activeScene.id]: resolvedStepIndex + 1,
+          [activeScene.id]: nextIndex,
         },
         furthest: current.gameCreatedAt === state.createdAt ? current.furthest : undefined,
       };
     });
-  }, [activeScene, finishScene, onNavigate, resolvedStepIndex, state.createdAt]);
+  }, [activeScene, finishScene, onNavigate, phone, resolvedStepIndex, state.createdAt]);
 
   /** «Indietro» (09/10/2026): one step back in the scene, remembering how far it had got. */
   const goBack = useCallback(() => {
     if (!activeScene || resolvedStepIndex === 0) return;
-    const previousStep = activeScene.steps[resolvedStepIndex - 1];
+    let previousIndex = resolvedStepIndex - 1;
+    while (phone && activeScene.steps[previousIndex]?.desktopOnly) previousIndex -= 1;
+    const previousStep = activeScene.steps[previousIndex];
     if (previousStep.navigateTo) onNavigate?.(previousStep.navigateTo);
     setStepProgress((current) => {
       const same = current.gameCreatedAt === state.createdAt;
       const furthest = same ? current.furthest ?? {} : {};
       return {
         gameCreatedAt: state.createdAt,
-        indexes: { ...(same ? current.indexes : {}), [activeScene.id]: resolvedStepIndex - 1 },
+        indexes: { ...(same ? current.indexes : {}), [activeScene.id]: previousIndex },
         furthest: {
           ...furthest,
           [activeScene.id]: Math.max(furthest[activeScene.id] ?? 0, resolvedStepIndex),
         },
       };
     });
-  }, [activeScene, onNavigate, resolvedStepIndex, state.createdAt]);
+  }, [activeScene, onNavigate, phone, resolvedStepIndex, state.createdAt]);
 
+  // Store full indexes across rotations, only renumber what the player sees.
+  const visibleSteps = phone && activeScene ? activeScene.steps.filter(step => !step.desktopOnly) : null;
   return {
     context,
-    activeScene,
+    activeScene: activeScene && visibleSteps ? { ...activeScene, steps: visibleSteps } : activeScene,
     activeStep,
-    activeStepIndex: resolvedStepIndex,
+    activeStepIndex: visibleSteps ? visibleSteps.findIndex(step => step.id === activeStep?.id) : resolvedStepIndex,
     continueScene,
     goBack,
     isReviewing,

@@ -167,20 +167,87 @@ test("completa con soli tocchi la bozza, la invia e la trova negli Inviati", asy
   await expect(page.locator(".sent-row")).toHaveCount(1);
 });
 
+test("prezzo diretto, sblocchi e dettagli degli Upgrade sul telefono", async ({ page }) => {
+  await openSchool(page);
+  await button(page, "Upgrade").tap();
+  const price = page.getByRole("button", { name: /^Compra Tastiera comoda per/ });
+  await expect(price).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("1 → 1,2 caratteri per tocco")).toBeVisible();
+  const start = await price.boundingBox();
+  await price.tap();
+  await expect(page.getByText("1,2 → 1,4 caratteri per tocco")).toBeVisible();
+  expect(await price.boundingBox()).toEqual(start);
+  await price.tap();
+  await expect(page.locator(".phone-upgrade-notice")).toContainText("Ritmo di battitura");
+  await expect(page.getByRole("button", { name: /^Compra Ritmo di battitura/ })).toBeVisible();
+  await expectFit(page);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.getByRole("button", { name: /^Tastiera comoda · Dettagli/ }).tap();
+  await expect(page.locator(".upgrade-dialog-buy")).toBeInViewport({ ratio: 1 });
+  await expectFit(page);
+});
+
 test("Indietro chiude dettaglio, ramo e Upgrade senza comprare", async ({ page }) => {
   await openSchool(page);
   await button(page, "Upgrade").tap();
+  await button(page, "Tutti i rami").tap();
   const branch = page.getByRole("button", { name: /^Scrittura / });
   await branch.tap();
-  await page.getByRole("button", { name: /^Apri dettagli Tastiera comoda/ }).tap();
+  await page.getByRole("button", { name: /^Tastiera comoda · Dettagli/ }).tap();
   await expect(page.locator(".upgrade-dialog-buy")).toBeInViewport({ ratio: 1 });
   await page.goBack();
   await expect(page.locator(".upgrade-dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Tastiera comoda: livello 0/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Tastiera comoda · Dettagli · livello 0/ })).toBeVisible();
   await page.goBack();
   await expect(branch).toHaveAttribute("aria-expanded", "false");
   await page.goBack();
   await expect(page.locator(".gym-scene")).toBeVisible();
+});
+
+test("il primo incasso lascia tempo per comprare prima di assegnare lo Staff", async ({ page }) => {
+  const state = createProgressedGameSave();
+  // Admin-created members do not count as successful trials.
+  state.statistics.membersEnrolled = 1;
+  state.tutorial.skippedSceneIds = state.tutorial.skippedSceneIds.filter(
+    id => id !== "first-enrollment" && id !== "first-collaborator",
+  );
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Continua").tap();
+  await button(page, "Upgrade").tap();
+  await button(page, "Continua").tap();
+  await expect(page.locator(".tutorial-card")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Compra Tastiera comoda per/ }).tap();
+  await expect(page.locator(".phone-upgrade-notice")).toContainText("Livello 1/5");
+  await button(page, "Scuola").tap();
+  await button(page, "Continua").tap();
+  const select = page.getByLabel("Assegnazione", { exact: true }).first();
+  await expect(select).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => select.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === element;
+  })).toBe(true);
+  await select.selectOption({ index: 1 });
+  await expect(page.locator('[data-step="assign-first-collaborator"]')).toHaveCount(0);
+});
+
+test("dopo Compra tutto mostra le cifre mancanti e protegge i segreti", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.school.euros = 200;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Upgrade").tap();
+  await page.getByRole("button", { name: /^Compra tutto:/ }).tap();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("alertdialog").getByRole("button", { name: /^Compra / }).tap();
+  await expect(page.locator(".phone-upgrade-price").first()).toBeDisabled();
+  await expect(page.locator(".phone-upgrade-price").first()).toContainText("Mancano");
+  await button(page, "Tutti i rami").tap();
+  await page.getByRole("button", { name: /^Percorsi Segreti/ }).tap();
+  await expect(page.locator(".phone-upgrade-group[data-branch=secrets]")).not.toContainText("ToccoDiGilo");
+  await button(page, "Percorso segreto · Indizio").first().tap();
+  await expect(page.getByRole("dialog")).toContainText("Indizio");
+  await expect(page.locator(".upgrade-dialog-buy")).toHaveCount(0);
 });
 
 test("il tutorial porta un nuovo reparto nella barra e lascia libero il pulsante", async ({ page }) => {
@@ -270,6 +337,13 @@ test("le schede mobili sono indipendenti dalla tabella desktop", async ({ page }
   await openSchool(page);
   await button(page, "Iscritti").tap();
   await expect(page.locator(".member-card-grid")).toBeVisible();
+  const first = page.locator(".member-card").first();
+  await expect(first.locator(".member-card-training")).toHaveCount(0);
+  await first.locator(".member-expand").tap();
+  await expect(first.locator(".member-card-training")).toBeVisible();
+  await first.locator(".member-expand").tap();
+  await page.locator(".list-filter-toggle").first().tap();
+  await expect(page.locator(".member-view-switch")).toBeVisible();
   await expectFit(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator(".member-table-rows")).toBeVisible();

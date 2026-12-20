@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  resolveTutorialBody,
   resolveTutorialRegions,
   TUTORIAL_SCENES,
   type TutorialRegionId,
@@ -79,7 +80,9 @@ describe("TutorialLayer", () => {
     expect(scene.pauseWhileActive).toBe(true);
     expect(scene.canStart({ state: initial, activeView: "mail" })).toBe(false);
     expect(scene.canStart({ state: available, activeView: "mail" })).toBe(true);
-    expect(introduction.body).toEqual([
+    const context = { state: available, activeView: "mail" };
+    expect(resolveTutorialBody(introduction.body, context, true)[0]).toContain("Scegli un incarico");
+    expect(resolveTutorialBody(introduction.body, context)).toEqual([
       "Abbiamo il nostro primo Collaboratore delle Onde! Ogni collaboratore può occuparsi di una delle Aree di Attività disponibili e, a suon di lavorare alacremente per la scuola di Genova, accumulerà punti Maestria che lo renderanno sempre più bravo ed efficace nel suo lavoro!",
     ]);
     expect(assignment.kind).toBe("objective");

@@ -62,3 +62,43 @@
 
 .people-view .collaborator-sector-card > header .sector-staffing-stepper { grid-template-columns: 48px minmax(38px, 1fr) 48px; }
 .people-view .sector-staffing-stepper button { min-height: 44px; }
+
+/* On a phone the filters share one expandable toolbar. */
+.member-development-list .list-filter-toolbar { padding: 6px; gap: 6px; }
+.member-development-list .list-filter-toolbar .list-filter-search { flex: 1 1 55%; min-width: 0; }
+.member-development-list .list-filter-toolbar:has(.list-filter-toggle[aria-expanded=false])
+  > :is(.member-favorites, .list-filter-sort, .list-filter-spacer, .member-view-switch, .list-filter-count) { display: none; }
+.member-development-list .list-filter-toolbar:has(.list-filter-reset) .list-filter-count { display: inline; }
+.member-development-list .member-card-grid { gap: 8px; }
+.member-development-list .member-card-grid .member-card { padding: 9px; gap: 5px; min-height: 0; }
+.member-card-grid .member-card .member-card-path { flex-wrap: wrap; gap: 4px 10px; }
+.member-card-grid .member-card .member-card-status { margin: 0; }
+.member-card-grid .member-card .member-expand {
+  background: var(--surface-muted);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.people-view .collaborator-table .collaborator-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 8px;
+  column-gap: 6px;
+  padding: 10px;
+}
+.people-view .collaborator-row > div { grid-column: 1 / -1; min-width: 0; }
+.people-view .collaborator-row > div::before,
+.people-view .collaborator-row .collaborator-copy .rarity-address,
+.people-view .collaborator-row .collaborator-assignment > span:first-child,
+.people-view .collaborator-row .collaborator-current-role > strong,
+.people-view .collaborator-row.is-unassigned :is(.collaborator-current-role, .collaborator-activity) { display: none; }
+.people-view .collaborator-row .collaborator-identity { grid-row: 1; padding-bottom: 4px; }
+.people-view .collaborator-row .collaborator-assignment { grid-row: 2; grid-column: 1; padding: 0; }
+.people-view .collaborator-row .collaborator-assignment select { width: 100%; font-size: 16px; min-height: 44px; }
+.people-view .collaborator-row .collaborator-row-actions { grid-row: 2; grid-column: 2; align-self: start; padding: 0; }
+.people-view .collaborator-row .collaborator-row-actions button { min-height: 44px; }
+.people-view .collaborator-row :is(.collaborator-official-stats, .collaborator-activity, .collaborator-current-role) { padding-block: 0; }

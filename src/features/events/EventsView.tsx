@@ -138,6 +138,14 @@ export function EventsView({
           <p>Farsi vedere fuori dalla palestra.</p>
         </div>
       </header>
+      {phone ? (
+        <section className="phone-event-resources" aria-label="Risorse disponibili per gli eventi">
+          <span><strong>{selectContactsAwaitingEmail(state).toLocaleString("it-IT")}</strong>Da invitare</span>
+          <span><strong>{availableMembers}/{state.school.activeMembers}</strong>Iscritti liberi</span>
+          <span><strong>{availableSwords}/{state.equipment.totalSwords}</strong>Spade pronte</span>
+          {damagedSwords > 0 && <small>{quantityLabel(damagedSwords, "spada rotta", "spade rotte")} · Ripara dal menu Spade</small>}
+        </section>
+      ) : <>
       <div className="event-notice">
         <Icon name="contact" />
         <div>
@@ -169,6 +177,7 @@ export function EventsView({
           </span>
         </div>
       </section>
+      </>}
       <section className="event-list">
         {visibleEvents.map((definition) => {
           const matching = runningByDefinition.get(definition.id);
@@ -276,7 +285,10 @@ export function EventsView({
                 </div>
                 <h2>{definition.title}</h2>
                 <strong>{definition.location}</strong>
-                <p>{definition.description}</p>
+                {phone ? <details className="phone-event-description">
+                  <summary>Descrizione</summary>
+                  <p>{definition.description}</p>
+                </details> : <p>{definition.description}</p>}
                 <small className="event-potential">
                   <span className="event-potential-meter" aria-hidden="true">
                     {POTENTIAL_LEVELS.map((level, index) => (

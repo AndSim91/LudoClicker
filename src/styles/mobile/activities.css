@@ -1,9 +1,24 @@
-.workspace .events-view { padding: 10px; gap: 10px; }
-.workspace .events-view > header { padding-bottom: 6px; }
-.events-view .event-notice, .events-view .event-capacity-note > div { padding: 8px 10px; }
-.events-view .event-capacity-note { margin-bottom: 4px; }
-.events-view .event-capacity-note small:not(.needs-repair), .events-view .event-notice span { display: none; }
-.events-view .event-row { padding: 12px; gap: 8px; }
+.workspace .events-view { padding: 8px; gap: 8px; }
+:root[data-theme] .workspace .events-view > header { margin: 0; padding: 0 0 4px; }
+.workspace .events-view > header p { display: none; }
+.phone-event-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 8px 0;
+  background: var(--surface-muted);
+  border-radius: 10px;
+  color: var(--ink);
+  text-align: center;
+  font-size: 14px;
+}
+.phone-event-resources span + span { border-left: 1px solid var(--line); }
+.phone-event-resources strong { display: block; color: var(--accent-ink); font-size: 18px; overflow-wrap: anywhere; }
+.phone-event-resources small { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; }
+.events-view .event-list { margin-top: 0; }
+.events-view .event-row { padding: 10px; gap: 6px; }
+.events-view .event-meta { gap: 4px; }
+.phone-event-description { grid-column: 1 / -1; color: var(--ink); }
+.phone-event-description summary { min-height: 44px; align-content: center; color: var(--accent-ink); font-weight: 600; }
 .events-view .event-action { width: 100%; min-height: 52px; }
 .events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) > .event-action-text:not(.event-action-cancel) {
   opacity: 1;

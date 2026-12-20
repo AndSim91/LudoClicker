@@ -450,12 +450,14 @@ export function DayPanel({
   state: stateOverride,
   onWatchFinal,
   open = false,
+  onWrite,
   onClose,
 }: {
   state?: GameState;
   onWatchFinal?: (resultId: string) => void;
   /** Below the breakpoint: shown as a column only while open. */
   open?: boolean;
+  onWrite?: () => void;
   onClose?: () => void;
 }) {
   const isAlwaysOpen = useMediaQuery(DAY_PANEL_MEDIA_QUERY, true);
@@ -474,6 +476,7 @@ export function DayPanel({
       </div>
       <ShortGoalCard state={stateOverride} />
       <DayNotificationTimeline state={stateOverride} onWatchFinal={onWatchFinal} />
+      {onWrite && <button className="phone-day-write" type="button" onClick={onWrite}>Scrivi invito</button>}
     </aside>
   );
 }

@@ -45,7 +45,9 @@ export function TutorialLayer({
   const shortScreen = useMediaQuery("(max-height: 480px)");
   const [expandedStep, setExpandedStep] = useState<string | null>(null);
   const scrollRegion = step.scrollToRegion;
-  const compact = phone && shortScreen && step.kind === "objective" && !!scrollRegion && !isReviewing;
+  const waitingForEvent = phone && step.id === "wait-free-sparring" && !isReviewing;
+  const assigning = step.id === "assign-first-collaborator" || step.id === "assign-first-instructor";
+  const compact = phone && (shortScreen || assigning) && step.kind === "objective" && !!scrollRegion && !isReviewing;
   const expanded = expandedStep === step.id;
   const body = resolveTutorialBody(step.body, context, phone)
     .map(line => phone ? line.replaceAll("a sinistra", "in basso") : line);
@@ -119,7 +121,7 @@ export function TutorialLayer({
       >
         Salta
       </button>
-      <TutorialSignal regionIds={focusRegions} cardRef={cardRef} voice={voice.id} />
+      {!waitingForEvent && <TutorialSignal regionIds={focusRegions} cardRef={cardRef} voice={voice.id} />}
       <section
         ref={cardRef}
         className="tutorial-card"
@@ -188,7 +190,7 @@ export function TutorialLayer({
             >
               Continua
             </button>
-          ) : compact ? (
+          ) : waitingForEvent ? null : compact ? (
             <button type="button" className="tutorial-back" aria-controls="tutorial-step-copy"
               aria-expanded={expanded} onClick={() => setExpandedStep(expanded ? null : step.id)}>
               {expanded ? "Riduci" : "Istruzioni"}

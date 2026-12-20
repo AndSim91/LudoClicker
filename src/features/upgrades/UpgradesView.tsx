@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { useUpgradeSpark } from "./useUpgradeSpark";
 import { Music } from "lucide-react";
@@ -58,7 +59,9 @@ import {
 } from "../../game/social";
 import type { GameState, SecretUpgradeId, UpgradeId } from "../../game/types";
 import { formatCurrency, formatPercent, formatShortCurrency, formatStat } from "../../shared/formatters";
-import { getEmailBookingChance } from "../../game/formulas";
+import { PhoneUpgrades } from "./PhoneUpgrades";
+import { phoneUpgradePreview } from "./phoneUpgradePreview";
+import { getEmailBookingChance, getEnrollmentChance } from "../../game/formulas";
 import { getBuyAllPreview } from "../../game/upgradeFlow";
 import {
   getGadgetFollowerReach,
@@ -97,7 +100,7 @@ function formatUpgradePercentage(value: number) {
   return `${(value * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 })}%`;
 }
 
-function getUpgradeBenefitsSummary(state: GameState) {
+function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
   const benefits = [
     { label: "Caratteri per input", value: formatNumber(state.player.writingPower) },
   ];
@@ -119,7 +122,9 @@ function getUpgradeBenefitsSummary(state: GameState) {
   addPercentage("Contatti", "eventContactsMultiplier");
   addPercentage("Pubblico eventi", "eventAttendanceMultiplier");
   addPercentage("Velocità Redazione/Social", "editorialAutomationMultiplier");
-  addPercentage("Possibilità Iscrizioni", "enrollmentProgress");
+  if (phone && getUpgradeEffectTotal(state.upgrades, "enrollmentProgress")) {
+    benefits.push({ label: "Iscrizione (comune)", value: formatPercent(getEnrollmentChance(state)) });
+  } else addPercentage("Possibilità Iscrizioni", "enrollmentProgress");
   addPercentage("Automazione", "automationMultiplier");
   addPercentage("Entrate", "incomeMultiplier");
   addPercentage("Quote mensili", "membershipIncomeMultiplier");
@@ -472,7 +477,7 @@ export function UpgradeDetailsDialog({
   onBuy: () => void;
 }) {
   const state = useGameStateSlices(
-    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
+    ["collaborators", "equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
     stateOverride,
   );
   const dialogRef = useRef<HTMLElement>(null);
@@ -570,6 +575,17 @@ export function UpgradeDetailsDialog({
     };
   }, [anchor, onClose, phone]);
 
+  const purchase = completed ? (
+    <p className="upgrade-dialog-status positive"><span aria-hidden="true">✓</span> Completato.</p>
+  ) : (
+    <button type="button" className="upgrade-dialog-buy" onClick={onBuy} disabled={!canBuy}>
+      {lockReason
+        ? `Bloccato · ${formatStat(cost)} €`
+        : affordable
+          ? `Compra · ${formatStat(cost)} €`
+          : `${formatStat(cost)} € · mancano ${formatCurrency(cost - state.school.euros)}`}
+    </button>
+  );
   return (
     <>
     {phone && <div className="phone-shop-shade" onClick={onClose} />}
@@ -633,7 +649,10 @@ export function UpgradeDetailsDialog({
                   {level} di {definition.maxLevel}
                 </dd>
               </div>
-              <div><dt>Effetto</dt><dd><KeywordText text={definition.effectLabel} /></dd></div>
+              {phone && !completed && <div><dt>Prossimo livello</dt><dd><KeywordText text={phoneUpgradePreview(state, definition)} /></dd></div>}
+              {phone && definition.effect === "enrollmentProgress"
+                ? <div><dt>Effetto</dt><dd>Aumenta la probabilità di iscrizione dopo la prova. Per un contatto comune ora è {formatPercent(getEnrollmentChance(state))}.</dd></div>
+                : <div><dt>Effetto</dt><dd><KeywordText text={definition.effectLabel} /></dd></div>}
               {definition.levelNotes ? (
                 <div>
                   <dt>{level > 0 ? "Ora" : "Si comincia con"}</dt>
@@ -660,23 +679,14 @@ export function UpgradeDetailsDialog({
               </div>
             </dl>
 
-            {completed ? (
-              <p className="upgrade-dialog-status positive"><span aria-hidden="true">✓</span> Completato.</p>
-            ) : (
-              <button type="button" className="upgrade-dialog-buy" onClick={onBuy} disabled={!canBuy}>
-                {lockReason
-                  ? `Bloccato · ${formatStat(cost)} €`
-                  : affordable
-                    ? `Compra · ${formatStat(cost)} €`
-                    : `${formatStat(cost)} € · mancano ${formatCurrency(cost - state.school.euros)}`}
-              </button>
-            )}
+            {!phone && purchase}
             {!completed && branchIndex >= 0 ? (
               <p className="upgrade-dialog-next">{getNextNodeText(state, definition)}</p>
             ) : null}
           </>
         )}
       </div>
+      {phone && !undiscovered && purchase}
     </section>
     </>
   );
@@ -715,6 +725,7 @@ export function UpgradesView({
       "music", "appearancePurchases", "debt"],
     stateOverride,
   );
+  const phone = usePhone();
   const musicAvailable = state.upgrades.jukebox > 0 && !!onBuyMusic;
   const activeSection = (section === "music" && musicAvailable) || (section === "appearance" && onBuyAppearance)
     ? section : "upgrades";
@@ -724,6 +735,30 @@ export function UpgradesView({
   const buyAllNote = buyAllPlan && PERMANENT_UPGRADE_IDS.some((id) => buyAllPlan.levels[id] > state.upgrades[id])
     ? "Prima i potenziamenti permanenti, anche segreti. Poi i più economici degli altri rami."
     : "Dal più economico in su, finché i fondi bastano. I percorsi segreti restano a te.";
+  const buyAll = buyAllPlan ? (
+    <button
+      type="button"
+      className="upgrade-buy-all"
+      onClick={() => setShowBuyAllDialog(true)}
+      disabled={buyAllPlan.count === 0}
+      aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
+      title={`${buyAllNote} Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}.`}
+    >
+      <Icon name="spark" />
+      <span className="upgrade-buy-all-text">
+        <strong>
+          Compra tutto{buyAllPlan.count > 0
+            ? ` · ${buyAllPlan.count} ${buyAllPlan.count === 1 ? "livello" : "livelli"}`
+            : ""}
+        </strong>
+        <small>
+          {buyAllPlan.count > 0
+            ? `${formatStat(buyAllPlan.total)} € · restano ${formatStat(state.school.euros - buyAllPlan.total)} €`
+            : phone ? "Nessun acquisto possibile" : "Niente alla portata dei fondi"}
+        </small>
+      </span>
+    </button>
+  ) : null;
   return (
     <main className="overview-view shop-view">
       <header className="upgrade-page-header">
@@ -733,30 +768,9 @@ export function UpgradesView({
           appearance={!!onBuyAppearance} onChange={onSectionChange} />}
         <div className="upgrade-header-actions">
           {activeSection === "music" && <MusicShopControls />}
-          {buyAllPlan ? (
-            <button
-              type="button"
-              className="upgrade-buy-all"
-              onClick={() => setShowBuyAllDialog(true)}
-              disabled={buyAllPlan.count === 0}
-              aria-label={`Compra tutto: ${buyAllPlan.count} upgrade per ${formatStat(buyAllPlan.total)} €`}
-              title={`${buyAllNote} Restano ${formatCurrency(state.school.euros - buyAllPlan.total)}.`}
-            >
-              <Icon name="spark" />
-              <span className="upgrade-buy-all-text">
-                <strong>
-                  Compra tutto{buyAllPlan.count > 0
-                    ? ` · ${buyAllPlan.count} ${buyAllPlan.count === 1 ? "livello" : "livelli"}`
-                    : ""}
-                </strong>
-                <small>
-                  {buyAllPlan.count > 0
-                    ? `${formatStat(buyAllPlan.total)} € · restano ${formatStat(state.school.euros - buyAllPlan.total)} €`
-                    : "Niente alla portata dei fondi"}
-                </small>
-              </span>
-            </button>
-          ) : null}
+          {phone && activeSection === "upgrades"
+            ? <strong className="phone-upgrade-funds">{formatCurrency(state.school.euros)}</strong>
+            : buyAll}
         </div>
       </header>
       {showBuyAllDialog && buyAllPlan && onBuyAllUpgrades ? (
@@ -779,23 +793,23 @@ export function UpgradesView({
       ) : activeSection === "music" && onBuyMusic ? (
         <MusicShop funds={state.school.euros} onBuy={onBuyMusic} />
       ) : (
-        <UpgradeTree state={stateOverride} onBuyUpgrade={onBuyUpgrade} />
+        <UpgradeTree state={stateOverride} onBuyUpgrade={onBuyUpgrade} buyAll={buyAll} />
       )}
     </main>
   );
 }
 
-function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
+function UpgradeTree({ state: stateOverride, onBuyUpgrade, buyAll }: {
+  buyAll: ReactNode;
   state?: GameState;
   onBuyUpgrade: (upgradeId: UpgradeId) => void;
 }) {
   const state = useGameStateSlices(
-    ["equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
+    ["collaborators", "equipment", "gadgets", "network", "player", "school", "secretUpgradeDiscoveries", "unlocks", "upgrades"],
     stateOverride,
   );
   const phone = usePhone();
-  const [branch, setBranch] = useState<string | null>(null);
-  usePhoneBack(Boolean(branch), () => setBranch(null));
+
   const [selection, setSelection] = useState<{
     upgradeId: UpgradeId;
     anchor: HTMLButtonElement;
@@ -820,6 +834,31 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
   }, []);
   const toggleDetails = (upgradeId: UpgradeId, anchor: HTMLButtonElement) =>
     setSelection((current) => current?.upgradeId === upgradeId ? null : { upgradeId, anchor });
+  const upgradeBenefits = getUpgradeBenefitsSummary(state, phone);
+  const benefits = (
+    <details className="upgrade-benefits-summary" aria-label="Riepilogo dei bonus ottenuti dagli upgrade">
+      <summary>Bonus totali <span>({upgradeBenefits.length})</span></summary>
+      <ul>
+        {upgradeBenefits.map((benefit) => (
+          <li key={benefit.label}><span>{benefit.label}</span> {benefit.value}</li>
+        ))}
+      </ul>
+    </details>
+  );
+  const details = selectedDefinition && selection ? (
+    <UpgradeDetailsDialog
+      definition={selectedDefinition}
+      state={stateOverride}
+      anchor={selection.anchor}
+      onClose={closeDetails}
+      onBuy={() => onBuyUpgrade(selectedDefinition.id)}
+    />
+  ) : null;
+  if (phone) return <>
+    <PhoneUpgrades state={state} onSelect={toggleDetails} onBuy={onBuyUpgrade} buyAll={buyAll} benefits={benefits} />
+    {details}
+  </>;
+
   let availableCount = 0;
   let completedCount = 0;
   let boughtLevels = 0;
@@ -845,7 +884,6 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
       recommendedUpgrade = { definition, cost };
     }
   }
-  const upgradeBenefits = getUpgradeBenefitsSummary(state);
   const buyCheapest = recommendedUpgrade
     ? () => onBuyUpgrade(recommendedUpgrade.definition.id)
     : undefined;
@@ -866,14 +904,7 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
           </div>
         </div>
 
-        <details className="upgrade-benefits-summary" aria-label="Riepilogo dei bonus ottenuti dagli upgrade">
-          <summary>Bonus totali <span>({upgradeBenefits.length})</span></summary>
-          <ul>
-            {upgradeBenefits.map((benefit) => (
-              <li key={benefit.label}><span>{benefit.label}</span> {benefit.value}</li>
-            ))}
-          </ul>
-        </details>
+        {benefits}
 
         <div className="upgrade-lanes">
           {UPGRADE_CATEGORIES.filter(
@@ -883,11 +914,6 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
               (definition) => definition.category === category.id && !definition.hidden,
             );
             const isSecrets = category.id === "secrets";
-            const expanded = !phone || branch === category.id;
-            const buyable = phone && !isSecrets ? definitions.filter(item =>
-              !isUpgradeHidden(state, item) && getUpgradeStatus(state, item) === "available" &&
-              getUpgradeCost(item, state.upgrades[item.id], state.upgrades) <= state.school.euros
-            ).length : 0;
             const points = getUpgradeCategoryPoints(state.upgrades, category.id);
             const branchComplete = !isSecrets && definitions.every(
               (definition) => definition.optional || state.upgrades[definition.id] >= definition.maxLevel,
@@ -908,24 +934,7 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                 key={category.id}
                 aria-labelledby={`upgrade-branch-${category.id}`}
               >
-                {phone ? (
-                  <button type="button" className="phone-branch" aria-expanded={expanded}
-                    onClick={event => {
-                      setBranch(expanded ? null : category.id);
-                      const button = event.currentTarget;
-                      if (!expanded) requestAnimationFrame(() => button.scrollIntoView({ block: "start" }));
-                    }}>
-                    <span className="upgrade-branch-icon"><Icon name={categoryIcons[category.id]} /></span>
-                    <span>
-                      <strong id={`upgrade-branch-${category.id}`}>{category.title}</strong>
-                      <small>{getCategorySummary(state, category.id).replace(/^1 caratteri /, "1 carattere ")}</small>
-                    </span>
-                    <span>
-                      {branchComplete ? "Completo" : buyable ? `${buyable} in vendita` : isSecrets ? "Indizi" : `${points} pt`}
-                    </span>
-                    <b aria-hidden="true">{expanded ? "−" : "+"}</b>
-                  </button>
-                ) : <div className="upgrade-lane-heading">
+                <div className="upgrade-lane-heading">
                   <div className="upgrade-lane-title">
                     <span className="upgrade-branch-icon"><Icon name={categoryIcons[category.id]} /></span>
                     <h3 id={`upgrade-branch-${category.id}`}>
@@ -946,22 +955,20 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                       <strong>{points}</strong> {points === 1 ? "punto" : "punti"} nel ramo
                     </span>
                   )}
-                </div>}
-                {expanded && <div className="upgrade-lane-track">
-                  {phone && <p><KeywordText text={category.description} /></p>}
+                </div>
+                <div className="upgrade-lane-track">
                   <div
                     className="upgrade-lane-canvas"
                     style={{ "--lane-columns": Math.max(LANE_COLUMNS, definitions.length) } as CSSProperties}
                   >
-                    {!phone && <UpgradeLaneWave
+                    <UpgradeLaneWave
                       count={definitions.length}
                       visibleTo={visibleTo}
                       litTo={litTo}
                       columns={Math.max(LANE_COLUMNS, definitions.length)}
-                    />}
+                    />
                     <ol className="upgrade-lane-nodes">
                       {definitions.map((definition, index) =>
-                        phone && !isSecrets && isUpgradeHidden(state, definition) ? null :
                         isSecrets &&
                         !state.secretUpgradeDiscoveries.includes(
                           definition.id as SecretUpgradeId,
@@ -985,25 +992,15 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade }: {
                         )
                       )}
                     </ol>
-                    {phone && !isSecrets && visibleTo < definitions.length - 1 &&
-                      <small>Ancora da scoprire nel ramo · {definitions.length - 1 - visibleTo}</small>}
                   </div>
-                </div>}
+                </div>
               </section>
             );
           })}
         </div>
       </section>
 
-      {selectedDefinition && selection ? (
-        <UpgradeDetailsDialog
-          definition={selectedDefinition}
-          state={stateOverride}
-          anchor={selection.anchor}
-          onClose={closeDetails}
-          onBuy={() => onBuyUpgrade(selectedDefinition.id)}
-        />
-      ) : null}
+      {details}
     </>
   );
 }

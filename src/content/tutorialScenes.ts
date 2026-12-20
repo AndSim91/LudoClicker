@@ -150,6 +150,8 @@ type TutorialBody =
 interface TutorialStepBase {
   id: string;
   body: TutorialBody;
+  /** Already covered by the shorter mobile instructions or the welcome email. */
+  desktopOnly?: boolean;
   focusRegions: RegionSelection;
   hiddenRegions?: RegionSelection;
   scrollToRegion?: TutorialRegionId;
@@ -205,6 +207,11 @@ export function resolveTutorialBody(
   return typeof body === "function" ? body(context, phone) : body;
 }
 
+export const SCHOOL_STORY = [
+  "LudoSport è una realtà sportiva di Scherma con Spada Laser, nata a Milano nel 2006 e che in vent'anni ha aperto scuole in tutto il mondo! Attraverso la filosofia del Se.Cu.Ri. (Servizio, Cura e Rispetto), sono state create Tecniche, Regolamenti e Tornei di livello nazionale ed internazionale.",
+  "Il nostro obiettivo qui è semplice: dobbiamo creare la scuola di LudoSport più grande del mondo!",
+] as const;
+
 export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
   {
     id: "first-invitation",
@@ -216,7 +223,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Il primo giorno da Preside",
-        body: ({ state }) => [
+        body: ({ state }, phone) => phone ? [
+          `Ciao ${state.profile.displayName.trim()}! Sono A.N.D.E.R., il tuo assistente all’Ordine delle Onde.`,
+          "Ho preparato tre inviti. Inviamoli per aprire gli [[Eventi]] e trovare nuovi **Contatti**.",
+        ] : [
           `Ciao ${state.profile.displayName.trim()} e congratulazioni per aver accettato il posto da Preside dell'Ordine delle Onde!`,
           "Io sono A.N.D.E.R., il tuo assistente AI. Ti aiuterò a far crescere la tua prima scuola di LudoSport!",
         ],
@@ -224,17 +234,16 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
       },
       {
         id: "who-we-are",
+        desktopOnly: true,
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Chi siamo",
-        body: [
-          "LudoSport è una realtà sportiva di Scherma con Spada Laser, nata a Milano nel 2006 e che in vent'anni ha aperto scuole in tutto il mondo! Attraverso la filosofia del Se.Cu.Ri. (Servizio, Cura e Rispetto), sono state create Tecniche, Regolamenti e Tornei di livello nazionale ed internazionale.",
-          "Il nostro obiettivo qui è semplice: dobbiamo creare la scuola di LudoSport più grande del mondo!",
-        ],
+        body: SCHOOL_STORY,
         focusRegions: ["title"],
       },
       {
         id: "draft-ready",
+        desktopOnly: true,
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Un'email al giorno...",
@@ -281,7 +290,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Eventi e attrezzatura",
-        body: [
+        body: (_, phone) => phone ? [
+          "Gli [[Eventi]] portano nuovi **Contatti**. Controlla quanti **Iscritti** e quante **Spade** servono prima di partire.",
+          "A fine evento tornano disponibili. Le spade rotte si riparano dal menu **Spade**.",
+        ] : [
           "Gli [[Eventi]] servono a far conoscere il nostro sport al mondo esterno: incontrerai persone, farai dimostrazioni e potrai scavarti una buca a terra fino a quando non trovi persone interessate a provare il nostro sport.",
           "Attenzione: generalmente le attività richiedono un numero minimo di **Iscritti** e impegnano le **Spade** della scuola. L'attrezzatura può accumulare usura e potrebbe anche danneggiarsi: quando serve, dovrai eseguire la manutenzione prima di riutilizzarla o potresti ritrovarti presto a non riuscire più a fare eventi o le lezioni di prova!",
         ],
@@ -303,7 +315,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         id: "wait-free-sparring",
         kind: "objective",
         title: "Attendi la fine del volantinaggio",
-        body: [
+        body: (_, phone) => phone ? [
+          "Il conto alla rovescia è partito. Al termine riceverai i nuovi **Contatti**.",
+        ] : [
           "Quante cose possiamo fare in cinque secondi?",
           "...Scemo chi legge!",
         ],
@@ -315,7 +329,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Abbiamo dei contatti!",
-        body: [
+        body: ({ state }, phone) => phone ? [
+          `**+${GAME_CONFIG.tutorialSparringContacts} contatti** dal volantinaggio. Ora hai ${selectContactsAwaitingEmail(state)} persone da invitare.`,
+          "Mentre aspetti le risposte puoi scrivere altre email. Controlla le prove nel calendario in alto.",
+        ] : [
           "Il volantinaggio è finito ed ecco dei nuovi **Contatti** per la scuola! Gli [[Eventi]] servono ad ampliare il pubblico che potrai invitare a fare lezioni di prova in palestra.",
           "Non si tratta ancora di nuovi iscritti veri e propri, dovremo inviare le email per invitarli in palestra e, se la prova andrà bene, la scuola avrà una nuova recluta!",
         ],
@@ -323,6 +340,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
       },
       {
         id: "watch-first-trial",
+        desktopOnly: true,
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Osserva La mia giornata",
@@ -346,7 +364,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Lezioni di prova",
-        body: [
+        body: (_, phone) => phone ? [
+          "Prima prova prenotata! Il calendario mostra chi arriva e quando. Intanto puoi mandare altri inviti.",
+        ] : [
           "Come puoi vedere, una delle tue email ha avuto effetto: la prima prova in palestra è ora prenotata!",
           "La sezione “La mia giornata” è molto utile per tenere traccia di tutti gli avvenimenti dell'Ordine delle Onde, tra cui scoprire se la prova avrà successo o meno.",
           "Ora non ti resta che continuare a mandare email e fare eventi fino a che qualcuno non si iscriverà...",
@@ -420,7 +440,10 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Sviluppare l'Ordine delle Onde",
-        body: [
+        body: (_, phone) => phone ? [
+          "Tocca il prezzo per comprare un livello. Tocca il nome per leggere tutti i bonus.",
+          "In **Tutti i rami** trovi i progressi e gli indizi. Il prossimo obiettivo è arrivare a 10 **Iscritti**. Seguilo nel calendario.",
+        ] : [
           "Nella pagina [[Upgrade]] possiamo spendere **Fondi** per migliorare scrittura delle email, eventi, lezioni di prova e gestione generale della scuola.",
           "Gli [[Upgrade]] sono importanti, ma non serve comprare tutto subito. Scegli ciò che può aiutarti a crescere al meglio e sviluppa la tua strategia!",
         ],
@@ -429,6 +452,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
       {
         // 09/10/2026: the first tappa, 10 members, appears in «La mia giornata».
         id: "first-tappa",
+        desktopOnly: true,
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "La prima tappa",
@@ -450,7 +474,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Una mano in più",
-        body: [
+        body: (_, phone) => phone ? [
+          "Il primo collaboratore è pronto. Scegli un incarico e lavorerà in automatico. Con la pratica aumenterà la sua **Maestria**.",
+        ] : [
           "Abbiamo il nostro primo Collaboratore delle Onde! Ogni collaboratore può occuparsi di una delle Aree di Attività disponibili e, a suon di lavorare alacremente per la scuola di Genova, accumulerà punti Maestria che lo renderanno sempre più bravo ed efficace nel suo lavoro!",
         ],
         focusRegions: ["title"],
@@ -470,6 +496,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
       },
       {
         id: "collaborator-areas",
+        desktopOnly: true,
         kind: "dialog",
         speaker: "A.N.D.E.R.",
         title: "Aree di Attività",
@@ -483,7 +510,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         id: "assign-first-collaborator",
         kind: "objective",
         title: "Assegna il tuo primo collaboratore",
-        body: [
+        body: (_, phone) => phone ? [
+          "Tocca “Non assegnato”. Scegli Redazione per le email, Eventi per i contatti o Attrezzatura per le riparazioni.",
+        ] : [
           "Usa il menu di assegnazione per scegliere l'Area di Attività che preferisci per il tuo primo Collaboratore.",
         ],
         focusRegions: ["main", "collaborator-section"],

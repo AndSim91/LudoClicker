@@ -79,7 +79,10 @@ export function scrollToTutorialRegion(region: TutorialRegionId, card: HTMLEleme
   } else if (phone && card) {
     // Conserva il titolo dell'evento se c'è spazio. Altrimenti fai emergere
     // il comando evidenziato da sotto la scheda, lasciando visibile la cornice.
-    const action = target.querySelector<HTMLButtonElement>('button[data-tutorial-treatment="focus"]');
+    const step = card.closest<HTMLElement>("[data-step]")?.dataset.step;
+    const assigning = step === "assign-first-collaborator" || step === "assign-first-instructor";
+    const action = target.querySelector<HTMLElement>(assigning
+      ? ".collaborator-assignment select" : 'button[data-tutorial-treatment="focus"]');
     if (action) {
       const bottom = action.getBoundingClientRect().bottom - rect.top;
       targetTop = Math.min(bounds.top, card.getBoundingClientRect().top - 14 - bottom);

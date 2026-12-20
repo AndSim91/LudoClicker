@@ -5,7 +5,7 @@ import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
 import { getEmailBuildLength } from "../../content/emailBuild";
 import { EMAIL_PRESENTATION_LEVELS } from "../../content/emailPresentation";
-import { getShortGoalProgress } from "../../content/shortGoals";
+import { getShortGoalProgress, getShortGoalReward } from "../../content/shortGoals";
 import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialSceneFinished } from "../../game/tutorialProgress";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getSendingEmails } from "../../game/runtimeIndexes";
@@ -43,6 +43,8 @@ function draftGuidance(ready: boolean, paused: boolean, { writing, sector, autom
 }
 
 function InvitationProgress({ state }: { state?: GameState }) {
+  const phone = usePhone();
+  const goal = useGameSelector(game => game.shortGoal, state);
   const remaining = useGameSelector((game) => {
     if (game.network.schoolCount || game.shortGoal.completedCount ||
         game.shortGoal.definitionId !== "send-emails" ||
@@ -54,7 +56,8 @@ function InvitationProgress({ state }: { state?: GameState }) {
   return (
     <p className="invitation-progress" role="status">
       <Icon name="flag" />
-      <span>{remaining === 1 ? "Invia l'ultima email" : `Invia altre ${remaining} email`}</span>
+      <span>{phone ? `Inviti · ${goal.target - remaining} di ${goal.target} · Premio ${getShortGoalReward(goal)} €`
+        : remaining === 1 ? "Invia l'ultima email" : `Invia altre ${remaining} email`}</span>
     </p>
   );
 }

@@ -54,9 +54,7 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
 
   await expect(page.getByRole("dialog", { name: "Il primo giorno da Preside" })).toBeVisible();
   await page.getByRole("button", { name: "Continua", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Chi siamo" })).toBeVisible();
-  await page.getByRole("button", { name: "Continua", exact: true }).click();
-  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  // On mobile the story stays in the welcome email and the first tap opens the draft.
   const firstInvite = page.getByRole("status", { name: "Invia la tua prima mail" });
   await expect(firstInvite).toBeVisible();
   await expect(firstInvite).toContainText("più dita");
@@ -639,14 +637,13 @@ test("acquista un Upgrade, salva e mantiene il livello dopo il reload", async ({
 
   const dialog = page.getByRole("dialog", { name: "Tastiera comoda" });
   await expect(dialog).toContainText("Livello0 di 5");
-  await dialog.getByRole("button", { name: /^Compra ·/ }).click();
+  await dialog.getByRole("button", { name: "Compra · 15 €", exact: true }).click();
   await expect(dialog).toContainText("Livello1 di 5");
 
   await saveNow(page);
   const stored = await readStoredGameSave(page);
   expect(stored.upgrades["comfortable-keyboard"]).toBe(1);
-  // 5.000 € meno la Tastiera comoda: 50 € di catalogo a un quarto (d0c760a), arrotondati.
-  expect(stored.school.euros).toBe(4_987);
+  expect(stored.school.euros).toBe(5_000 - 15);
 
   await page.reload();
   await expect(page.getByText(`Profilo: ${E2E_PLAYER_NAME}`)).toBeVisible();
