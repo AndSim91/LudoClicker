@@ -72,7 +72,7 @@ export const LEGENDARY_LOOKS = {
   "jacopo-viola": male("part"),
   "pierluigi-chimienti": male("shortHawk"),
   "marcello-lovo": male("ringlets"),
-  "simone-pedrazzi": male("wave"),
+  "simone-pedrazzi": male("crew"),
   "antonio-rocchitelli": male("spike"),
   "ugo-cesare-tonelli": male("crew"),
   "paolo-scalzulli": male("curl"),
