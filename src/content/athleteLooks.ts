@@ -66,7 +66,7 @@ export const LEGENDARY_LOOKS = {
   "sara-magnifico": female("bob"),
   "daniele-panizza": male("shortCurls"),
   "marco-brondolo": male("wave"),
-  "daniele-maggi": male("spike"),
+  "daniele-maggi": male("ringlets"),
   "enrico-giovanetti": male("crew"),
   "francesco-d-addosio": male("wave"),
   "jacopo-viola": male("curl"),
