@@ -61,7 +61,7 @@ export const LEGENDARY_LOOKS = {
   "elisa-brondolo": female("lowBun"),
   "ruggero-pini": male("short"),
   "adriano-panico": male("crew"),
-  "pietro-scarica": male("wave"),
+  "pietro-scarica": male("spike"),
   "piero-dipalo": male("curl"),
   "sara-magnifico": female("braid"),
   "daniele-panizza": male("crew"),
