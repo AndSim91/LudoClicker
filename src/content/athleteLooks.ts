@@ -77,7 +77,7 @@ export const LEGENDARY_LOOKS = {
   "ugo-cesare-tonelli": male("crew"),
   "paolo-scalzulli": male("curl"),
   "carlos-jimenez-moyano": male("wave"),
-  "debora-girelli": female("bob"),
+  "debora-girelli": female("ribbonPony"),
   "andrea-pini": male("curl"),
   "lorenzo-ferrario": male("spike"),
 } satisfies Record<SpecialCollaboratorId, { gender: AthleteGender; hair: HairStyle }>;
