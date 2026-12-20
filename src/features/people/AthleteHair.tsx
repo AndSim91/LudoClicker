@@ -1,5 +1,6 @@
-import { useId } from "react";
+import { Afro, AfroHairline, RingletFringe, Ringlets, ShortCurls, TousledCurls } from "./AthleteCurls";
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
+import { TempleFade } from "./TempleFade";
 import type { AthleteProfile } from "./athleteMotion";
 import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail, type Point } from "./athleteShape";
 
@@ -15,6 +16,10 @@ export function ProfileHair({ profile, at, facing }: { profile?: AthleteProfile;
 // Questi tagli coprono le tempie e sostituiscono il bordo superiore della testa.
 const HAIRLINES = {
   short: { front: ShortHair },
+  shortCurls: { front: ShortCurls },
+  curl: { front: TousledCurls },
+  afro: { front: AfroHairline, back: Afro },
+  ringlets: { front: RingletFringe, back: Ringlets },
   topknot: { front: FadedTopknot },
   shortHawk: { front: ShortHawk },
   hawk: { front: SweptHawk },
@@ -55,22 +60,6 @@ function ShortHair() {
       <path fill="none" stroke="#a8c9dc" strokeWidth=".44"
         d="M-6.92 95.28L-5.64 93.88L-5.25 91.58Q-4.22 90.19-2.27 90.5L-.92 90.89L-.19 90.55L1.33 90.88Q4.61 89.85 5.75 91.82L6.18 94.05L6.99 95.29" />
       <path fill="none" stroke="#608da6" strokeWidth=".4" d="M-5.83 90.4Q-4.6 88.56-2.29 88.67M-1.16 88.85L.31 88.36M2 88.52Q4.14 88.61 5.09 89.77" />
-    </>
-  );
-}
-
-function TempleFade({ d, x2 = "29%", y2 = "95%" }: { d: string; x2?: string; y2?: string }) {
-  const fade = useId();
-  return (
-    <>
-      <defs>
-        <linearGradient id={fade} x2={x2} y2={y2}>
-          <stop stopColor="#416983" />
-          <stop offset=".52" stopColor="#164059" />
-          <stop offset="1" stopColor={ATHLETE_INK} />
-        </linearGradient>
-      </defs>
-      <path fill={`url(#${fade})`} stroke="none" d={d} />
     </>
   );
 }
@@ -131,7 +120,6 @@ const outlines = {
   bun: ["M-7 98Q-10 89-3 87Q-2 85 1 87Q10 87 7 99Z", "M-6 94Q-4 90 2 89"],
   bob: ["M-10 106Q-8 102-9 96Q-10 87-2 86Q6 84 8 92Q8 102 11 105Q8 109 4 108L3 101H-3L-5 109Q-9 108-10 106Z", "M-8 100Q-9 91-4 89M6 97L7 103"],
   braid: ["M-6 97Q-9 92-7 90Q-6 85 0 86Q8 86 8 94L6 97Z", "M-5 90Q0 86 4 89"],
-  curl: ["M-6 98Q-10 98-9 94Q-13 91-9 89Q-10 85-6 86Q-4 81 0 85Q4 81 6 86Q11 85 9 89Q13 91 9 94Q10 97 6 98Z", "M-7 90Q-6 87-4 89M-3 87Q-1 85 1 87M3 88Q6 86 6 90"],
   wave: ["M-6 98Q-10 97-9 92L-11 91Q-7 90-7 88Q-4 84 0 86Q4 88 8 85Q11 90 7 92L9 94L6 97Z", "M-7 91Q-4 87 0 88Q3 90 6 88"],
 };
 

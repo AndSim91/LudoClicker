@@ -8,7 +8,8 @@ export const STARTING_HAIR = {
 export const HAIR = {
   female: { ...STARTING_HAIR.female, bob: "Caschetto", bun: "Chignon", pixie: "Pixie", braid: "Treccia",
     sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
-  male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi", curl: "Ricci", part: "Riga laterale",
+  male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi",
+    shortCurls: "Ricci corti", curl: "Ricci ribelli", afro: "Afro", ringlets: "Boccoli", part: "Riga laterale",
     topknot: "Muccetto", shortHawk: "Cresta corta", hawk: "Cresta", lowTail: "Coda bassa",
     mane: "Chioma liscia", layeredMane: "Chioma scalata", windsweptMane: "Chioma al vento" },
 };

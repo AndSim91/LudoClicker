@@ -105,6 +105,7 @@ describe("Shop estetico", () => {
   });
 
   it.each([
+    ["curl", "Ricci ribelli"],
     ["hawk", "Cresta"],
     ["mane", "Chioma liscia"],
   ] as const)("conserva acquisto e taglio dei preferiti nei salvataggi con hair:%s", (hair, name) => {
@@ -116,7 +117,7 @@ describe("Shop estetico", () => {
     expect(getMemberFavorites(restored.contacts)[0].appearance).toEqual({ hair });
     expect(APPEARANCE_SHOP.find(item => item.id === `hair:${hair}`)?.name).toBe(name);
     expect(buyAppearance(restored, `hair:${hair}`)).toBe(restored);
-    for (const cut of ["shortHawk", "layeredMane", "windsweptMane"] as const) {
+    for (const cut of ["shortCurls", "afro", "ringlets", "shortHawk", "layeredMane", "windsweptMane"] as const) {
       expect(setMemberAppearance(restored, contact.id, { hair: cut })).toBe(restored);
       const bought = buyAppearance(restored, `hair:${cut}`);
       const updated = setMemberAppearance(bought, contact.id, { hair: cut });
