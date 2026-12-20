@@ -137,12 +137,7 @@ async function record(browser, shot, assets, dir) {
 }
 
 export async function capture(dir, assets, shots = plan) {
-  const linuxBuild = process.platform === "linux" && process.env.VERCEL === "1";
-  const executablePath = linuxBuild
-    ? await (await import("@sparticuz/chromium")).default.executablePath()
-    : undefined;
   const browser = await chromium.launch({
-    executablePath,
     args: [
       "--disable-background-timer-throttling",
       "--disable-renderer-backgrounding",

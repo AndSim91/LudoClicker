@@ -1,8 +1,26 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { plan, fps, total, members, timeAt } from "./timeline.mjs";
 import { queueRenderer, relevant } from "./auto.mjs";
 
 describe("Trailer verticale V11", () => {
+  it("offre ad Admin le due tracce integre anche senza una generazione locale", () => {
+    const tracks = JSON.parse(readFileSync("public/trailer/tracks.json", "utf8"));
+    for (const [type, ext] of [
+      ["video", "mp4"],
+      ["audio", "m4a"],
+    ]) {
+      const { name, bytes } = tracks[type];
+      expect(name).toMatch(/^[a-f0-9]{20}\.(mp4|m4a)$/);
+      const data = readFileSync("public/trailer/" + name);
+      expect(bytes).toBeGreaterThan(0);
+      expect(bytes).toBeLessThanOrEqual(80_000_000);
+      expect(data.length).toBe(bytes);
+      expect(name).toBe(createHash("sha256").update(data).digest("hex").slice(0, 20) + "." + ext);
+    }
+  });
+
   it("mantiene durata, atleti reali e montaggio senza scene successive alla Champions", () => {
     expect(total).toBe(1125);
     expect(plan.map((s) => s.id)).toEqual([
@@ -52,6 +70,8 @@ describe("Rigenerazione automatica", () => {
     for (const file of [
       "src/features/people/GymScene.test.tsx",
       "README.md",
+      "public/trailer/tracks.json",
+      "public\\trailer\\521a418cf542e7f05fb5.m4a",
       "outputs/trailer/trailer.json",
       "outputs/trailer/test.mp4",
     ])

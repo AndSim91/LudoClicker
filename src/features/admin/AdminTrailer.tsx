@@ -52,7 +52,7 @@ export function AdminTrailer() {
         <div>
           <strong>MP4 verticale · 1080 × 1920 · 45 s</strong>
           <p role="status">
-            {status || "Usa le scene di questa versione del gioco. La partita resta invariata."}
+            {status || "Esporta l’ultimo trailer disponibile. La partita resta invariata."}
             {link && <> <a href={link} download={filename}>Scarica di nuovo</a></>}
           </p>
         </div>

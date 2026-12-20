@@ -39,6 +39,7 @@ export function relevant(file) {
   const name = file.replaceAll("\\", "/");
   return (
     /^(src|public|scripts\/trailer)\//.test(name) &&
+    !name.startsWith("public/trailer/") &&
     !/(?:\.test\.|\.spec\.|\.md$|\/__tests__\/)/.test(name)
   );
 }

@@ -8,11 +8,13 @@ async function load(url: string, signal: AbortSignal) {
 }
 
 async function loadTracks(signal: AbortSignal, progress: Progress) {
-  // In sviluppo il generatore locale mette entrambe le tracce nello stesso file.
+  // Finché manca l'anteprima locale, anche in sviluppo è disponibile il trailer pubblicato.
   if (import.meta.env.DEV) {
-    const response = await load("/outputs/trailer/LudoClicker-trailer-9x16-45s.mp4", signal);
-    const file = await response.arrayBuffer();
-    return { video: file, audio: file };
+    const response = await fetch("/outputs/trailer/LudoClicker-trailer-9x16-45s.mp4", { signal, cache: "no-cache" });
+    if (response.ok && response.headers.get("content-type")?.startsWith("video/mp4")) {
+      const file = await response.arrayBuffer();
+      return { video: file, audio: file };
+    }
   }
   const manifest = await load("/trailer/tracks.json", signal);
   const tracks: { video: Track; audio: Track } = await manifest.json();

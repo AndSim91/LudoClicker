@@ -18,10 +18,12 @@ npm run dev
 ## Trailer verticale
 
 Nella [pagina Admin](https://ludo-clicker.vercel.app/?admin=true) usa **Genera ed esporta il trailer**
-per scaricare il video della versione pubblicata. Vercel prepara le riprese e il browser
-unisce video e musica al clic.
+per scaricare l'ultimo trailer pubblicato. Il browser unisce video e musica al clic.
+Le build del gioco, anche su Vercel, copiano le tracce già pronte da `public/trailer/`.
+Per aggiornare il trailer online esegui `npm run trailer:publish` e includi tutte le
+modifiche a `public/trailer/` nel commit da pubblicare.
 
-Con `npm run dev` il progetto controlla il trailer all'avvio e dopo i salvataggi.
+Con `npm run dev` il progetto controlla l'anteprima locale all'avvio e dopo i salvataggi.
 Quando cambiano le scene usate nella V11 o le loro risorse, genera un nuovo
 [`LudoClicker-trailer-9x16-45s.mp4`](./outputs/trailer/LudoClicker-trailer-9x16-45s.mp4).
 Per forzare l'esportazione usa `npm run trailer`.

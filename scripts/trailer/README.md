@@ -28,7 +28,7 @@ Se una scena cambia durante il montaggio, il controllo automatico scarta il vide
 superato e riparte. Se manca un file o un controllo fallisce, resta disponibile
 l'ultimo MP4 valido. Dopo aver corretto il problema, salva la scena o rilancia
 l'esportazione. Il file `outputs/trailer/trailer.json` serve al confronto successivo.
-Video, dati di confronto e font locali sono esclusi da Git.
+I video di lavoro, i dati di confronto e i font locali sono esclusi da Git.
 
 | Comando | Quando usarlo |
 | --- | --- |
@@ -36,27 +36,38 @@ Video, dati di confronto e font locali sono esclusi da Git.
 | `npm run trailer:watch` | Vuoi lo stesso aggiornamento senza avviare il gioco. Usa un solo osservatore alla volta. |
 | `npm run trailer` | Vuoi rifare tutte le riprese una volta. |
 | `npm run trailer -- --if-changed` | Vuoi controllare una volta se il video è aggiornato. |
+| `npm run trailer:publish` | Vuoi preparare le tracce per il prossimo aggiornamento online. |
 
 Per disattivare temporaneamente le riprese avvia il server con `TRAILER_AUTO=0`.
 In PowerShell imposta `$env:TRAILER_AUTO='0'` e poi esegui `npm run dev`.
 Per ripristinarle rimuovi la variabile con `Remove-Item Env:TRAILER_AUTO` e riavvia il server.
 
+## Aggiornare il trailer online
+
+La build del gioco copia le tracce da `public/trailer/` in `dist/trailer/` anche
+quando la cache di Vercel è vuota. Finché non pubblichi nuove tracce, Admin
+continua a esportare l'ultimo trailer pubblicato.
+
+1. Con le dipendenze installate e Chromium di Playwright disponibile, esegui
+   `npm run trailer:publish`. Per questo comando bastano i titoli già tracciati
+   e Barlow. Le riprese sono conservate in `outputs/trailer/portable/` e riusate
+   se le scene sono invariate.
+2. Controlla il risultato con `npm run build` e `npm run preview`. Apri
+   `/?admin=true` nell'anteprima e scarica il trailer.
+3. Includi nel commit l'intera modifica a `public/trailer/`, compresa la rimozione
+   delle vecchie tracce. Il comando prepara i file sul computer. Il sito li riceve
+   alla pubblicazione del commit.
+
 ## Esportazione da Admin
 
 Apri il gioco con `?admin=true`, scegli **Admin** e premi **Genera ed esporta il trailer**.
 Il browser monta le tracce senza ricomprimerle e avvia il download. Se il browser blocca
-il salvataggio automatico, usa **Scarica di nuovo**. Il pulsante è disponibile anche
-in sviluppo dopo la prima generazione locale.
+il salvataggio automatico, usa **Scarica di nuovo**. Con `npm run dev` Admin usa
+l'anteprima locale quando disponibile, altrimenti le tracce in `public/trailer/`.
 
-Su Vercel, `postbuild` prepara le riprese dalla versione del gioco da pubblicare.
-Se la cache è presente, ne verifica il contenuto prima del riutilizzo. Un errore
-nelle riprese interrompe la nuova pubblicazione. Il browser carica video, audio e
-strumenti di montaggio solo al clic. Il parametro Admin rende visibile il comando
-e non rappresenta una protezione di accesso. Le tracce sono file pubblici.
-
-Per riprodurre la pubblicazione locale usa `npm run build` e poi `npm run trailer:publish`.
-Il secondo comando prepara le tracce in `dist/trailer` anche senza Neo Sans installato.
-Una normale build locale riutilizza il video di sviluppo, quando disponibile.
+Il browser carica video, audio e strumenti di montaggio solo al clic. Il parametro
+Admin rende visibile il comando e non rappresenta una protezione di accesso.
+Le tracce sono file pubblici.
 
 I titoli online usano i tracciati delle frasi e del contatore della V11, i testi
 interni alle scene usano Barlow. Se cambi le scritte, le dimensioni o il contatore,

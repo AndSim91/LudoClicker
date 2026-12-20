@@ -8,10 +8,11 @@ export const clip = join(base, "media/atleti.mp4");
 export const artwork = join(base, "media/titoli.json.gz");
 const logoPath = join(game, "public/assets/ludoclicker-logo.png");
 export const song = join(game, "public/assets/audio/a-story-of-ludoclicker.mp3");
-// Se il sistema di build ha ripristinato la cache, --if-changed verifica le riprese
-// prima di riutilizzarle. La cache non fa parte dei file distribuiti.
-const dir = process.env.VERCEL === "1" ? "node_modules/.cache/ludoclicker-trailer" : "outputs/trailer";
-export const output = join(game, dir, "LudoClicker-trailer-9x16-45s.mp4");
+// Le riprese per la pubblicazione usano font diversi e una cache separata dall'anteprima.
+const dir = join(game, "outputs/trailer");
+const filename = "LudoClicker-trailer-9x16-45s.mp4";
+export const portableOutput = join(dir, "portable", filename);
+export const output = process.env.TRAILER_PORTABLE === "1" ? portableOutput : join(dir, filename);
 
 function font(weight) {
   const file = "Neo Sans Std " + weight + ".otf";
