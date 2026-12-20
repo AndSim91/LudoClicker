@@ -78,9 +78,9 @@ export function CampaignEmailContent({
           {showCaret ? <i className="text-caret" /> : null}
         </>
       )}
-      {showCaret && showHtmlEditor && !visible && (
+      {showCaret && showHtmlEditor && !touch && !visible && (
         <span className="draft-hint" aria-hidden="true">
-          {touch ? "Tocca qui per iniziare…" : "Premi un tasto o fai clic qui per iniziare…"}
+          Premi un tasto o fai clic qui per iniziare…
         </span>
       )}
     </div>

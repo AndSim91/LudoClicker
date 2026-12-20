@@ -145,7 +145,7 @@ type RegionSelection =
 
 type TutorialBody =
   | readonly string[]
-  | ((context: TutorialRuntimeContext) => readonly string[]);
+  | ((context: TutorialRuntimeContext, phone: boolean) => readonly string[]);
 
 interface TutorialStepBase {
   id: string;
@@ -200,8 +200,9 @@ export function resolveTutorialRegions(
 export function resolveTutorialBody(
   body: TutorialBody,
   context: TutorialRuntimeContext,
+  phone = false,
 ): readonly string[] {
-  return typeof body === "function" ? body(context) : body;
+  return typeof body === "function" ? body(context, phone) : body;
 }
 
 export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
@@ -248,8 +249,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         kind: "objective",
         navigateTo: "mail",
         title: "Invia la tua prima mail",
-        body: [
-          "Premi i tasti o tocca più volte la bozza. Se disattivi l’invio automatico, alla fine premi «Invia».",
+        body: (_, phone) => [
+          (phone ? "Tocca la bozza anche con più dita insieme." : "Premi i tasti o tocca più volte la bozza.") +
+            " Se disattivi l’invio automatico, alla fine premi «Invia».",
         ],
         focusRegions: ["main", "composer-body"],
         isComplete: ({ state }) => state.emails.some((email) => email.status === "sending"),

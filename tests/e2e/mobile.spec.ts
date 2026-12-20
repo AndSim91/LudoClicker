@@ -34,13 +34,16 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 test("si scrive col pollice senza cambiare la forza di scrittura anche dopo la rotazione", async ({ page }) => {
   await openSchool(page);
   await button(page, "Posta").tap();
-  const write = page.getByRole("button", { name: /Tocca per scrivere/ });
+  const write = page.getByRole("button", { name: /Corpo del messaggio/ });
   await expect(write).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".composer-toolbar")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Tocca per scrivere/ })).toHaveCount(0);
   await write.tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
   await page.setViewportSize({ width: 844, height: 390 });
   await expectFit(page);
-  await expect(page.getByLabel("Dimensione carattere")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel("Dimensione carattere")).toHaveCount(0);
+  await expect(write).toBeInViewport({ ratio: 1 });
   await write.tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^2 \/ /);
   await button(page, "Inviati").tap();
@@ -49,18 +52,59 @@ test("si scrive col pollice senza cambiare la forza di scrittura anche dopo la r
   await expect(write).toBeVisible();
 });
 
+test("ogni dito scrive una volta anche in cinque raffiche da dieci tocchi simultanei", async ({ page }) => {
+  await openSchool(page);
+  await button(page, "Posta").tap();
+  const body = page.locator(".mail-body");
+  await expect(body).toBeVisible();
+  const box = await body.boundingBox();
+  if (!box) throw new Error("Bozza non visibile");
+  const fingers = Array.from({ length: 10 }, (_, index) => ({
+    id: index + 1,
+    x: box.x + ((index % 5) + 1) * box.width / 6,
+    y: box.y + (Math.floor(index / 5) + 1) * box.height / 3,
+  }));
+  const client = await page.context().newCDPSession(page);
+  for (let i = 0; i < 5; i++) {
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers });
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+  await client.detach();
+  await expect(page.locator(".composer-status-count")).toHaveText(/^50 \/ /);
+  await body.tap();
+  await expect(page.locator(".composer-status-count")).toHaveText(/^51 \/ /);
+});
+
+test("il promemoria è temporaneo e il tocco al centro raggiunge la bozza", async ({ page }) => {
+  await openSchool(page);
+  await button(page, "Posta").tap();
+  const hint = page.getByText("Tocca per scrivere", { exact: true });
+  const body = page.locator(".mail-body");
+  await expect(hint).toHaveCount(0);
+  await expect(hint).toBeVisible();
+  await body.tap();
+  await expect(hint).toHaveCount(0, { timeout: 500 });
+  await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveCount(0);
+});
+
 test("completa con soli tocchi la bozza, la invia e la trova negli Inviati", async ({ page }) => {
   await openSchool(page);
   await button(page, "Posta").tap();
-  const write = page.locator(".phone-write");
+  const write = page.locator(".mail-body");
+  const send = button(page, "Invia");
+  await expect(send).toHaveCount(0);
   const count = await page.locator(".composer-status-count").innerText();
   const max = Number(count.match(/\/ (\d+)/)?.[1]);
   expect(max).toBeGreaterThan(0);
-  for (let i = 0; i < max && await write.innerText() !== "Invia"; i++) {
+  for (let i = 0; i < max; i++) {
     await write.tap();
   }
-  await expect(write).toHaveText("Invia");
+  await expect(send).toBeInViewport({ ratio: 1 });
   await write.tap();
+  await expect(send).toBeVisible();
+  await send.tap();
   await button(page, "Inviati").tap();
   await expect(page.locator(".sent-row")).toHaveCount(1);
 });

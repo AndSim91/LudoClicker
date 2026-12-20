@@ -20,6 +20,7 @@ import { Icon } from "../common/Icon";
 import { WritingFlowMeter } from "./WritingFlowMeter";
 import { CampaignEmailContent } from "./CampaignEmailContent";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
+import { PhoneWritingHint } from "./PhoneWritingHint";
 import { COMPOSER_FONTS, COMPOSER_SIZES, useComposerFont } from "./useComposerFont";
 
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
@@ -124,7 +125,7 @@ export function Composer({
       : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
   return (
     <main className="composer" data-email-status={email.status}>
-      <div className="composer-toolbar">
+      {!phone && <div className="composer-toolbar">
         <strong>{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
         {plainText && !practice && (
           <>
@@ -149,8 +150,8 @@ export function Composer({
             Liv. {email.presentationLevel} · {EMAIL_PRESENTATION_LEVELS[email.presentationLevel].label}
           </span>
         )}
-        {!phone && <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>}
-      </div>
+        <button className="send-command" type="button" disabled={!readyToSend} onClick={onSend}><Icon name="send" /> Invia</button>
+      </div>}
       <div
         className="mail-fields"
         data-tutorial-region="composer-header"
@@ -174,7 +175,13 @@ export function Composer({
         role="button"
         tabIndex={0}
         aria-label={bodyLabel}
-        onClick={onWrite}
+        // Ogni dito genera un pointerdown. Il click successivo non deve scrivere due volte.
+        onPointerDown={phone && !readyToSend ? (event) => {
+          if (event.button === 0) onWrite();
+        } : undefined}
+        onClick={(event) => {
+          if (!phone || (!readyToSend && event.detail === 0)) onWrite();
+        }}
       >
         {rush ? (
           <div className="composer-rush">
@@ -193,6 +200,9 @@ export function Composer({
         )}
         {selection.sending && !rush ? <div className="sending-toast"><Icon name="send" /> Invio in corso…</div> : null}
       </div>
+      {phone && email.status === "writing" && !selection.writing && (
+        <PhoneWritingHint key={email.id} progress={email.revealedCharacters} />
+      )}
       <div className="composer-status">
         {/* Decorative: the exact count stays in the text on the right. */}
         <span className="composer-progress" aria-hidden="true" style={{ width: `${progressPercent}%` }} />
@@ -206,12 +216,12 @@ export function Composer({
         </label>
         {!phone && <em>{draftGuidance(readyToSend, isPaused, selection)}</em>}
         <WritingFlowMeter state={stateOverride} />
-        <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri{!phone && ` · ${displayedWritingPower} per input`}</span>
-        {phone && (
-          <button type="button" className="phone-write" data-tutorial-region="composer-body"
-            onClick={readyToSend ? onSend : onWrite}>
-            {readyToSend ? <><Icon name="send" /> Invia</> : <>Tocca per scrivere <b>+{displayedWritingPower}</b></>}
+        {phone && readyToSend ? (
+          <button type="button" className="phone-send" data-tutorial-region="composer-body" onClick={onSend}>
+            <Icon name="send" /> Invia
           </button>
+        ) : (
+          <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength} caratteri{!phone && ` · ${displayedWritingPower} per input`}</span>
         )}
       </div>
     </main>

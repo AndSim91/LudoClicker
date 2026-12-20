@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Composer } from "../../components/outlook-shell/Composer";
 import { resolveTutorialBody } from "../../content/tutorialScenes";
 import { createInitialState, gameReducer } from "../../game/engine";
+import { usePhone } from "../../shared/usePhone";
 import { useTutorialController } from "./useTutorialController";
 import "../../styles/invitation-practice.css";
 
@@ -15,6 +16,7 @@ export function InvitationPractice({ displayName, onRunningChange, onClose }: {
   const [state, dispatch] = useReducer(gameReducer, displayName,
     (name) => createInitialState(Date.now(), name.trim() || "Preside"));
   const tutorial = useTutorialController({ state, activeView: "mail", dispatch });
+  const phone = usePhone();
   const scene = tutorial.activeScene;
   const step = scene?.id === "first-invitation" ? tutorial.activeStep : null;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,7 +53,7 @@ export function InvitationPractice({ displayName, onRunningChange, onClose }: {
         <button type="button" className="secondary" onClick={onClose}>Esci</button>
       </header>
       <h2 id="practice-title">{step ? step.title : "Invito di prova completato"}</h2>
-      {step ? resolveTutorialBody(step.body, tutorial.context).map((text) => <p key={text}>{text}</p>)
+      {step ? resolveTutorialBody(step.body, tutorial.context, phone).map((text) => <p key={text}>{text}</p>)
         : <p>Hai completato il tutorial. La bozza, i contatti e le missioni della partita sono rimasti invariati.</p>}
       {step?.kind === "objective" && (
         <Composer practice state={state} bodyRef={body} onWrite={write}

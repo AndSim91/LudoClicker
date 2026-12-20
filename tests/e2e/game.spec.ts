@@ -57,11 +57,17 @@ test("avvia una nuova partita e rende interattivo il tutorial di scrittura", asy
   await expect(page.getByRole("dialog", { name: "Chi siamo" })).toBeVisible();
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Continua", exact: true }).click();
-  await expect(page.getByRole("status", { name: "Invia la tua prima mail" })).toBeVisible();
+  const firstInvite = page.getByRole("status", { name: "Invia la tua prima mail" });
+  await expect(firstInvite).toBeVisible();
+  await expect(firstInvite).toContainText("più dita");
 
   const composer = page.getByRole("button", {
     name: "Corpo del messaggio. Tocca per continuare a scrivere.",
   });
+  const card = await firstInvite.boundingBox();
+  const draft = await composer.boundingBox();
+  if (!card || !draft) throw new Error("Tutorial o bozza non visibile");
+  expect(card.y + card.height).toBeLessThanOrEqual(draft.y);
   await page.keyboard.press("A");
   await composer.click();
   await expect(page.getByText(/2 \/ \d+ caratteri/)).toBeVisible();

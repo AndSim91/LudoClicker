@@ -41,9 +41,8 @@ export function TutorialLayer({
   const focusRegions = resolveTutorialRegions(step.focusRegions, context);
   const hiddenRegions = resolveTutorialRegions(step.hiddenRegions, context);
   const phone = usePhone();
-  const body = resolveTutorialBody(step.body, context).map(line => phone
-    ? line.replaceAll("a sinistra", "in basso").replace("Premi i tasti o tocca più volte la bozza.", "Tocca più volte la bozza o il pulsante in basso.")
-    : line);
+  const body = resolveTutorialBody(step.body, context, phone)
+    .map(line => phone ? line.replaceAll("a sinistra", "in basso") : line);
   const voice = getStepVoice(scene, stepIndex);
   const focusRegionKey = focusRegions.join(",");
   const hiddenRegionKey = hiddenRegions.join(",");
