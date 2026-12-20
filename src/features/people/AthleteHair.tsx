@@ -2,7 +2,7 @@ import { BIXIE, RETRO_WAVES, WOLF_CUT, defaultSceneHair } from "../../content/at
 import { BraidHairline, SideBraid } from "./AthleteBraids";
 import { Afro, AfroHairline, RingletFringe, Ringlets, ShortCurls, TousledCurls } from "./AthleteCurls";
 import { Bixie, BixieHairline, RetroWaves, RetroWavesHairline, WolfCut, WolfCutHairline } from "./AthleteLayeredCuts";
-import { BluntCut, BluntFringe, CurlyHairline, LongCurls, Sidecut, WavyBob, WavyFringe } from "./AthleteLooseHair";
+import { AngledBob, AngledBobHairline, BluntCut, BluntFringe, CurlyHairline, LongCurls, Sidecut, WavyBob, WavyFringe } from "./AthleteLooseHair";
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
 import { LowBun, LowBunHairline, RibbonHairline, RibbonPony } from "./AthleteUpdos";
 import { TempleFade } from "./TempleFade";
@@ -32,6 +32,7 @@ const HAIRLINES = {
   layeredMane: { front: LayeredFringe, back: LayeredMane },
   windsweptMane: { front: WindsweptFringe, back: WindsweptMane },
   fringe: { front: BluntFringe, back: BluntCut },
+  bob: { front: AngledBobHairline, back: AngledBob },
   wavyBob: { front: WavyFringe, back: WavyBob },
   ribbonPony: { front: RibbonHairline, back: RibbonPony },
   sidecut: { front: Sidecut },
@@ -132,7 +133,6 @@ const outlines = {
   long: ["M-10 118Q-8 114-9 97Q-10 85-1 85Q9 84 9 96Q8 110 11 117L7 114L6 119L4 101H-4L-6 117L-8 115Z", "M-7.5 103Q-10 88-1 87M1 87Q9 88 8 106"],
   sideTail: ["M-6 98Q-10 101-9 108Q-16 106-13 95Q-12 91-8 91Q-7 85 0 86Q9 86 7 96Z", "M-11 96Q-13 101-11 104M-6 90Q-3 86 3 88"],
   bun: ["M-7 98Q-10 89-3 87Q-2 85 1 87Q10 87 7 99Z", "M-6 94Q-4 90 2 89"],
-  bob: ["M-10 106Q-8 102-9 96Q-10 87-2 86Q6 84 8 92Q8 102 11 105Q8 109 4 108L3 101H-3L-5 109Q-9 108-10 106Z", "M-8 100Q-9 91-4 89M6 97L7 103"],
   braid: ["M-6 97Q-9 92-7 90Q-6 85 0 86Q8 86 8 94L6 97Z", "M-5 90Q0 86 4 89"],
   wave: ["M-6 98Q-10 97-9 92L-11 91Q-7 90-7 88Q-4 84 0 86Q4 88 8 85Q11 90 7 92L9 94L6 97Z", "M-7 91Q-4 87 0 88Q3 90 6 88"],
 };

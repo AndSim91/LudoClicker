@@ -21,6 +21,24 @@ export function BluntFringe() {
   );
 }
 
+export function AngledBob() {
+  return <path d="M-7.3 92L-6.8 98.9L6.7 101.8V92Z" stroke="none" />;
+}
+
+export function AngledBobHairline() {
+  return (
+    <>
+      <path d="M-6.4 98.9C-10.2 95.5-9.6 88.5-4 87.1C-1.4 84.4 5.5 85.7 8.1 89.6C10.7 93.3 10.1 101.4 4.1 104.7C5.6 101.5 5.5 97.9 4.8 95.4C.8 94.5-2.7 92-3.8 89.8C-4.6 92.1-6.4 92.1-6.8 95.3Q-7 97.3-6.4 98.9Z" />
+      <path d="M-1.1 87C4.8 85.7 10.8 91.9 8.4 97.8C8.3 91.7 3.5 89.7-1.1 87" fill="#10354d" stroke="none" />
+      <path d="M-3.8 89.8C-2 92.6 1.7 92.8 4.6 94.2C6.5 95.2 6.4 98.6 5.4 100.8C5.5 97.6 3.9 96.1 2.4 95.3Q-3.1 92.8-3.8 89.8"
+        stroke="#a8c9dc" strokeWidth=".47" />
+      <path d="M-4 87.1Q-4.4 88.6-3.8 89.8M-5.5 89.6Q-7.7 91.2-7.8 93.6M-1.7 88.1C.9 91.6 7.7 90.2 7.5 97.7M-2.6 89.8Q-1.2 91.5 1.9 92.2"
+        fill="none" stroke="#638fa9" strokeWidth=".41" />
+      <path d="M1 89.9L3.1 90.7M7.5 97.6L7.1 99.2" fill="none" stroke="#91b4ca" strokeWidth=".39" />
+    </>
+  );
+}
+
 export function WavyBob() {
   return (
     <>
