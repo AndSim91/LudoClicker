@@ -42,6 +42,9 @@
   una seconda conferma, salvo indicazioni diverse.
 - Includere solo le modifiche richieste. Verificare il commit remoto e la
   versione effettivamente online su Vercel. Segnalare eventuali blocchi.
+- Prima del push verificare le miniature della LudoWiki sulla versione da
+  pubblicare con `node scripts/scene-previews.mjs --if-changed`. Includere
+  gli eventuali aggiornamenti generati, perché Vercel non dispone di Chromium.
 
 ## Regole di gioco
 
