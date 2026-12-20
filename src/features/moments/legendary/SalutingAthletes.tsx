@@ -18,12 +18,12 @@ const ROWS = [
   { offset: 569, feet: 646, size: 5.16 },
 ];
 
-function Torso({ pose, uniform }: { pose: Pose; uniform: AthleteUniform }) {
+function Torso({ pose, uniform, hair }: { pose: Pose; uniform: AthleteUniform; hair?: AthleteProfile["hair"] }) {
   return (
     <AthleteArms shape={pose} uniform={uniform}>
       <path d="M0 100V106" stroke={ATHLETE_INK} strokeWidth="5" />
       <AthleteTop x={0} facing={1} uniform={uniform} />
-      <AthleteHead at={[0, 96 + pose.nod]} />
+      <AthleteHead at={[0, 96 + pose.nod]} hair={hair} />
     </AthleteArms>
   );
 }
@@ -81,7 +81,7 @@ export function Arrival({ t, secret, profile, color, tail }: {
                 <AthleteHair gender={profile.gender} hair={profile.hair} />
               </g>
             )}
-            <Torso pose={pose} uniform={profile.uniform} />
+            <Torso pose={pose} uniform={profile.uniform} hair={profile.hair} />
           </g>
         </g>
       </defs>

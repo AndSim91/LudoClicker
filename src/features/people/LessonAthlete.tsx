@@ -124,7 +124,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color: defaultColor
         </Arm>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
-        <AthleteHead at={head} />
+        <AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} />
       </svg>
     </div>
   );

@@ -77,6 +77,9 @@ describe("Aspetto degli iscritti", () => {
 
   it("ricostruisce le vecchie schede e assegna i preset per identità anche in una nuova scuola", () => {
     expect(baseAppearance({ id: "andrea", specialProfileId: "andrea-simonazzi" })).toEqual({ gender: "male", hair: "topknot" });
+    expect(baseAppearance({ id: "marco", specialProfileId: "marco-gabriele-fedozzi" })).toEqual({ gender: "male", hair: "lowTail" });
+    expect(baseAppearance({ id: "niccolo", specialProfileId: "niccolo-efrati" })).toEqual({ gender: "male", hair: "short" });
+    expect(baseAppearance({ id: "palena", secretLegendaryId: "marco-palena" })).toEqual({ gender: "male", hair: "short" });
     const ids = [...SPECIAL_COLLABORATORS.map(person => person.id), ...SECRET_LEGENDARY_IDS];
     for (const specialProfileId of ids) {
       expect(baseAppearance({ id: "nuova-scuola", specialProfileId })).toEqual(LEGENDARY_LOOKS[specialProfileId]);

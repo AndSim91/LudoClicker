@@ -8,8 +8,8 @@ export const STARTING_HAIR = {
 export const HAIR = {
   female: { ...STARTING_HAIR.female, bob: "Caschetto", bun: "Chignon", pixie: "Pixie", braid: "Treccia",
     sideTail: "Coda laterale", doubleBun: "Doppio chignon" },
-  male: { ...STARTING_HAIR.male, wave: "Mossi", curl: "Ricci", part: "Riga laterale",
-    topknot: "Muccetto", hawk: "Cresta", mane: "Chioma" },
+  male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi", curl: "Ricci", part: "Riga laterale",
+    topknot: "Muccetto", hawk: "Cresta", lowTail: "Coda bassa", mane: "Chioma" },
 };
 export type AthleteGender = keyof typeof HAIR;
 export type HairStyle = keyof typeof HAIR.female | keyof typeof HAIR.male;
@@ -36,13 +36,13 @@ const female = (hair: keyof typeof HAIR.female) => ({ gender: "female" as const,
 export const LEGENDARY_LOOKS = {
   "andrea-simonazzi": male("topknot"),
   "eva-parodi": female("long"),
-  "andrea-ferrari": male("wave"),
-  "marco-gabriele-fedozzi": male("curl"),
-  "matteo-scarzello": male("crew"),
-  "chris-usai": male("wave"),
-  "guglielmo-oliveri": male("spike"),
-  "niccolo-efrati": male("curl"),
-  "marco-palena": male("crew"),
+  "andrea-ferrari": male("spike"),
+  "marco-gabriele-fedozzi": male("lowTail"),
+  "matteo-scarzello": male("wave"),
+  "chris-usai": male("crew"),
+  "guglielmo-oliveri": male("crew"),
+  "niccolo-efrati": male("short"),
+  "marco-palena": male("short"),
   "lorenzo-todaro": male("wave"),
   "elisa-brondolo": female("bun"),
   "ruggero-pini": male("spike"),

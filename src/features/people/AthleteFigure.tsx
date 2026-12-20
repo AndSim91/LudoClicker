@@ -1,22 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ATHLETE_HEAD_R, ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
+import { ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
 import type { AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
 import { SportLight } from "./AthleteLights";
-import { AthleteHair } from "./AthleteHair";
+import { AthleteHair, AthleteHead } from "./AthleteHair";
 import type { AthleteProfile } from "./athleteMotion";
 import { WalkingTrousers, type Footwork } from "./WalkingTrousers";
+
+export { AthleteHead };
 
 const SHIRT = "#211f25";
 const SEAM = "#11131d";
 const EDGE = "var(--kit-edge, #596372)";
-
-export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)" }: { at: Point; rim?: string }) {
-  return (
-    <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke={rim} strokeWidth=".55" />
-  );
-}
 
 /** La maglietta e la giacca hanno lo stesso punto di appoggio delle spalle dell'omino. */
 export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
@@ -210,7 +206,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair, body, r
         {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}
       </AthleteArms>
       <g className={body ? undefined : "athlete-torso"}>
-        <AthleteHead at={shape.head} />
+        <AthleteHead at={shape.head} hair={hair} facing={facing} />
       </g>
       {children}
     </>

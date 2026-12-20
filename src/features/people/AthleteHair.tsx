@@ -1,5 +1,6 @@
+import { useId } from "react";
 import type { AthleteProfile } from "./athleteMotion";
-import { ATHLETE_INK, ponytail, type Point } from "./athleteShape";
+import { ATHLETE_HEAD_R, ATHLETE_INK, ponytail, type Point } from "./athleteShape";
 
 export function ProfileHair({ profile, at, facing }: { profile?: AthleteProfile; at: Point; facing: 1 | -1 }) {
   if (!profile?.gender) return null;
@@ -10,15 +11,79 @@ export function ProfileHair({ profile, at, facing }: { profile?: AthleteProfile;
   );
 }
 
+// Questi tagli coprono le tempie e sostituiscono il bordo superiore della testa.
+const HAIRLINES = { short: ShortHair, topknot: FadedTopknot };
+
+function hasHairline(hair: AthleteProfile["hair"]): hair is keyof typeof HAIRLINES {
+  return !!hair && Object.hasOwn(HAIRLINES, hair);
+}
+
+export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, facing = 1 }: {
+  at: Point; rim?: string; hair?: AthleteProfile["hair"]; facing?: 1 | -1;
+}) {
+  if (hasHairline(hair)) {
+    const Hairline = HAIRLINES[hair];
+    return (
+      <g className="athlete-head">
+        <circle cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke="none" />
+        <g transform={`translate(${x} ${y - 96}) scale(${facing} 1)`}
+          fill={ATHLETE_INK} stroke={rim} strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M-7 96A7 7 0 0 0 7 96" fill="none" strokeWidth=".55" />
+          <Hairline />
+        </g>
+      </g>
+    );
+  }
+  return (
+    <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke={rim} strokeWidth=".55" />
+  );
+}
+
+function ShortHair() {
+  return (
+    <>
+      <path d="M-7 96C-7.18 92.4-7.04 89.62-4.92 88.36Q-3.5 87.24-1.42 87.46L-.62 86.97Q.42 87.37 1.94 87.12L3.53 87.67C6.33 87.91 7.24 91.11 7 96" />
+      <path fill="none" stroke="#a8c9dc" strokeWidth=".44"
+        d="M-6.92 95.28L-5.64 93.88L-5.25 91.58Q-4.22 90.19-2.27 90.5L-.92 90.89L-.19 90.55L1.33 90.88Q4.61 89.85 5.75 91.82L6.18 94.05L6.99 95.29" />
+      <path fill="none" stroke="#608da6" strokeWidth=".4" d="M-5.83 90.4Q-4.6 88.56-2.29 88.67M-1.16 88.85L.31 88.36M2 88.52Q4.14 88.61 5.09 89.77" />
+    </>
+  );
+}
+
+function FadedTopknot() {
+  const fade = useId();
+  return (
+    <>
+      <defs>
+        <linearGradient id={fade} x2="27%" y2="93%">
+          <stop stopColor="#416983" />
+          <stop offset=".52" stopColor="#164059" />
+          <stop offset="1" stopColor={ATHLETE_INK} />
+        </linearGradient>
+      </defs>
+      <path d="M-7 96C-7.08 91.95-6.17 91.21-5.74 89.87L-4.61 88.18L-2.13 85.98C-.72 87.28 1.66 85.73 4.22 86.99C5.89 87.82 6.1 89.13 6 90.94Q7.02 93.17 7 96" />
+      <path fill={`url(#${fade})`} stroke="none"
+        d="M-6.72 96Q-6.7 93.31-5.78 91.15L-3.19 90.41Q.07 90.74 1.49 89.88Q-1.54 91-1.69 93.11C-3.68 93.76-4.46 94.91-4.93 96.88L-6.49 97.39Z" />
+      <path fill="none" stroke="#a8c9dc" strokeWidth=".44" d="M-5.84 91.18L-3.22 90.42Q.07 90.74 1.49 89.88L4.98 89.88L6.07 91.24" />
+      <path d="M-4.69 88.14C-5.74 87.86-6.87 86.47-7.26 85.91C-7.88 85.24-7.17 84.13-6.7 83.88Q-5.52 82.37-4.38 83.31C-3.68 83.78-2.45 85.01-2.16 85.95" />
+      <g fill="none" stroke="#608da6" strokeWidth=".4">
+        <path d="M-2.3 87.62C-.12 88.56 2.57 86.84 4.23 88.44M-3.38 88.47Q-2.1 89.6-.01 89.2" />
+        <path d="M-6.66 85.41Q-5.57 85.48-5.08 83.97M-5.85 86.46C-5.05 86.27-4.57 85.59-4.47 84.84M-4.52 86.33L-4.19 86.61" />
+        <path d="M-4.63 88.25Q-3.96 86.75-2.03 85.94" stroke="#efb966" strokeWidth=".76" />
+      </g>
+    </>
+  );
+}
+
 const outlines = {
-  topknot: [
-    "M-7 95Q-7.6 89-2.4 86.6L-2.6 85.6Q-6 85.3-9.8 88L-9 85.9L-11.1 86.8Q-8.8 83.4-6.2 83.3C-6.4 79.6-.3 79.1.7 84L1 86.6Q5.9 87.7 7 94Z",
-    "M-8.4 85.2Q-5.4 82.5-2.3 84M-5.5 90.2Q-4 88.2-2.1 87.9M.3 87.7Q3 88.1 4.7 90",
-  ],
   part: ["M-7 96Q-10 89-5 87C-1 84 4 87 8 85Q8 89 6 90L7 95Z", "M-6.6 91L-4.7 88L-4 90Q0 86.7 5 87.4"],
   hawk: [
     "M-4.4 91Q-4.1 87.9-6.9 86.1L-4.9 86.4Q-5 84.5-7.2 83.4Q-5.9 82.9-3.4 83.6L-4.4 82C1.7 81.4 4.2 84.6 3.8 90.5Z",
     "M-4.1 84.8Q-2.5 85.5-1.9 87.8M-1.3 83.5Q1.8 85 2 88.1",
+  ],
+  lowTail: [
+    "M6.7 95Q7.3 87 1 86.4C-5 85.6-9.2 89.2-9 95.1Q-9.2 97-7.9 98.6C-13.2 100.2-14.4 105-13.9 110.2C-13.4 115.3-15.3 119.5-16.6 122.2Q-13.1 120.5-11.9 117.6L-12.5 121.3C-8.6 117.4-9.1 112.6-9.9 108.5Q-10.6 104-5.8 100.7L-3.6 96Z",
+    "M2.2 87.6Q-6.6 86.6-7.8 95.6M-9.3 101.7C-14.8 107-9.5 111-13.8 117.8",
   ],
   mane: ["M-11 110Q-9 104-11 98L-9 99Q-14 91-8 88Q-6 83-1 85Q4 81 9 88L8 89Q12 91 10 99L9 97L12 107L8 105L7 111L4 98H-4L-6 109L-8 106Z", "M-8 98Q-10 90-4 87M0 87Q4 84 7 89M8 92Q10 94 8 101"],
   pixie: ["M-7 99L-10 96L-8 95Q-12 89-5 86Q-1 83 4 85L8 84L7 87L10 87L8 90L9 95L6 98Z", "M-7 91Q-3 85 5 86M6 88L4 89"],
@@ -34,7 +99,8 @@ const outlines = {
 
 // Origine e orientamento della testa standard dell'atleta (0, 96), verso destra.
 export function AthleteHair({ gender, hair = gender === "male" ? "spike" : "ponytail" }: Pick<AthleteProfile, "gender" | "hair">) {
-  if (hair === "crew") return null;
+  // Qui si disegnano i capelli dietro al corpo. Le attaccature seguono AthleteHead.
+  if (hair === "crew" || hasHairline(hair)) return null;
   if (hair !== "spike" && hair !== "ponytail") {
     const [outline, shine] = outlines[hair];
     return (
@@ -44,7 +110,7 @@ export function AthleteHair({ gender, hair = gender === "male" ? "spike" : "pony
         <path d={outline} />
         <path d={shine} fill="none" stroke="#54829c" />
         {hair === "bun" && <path d="M-4 87Q0 86 4 87" stroke="#e4b575" strokeWidth="1.3" />}
-        {hair === "topknot" && <path d="M-2.9 85.7L1 85.2" stroke="#e4b575" strokeWidth="1.25" />}
+        {hair === "lowTail" && <path d="M-9.1 99L-6.8 101.5" stroke="#e4b575" strokeWidth="1.2" />}
         {hair === "sideTail" && <path d="M-9.5 91L-7.5 95" stroke="#e4b575" strokeWidth="1.2" />}
         {hair === "braid" && [-1, 1].map(side => (
           <g key={side} strokeWidth=".45">
