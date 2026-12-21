@@ -124,15 +124,20 @@ export const GymHall = memo(function GymHall({ layout, seats, contracts, formLog
   );
 });
 
-// La notte resta dietro il bordo della cupola. Il tabellone e i fari
-// si muovono sul livello anteriore, indipendente dalle tribune.
-export function GymHallEffects({ threshold, contracts }: { threshold: number; contracts: number }) {
+// Il tabellone resta vettoriale anche quando i fasci passano sul canvas.
+export function HallDisplay({ contracts }: { contracts: number }) {
+  return <g opacity=".83"><LedBand contracts={contracts} /></g>;
+}
+
+export function GymHallEffects({ threshold, contracts, showDisplay }: {
+  threshold: number; contracts: number; showDisplay: boolean;
+}) {
   const full = threshold >= 5_000;
   const open = threshold >= 10_000;
   return (
     <g className="gym-hall-effects">
       {!open && <GymSkylight full={full} />}
-      {full && <g opacity=".83"><LedBand contracts={contracts} /></g>}
+      {full && showDisplay && <HallDisplay contracts={contracts} />}
       <HallLighting full={full} open={open} />
       {full && <><TVCamera x={-199} side={1} /><TVCamera x={839} side={-1} /></>}
     </g>

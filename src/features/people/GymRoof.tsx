@@ -49,7 +49,7 @@ export function HallRoof({ full }: { full: boolean }) {
 function Floodlights({ x, y, angle, moving }: { x: number; y: number; angle: number; moving: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle})`}>
-      <g opacity=".68" className={moving ? "gym-sweep" : undefined} style={{ animationDelay: `${x / 39}s` }}>
+      <g opacity=".68" className={moving ? "gym-cone gym-sweep" : "gym-cone"} style={{ animationDelay: `${x / 39}s` }}>
         <path d="M-14 3H14L85 221H-85Z" fill="url(#gym-cone)" />
         <path d="M-6 3H6L31 220H-31Z" fill="url(#gym-cone)" opacity=".46" />
       </g>

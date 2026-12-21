@@ -1,0 +1,17 @@
+.temple-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.temple-layer[data-active] {
+  visibility: visible;
+}
+
+/* La copia SVG nella lezione conserva tutti i suoi fari. */
+.temple-layer[data-active] + .gym-front .gym-cone {
+  visibility: hidden;
+}
