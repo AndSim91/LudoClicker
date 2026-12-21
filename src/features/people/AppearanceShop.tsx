@@ -72,7 +72,7 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
         <div>
           <h2 aria-live="polite">{selected.name}{!acquired && price < selected.price && " · Offerta di giugno"}</h2>
           <p>{selected.field === "hair" ? "Può comparire anche sugli allievi senza stella."
-            : "Per tutti i preferiti che hanno superato il Corso Y."}</p>
+            : "Personalizzazioni valide solo per gli atleti nella lista preferiti che abbiano completato CorsoY"}</p>
           <p role="status">{acquired ? "Sbloccato in Personalizza." : !affordable ? "Fondi insufficienti."
             : "L’acquisto resta valido anche cambiando scuola."}</p>
         </div>
