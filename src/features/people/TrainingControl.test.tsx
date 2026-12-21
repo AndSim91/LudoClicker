@@ -85,6 +85,85 @@ describe("TrainingControl active course", () => {
 });
 
 describe("TrainingControl Instructor students", () => {
+  afterEach(cleanup);
+
+  it("orders instructor qualifications by current and upcoming teachers and starts the suggested course", () => {
+    const initial = createInitialState(1_000, "", false);
+    const candidate: Collaborator = {
+      ...instructor("Giulia", ["form-1", "form-2"]),
+      instructorForms: [],
+      lastFormTrainingYear: 1,
+    };
+    const course = { formId: "form-1", startedAt: 0, completesAt: 5_000 } as const;
+    const collaborators: Collaborator[] = [
+      candidate,
+      instructor("Marco", ["form-2"]),
+      { ...instructor("Luca", []), forms: ["form-1"], instructorCourse: { ...course, trainingTrack: "instructor" } },
+      { ...instructor("Ada", []), training: { ...course, trainingTrack: "combined-instructor" } },
+    ];
+    const onStartTraining = vi.fn();
+    render(
+      <TrainingControl
+        personId={candidate.id}
+        displayName={candidate.displayName}
+        student={candidate}
+        state={{
+          ...initial, collaborators,
+          school: { ...initial.school, currentMonth: 9, euros: 10_000 },
+          unlocks: { ...initial.unlocks, forms: true },
+        }}
+        collaboratorsById={new Map(collaborators.map((person) => [person.id, person]))}
+        onStartTraining={onStartTraining}
+      />,
+    );
+
+    const options = screen.getAllByRole("option", { hidden: true });
+    expect(options[0]).toHaveTextContent("Forma 2");
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    expect(options[1]).toHaveTextContent(/Forma 1.*Nessun Istruttore qualificato.*2 in arrivo/);
+    fireEvent.click(screen.getByRole("button", { name: /Abilita/ }));
+    expect(onStartTraining).toHaveBeenCalledWith(candidate.id, "form-2");
+  });
+
+  it("counts SIS reservations and active courses separately from titles, retaining a manual choice", () => {
+    const initial = createInitialState(1_000, "", false);
+    const candidate = instructor("Giulia", ["form-1", "form-2"]);
+    const colleagues: Collaborator[] = [
+      { ...instructor("Marco", ["form-1", "form-2"]), technicianForms: ["form-2"] },
+      { ...instructor("Ada", ["form-1"]), technicianCourse: { formId: "form-1", startedAt: 0, completesAt: 5_000 } },
+    ];
+    const booked: Collaborator = {
+      ...instructor("Luca", ["form-1"]),
+      technicianCourseReservation: { formId: "form-1", bookedAt: 500, eligibleMonth: 7 },
+    };
+    const onBook = vi.fn();
+    const view = (others: Collaborator[]) => (
+      <TechnicianCourseControl
+        collaborator={candidate}
+        presentation="inline"
+        state={{
+          ...initial, collaborators: [candidate, ...others],
+          school: { ...initial.school, euros: 10_000 },
+          upgrades: { ...initial.upgrades, "sis-accreditation": 1 },
+        }}
+        onBookTechnicianCourse={onBook}
+      />
+    );
+    const { rerender } = render(view(colleagues));
+    // Same total: keep the original order. A new reservation breaks the tie.
+    expect(screen.getByRole("button", { name: /Formazione per Giulia: Forma 1/ })).toBeVisible();
+    rerender(view([...colleagues, booked]));
+    const options = screen.getAllByRole("option", { hidden: true });
+    expect(options[0]).toHaveTextContent("Forma 2");
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    expect(options[1]).toHaveTextContent(/Forma 1.*Nessun Tecnico qualificato.*2 in arrivo/);
+    fireEvent.click(screen.getByRole("button", { name: /Prenota SIS/ }));
+    expect(onBook).toHaveBeenLastCalledWith(candidate.id, "form-2");
+    fireEvent.click(options[1]);
+    fireEvent.click(screen.getByRole("button", { name: /Prenota SIS/ }));
+    expect(onBook).toHaveBeenLastCalledWith(candidate.id, "form-1");
+  });
+
   it("shows the Instructor discount when a qualified colleague can teach the next Form", () => {
     const initial = createInitialState(1_000, "", false);
     const teacher = instructor(

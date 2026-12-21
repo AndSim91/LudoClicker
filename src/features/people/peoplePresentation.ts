@@ -99,7 +99,10 @@ export function getTrainingStageLabel({ id, branch }: FormDefinition): string {
   return id === "form-6" || id === "form-7" ? "Formazione avanzata" : "Formazione di base";
 }
 
-/** La prima Forma non coperta in scuola, altrimenti la prima della lista. */
-export function getDefaultTrainingOption<T extends TrainingOption>(options: readonly T[]): T | undefined {
-  return options.find((option) => option.coverage === "uncovered") ?? options[0];
+/** La scelta manuale prevale sul primo corso suggerito finché resta disponibile. */
+export function getSelectedTrainingOption<T extends TrainingOption>(
+  options: readonly T[],
+  selectedFormId: FormId | "",
+): T | undefined {
+  return options.find((option) => option.definition.id === selectedFormId) ?? options[0];
 }

@@ -41,15 +41,12 @@ import type {
   GameState,
 } from "../../game/types";
 import { formatCurrency } from "../../shared/formatters";
-import {
-  countQualifiedInstructors,
-  getInstructorTrainingProgress,
-} from "./instructorGroupPresentation";
+import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
 import { TrainingFormPreview } from "./PersonPresentation";
-import { getDefaultTrainingOption } from "./peoplePresentation";
+import { getSelectedTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
 import { TrainingProgress } from "./TrainingProgress";
-import { getTechnicianCourseDefinitions, getTrainingDefinitions } from "./trainingOptions";
+import { getTechnicianCourseDefinitions, getTrainingDefinitions, rankTeacherCourses } from "./trainingOptions";
 import { getQualifyingCourseCost, isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
 
 type InstructorTeachingEntry = {
@@ -307,13 +304,6 @@ export function TechnicianCourseControl({
   const reservation = collaborator.technicianCourseReservation;
   const sisUnlocked = isSISTechnicianCourseUnlocked(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
-  const technicianCounts = useMemo(
-    () => countQualifiedInstructors(
-      state.collaborators.filter((candidate) => candidate.assignment === "instructor"),
-      "technician",
-    ),
-    [state.collaborators],
-  );
   const definitions = getTechnicianCourseDefinitions(collaborator, courseXUnlocked);
   const variantClass = variant === "compact" ? " training-compact" : "";
 
@@ -353,18 +343,15 @@ export function TechnicianCourseControl({
       </div>
     ) : null;
   }
-  const options = definitions.map((definition) => ({
+  const options = rankTeacherCourses(definitions.map((definition) => ({
     definition,
     costLabel: formatCurrency(applyQualifyingCourseDiscount(
       state.upgrades,
       getTechnicianCourseCost(definition.cost),
     )),
     contextLabel: "Corso Tecnico SIS",
-    coverage: technicianCounts.has(definition.id) ? "covered" as const : "uncovered" as const,
-    qualified: { count: technicianCounts.get(definition.id) ?? 0, role: "technician" as const },
-  }));
-  const selected = definitions.find((definition) => definition.id === selectedFormId) ??
-    getDefaultTrainingOption(options)?.definition;
+  })), state.collaborators, "technician");
+  const selected = getSelectedTrainingOption(options, selectedFormId)?.definition;
   const cost = selected
     ? applyQualifyingCourseDiscount(
         state.upgrades,
@@ -636,13 +623,6 @@ export function TrainingControl({
   const [selectedFormId, setSelectedFormId] = useState<FormId | "">("");
   const trainingYear = getFormTrainingYear(state.school.currentMonth);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
-  const instructorCounts = useMemo(
-    () => countQualifiedInstructors(
-      state.collaborators.filter((candidate) => candidate.assignment === "instructor"),
-      "instructor",
-    ),
-    [state.collaborators],
-  );
   const collaborator = collaboratorsById.get(personId);
   const isInstructorTraining = trainingMode === "standard" && collaborator?.assignment === "instructor";
   const hasAssignedInstructor = state.collaborators.some(
@@ -717,7 +697,7 @@ export function TrainingControl({
 
   const needsSelection = qualificationDefinitions.length > 0 ||
     (student.forms.includes("course-y") && available.length > 1);
-  const trainingOptions = available.map((definition) => {
+  const options = available.map((definition) => {
     const qualification = qualificationDefinitions.some(
       (candidate) => candidate.id === definition.id,
     );
@@ -737,13 +717,6 @@ export function TrainingControl({
       qualification,
       scholarship,
       costLabel: formatCurrency(cost),
-      coverage: qualification
-        ? instructorCounts.has(definition.id) ? "covered" as const : "uncovered" as const
-        : undefined,
-      // Solo per chi diventerà Istruttore: aiuta a scegliere le Forme che mancano alla scuola.
-      qualified: collaborator?.assignment === "instructor"
-        ? { count: instructorCounts.get(definition.id) ?? 0, role: "instructor" as const }
-        : undefined,
       contextLabel: scholarship
         ? "Borsa di studio"
         : qualification
@@ -755,9 +728,11 @@ export function TrainingControl({
             : undefined,
     };
   });
+  const trainingOptions = isInstructorTraining
+    ? rankTeacherCourses(options, state.collaborators, "instructor")
+    : options;
   const selectedOption = needsSelection
-    ? trainingOptions.find((option) => option.definition.id === selectedFormId) ??
-      getDefaultTrainingOption(trainingOptions)
+    ? getSelectedTrainingOption(trainingOptions, selectedFormId)
     : trainingOptions[0];
   const selected = selectedOption?.definition;
   const selectedIsQualification = Boolean(selectedOption?.qualification);

@@ -22,9 +22,11 @@ export const QUICK_TRAINING_FORM_ORDER: readonly FormId[] = [
 /** Chi copre già la Forma, contando anche chi ci sta arrivando (così due clic non finiscono sulla stessa). */
 function covers(collaborator: Collaborator, formId: FormId, kind: QuickTrainingKind): boolean {
   if (kind === "instructor") {
+    // «Impara e abilita» conta già da allievo. Un corso per soli atleti non dà l'attestato.
+    const training = collaborator.training;
     return collaborator.instructorForms.includes(formId) ||
       collaborator.instructorCourse?.formId === formId ||
-      collaborator.training?.formId === formId;
+      (training?.formId === formId && training.trainingTrack !== "athlete");
   }
   return (collaborator.technicianForms ?? []).includes(formId) ||
     collaborator.technicianCourseReservation?.formId === formId ||

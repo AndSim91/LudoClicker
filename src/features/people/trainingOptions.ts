@@ -14,7 +14,55 @@ import {
   isCourseXUnlocked,
 } from "../../content/upgrades";
 import { getFormTrainingYear, isSummerBreak } from "../../game/calendar";
-import type { Collaborator, FormTrainingStartMode, GameState } from "../../game/types";
+import { countTeacherCoverage, type QuickTrainingKind } from "../../game/quickTeacherTraining";
+import type { Collaborator, FormId, FormTrainingStartMode, GameState } from "../../game/types";
+import { countQualifiedInstructors } from "./instructorGroupPresentation";
+import type { TrainingOption } from "./TrainingOptionPicker";
+
+interface CourseCoverage {
+  qualified: Map<FormId, number>;
+  total: Map<FormId, number>;
+}
+
+// Le righe del Centro didattico condividono lo stesso elenco di collaboratori.
+const coverageCache = new WeakMap<readonly Collaborator[], Partial<Record<QuickTrainingKind, CourseCoverage>>>();
+
+function getCourseCoverage(collaborators: readonly Collaborator[], role: QuickTrainingKind): CourseCoverage {
+  const cached = coverageCache.get(collaborators) ?? {};
+  if (!cached[role]) {
+    const instructors = collaborators.filter((person) => person.assignment === "instructor");
+    cached[role] = {
+      qualified: countQualifiedInstructors(instructors, role),
+      total: countTeacherCoverage(instructors, role),
+    };
+    coverageCache.set(collaborators, cached);
+  }
+  return cached[role];
+}
+
+/** Stesso conteggio dell'Ufficio formazione, con i titoli in arrivo indicati a parte. */
+export function rankTeacherCourses<T extends TrainingOption>(
+  options: readonly T[],
+  collaborators: readonly Collaborator[],
+  role: QuickTrainingKind,
+) {
+  const { qualified, total } = getCourseCoverage(collaborators, role);
+  const projectedCount = (option: T) => total.get(option.definition.id) ?? 0;
+  return [...options].sort((a, b) =>
+    // Mantiene i gruppi «Da abilitare» e «Nuove Forme» e l'ordine originale a parità di copertura.
+    Number(b.qualification ?? false) - Number(a.qualification ?? false) || projectedCount(a) - projectedCount(b)
+  ).map((option) => {
+    const count = qualified.get(option.definition.id) ?? 0;
+    const projected = projectedCount(option);
+    return {
+      ...option,
+      coverage: role === "technician" || option.qualification
+        ? projected === 0 ? "uncovered" as const : "covered" as const
+        : undefined,
+      qualified: { count, role, pending: projected - count },
+    };
+  });
+}
 
 export interface TrainingDefinitions {
   /** Forme già conosciute senza attestato: «Abilita». */

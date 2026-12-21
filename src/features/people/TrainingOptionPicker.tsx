@@ -4,7 +4,7 @@ import type { FormDefinition } from "../../content/forms";
 import type { FormId } from "../../game/types";
 import { PHONE_QUERY } from "../../shared/usePhone";
 import { usePhoneBack } from "../../shared/usePhoneBack";
-import { getDefaultTrainingOption, getTrainingStageLabel } from "./peoplePresentation";
+import { getSelectedTrainingOption, getTrainingStageLabel } from "./peoplePresentation";
 
 export interface TrainingOption {
   definition: FormDefinition;
@@ -13,8 +13,7 @@ export interface TrainingOption {
   coverage?: "covered" | "uncovered";
   /** Forma già imparata a cui manca il Corso Istruttori. */
   qualification?: boolean;
-  /** Istruttori della scuola che hanno già la qualifica (o il titolo di Tecnico) per questa Forma. */
-  qualified?: { count: number; role: "instructor" | "technician" };
+  qualified?: { count: number; pending: number; role: "instructor" | "technician" };
 }
 
 const QUALIFIED_ROLE = {
@@ -22,12 +21,14 @@ const QUALIFIED_ROLE = {
   technician: ["Tecnico qualificato", "Tecnici qualificati", "Nessun Tecnico qualificato"],
 } as const;
 
-function qualifiedLabel({ count, role }: NonNullable<TrainingOption["qualified"]>) {
+function qualifiedLabel({ count, pending, role }: NonNullable<TrainingOption["qualified"]>) {
   const [one, many, none] = QUALIFIED_ROLE[role];
-  return count === 0 ? none : `${count} ${count === 1 ? one : many}`;
+  const label = count === 0 ? none : `${count} ${count === 1 ? one : many}`;
+  return pending > 0 ? `${label} · +${pending} in arrivo` : label;
 }
 
-function qualifiedShortLabel({ count }: NonNullable<TrainingOption["qualified"]>) {
+function qualifiedShortLabel({ count, pending }: NonNullable<TrainingOption["qualified"]>) {
+  if (pending > 0) return `${count} +${pending} in arrivo`;
   return count === 0 ? "nessun qualificato" : `${count} ${count === 1 ? "qualificato" : "qualificati"}`;
 }
 
@@ -62,8 +63,7 @@ export function TrainingOptionPicker({
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   usePhoneBack(open, () => menuRef.current?.hidePopover?.());
-  const selected = options.find((option) => option.definition.id === selectedFormId) ??
-    getDefaultTrainingOption(options);
+  const selected = getSelectedTrainingOption(options, selectedFormId);
   const qualifications = options.filter((option) => option.qualification);
   const newForms = options.filter((option) => !option.qualification);
   const groups = qualifications.length > 0 && newForms.length > 0

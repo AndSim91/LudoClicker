@@ -126,6 +126,18 @@ describe("Ufficio formazione", () => {
     expect([technicians.get("form-1"), technicians.get("form-2")]).toEqual([1, 1]);
   });
 
+  it("counts each future teacher once, ignoring refreshers and athlete-only lessons", () => {
+    const course = { formId: "form-1", startedAt: 0, completesAt: 9 } as const;
+    const teachers: Collaborator[] = [
+      { ...instructor(1, known, ["form-1"]), instructorCourse: { ...course, refresher: true } },
+      { ...instructor(2, [], []), training: { ...course, trainingTrack: "athlete" } },
+      { ...instructor(3, [], []), training: { ...course, trainingTrack: "combined-instructor" } },
+      { ...instructor(4, known, []), instructorCourse: { ...course, trainingTrack: "instructor" } },
+    ];
+    expect(countTeacherCoverage(teachers, "instructor").get("form-1")).toBe(3);
+    expect(countTeacherCoverage(teachers, "technician").has("form-1")).toBe(false);
+  });
+
   it("books a SIS course on a Form without Tecnici, only with the SIS", () => {
     const state = school([
       instructor(1, known, ["form-1", "form-2"]),
