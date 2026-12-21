@@ -71,7 +71,15 @@ export type BoutEffect =
 
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-type Action = { attacker: BoutSide; singleStaff?: boolean; motionForm?: MotionForm } & (
+/** I due sorteggi restano gli stessi per tutta l'azione, inclusi recupero e disarmo. */
+export interface BoutTechniques {
+  attacker: BoutSide;
+  motionForm?: MotionForm;
+  attackRoll?: number;
+  parryRoll?: number;
+}
+
+type Action = BoutTechniques & { singleStaff?: boolean } & (
   | { kind: "cross"; height: number }
   | { kind: "feint" }
   | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean }
@@ -98,19 +106,15 @@ export function planWeaponMoves(events: readonly { type: string; action?: Action
     const { action } = event;
     if (action && rest) rest.prepare = action.attacker;
     rest = action ? undefined : event;
-    if (action && action.kind !== "feint") action.singleStaff = singleStaffAttack(roll);
+    if (!action) continue;
+    if (action.kind !== "feint") action.singleStaff = singleStaffAttack(roll);
+    if (!action.motionForm) action.attackRoll = roll();
+    if (action.kind === "cross") action.parryRoll = roll();
   }
 }
 
 export const CONTACT_MS = 96;
 export const canTurn = (recovery: number | undefined, ms: number) => !!recovery && ms >= 180;
-
-/** Numero dell'attacco per chi lo porta, e della parata per chi lo riceve. */
-export interface BoutTechniques {
-  turn: number;
-  attacker: BoutSide;
-  motionForm?: MotionForm;
-}
 
 /** What a bout looks like at a given moment. */
 export interface BoutView {
@@ -149,9 +153,7 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
     case "move": {
       const { action, recovery, ms, steps } = event;
       const side = action?.attacker;
-      const techniques = action
-        ? { attacker: action.attacker, turn: view.attacks[action.attacker], motionForm: action.motionForm }
-        : recovery ? view.techniques : undefined;
+      const techniques = action ?? (recovery ? view.techniques : undefined);
       return {
         ...view, action, techniques, prepare: event.prepare, recovery, steps, moveMs: ms, hit: undefined,
         origin: { action: view.action, techniques: view.techniques, steps: view.steps, poses: view.poses, effects: view.effects, startedAt: event.startedAt },

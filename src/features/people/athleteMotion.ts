@@ -21,7 +21,7 @@ export type PairProfiles = [AthleteProfile, AthleteProfile];
 export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };
 
 function fightingProfile(forms: readonly FormId[], weapon: FormBranch, uniform: AthleteUniform): AthleteProfile {
-  const repertoire = getTechniqueForms(forms, weapon).map(id => NUMERIC_FORM_BY_ID[id]!).sort((a, b) => b - a);
+  const repertoire = getTechniqueForms(forms, weapon).reverse().map(id => NUMERIC_FORM_BY_ID[id]!);
   const form = repertoire[0] ?? (forms.includes("course-y") ? 2 : 1);
   return { uniform, form, branch: form < 3 ? undefined : weapon, ...(repertoire.length > 1 && { repertoire }) };
 }

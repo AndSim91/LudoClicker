@@ -86,9 +86,24 @@ const TECHNIQUE_FORMS: Record<FormBranch, readonly FormId[]> = {
   "Spada Lunga": ["form-1", "form-2", ...BRANCH_FORM_IDS["Spada Lunga"], "form-6", "form-7"],
 };
 
-/** Repertorio comune a duelli e giudici. I corsi X e Y non hanno tecniche proprie. */
+/** Il catalogo mantiene l'ordine crescente anche se le Forme sono state apprese in più rami. */
 export function getTechniqueForms(forms: readonly FormId[], weapon: FormBranch): FormId[] {
-  return forms.filter(form => TECHNIQUE_FORMS[weapon].includes(form));
+  return TECHNIQUE_FORMS[weapon].filter(form => forms.includes(form));
+}
+
+// Pesi dalla Forma più avanzata in giù. Con quattro Forme sommano a 100,
+// con due a 75 (45/75 = 60%). Ogni Forma nota conserva una possibilità.
+const FORM_WEIGHTS = [45, 30, 15, 10, 6, 4, 2];
+const FORM_TOTALS = FORM_WEIGHTS.map((_, i) => FORM_WEIGHTS.slice(0, i + 1).reduce((a, b) => a + b));
+
+/** Repertorio non vuoto in ordine decrescente. L'estrazione è fornita dal copione o dal torneo. */
+export function pickTechniqueForm<T extends NumericForm | FormId>(ranked: readonly T[], roll: number): T {
+  const last = ranked.length - 1;
+  const target = roll * FORM_TOTALS[last];
+  for (let i = 0; i < last; i++) {
+    if (target < FORM_TOTALS[i]) return ranked[i];
+  }
+  return ranked[last];
 }
 
 const WEAPON_ORDER: readonly FormBranch[] = ["Spada Lunga", "Staffa", "Doppia spada corta"];

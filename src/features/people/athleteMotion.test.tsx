@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { pickTechniqueForm } from "../../game/athleteStats";
 import { BoutPair } from "../arena/BoutPair";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
 import { athleteProfile, NOVICE, practiceProfile, type PairProfiles } from "./athleteMotion";
@@ -8,6 +9,23 @@ import { POSES } from "./athletePoses";
 import { Fighter, GymActor } from "./GymPair";
 
 describe("Forme degli atleti", () => {
+  it("ridistribuisce i pesi sulle sole Forme a disposizione, dalla più alta alla più bassa", () => {
+    const ranks = [7, 6, 5, 4, 3, 2, 1] as const;
+    for (let count = 1; count <= ranks.length; count++) {
+      const forms = ranks.slice(-count);
+      const expected = [45, 30, 15, 10, 6, 4, 2].slice(0, count);
+      const total = expected.reduce((sum, weight) => sum + weight, 0);
+      const hits = forms.map(() => 0);
+      // Un campione al centro di ogni intervallo unitario, senza casualità nei test.
+      for (let i = 0; i < total; i++) {
+        const form = pickTechniqueForm(forms, (i + .5) / total);
+        hits[forms.indexOf(form)]++;
+      }
+      expect(hits).toEqual(expected);
+      expect(pickTechniqueForm(forms, 1)).toBe(1);
+    }
+  });
+
   it("limita le tecniche a quelle apprese con l'arma in mano anche dopo le Forme 6 e 7", () => {
     const forms = ["form-1", "course-x", "form-2", "course-y", "form-3-long", "form-4-long",
       "form-3-double", "form-4-double", "form-3-staff", "form-4-staff", "form-5-staff", "form-6", "form-7"] as const;

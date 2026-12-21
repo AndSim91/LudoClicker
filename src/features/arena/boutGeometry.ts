@@ -1,3 +1,4 @@
+import { pickTechniqueForm } from "../../game/athleteStats";
 import { attackWrist, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
 import type { BoutPosition, BoutSide, BoutStage, BoutTechniques, DroppedSaber } from "./boutChoreography";
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
@@ -10,17 +11,17 @@ interface Layout {
   contact?: Point;
 }
 
-// Si parte dalla Forma più avanzata. Attacchi e parate percorrono il repertorio
-// in direzioni opposte. Una tecnica annunciata in finale ha la precedenza.
-function boutProfiles(pair: PairProfiles, techniques?: BoutTechniques): PairProfiles {
+// La tecnica annunciata in finale ha la precedenza. Le pose senza
+// estrazione (es. chi evita il colpo decisivo) mantengono il profilo base.
+export function boutProfiles(pair: PairProfiles, techniques?: BoutTechniques): PairProfiles {
   if (!techniques) return pair;
-  const { turn, attacker, motionForm } = techniques;
+  const { attacker, motionForm, attackRoll, parryRoll } = techniques;
   function select(profile: AthleteProfile, side: BoutSide) {
     const forms = profile.repertoire;
     if (!forms?.length) return profile;
-    const index = turn % forms.length;
-    const scheduled = forms[side === attacker || index === 0 ? index : forms.length - index];
-    const form = side === attacker && motionForm && forms.includes(motionForm) ? motionForm : scheduled;
+    const roll = side === attacker ? attackRoll : parryRoll;
+    const form = side === attacker && motionForm && forms.includes(motionForm) ? motionForm
+      : roll === undefined ? profile.form : pickTechniqueForm(forms, roll);
     return form === profile.form ? profile : { ...profile, form };
   }
   return [select(pair[0], "a"), select(pair[1], "b")];

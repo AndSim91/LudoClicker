@@ -117,6 +117,20 @@ it("uses only the COM of the weapon in hand; F1 and F2 belong to the Spada Lunga
   expect(getComplexTechniqueForms([...forms], "Spada Lunga")).toEqual(["form-1", "form-2", "form-3-long"]);
 });
 
+it("pesa la Forma delle tecniche complesse prima di scegliere la tecnica, anche con un percorso misto", () => {
+  const forms = ["form-2", "form-4-double", "form-6", "form-4-long", "form-1", "form-3-long", "form-3-double"] as const;
+  const choose = (weapon: "Spada Lunga" | "Doppia spada corta", value: number) => {
+    const rolls = [0, value, 0, .99, .99];
+    return rollStyleActions({
+      forms, weapon, style: 500, opponentStyle: 100, space: 1, scored: 1, roll: () => rolls.shift()!,
+    }).technique;
+  };
+  expect([.44, .45, .75, .9].map(value => choose("Spada Lunga", value)))
+    .toEqual(["Ceduta Impropria", "Cruna dell'Ago", "Seconda di Quarta", "Settima"]);
+  expect([.59, .6].map(value => choose("Doppia spada corta", value)))
+    .toEqual(["Ceduta Impropria", "Circolare"]);
+});
+
 it.each(["Staffa", "Doppia spada corta"] as const)("esclude le azioni della Lunga anche dalle SAPD con %s", weapon => {
   const forms = ["form-1", "form-2", "form-3-long", "form-3-staff", "form-3-double", "form-6", "form-7"] as const;
   const base = { forms, weapon, style: 500, opponentStyle: 100, space: 1, scored: 1 };

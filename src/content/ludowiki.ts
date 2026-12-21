@@ -448,6 +448,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       "Dalla Forma 3 il percorso si divide in Spada Lunga, Staffa e Doppie Spade Corte: ogni Forma vale 10 punti, divisi 5 e 5 con la Lunga, 7,5 in Arena e 2,5 in Stile con la Staffa, 2,5 e 7,5 con le Doppie.",
       "Corso Y aggiunge il 5% in Arena e Stile; il Corso X il 10%, ma solo dopo il suo Percorso Segreto.",
       "In torneo si combatte con l'arma del ramo più avanzato. Con la Spada Lunga puoi usare tutte le Forme apprese per quell'arma, dalla 1 alla 7. Con Staffa o Doppie Spade Corte puoi usare solo le Forme 3, 4 e 5 già apprese per l'arma in mano.",
+      "Per ogni attacco e parata, l'atleta usa più spesso le Forme più avanzate. Chi conosce la Forma 4 e la Forma 3 con le Doppie Spade Corte ha il 60% di probabilità di usare la 4 e il 40% di usare la 3.",
       "La Preparazione combina valore base, Forme ed esperienza nei tornei.",
       "Costi, durata e **Spade** richieste sono mostrati prima di avviare ogni formazione.",
     ],

@@ -224,6 +224,9 @@ più o meno a 110 di Stile da Iniziato (F1), 145 da Accademico (F1, F2, Y) e
   0,9 × (Q/3)^3,5 × repertorio × spazio; repertorio = Forme con COM per
   **l'arma usata nell'incontro** (`getComplexTechniqueForms`; F1 e F2 solo con
   la Spada Lunga, F6 e F7 senza COM) su 3. F1–F2 0,5–1, F3–F5 1–1,5; tetto 3.
+  Quando si verifica una COM, si sorteggia la Forma con gli stessi pesi dei
+  duelli, limitati alle Forme con COM. Le tecniche della Forma estratta
+  hanno tutte la stessa probabilità.
 - **SAPD** (la differenza di potenziale le rende più facili): a ogni assalto
   vinto, 0,5 × (Q/3)^3,5 × facilità × spazio, con facilità = 1 + 0,6 ×
   ln(Stile / Stile avversario) tra 0,5 e 2. Il Disarmo (1) è comune alle tre
@@ -276,6 +279,13 @@ vincitore 6,6, cartellini 3%; Champion's (300) 7,0, vincitore 7,6, cartellini
 La finale con un nostro atleta si guarda da Tornei › Risultati o dalla notifica
 del torneo (`FinalDuelLayer.tsx`), in non più di 30 secondi.
 
+- **Scelta della Forma**. In palestra e in finale, attacco e parata hanno
+  estrazioni indipendenti. Per ciascun atleta si considerano solo le Forme
+  apprese per l'arma in mano. Dalla più alta alla più bassa si assegnano
+  i pesi 45, 30, 15, 10, 6, 4 e 2, dividendo ciascuno per la somma dei pesi
+  utilizzati. Con F4 e F3 Doppie, per esempio, le probabilità sono 60% e 40%.
+  La Forma resta la stessa fino al recupero. Se il torneo ha già registrato
+  una tecnica, la ripresa ne usa la Forma senza estrarla di nuovo.
 - **Modalità Onde**: combattimento in Arena con gli atleti della palestra
   (`Fighter` di `GymPair.tsx`). Ogni punto è un taglio, mai un affondo
   (fendente, tondo, montante, diagonale, taglio alla gamba): lampo sul corpo,

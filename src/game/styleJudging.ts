@@ -8,7 +8,7 @@ import type {
   TournamentStyleDetail,
 } from "./types";
 import { getFormLevelForCount, getLevelForms } from "./levelForms";
-import { getTechniqueForms } from "./athleteStats";
+import { getTechniqueForms, pickTechniqueForm } from "./athleteStats";
 
 /**
  * Voto di Stile come lo dà un giudice con l'app Servizio (INCOM):
@@ -146,7 +146,7 @@ export function getSapdChance(style: number, opponentStyle: number, space: numbe
 export function rollStyleActions(input: StyleActionInput): StyleActions {
   const { roll, forms } = input;
   const actions: StyleActions = { com: 0, sapd: 0 };
-  const complexForms = getComplexTechniqueForms(forms, input.weapon);
+  const complexForms = getComplexTechniqueForms(forms, input.weapon).reverse();
   const comChance = COM_CHANCE * actionStrength(input.style, input.space) *
     Math.min(1, complexForms.length / FULL_REPERTOIRE);
   const sapdChance = getSapdChance(input.style, input.opponentStyle, input.space);
@@ -157,7 +157,7 @@ export function rollStyleActions(input: StyleActionInput): StyleActions {
   }
   for (let assault = 0; assault < input.scored; assault += 1) {
     if (complexForms.length > 0 && roll() < comChance) {
-      const form = pick(roll, complexForms);
+      const form = pickTechniqueForm(complexForms, roll());
       const technique = pick(roll, COMPLEX_TECHNIQUES[form]!);
       actions.technique ??= technique;
       if (isComAndSapd(technique)) {

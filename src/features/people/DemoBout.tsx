@@ -1,7 +1,7 @@
 import { useImperativeHandle, useState, type Ref } from "react";
 import { BoutPair } from "../arena/BoutPair";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
-import { crossing } from "../arena/boutGeometry";
+import { boutProfiles, crossing } from "../arena/boutGeometry";
 import { trainingBlade } from "./athleteEquipment";
 import { sectorStaff } from "./sectorStaff";
 import { ease } from "./sceneMotion";
@@ -13,6 +13,11 @@ const sabers = {
   b: trainingBlade(profiles[1].uniform, "common", "martina"),
 };
 const stage = { left: -5, right: 81 };
+// Le due riprese ripetono gli stessi scambi, anche quando si riavvolge il filmato.
+const exchanges = {
+  a: { attackRoll: Math.random(), parryRoll: Math.random() },
+  b: { attackRoll: Math.random(), parryRoll: Math.random() },
+};
 
 function exchange(second: boolean, frame: number, live: boolean) {
   const attacker = second ? "b" : "a";
@@ -23,7 +28,7 @@ function exchange(second: boolean, frame: number, live: boolean) {
     type: "move",
     t: 0,
     ms: 680,
-    action: { kind: "cross", attacker, height },
+    action: { kind: "cross", attacker, height, ...exchanges[attacker] },
     steps: second ? [2 * progress, -10 * progress] : [9 * progress, -2 * progress],
   });
   if (frame > last) return applyBoutEvent(view, { type: "effect", t: 680, effect: { kind: "clash" } });
@@ -31,7 +36,7 @@ function exchange(second: boolean, frame: number, live: boolean) {
   if (live) {
     // All'aperto entrambe le lame ripartono dalla stessa guardia fra un assalto e il successivo.
     const defender = second ? "a" : "b";
-    const { angles } = crossing(stage, profiles, view.steps, height);
+    const { angles } = crossing(stage, boutProfiles(profiles, view.techniques), view.steps, height);
     const guard = Math.min(1, progress * 1.6);
     const ready = -67;
     const windup = ready - 45 * Math.sin(progress * Math.PI);

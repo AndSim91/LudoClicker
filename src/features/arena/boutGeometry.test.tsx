@@ -23,7 +23,7 @@ function plan() {
 }
 
 describe("Geometria dei duelli", () => {
-  it("alterna le Forme apprese per ogni atleta, conservando arma, contatto e recupero", () => {
+  it("estrae attacco e parata separatamente e conserva entrambe le Forme fino al recupero", () => {
     const pair: PairProfiles = [
       athleteProfile(["form-1", "form-2", "form-3-long", "form-4-long"], "a"),
       athleteProfile(["form-1", "form-2", "form-3-double", "form-4-double", "form-7"], "b"),
@@ -32,11 +32,21 @@ describe("Geometria dei duelli", () => {
     const draw = () => <svg><BoutPair stage={gym} profiles={pair} view={view} sabers={{ a: "red", b: "blue" }} /></svg>;
     const { container, rerender } = render(draw());
     const move = { type: "move", t: 0, ms: 240, steps: [0, 0] as [number, number] } as const;
-    for (const [attacker, expected] of [["a", 4], ["b", 4], ["a", 3], ["a", 2], ["b", 3], ["a", 1], ["a", 4]] as const) {
-      view = applyBoutEvent(view, { ...move, action: { attacker, kind: "cross", height: 101 } });
+    for (const [attacker, attackRoll, parryRoll, expected] of [
+      ["a", .44, .6, [4, 3]],
+      ["a", .12, .59, [4, 4]],
+      ["a", .45, .99, [3, 3]],
+      ["b", .6, .75, [2, 3]],
+      ["b", 0, .9, [1, 4]],
+    ] as const) {
+      const event: BoutEvent = { ...move, action: { attacker, kind: "cross", height: 101 } };
+      const rolls = [.5, attackRoll, parryRoll];
+      planWeaponMoves([event], () => rolls.shift()!);
+      expect(rolls).toHaveLength(0);
+      view = applyBoutEvent(view, event);
       const { profiles, contact, tips } = boutLayout(gym, pair, view);
-      expect(profiles[attacker === "a" ? 0 : 1].form).toBe(expected);
-      expect([3, 4]).toContain(profiles[1].form);
+      expect(profiles.map(profile => profile.form)).toEqual(expected);
+      for (const p of [0, .5, 1]) expect(boutFrame(gym, pair, view, p).profiles).toEqual(profiles);
       view = applyBoutEvent(view, { type: "effect", t: 240, effect: { kind: "clash" } });
       rerender(draw());
       const figures = container.querySelectorAll(".gym-fighter");
@@ -81,7 +91,7 @@ describe("Geometria dei duelli", () => {
     for (const attacker of [0, 1, 0, 1, 0] as const) {
       t = addExchange(add, t, { attacker, reach: 7, attackMs: 200, recoverMs: 400, clash: true }, 1, [0, 0]);
     }
-    const rolls = [.199, .2, .4, .6, .8];
+    const rolls = [.199, .2, .4, .6, .8].flatMap(grip => [grip, .1, .1]);
     planWeaponMoves(events, () => rolls.shift()!);
     expect(rolls).toHaveLength(0);
     let view = startBoutView();
@@ -108,7 +118,7 @@ describe("Geometria dei duelli", () => {
       view = applyBoutEvent(view, event);
       if (event.type === "pose" && event.pose.sweep !== undefined) expect(view.action?.singleStaff).toBe(true);
     }
-    expect(draws).toBe(1);
+    expect(draws).toBe(2); // Presa e attacco, nessuna parata sul punto.
     expect(view.action).toBeUndefined();
   });
 
@@ -236,14 +246,18 @@ describe("Geometria dei duelli", () => {
       athleteProfile(["form-3-staff", "form-4-staff", "form-5-staff"], "b"),
     ];
     disarm(add, final, 0, { winner: "a", strike: STRIKES[0] });
-    const initial = { ...startBoutView(), attacks: { a: 1, b: 0 } };
+    const rolls = [.5, .99, .99, .5, 0];
+    planWeaponMoves(events, () => rolls.shift()!);
+    const initial = startBoutView();
     const view = events.filter((event) => event.t <= 480).reduce(applyBoutEvent, initial);
     const drop = dropLayout(final, pair, view.dropped!);
-    const { steps, tips } = boutLayout(final, pair, view);
+    const { steps, tips, profiles: bound } = boutLayout(final, pair, view);
+    expect(bound.map(profile => profile.form)).toEqual([3, 3]);
     expect(view.effects.some((e) => e.kind === "clash")).toBe(false);
     expect(drop.x + drop.bx).toBeCloseTo(tips.b!.x + steps[1]);
     expect(drop.y + drop.by).toBeCloseTo(tips.b!.y);
     const cut = events.filter(event => event.t <= DISARM_MS).reduce(applyBoutEvent, initial);
+    expect(boutLayout(final, pair, cut).profiles[0].form).toBe(4);
     expect(dropLayout(final, pair, cut.dropped!)).toEqual(drop);
     const start = events.slice(0, events.findIndex(e => e.type === "move" && e.action?.kind === "finish") + 1)
       .reduce(applyBoutEvent, initial);
