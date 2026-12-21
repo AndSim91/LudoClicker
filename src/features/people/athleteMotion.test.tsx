@@ -2,12 +2,33 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BoutPair } from "../arena/BoutPair";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
-import { athleteProfile, NOVICE, type PairProfiles } from "./athleteMotion";
+import { athleteProfile, NOVICE, practiceProfile, type PairProfiles } from "./athleteMotion";
 import { athletePose } from "./athleteShape";
 import { POSES } from "./athletePoses";
 import { Fighter, GymActor } from "./GymPair";
 
 describe("Forme degli atleti", () => {
+  it("limita le tecniche a quelle apprese con l'arma in mano anche dopo le Forme 6 e 7", () => {
+    const forms = ["form-1", "course-x", "form-2", "course-y", "form-3-long", "form-4-long",
+      "form-3-double", "form-4-double", "form-3-staff", "form-4-staff", "form-5-staff", "form-6", "form-7"] as const;
+    expect(athleteProfile(forms, "a")).toMatchObject({ branch: "Staffa", form: 5, repertoire: [5, 4, 3] });
+    expect(practiceProfile(forms, "a", undefined, ["Doppia spada corta"])).toMatchObject({
+      branch: "Doppia spada corta", form: 4, repertoire: [4, 3],
+    });
+    expect(practiceProfile(forms, "a", undefined, ["Spada Lunga"])).toMatchObject({
+      branch: "Spada Lunga", form: 7, repertoire: [7, 6, 4, 3, 2, 1],
+    });
+  });
+
+  it("riserva la Forma in studio alla lezione fino al completamento del corso", () => {
+    const forms = ["form-1", "form-2", "course-y", "form-3-long"] as const;
+    const lesson = athleteProfile(forms, "a", "form-4-long");
+    const free = practiceProfile(forms, "a", "form-4-long");
+    expect(lesson.form).toBe(4);
+    expect(free).toMatchObject({ form: 3, repertoire: [3, 2, 1], uniform: lesson.uniform });
+    expect(practiceProfile(forms, "a", "form-3-staff").branch).toBe("Spada Lunga");
+  });
+
   it("ricava la Forma dalla lezione o dalle Forme conseguite, indipendentemente dalla divisa", () => {
     expect(athleteProfile([], "a")).toEqual(NOVICE);
     expect(athleteProfile(["form-1"], "a", "course-x")).toEqual({ form: 1, uniform: "initiate" });

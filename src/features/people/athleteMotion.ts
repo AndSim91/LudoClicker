@@ -1,42 +1,49 @@
 import { BRANCH_FORM_IDS, getFormDefinition } from "../../content/forms";
 import type { AthleteGender, HairStyle } from "../../content/athleteLooks";
 import type { GymRarity } from "../../content/gymStages";
-import { getAthleteWeapon } from "../../game/athleteStats";
+import { getAthleteWeapon, getTechniqueForms, NUMERIC_FORM_BY_ID, type NumericForm } from "../../game/athleteStats";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
-import { getHighestFormLevel } from "../../game/formulas";
 import { athleteUniform, type AthleteUniform } from "./athleteUniform";
 import type { Arm, Point } from "./athleteShape";
 import { LONG_HAND_OFFSET, STAFF_HAND_OFFSET, type Specialty } from "./athleteEquipment";
 
-export type MotionForm = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type MotionForm = NumericForm;
 export interface AthleteProfile {
   uniform: AthleteUniform;
   form: MotionForm;
   branch?: FormBranch;
+  /** Dalla più avanzata alle precedenti. I profili di scena a Forma fissa usano solo form. */
+  repertoire?: readonly MotionForm[];
   gender?: AthleteGender;
   hair?: HairStyle;
 }
 export type PairProfiles = [AthleteProfile, AthleteProfile];
 export const NOVICE: AthleteProfile = { uniform: "novice", form: 1 };
 
-// In allenamento libero si usa la Forma più avanzata conosciuta sul primo
-// ramo preferito praticabile. Le Forme 6 e 7 sono comuni ai tre rami.
+function fightingProfile(forms: readonly FormId[], weapon: FormBranch, uniform: AthleteUniform): AthleteProfile {
+  const repertoire = getTechniqueForms(forms, weapon).map(id => NUMERIC_FORM_BY_ID[id]!).sort((a, b) => b - a);
+  const form = repertoire[0] ?? (forms.includes("course-y") ? 2 : 1);
+  return { uniform, form, branch: form < 3 ? undefined : weapon, ...(repertoire.length > 1 && { repertoire }) };
+}
+
+// In allenamento libero conta il primo ramo preferito già praticato.
+// La lezione in corso determina la divisa, ma non sblocca tecniche in anticipo.
 export function practiceProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences: readonly FormBranch[] = [], rarity?: GymRarity): AthleteProfile {
   const preferred = preferences.find((branch) => BRANCH_FORM_IDS[branch]?.some((form) => forms.includes(form)));
-  if (!preferred) return athleteProfile(forms, id, course, preferences, rarity);
-  const known = forms.filter((form) => form === "form-6" || form === "form-7" || BRANCH_FORM_IDS[preferred].includes(form));
-  return { uniform: athleteUniform(forms, id, course, rarity), form: getHighestFormLevel(known) as MotionForm, branch: preferred };
+  return fightingProfile(forms, preferred ?? getAthleteWeapon(forms), athleteUniform(forms, id, course, rarity));
 }
 
 // X e Y cambiano il percorso, ma non sono Forme numeriche. A lezione prevale
 // la Forma in studio, anche quando si riparte da un altro ramo.
 export function athleteProfile(forms: readonly FormId[], id: string, course?: TrainingCourseId, preferences?: readonly FormBranch[], rarity?: GymRarity): AthleteProfile {
   const lesson = course && course !== "agonist-course" ? course : undefined;
-  const studying = lesson ? getHighestFormLevel([lesson]) : 0;
-  const level = studying || getHighestFormLevel([...forms]) || (course === "course-y" || forms.includes("course-y") ? 2 : 1);
-  const branch = level < 3 ? undefined
-    : (lesson && getFormDefinition(lesson)?.branch) ?? getAthleteWeapon(forms, preferences);
-  return { uniform: athleteUniform(forms, id, course, rarity), form: level as MotionForm, branch };
+  const studying = lesson && NUMERIC_FORM_BY_ID[lesson];
+  const uniform = athleteUniform(forms, id, course, rarity);
+  if (lesson && studying) {
+    const branch = studying < 3 ? undefined : getFormDefinition(lesson)?.branch ?? "Spada Lunga";
+    return { uniform, form: studying, branch };
+  }
+  return fightingProfile(forms, getAthleteWeapon(forms, preferences), uniform);
 }
 
 export { specialty } from "./athleteEquipment";

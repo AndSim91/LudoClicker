@@ -226,11 +226,12 @@ più o meno a 110 di Stile da Iniziato (F1), 145 da Accademico (F1, F2, Y) e
   la Spada Lunga, F6 e F7 senza COM) su 3. F1–F2 0,5–1, F3–F5 1–1,5; tetto 3.
 - **SAPD** (la differenza di potenziale le rende più facili): a ogni assalto
   vinto, 0,5 × (Q/3)^3,5 × facilità × spazio, con facilità = 1 + 0,6 ×
-  ln(Stile / Stile avversario) tra 0,5 e 2. Disarmo (1), Presa con F2 (1),
-  Sync e Armonica con F3 Lunga; tetto 3.
+  ln(Stile / Stile avversario) tra 0,5 e 2. Il Disarmo (1) è comune alle tre
+  armi. Solo con la Spada Lunga sono disponibili Presa con F2 (1), Sync e
+  Armonica con F3 Lunga. Il tetto è 3.
 - **Armoniche e Sync** valgono 1 in COM e 1 in SAPD insieme: sono rarissime
   nello sport.
-- **Disarmato**: chi subisce un Disarmo può rispondere solo con un'Armonica
+- **Disarmato**: chi perde la Spada Lunga può rispondere solo con un'Armonica
   della Forma 1 (Prima–Quarta Armonica), che si fa senza spada; probabilità
   delle SAPD, 1 in COM e 1 in SAPD (`rollDisarmedArmonica`).
 - **DIF** = «non ha potuto esprimersi» quanto avrebbe potuto: 3 × (Q/3)^1,5 ×

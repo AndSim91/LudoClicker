@@ -1,7 +1,9 @@
 import type { Collaborator, Contact, FormBranch, FormId, PersonRarity, SpecialCollaboratorId } from "./types";
+import { BRANCH_FORM_IDS } from "../content/forms";
 import { nextRandom } from "./random";
 
-const NUMERIC_FORM_BY_ID: Partial<Record<FormId, number>> = {
+export type NumericForm = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const NUMERIC_FORM_BY_ID: Partial<Record<FormId, NumericForm>> = {
   "form-1": 1,
   "form-2": 2,
   "form-3-long": 3,
@@ -79,11 +81,16 @@ export function getTeachingStatBonuses(
   };
 }
 
-const BRANCH_LEVELS: Record<FormBranch, readonly FormId[]> = {
-  "Spada Lunga": ["form-3-long", "form-4-long", "form-5-long"],
-  Staffa: ["form-3-staff", "form-4-staff", "form-5-staff"],
-  "Doppia spada corta": ["form-3-double", "form-4-double", "form-5-double"],
+const TECHNIQUE_FORMS: Record<FormBranch, readonly FormId[]> = {
+  ...BRANCH_FORM_IDS,
+  "Spada Lunga": ["form-1", "form-2", ...BRANCH_FORM_IDS["Spada Lunga"], "form-6", "form-7"],
 };
+
+/** Repertorio comune a duelli e giudici. I corsi X e Y non hanno tecniche proprie. */
+export function getTechniqueForms(forms: readonly FormId[], weapon: FormBranch): FormId[] {
+  return forms.filter(form => TECHNIQUE_FORMS[weapon].includes(form));
+}
+
 const WEAPON_ORDER: readonly FormBranch[] = ["Spada Lunga", "Staffa", "Doppia spada corta"];
 
 /**
@@ -96,7 +103,7 @@ export function getAthleteWeapon(
   preferences: readonly FormBranch[] = [],
 ): FormBranch {
   const depth = (branch: FormBranch) =>
-    BRANCH_LEVELS[branch].reduce((level, formId, index) => forms.includes(formId) ? index + 1 : level, 0);
+    BRANCH_FORM_IDS[branch].reduce((level, formId, index) => forms.includes(formId) ? index + 1 : level, 0);
   const order = [...new Set([...preferences, ...WEAPON_ORDER])];
   let best: FormBranch = "Spada Lunga";
   let bestDepth = 0;

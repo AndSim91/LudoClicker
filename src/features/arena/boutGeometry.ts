@@ -1,12 +1,29 @@
 import { attackWrist, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
-import type { BoutPosition, BoutSide, BoutStage, DroppedSaber } from "./boutChoreography";
+import type { BoutPosition, BoutSide, BoutStage, BoutTechniques, DroppedSaber } from "./boutChoreography";
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
 
 type Point = { x: number; y: number };
 interface Layout {
+  profiles: PairProfiles;
   steps: [number, number];
   tips: Partial<Record<BoutSide, Point>>;
   contact?: Point;
+}
+
+// Si parte dalla Forma più avanzata. Attacchi e parate percorrono il repertorio
+// in direzioni opposte. Una tecnica annunciata in finale ha la precedenza.
+function boutProfiles(pair: PairProfiles, techniques?: BoutTechniques): PairProfiles {
+  if (!techniques) return pair;
+  const { turn, attacker, motionForm } = techniques;
+  function select(profile: AthleteProfile, side: BoutSide) {
+    const forms = profile.repertoire;
+    if (!forms?.length) return profile;
+    const index = turn % forms.length;
+    const scheduled = forms[side === attacker || index === 0 ? index : forms.length - index];
+    const form = side === attacker && motionForm && forms.includes(motionForm) ? motionForm : scheduled;
+    return form === profile.form ? profile : { ...profile, form };
+  }
+  return [select(pair[0], "a"), select(pair[1], "b")];
 }
 
 function light(profile: AthleteProfile, targetY?: number) {
@@ -50,7 +67,8 @@ export function crossing(stage: BoutStage, profiles: PairProfiles, steps: [numbe
   };
 }
 
-export function dropLayout(stage: BoutStage, profiles: PairProfiles, drop: DroppedSaber) {
+export function dropLayout(stage: BoutStage, pair: PairProfiles, drop: DroppedSaber) {
+  const profiles = boutProfiles(pair, drop.techniques);
   const { tips, steps } = crossing(stage, profiles, drop.steps, drop.height);
   const i = drop.side === "a" ? 0 : 1;
   const arm = light(profiles[i]);
@@ -62,9 +80,10 @@ export function dropLayout(stage: BoutStage, profiles: PairProfiles, drop: Dropp
   return { x: x + steps[i], y: arm.y, bx, by, dx: drop.dx, floor: 149 - arm.y, spin };
 }
 
-export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutPosition): Layout {
+export function boutLayout(stage: BoutStage, pair: PairProfiles, view: BoutPosition): Layout {
+  const profiles = boutProfiles(pair, view.techniques);
   const { action, steps, poses } = view;
-  if (!action || action.kind === "feint") return { steps, tips: {} };
+  if (!action || action.kind === "feint") return { profiles, steps, tips: {} };
   const side = action.attacker;
   if (action.kind === "cross") {
     const layout = crossing(stage, profiles, steps, action.height);
@@ -74,7 +93,7 @@ export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutP
       if (poses.a.angle !== undefined) layout.tips.a = tip(stage.left, 1, light(profiles[0]), poses.a.angle * Math.PI / 180);
       if (poses.b.angle !== undefined) layout.tips.b = tip(stage.right, -1, light(profiles[1]), poses.b.angle * Math.PI / 180);
     }
-    return layout;
+    return { profiles, ...layout };
   }
 
   const index = side === "a" ? 0 : 1;
@@ -89,5 +108,5 @@ export function boutLayout(stage: BoutStage, profiles: PairProfiles, view: BoutP
   const angle = start + (Math.atan2(dy, dx) - start) * (poses[side].sweep ?? 0);
   const landed: [number, number] = [...steps];
   landed[index] = action.x - base - dir * (arm.offset + dx);
-  return { steps: landed, tips: { [side]: tip(base, dir, arm, angle) } };
+  return { profiles, steps: landed, tips: { [side]: tip(base, dir, arm, angle) } };
 }

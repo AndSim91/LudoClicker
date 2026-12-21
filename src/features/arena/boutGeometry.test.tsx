@@ -23,6 +23,38 @@ function plan() {
 }
 
 describe("Geometria dei duelli", () => {
+  it("alterna le Forme apprese per ogni atleta, conservando arma, contatto e recupero", () => {
+    const pair: PairProfiles = [
+      athleteProfile(["form-1", "form-2", "form-3-long", "form-4-long"], "a"),
+      athleteProfile(["form-1", "form-2", "form-3-double", "form-4-double", "form-7"], "b"),
+    ];
+    let view = startBoutView();
+    const draw = () => <svg><BoutPair stage={gym} profiles={pair} view={view} sabers={{ a: "red", b: "blue" }} /></svg>;
+    const { container, rerender } = render(draw());
+    const move = { type: "move", t: 0, ms: 240, steps: [0, 0] as [number, number] } as const;
+    for (const [attacker, expected] of [["a", 4], ["b", 4], ["a", 3], ["a", 2], ["b", 3], ["a", 1], ["a", 4]] as const) {
+      view = applyBoutEvent(view, { ...move, action: { attacker, kind: "cross", height: 101 } });
+      const { profiles, contact, tips } = boutLayout(gym, pair, view);
+      expect(profiles[attacker === "a" ? 0 : 1].form).toBe(expected);
+      expect([3, 4]).toContain(profiles[1].form);
+      view = applyBoutEvent(view, { type: "effect", t: 240, effect: { kind: "clash" } });
+      rerender(draw());
+      const figures = container.querySelectorAll(".gym-fighter");
+      profiles.forEach((profile, i) => expect(figures[i]).toHaveAttribute("data-form", String(profile.form)));
+      expect(figures[0].querySelectorAll(".is-long")).toHaveLength(1);
+      expect(figures[1].querySelectorAll(".is-dual")).toHaveLength(2);
+      expect(contact).toEqual(crossing(gym, profiles, [0, 0], 101).contact);
+      view = applyBoutEvent(view, { ...move, recovery: 1 });
+      const back = boutFrame(gym, pair, view, 0);
+      expect(back.profiles).toEqual(profiles);
+      for (const side of ["a", "b"] as const) {
+        expect(back.tips[side]!.x).toBeCloseTo(tips[side]!.x);
+        expect(back.tips[side]!.y).toBeCloseTo(tips[side]!.y);
+      }
+    }
+    expect(pair.map(p => p.form)).toEqual([4, 4]);
+  });
+
   it("prepara entrambe le lame in guardia e le riallinea sulla scintilla della dimostrazione", () => {
     const pair: PairProfiles = [athleteProfile(["form-3-long"], "a"), athleteProfile(["form-5-long"], "b")];
     const stage = { left: -5, right: 81 };
@@ -199,12 +231,24 @@ describe("Geometria dei duelli", () => {
 
   it("fa iniziare il disarmo dalla posizione effettiva del polso", () => {
     const { add, events } = plan();
+    const pair: PairProfiles = [
+      athleteProfile(["form-3-double", "form-4-double"], "a"),
+      athleteProfile(["form-3-staff", "form-4-staff", "form-5-staff"], "b"),
+    ];
     disarm(add, final, 0, { winner: "a", strike: STRIKES[0] });
-    const view = events.filter((event) => event.t <= 480).reduce(applyBoutEvent, startBoutView());
-    const drop = dropLayout(final, profiles, view.dropped!);
-    const { steps, tips } = boutLayout(final, profiles, view);
+    const initial = { ...startBoutView(), attacks: { a: 1, b: 0 } };
+    const view = events.filter((event) => event.t <= 480).reduce(applyBoutEvent, initial);
+    const drop = dropLayout(final, pair, view.dropped!);
+    const { steps, tips } = boutLayout(final, pair, view);
     expect(view.effects.some((e) => e.kind === "clash")).toBe(false);
     expect(drop.x + drop.bx).toBeCloseTo(tips.b!.x + steps[1]);
     expect(drop.y + drop.by).toBeCloseTo(tips.b!.y);
+    const cut = events.filter(event => event.t <= DISARM_MS).reduce(applyBoutEvent, initial);
+    expect(dropLayout(final, pair, cut.dropped!)).toEqual(drop);
+    const start = events.slice(0, events.findIndex(e => e.type === "move" && e.action?.kind === "finish") + 1)
+      .reduce(applyBoutEvent, initial);
+    const frame = boutFrame(final, pair, start, 0);
+    expect(frame.tips.a!.x).toBeCloseTo(tips.a!.x);
+    expect(frame.tips.a!.y).toBeCloseTo(tips.a!.y);
   });
 });

@@ -26,12 +26,12 @@ function finalistKit(athlete: TournamentParticipant, contacts?: ReadonlyMap<stri
     const profile = memberProfile(member, {
       forms: formsOf(athlete), formBranchPreferences: athlete.weapon && [athlete.weapon],
     }, "practice", owned);
-    return { profile: { ...profile, branch: athlete.weapon ?? profile.branch }, blade: profile.saber };
+    return { profile, blade: profile.saber };
   }
   const id = athlete.ownedContactId ?? athlete.id;
   const profile = practiceProfile(formsOf(athlete), id, undefined, athlete.weapon ? [athlete.weapon] : [], athlete.rarity);
   return {
-    profile: { ...profile, branch: athlete.weapon ?? profile.branch },
+    profile,
     blade: trainingBlade(profile.uniform, athlete.rarity, id),
   };
 }

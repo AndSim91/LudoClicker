@@ -1,5 +1,5 @@
 import type { FighterBody } from "../people/fighterBodies";
-import { singleStaffAttack } from "../people/athleteMotion";
+import { singleStaffAttack, type MotionForm } from "../people/athleteMotion";
 import { exchangeSteps, type GymExchange } from "../people/gymSparring";
 
 /**
@@ -17,6 +17,7 @@ export interface BoutMoment {
   name: string;
   /** «Forma 1», «Forma 3 Spada Lunga»; none for a Disarmo. */
   form?: string;
+  motionForm?: MotionForm;
 }
 
 /** Cuts that score: never a thrust. `from` is the blade's starting angle, `y` where it lands. */
@@ -60,6 +61,7 @@ export interface DroppedSaber {
   steps: [number, number];
   height: number;
   dx: number;
+  techniques?: BoutTechniques;
 }
 
 export type BoutEffect =
@@ -69,7 +71,7 @@ export type BoutEffect =
 
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-type Action = { attacker: BoutSide; singleStaff?: boolean } & (
+type Action = { attacker: BoutSide; singleStaff?: boolean; motionForm?: MotionForm } & (
   | { kind: "cross"; height: number }
   | { kind: "feint" }
   | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean }
@@ -103,9 +105,17 @@ export function planWeaponMoves(events: readonly { type: string; action?: Action
 export const CONTACT_MS = 96;
 export const canTurn = (recovery: number | undefined, ms: number) => !!recovery && ms >= 180;
 
+/** Numero dell'attacco per chi lo porta, e della parata per chi lo riceve. */
+export interface BoutTechniques {
+  turn: number;
+  attacker: BoutSide;
+  motionForm?: MotionForm;
+}
+
 /** What a bout looks like at a given moment. */
 export interface BoutView {
   action?: Action;
+  techniques?: BoutTechniques;
   /** Partenza dell'ultimo passo. Nessuna catena di fotogrammi precedenti. */
   origin?: BoutPosition & { startedAt?: number };
   prepare?: BoutSide;
@@ -121,7 +131,7 @@ export interface BoutView {
   nextId: number;
 }
 
-export type BoutPosition = Pick<BoutView, "action" | "steps" | "poses" | "effects">;
+export type BoutPosition = Pick<BoutView, "action" | "steps" | "poses" | "effects" | "techniques">;
 
 export const startBoutView = (): BoutView => ({
   attacks: { a: 0, b: 0 },
@@ -139,9 +149,12 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
     case "move": {
       const { action, recovery, ms, steps } = event;
       const side = action?.attacker;
+      const techniques = action
+        ? { attacker: action.attacker, turn: view.attacks[action.attacker], motionForm: action.motionForm }
+        : recovery ? view.techniques : undefined;
       return {
-        ...view, action, prepare: event.prepare, recovery, steps, moveMs: ms, hit: undefined,
-        origin: { action: view.action, steps: view.steps, poses: view.poses, effects: view.effects, startedAt: event.startedAt },
+        ...view, action, techniques, prepare: event.prepare, recovery, steps, moveMs: ms, hit: undefined,
+        origin: { action: view.action, techniques: view.techniques, steps: view.steps, poses: view.poses, effects: view.effects, startedAt: event.startedAt },
         attacks: side ? { ...view.attacks, [side]: view.attacks[side] + 1 } : view.attacks,
         turns: view.turns + (canTurn(recovery, ms) ? 1 : 0),
         effects: view.effects.filter((effect) => effect.kind !== "clash"),
@@ -162,7 +175,7 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
     case "hit":
       return { ...view, hit: event.side };
     case "drop":
-      return { ...view, dropped: event.saber };
+      return { ...view, dropped: { ...event.saber, techniques: view.techniques } };
     case "pickup":
       return { ...view, dropped: undefined };
     case "point":
@@ -232,7 +245,7 @@ export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: nu
 
   if (assault.moment) add(at, { type: "effect", effect: { kind: "tech", x: base, y: 60, moment: assault.moment } });
   add(at, { type: "move", ms, steps: attacker === "a" ? [0, defShift] : [defShift, 0],
-    action: { kind: "finish", attacker, from: strike.from, lateral: "lateral" in strike, ...contact } });
+    action: { kind: "finish", attacker, motionForm: assault.moment?.motionForm, from: strike.from, lateral: "lateral" in strike, ...contact } });
   const frames = assault.moment ? 10 : 7;
   for (let frame = 0; frame <= frames; frame += 1) {
     add(at + (ms * frame) / frames, { type: "pose", side: attacker, pose: { pose: "attack", sweep: frame / frames } });

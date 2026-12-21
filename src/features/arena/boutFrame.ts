@@ -62,7 +62,7 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
   const end = destination(stage, profiles, view);
   if (p === 1 && (!action || action.kind === "cross")) return end;
   const start = destination(stage, profiles, origin);
-  const frame: Frame = { steps: [...end.steps], tips: {} };
+  const frame: Frame = { profiles: end.profiles, steps: [...end.steps], tips: {} };
   const stride = p * p * (3 - 2 * p);
   for (const [index, side] of (["a", "b"] as const).entries()) {
     const distance = end.steps[index] - start.steps[index];
@@ -71,9 +71,10 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
     if (poses[side].declare || poses[side].unarmed) continue;
     const a = target(origin, start, side);
     const b = target(view, end, side);
-    if (a.kind === "guard" && b.kind === "guard") continue;
+    const from = start.profiles[index], to = end.profiles[index];
+    if (a.kind === "guard" && b.kind === "guard" && from.form === to.form) continue;
     const sweep = (time: number) => POSES.bladeSweep(
-      index ? stage.right : stage.left, index ? -1 : 1, profiles[index], a, b, time,
+      index ? stage.right : stage.left, index ? -1 : 1, to, a, b, time, from.form,
     );
     const { hand, tip } = sweep(p);
     (frame.hands ??= {})[side] = hand;

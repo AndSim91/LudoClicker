@@ -10,6 +10,24 @@ const stage = { left: 270, right: 370 };
 const pair: PairProfiles = [athleteProfile(["form-4-double"], "a"), athleteProfile(["form-5-staff"], "b")];
 
 describe("Fotogrammi dei tornei", () => {
+  it("dà la precedenza alla tecnica annunciata e rientra in guardia senza spostare il tocco", () => {
+    const profiles: PairProfiles = [athleteProfile(["form-1", "form-2", "form-3-long", "form-4-long"], "a"), NOVICE];
+    const cut = applyBoutEvent(startBoutView(), {
+      t: 0, type: "move", steps: [0, 4], ms: 560,
+      action: { attacker: "a", kind: "finish", x: 369, y: 121, from: -150, motionForm: 1 },
+    });
+    const hit = applyBoutEvent(cut, { t: 560, type: "hit", side: "b" });
+    const rest = applyBoutEvent(hit, { t: 1660, type: "move", steps: [0, 0], ms: 500 });
+    const end = boutFrame(stage, profiles, hit, .7);
+    expect(end.profiles[0].form).toBe(1);
+    expect(end.tips.a!.x + end.steps[0]).toBeCloseTo(369);
+    expect(end.tips.a!.y).toBeCloseTo(121);
+    const back = boutFrame(stage, profiles, rest, 0);
+    expect(back.tips.a).toEqual(end.tips.a);
+    expect(back.hands!.a).toEqual(end.hands!.a);
+    expect(boutFrame(stage, profiles, rest, 1).profiles[0].form).toBe(4);
+  });
+
   it("mantiene la lunghezza durante l'ingresso e blocca anche un fotogramma tardivo sull'incrocio", () => {
     const move = applyBoutEvent(startBoutView(), {
       t: 0, type: "move", steps: [9, 3], ms: 240, action: { attacker: "a", kind: "cross", height: 101 },

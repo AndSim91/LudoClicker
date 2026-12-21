@@ -71,7 +71,7 @@ export function BoutPair({
   stage,
   sabers,
   techniqueNames = true,
-  profiles = [NOVICE, NOVICE],
+  profiles: pair = [NOVICE, NOVICE],
   progress,
 }: {
   view: BoutView;
@@ -81,7 +81,7 @@ export function BoutPair({
   profiles?: PairProfiles;
   progress?: number;
 }) {
-  const { steps, tips, hands, feet, trails, contact } = boutFrame(stage, profiles, view, progress);
+  const { profiles, steps, tips, hands, feet, trails, contact } = boutFrame(stage, pair, view, progress);
   const tournament = progress !== undefined;
   const locked = view.effects.some((e) => e.kind === "clash") || (view.action && view.poses[view.action.attacker].sweep === 1);
   const fighter = (side: BoutSide) => {
@@ -129,7 +129,7 @@ export function BoutPair({
     <>
       {fighter("a")}
       {fighter("b")}
-      {view.dropped ? <Dropped saber={dropLayout(stage, profiles, view.dropped)} color={sabers[view.dropped.side]}
+      {view.dropped ? <Dropped saber={dropLayout(stage, pair, view.dropped)} color={sabers[view.dropped.side]}
         special={specialty(profiles[view.dropped.side === "a" ? 0 : 1].branch)} /> : null}
       {view.effects.map((effect) => (techniqueNames || effect.kind !== "tech" ? <Effect key={effect.id} effect={effect} contact={contact} tournament={tournament} /> : null))}
     </>

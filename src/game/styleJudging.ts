@@ -8,6 +8,7 @@ import type {
   TournamentStyleDetail,
 } from "./types";
 import { getFormLevelForCount, getLevelForms } from "./levelForms";
+import { getTechniqueForms } from "./athleteStats";
 
 /**
  * Voto di Stile come lo dà un giudice con l'app Servizio (INCOM):
@@ -46,23 +47,16 @@ export const DISARMED_ARMONICHE = [
   "Quarta Armonica",
 ] as const;
 
-const FORM_WEAPON: Partial<Record<FormId, FormBranch>> = {
-  "form-1": "Spada Lunga",
-  "form-2": "Spada Lunga",
-  "form-3-long": "Spada Lunga",
-  "form-4-long": "Spada Lunga",
-  "form-5-long": "Spada Lunga",
-  "form-3-staff": "Staffa",
-  "form-4-staff": "Staffa",
-  "form-5-staff": "Staffa",
-  "form-3-double": "Doppia spada corta",
-  "form-4-double": "Doppia spada corta",
-  "form-5-double": "Doppia spada corta",
-};
+/** Stessi requisiti per il giudizio e per la riproduzione della finale. */
+export const SAPD_FORMS: ReadonlyMap<string, FormId> = new Map([
+  ["Sync", "form-3-long"],
+  ["Armonica", "form-3-long"],
+  ["Presa", "form-2"],
+]);
 
 /** COM possibili: le tecniche delle Forme conosciute con l'arma usata nell'incontro. */
 export function getComplexTechniqueForms(forms: readonly FormId[], weapon: FormBranch): FormId[] {
-  return forms.filter((formId) => COMPLEX_TECHNIQUES[formId] && FORM_WEAPON[formId] === weapon);
+  return getTechniqueForms(forms, weapon).filter(form => COMPLEX_TECHNIQUES[form]);
 }
 
 /** Armoniche e Sync sono così rare che valgono 1 punto sia in COM sia in SAPD. */
@@ -156,12 +150,11 @@ export function rollStyleActions(input: StyleActionInput): StyleActions {
   const comChance = COM_CHANCE * actionStrength(input.style, input.space) *
     Math.min(1, complexForms.length / FULL_REPERTOIRE);
   const sapdChance = getSapdChance(input.style, input.opponentStyle, input.space);
-  // SAPD: Sync, Armoniche, Prese, Disarmi; uguali per ogni arma.
-  const sapdOptions = [
-    "Disarmo",
-    ...(forms.includes("form-3-long") ? ["Sync", "Armonica"] : []),
-    ...(forms.includes("form-2") ? ["Presa"] : []),
-  ];
+  // Il Disarmo è comune. Le altre azioni richiedono la Forma dell'arma in mano.
+  const sapdOptions = ["Disarmo"];
+  for (const [name, form] of SAPD_FORMS) {
+    if (complexForms.includes(form)) sapdOptions.push(name);
+  }
   for (let assault = 0; assault < input.scored; assault += 1) {
     if (complexForms.length > 0 && roll() < comChance) {
       const form = pick(roll, complexForms);
@@ -195,7 +188,7 @@ export function rollDisarmedArmonica(
   actions: StyleActions,
   input: StyleActionInput,
 ): StyleActions {
-  if (!input.forms.includes("form-1") || input.scored <= 0) return actions;
+  if (input.weapon !== "Spada Lunga" || !input.forms.includes("form-1") || input.scored <= 0) return actions;
   if (input.roll() >= getSapdChance(input.style, input.opponentStyle, input.space)) return actions;
   const name = pick(input.roll, DISARMED_ARMONICHE);
   return {

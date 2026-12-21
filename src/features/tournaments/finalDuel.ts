@@ -1,15 +1,15 @@
 import { getFormDefinition } from "../../content/forms";
 import { STRIKES, type BoutAssault, type BoutMoment, type BoutSide } from "../arena/boutChoreography";
 import { LOSE_BODIES, WIN_BODIES, type FighterBody } from "../people/fighterBodies";
-import { getAthleteWeapon } from "../../game/athleteStats";
+import { getAthleteWeapon, NUMERIC_FORM_BY_ID } from "../../game/athleteStats";
 import {
   COMPLEX_TECHNIQUES,
   DISARMED_ARMONICHE,
+  SAPD_FORMS,
   getComplexTechniqueForms,
   getNpcStyleForms,
 } from "../../game/styleJudging";
 import type {
-  FormBranch,
   FormId,
   StylePenaltyReason,
   TournamentMatch,
@@ -91,37 +91,30 @@ export interface DuelScript {
   ending: { winner: DuelSide; win: FighterBody; lose: FighterBody };
 }
 
-const SAPD_FORMS: Record<string, readonly FormId[]> = {
-  Sync: ["form-3-long"],
-  Presa: ["form-2"],
-  Armonica: ["form-3-long"],
-};
-
 export function formsOf(participant: TournamentParticipant): readonly FormId[] {
   return participant.knownFormIds ?? getNpcStyleForms(participant.id, participant.numericForms);
-}
-
-/** The Form a technique comes from: Armoniche without a sword are Forma 1. */
-function formOfTechnique(name: string, forms: readonly FormId[], weapon: FormBranch): FormId | undefined {
-  if ((DISARMED_ARMONICHE as readonly string[]).includes(name)) return "form-1";
-  return getComplexTechniqueForms(forms, weapon)
-    .find((candidate) => COMPLEX_TECHNIQUES[candidate]?.includes(name));
 }
 
 function momentsOf(detail: TournamentStyleDetail | undefined, participant: TournamentParticipant): DuelMoment[] {
   const forms = formsOf(participant);
   const weapon = participant.weapon ?? getAthleteWeapon(forms);
-  const longName = (form: FormId | undefined) => (form ? getFormDefinition(form)?.longName : undefined);
+  const known = getComplexTechniqueForms(forms, weapon);
   const moments: DuelMoment[] = [];
-  if (detail?.technique) {
-    moments.push({ kind: "COM", name: detail.technique, form: longName(formOfTechnique(detail.technique, forms, weapon)) });
+  function add(kind: DuelMoment["kind"], name: string) {
+    const form = (DISARMED_ARMONICHE as readonly string[]).includes(name) ? "form-1"
+      : kind === "COM" ? known.find(id => COMPLEX_TECHNIQUES[id]?.includes(name))
+      : SAPD_FORMS.get(name);
+    // Anche nei vecchi incontri la tecnica mostrata deve appartenere all'arma in gara.
+    if (form && known.includes(form)) {
+      moments.push({ kind, name, form: getFormDefinition(form)?.longName, motionForm: NUMERIC_FORM_BY_ID[form] });
+    } else if (name === "Disarmo") {
+      moments.push({ kind, name, form: undefined });
+    }
   }
+  if (detail?.technique) add("COM", detail.technique);
   // Armoniche and Sync are COM and SAPD at once: one moment is enough.
   if (detail?.highlight && detail.highlight !== detail.technique) {
-    const form = (DISARMED_ARMONICHE as readonly string[]).includes(detail.highlight)
-      ? "form-1"
-      : SAPD_FORMS[detail.highlight]?.find((candidate) => forms.includes(candidate));
-    moments.push({ kind: "SAPD", name: detail.highlight, form: longName(form) });
+    add("SAPD", detail.highlight);
   }
   return moments;
 }

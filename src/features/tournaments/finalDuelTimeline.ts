@@ -143,6 +143,7 @@ export function applyEvent(view: DuelView, event: DuelEvent): DuelView {
         done: true,
         fighting: false,
         action: undefined,
+        techniques: undefined,
         origin: undefined,
         recovery: undefined,
         sheets: event.sheets,

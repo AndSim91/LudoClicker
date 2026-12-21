@@ -46,25 +46,24 @@ function lateralSweep(a: Grip, b: Grip, facing: 1 | -1, length: number, from: nu
 
 /** Il polso guida l'elsa. Le rotazioni mantengono la lunghezza reale dell'arma. */
 export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
-  start: BladeTarget, end: BladeTarget, progress: number) {
+  start: BladeTarget, end: BladeTarget, progress: number, startForm = profile.form) {
   const { form, branch } = profile;
   const special = specialty(branch);
-  const [gx, gy, tx, ty] = athletePose(x, facing, "guard", { form, special }).blade;
-  const guard = Math.atan2(ty - gy, (tx - gx) * facing);
-  function grip(target: BladeTarget) {
+  function grip(target: BladeTarget, form: AthleteProfile["form"]) {
+    if (target.kind === "cut" || target.kind === "parry") {
+      const [reach, y] = attackWrist(form, special === "dual", target.targetY);
+      const hx = x + reach * facing;
+      return { x: hx, y, angle: Math.atan2(target.tip.y - y, (target.tip.x - hx) * facing) };
+    }
+    const [gx, gy, tx, ty] = athletePose(x, facing, "guard", { form, special }).blade;
     switch (target.kind) {
-      case "guard": return { x: gx, y: gy, angle: guard };
+      case "guard": return { x: gx, y: gy, angle: Math.atan2(ty - gy, (tx - gx) * facing) };
       case "evade": return { x: gx - facing * 3, y: gy + 5, angle: -61 * degrees };
       case "feint": return { x: gx + facing * 3, y: gy - 4, angle: -47 * degrees };
-      default: {
-        const [reach, y] = attackWrist(form, special === "dual", target.targetY);
-        const hx = x + reach * facing;
-        return { x: hx, y, angle: Math.atan2(target.tip.y - y, (target.tip.x - hx) * facing) };
-      }
     }
   }
-  const a = grip(start);
-  const b = grip(end);
+  const a = grip(start, startForm);
+  const b = grip(end, form);
   const length = LIGHT_LENGTH[special ?? "long"];
   if (end.kind === "cut" && end.lateral && end.from !== undefined) {
     return lateralSweep(a, b, facing, length, end.from, progress);

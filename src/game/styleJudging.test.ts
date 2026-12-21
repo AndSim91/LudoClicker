@@ -117,6 +117,17 @@ it("uses only the COM of the weapon in hand; F1 and F2 belong to the Spada Lunga
   expect(getComplexTechniqueForms([...forms], "Spada Lunga")).toEqual(["form-1", "form-2", "form-3-long"]);
 });
 
+it.each(["Staffa", "Doppia spada corta"] as const)("esclude le azioni della Lunga anche dalle SAPD con %s", weapon => {
+  const forms = ["form-1", "form-2", "form-3-long", "form-3-staff", "form-3-double", "form-6", "form-7"] as const;
+  const base = { forms, weapon, style: 500, opponentStyle: 100, space: 1, scored: 1 };
+  for (const choice of [.3, .6, .99]) {
+    const rolls = [.99, 0, choice];
+    expect(rollStyleActions({ ...base, roll: () => rolls.shift()! })).toEqual({ com: 0, sapd: 1, highlight: "Disarmo" });
+  }
+  const actions = { com: 0, sapd: 0 };
+  expect(rollDisarmedArmonica(actions, { ...base, roll: () => 0 })).toBe(actions);
+});
+
 it("rolls COM and SAPD in each assault won, 3 points at most", () => {
   const always = () => 0;
   const base = { weapon: "Spada Lunga" as const, style: 500, opponentStyle: 100, space: 1, scored: 1 };
