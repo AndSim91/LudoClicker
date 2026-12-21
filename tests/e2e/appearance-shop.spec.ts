@@ -83,13 +83,23 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await shop.getByRole("button", { name: /Muccetto/ }).click();
   await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "topknot");
   await button("Capelli donna").click();
-  await shop.getByRole("button", { name: /Doppio chignon/ }).click();
+  await shop.getByRole("button", { name: /Onde rétro/ }).click();
   await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "doubleBun");
   await button("Sottotuniche").click();
   await shop.getByRole("button", { name: /Bordeaux/ }).click();
   await expect(shop.locator('.look-preview [fill="#8e2346"]').first()).toBeVisible();
   await button("Lame").click();
+  const light = shop.locator(".look-preview .sport-light");
+  for (const name of ["Arancione", "Turchese", "Magenta", "Lime"]) {
+    const item = shop.getByRole("button", { name: new RegExp(name) });
+    await item.click();
+    const color = await item.locator(".shop-blade").evaluate(el => getComputedStyle(el).color);
+    await expect(light).toHaveCSS("color", color);
+  }
+  await shop.getByRole("button", { name: /Arcobaleno/ }).click();
+  await expect(light.locator("linearGradient stop")).toHaveCount(7);
   await shop.getByRole("button", { name: /Nera/ }).click();
+  await expect(light.locator("linearGradient")).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await shop.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await shop.getByRole("button", { name: /Acquista ·/ }).click();

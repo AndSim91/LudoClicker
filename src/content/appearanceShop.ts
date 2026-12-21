@@ -1,5 +1,5 @@
 import {
-  BIXIE, BLACK_BLADE, BLADE_NAMES, BUBBLE_PONY, HAIR, HIME_CUT, RETRO_WAVES, TUNIC_NAMES, TWIN_TAILS, type Tunic,
+  BIXIE, BLACK_BLADE, BLADE_NAMES, BUBBLE_PONY, HAIR, HIME_CUT, RAINBOW_BLADE, RETRO_WAVES, TUNIC_NAMES, TWIN_TAILS, type Tunic,
 } from "./athleteLooks";
 import { GYM_SABER_COLORS } from "./gymStages";
 
@@ -52,10 +52,15 @@ export const APPEARANCE_SHOP = [
   tunic("burgundy", "#8e2346", 20_000),
   blade("dark-blue", "#2649e8", 500),
   blade("yellow", GYM_SABER_COLORS.legendary, 1_000),
+  blade("orange", "#ff8424", 1_500),
+  blade("turquoise", "#10e3ce", 2_000),
   blade("fuchsia", "#ff52cc", 2_500),
+  blade("magenta", "#df00ff", 3_500),
   blade("white", "#f7fcff", 5_000),
+  blade("lime", "#b6fa28", 7_500),
   blade("purple", "#aa5bff", 10_000),
   blade("black", BLACK_BLADE, 20_000),
+  blade("rainbow", RAINBOW_BLADE, 25_000),
 ];
 
 export type AppearanceItem = typeof APPEARANCE_SHOP[number];

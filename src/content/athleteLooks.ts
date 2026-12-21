@@ -41,11 +41,15 @@ export const TUNIC_NAMES = {
 };
 export type Tunic = keyof typeof TUNIC_NAMES;
 export const BLACK_BLADE = "#050509";
+// Anche nei salvataggi e negli effetti a tinta unita l'arcobaleno usa un colore valido.
+export const RAINBOW_BLADE = "#40cfff";
+export const RAINBOW_STOPS = ["#ff364e", "#ff8424", "#ffec36", "#42f369", RAINBOW_BLADE, "#5861ff", "#df20ff"];
 export const STUDENT_BLADES = [GYM_SABER_COLORS.common, GYM_SABER_COLORS.rare, GYM_SABER_COLORS["secret-legendary"]];
 export const BLADE_NAMES: Record<string, string> = {
   [GYM_SABER_COLORS.common]: "Blu", [GYM_SABER_COLORS.rare]: "Verde", [GYM_SABER_COLORS["secret-legendary"]]: "Rosso",
-  "#2649e8": "Blu scuro", [GYM_SABER_COLORS.legendary]: "Giallo", "#ff52cc": "Fucsia",
-  "#f7fcff": "Bianco", "#aa5bff": "Viola", [BLACK_BLADE]: "Nera",
+  "#2649e8": "Blu scuro", [GYM_SABER_COLORS.legendary]: "Giallo", "#ff8424": "Arancione", "#10e3ce": "Turchese",
+  "#ff52cc": "Fucsia", "#df00ff": "Magenta", "#f7fcff": "Bianco", "#b6fa28": "Lime", "#aa5bff": "Viola",
+  [BLACK_BLADE]: "Nera", [RAINBOW_BLADE]: "Arcobaleno",
 };
 
 // Preset artistici indicizzati per identità, anche quando si cambia scuola.

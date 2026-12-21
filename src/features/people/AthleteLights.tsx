@@ -1,5 +1,5 @@
-import { createContext, useContext, type ReactNode } from "react";
-import { BLACK_BLADE } from "../../content/athleteLooks";
+import { createContext, useContext, useId, type ReactNode } from "react";
+import { BLACK_BLADE, RAINBOW_BLADE, RAINBOW_STOPS } from "../../content/athleteLooks";
 import type { Arm, AthletePose, Point } from "./athleteShape";
 import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, WHITE_BLADE, type SceneWeapon } from "./athleteEquipment";
 export type { Specialty } from "./athleteEquipment";
@@ -19,16 +19,29 @@ export function BladeScale({ scale, reference = 1, children }: {
 /** Una sola sezione luminosa anche per le due estremità del bastone. */
 function Glow({ start, end, color }: { start: number; end: number; color: string }) {
   const factor = useContext(BladeWidthFactor);
+  const gradient = useId();
   const d = `M0 ${-start}V${-end}`;
-  // Sulla lama bianca il bordo argento separa il nucleo dall'alone diffuso.
   const white = color === WHITE_BLADE;
   const black = color === BLACK_BLADE;
+  const rainbow = color === RAINBOW_BLADE;
+  const spectrum = `url(#${gradient})`;
+  const soft = white || black || rainbow;
+  const halo = rainbow ? spectrum : black ? "#fff" : `var(--blade-halo, ${color})`;
+  const edge = black || rainbow ? "#fff" : white ? "#a5b9cd" : color;
+  const core = rainbow ? spectrum : black ? BLACK_BLADE : white ? "#fff" : "var(--blade-core, #fffde9)";
   return (
     <g className="sport-glow" strokeLinecap="round" fill="none" style={{ transformOrigin: `0 ${-start}px` }}>
-      <path d={d} stroke={black ? "#fff" : `var(--blade-halo, ${color})`} opacity={white || black ? .52 : .23} strokeWidth={LIGHT_WIDTH.halo * factor}
-        style={white || black ? { filter: `blur(${1.85 * factor}px)` } : undefined} />
-      <path d={d} stroke={black ? "#fff" : white ? "#a5b9cd" : color} strokeWidth={LIGHT_WIDTH.color * factor} />
-      <path d={d} stroke={black ? BLACK_BLADE : white ? "#fff" : "var(--blade-core, #fffde9)"} strokeWidth={LIGHT_WIDTH.core * factor} />
+      <path d={d} stroke={halo} opacity={soft ? .52 : .23} strokeWidth={LIGHT_WIDTH.halo * factor}
+        style={soft ? { filter: `blur(${1.85 * factor}px)` } : undefined} />
+      <path d={d} stroke={edge} strokeWidth={LIGHT_WIDTH.color * factor} />
+      <path d={d} stroke={core} strokeWidth={(rainbow ? LIGHT_WIDTH.rainbowCore : LIGHT_WIDTH.core) * factor} />
+      {rainbow && (
+        <defs>
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={-start} y2={-end}>
+            {RAINBOW_STOPS.map((stop, i) => <stop key={stop} offset={i / (RAINBOW_STOPS.length - 1)} stopColor={stop} />)}
+          </linearGradient>
+        </defs>
+      )}
     </g>
   );
 }

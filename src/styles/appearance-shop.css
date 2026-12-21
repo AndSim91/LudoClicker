@@ -88,7 +88,7 @@
   background: linear-gradient(to right, currentColor 32%, white 32% 68%, currentColor 68%);
   box-shadow: 0 0 12px currentColor;
 }
-.shop-items .black-blade { background: currentColor; border: 2px solid white; box-shadow: 0 0 9px #fff9; }
+.shop-items .special-blade { background: currentColor; border: 2px solid white; box-shadow: 0 0 9px #fff9; }
 .appearance-shop footer { border-top: 1px solid var(--edge); padding: 14px 20px 16px; background: #07192c; justify-content: space-between; }
 .appearance-shop h2 { font: 600 22px/1.1 var(--font-display, sans-serif); color: var(--gold); margin: 0; }
 .appearance-shop footer p { margin: 3px 0 0; color: #c2d7eb; font-size: 14px; line-height: 1.3; }

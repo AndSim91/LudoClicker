@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { BLACK_BLADE, BLADE_NAMES, HAIR, TUNIC_NAMES, type HairStyle, type Tunic } from "../../content/athleteLooks";
+import { BLADE_NAMES, HAIR, TUNIC_NAMES, type HairStyle, type Tunic } from "../../content/athleteLooks";
 import { unlockedItem } from "../../game/appearanceShop";
 import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
 import type { Contact } from "../../game/types";
 import { memberProfile } from "./memberProfile";
 import { subtunicColor } from "./athleteUniform";
 import { AppearancePreview } from "./AppearancePreview";
+import { AppearanceSwatch } from "./AppearanceSwatch";
 import { HairPicker } from "./HairPicker";
 import { useAppearancePurchases } from "./appearanceStore";
 import "../../styles/appearance-editor.css";
@@ -33,14 +34,13 @@ function Palette<T extends string>({ label, colors, names, current, onChoose, lo
       <div className="look-colors" role="group" aria-label={label}>
         {locked ? (
           <button type="button" disabled aria-label={`${label} ${locked.name}`}>
-            <i aria-hidden="true" style={{ backgroundColor: locked.color }} />
+            <AppearanceSwatch color={locked.color} />
           </button>
         ) : colors.map(color => (
           <button type="button" key={color}
             aria-label={`${label} ${names[color]}`} title={names[color]}
             aria-pressed={color === current} onClick={() => onChoose(color)}>
-            <i aria-hidden="true" className={color === BLACK_BLADE ? "black-blade" : undefined}
-              style={{ backgroundColor: color }}>{color === current && "✓"}</i>
+            <AppearanceSwatch color={color} selected={color === current} />
           </button>
         ))}
       </div>

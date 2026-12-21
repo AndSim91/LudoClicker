@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { APPEARANCE_SHOP, type AppearanceItem } from "../../content/appearanceShop";
-import { BLACK_BLADE } from "../../content/athleteLooks";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
 import { AppearancePreview } from "./AppearancePreview";
+import { AppearanceSwatch } from "./AppearanceSwatch";
 import { AthletePortrait } from "./AthletePortrait";
 import { memberProfile, type MemberProfile } from "./memberProfile";
 import "../../styles/appearance-editor.css";
@@ -24,8 +24,7 @@ function fitting(item: AppearanceItem): MemberProfile {
 
 function Sample({ item }: { item: AppearanceItem }) {
   if (item.field === "hair") return <AthletePortrait profile={fitting(item)} />;
-  return <i aria-hidden="true" className={`shop-${item.field}${item.value === BLACK_BLADE ? " black-blade" : ""}`}
-    style={{ color: item.value }} />;
+  return <AppearanceSwatch shop={item.field} color={item.value} />;
 }
 
 export function AppearanceShop({ funds, owned = [], onBuy }: {

@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BLACK_BLADE } from "../../content/athleteLooks";
+import { BLACK_BLADE, RAINBOW_BLADE, RAINBOW_STOPS } from "../../content/athleteLooks";
 import { Fighter, GymActor } from "./GymPair";
 import { LessonAthlete } from "./LessonAthlete";
 import { athleteProfile } from "./athleteMotion";
@@ -72,6 +72,29 @@ describe("Luci degli atleti", () => {
         expect(Array.from(light.children, path => path.getAttribute("stroke"))).toEqual(["#fff", "#fff", BLACK_BLADE]);
       }
     }
+  });
+
+  it("stende lo spettro dall'elsa alla punta su ogni lama, anche con più armi nella stessa scena", () => {
+    const { container } = render(<svg>
+      <SportLight kind="long" x={0} y={0} angle={0} color={RAINBOW_BLADE} extent={19} />
+      <Fighter x={40} facing={1} saber={RAINBOW_BLADE} profile={athleteProfile(["form-3-staff"], "a")} />
+      <Fighter x={80} facing={-1} saber={RAINBOW_BLADE} profile={athleteProfile(["form-3-double"], "b")} />
+    </svg>);
+    const blades = container.querySelectorAll(".sport-glow");
+    expect(blades).toHaveLength(5);
+    const ids = new Set<string>();
+    for (const blade of blades) {
+      const gradient = blade.querySelector("linearGradient")!;
+      ids.add(gradient.id);
+      expect(gradient).toHaveAttribute("gradientUnits", "userSpaceOnUse");
+      expect(Array.from(gradient.children, stop => stop.getAttribute("stop-color"))).toEqual(RAINBOW_STOPS);
+      const [halo, edge, core] = blade.querySelectorAll("path");
+      expect(core).toHaveAttribute("d", `M0 ${gradient.getAttribute("y1")}V${gradient.getAttribute("y2")}`);
+      expect(halo).toHaveAttribute("stroke", `url(#${gradient.id})`);
+      expect(edge).toHaveAttribute("stroke", "#fff");
+      expect(core).toHaveAttribute("stroke", `url(#${gradient.id})`);
+    }
+    expect(ids.size).toBe(blades.length);
   });
 
   it("sfuma l'alone bianco e separa il nucleo dal bordo senza allargare la lama", () => {

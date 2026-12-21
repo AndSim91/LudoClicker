@@ -130,7 +130,7 @@
   border-color: currentColor;
   background: radial-gradient(ellipse at 50% 40%, #554736, #182f43 80%);
 }
-.look-colors .black-blade { border: 2px solid white; }
+.look-colors .special-blade { border: 2px solid white; }
 .look-colors i:not(:empty) { color: white; text-shadow: -1px 0 1px #031320, 1px 0 1px #031320, 0 1px 1px #031320; }
 .look-colors { gap: 4px; flex-wrap: wrap; }
 .look-colors button, .look-colors button:disabled {

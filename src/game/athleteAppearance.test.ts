@@ -212,6 +212,23 @@ describe("Shop estetico", () => {
     }
   });
 
+  it.each([
+    ["orange", "Arancione"], ["turquoise", "Turchese"], ["magenta", "Magenta"], ["lime", "Lime"], ["rainbow", "Arcobaleno"],
+  ])("conserva la lama %s solo dopo l'acquisto e il Corso Y", (id, name) => {
+    const item = APPEARANCE_SHOP.find(entry => entry.id === `blade:${id}`)!;
+    expect(item.name).toBe(name);
+    const { state, contact } = member(["form-1", "course-y"]);
+    state.school.euros = item.price;
+    const look = { blade: item.value };
+    expect(setMemberAppearance(state, contact.id, look)).toBe(state);
+    const bought = buyAppearance(state, item.id);
+    const novice = { ...bought, contacts: [{ ...contact, forms: [] }] };
+    expect(setMemberAppearance(novice, contact.id, look)).toBe(novice);
+    const saved = importGame(exportGame(setMemberAppearance(bought, contact.id, look)))!;
+    expect(saved.appearancePurchases).toEqual([item.id]);
+    expect(getMemberFavorites(saved.contacts)[0].appearance).toEqual(look);
+  });
+
   it("condivide gli acquisti tra i preferiti e mantiene i vincoli di sesso e Corso Y", () => {
     const { state, contact } = member(["form-1", "course-y"]);
     state.school.euros = 50_000;
