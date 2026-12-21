@@ -1,3 +1,5 @@
+import { HairBand, type HairAccent } from "./HairBand";
+
 export function WolfCut() {
   return (
     <>
@@ -52,7 +54,7 @@ export function Bixie() {
   );
 }
 
-export function BixieHairline() {
+export function BixieHairline({ accent }: HairAccent) {
   return (
     <>
       <path d="M-7 96Q-9.1 94-7.9 90.1Q-7.1 86.5-3.5 86.7C-1.1 84.1 5 84.1 7.3 87.8C10.8 90.1 10.7 96.1 7.8 101.4L7.3 98L5.4 100.4Q6.8 96.6 5 93.6L7 96" />
@@ -60,7 +62,7 @@ export function BixieHairline() {
       <path fill="none" stroke="#6894ae" strokeWidth=".43"
         d="M-2.1 87.6Q3.8 84.6 7.7 91.2Q9 93.2 8.4 96.6M-1.9 89.3Q1.5 92.3 5.5 91.2M.1 88.7Q1.7 88.2 3.4 89.2" />
       <path fill="none" stroke="#adcee0" strokeWidth=".48" d="M-6.8 92.4L-6.4 97.7L-5.6 94.4" />
-      <path fill="none" stroke="#ffca76" strokeWidth=".68" d="M-7.3 90.6L-4.8 88.3M-7.3 92.1L-5.3 90.4" />
+      <HairBand d="M-7.3 90.6L-4.8 88.3M-7.3 92.1L-5.3 90.4" accent={accent} gold="#ffca76" width={.68} />
     </>
   );
 }

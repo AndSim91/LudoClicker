@@ -23,7 +23,7 @@ function Torso({ pose, uniform, hair }: { pose: Pose; uniform: AthleteUniform; h
     <AthleteArms shape={pose} uniform={uniform}>
       <path d="M0 100V106" stroke={ATHLETE_INK} strokeWidth="5" />
       <AthleteTop x={0} facing={1} uniform={uniform} />
-      <AthleteHead at={[0, 96 + pose.nod]} hair={hair} />
+      <AthleteHead at={[0, 96 + pose.nod]} hair={hair} uniform={uniform} />
     </AthleteArms>
   );
 }
@@ -77,7 +77,7 @@ export function Arrival({ t, secret, profile, color }: {
           <g transform={torso}>
             {profile.gender && (
               <g transform={`translate(0 ${pose.nod})`} fill="none" strokeLinecap="round">
-                <AthleteHair gender={profile.gender} hair={profile.hair} />
+                <AthleteHair gender={profile.gender} hair={profile.hair} uniform={profile.uniform} />
               </g>
             )}
             <Torso pose={pose} uniform={profile.uniform} hair={profile.hair} />

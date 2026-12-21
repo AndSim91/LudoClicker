@@ -1,3 +1,4 @@
+import { HairBand, type HairAccent } from "./HairBand";
 import { TempleFade } from "./TempleFade";
 
 export function BluntCut() {
@@ -37,7 +38,7 @@ export function HimeCut() {
   );
 }
 
-export function HimeHairline() {
+export function HimeHairline({ accent }: HairAccent) {
   return (
     <>
       <path d="M-6.9 96L-9.5 96C-9.3 88.4-7.3 85.2 0 85.2S9.3 88.4 9.5 96L6.9 96" />
@@ -51,7 +52,7 @@ export function HimeHairline() {
           <path fill="none" stroke="#93b5c8" strokeWidth=".4" d="M3.8 89.8L4.2 91.2M1.2 90L1.3 91.3" />
         </g>
       ))}
-      <path fill="none" stroke="#ffca76" strokeWidth=".68" d="M-9.1 92.4L-6.4 91.5M-9.3 93.7L-6.5 92.8" />
+      <HairBand d="M-9.1 92.4L-6.4 91.5M-9.3 93.7L-6.5 92.8" accent={accent} gold="#ffca76" width={.68} />
     </>
   );
 }

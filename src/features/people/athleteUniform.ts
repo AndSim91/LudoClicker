@@ -9,6 +9,11 @@ export const SALUTE_BLACK = "#0f1015";
 export const CELESTIAL_CREAM = "#fff2d6";
 export type AthleteUniform = "novice" | "initiate" | Tunic | typeof SALUTE_BLACK | typeof CELESTIAL_CREAM;
 
+export function subtunicColor(uniform: AthleteUniform) {
+  if (uniform === "novice") return undefined;
+  return uniform === "initiate" ? "#a08e80" : uniform;
+}
+
 export function athleteRank(forms: readonly FormId[], course?: TrainingCourseId) {
   // Le Forme sono già conseguite. Durante Y si è ancora Iniziati, superato Y si è Accademici.
   const advanced = (form: TrainingCourseId) => form.startsWith("form-") && form !== "form-1" && form !== "form-2";

@@ -64,9 +64,9 @@ export function AthleteAtDesk({ profile, headgear, children }: {
         <path d="M4.6 104Q6.6 106 6.4 116" stroke="#82ddf0" strokeWidth=".48" fill="none" />
         <g data-joint="head">
           <g data-joint="hair">
-            <AthleteHair gender={profile.gender} hair={hair} />
+            <AthleteHair gender={profile.gender} hair={hair} uniform={profile.uniform} />
           </g>
-          <AthleteHead at={[0, 96]} hair={hair} rim={`url(#${rim})`} />
+          <AthleteHead at={[0, 96]} hair={hair} uniform={profile.uniform} rim={`url(#${rim})`} />
           <path d="M-6 93Q-5 90 -1 89.5" stroke="#ffdfa0" fill="none" strokeWidth=".32" />
           <path d="M6.3 93.6Q7.5 98 4.5 101" stroke="#bafcff" fill="none" strokeWidth=".38" />
           {headgear}

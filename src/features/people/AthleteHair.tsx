@@ -8,6 +8,8 @@ import {
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
 import { BubbleHairline, BubblePony, RibbonHairline, RibbonPony, TwinHairline, TwinTails } from "./AthleteUpdos";
 import { TempleFade } from "./TempleFade";
+import { HairBand, type HairAccent } from "./HairBand";
+import { subtunicColor, type AthleteUniform } from "./athleteUniform";
 import type { AthleteProfile } from "./athleteMotion";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
 
@@ -15,7 +17,7 @@ export function ProfileHair({ profile, at, facing }: { profile?: AthleteProfile;
   if (!profile?.gender) return null;
   return (
     <g transform={`translate(${at[0]} ${at[1] - 96}) scale(${facing} 1)`}>
-      <AthleteHair gender={profile.gender} hair={profile.hair} />
+      <AthleteHair gender={profile.gender} hair={profile.hair} uniform={profile.uniform} />
     </g>
   );
 }
@@ -52,8 +54,8 @@ function hasHairline(hair: AthleteProfile["hair"]): hair is keyof typeof HAIRLIN
   return !!hair && Object.hasOwn(HAIRLINES, hair);
 }
 
-export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, facing = 1 }: {
-  at: Point; rim?: string; hair?: AthleteProfile["hair"]; facing?: 1 | -1;
+export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, uniform = "novice", facing = 1 }: {
+  at: Point; rim?: string; hair?: AthleteProfile["hair"]; uniform?: AthleteUniform; facing?: 1 | -1;
 }) {
   if (hasHairline(hair)) {
     const Hairline = HAIRLINES[hair].front;
@@ -63,7 +65,7 @@ export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hai
         <g transform={`translate(${x} ${y - 96}) scale(${facing} 1)`}
           fill={ATHLETE_INK} stroke={rim} strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round">
           <path d="M-7 96A7 7 0 0 0 7 96" fill="none" strokeWidth=".55" />
-          <Hairline />
+          <Hairline accent={subtunicColor(uniform)} />
         </g>
       </g>
     );
@@ -110,7 +112,7 @@ function SweptHawk() {
   );
 }
 
-function FadedTopknot() {
+function FadedTopknot({ accent }: HairAccent) {
   return (
     <>
       <path d="M-7 96C-7.08 91.95-6.17 91.21-5.74 89.87L-4.61 88.18L-2.13 85.98C-.72 87.28 1.66 85.73 4.22 86.99C5.89 87.82 6.1 89.13 6 90.94Q7.02 93.17 7 96" />
@@ -121,7 +123,7 @@ function FadedTopknot() {
       <g fill="none" stroke="#608da6" strokeWidth=".4">
         <path d="M-2.3 87.62C-.12 88.56 2.57 86.84 4.23 88.44M-3.38 88.47Q-2.1 89.6-.01 89.2" />
         <path d="M-6.66 85.41Q-5.57 85.48-5.08 83.97M-5.85 86.46C-5.05 86.27-4.57 85.59-4.47 84.84M-4.52 86.33L-4.19 86.61" />
-        <path d="M-4.63 88.25Q-3.96 86.75-2.03 85.94" stroke="#efb966" strokeWidth=".76" />
+        <HairBand d="M-4.63 88.25Q-3.96 86.75-2.03 85.94" accent={accent} gold="#efb966" width={.76} />
       </g>
     </>
   );
@@ -140,16 +142,17 @@ const outlines = {
 };
 
 // Origine e orientamento della testa standard dell'atleta (0, 96), verso destra.
-export function AthleteHair({ gender, hair = defaultSceneHair(gender) }: Pick<AthleteProfile, "gender" | "hair">) {
+export function AthleteHair({ gender, hair = defaultSceneHair(gender), uniform }: Pick<AthleteProfile, "gender" | "hair" | "uniform">) {
   // Qui si disegnano i capelli dietro al corpo. Le attaccature seguono AthleteHead.
   if (!hair || hair === "crew") return null;
+  const accent = subtunicColor(uniform);
   if (hasHairline(hair)) {
     const cut = HAIRLINES[hair];
     if (!("back" in cut)) return null;
     const Back = cut.back;
     return (
       <g className="athlete-mane" fill={ATHLETE_INK} stroke="var(--kit-light, #508198)" strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round">
-        <Back />
+        <Back accent={accent} />
       </g>
     );
   }
@@ -160,8 +163,8 @@ export function AthleteHair({ gender, hair = defaultSceneHair(gender) }: Pick<At
         {hair === "bun" && <ellipse cy="84" rx="5.4" ry="4.7" />}
         <path d={outline} />
         <path d={shine} fill="none" stroke="#54829c" />
-        {hair === "bun" && <path d="M-4 87Q0 86 4 87" stroke="#e4b575" strokeWidth="1.3" />}
-        {hair === "lowTail" && <path d="M-9.1 99L-6.8 101.5" stroke="#e4b575" strokeWidth="1.2" />}
+        {hair === "bun" && <HairBand d="M-4 87Q0 86 4 87" accent={accent} gold="#e4b575" width={1.3} />}
+        {hair === "lowTail" && <HairBand d="M-9.1 99L-6.8 101.5" accent={accent} gold="#e4b575" width={1.2} />}
       </g>
     );
   }

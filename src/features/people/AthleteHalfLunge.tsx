@@ -87,7 +87,7 @@ export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay, prof
         </g>
         {tunic ? <Uniform x={0} f={1} color={tunic} freeArm={false} /> :
           <AthleteTop x={0} uniform={uniform} facing={1} />}
-        <AthleteHead at={[0, 96]} hair={profile?.hair} />
+        <AthleteHead at={[0, 96]} hair={profile?.hair} uniform={uniform} />
       </g>
       <g className="hl-joint" style={parts.sleeve}>
         <AthleteArm arm={[[0, 0], [0, 9.6], [0, 19.2]]} uniform={uniform} part="upper" />

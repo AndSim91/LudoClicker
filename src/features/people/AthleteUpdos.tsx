@@ -1,4 +1,15 @@
-export function TwinTails() {
+import { HairBand, type HairAccent } from "./HairBand";
+
+function ribbonColors(accent?: string) {
+  return {
+    fill: accent ?? "#b77732",
+    edge: accent ? `color-mix(in srgb, ${accent} 52%, white)` : "#ffcd7d",
+    shine: accent ? `color-mix(in srgb, ${accent} 25%, white)` : "#fff1b7",
+  };
+}
+
+export function TwinTails({ accent }: HairAccent) {
+  const { fill, edge, shine } = ribbonColors(accent);
   return (
     <g transform="translate(0 8.95) scale(.89 .90)">
       {[1, -1].map(side => (
@@ -9,8 +20,8 @@ export function TwinTails() {
             d="M8.8 89.6C13.4 84.9 16.1 92 15.5 96C14.3 93.5 13.8 89.2 8.8 89.6M13.5 99.4Q14.3 103.5 17.4 106.9Q13.7 105.8 13.5 99.4" />
           <path fill="none" stroke="#6894ae" strokeWidth=".43"
             d="M9.6 90.5C17.9 89.5 11.6 102.6 18.5 104M12.9 90L14.2 91.4M11 92.7Q13.1 93.7 13.1 97.4" />
-          <path fill="#b77732" stroke="#ffcd7d" strokeWidth=".44" d="M5.9 89.3L7.6 88.1Q9.7 89.9 9.9 93.3L7.5 93.9Z" />
-          <path fill="none" stroke="#fff1b7" strokeWidth=".28" d="M7.6 89.3L8.6 91.2" />
+          <path fill={fill} stroke={edge} strokeWidth=".44" d="M5.9 89.3L7.6 88.1Q9.7 89.9 9.9 93.3L7.5 93.9Z" />
+          <path fill="none" stroke={shine} strokeWidth=".28" d="M7.6 89.3L8.6 91.2" />
         </g>
       ))}
     </g>
@@ -29,7 +40,8 @@ export function TwinHairline() {
   );
 }
 
-export function BubblePony() {
+export function BubblePony({ accent }: HairAccent) {
+  const { fill, edge, shine } = ribbonColors(accent);
   return (
     <g transform="translate(-.3 8.8) scale(.96 .9)">
       <path
@@ -38,9 +50,9 @@ export function BubblePony() {
         d="M-14.9 91.5C-17.3 86.7-11.4 83.6-8.5 86.1Q-13.5 86.4-14.9 91.5M-16.2 94.2Q-20.2 98-16.2 101.4Q-17.5 98.8-16.2 94.2M-16.3 103.3Q-19 106.7-16.2 108.5Z" />
       <path fill="none" stroke="#6894ae" strokeWidth=".43"
         d="M-15.2 90.8Q-14.7 85.6-9.3 85.6M-13.8 92Q-12.3 87.5-8.6 88.3M-16.4 94.9Q-17.9 98.1-16.4 100M-14.4 95.1Q-12.7 98.6-14.8 100.8M-16.2 104.2Q-17.4 106-16.3 107.9M-14.8 104.1L-14.6 106" />
-      <path fill="#b77732" stroke="#ffcd7d" strokeWidth=".44"
+      <path fill={fill} stroke={edge} strokeWidth=".44"
         d="M-17.2 92.1L-12.5 93.2L-12.8 94.5L-17.5 93.4ZM-17.5 101.2L-13 101.6L-13.2 102.8L-17.7 102.4ZM-18.2 108.5L-14.9 109.4L-15.2 110.5L-18.5 109.6ZM-8.9 87.6Q-6.3 85.3-4.3 85.2L-3.5 87.8L-7.6 90.9Z" />
-      <path fill="none" stroke="#fff1b7" strokeWidth=".28" d="M-16.6 92.6L-15.1 93M-17 101.7L-15.4 101.9M-17.7 109L-16.6 109.3" />
+      <path fill="none" stroke={shine} strokeWidth=".28" d="M-16.6 92.6L-15.1 93M-17 101.7L-15.4 101.9M-17.7 109L-16.6 109.3" />
     </g>
   );
 }
@@ -59,16 +71,18 @@ export function BubbleHairline() {
   );
 }
 
-export function RibbonPony() {
+export function RibbonPony({ accent }: HairAccent) {
+  const { edge } = ribbonColors(accent);
   return (
     <>
       <path d="M-6.1 94C-16.4 93.2-11 105.8-17.5 108.5Q-14.8 108.9-13.2 107.3L-15 110.6C-6.5 107.1-11.1 99.6-5.8 98Z" />
       <path d="M-11.5 97.9C-13.2 101.5-11.1 104-14.5 106.9M-9.4 100.2L-10.3 104.4"
         stroke="#769db6" strokeWidth=".48" fill="none" />
       <path d="M-9.5 95.4Q-11.4 97.6-14.1 97.8L-13 96L-14.5 94.2Q-12.1 93.3-9.7 94Q-11.4 91-9 88.8L-8.2 90.5L-6.7 90Q-6.1 92.7-8.6 94.8Z"
-        fill="#ae7041" stroke="#ffce87" strokeWidth=".48" />
-      <path d="M-9.8 94.6Q-13 96.5-14.6 101.8M-9.5 95.4Q-8.3 97.3-8.7 100.1" stroke="#e9b86c" strokeWidth=".76" fill="none" />
-      <circle cx="-9.3" cy="94.6" r="1.1" fill="#ffda91" stroke="none" />
+        fill={accent ?? "#ae7041"} stroke={accent ? edge : "#ffce87"} strokeWidth=".48" />
+      <HairBand d="M-9.8 94.6Q-13 96.5-14.6 101.8M-9.5 95.4Q-8.3 97.3-8.7 100.1" accent={accent} gold="#e9b86c" width={.76} />
+      <circle cx="-9.3" cy="94.6" r="1.1" fill={accent ? edge : "#ffda91"}
+        stroke={accent ? "#021e33" : "none"} strokeOpacity=".46" strokeWidth=".32" />
     </>
   );
 }

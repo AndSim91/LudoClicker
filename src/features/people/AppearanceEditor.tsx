@@ -4,6 +4,7 @@ import { unlockedItem } from "../../game/appearanceShop";
 import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
 import type { Contact } from "../../game/types";
 import { memberProfile } from "./memberProfile";
+import { subtunicColor } from "./athleteUniform";
 import { AppearancePreview } from "./AppearancePreview";
 import { HairPicker } from "./HairPicker";
 import { useAppearancePurchases } from "./appearanceStore";
@@ -82,7 +83,8 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
           <HairPicker profile={profile} available={cuts}
             onChoose={hair => edit({ ...draft, hair: hair === original.hair ? undefined : hair })} />
           <Palette label="Sottotunica" colors={tunics} names={TUNIC_NAMES} current={profile.uniform}
-            locked={unlocked ? undefined : { name: profile.uniform === "novice" ? "Assente" : "Tortora", color: "#988878" }}
+            locked={unlocked ? undefined : { name: profile.uniform === "novice" ? "Assente" : "Tortora",
+              color: subtunicColor(profile.uniform) ?? "#988878" }}
             onChoose={tunic => edit({ ...draft, tunic: tunic === original.uniform ? undefined : tunic })} />
           <Palette label="Lama" colors={blades} names={BLADE_NAMES} current={profile.saber}
             locked={unlocked ? undefined : { name: BLADE_NAMES[profile.saber], color: profile.saber }}

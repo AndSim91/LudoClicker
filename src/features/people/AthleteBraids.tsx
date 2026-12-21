@@ -1,11 +1,13 @@
-export function SideBraid() {
+import { HairBand, type HairAccent } from "./HairBand";
+
+export function SideBraid({ accent }: HairAccent) {
   return (
     <>
       <path d="M-6 93Q-10 92.4-10.1 96Q-13.7 96.8-12.8 99.9Q-15.8 101.6-14.2 104Q-16.2 106.1-14.4 108Q-15.3 110.8-13 111.9Q-9.9 111.5-10.2 108.6Q-8.4 107.1-9.3 105Q-7.6 104-8 101.5Q-5.1 100.8-5.8 98Z" />
       <path fill="none" stroke="#9fbfd2" strokeWidth=".52"
         d="M-10.1 96Q-8.2 97-9.3 99.4M-6.5 98.8Q-12 99.4-11.9 101M-12.8 99.9Q-12.8 102.1-10.9 103.3M-8 101.5Q-12.8 103.5-13 105M-14.2 104Q-13.5 105.7-11.9 106.8M-9.3 105Q-12.4 106.7-13.3 109M-14.4 108L-12.2 110M-10.2 108.6L-12.8 111.1" />
       <path d="M-14.2 111.5Q-14.2 115.3-17.5 116.1Q-12.1 117.4-11.6 111.7Z" />
-      <path d="M-14.4 111.2L-11.6 111.9" stroke="#efbe72" strokeWidth="1.1" />
+      <HairBand d="M-14.4 111.2L-11.6 111.9" accent={accent} gold="#efbe72" width={1.1} />
     </>
   );
 }

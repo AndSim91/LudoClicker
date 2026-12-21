@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { defaultSceneHair } from "../../content/athleteLooks";
 import { ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
-import type { AthleteUniform } from "./athleteUniform";
+import { subtunicColor, type AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
 import { SportLight } from "./AthleteLights";
@@ -23,6 +23,7 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
   freeArm?: boolean;
   twinColor?: string;
 }) {
+  const color = subtunicColor(uniform);
   return (
     <g transform={`translate(${x} 0) scale(${facing} 1)`} data-uniform={uniform === "novice" || uniform === "initiate" ? uniform : "academic"}>
       {freeArm && (
@@ -31,7 +32,7 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
           {twinColor && <SportLight kind="dual" x={-12} y={124} angle={-39} color={twinColor} />}
         </g>
       )}
-      {uniform === "novice" ? (
+      {color === undefined ? (
         <g strokeLinejoin="round">
           <path d="M-7 106 Q-7 103 -3.4 103 L0 106.8 3.4 103 Q7 103 7 106 L6 118 7.6 129 H-7.6 L-6 118Z"
             stroke={EDGE} strokeWidth=".65" fill={SHIRT} />
@@ -40,7 +41,7 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
         </g>
       ) : (
         <g transform="scale(.84 1)">
-          <Uniform x={0} f={1} color={uniform === "initiate" ? "#a08e80" : uniform} pupil />
+          <Uniform x={0} f={1} color={color} pupil />
         </g>
       )}
     </g>
@@ -208,7 +209,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
         {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}
       </AthleteArms>
       <g className={body ? undefined : "athlete-torso"}>
-        <AthleteHead at={shape.head} hair={hair} facing={facing} />
+        <AthleteHead at={shape.head} hair={hair} uniform={uniform} facing={facing} />
       </g>
       {children}
     </>
@@ -219,7 +220,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
         <g className={body ? undefined : "athlete-torso"}>
           <g className="athlete-nape">
             <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
-              <AthleteHair gender={gender} hair={hair} />
+              <AthleteHair gender={gender} hair={hair} uniform={uniform} />
             </g>
           </g>
         </g>

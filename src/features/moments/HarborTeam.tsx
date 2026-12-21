@@ -45,9 +45,9 @@ function Lookout({ index, right, blade }: { index: number; right: boolean; blade
           <Trousers x={0} closed />
         </g>
         <g className="harbor-torso">
-          {hair && <AthleteHair gender="female" hair={hair} />}
+          {hair && <AthleteHair gender="female" hair={hair} uniform={tunic} />}
           <Uniform x={0} f={1} color={tunic} />
-          <AthleteHead at={guard.head} hair={hair} />
+          <AthleteHead at={guard.head} hair={hair} uniform={tunic} />
           <g className="harbor-guard">
             <Sleeve x={0} hand={[handX, handY]} />
             <BladeScale scale={scale} reference={1.32}>
