@@ -15,8 +15,8 @@
   font: 600 26px/1.12 var(--phone-display);
   margin: 0;
 }
-:root[data-theme] .workspace :is(.settings-view, .ludowiki-view, .gadget-view) > header > :is(svg,.icon),
-.workspace :is(.settings-view, .ludowiki-view, .gadget-view) > header > div > p,
+:root[data-theme] .workspace :is(.settings-view, .ludowiki-view) > header > :is(svg,.icon),
+.workspace :is(.settings-view, .ludowiki-view) > header > div > p,
 :root[data-theme] .workspace .tournaments-view > header > :is(svg,.icon) { display: none; }
 :root[data-theme] .workspace .people-view > .school-tabs,
 :root[data-theme] .workspace .ludowiki-tabs {

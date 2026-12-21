@@ -4679,11 +4679,13 @@ fanno parte del catalogo base.
 Il laboratorio ha un **banco**; **Multitasking** (§ 10.6) ne aggiunge uno per
 livello, fino a tre. Ogni banco porta avanti un progetto o una revisione di un
 prodotto diverso, **alla velocità piena** del laboratorio: la produttività non
-si divide. Il riquadro «Laboratorio» elenca i banchi («Laboratorio · 2 di 3
-banchi», una riga con barra per lavoro, «— banco libero —»). Quando un lavoro
-finisce si apre il suo collaudo; se un collaudo è già aperto, il nuovo aspetta
-**in coda** («Collaudo in coda» sulla scheda) e si apre quando il precedente
-si chiude (salvataggio v101: il lavoro in corso diventa il primo banco). Il
+si divide. La bottega animata di Collaboratori in modalità Onde affianca il
+collaudo pronto e il traguardo delle prossime 100 vendite. La fascia dei banchi
+indica avanzamento, tempo residuo alla velocità corrente e posti liberi.
+«Scegli lavoro» evidenzia i prodotti acquistabili. Se manca produttività si
+può comunque pagare e raggiungere la gestione dei Collaboratori. Ogni collaudo
+successivo aspetta **in coda** e diventa disponibile quando il precedente
+si chiude, senza avviarsi da solo (salvataggio v101: il lavoro in corso diventa il primo banco). Il
 costo viene scalato quando parte un progetto o una revisione, senza
 annullamento e senza rimborso. La produttività
 del settore è:
@@ -4793,11 +4795,11 @@ Il moltiplicatore cresce del 50% per livello: ×1 per Comune, ×1,50 per Raro,
 redditività base resta quindi quella definita per ciascun prodotto; costi e
 tempi di revisione mantengono invece gli scatti del 25%.
 I guadagni vengono accreditati continuamente e le vendite passate non vengono
-rivalutate quando la qualità aumenta. Nell'interfaccia ogni famiglia usa una
-sola card: mostra la foto della rarità più alta e una riga per ogni rarità
-sbloccata con qualità, pezzi venduti e guadagno cumulativo. Indicatore e barra
-di qualità usano il colore della rarità. Margini, domanda residua, probabilità
-di passaggio e recupero dell'investimento restano interni. La pagina Scuola
+rivalutate quando la qualità aumenta. Nell'interfaccia ogni famiglia occupa una riga con
+foto, rarità più alta, qualità e ricavi del mese. L’ordine per ricavi resta
+fermo fino a «Riordina». Aprendo la riga, a lato o sotto su telefono, si
+vedono i totali per variante, i ritorni gratuiti in arrivo, il costo e la
+durata del lavoro. L’apertura non comporta spese. La pagina Scuola
 mostra invece, nel dettaglio delle entrate mensili e solo dopo lo sblocco del
 settore, una stima Gadget ottenuta proiettando per un mese le regole reali di
 vendita sul catalogo, sul pubblico, sui Collaboratori e sui potenziamenti
@@ -4865,12 +4867,10 @@ probabilitàPassaggio = min(100%, (floor(venduti / 10) × 1%
   + floor(qualità / 10) × 2,5%) × (1 + 20% × livello Rhythm Gamer))
 ```
 
-La barra verticale a sinistra della scheda prodotto rappresenta questo valore:
-si riempie dal basso verso l'alto usando il colore della rarità successiva e,
-quando è piena, l'occasione di raggiungerla è garantita. La qualità del
-prodotto resta invece rappresentata soltanto nella riga della singola rarità.
-Passando sulla barra con il mouse, o raggiungendola da tastiera, un tooltip
-mostra la percentuale esatta e la rarità di destinazione.
+Il dettaglio mostra l’occasione con la sua percentuale prima della spesa.
+Sotto il 100% il comando è «Migliora qualità». Al 100% diventa «Tenta»
+con la rarità disponibile, oppure «Qualità massima». L’esito dell’estrazione
+rimane nascosto durante il lavoro e fino all’avvio del collaudo.
 
 Se l'estrazione riesce, la prova usa lo sfondo della rarità raggiungibile e
 mostra l'etichetta testuale `Occasione: <rarità>`, senza mostrare la
@@ -4913,7 +4913,7 @@ gioca: l'occasione se c'è, altrimenti la rarità attuale. Se la rarità attuale
 ha la Maestria e quella dell'occasione no, si gioca la prova della nuova
 rarità. Nella riga della rarità la barra della qualità diventa il timbro
 «Maestria»: con un clic si gioca la prova per divertimento, senza effetti sul
-salvataggio e senza mettere in pausa il gioco. Nel Network delle Onde la riga
+salvataggio. La prova libera mette in pausa il gioco fino al risultato. Nel Network delle Onde la riga
 «Maestria dei gadget» conta le coppie ottenute. I salvataggi che hanno già una
 rarità al 100% ottengono la Maestria al primo passo di gioco.
 

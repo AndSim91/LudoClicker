@@ -1,5 +1,5 @@
 import type { ApplyAppearance } from "../../game/athleteAppearance";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
 import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
 import { getGroupedMemberCount } from "../../game/memberGroups";
@@ -28,6 +28,7 @@ const ignoreAutomaticTeachingToggle = () => undefined;
 
 export function PeopleView({
   page,
+  focusGadgetStaff,
   onPageChange,
   onOpenDay,
   onCompose,
@@ -49,6 +50,7 @@ export function PeopleView({
   onOpenAnnualReport,
 }: {
   page?: SchoolPage;
+  focusGadgetStaff?: boolean;
   onOpenDay?: () => void;
   onCompose?: () => void;
   onOpenEvents?: (view: "events") => void;
@@ -102,6 +104,12 @@ export function PeopleView({
     [state.collaborators],
   );
   const staff = useRef<HTMLElement>(null);
+  const automatic = Boolean(state.collaboratorManagement.automaticShares);
+  useEffect(() => {
+    if (!focusGadgetStaff || !staff.current) return;
+    const target = automatic ? null : staff.current.querySelector('[data-sector="gadget"]');
+    (target ?? staff.current).scrollIntoView?.({ block: target ? "center" : "start" });
+  }, [focusGadgetStaff, automatic]);
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
   const current = page === "training" && !showAggregateCollaborators ? "gym" : page;

@@ -73,6 +73,7 @@ export function getGadgetRevisionSpeed(upgrades: UpgradeLevels): number {
 export function getGadgetWorkSpeed(
   state: GameState,
   kind: GadgetWorkKind,
+  productivity = getGadgetProductivity(state),
 ): number {
   const upgradeSpeed = kind === "development"
     ? getGadgetDevelopmentSpeed(state.upgrades)
@@ -81,7 +82,7 @@ export function getGadgetWorkSpeed(
     state.upgrades,
     "automationMultiplier",
   );
-  return getGadgetProductivity(state) * (upgradeSpeed + genericAutomationBonus);
+  return productivity * (upgradeSpeed + genericAutomationBonus);
 }
 
 export function getGadgetWorkProgress(work: GadgetWorkState): number {

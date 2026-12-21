@@ -1,6 +1,6 @@
 /*
  * Testata delle pagine (Andrea, 06/10): una sola testata per tutte le pagine
- * `.overview-view > header` (Scuola, Eventi, Tornei, Gadget, Upgrade, Rete,
+ * `.overview-view > header` (Scuola, Eventi, Tornei, Upgrade, Rete,
  * LudoWiki, Impostazioni, Calendario, Admin), diversa per modalità:
  * - Outlook: concept B «Barra compatta», icona a contorno da 20 px accanto al
  *   titolo, frase sulla stessa riga;
@@ -32,15 +32,6 @@
   box-shadow: none;
 }
 
-/* Gadget usa !important per i suoi margini: serve lo stesso peso. */
-:root[data-theme="light"] .overview-view > .gadget-view-heading {
-  min-height: 0;
-  margin: 0 0 16px !important;
-  padding: 0 0 10px !important;
-  border-bottom-color: var(--line) !important;
-  background: none;
-}
-
 /* Con le schede sotto, sono le schede a fare da riga. */
 :root[data-theme="light"] .tournaments-view > header,
 :root[data-theme="light"] .ludowiki-view > header {
@@ -53,8 +44,7 @@
 :root[data-theme="light"] .overview-view > header > svg,
 :root[data-theme="light"] .overview-view > header > .page-header-icon,
 :root[data-theme="light"] .people-page-mark,
-:root[data-theme="light"] .people-page-mark svg,
-:root[data-theme="light"] .gadget-view-heading > svg:not(.gadget-workshop-artwork) {
+:root[data-theme="light"] .people-page-mark svg {
   width: 20px;
   height: 20px;
   flex: none;
@@ -70,9 +60,8 @@
   box-shadow: none;
 }
 
-/* Via le decorazioni: onde di Scuola e schizzo di Gadget. */
-:root[data-theme="light"] .people-hero-waves,
-:root[data-theme="light"] .gadget-view-heading > .gadget-workshop-artwork {
+/* Via le onde decorative di Scuola. */
+:root[data-theme="light"] .people-hero-waves {
   display: none;
 }
 
@@ -91,8 +80,7 @@
 
 :root[data-theme="light"] .overview-view > header h1,
 :root[data-theme="light"] .people-view .people-page-heading h1,
-:root[data-theme="light"] .tournaments-view > header h1,
-:root[data-theme="light"] .gadget-view-heading h1 {
+:root[data-theme="light"] .tournaments-view > header h1 {
   margin: 0;
   color: var(--ink);
   font-size: 20px;
@@ -213,17 +201,6 @@
   box-shadow: none;
 }
 
-:root[data-theme="dark"] .overview-view > .gadget-view-heading {
-  min-height: 0;
-  margin: 0 0 18px !important;
-  padding: 0 0 16px !important;
-  border: 0;
-  border-bottom: 1px solid var(--line) !important;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
 :root[data-theme="dark"] .tournaments-view > header,
 :root[data-theme="dark"] .ludowiki-view > header {
   margin-bottom: 4px;
@@ -234,7 +211,6 @@
 /* Il riquadro: blu notte, filo e icona d'oro. Dove l'icona è un <svg> da sola,
    il riquadro è l'svg stesso con il padding. */
 :root[data-theme="dark"] .overview-view > header > svg,
-:root[data-theme="dark"] .gadget-view-heading > svg:not(.gadget-workshop-artwork),
 :root[data-theme="dark"] .people-page-mark {
   display: grid;
   box-sizing: border-box;
@@ -255,8 +231,7 @@
   height: 22px;
 }
 
-:root[data-theme="dark"] .people-hero-waves,
-:root[data-theme="dark"] .gadget-view-heading > .gadget-workshop-artwork {
+:root[data-theme="dark"] .people-hero-waves {
   display: none;
 }
 
@@ -271,8 +246,7 @@
 
 :root[data-theme="dark"] .overview-view > header h1,
 :root[data-theme="dark"] .people-view .people-page-heading h1,
-:root[data-theme="dark"] .tournaments-view > header h1,
-:root[data-theme="dark"] .gadget-view-heading h1 {
+:root[data-theme="dark"] .tournaments-view > header h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);

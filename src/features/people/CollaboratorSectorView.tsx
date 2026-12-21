@@ -246,7 +246,7 @@ function StandardSectorCard({
   if (!outlook) {
     // Modalità Onde (Tavola 4, 06/10): scene, work in progress, then Maestria and Gestisci.
     return (
-      <article className={`collaborator-sector-card has-scene${assigned.length === 0 ? " is-empty" : ""}`}>
+      <article data-sector={role} className={`collaborator-sector-card has-scene${assigned.length === 0 ? " is-empty" : ""}`}>
         {header}
         <OndeSectorBody
           state={state}
@@ -264,7 +264,7 @@ function StandardSectorCard({
     );
   }
   return (
-    <article className={`collaborator-sector-card${assigned.length === 0 ? " is-empty" : ""}${socialActivities ? " has-workstreams" : ""}${role === "gadget" ? " is-gadget-ranking" : ""}`}>
+    <article data-sector={role} className={`collaborator-sector-card${assigned.length === 0 ? " is-empty" : ""}${socialActivities ? " has-workstreams" : ""}${role === "gadget" ? " is-gadget-ranking" : ""}`}>
       {header}
 
       {role === "gadget" ? (

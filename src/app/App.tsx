@@ -220,6 +220,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   } = useGameEngine({ initialState, cadenceMs: getTickStepMs(darkMode, reduceMotion) });
   const phone = usePhone();
   useEffect(() => phone ? undefined : preloadLazyViews(), [phone]);
+  const [focusGadgetStaff, setFocusGadgetStaff] = useState(false);
   const [schoolPage, setSchoolPage] = useState<SchoolPage>("gym");
   const gameStateStore = useGameStateStore(state);
   const [view, setView] = useState<AppView>(() => isGameAreaUnlocked("contacts", state) ? "contacts" : "mail");
@@ -412,12 +413,17 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const changeView = useCallback((next: AppView) => {
     setPhoneDay(false);
     setSchoolPage("gym");
+    setFocusGadgetStaff(false);
     setUpgradeSection("upgrades");
     setShowMailList(false);
     setTournamentFocus((focus) => focus && { key: focus.key });
     setWikiEntry((entry) => ({ ...entry, section: "ludodex" }));
     setView(next);
   }, []);
+  const openGadgetStaff = useCallback(() => {
+    changeView("contacts");
+    setFocusGadgetStaff(true);
+  }, [changeView]);
   const openMusicShop = useCallback(() => {
     changeView("upgrades");
     setUpgradeSection("music");
@@ -933,6 +939,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
             />
           ) : activeView === "contacts" ? (
             <StablePeopleView
+              focusGadgetStaff={focusGadgetStaff}
               page={phone && !tutorial.activeScene ? schoolPage : undefined}
               onPageChange={setSchoolPage}
               onOpenDay={openDayPanel}
@@ -975,6 +982,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
             />
           ) : activeView === "gadget" ? (
             <StableGadgetsView
+              onOpenStaff={openGadgetStaff}
               onStartProject={startGadgetProject}
               onStartRevision={startGadgetRevision}
               onStartMinigame={startGadgetMinigame}

@@ -973,7 +973,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Il motore del capitalismo",
         body: [
-          "La Produttività della sezione [[Gadget]] è la somma del lavoro dei Collaboratori assegnati al settore. Senza di loro, progetti e revisioni restano fermi.",
+          "In alto trovi i banchi e i collaudi pronti. Se un banco è fermo, usa **Gestisci Collaboratori** per assegnare qualcuno ai [[Gadget]].",
           "Il Pubblico raggiungibile indica quante persone puoi rendere partecipi del nostro splendido lavoro. **Iscritti** e, con gli [[Upgrade]], **Follower** lo faranno crescere; oltre quella soglia restano possibili vendite occasionali, ma più lente.",
         ],
         focusRegions: ["main", "gadget-overview"],
@@ -984,9 +984,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Dal progetto alle borse di studio",
         body: [
-          "Acquista un progetto, attendi lo sviluppo e affronta il collaudo. Finito il collaudo, il prodotto entra subito in vendita.",
+          "Apri un prodotto per vedere costi e durata. Acquista il progetto, attendi lo sviluppo e affronta il collaudo. La vendita parte subito dopo.",
           "Una qualità più alta aumenta la possibilità di vendita ed anche il guadagno per unità venduta.",
-          "Migliorare la qualità dei prodotti potrebbe anche sbloccare nuove rarità!",
+          "Ogni revisione può offrire una nuova rarità. Controlla la percentuale prima di spendere. Se capita l’occasione, basta il **50%** al collaudo!",
         ],
         focusRegions: ["main", "gadget-catalog"],
         scrollToRegion: "gadget-catalog",

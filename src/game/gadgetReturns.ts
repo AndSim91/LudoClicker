@@ -21,7 +21,7 @@ import type {
  */
 
 /** Raro at 25 sales, Ultra Raro at 50, Leggendario at 75 (the Segreto is not obtainable). */
-const RETURNING_RARITIES: readonly GadgetRarity[] = ["rare", "ultra-rare", "legendary"];
+export const RETURNING_RARITIES: readonly GadgetRarity[] = ["rare", "ultra-rare", "legendary"];
 const RETURN_RECORD_LIMIT = 20;
 
 /** The quality a product×rarity comes back with, or undefined if never on sale. */

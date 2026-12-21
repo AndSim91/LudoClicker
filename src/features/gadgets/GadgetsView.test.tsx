@@ -12,7 +12,7 @@ vi.mock("./GadgetArtwork", () => ({
   GadgetProcessArtwork: ({ productId }: { productId: string }) => (
     <div data-testid={`gadget-process-artwork-${productId}`} />
   ),
-  GadgetWorkshopArtwork: () => <div data-testid="gadget-workshop-artwork" />,
+  GadgetBenchArtwork: () => <div data-testid="gadget-workshop-artwork" />,
 }));
 
 afterEach(() => {
@@ -88,6 +88,10 @@ function runningMinigameState(): GameState {
   };
 }
 
+function openPolsino() {
+  fireEvent.click(screen.getByRole("button", { name: /Polsino/ }));
+}
+
 describe("GadgetsView", () => {
   it("rerenders only the product card whose compact data changed", () => {
     const state = unlockedState();
@@ -135,9 +139,11 @@ describe("GadgetsView", () => {
     render(<GadgetsView state={unlockedState()} {...actions} />);
 
     expect(screen.getByText("200")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Polsino" })).toBeVisible();
+    openPolsino();
+    expect(actions.onStartProject).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector("summary")!);
     // Products whose requirement is not met yet stay hidden.
-    expect(screen.queryByRole("heading", { name: "Tazza" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Tazza")).not.toBeInTheDocument();
     expect(screen.getByText(/vendite extra per regali, sostituzioni e acquisti ripetuti/)).toBeVisible();
     expect(screen.getByText(/Non consumano il pubblico che diventerà raggiungibile/)).toBeVisible();
     expect(screen.queryByText(/recupero|margine|proiezione/i)).not.toBeInTheDocument();
@@ -164,12 +170,13 @@ describe("GadgetsView", () => {
     };
 
     render(<GadgetsView state={selling} {...handlers()} />);
+    openPolsino();
 
-    expect(screen.getByText("Venduti")).toBeVisible();
+    expect(screen.getByRole("columnheader", { name: "Vendute" })).toBeVisible();
     expect(screen.getByText("123")).toBeVisible();
-    expect(screen.getByText("Guadagnato")).toBeVisible();
-    expect(screen.getByText(/1\.845,00/)).toBeVisible();
-    expect(screen.getByText("75%")).toBeVisible();
+    expect(screen.getByText("Ricavi totali")).toBeVisible();
+    expect(screen.getByRole("cell", { name: /1\.845/ })).toBeVisible();
+    expect(screen.getByRole("cell", { name: /75%/ })).toBeVisible();
   });
 
   it("stamps a mastered rarity and replays its collaudo for fun without touching the save", () => {
@@ -193,7 +200,8 @@ describe("GadgetsView", () => {
     const onPracticeRunningChange = vi.fn();
     render(<GadgetsView state={mastered} {...actions} onPracticeRunningChange={onPracticeRunningChange} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Maestria Comune: gioca il collaudo per divertimento" }));
+    openPolsino();
+    fireEvent.click(screen.getByRole("button", { name: /Maestria Comune · Rigioca per allenarti/ }));
     expect(screen.getByText("Prova libera · Comune")).toBeVisible();
     expect(onPracticeRunningChange).toHaveBeenLastCalledWith(true);
     fireEvent.click(screen.getByRole("button", { name: "Abbandona il tentativo" }));
@@ -270,16 +278,17 @@ describe("GadgetsView", () => {
     };
 
     render(<GadgetsView state={selling} {...handlers()} />);
+    openPolsino();
 
     expect(screen.getByText("Comune")).toBeVisible();
-    expect(screen.getByText("Raro")).toBeVisible();
-    expect(screen.getByText("64%")).toBeVisible();
-    expect(screen.getByRole("button", { name: /Migliora qualità.*625,00/ })).toBeVisible();
-    expect(document.querySelector(".gadget-product-card.rarity-rare")).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: "Raro" })).toBeVisible();
+    expect(screen.getByRole("cell", { name: /64%/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Migliora qualità.*625/ })).toBeVisible();
+    expect(document.querySelector(".gadget-row.rarity-rare")).toBeTruthy();
     expect(screen.queryByText(/probabilità/i)).not.toBeInTheDocument();
   });
 
-  it("uses the left rail as progress toward a guaranteed next rarity", () => {
+  it("shows the chance and the score threshold before buying a revision", () => {
     const initial = unlockedState();
     const product = withCommonRarity(
       initial.gadgets.products.wristband,
@@ -295,28 +304,14 @@ describe("GadgetsView", () => {
     };
 
     render(<GadgetsView state={selling} {...handlers()} />);
+    openPolsino();
 
-    const rail = screen.getByRole("progressbar", {
-      name: "Progresso verso lo sblocco sicuro di Raro",
-    });
-    expect(rail).toHaveAttribute("aria-valuenow", "38.5");
-    expect(rail.style.getPropertyValue("--gadget-current-rarity-color")).toBe(
-      "var(--rarity-common-accent)",
-    );
-    expect(rail.style.getPropertyValue("--gadget-next-rarity-color")).toBe(
-      "var(--rarity-rare-accent)",
-    );
-    expect(rail.style.getPropertyValue("--gadget-rarity-progress")).toBe("38.5%");
-    expect(rail).toHaveAttribute("tabindex", "0");
-    const tooltip = screen.getByRole("tooltip", {
-      name: "Possibilità di salto a Raro: 38,5%",
-    });
-    expect(rail).toHaveAttribute("aria-describedby", tooltip.id);
-    expect(rail.querySelector(".gadget-product-rail-fill")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Migliora qualità/ })).not.toHaveAttribute("style");
+    expect(screen.getByText("38,5%")).toBeVisible();
+    expect(screen.getByText(/Occasione Raro/)).toBeVisible();
+    expect(screen.getByText(/almeno il 50%/)).toBeVisible();
   });
 
-  it("colors the left rail as soon as the maximum obtainable rarity is unlocked", () => {
+  it("stops offering a higher rarity at the obtainable maximum", () => {
     const initial = unlockedState();
     const product = withCommonRarity(
       initial.gadgets.products.wristband,
@@ -351,23 +346,18 @@ describe("GadgetsView", () => {
     });
     const actions = handlers();
     const view = render(<GadgetsView state={withLegendaryQuality(99)} {...actions} />);
-    const productCard = screen.getByRole("heading", { name: "Polsino" }).closest("article");
+    openPolsino();
+    const productCard = screen.getByRole("button", { name: /Polsino/ }).closest("article");
 
     expect(productCard).toHaveClass("rarity-legendary");
-    expect(productCard?.querySelector(".gadget-product-rail")).toHaveClass(
-      "is-maximum-rarity",
-    );
+    expect(screen.queryByText(/Occasione/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Migliora qualità/ })).toBeVisible();
-    expect(screen.queryByRole("progressbar", {
-      name: "Progresso verso lo sblocco sicuro di Leggendario Segreto",
-    })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Leggendario Segreto/)).not.toBeInTheDocument();
 
     view.rerender(<GadgetsView state={withLegendaryQuality(100)} {...actions} />);
 
-    expect(productCard?.querySelector(".gadget-product-rail")).toHaveClass(
-      "is-maximum-rarity",
-    );
-    expect(screen.getByText("Qualità massima")).toBeVisible();
+    expect(screen.queryByText(/Occasione/)).not.toBeInTheDocument();
+    expect(screen.getByText("Qualità massima", { selector: "strong" })).toBeVisible();
   });
 
   it("announces the offered rarity in the rhythm game without showing its chance", () => {
@@ -483,8 +473,91 @@ describe("GadgetsView", () => {
       },
     }} />);
     expect(screen.getByText("Sbloccato tra 82 vendite di Portachiavi")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Set di Adesivi" })).toBeTruthy();
+    expect(screen.getByText("Set di Adesivi")).toBeTruthy();
     // Never on sale before: still hidden, no spoilers.
-    expect(screen.queryByRole("heading", { name: "Tazza" })).toBeNull();
+    expect(screen.queryByText("Tazza")).toBeNull();
+  });
+
+  it("explains the first spend, separates staff management and keeps an unfunded project disabled", () => {
+    const state = unlockedState();
+    state.gadgets.products.wristband.unlocked = false;
+    state.gadgets.products.keychain.unlocked = true;
+    state.school.euros = 750;
+    const actions = handlers();
+    const staff = vi.fn();
+    const view = render(<GadgetsView state={state} {...actions} onOpenStaff={staff} />);
+    expect(screen.getByText("Crea il primo Portachiavi")).toBeVisible();
+    expect(screen.getByText(/Mancano 250/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /Avvia progetto · 1\.000/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Gestisci Collaboratori" }));
+    expect(staff).toHaveBeenCalledOnce();
+    expect(actions.onStartProject).not.toHaveBeenCalled();
+    view.rerender(<GadgetsView {...actions} state={{ ...state, school: { ...state.school, euros: 1000 } }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Avvia progetto · 1\.000/ }));
+    expect(actions.onStartProject).toHaveBeenCalledWith("keychain");
+  });
+
+  it("keeps the selected row when a test arrives and does not expose a paid opportunity", () => {
+    const state = unlockedState();
+    const actions = handlers();
+    const view = render(<GadgetsView state={state} {...actions} />);
+    openPolsino();
+    const ready = { ...runningMinigameState().gadgets.minigame!, productId: "keychain" as const,
+      kind: "revision" as const, status: "ready" as const, opportunityRarity: "rare" as const };
+    const next = {
+      ...state,
+      upgrades: { ...state.upgrades, multitasking: 1 },
+      gadgets: { ...state.gadgets, minigame: ready, minigameQueue: [{ ...ready, productId: "mug" as const }],
+        activeWorks: [{ productId: "tshirt" as const, kind: "revision" as const,
+          rarity: "common" as const, completedWorkMs: 180000 }] },
+    };
+    view.rerender(<GadgetsView state={next} {...actions} />);
+    expect(screen.getByRole("region", { name: "Dettaglio Polsino" })).toBeVisible();
+    expect(screen.getByText("1 in coda")).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "Avanzamento Maglietta" })).toHaveAttribute("aria-valuenow", "10");
+    expect(screen.getByText("Scegli lavoro")).toBeVisible();
+    expect(screen.queryByText(/Occasione Raro/)).toBeNull();
+    expect(screen.getByRole("button", { name: /Salta · 50/ })).toHaveAccessibleDescription(/qualità migliore/);
+    fireEvent.click(screen.getByRole("button", { name: "Avvia collaudo" }));
+    expect(actions.onStartMinigame).toHaveBeenCalledWith("keychain");
+  });
+
+  it("warns about a free return before a paid attempt, including extra sales", () => {
+    const state = unlockedState();
+    state.gadgets.products.wristband = withCommonRarity(state.gadgets.products.wristband,
+      { quality: 100, unitsSold: 23, extraUnitsSold: 5 },
+      { projectPurchased: true, prototypeCompleted: true, accepted: true });
+    state.network.gadgetBest = { wristband: { rare: 63 } };
+    const actions = handlers();
+    render(<GadgetsView state={state} {...actions} />);
+    openPolsino();
+    expect(screen.getByText(/Tra 2 vendite torna gratis Polsino · Raro/)).toBeVisible();
+    expect(screen.getByText(/Ancora 77 vendite/)).toBeVisible();
+    expect(screen.queryByText("Tazza")).toBeNull();
+    expect(screen.getByText("27%")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Tenta Raro · 500/ }));
+    expect(actions.onStartRevision).toHaveBeenCalledWith("wristband");
+  });
+
+  it("orders by this month on demand, leaving rows in place until the next sort", () => {
+    const state = unlockedState();
+    const actions = handlers();
+    state.gadgets.products.keychain.unlocked = true;
+    state.gadgets.monthlyRevenue.totals.wristband = 90;
+    const view = render(<GadgetsView state={state} {...actions} />);
+    const top = () => screen.getAllByRole("article")[0];
+    expect(top()).toHaveTextContent("Portachiavi");
+    fireEvent.change(screen.getByLabelText("Ordina catalogo"), { target: { value: "revenue" } });
+    expect(top()).toHaveTextContent("Polsino");
+    const updated = { ...state, gadgets: { ...state.gadgets, monthlyRevenue: {
+      ...state.gadgets.monthlyRevenue, totals: { ...state.gadgets.monthlyRevenue.totals, keychain: 105 },
+    } } };
+    view.rerender(<GadgetsView state={updated} {...actions} />);
+    expect(top()).toHaveTextContent("Polsino");
+    expect(screen.getByText(/195\s*€/)).toBeVisible();
+    fireEvent.click(screen.getByText("Riordina"));
+    expect(top()).toHaveTextContent("Portachiavi");
+    view.rerender(<GadgetsView {...actions} state={{ ...updated, school: { ...state.school, currentMonth: 10 } }} />);
+    expect(screen.queryByText(/195\s*€/)).toBeNull();
   });
 });
