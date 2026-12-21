@@ -22,17 +22,20 @@ interface ShownAlert {
  * for a few seconds under the «Giornata» button, as the same V1 card. The list
  * of what counts as important lives in `getDayAlertKey`.
  */
-export function DayAlerts({
-  state: stateOverride,
-  onOpenDay,
-  onWatchFinal,
-}: {
+interface DayAlertsProps {
   state?: GameState;
   onOpenDay: () => void;
   onWatchFinal?: (resultId: string) => void;
-}) {
+}
+
+export function DayAlerts(props: DayAlertsProps) {
+  // Mobile reads the same cards in the calendar. Do not start the popup clock
+  // or retain a queue that could reappear when switching back to desktop.
+  return usePhone() ? null : <DesktopDayAlerts {...props} />;
+}
+
+function DesktopDayAlerts({ state: stateOverride, onOpenDay, onWatchFinal }: DayAlertsProps) {
   const state = useGameStateSlices(["appearancePurchases", "contacts", "narrative", "scheduledTrials", "school", "tournaments"], stateOverride);
-  const phone = usePhone();
   const timeSource = useGameTimeSource();
   const [fallbackNow] = useState(Date.now);
   const gameNow = useGameTime(true, ALERT_CHECK_INTERVAL_MS);
@@ -50,14 +53,10 @@ export function DayAlerts({
     shown: [] as ShownAlert[],
   }));
   const fresh = keyed.filter((alert) => !seen.has(alert.key));
-  // On phones, events and mishaps stay in the calendar. Remember their keys so
-  // switching back to desktop cannot replay them or evict another visible alert.
-  const pending = [...shown, ...fresh];
-  const visible = phone ? pending.filter(({ notification }) => notification.kind !== "important-event") : pending;
-  if (fresh.length > 0 || visible.length !== shown.length) {
+  if (fresh.length > 0) {
     setAlerts({
       seen: new Set([...seen, ...fresh.map((alert) => alert.key)]),
-      shown: visible.slice(-DAY_ALERT_LIMIT),
+      shown: [...shown, ...fresh].slice(-DAY_ALERT_LIMIT),
     });
   }
 

@@ -19,32 +19,6 @@ body .application-shell {
 .day-panel .day-panel-close { width: 44px; height: 44px; }
 .application-shell .workspace:has(.phone-more) > .app-rail { z-index: 49; }
 .phone-loading { margin: auto; color: var(--ink-muted); }
-/* Lascia liberi i tocchi successivi, anche quando si sblocca un traguardo durante una raffica. */
-.phone-achievement {
-  position: fixed;
-  z-index: var(--z-drawer);
-  top: calc(var(--phone-top) + 6px);
-  inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-  margin-inline: auto;
-  width: min(332px, 100% - 24px);
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid #efc572;
-  border-radius: 12px;
-  box-shadow: var(--shadow-flyout);
-  background: #0c344f;
-  color: white;
-  pointer-events: none;
-  user-select: none;
-}
-.application-shell:has(.workspace .composer) .phone-achievement { top: calc(var(--phone-top) + 56px); }
-.phone-achievement svg { width: 26px; height: 26px; color: #ffda8f; }
-.phone-achievement :is(small, strong) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.phone-achievement small { font-size: 12px; color: #ffda8f; }
-.phone-achievement strong { font-size: 15px; }
 button, [role="button"], label { touch-action: manipulation; }
 button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 button:active:not(:disabled) { filter: brightness(1.16); }
@@ -233,8 +207,6 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   padding: 12px;
   box-shadow: none;
 }
-.workspace .day-alerts { top: calc(var(--phone-top) + 4px); width: min(340px, 100% - 24px); }
-.day-alert .day-alert-close { width: 42px; height: 42px; }
 @media (min-width: 721px) {
   .application-shell .title-resources > .title-resource:not(.title-balance, [data-tutorial-treatment="focus"]) { display: none; }
   .application-shell .title-resources > .title-balance { margin: 0; }
@@ -325,9 +297,3 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
 .tutorial-card[data-compact] .tutorial-copy[hidden] { display: none; }
 .tutorial-layer.is-objective .tutorial-card[data-compact] .tutorial-actions { margin-top: 0; justify-content: space-between; }
 .tutorial-layer.is-objective .tutorial-card[data-compact] .tutorial-back { min-height: 40px; }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .phone-achievement { animation: achievement-enter .24s ease-out; }
-  @keyframes achievement-enter {
-    from { opacity: 0; translate: 0 -8px; }
-  }
-}

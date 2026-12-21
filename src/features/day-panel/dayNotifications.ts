@@ -37,6 +37,9 @@ export type DayNotificationKind =
   | "tournament"
   | "important-event"
   | "trials-cancelled"
+  | "achievement"
+  | "feedback"
+  | "sending"
   | "renewal";
 
 export type DayNotificationPhase =
@@ -370,8 +373,13 @@ function getTournamentSummary(result: TournamentResult): {
 export function selectDayNotifications(
   state: GameState,
   gameNow: number,
+  phoneUpdates?: readonly DayNotification[],
 ): DayNotification[] {
   const notifications = selectTrialNotifications(state, gameNow);
+  for (const update of phoneUpdates ?? []) {
+    if (update.timestamp > gameNow || (update.expiresAt !== undefined && gameNow >= update.expiresAt)) continue;
+    notifications.push(update);
+  }
 
   for (const contact of getDirectEnrollmentContacts(state.contacts, state.scheduledTrials)) {
     if (contact.acquiredAt > gameNow) continue;

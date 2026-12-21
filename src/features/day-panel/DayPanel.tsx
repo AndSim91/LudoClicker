@@ -7,6 +7,7 @@ import type { GameState } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { Icon, type IconName } from "../../components/common/Icon";
+import { KeywordText } from "../../components/common/KeywordText";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { ContactPortrait } from "../people/ContactPortrait";
 import {
@@ -47,6 +48,9 @@ const notificationIcons: Record<DayNotificationKind, IconName> = {
   "important-event": "flag",
   "trials-cancelled": "warning",
   renewal: "calendar",
+  achievement: "trophy",
+  feedback: "spark",
+  sending: "send",
 };
 
 const RENEWAL_NAMES = 3;
@@ -189,6 +193,8 @@ export function DayNotificationEntry({
 
   // Eventi, Imprevisti and cancelled trials: the V1 «Scheda» (07/10).
   if (notification.tone && notification.eyebrow) {
+    const icon = notification.tone === "bad" ? "warning" : "spark";
+    const achievement = notification.kind === "achievement";
     return (
       <div
         className={`appointment-entry day-card is-${notification.tone} day-notification-${notification.kind}`}
@@ -197,11 +203,13 @@ export function DayNotificationEntry({
       >
         <div className="appointment day-card-body" aria-label={`${notification.eyebrow}: ${notification.title}`}>
           <span className="day-card-eyebrow">
-            <Icon name={notification.tone === "bad" ? "warning" : "spark"} />
+            <Icon name={achievement ? "trophy" : icon} />
             {notification.eyebrow}
           </span>
           <strong className="day-card-title">{notification.title}</strong>
-          {notification.detail ? <small>{notification.detail}</small> : null}
+          {notification.detail && (
+            <small>{achievement ? <KeywordText text={notification.detail} /> : notification.detail}</small>
+          )}
           {notification.effects && notification.effects.length > 0 ? <DayEffects effects={notification.effects} /> : null}
         </div>
         {expiry}
@@ -359,9 +367,11 @@ function getTrialSummaryRows(
 
 function DayNotificationTimeline({
   state: stateOverride,
+  phoneUpdates,
   onWatchFinal,
 }: {
   state?: GameState;
+  phoneUpdates?: readonly DayNotification[];
   onWatchFinal?: (resultId: string) => void;
 }) {
   const state = useGameStateSlices(
@@ -382,7 +392,7 @@ function DayNotificationTimeline({
     now: number;
   } | null>(null);
   const referenceGameNow = timeSource?.getNow() ?? fallbackNow;
-  const referenceNotifications = selectDayNotifications(state, referenceGameNow);
+  const referenceNotifications = selectDayNotifications(state, referenceGameNow, phoneUpdates);
   const hasSmoothProgress = referenceNotifications.some(
     (notification) => notification.expiresAt !== undefined,
   );
@@ -395,9 +405,9 @@ function DayNotificationTimeline({
   const now = timeSource ? gameNow : gameNow || referenceGameNow;
   const liveNotifications = now === referenceGameNow
     ? referenceNotifications
-    : selectDayNotifications(state, now);
+    : selectDayNotifications(state, now, phoneUpdates);
   const pausedNotificationSnapshot = pausedNotification
-    ? selectDayNotifications(state, pausedNotification.now).find(
+    ? selectDayNotifications(state, pausedNotification.now, phoneUpdates).find(
         (notification) => notification.id === pausedNotification.id,
       )
     : undefined;
@@ -448,12 +458,14 @@ function DayNotificationTimeline({
 
 export function DayPanel({
   state: stateOverride,
+  phoneUpdates,
   onWatchFinal,
   open = false,
   onWrite,
   onClose,
 }: {
   state?: GameState;
+  phoneUpdates?: readonly DayNotification[];
   onWatchFinal?: (resultId: string) => void;
   /** Below the breakpoint: shown as a column only while open. */
   open?: boolean;
@@ -475,7 +487,7 @@ export function DayPanel({
         )}
       </div>
       <ShortGoalCard state={stateOverride} />
-      <DayNotificationTimeline state={stateOverride} onWatchFinal={onWatchFinal} />
+      <DayNotificationTimeline state={stateOverride} phoneUpdates={phoneUpdates} onWatchFinal={onWatchFinal} />
       {onWrite && <button className="phone-day-write" type="button" onClick={onWrite}>Scrivi invito</button>}
     </aside>
   );

@@ -4,7 +4,7 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime } from "../../game/GameTimeContext";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { DAY_PANEL_MEDIA_QUERY } from "./DayPanel";
-import { selectDayNotifications } from "./dayNotifications";
+import { getDayAlertKey, selectDayNotifications, type DayNotification } from "./dayNotifications";
 import { StoryGoalCount } from "./StoryGoalPill";
 
 const BADGE_UPDATE_INTERVAL_MS = 1_000;
@@ -13,16 +13,30 @@ const BADGE_UPDATE_INTERVAL_MS = 1_000;
  * Title-bar switch of «La mia giornata» below 1441px (G2, 07/10). The gold badge
  * counts the notifications that appeared while the panel was closed.
  */
-export function DayPanelToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const isColumn = useMediaQuery(DAY_PANEL_MEDIA_QUERY, true);
-  if (isColumn) return null;
-  return <DayPanelToggleButton open={open} onToggle={onToggle} />;
+interface DayPanelToggleProps {
+  open: boolean;
+  onToggle: () => void;
+  phoneUpdates?: readonly DayNotification[];
 }
 
-function DayPanelToggleButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const state = useGameStateSlices(["contacts", "narrative", "scheduledTrials", "school", "tournaments"]);
+export function DayPanelToggle(props: DayPanelToggleProps) {
+  const isColumn = useMediaQuery(DAY_PANEL_MEDIA_QUERY, true);
+  if (isColumn) return null;
+  return <DayPanelToggleButton {...props} />;
+}
+
+function DayPanelToggleButton({ open, onToggle, phoneUpdates }: DayPanelToggleProps) {
+  const state = useGameStateSlices(["appearancePurchases", "contacts", "narrative", "scheduledTrials", "school", "tournaments"]);
   const now = useGameTime(true, BADGE_UPDATE_INTERVAL_MS);
-  const ids = selectDayNotifications(state, now).map((notification) => notification.id);
+  // A tournament result replaces its announcement under the same id.
+  // On mobile the badge is the only signal that the result has arrived.
+  const ids = selectDayNotifications(state, now, phoneUpdates)
+    .filter(notification => notification.kind !== "sending")
+    .map(notification => {
+      if (!phoneUpdates) return notification.id;
+      if (notification.kind === "feedback") return `${notification.id}:${notification.timestamp}`;
+      return getDayAlertKey(notification, state.school.currentMonth) ?? notification.id;
+    });
   const idsKey = ids.join("|");
   const [seenKey, setSeenKey] = useState("");
   // While open everything on screen counts as seen (state adjusted during render, no effect).

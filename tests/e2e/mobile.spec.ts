@@ -110,7 +110,31 @@ test("scorrere la bozza non scrive e il tocco successivo mostra il guadagno", as
   await expect(page.locator('.phone-writing-effects [data-gain="+4"]')).toHaveCount(1);
 });
 
-test("il primo traguardo lascia scrivere nella bozza successiva", async ({ page }) => {
+test("il Torneo Nazionale completato compare solo nella giornata, anche in orizzontale", async ({ page }) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
+  const state = createProgressedGameSave(now);
+  state.unlocks.tournaments = true;
+  state.moments.seen.push("victory:national");
+  state.tournaments.results = [createOwnedFinalResult(now + 2_500)];
+  await installGameSave(page, state);
+  await page.goto("/");
+  const calendar = page.locator(".day-panel-toggle");
+  await calendar.tap();
+  await button(page, "Chiudi La mia giornata").tap();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(calendar).toHaveAccessibleName("La mia giornata");
+  await page.clock.setFixedTime(now + 3_000);
+  await expect(calendar).toHaveAccessibleName(/La mia giornata: \d+ novità/);
+  await expect(page.locator(".day-alerts")).toHaveCount(0);
+  await expect(page.getByText("Torneo Nazionale completato")).toHaveCount(0);
+  await calendar.tap();
+  const panel = page.getByRole("complementary", { name: "La mia giornata" });
+  await expect(panel.getByText("Torneo Nazionale completato")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Guarda la finale" })).toBeVisible();
+});
+
+test("il primo traguardo arriva nella giornata e lascia scrivere nella bozza successiva", async ({ page }) => {
   const state = createProgressedGameSave();
   state.automation.autoSendEmails = true;
   const email = state.emails[0];
@@ -120,17 +144,16 @@ test("il primo traguardo lascia scrivere nella bozza successiva", async ({ page 
   await button(page, "Posta").tap();
   const body = page.locator(".mail-body");
   await body.tap();
-  const notice = page.locator(".phone-achievement");
-  await expect(notice).toBeVisible();
-  await expect(notice.getByRole("button")).toHaveCount(0);
-  await expect(notice).toHaveCSS("pointer-events", "none");
-  const bounds = await notice.boundingBox();
-  const draft = await body.boundingBox();
-  if (!bounds || !draft) throw new Error("Traguardo o bozza non visibile");
-  expect(bounds.y + bounds.height).toBeLessThanOrEqual(draft.y);
-  await page.touchscreen.tap(draft.x + draft.width / 2, draft.y + draft.height * 0.8);
+  const calendar = page.locator(".day-panel-toggle");
+  await expect(page.locator(".phone-achievement, .achievement-toast, .sending-toast, .feedback-pop")).toHaveCount(0);
+  await body.tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
-  await expect(notice).toHaveCount(0);
+  await expect(calendar).toHaveAccessibleName(/La mia giornata: \d+ novità/);
+  await calendar.tap();
+  const panel = page.getByRole("complementary", { name: "La mia giornata" });
+  await expect(panel.getByText("Prima email inviata")).toBeVisible();
+  await button(page, "Chiudi La mia giornata").tap();
+  await expect(calendar).toHaveAccessibleName("La mia giornata");
 });
 
 test("il promemoria è temporaneo e il tocco al centro raggiunge la bozza", async ({ page }) => {

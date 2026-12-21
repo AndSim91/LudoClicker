@@ -1,10 +1,12 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import type { GameState } from "../../game/types";
 import { PHONE_QUERY } from "../../shared/usePhone";
 import { DAY_ALERT_MS, DayAlerts } from "./DayAlerts";
 import { DayPanel } from "./DayPanel";
+import { DAY_NOTIFICATION_VISIBILITY_MS, selectDayNotifications } from "./dayNotifications";
+import { usePhoneDayUpdates } from "./usePhoneDayUpdates";
 
 function withEvent(state: GameState, id: string, definitionId: "unexpected-repair" | "word-of-mouth", occurredAt: number): GameState {
   return {
@@ -23,7 +25,7 @@ afterEach(() => {
 });
 
 describe("DayAlerts", () => {
-  it("su mobile mostra eventi e imprevisti solo nella giornata, mantenendo gli altri avvisi", () => {
+  it("su mobile tutte le notifiche, incluse le prove annullate, restano nella giornata", () => {
     vi.useFakeTimers();
     vi.setSystemTime(50_000);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
@@ -41,13 +43,39 @@ describe("DayAlerts", () => {
       }],
     };
     rerender(<DayAlerts state={cancelled} onOpenDay={vi.fn()} />);
-    expect(screen.getByText("Prova annullata")).toBeVisible();
-    expect(screen.queryByText("Evento buono")).not.toBeInTheDocument();
-    expect(screen.queryByText("Evento cattivo")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText("Prova annullata")).not.toBeInTheDocument();
 
-    rerender(<DayPanel open state={next} />);
+    rerender(<DayPanel open state={cancelled} />);
+    expect(screen.getByText("Prova annullata")).toBeVisible();
     expect(screen.getByText("Evento buono")).toBeVisible();
     expect(screen.getByText("Evento cattivo")).toBeVisible();
+  });
+
+  it("raccoglie i nuovi traguardi e i contatori senza duplicarli né riproporli dopo la scadenza", () => {
+    const initial = createInitialState(10_000);
+    const now = 50_000;
+    const { result, rerender } = renderHook(
+      (state: GameState) => usePhoneDayUpdates(true, state, () => now),
+      { initialProps: initial },
+    );
+    expect(result.current).toEqual([]);
+    const next: GameState = {
+      ...initial,
+      achievements: [...initial.achievements, "people-met:silver"],
+      school: { ...initial.school, currentMonth: initial.school.currentMonth + 1 },
+      statistics: { ...initial.statistics, eurosEarned: initial.statistics.eurosEarned + 480 },
+      player: { ...initial.player, flow: { meter: 55, updatedAt: now }, perfectPhrases: 1 },
+    };
+    rerender(next);
+    rerender({ ...next, player: { ...next.player, perfectPhrases: 2 } });
+    const cards = selectDayNotifications(next, now, result.current);
+    expect(cards.filter(card => card.kind === "achievement")).toHaveLength(1);
+    expect(cards.filter(card => card.kind === "feedback").map(card => card.title).sort()).toEqual(
+      ["+480 €", "Flusso ×3", "Frase perfetta!"],
+    );
+    const later = now + DAY_NOTIFICATION_VISIBILITY_MS;
+    expect(selectDayNotifications(next, later, result.current)).toEqual(selectDayNotifications(next, later));
   });
 
   it("toglie gli avvisi di evento passando a mobile e non li ripropone al ritorno", () => {

@@ -204,7 +204,7 @@ export function Composer({
             touch={phone}
           />
         )}
-        {selection.sending && !rush ? <div className="sending-toast"><Icon name="send" /> Invio in corso…</div> : null}
+        {!phone && selection.sending && !rush ? <div className="sending-toast"><Icon name="send" /> Invio in corso…</div> : null}
       </div>
       {phone && (
         <div className="phone-writing-effects" ref={effects} aria-hidden="true">

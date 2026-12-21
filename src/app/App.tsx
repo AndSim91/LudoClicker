@@ -36,6 +36,7 @@ import { DAY_PANEL_MEDIA_QUERY, DayPanel } from "../features/day-panel/DayPanel"
 import { DayAlerts } from "../features/day-panel/DayAlerts";
 import { useMediaQuery } from "../shared/useMediaQuery";
 import { DayPanelToggle } from "../features/day-panel/DayPanelToggle";
+import { usePhoneDayUpdates } from "../features/day-panel/usePhoneDayUpdates";
 import { STORAGE_KEYS } from "../shared/storageKeys";
 import { ANNUAL_PLANNING_TUTORIAL_SCENE_ID, resolveTutorialRegions } from "../content/tutorialScenes";
 import { TutorialLayer } from "../features/tutorial/TutorialLayer";
@@ -333,9 +334,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const tutorialShowsDay = Boolean(tutorialTargets?.includes("day-panel"));
   const draftNeedsSpace = compactMail && tutorial.activeScene?.id === "first-invitation";
   const dayPanelShown = tutorialShowsDay || (dayPanelOpen && !draftNeedsSpace);
+  const phoneUpdates = usePhoneDayUpdates(phone, state, getGameNow);
   const dayPanelToggle = useMemo(
-    () => <DayPanelToggle open={dayPanelShown} onToggle={toggleDayPanel} />,
-    [dayPanelShown, toggleDayPanel],
+    () => <DayPanelToggle open={dayPanelShown} onToggle={toggleDayPanel} phoneUpdates={phoneUpdates} />,
+    [dayPanelShown, toggleDayPanel, phoneUpdates],
   );
 
   useLayoutEffect(() => {
@@ -828,8 +830,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           "--progress-transition-duration": `${uiUpdateIntervalMs}ms`,
         } as CSSProperties}
       >
-        <GameFeedbackLayer />
-        <AchievementToast onOpen={openAchievements} />
+        {!phone && <>
+          <GameFeedbackLayer />
+          <AchievementToast onOpen={openAchievements} />
+        </>}
         <StableTitleBar
           jukeboxUnlocked={state.upgrades.jukebox > 0}
           currentMonth={state.school.currentMonth}
@@ -1035,6 +1039,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           )}
           </Suspense>
           <StableDayPanel
+            phoneUpdates={phoneUpdates}
             onWatchFinal={watchFinal}
             open={dayPanelShown}
             onWrite={phone && dayPanelShown && !tutorial.activeScene && selectActiveEmail(state) ? writeFromDay : undefined}
