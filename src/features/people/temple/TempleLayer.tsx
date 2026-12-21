@@ -1,27 +1,9 @@
 import { useContext, useLayoutEffect, useRef } from "react";
 import { motionReduced } from "../../../shared/motion";
 import { GymInView } from "../gymBoutRenderer";
-import { watchGallery } from "./galleryCache";
+import { watchSvgSize } from "../watchSvgSize";
 import { createEffects, lightSource } from "./templeEffects";
 import "./temple.css";
-
-type Mode = "cache" | "webgl2";
-
-function watchSize(element: SVGSVGElement, update: () => void) {
-  let resolution: MediaQueryList | undefined;
-  function resize() {
-    resolution?.removeEventListener("change", resize);
-    resolution = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
-    resolution.addEventListener("change", resize);
-    update();
-  }
-  const observer = new ResizeObserver(resize);
-  observer.observe(element);
-  return () => {
-    observer.disconnect();
-    resolution?.removeEventListener("change", resize);
-  };
-}
 
 function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   let frame = 0;
@@ -72,7 +54,7 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   }
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", resize);
-  const unwatch = watchSize(front, resize);
+  const unwatch = watchSvgSize(front, resize);
   motion.addEventListener("change", resize);
   const preference = new MutationObserver(resize);
   preference.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -86,25 +68,14 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   };
 }
 
-export default function TempleLayer({ mode }: { mode: Mode }) {
+export default function TempleLayer() {
   const ref = useRef<HTMLCanvasElement>(null);
   const visible = useContext(GymInView);
   useLayoutEffect(() => {
-    // Anche a palestra fuori campo la lezione può mostrare le tribune.
-    const walls = ref.current?.parentElement?.querySelector<SVGSVGElement>(".gym-walls");
-    if (!walls || typeof ResizeObserver === "undefined") return;
-    const cache = watchGallery(walls);
-    const unwatch = watchSize(walls, cache.update);
-    return () => {
-      unwatch();
-      cache.dispose();
-    };
-  }, []);
-  useLayoutEffect(() => {
     const canvas = ref.current;
     const front = canvas?.parentElement?.querySelector<SVGSVGElement>(".gym-front");
-    if (!visible || mode !== "webgl2" || !canvas || !front || typeof ResizeObserver === "undefined") return;
+    if (!visible || !canvas || !front || typeof ResizeObserver === "undefined") return;
     return lightLayer(canvas, front);
-  }, [visible, mode]);
-  return <canvas className="temple-layer" data-mode={mode} ref={ref} aria-hidden="true" />;
+  }, [visible]);
+  return <canvas className="temple-layer" data-mode="webgl2" ref={ref} aria-hidden="true" />;
 }

@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { StandRow } from "./GymGrandstand";
+import { watchGallery } from "./galleryCache";
 import { LedBand, SponsorBoards } from "./GymSponsors";
 import { FloorCrest } from "./GymParquet";
 import { OrderStandard } from "./GymRoom";
@@ -95,13 +96,15 @@ export const GymHall = memo(function GymHall({ layout, seats, contracts, formLog
     <g className={open ? "gym-palace has-dome" : "gym-palace"}>
       {open ? <GymDome /> : <HallRoof full={full} />}
       <rect x="-410" y={open ? 0 : -5} width="1460" height="145" fill="#06192e" />
-      {full ? <Gallery seats={seats} rows={4} y={open ? 0 : -4} scale={.57} /> : (
-        <>
-          <Gallery seats={seats} rows={2} y={4} scale={.77} />
-          <path d="M-410 47H1050M-410 82H1050" stroke="#bf9258" strokeWidth="1.8" />
-        </>
-      )}
-      <Gallery seats={seats} rows={2} y={88} scale={.92} />
+      <g key={layout.threshold} ref={watchGallery}>
+        {full ? <Gallery seats={seats} rows={4} y={open ? 0 : -4} scale={.57} /> : (
+          <>
+            <Gallery seats={seats} rows={2} y={4} scale={.77} />
+            <path d="M-410 47H1050M-410 82H1050" stroke="#bf9258" strokeWidth="1.8" />
+          </>
+        )}
+        <Gallery seats={seats} rows={2} y={88} scale={.92} />
+      </g>
       <rect x="-410" y={open ? 0 : -5} width="1460" height="141" fill="#00091a" opacity=".53" />
       <g transform="translate(320 -24) scale(.78) translate(-320 0)">
         <OrderStandard />

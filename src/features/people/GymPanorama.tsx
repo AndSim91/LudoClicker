@@ -13,12 +13,6 @@ import { RoomBackdrop, RoomFront } from "./GymRoom";
 
 const TempleLayer = lazy(() => import("./temple/TempleLayer").catch(() => ({ default: () => <></> })));
 
-// Prova locale alla pagina. Nessuna modifica alle preferenze o al salvataggio.
-function templeMode() {
-  const mode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tempio");
-  return mode === "webgl2" || mode === "cache" ? mode : null;
-}
-
 // Keep the main bout in frame on entry, rotation and a change of venue.
 // A scroll alone never re-centres the picture.
 function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
@@ -69,7 +63,9 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
   const { frame, venue, threshold } = layout;
   const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
   const hall = venue === "hall";
-  const mode = hall && threshold >= 10_000 ? templeMode() : null;
+  // Solo i fari sperimentali richiedono un parametro. Non si salva nella partita.
+  const webgl = hall && threshold >= 10_000 && typeof window !== "undefined"
+    && new URLSearchParams(window.location.search).get("tempio") === "webgl2";
   return (
     <>
       <svg className="gym-backdrop gym-walls" viewBox={viewBox} aria-hidden="true">
@@ -78,12 +74,12 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
           {venue === "room" && <RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} />}
           {venue === "academy" && <AcademyWalls layout={layout} />}
           {hall && <GymHall layout={layout} formLogos={formLogos} seats={audience.length} contracts={sponsorContracts} />}
-          {mode === "webgl2" && <HallDisplay contracts={sponsorContracts} />}
+          {webgl && <HallDisplay contracts={sponsorContracts} />}
         </g>
       </svg>
-      {mode && (
+      {webgl && (
         <Suspense fallback={null}>
-          <TempleLayer mode={mode} />
+          <TempleLayer />
         </Suspense>
       )}
       {venue === "room" && <GymLights pendant={stage < 2} />}
@@ -91,7 +87,7 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
         <g id="gym-interior">
           {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
           {venue === "academy" && <AcademyFront layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
-          {hall && <GymHallEffects threshold={threshold} contracts={sponsorContracts} showDisplay={mode !== "webgl2"} />}
+          {hall && <GymHallEffects threshold={threshold} contracts={sponsorContracts} showDisplay={!webgl} />}
           {(threshold >= 250 || won.size > 0) && (
             <GymTrophies won={won} medalLogo={medalLogo} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
               y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />

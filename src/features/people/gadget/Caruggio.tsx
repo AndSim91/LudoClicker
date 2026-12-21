@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { cacheVector } from "../staticSvgCache";
 
 const windows = [
   [48, 6, 0.86],
@@ -78,7 +79,7 @@ function Paving() {
         );
     }
   }
-  return <g>{stones}</g>;
+  return <g ref={cacheVector} strokeLinecap="round" strokeLinejoin="round">{stones}</g>;
 }
 
 function Laundry({
@@ -347,10 +348,12 @@ export const Caruggio = memo(function Caruggio() {
       <path d="M-6 28H44V60H27M-1 34Q4 54 38 53M52 56H24" stroke="#132238" strokeWidth="5" fill="none" />
       <use href="#bg-lantern" transform="translate(40 79) scale(1.19)" />
 
-      <Plant x={7} y={149} size={0.85} pot />
-      <Plant x={278} y={265} size={1} pot />
+      <g ref={cacheVector} strokeLinecap="round" strokeLinejoin="round">
+        <Plant x={7} y={149} size={0.85} pot />
+        <Plant x={278} y={265} size={1} pot />
+        <Plant x={0} y={-1} size={0.87} />
+      </g>
       <Plant x={1190} y={0} size={1} />
-      <Plant x={0} y={-1} size={0.87} />
       <path d="M0 249L70 258L60 315H-2Z" fill="#4f2931" />
       <path d="M5 258L63 267L56 308H5Z" fill="url(#bg-wood)" />
       <path d="M3 269L62 279M4 300L57 307" stroke="#4e2631" strokeWidth="5" />
