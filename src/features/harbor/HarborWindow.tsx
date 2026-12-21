@@ -15,7 +15,7 @@ export const HarborWindow = memo(function HarborWindow({ glass, view, lights, an
     <>
       <defs><clipPath id={clip}><path d={glass} /></clipPath></defs>
       <g clipPath={`url(#${clip})`}>
-        <GenoaHarbor {...view.frame} lights={lights} animated={animated} />
+        <GenoaHarbor {...view.frame} bounds={view.bounds} lights={lights} animated={animated} />
         {children}
       </g>
     </>

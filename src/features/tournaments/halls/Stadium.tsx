@@ -1,3 +1,4 @@
+import { cacheVector } from "../../people/staticSvgCache";
 import { StadiumBackdrop } from "../../arena/VenueBackdrops";
 import { ArenaFlag } from "../ArenaFlag";
 import { CHAMPIONS_NATIONS as nations } from "../championsNations";
@@ -20,14 +21,16 @@ function Tricolour({ id }: { id: string }) {
       <path d="M278 35H362V79H278Z" fill={`url(#${id}-silk)`} />
       <path d="M274 34H366M278 79H362" stroke="#fddaa2" strokeWidth="1.7" />
       <path d="M320 83l3 3-3 3-3-3Z" fill="#f3c675" />
-      {[-1, 1].map(side => (
-        <g key={side} transform={`translate(320 0) scale(${side} 1)`} fill="none" strokeWidth="2">
-          <path d="M0 110Q176 110 320 84" stroke="#071928" strokeWidth="10" />
-          <path d="M0 108Q176 108 320 82" stroke="#26cf98" />
-          <path d="M0 110Q176 110 320 84" stroke="#f7fcff" />
-          <path d="M0 112Q176 112 320 86" stroke="#fc4b5c" />
-        </g>
-      ))}
+      <g ref={cacheVector}>
+        {[-1, 1].map(side => (
+          <g key={side} transform={`translate(320 0) scale(${side} 1)`} fill="none" strokeWidth="2">
+            <path d="M0 110Q176 110 320 84" stroke="#071928" strokeWidth="10" />
+            <path d="M0 108Q176 108 320 82" stroke="#26cf98" />
+            <path d="M0 110Q176 110 320 84" stroke="#f7fcff" />
+            <path d="M0 112Q176 112 320 86" stroke="#fc4b5c" />
+          </g>
+        ))}
+      </g>
     </>
   );
 }
@@ -47,7 +50,7 @@ function WorldDome({ id }: { id: string }) {
       <path d="M0 0H640V75Q320 142 0 75Z" fill={`url(#${id}-vault)`} />
       <image href="/assets/chronicles-night.svg" y="-44" width="640" height="260" opacity=".62"
         clipPath={`url(#${id}-dome)`} />
-      <g fill="none">
+      <g fill="none" ref={cacheVector}>
         {Array.from({ length: 19 }, (_, i) => {
           const angle = (i - 9) * Math.PI / 18;
           const x = 320 + Math.sin(angle) * 291;

@@ -1,6 +1,8 @@
+import { memo } from "react";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { frameHarbor } from "../../harbor/harborGeometry";
 import { SportLight } from "../AthleteLights";
+import { cacheVector } from "../staticSvgCache";
 import type { WorkshopSetup } from "./workshopModel";
 
 // Posizione sul palco, dimensioni e origine del ritaglio in arredi.webp (scala 2x).
@@ -28,7 +30,7 @@ const parts = {
   mat: [586, 190, 389, 35, 212, 1005],
 } as const;
 
-export function Part({ name }: { name: keyof typeof parts }) {
+export const Part = memo(function Part({ name }: { name: keyof typeof parts }) {
   const [x, y, width, height, left, top] = parts[name];
   return (
     <svg
@@ -43,7 +45,7 @@ export function Part({ name }: { name: keyof typeof parts }) {
       <use href="#of-furniture" />
     </svg>
   );
-}
+});
 
 const rack = [
   { kind: "long", x: 265, y: 209, color: "#139de9" },
@@ -53,7 +55,12 @@ const rack = [
   { kind: "staff", x: 388, y: 141, color: "#31b8e4" },
 ] as const;
 
-function SwordRack({ stock, supplier }: Pick<WorkshopSetup, "stock" | "supplier">) {
+// La luce sfuma oltre la lama. Manteniamo il filtro anche nel disegno autonomo.
+function cacheRack(group: SVGGElement | null) {
+  return cacheVector(group, undefined, 32);
+}
+
+const SwordRack = memo(function SwordRack({ stock, supplier }: Pick<WorkshopSetup, "stock" | "supplier">) {
   return (
     <>
       {supplier && (
@@ -63,7 +70,8 @@ function SwordRack({ stock, supplier }: Pick<WorkshopSetup, "stock" | "supplier"
           <Part name="cartons" />
         </>
       )}
-      <g id="of-stock">
+      <g id="of-stock" key={stock} ref={cacheRack} strokeLinecap="round" strokeLinejoin="round">
+        <style>{"#of-stock .sport-glow { filter: drop-shadow(0 0 2px currentColor) }"}</style>
         {rack.slice(0, stock).map(({ x, y, color, kind }) => (
           <g key={x} transform={`translate(${x} ${y}) scale(2.84)`}>
             <SportLight kind={kind} x={0} y={0} angle={0} color={color} held={false} />
@@ -87,7 +95,7 @@ function SwordRack({ stock, supplier }: Pick<WorkshopSetup, "stock" | "supplier"
       )}
     </>
   );
-}
+});
 
 function Jukebox() {
   return (
@@ -115,13 +123,13 @@ function Jukebox() {
   );
 }
 
-const windowView = frameHarbor(-207, 3, 402);
+const windowView = frameHarbor(-207, 3, 402, { left: 13, bottom: 218 });
 
-function Window() {
+const Window = memo(function Window() {
   return (
     <>
       <g clipPath="url(#of-window)">
-        <GenoaHarbor {...windowView.frame} lights="stars" water={false} />
+        <GenoaHarbor {...windowView.frame} bounds={windowView.bounds} lights="stars" water={false} />
         <rect width="195" height="218" fill="url(#of-dusk)" />
         <g transform={`translate(${windowView.lamp.x} ${windowView.lamp.y})`}>
           <path id="of-beam" d="M0 0L131 -22V17Z" fill="#fff4b1" opacity=".4" />
@@ -149,7 +157,7 @@ function Window() {
       </g>
     </>
   );
-}
+});
 
 export function WorkshopArt({ setup }: { setup: WorkshopSetup }) {
   return (

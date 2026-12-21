@@ -12,11 +12,15 @@ export const DAYLIGHT = {
   promenade: "/assets/eventi/porto-antico.webp",
 } as const;
 
-/** Posizione della lampada nella scena dopo aver inquadrato il panorama senza deformarlo. */
-export function frameHarbor(x: number, y: number, width: number) {
+// Limiti certi della vetrata, nelle coordinate del disegno che la contiene.
+export interface WindowBounds { left: number; bottom: number }
+
+/** Posizione della lampada e limiti del vetro nel panorama originale. */
+export function frameHarbor(x: number, y: number, width: number, glass?: WindowBounds) {
   const scale = width / HARBOR.width;
   return {
     frame: { x, y, width, height: HARBOR.height * scale },
+    bounds: glass && { left: (glass.left - x) / scale, bottom: (glass.bottom - y) / scale },
     lamp: { x: x + HARBOR.lamp.x * scale, y: y + HARBOR.lamp.y * scale },
   };
 }

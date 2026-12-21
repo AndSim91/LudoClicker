@@ -1,3 +1,7 @@
+import { vectorWithDefs } from "./staticSvgCache";
+
+const fixtures = vectorWithDefs("gym-enamel");
+
 /** Fresh paint over the same two-tone wall. Keep the original conduits,
  * window and (until group training) the radiator in their original positions. */
 export function Door() {
@@ -84,17 +88,19 @@ export function GymRenovation({ cooled }: { cooled: boolean }) {
       <ellipse cx="320" cy="69" rx="232" ry="76" fill="url(#gym-wash)" />
       <path d="M-220 138H860" stroke="#031423" strokeWidth="4" />
       <path d="M-220 136H860" stroke="#33535c" />
-      {[-39, 65, 575, 719].map((x) => (
-        <g key={x} transform={`translate(${x} 0)`}>
-          <path d="M0 0V140" stroke="#030d17" strokeWidth="13" />
-          <path d="M0 0V140" stroke="#102a40" strokeWidth="10" />
-          <path d="M-4 0V139" stroke="#23465c" />
-          <rect x="-7" y="49" width="14" height="6" fill="#192f41" stroke="#030e1e" />
-          <path d="M-4 52h1m6 0h1" stroke="#94a7a9" strokeWidth="1.6" />
-        </g>
-      ))}
-      <Door />
-      {cooled && <><CoolingUnit x={123} /><CoolingUnit x={517} /></>}
+      <g key={String(cooled)} ref={fixtures}>
+        {[-39, 65, 575, 719].map((x) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <path d="M0 0V140" stroke="#030d17" strokeWidth="13" />
+            <path d="M0 0V140" stroke="#102a40" strokeWidth="10" />
+            <path d="M-4 0V139" stroke="#23465c" />
+            <rect x="-7" y="49" width="14" height="6" fill="#192f41" stroke="#030e1e" />
+            <path d="M-4 52h1m6 0h1" stroke="#94a7a9" strokeWidth="1.6" />
+          </g>
+        ))}
+        <Door />
+        {cooled && <><CoolingUnit x={123} /><CoolingUnit x={517} /></>}
+      </g>
     </g>
   );
 }

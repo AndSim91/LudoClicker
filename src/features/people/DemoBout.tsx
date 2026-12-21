@@ -84,7 +84,7 @@ export function DemoBout({ ref, live = false }: { ref: Ref<ShowFrame>; live?: bo
   useImperativeHandle(ref, () => (t) => setIndex(live ? liveFrame(t) : frameAt(t)), [live]);
   return (
     <g className="demo-bout">
-      <BoutPair view={(live ? liveShots : shots)[index]} stage={stage} profiles={profiles} sabers={sabers} techniqueNames={false} />
+      <BoutPair demo view={(live ? liveShots : shots)[index]} stage={stage} profiles={profiles} sabers={sabers} techniqueNames={false} />
     </g>
   );
 }

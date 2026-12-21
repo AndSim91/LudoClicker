@@ -1,12 +1,13 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { HarborLights, HarborStars } from "./HarborLights";
-import { HARBOR } from "./harborGeometry";
+import { HARBOR, type WindowBounds } from "./harborGeometry";
 import { HarborWater } from "./HarborWater";
 import { LanternaMark } from "./LanternaMark";
 import "./genoaHarbor.css";
 
 type Props = ComponentPropsWithoutRef<"svg"> & {
   animated?: boolean;
+  bounds?: WindowBounds;
   /** "stars" lascia alla scena il fascio sincronizzato. false lascia anche il cielo. */
   lights?: boolean | "stars";
   /** Le finestre sulla banchina includono traghetto e riflessi, con le creste fuori campo. */
@@ -34,16 +35,16 @@ function BigoLift() {
 
 /** Panorama 16:9 per sfondi HTML e scene SVG. Gli oggetti della scena ospite
  * usano lo stesso spazio 1440 × 810. Inquadratura e transizioni restano al chiamante. */
-export function GenoaHarbor({ animated = true, lights = true, water = true, className = "", underwater, rockyShore, children, ...props }: Props) {
+export function GenoaHarbor({ animated = true, lights = true, water = true, bounds, className = "", underwater, rockyShore, children, ...props }: Props) {
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${HARBOR.width} ${HARBOR.height}`} preserveAspectRatio="xMidYMax meet"
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
       <image href={panorama} width={HARBOR.width} height={HARBOR.height} />
       <LanternaMark />
-      {lights === "stars" ? <HarborStars /> : lights && <HarborLights />}
-      <BigoLift />
+      {lights === "stars" ? <HarborStars left={bounds?.left} /> : lights && <HarborLights />}
+      {(!bounds || bounds.left <= 136 + 48) && <BigoLift />}
       {underwater}
-      {water && <HarborWater rockyShore={rockyShore} waves={water !== "quay"} />}
+      {water && <HarborWater rockyShore={rockyShore} waves={water !== "quay"} bounds={bounds} />}
       {children}
     </svg>
   );

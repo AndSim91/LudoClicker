@@ -1,12 +1,16 @@
+import { memo } from "react";
+import { vectorWithDefs } from "../staticSvgCache";
 import { HarborWindow } from "../../harbor/HarborWindow";
 import { frameHarbor } from "../../harbor/harborGeometry";
 
+const seat = vectorWithDefs("rd-chair");
+
 // La tenda copre il bordo destro del vetro. Lasciamo la lampada alla sua sinistra.
-const view = frameHarbor(570, -56, 570);
+const view = frameHarbor(570, -56, 570, { left: 757, bottom: 228 });
 
 // Le superfici immobili sono già dipinte nel fondale. Solo le quinte che
 // proiettano luce, coprono gli attori o si muovono rimangono vettoriali.
-export function OfficeSetting() {
+export const OfficeSetting = memo(function OfficeSetting() {
   return (
     <>
       <defs>
@@ -187,31 +191,33 @@ export function OfficeSetting() {
       />
     </>
   );
-}
+});
 
-export function OfficeForeground() {
+export const OfficeForeground = memo(function OfficeForeground() {
   return (
     <>
       <g id="rd-chair-seat">
-        <path d="M338 272Q389 265 434 280Q448 286 443 299L355 303Z" fill="#101726" stroke="#3b5567" strokeWidth="3" />
-        <path d="M376 297V322" stroke="#0a1120" strokeWidth="18" />
-        <path d="M323 227L343 296L384 305" stroke="#061427" fill="none" strokeLinecap="round" strokeWidth="12" />
-        <path
-          d="M312 201Q321 185 351 187Q369 188 375 201L393 269Q393 285 368 288L336 287Q325 281 324 268Z"
-          fill="url(#rd-chair)"
-          stroke="#071329"
-          strokeWidth="4"
-        />
-        <path
-          d="M319 207Q326 190 354 192Q367 193 371 211L385 264Q382 276 367 277L338 276Z"
-          stroke="#405663"
-          fill="#18354a"
-          strokeWidth="2"
-        />
-        <path d="M319 208Q320 195 340 193" stroke="#eda669" strokeWidth="2" fill="none" />
-        <path d="M323 211L338 267Q357 277 381 263" fill="none" stroke="#5d8896" opacity=".8" strokeWidth="1.5" strokeDasharray="3 4" />
-        <path d="M384 291L382 247Q381 244 391 244H428" stroke="#050d1c" strokeWidth="11" strokeLinejoin="round" fill="none" />
-        <path d="M384 245H427" stroke="#516470" strokeWidth="3" strokeLinecap="round" />
+        <g ref={seat}>
+          <path d="M338 272Q389 265 434 280Q448 286 443 299L355 303Z" fill="#101726" stroke="#3b5567" strokeWidth="3" />
+          <path d="M376 297V322" stroke="#0a1120" strokeWidth="18" />
+          <path d="M323 227L343 296L384 305" stroke="#061427" fill="none" strokeLinecap="round" strokeWidth="12" />
+          <path
+            d="M312 201Q321 185 351 187Q369 188 375 201L393 269Q393 285 368 288L336 287Q325 281 324 268Z"
+            fill="url(#rd-chair)"
+            stroke="#071329"
+            strokeWidth="4"
+          />
+          <path
+            d="M319 207Q326 190 354 192Q367 193 371 211L385 264Q382 276 367 277L338 276Z"
+            stroke="#405663"
+            fill="#18354a"
+            strokeWidth="2"
+          />
+          <path d="M319 208Q320 195 340 193" stroke="#eda669" strokeWidth="2" fill="none" />
+          <path d="M323 211L338 267Q357 277 381 263" fill="none" stroke="#5d8896" opacity=".8" strokeWidth="1.5" strokeDasharray="3 4" />
+          <path d="M384 291L382 247Q381 244 391 244H428" stroke="#050d1c" strokeWidth="11" strokeLinejoin="round" fill="none" />
+          <path d="M384 245H427" stroke="#516470" strokeWidth="3" strokeLinecap="round" />
+        </g>
       </g>
 
       <rect width="1200" height="316" fill="url(#rd-dark)" opacity=".43" />
@@ -231,4 +237,4 @@ export function OfficeForeground() {
       </g>
     </>
   );
-}
+});

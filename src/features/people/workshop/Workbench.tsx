@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { vectorWithDefs } from "../staticSvgCache";
 import { SportLight } from "../AthleteLights";
 import type { WorkshopSetup } from "./workshopModel";
 import { Part } from "./WorkshopArt";
@@ -80,11 +82,13 @@ function Sword() {
   );
 }
 
-function Stock({ cells }: { cells: number }) {
+const batteries = vectorWithDefs("of-copper", "of-chrome");
+
+const Stock = memo(function Stock({ cells }: { cells: number }) {
   return (
     <>
       <Part name="storage" />
-      <g id="of-cells">
+      <g id="of-cells" key={cells} ref={batteries}>
         {[0, 1, 2, 3, 4].map((i) => (
           <g key={i} transform={`translate(${650 + 26 * i} 0)`}>
             <rect x="-11" y="167" width="23" height="17" rx="3" fill="#0a1828" />
@@ -103,7 +107,7 @@ function Stock({ cells }: { cells: number }) {
       </g>
     </>
   );
-}
+});
 
 export function Workbench({ setup }: { setup: WorkshopSetup }) {
   const { task } = setup;

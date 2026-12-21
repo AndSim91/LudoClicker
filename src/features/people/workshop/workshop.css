@@ -10,10 +10,6 @@
   --kit-light: #ffd789;
 }
 
-.workshop-scene .sport-glow {
-  filter: drop-shadow(0 0 2px currentColor);
-}
-
 .workshop-scene #of-handpiece .sport-glow {
   filter: drop-shadow(0 0 1.6px currentColor);
 }

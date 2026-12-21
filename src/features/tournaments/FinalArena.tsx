@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { memo, useId, type CSSProperties } from "react";
 import { TournamentBout } from "../arena/TournamentBout";
 import type { TournamentLevel } from "../../game/types";
 import type { DuelSide } from "./finalDuel";
@@ -28,7 +28,7 @@ const JUDGE_SPOTS: Record<number, [number, typeof near][]> = {
  * towards the Arena. After every point he writes on the phone (concept J3); the
  * chequered card goes up on a penalty. Drawn in gym units, feet on the spot.
  */
-function Judge({ x, row, carding, checker, reading }: { x: number; row: typeof near; carding: number; checker: string; reading: boolean }) {
+const Judge = memo(function Judge({ x, row, carding, checker, reading }: { x: number; row: typeof near; carding: number; checker: string; reading: boolean }) {
   const f = x < 320 ? 1 : -1;
   const { y, scale } = row;
   const cardUp = useBriefFlag(carding, 0, CARD_MS);
@@ -46,7 +46,7 @@ function Judge({ x, row, carding, checker, reading }: { x: number; row: typeof n
       ) : null}
     </g>
   );
-}
+});
 
 /** The Arena of «Guarda la finale», drawn from the current DuelView. */
 export function FinalArena({

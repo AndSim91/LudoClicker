@@ -51,16 +51,33 @@ function imageAt({ x, y, w, h }: Frame, url: string) {
   return image;
 }
 
-// I piccoli gruppi autonomi rimangono vettoriali anche dopo lo zoom.
-// Il browser riusa il disegno senza dover ripercorrere ogni singolo nodo.
-export function cacheVector(group: SVGGElement | null) {
+// Cerchiamo le risorse nella singola scena: ufficio e filmato Social
+// possono essere montati insieme. Senza tutte le risorse resta l'originale.
+export function vectorWithDefs(...ids: string[]) {
+  return (group: SVGGElement | null) => {
+    const scene = group?.ownerSVGElement;
+    if (!scene || !group?.getBBox) return;
+    const definitions: Element[] = [];
+    for (const id of ids) {
+      const def = scene.getElementById(id);
+      if (!def) return;
+      definitions.push(def);
+    }
+    return cacheVector(group, definitions);
+  };
+}
+
+// Solo gruppi statici senza trasformazioni proprie o stili ereditati.
+// Il browser riusa il disegno vettoriale anche dopo lo zoom.
+export function cacheVector(group: SVGGElement | null, definitions?: Element[], pad = 10) {
   if (!group?.getBBox) return;
   const box = group.getBBox();
   if (!box.width || !box.height) return;
-  const x = Math.floor(box.x) - 4, y = Math.floor(box.y) - 4;
-  const w = Math.ceil(box.width) + 9, h = Math.ceil(box.height) + 9;
+  // getBBox esclude spessore dei tratti e aloni delle luci.
+  const x = Math.floor(box.x) - pad, y = Math.floor(box.y) - pad;
+  const w = Math.ceil(box.width) + 2 * pad + 1, h = Math.ceil(box.height) + 2 * pad + 1;
   const frame = { x, y, w, h, width: w, height: h };
-  const image = imageAt(frame, sourceUrl(group, frame));
+  const image = imageAt(frame, sourceUrl(group, frame, definitions));
   image.setAttribute("visibility", "hidden");
   image.onload = () => {
     image.removeAttribute("visibility");

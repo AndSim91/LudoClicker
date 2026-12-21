@@ -1,3 +1,4 @@
+import { vectorWithDefs } from "../staticSvgCache";
 import { AthleteFigure } from "../AthleteFigure";
 import { SportLight } from "../AthleteLights";
 import { sectorStaff } from "../sectorStaff";
@@ -5,6 +6,7 @@ import { POSES } from "../athletePoses";
 import { EventsRollup } from "../EventsRollup";
 import type { EventSetup } from "./eventSetup";
 
+const sidewalls = vectorWithDefs("pa-fabric", "pa-blue");
 const { host, helper } = sectorStaff;
 
 function Counter({ setup }: { setup: EventSetup }) {
@@ -234,7 +236,7 @@ export function Gazebo({ setup }: { setup: EventSetup }) {
           <path d="M218 98H460L445 145L232 145Z" fill="#041e34" opacity=".32" />
         </g>
         {setup.sides && (
-          <g id="pa-sidewalls">
+          <g id="pa-sidewalls" ref={sidewalls} strokeLinejoin="round">
             <path
               d="M206 99L261 108V223L206 239Z"
               fill="url(#pa-fabric)"

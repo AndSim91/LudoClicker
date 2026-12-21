@@ -11,7 +11,7 @@ import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { notificationEvents, useNotificationDialog } from "../feedback/notificationEvents";
 import { FinalArena } from "./FinalArena";
 import { formsOf, getDuelScript, getOwnedFinal, type DuelScript, type DuelSide } from "./finalDuel";
-import { practiceProfile } from "../people/athleteMotion";
+import { practiceProfile, type PairProfiles } from "../people/athleteMotion";
 import { trainingBlade } from "../people/athleteEquipment";
 import { playBout } from "../arena/playBout";
 import { FinalDuelBoard } from "./FinalDuelBoard";
@@ -70,6 +70,14 @@ export function FinalDuelLayer({
   const contacts = useGameSelector(state => getContactsById(state.contacts), undefined, Object.is, () => undefined);
   const owned = useAppearancePurchases();
   const final = useMemo(() => getOwnedFinal(result), [result]);
+  const equipment = useMemo(() => {
+    if (!final) return;
+    const left = finalistKit(final.a, contacts, owned);
+    const right = finalistKit(final.b, contacts, owned);
+    const sabers: Record<DuelSide, string> = { a: left.blade, b: right.blade };
+    const profiles: PairProfiles = [left.profile, right.profile];
+    return { sabers, profiles };
+  }, [final, contacts, owned]);
   const match = final?.match;
   const script = useMemo<DuelScript>(() => (final ? getDuelScript(final) : { assaults: [], penalties: [], ending: { winner: "a", win: "win-sky", lose: "lose-head" } }), [final]);
   const sheets = useMemo<DuelSheets>(
@@ -83,7 +91,7 @@ export function FinalDuelLayer({
 
   useNotificationDialog(closeRef, onClose);
 
-  if (!final || !match) return null;
+  if (!final || !match || !equipment) return null;
   const { a, b } = final;
   const participants = { a, b };
   const view = outlook || !live ? ended : live;
@@ -94,9 +102,6 @@ export function FinalDuelLayer({
     getStyleJudgeCount(result.level, "final"),
   );
   const bestOf = Math.max(match.arenaScoreA, match.arenaScoreB) * 2 - 1;
-  const left = finalistKit(a, contacts, owned);
-  const right = finalistKit(b, contacts, owned);
-  const sabers: Record<DuelSide, string> = { a: left.blade, b: right.blade };
 
   return (
     <div {...notificationEvents} className="final-duel-layer" role="dialog" aria-modal="true" aria-labelledby="final-duel-title">
@@ -117,8 +122,7 @@ export function FinalDuelLayer({
               <FinalDuelReport script={script} participants={participants} />
             ) : (
               <div className={`fd-arena-frame${view.fighting ? " is-fighting" : ""}`}>
-                <FinalArena level={result.level} view={view} judges={judges} sabers={sabers}
-                  profiles={[left.profile, right.profile]} />
+                <FinalArena level={result.level} view={view} judges={judges} {...equipment} />
               </div>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { cacheVector } from "../../people/staticSvgCache";
 import { SchoolBackdrop } from "../../arena/VenueBackdrops";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { frameHarbor } from "../../harbor/harborGeometry";
@@ -129,14 +130,16 @@ export function AcademyHall({ id }: { id: string }) {
         <path d="M0 37H640V137H0Z" fill="#366e93" opacity=".29" />
         {windows.map(x => <path key={x} d={`M${x + 6} 37h15l-41 98h-15Z`} fill="#cefbfe" opacity=".12" />)}
       </g>
-      {windows.map(x => (
-        <g key={x} transform={`translate(${x} 0)`} fill="none">
-          <path d="M-25 135V60a25 25 0 0 1 50 0V135" stroke="#ce9360" strokeWidth="3" />
-          <path d="M-23 135V60a23 23 0 0 1 46 0V135ZM-23 60H23M-23 93H23M0 37V135M-17 44L0 60L17 44" stroke="#07142a" strokeWidth="2.4" />
-          <path d="M-22 136V61a22 22 0 0 1 44 0V136M-23 94H23" stroke="#fddc95" strokeWidth=".5" opacity=".7" />
-          <path d="M-28 136H28" stroke="#a87548" strokeWidth="3" />
-        </g>
-      ))}
+      <g ref={cacheVector}>
+        {windows.map(x => (
+          <g key={x} transform={`translate(${x} 0)`} fill="none">
+            <path d="M-25 135V60a25 25 0 0 1 50 0V135" stroke="#ce9360" strokeWidth="3" />
+            <path d="M-23 135V60a23 23 0 0 1 46 0V135ZM-23 60H23M-23 93H23M0 37V135M-17 44L0 60L17 44" stroke="#07142a" strokeWidth="2.4" />
+            <path d="M-22 136V61a22 22 0 0 1 44 0V136M-23 94H23" stroke="#fddc95" strokeWidth=".5" opacity=".7" />
+            <path d="M-28 136H28" stroke="#a87548" strokeWidth="3" />
+          </g>
+        ))}
+      </g>
       <rect y="141" width="640" height="30" fill={`url(#${id}-panels)`} />
       <path d="M0 28H640M0 140H640" stroke="#151724" strokeWidth="7" />
       <path d="M0 30H640M0 138H640" stroke="#e0a669" strokeWidth="1.3" />

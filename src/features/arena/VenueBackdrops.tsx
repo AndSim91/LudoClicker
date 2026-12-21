@@ -1,7 +1,7 @@
 import { HarborWindow } from "../harbor/HarborWindow";
 import { frameHarbor } from "../harbor/harborGeometry";
 
-const schoolView = frameHarbor(444, 33, 196);
+const schoolView = frameHarbor(444, 33, 196, { left: 528, bottom: 140 });
 
 /** Stessa palestra per il duello, il podio e le fotografie della scuola. */
 export function SchoolBackdrop({ animated = true }: { animated?: boolean }) {

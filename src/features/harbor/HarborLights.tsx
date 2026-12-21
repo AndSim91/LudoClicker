@@ -22,14 +22,14 @@ function Glow({ id }: { id: string }) {
   );
 }
 
-export function HarborStars() {
+export function HarborStars({ left = 0 }: { left?: number }) {
   const glow = useId();
   return (
     <>
       <defs><Glow id={glow} /></defs>
       {stars.map((d, i) => <path key={i} className="genoa-stars" style={{ animationDelay: `${-.63 * i}s` }}
         d={d} stroke={i % 3 ? "#aadfff" : "#ffd795"} strokeWidth={i % 2 ? 1.65 : 1} />)}
-      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => (
+      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => x + 23 >= left && (
         <g key={x} className="genoa-stars" transform={`translate(${x} ${y}) scale(.46)`} style={{ animationDelay: `${-.83 * i}s` }}>
           <circle r="23" fill={`url(#${glow})`} opacity=".55" /><path d={flare} fill="#fff5c8" />
         </g>

@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import type { WindowBounds } from "./harborGeometry";
 
 // Riflessi allineati alle finestre e alle luci delle banchine.
 const lights = [228, 256, 281, 307, 331, 356, 389, 402, 451, 488, 508, 558, 589,
@@ -36,21 +37,31 @@ function Ferry() {
 const crest = "c132 -11 141 -43 257 -34s171 48 271 32s110 10 192 2";
 const wave = `M0 0${crest.repeat(3)}`;
 
-export function HarborWater({ rockyShore, waves = true }: { rockyShore?: ReactNode; waves?: boolean }) {
+// Margini per tutta la corsa, compresi spessori e spruzzi. Conserviamo
+// gli indici originali: i tempi dei riflessi dipendono dalla loro posizione.
+const rippleReach = 40; // scarto 16 + tratto 18 + traslazione 4 + bordo 2
+const crestReach = 56; // punto di controllo più alto a -47, più spruzzi e margine
+const crests = [
+  { y: 779, color: "#074363" },
+  { y: 811, color: "#08557b" },
+  { y: 843, color: "#04284a" },
+];
+
+export function HarborWater({ rockyShore, waves = true, bounds }: { rockyShore?: ReactNode; waves?: boolean; bounds?: WindowBounds }) {
   return (
     <>
-      {ripples.map((d, i) => (
+      {ripples.map((d, i) => (!bounds || lights[i] + rippleReach >= bounds.left) && (
         <path key={i} d={d} className="genoa-ripple" stroke={i % 3 ? "#ffe596" : "#81fbff"}
           strokeWidth="2.7" style={{ animationDelay: `${-i * .71}s` }} />
       ))}
       <Ferry />
       {rockyShore}
-      {waves && <Waves clearShore={!!rockyShore} />}
+      {waves && <Waves clearShore={!!rockyShore} bottom={bounds?.bottom} />}
     </>
   );
 }
 
-function Waves({ clearShore }: { clearShore: boolean }) {
+function Waves({ clearShore, bottom = Infinity }: { clearShore: boolean; bottom?: number }) {
   const id = useId();
   return (
     <g className="genoa-waves" mask={clearShore ? `url(#${id}-inlet)` : undefined}>
@@ -66,8 +77,8 @@ function Waves({ clearShore }: { clearShore: boolean }) {
           </mask>
         </defs>
       )}
-      {["#074363", "#08557b", "#04284a"].map((color, i) => (
-        <g key={color} transform={`translate(0 ${779 + 32 * i})`}>
+      {crests.map(({ y, color }, i) => y - crestReach <= bottom && (
+        <g key={y} transform={`translate(0 ${y})`}>
           <g className="genoa-wave" style={{ animationDuration: `${13 - i * 2}s`, animationDelay: `${-3.7 * i}s`,
             animationDirection: i % 2 ? "reverse" : "normal" }}>
             <path d={`${wave}v115H0Z`} fill={color} />

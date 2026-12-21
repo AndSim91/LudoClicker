@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { cacheVector } from "./staticSvgCache";
 import { HarborWindow } from "../harbor/HarborWindow";
 import { frameHarbor } from "../harbor/harborGeometry";
 import { GymFloor } from "./GymCourt";
@@ -5,7 +7,7 @@ import { GymRenovation } from "./GymRenovation";
 import { GymTapeRing } from "./GymTapeRing";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 
-const windowView = frameHarbor(566, 17, 137);
+const windowView = frameHarbor(566, 17, 137, { left: 596, bottom: 89 });
 
 // Frame the original room from the introduction. Only stretches of bare wall
 // expand to make room for three pairs. Door, radiator and window keep their scale.
@@ -36,7 +38,7 @@ function Bench({ x }: { x: number }) {
   );
 }
 
-export function RoomBackdrop({ stage, group }: { stage: number; group: boolean }) {
+export const RoomBackdrop = memo(function RoomBackdrop({ stage, group }: { stage: number; group: boolean }) {
   return (
     <>
       <defs>
@@ -73,7 +75,7 @@ export function RoomBackdrop({ stage, group }: { stage: number; group: boolean }
       <g id="gym-surface"><GymFloor bare={stage >= 1} /></g>
     </>
   );
-}
+});
 
 export function OrderStandard() {
   return (
@@ -97,15 +99,17 @@ export function OrderStandard() {
   );
 }
 
-export function RoomFront({ stage, judges, layout }: { stage: number; judges: boolean; layout: GymLayout }) {
+export const RoomFront = memo(function RoomFront({ stage, judges, layout }: { stage: number; judges: boolean; layout: GymLayout }) {
   return (
     <>
-      {!judges && <Bench x={layout.pairSpots.length > 1 ? -150 : 76} />}
-      {stage >= 1 && layout.pairSpots.map((x) => <GymTapeRing key={x} cx={x + PAIR_GAP / 2} />)}
+      <g key={`${layout.threshold}-${stage}-${judges}`} ref={cacheVector}>
+        {!judges && <Bench x={layout.pairSpots.length > 1 ? -150 : 76} />}
+        {stage >= 1 && layout.pairSpots.map((x) => <GymTapeRing key={x} cx={x + PAIR_GAP / 2} />)}
+      </g>
       {stage >= 2 && <OrderStandard />}
       {judges && layout.judgeXs[0].map((cx) => (
         <ellipse key={cx} cx={cx} cy="150" rx="16" ry="2.4" fill="#050917" opacity=".56" />
       ))}
     </>
   );
-}
+});

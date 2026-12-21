@@ -1,6 +1,10 @@
+import { memo } from "react";
+import { vectorWithDefs } from "../staticSvgCache";
 import { GenoaPromenade } from "../../harbor/GenoaDaylight";
 
-export function PortoAntico() {
+const railing = vectorWithDefs("pa-link", "pa-post");
+
+export const PortoAntico = memo(function PortoAntico() {
   return (
     <>
       <defs>
@@ -95,14 +99,16 @@ export function PortoAntico() {
         </g>
       </defs>
       <GenoaPromenade />
-      {Array.from({ length: 25 }, (_, i) => (
-        <use key={i} href="#pa-link" x={-785 + i * 110} />
-      ))}
+      <g ref={railing}>
+        {Array.from({ length: 25 }, (_, i) => (
+          <use key={i} href="#pa-link" x={-785 + i * 110} />
+        ))}
+      </g>
     </>
   );
-}
+});
 
-export function Palms() {
+export const Palms = memo(function Palms() {
   return (
     <g id="pa-front">
       <g fill="#163249">
@@ -146,4 +152,4 @@ export function Palms() {
 
     </g>
   );
-}
+});

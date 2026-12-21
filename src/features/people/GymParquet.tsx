@@ -1,3 +1,4 @@
+import { cacheVector } from "./staticSvgCache";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { GymTapeRing } from "./GymTapeRing";
 
@@ -44,17 +45,19 @@ export function GymParquet({ layout }: { layout: GymLayout }) {
       </defs>
       <g id="gym-surface">
         <rect x="-410" y="131" width="1460" height="88" fill="url(#gym-maple)" />
-        {boards.map(({ y, h, joints }, row) => (
-          <g key={row}>
-            <path d={`M-410 ${y}H1050`} stroke="#663219" opacity=".45" strokeWidth=".75" />
-            <path d={`M-410 ${y + 1}H1050`} stroke="#ffe0a2" opacity=".43" strokeWidth=".65" />
-            {joints.map((x, i) => (
-              <path key={i} d={`M${x} ${y}l${(x - 320) * .044} ${h}h${(89 + row * 6) * 1.044}l${(320 - x - 89 - row * 6) * .044} ${-h}`}
-                fill={(row * 7 + i * 5) % 4 ? "#793620" : "#ffda84"} fillOpacity={(row + i * 7) % 5 * .047}
-                stroke="#542717" strokeOpacity=".19" strokeWidth=".62" />
-            ))}
-          </g>
-        ))}
+        <g ref={cacheVector}>
+          {boards.map(({ y, h, joints }, row) => (
+            <g key={row}>
+              <path d={`M-410 ${y}H1050`} stroke="#663219" opacity=".45" strokeWidth=".75" />
+              <path d={`M-410 ${y + 1}H1050`} stroke="#ffe0a2" opacity=".43" strokeWidth=".65" />
+              {joints.map((x, i) => (
+                <path key={i} d={`M${x} ${y}l${(x - 320) * .044} ${h}h${(89 + row * 6) * 1.044}l${(320 - x - 89 - row * 6) * .044} ${-h}`}
+                  fill={(row * 7 + i * 5) % 4 ? "#793620" : "#ffda84"} fillOpacity={(row + i * 7) % 5 * .047}
+                  stroke="#542717" strokeOpacity=".19" strokeWidth=".62" />
+              ))}
+            </g>
+          ))}
+        </g>
         <rect x="-410" y="131" width="1460" height="88" fill="url(#gym-grain)" />
         {[50, 154, 258, 382, 486, 590].map((x) => (
           <g key={x}>

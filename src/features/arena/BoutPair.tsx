@@ -73,6 +73,7 @@ export function BoutPair({
   stage,
   sabers,
   techniqueNames = true,
+  demo = false,
   profiles: pair = [NOVICE, NOVICE],
   progress,
 }: {
@@ -80,6 +81,8 @@ export function BoutPair({
   stage: BoutStage;
   sabers: Record<BoutSide, string>;
   techniqueNames?: boolean;
+  /** Le dimostrazioni senza .gym-pair non usano il passo CSS ereditato dai figli. */
+  demo?: boolean;
   profiles?: PairProfiles;
   progress?: number;
 }) {
@@ -99,7 +102,7 @@ export function BoutPair({
     return (
       <g className="gym-step" data-contact={locked || undefined} data-scripted={scripted || undefined}
         data-interpolated={tournament || undefined}
-        style={{ transform: `translateX(${step}px)`, "--step": step, transition: locked || tournament ? "none" : undefined } as CSSProperties}>
+        style={{ transform: `translateX(${step}px)`, "--step": demo ? undefined : step, transition: locked || tournament ? "none" : undefined } as CSSProperties}>
         <ellipse cx={x} cy="150" rx="19" ry="2.4" fill="#060911" opacity=".52" />
         {trails?.[side] && <path d={trails[side]} fill={sabers[side]} opacity=".22" />}
         <g className={view.hit === side ? "fd-hit" : undefined}>
