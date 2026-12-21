@@ -7,16 +7,7 @@
  */
 .instructor-sector-card.is-quadrants,
 .instructor-sector-card.is-table {
-  --ring-students: #62c6f2;
-  --ring-instructor: #5fd68a;
-  --ring-technician: #b48cff;
   height: auto;
-}
-
-.instructor-sector-card.is-table {
-  --ring-students: var(--blue-600);
-  --ring-instructor: #107c10;
-  --ring-technician: #7650a8;
 }
 
 .instructor-sector-card .instructor-sector-body {
@@ -61,9 +52,9 @@
   fill: none;
 }
 
-.course-ring.is-students { stroke: var(--ring-students); }
-.course-ring.is-instructorCourse { stroke: var(--ring-instructor); }
-.course-ring.is-technicianCourse { stroke: var(--ring-technician); }
+.course-ring.is-students { stroke: var(--role-student); }
+.course-ring.is-instructorCourse { stroke: var(--role-instructor); }
+.course-ring.is-technicianCourse { stroke: var(--role-technician); }
 .course-ring-track { stroke-opacity: 0.18; }
 
 .form-cover-students {
@@ -72,7 +63,7 @@
   left: 50%;
   padding: 0 3px;
   border-radius: 4px;
-  color: var(--ring-students);
+  color: var(--role-student);
   background: var(--surface);
   font: 600 10px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -102,13 +93,13 @@
   content: "";
 }
 
-.instructor-ring-legend .is-students::before { color: var(--ring-students); }
-.instructor-ring-legend .is-instructor-course::before { color: var(--ring-instructor); }
-.instructor-ring-legend .is-technician-course::before { color: var(--ring-technician); }
+.instructor-ring-legend .is-students::before { color: var(--role-student); }
+.instructor-ring-legend .is-instructor-course::before { color: var(--role-instructor); }
+.instructor-ring-legend .is-technician-course::before { color: var(--role-technician); }
 .instructor-ring-legend-counts { padding-left: 14px; border-left: 1px solid var(--line-strong); }
 .instructor-ring-legend b { font: 600 14px/1 var(--font-display); }
-.instructor-ring-legend b.is-instructor { color: var(--onde-gold-bright, #b7791f); }
-.instructor-ring-legend b.is-technician { color: #d4aeff; }
+.instructor-ring-legend b.is-instructor { color: var(--role-instructor); }
+.instructor-ring-legend b.is-technician { color: var(--role-technician); }
 
 /* La riga degli allenamenti: Preparazione atletica | Arena Tecnica / Corso Agonisti.
    Prima dello sblocco il posto resta vuoto. */
@@ -200,7 +191,7 @@
   white-space: nowrap;
 }
 
-.instructor-agonist-course > small b { color: var(--ring-students); font-weight: 600; }
+.instructor-agonist-course > small b { color: var(--role-student); font-weight: 600; }
 
 /* Disposizione G (13/10, Andrea): la mappa a sinistra con Corso Agonisti sopra e
    Preparazione atletica sotto il primo tratto; a destra la scena della lezione e
@@ -417,8 +408,8 @@
   text-align: right;
 }
 
-.instructor-available-row.is-instructor b { color: var(--success); }
-.instructor-available-row.is-technician b { color: #d4aeff; }
+.instructor-available-row.is-instructor b { color: var(--role-instructor); }
+.instructor-available-row.is-technician b { color: var(--role-technician); }
 
 .instructor-available-go {
   display: flex;
@@ -545,9 +536,9 @@
   background: var(--tone);
 }
 
-.instructor-table-bar.is-students { --tone: var(--ring-students); }
-.instructor-table-bar.is-instructor { --tone: var(--ring-instructor); }
-.instructor-table-bar.is-technician { --tone: var(--ring-technician); }
+.instructor-table-bar.is-students { --tone: var(--role-student); }
+.instructor-table-bar.is-instructor { --tone: var(--role-instructor); }
+.instructor-table-bar.is-technician { --tone: var(--role-technician); }
 .instructor-table-bar.is-waiting > i {
   background: repeating-linear-gradient(90deg, var(--tone) 0 3px, transparent 3px 6px);
 }

@@ -715,6 +715,7 @@ export function MemberList({
               personId={collaborator?.id ?? contact.id}
               displayName={`${contact.firstName} ${contact.lastName}`}
               student={memberStudent}
+              course={memberStudent.training ?? collaborator?.instructorCourse ?? collaborator?.technicianCourse}
               state={stateOverride}
               collaboratorsById={collaboratorsById}
               onStartTraining={onStartTraining}

@@ -1,4 +1,3 @@
-import { ProgressBar } from "../../components/common/ProgressBar";
 import { getAgonistCourseLogo, getFormLogo } from "../../content/formLogos";
 import { getTrainingCourseTitle, isAgonistCourse } from "../../content/forms";
 import { GAME_CONFIG } from "../../game/config";
@@ -40,6 +39,7 @@ export function TrainingProgress({
   const course = training.refresher ? "Corso di aggiornamento"
     : phase === "instructor" ? "Corso Istruttori"
     : phase === "technician" ? "Corso Tecnico SIS"
+    : phase === "athlete" ? "Corso Allievi"
     : undefined;
   const instructor = instructorId && collaboratorsById.get(instructorId);
   const technician = technicianId && collaboratorsById.get(technicianId);
@@ -52,7 +52,25 @@ export function TrainingProgress({
   return (
     <div className={`training-progress${variantClass} is-${phase}`}>
       <span className="training-progress-heading">
-        {logo && <img src={logo.assetPath} alt="" />}
+        <span className="training-medal">
+          {!waiting && (
+            <svg
+              viewBox="0 0 36 36"
+              role="progressbar"
+              aria-label={`Formazione di ${displayName}`}
+              aria-valuenow={Math.round(progress)}
+            >
+              <circle className="training-medal-track" cx="18" cy="18" r="16.5" />
+              {progress > 0 && (
+                <g transform="rotate(-90 18 18)">
+                  <circle cx="18" cy="18" r="16.5" pathLength="100" strokeDasharray={`${progress} 100`} strokeLinecap="round" />
+                  <circle cx="34.5" cy="18" r="0.8" fill="white" stroke="none" transform={`rotate(${progress * 3.6} 18 18)`} />
+                </g>
+              )}
+            </svg>
+          )}
+          {logo && <img src={logo.assetPath} alt="" />}
+        </span>
         <span className="training-progress-name">
           {!hidden && course && <span>{course}</span>}
           <strong>{title}</strong>
@@ -63,19 +81,8 @@ export function TrainingProgress({
           </strong>
         )}
       </span>
-      {waiting ? (
-        <strong className="training-progress-wait">In attesa di spade</strong>
-      ) : (
-        <span className="training-progress-meter">
-          <ProgressBar
-            className="training-progress-bar"
-            label={`Formazione di ${displayName}`}
-            value={progress}
-            durationMs={training.completesAt - training.startedAt}
-          />
-        </span>
-      )}
-      {!hidden && details && <span>{details}</span>}
+      {waiting && <strong className="training-progress-wait">In attesa di spade</strong>}
+      {!hidden && details && <span className="training-progress-details">{details}</span>}
     </div>
   );
 }

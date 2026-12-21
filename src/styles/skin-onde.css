@@ -61,6 +61,9 @@
   --line-strong: rgb(230 244 241 / 26%);
 
   --success: #7fdcae;
+  --role-student: #72cefc;
+  --role-instructor: #70de72;
+  --role-technician: #d4bfff;
   --warning: #f3a36f;
   --equipment-load: var(--onde-gold-bright);
   --equipment-broken: #ffa39a;
@@ -449,40 +452,12 @@
 /* ---- Progress and status surfaces the dark theme hard-codes ---------- */
 
 :root[data-theme="dark"] .trial-progress,
-:root[data-theme="dark"] .mastery-track,
-:root[data-theme="dark"] .training-progress-bar {
+:root[data-theme="dark"] .mastery-track {
   background: var(--onde-groove);
 }
 
-:root[data-theme="dark"] .training-progress.is-technician {
-  --training-accent: #d4bfff;
-}
-
-:root[data-theme="dark"] .training-progress-percent { font-size: 20px; }
-
-/* La piccola elsa resta fissa. Solo la lama misura il progresso del corso. */
-:root[data-theme="dark"] .training-progress-meter::before {
-  content: "";
-  width: 32px;
-  height: 12px;
-  clip-path: polygon(0 17%, 68% 17%, 68% 7%, 78% 7%, 78% 17%, 90% 25%, 97% 0, 100% 0,
-    100% 100%, 97% 100%, 90% 75%, 78% 83%, 78% 93%, 68% 93%, 68% 83%, 0 83%);
-  background:
-    linear-gradient(90deg, transparent 68%, currentColor 68% 78%, transparent 78%),
-    repeating-linear-gradient(90deg, #0005 0 1px, transparent 1px 4px) 3px center / 20px 100% no-repeat,
-    linear-gradient(#495964, #1d2730 52%, #0c151d) 3px center / 22px 100% no-repeat,
-    linear-gradient(#e3e9ee, #7d8b97 48%, #26313b);
-}
-
-:root[data-theme="dark"] .training-progress-bar {
-  height: 6px;
-  border-radius: 0 4px 4px 0;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-:root[data-theme="dark"] .training-progress-bar:not(.is-indeterminate) > span {
-  background: linear-gradient(currentColor, white 50%, currentColor);
-  box-shadow: 0 0 5px currentColor;
+:root[data-theme="dark"] .training-medal-track {
+  stroke: #245773;
 }
 
 :root[data-theme="dark"] .appointment-enrolled,
@@ -1202,7 +1177,6 @@
 :root[data-theme="dark"] .technician-course-control,
 :root[data-theme="dark"] .technician-course-reservation {
   --sis-accent: #6a5396;
-  --sis-ink: #d4bfff;
   --sis-line: color-mix(in srgb, #b39ddb 45%, var(--surface));
   --sis-divider: color-mix(in srgb, #b39ddb 24%, var(--surface));
   --sis-surface: color-mix(in srgb, #b39ddb 14%, var(--surface));

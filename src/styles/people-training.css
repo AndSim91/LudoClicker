@@ -21,8 +21,12 @@
 }
 
 .training-progress {
-  --training-accent: var(--accent-ink);
+  --training-accent: var(--role-student);
+  --medal-size: 36px;
+  --medal-gap: 7px;
   min-width: 0;
+  max-width: 170px;
+  gap: 2px;
   color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.2;
@@ -30,71 +34,78 @@
   overflow-wrap: anywhere;
 }
 
-.training-progress.is-instructor { --training-accent: var(--success); }
-.training-progress.is-technician { --training-accent: #5f3b8f; }
+.training-progress.is-instructor { --training-accent: var(--role-instructor); }
+.training-progress.is-technician { --training-accent: var(--role-technician); }
 
 .training-progress-heading {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--medal-gap);
 }
 
-.training-progress-heading img {
+.training-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: var(--medal-size);
+  height: var(--medal-size);
+}
+
+.training-medal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--training-accent);
+  stroke-width: 3;
+}
+
+.training-medal-track { stroke: var(--line-strong); }
+
+.training-medal img {
+  width: 75%;
+  height: 75%;
+  object-fit: cover;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 .training-progress-name {
   display: grid;
   min-width: 0;
-  gap: 1px;
-  font-family: var(--font-display, inherit);
+  gap: 2px;
+  font-weight: 400;
+  text-align: left;
 }
 
 .training-progress-name strong {
   color: var(--ink);
-  font-size: 15px;
-  line-height: 1.1;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .training-progress-percent {
-  /* Lo spazio per 100% resta disponibile anche quando il corso è appena iniziato. */
   flex: none;
-  min-width: calc(3ch + 0.7em);
   margin-left: auto;
   color: var(--training-accent);
-  font-family: var(--font-display, inherit);
-  font-size: 16px;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 
-.training-progress-percent > span { font-size: 0.72em; }
+.training-progress-percent > span { font-size: 12px; }
 .training-progress-wait { color: var(--warning); }
 
-.training-progress-meter {
-  display: flex;
-  align-items: center;
-  color: var(--training-accent);
+.training-progress-details {
+  padding-left: calc(var(--medal-size) + var(--medal-gap));
 }
 
-.training-progress-bar {
-  flex: 1;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--line);
-}
-
-.training-progress-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: currentColor;
+@media (min-width: 1441px) and (max-width: 1620px) {
+  .collaborator-assignment .training-progress-name { font-family: var(--font-display, inherit); }
 }
 
 .training-control {
@@ -396,8 +407,8 @@
 .technician-course-control,
 .technician-course-reservation {
   /* Glicine del Corso Tecnici; Onde li ridefinisce in skin-onde.css. */
-  --sis-accent: #7650a8;
-  --sis-ink: #5f3b8f;
+  --sis-accent: var(--role-technician);
+  --sis-ink: var(--role-technician);
   --sis-line: #c9b8e8;
   --sis-divider: #decff3;
   --sis-surface: #faf7ff;
@@ -652,7 +663,7 @@
 }
 
 .instructor-student-progress {
-  color: var(--blue-700);
+  color: var(--role-student);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -662,13 +673,13 @@
   height: 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: #d9e7f4;
+  background: color-mix(in srgb, var(--role-student) 20%, var(--surface));
 }
 
 .instructor-student > [role="progressbar"] > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--blue-600);
+  background: var(--role-student);
 }
 

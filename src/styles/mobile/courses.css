@@ -35,10 +35,8 @@
 }
 .phone-courses .instructor-auto-teaching-toggle strong { font-size: 15px; font-weight: 500; }
 
-.course-planner { --course-accent: #147247; color: var(--ink); }
-.course-planner.is-technician { --course-accent: #7342b2; }
-:root[data-theme="dark"] .course-planner { --course-accent: #75e4c2; }
-:root[data-theme="dark"] .course-planner.is-technician { --course-accent: #ceafff; }
+.course-planner { --course-accent: var(--role-instructor); color: var(--ink); }
+.course-planner.is-technician { --course-accent: var(--role-technician); }
 .course-planner > h3, .course-planner > p { margin: 0; padding: 10px 12px; font-size: 15px; }
 .course-planner > h3 { color: var(--course-accent); }
 .course-switch { display: grid; grid-template-columns: 1fr 1fr; }

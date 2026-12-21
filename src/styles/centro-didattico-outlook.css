@@ -2,8 +2,7 @@
  * Centro didattico e schede dei settori in Modalità Outlook (Andrea, 06/10):
  * copertura come etichette con la sigla della Forma (concept F2), loghi delle
  * Forme in grigio con un puntino al posto della corona, intestazioni delle
- * schede con l'icona semplice, ufficio formazione e pannello Istruttori senza
- * verde né viola (il viola resta nell'etichetta SIS), scheda alta quanto il
+ * schede con l'icona semplice, colori dei ruoli su fondo neutro, scheda alta quanto il
  * contenuto. Onde non passa di qui.
  */
 
@@ -66,7 +65,7 @@
   height: 7px;
   border-radius: 50%;
   color: transparent;
-  background: var(--blue-600);
+  background: var(--role-instructor);
   box-shadow: 0 0 0 1.5px var(--surface);
   font-size: 0;
   text-shadow: none;
@@ -76,13 +75,13 @@
 /* Tecnico: anello invece del puntino pieno. */
 :root[data-theme="light"] .form-logo-mark > .form-instructor-crown.is-technician {
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--blue-600), 0 0 0 1.5px var(--surface);
+  box-shadow: inset 0 0 0 2px var(--role-technician), 0 0 0 1.5px var(--surface);
 }
 
 /* C1 (10/10): Istruttore e-Learning, pallino a metà tra pieno e anello. */
 :root[data-theme="light"] .form-logo-mark > .form-instructor-crown.is-elearning {
-  background: linear-gradient(90deg, var(--blue-600) 50%, var(--surface) 50%);
-  box-shadow: inset 0 0 0 1.5px var(--blue-600), 0 0 0 1.5px var(--surface);
+  background: linear-gradient(90deg, var(--role-instructor) 50%, var(--surface) 50%);
+  box-shadow: inset 0 0 0 1.5px var(--role-instructor), 0 0 0 1.5px var(--surface);
 }
 
 :root[data-theme="light"] .form-logo-mark > .form-instructor-crown.is-elearning::after {
@@ -91,7 +90,6 @@
 
 :root[data-theme="light"] .form-logo-item.is-next-instructor .form-logo-mark img,
 :root[data-theme="light"] .form-logo-item.is-next-technician .form-logo-mark img {
-  --next-ring: var(--blue-600);
   animation: none;
 }
 
@@ -103,7 +101,6 @@
 
 :root[data-theme="light"] .instructor-quick-training button,
 :root[data-theme="light"] .instructor-quick-training button.is-technician {
-  --quick-accent: var(--blue-600);
   width: 100%;
   flex: none;
   padding: 7px 10px;
@@ -131,8 +128,8 @@
   font-weight: 600;
 }
 
-:root[data-theme="light"] .instructor-quick-main svg {
-  color: var(--accent-ink);
+:root[data-theme="light"] .instructor-quick-training button:not(:disabled) .instructor-quick-main svg {
+  color: var(--quick-accent);
 }
 
 :root[data-theme="light"] .instructor-quick-item {
@@ -171,7 +168,6 @@
 }
 
 :root[data-theme="light"] .instructor-available-row b {
-  color: var(--ink);
   font-size: 18px;
 }
 
@@ -181,11 +177,9 @@
   background: var(--surface-muted);
 }
 
-/* ---------- SIS: il viola resta solo nell'etichetta ---------- */
+/* ---------- SIS ---------- */
 :root[data-theme="light"] .technician-course-control,
 :root[data-theme="light"] .technician-course-reservation {
-  --sis-accent: #5f3b8f;
-  --sis-ink: var(--ink);
   --sis-line: var(--line-strong);
   --sis-divider: var(--line);
   --sis-surface: var(--surface);
@@ -202,7 +196,7 @@
   min-height: 0;
   padding: 1px 5px;
   border-radius: 3px;
-  color: #5f3b8f;
+  color: var(--role-technician);
   background: #efe9f7;
   font-size: 10px;
   font-weight: 700;

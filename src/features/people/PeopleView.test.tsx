@@ -1207,6 +1207,45 @@ describe("PeopleView", () => {
     expect(within(reservationCard).getByText(/Prenotato .* Luglio, anno 1/)).toBeVisible();
   });
 
+  it("shows a running SIS course in the technician tab and the member's next step", () => {
+    const initial = createInitialState(1_000);
+    const member = { ...initial.contacts[0], status: "enrolled" as const };
+    const teacher: Collaborator = {
+      id: "instructor-sis",
+      contactId: member.id,
+      displayName: `${member.firstName} ${member.lastName}`,
+      joinedAt: 1_000,
+      forms: ["form-1"],
+      instructorForms: ["form-1"],
+      assignment: "instructor",
+      rarity: member.rarity,
+      technicianCourse: { formId: "form-1", trainingPhase: "technician", startedAt: 1_000, completesAt: 21_000 },
+    };
+    render(
+      <GameTimeProvider getNow={() => 6_000} isPaused>
+        <PeopleView
+          state={{
+            ...initial,
+            contacts: [member],
+            collaborators: [teacher],
+            school: { ...initial.school, activeMembers: 1 },
+            unlocks: { ...initial.unlocks, collaborators: true, forms: true },
+            upgrades: { ...initial.upgrades, "sis-accreditation": 1 },
+          }}
+          onAssign={vi.fn()}
+          onStartTraining={vi.fn()}
+        />
+      </GameTimeProvider>,
+    );
+    expect(screen.getByRole("tab", { name: "Tecnici SIS" })).toHaveAttribute("aria-selected", "true");
+    for (const list of ["Collaboratori delle Onde", "Iscritti"]) {
+      const region = within(screen.getByRole("region", { name: list }));
+      expect(region.getByText("Corso Tecnico SIS")).toBeVisible();
+      expect(region.getByRole("progressbar", { name: `Formazione di ${teacher.displayName}` }))
+        .toHaveAttribute("aria-valuenow", "25");
+    }
+  });
+
   it("separates Instructor and Technician training after the SIS unlock", () => {
     const initial = createInitialState(1_000);
     const instructor: Collaborator = {

@@ -155,7 +155,7 @@
   top: -7px;
   right: -6px;
   z-index: 1;
-  color: #d99721;
+  color: var(--role-instructor);
   font-size: 13px;
   line-height: 1;
   text-shadow:
@@ -244,7 +244,7 @@
 }
 
 .form-logo-mark > .form-instructor-crown.is-technician {
-  color: #a78bfa;
+  color: var(--role-technician);
 }
 
 /* T5 in Onde: accanto alla corona, il Wi-Fi dell'e-Learning. */
@@ -254,7 +254,6 @@
   left: 9px;
   width: 9px;
   height: 7px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Cg fill='none' stroke='%23f0b85a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M2 5.5a10 10 0 0 1 14 0'/%3E%3Cpath d='M5 8.6a6 6 0 0 1 8 0'/%3E%3C/g%3E%3Ccircle cx='9' cy='12' r='1.8' fill='%23f0b85a'/%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 0 1px var(--surface));
   transform: rotate(-12deg);
   content: "";
@@ -264,8 +263,13 @@
   display: block;
 }
 
+.instructor-compact-activity:not(.is-athletic-preparation, .is-waiting) {
+  --activity-color: var(--role-student);
+  --activity-track: color-mix(in srgb, var(--role-student) 20%, var(--surface));
+}
+
 .collaborator-activity-progress > strong {
-  color: var(--blue-700);
+  color: var(--activity-color, var(--blue-700));
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -275,14 +279,14 @@
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: #d9e7f4;
+  background: var(--activity-track, #d9e7f4);
 }
 
 .collaborator-progress-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--blue-600);
+  background: var(--activity-color, var(--blue-600));
 }
 
 .collaborator-official-stats {
@@ -909,7 +913,7 @@
 }
 
 .course-tab {
-  --course: #3fbf7f;
+  --course: var(--role-instructor);
   min-height: 30px;
   padding: 4px 8px;
   border: 0;
@@ -920,7 +924,7 @@
   white-space: nowrap;
 }
 
-.course-tab.is-technician { --course: #a78bfa; }
+.course-tab.is-technician { --course: var(--role-technician); }
 
 .course-tab > i {
   display: inline-block;

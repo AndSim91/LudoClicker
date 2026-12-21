@@ -255,8 +255,8 @@
 }
 
 .instructor-activity-lane {
-  --instructor-lane-accent: var(--accent-ink);
-  --instructor-lane-tint: var(--blue-050);
+  --instructor-lane-accent: var(--role-student);
+  --instructor-lane-tint: color-mix(in srgb, var(--instructor-lane-accent) 10%, var(--surface));
   display: grid;
   min-width: 0;
   min-height: 64px;
@@ -269,13 +269,11 @@
 }
 
 .instructor-activity-lane.is-instructor {
-  --instructor-lane-accent: #2f8a57;
-  --instructor-lane-tint: color-mix(in srgb, #2f8a57 10%, var(--surface));
+  --instructor-lane-accent: var(--role-instructor);
 }
 
 .instructor-activity-lane.is-technician {
-  --instructor-lane-accent: #8b5cf6;
-  --instructor-lane-tint: color-mix(in srgb, #8b5cf6 10%, var(--surface));
+  --instructor-lane-accent: var(--role-technician);
 }
 
 .instructor-activity-lane > h4 {
@@ -329,7 +327,7 @@
 .aggregated-teaching-bar.is-compact > span {
   display: block;
   height: 100%;
-  background: var(--blue-600);
+  background: var(--role-student);
 }
 
 .aggregated-teaching-bar.is-compact.is-waiting {
@@ -485,7 +483,7 @@
 .aggregated-teaching-segment > span {
   display: block;
   height: 100%;
-  background: var(--blue-600);
+  background: var(--role-student);
 }
 
 .aggregated-teaching-segment.is-waiting {
@@ -498,22 +496,22 @@
 
 .aggregated-teaching-groups.is-internal-instructor .aggregated-teaching-bar,
 .aggregated-teaching-groups.is-internal-instructor .aggregated-teaching-segment {
-  background: color-mix(in srgb, #2f8a57 18%, var(--surface));
+  background: color-mix(in srgb, var(--role-instructor) 18%, var(--surface));
 }
 
 .aggregated-teaching-groups.is-internal-instructor .aggregated-teaching-bar.is-compact > span,
 .aggregated-teaching-groups.is-internal-instructor .aggregated-teaching-segment > span {
-  background: #2f8a57;
+  background: var(--role-instructor);
 }
 
 .aggregated-teaching-groups.is-technician .aggregated-teaching-bar,
 .aggregated-teaching-groups.is-technician .aggregated-teaching-segment {
-  background: color-mix(in srgb, #8b5cf6 18%, var(--surface));
+  background: color-mix(in srgb, var(--role-technician) 18%, var(--surface));
 }
 
 .aggregated-teaching-groups.is-technician .aggregated-teaching-bar.is-compact > span,
 .aggregated-teaching-groups.is-technician .aggregated-teaching-segment > span {
-  background: #8b5cf6;
+  background: var(--role-technician);
 }
 
 .athletic-preparation-course {
@@ -660,7 +658,7 @@
 
 /* «Max» dentro ogni pulsante, a destra (Andrea, 14/10): piccolo, con i colori del suo pulsante. */
 .instructor-quick-item {
-  --quick-accent: #2f8a57;
+  --quick-accent: var(--role-instructor);
   position: relative;
   display: flex;
   min-width: 0;
@@ -668,7 +666,7 @@
 }
 
 .instructor-quick-item.is-technician {
-  --quick-accent: #8b5cf6;
+  --quick-accent: var(--role-technician);
 }
 
 .instructor-quick-training .instructor-quick-item > button:first-child {
@@ -748,7 +746,7 @@
 }
 
 .instructor-quick-training button {
-  --quick-accent: #2f8a57;
+  --quick-accent: var(--role-instructor);
   display: flex;
   min-width: 0;
   flex: 1 1 190px;
@@ -764,7 +762,7 @@
 }
 
 .instructor-quick-training button.is-technician {
-  --quick-accent: #8b5cf6;
+  --quick-accent: var(--role-technician);
   --sis-accent: #6a5396;
 }
 
@@ -825,11 +823,11 @@
 }
 
 .form-logo-count .is-instructor {
-  color: color-mix(in srgb, #2f8a57 65%, var(--ink));
+  color: var(--role-instructor);
 }
 
 .form-logo-count .is-technician {
-  color: color-mix(in srgb, #8b5cf6 65%, var(--ink));
+  color: var(--role-technician);
 }
 
 .form-logo-count .is-technician.is-zero {
@@ -843,8 +841,8 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--next-ring) 35%, transparent);
 }
 
-.form-logo-item.is-next-instructor { --next-ring: #2f8a57; }
-.form-logo-item.is-next-technician { --next-ring: #8b5cf6; }
+.form-logo-item.is-next-instructor { --next-ring: var(--role-instructor); }
+.form-logo-item.is-next-technician { --next-ring: var(--role-technician); }
 
 @media (prefers-reduced-motion: no-preference) {
   .form-logo-item.is-next-instructor .form-logo-mark img,
@@ -1738,8 +1736,8 @@
 .sector-roster-mastery .progress-bar { width: 100%; margin-top: 2px; }
 
 .sector-roster-training {
-  --training-lane-accent: var(--accent-ink);
-  --training-lane-tint: var(--blue-050);
+  --training-lane-accent: var(--role-student);
+  --training-lane-tint: color-mix(in srgb, var(--training-lane-accent) 10%, var(--surface));
   display: flex;
   align-self: stretch;
   align-items: center;
@@ -1748,13 +1746,11 @@
 }
 
 .sector-roster-training.is-instructor-training {
-  --training-lane-accent: #2f8a57;
-  --training-lane-tint: color-mix(in srgb, #2f8a57 10%, var(--surface));
+  --training-lane-accent: var(--role-instructor);
 }
 
 .sector-roster-training.is-technician-training {
-  --training-lane-accent: #8b5cf6;
-  --training-lane-tint: color-mix(in srgb, #8b5cf6 10%, var(--surface));
+  --training-lane-accent: var(--role-technician);
 }
 
 .sector-roster-training > * {

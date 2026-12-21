@@ -1647,6 +1647,17 @@ ma sufficiente a impedire un blocco totale nelle fasi avanzate.
 
 ### 9.6 Percorso delle Forme
 
+I colori della formazione sono **azzurro per gli Allievi**, **verde acceso per
+gli Istruttori** e **glicine per i Tecnici**. In Modalità Onde le tinte sono
+rispettivamente `#72CEFC`, `#70DE72` e `#D4BFFF`. In Outlook si scuriscono
+per restare leggibili sul bianco. Il colore segue la fase del corso anche
+quando un Allievo passa alla formazione da Istruttore.
+
+Negli Iscritti e nei Collaboratori un anello di 36 px attorno al simbolo della
+Forma mostra il progresso del corso personale. Accanto compaiono corso e Forma
+a 12 px e percentuale a 13 px. In attesa delle spade compare il motivo
+dell’attesa senza percentuale. La barra in Attività riguarda l’allievo seguito.
+
 Le Forme non simulano il combattimento: rappresentano formazione e
 moltiplicatori del collaboratore. Il percorso è:
 
@@ -2060,7 +2071,7 @@ Regole:
   è normale a tutti gli effetti. Anche diventare Tecnico della Forma toglie il
   malus dell'e-Learning;
 - **segno in interfaccia** (10/10): in Modalità Onde la Forma abilitata con
-  l'e-Learning tiene la tacca d'oro e aggiunge sull'angolo del logo il simbolo
+  l'e-Learning tiene la tacca verde e aggiunge sull'angolo del logo il simbolo
   del Wi-Fi con due tacche su tre (concept T5); in Outlook il pallino diventa a
   metà tra il pieno dell'Istruttore e l'anello del Tecnico (C1). Tooltip:
   «Attestato da istruttore (e-Learning) · in attesa di un Tecnico». La
@@ -2093,30 +2104,30 @@ Regole:
   la barra di avanzamento resta al suo punto e cambia solo il passo;
 - la durata del Corso Tecnico e del Corso Istruttori interno viene divisa per la
   produttività da Istruttore del partecipante;
-- sulla singola Forma la corona dorata identifica l'attestato da Istruttore; la
+- sulla singola Forma la corona verde identifica l'attestato da Istruttore. La
   qualifica da Tecnico la sostituisce con una corona glicine. In Modalità Onde
   (06/10, concept B2) la mappa delle Forme non ha corone: la Forma che la
-  persona sa insegnare ha una tacca sotto, oro per l'attestato da Istruttore e
-  lilla per la qualifica da Tecnico. La mappa con le tacche vale per iscritti,
+  persona sa insegnare ha una tacca sotto, verde per l'attestato da Istruttore e
+  glicine per la qualifica da Tecnico. La mappa con le tacche vale per iscritti,
   lista dei Collaboratori (sotto nome ed email, concept A1) e righe dei settori
   del Consiglio delle Onde (`StaffForms` in `FormPathMap.tsx`); Outlook tiene i
   loghi. In Onde anche la **Copertura didattica** è la mappa (concept C5,
-  06/10): a sinistra di ogni logo una colonna con il numero di Istruttori (oro)
-  e, sotto, di Tecnici (lilla); chi sta studiando (Corso Istruttori in corso,
+  06/10) con il numero di Istruttori in verde e di Tecnici in glicine.
+  Chi sta studiando (Corso Istruttori in corso,
   Corso Tecnici in corso o prenotato alla SIS) si aggiunge come «+1» in chiaro.
   Una Forma con solo chi studia resta in ombra con il bordo tratteggiato e conta
   nel «+N in arrivo» sotto il totale (`FormCoverageMap`,
   `getFormCoverageCounts`). Attorno a ogni logo, i **quadranti** dei corsi che
   si stanno tenendo su quella Forma (concept K2, Tavola 11 del 06/10): archi di
   270° aperti in basso, dall'interno azzurro (Allievi), verde (Corso
-  Istruttori), viola (Corso Tecnici); un arco si riempie con l'avanzamento
+  Istruttori), glicine (Corso Tecnici). Un arco si riempie con l'avanzamento
   medio dei corsi in atto, è tratteggiato se nessuno è partito (in attesa di
   spade, o Corso Tecnici prenotato alla SIS) e gli archi presenti si stringono
   verso il logo. Nel varco in basso il numero di allievi (`formActivity.ts`,
   `CourseRings.tsx`);
 - nella schermata aggregata, **Forme insegnabili** usa la corona glicine quando
   è presente almeno un Tecnico compatibile e mostra i Corsi Istruttori interni
-  attivi con logo della Forma, corona dorata e barra di avanzamento. Non viene
+  attivi con logo della Forma, corona verde e barra di avanzamento. Non viene
   mostrato alcun candidato successivo.
 
 ### 9.8 Abbandono degli iscritti ignorati
@@ -2611,7 +2622,7 @@ spade in abbondanza, così mostra Forma e costo anche quando mancano; se i fondi
 non bastano il pulsante è spento con «Servono …», se nessuno può aprire una
 Forma con «Nessuno può aprire una Forma nuova». Sempre nella Copertura
 didattica, anche senza il potenziamento, sotto ogni Forma ci sono gli Istruttori
-(verde) e, con la SIS, i Tecnici (viola; lo 0 in arancio), contando anche chi ha
+(verde) e, con la SIS, i Tecnici (glicine, con lo 0 in arancio), contando anche chi ha
 il corso di quella Forma in corso o il Corso Tecnici SIS prenotato
 (`countTeacherCoverage`, lo stesso conto con cui l'Ufficio sceglie la Forma). Con
 l'Ufficio le Forme che i pulsanti sceglierebbero hanno un anello che pulsa.
@@ -2829,11 +2840,11 @@ Allievi, Corso Istruttori e Corso Tecnici (tratteggiate in attesa o
 prenotate); in cima le righe con un corso, sotto le altre in grigio. A destra
 Riepilogo (Forme insegnabili, allievi in corso, staff in formazione,
 Preparazione atletica) e Ufficio formazione; i loghi delle Forme, ovunque compaiano,
-sono in scala di grigi e al posto della corona hanno un puntino blu (Istruttore)
-o un anello blu (Tecnico); le schede dei settori hanno l'icona semplice
-nell'intestazione; le barre dei corsi sono da 4 px, blu su grigio; l'Ufficio
-formazione è fatto di due righe bianche uguali e il viola della SIS resta solo
-nell'etichetta «SIS»; nel pannello Istruttori le colonne di formazione non hanno
+sono in scala di grigi e al posto della corona hanno un puntino verde (Istruttore)
+o un anello glicine (Tecnico). Le schede dei settori hanno l'icona semplice
+nell'intestazione. Le barre dei corsi sono da 4 px nel colore del ruolo su grigio.
+L'Ufficio formazione ha due righe bianche con i colori dei rispettivi corsi.
+Nel pannello Istruttori le colonne di formazione non hanno
 fondi colorati e «Prenota SIS» è un pulsante bianco.
 
 **Scheda Istruttori, regola per entrambe le modalità (06/10): altezza fissa**,
@@ -2889,7 +2900,7 @@ lunga al centro e i movimenti Otto, Mulino e Spazzata e cavatappi scelti a
 caso a ogni giro. L'Istruttore indossa un kimono nero con il collo incrociato
 a V e le maniche larghe fino al gomito. La sottotunica si vede al collo e ai
 lati del pannello nero che scende davanti. È verde per l'Istruttore e diventa
-lilla quando la scuola ha almeno un Tecnico. La cintura marrone ha un capo
+glicine quando la scuola ha almeno un Tecnico. La cintura marrone ha un capo
 pendente e una piccola treccia, segno dell'Istruttore. Completano la divisa
 i guanti neri, i pantaloni neri a gamba larga e le suole bianche. Il logo
 LudoSport bianco compare sulla manica e sotto il ginocchio della gamba avanti,

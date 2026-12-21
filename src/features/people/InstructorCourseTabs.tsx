@@ -2,7 +2,7 @@ import { useState } from "react";
 import { isSISTechnicianCourseUnlocked } from "../../content/upgrades";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type { Collaborator, FormId, GameState } from "../../game/types";
-import { InstructorCompactTraining, TechnicianCourseControl } from "./TrainingControl";
+import { InstructorCompactTraining, InstructorTechnicianTraining } from "./TrainingControl";
 
 type CourseTab = "instructor" | "technician";
 
@@ -60,7 +60,7 @@ export function InstructorCourseTabs({
       </div>
       <div className={`course-tabs-panel is-${tab}`} role="tabpanel">
         {tab === "instructor"
-          ? studyingTechnician
+          ? studyingTechnician && !collaborator.instructorCourse && !collaborator.training
             ? (
               <div className="training-locked training-compact">
                 <span>Formazione Istruttore</span>
@@ -68,19 +68,15 @@ export function InstructorCourseTabs({
               </div>
             )
             : instructorTraining
-          : studyingTechnician
-            // The training in progress is the Corso Tecnico: its bar lives here.
-            ? instructorTraining
-            : (
-              <TechnicianCourseControl
-                collaborator={collaborator}
-                state={stateOverride}
-                onBookTechnicianCourse={onBookTechnicianCourse}
-                variant="compact"
-                presentation="inline"
-                showUnavailableState
-              />
-            )}
+          : (
+            <InstructorTechnicianTraining
+              collaborator={collaborator}
+              state={stateOverride}
+              onStartTraining={onStartTraining}
+              onBookTechnicianCourse={onBookTechnicianCourse}
+              collaboratorsById={collaboratorsById}
+            />
+          )}
       </div>
     </div>
   );

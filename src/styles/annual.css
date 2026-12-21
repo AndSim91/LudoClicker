@@ -19,8 +19,6 @@
   --ap-gold-soft: rgb(240 184 90 / 16%);
   --ap-good: #6fe0b0;
   --ap-bad: #ff8a78;
-  --ap-ist: #2f8a57;
-  --ap-tec: #8b5cf6;
   --ap-button: #111a24;
   position: fixed;
   inset: 0;
@@ -178,8 +176,8 @@
 @media (max-width: 520px) { .annual-courses { grid-template-columns: 1fr; } }
 
 /* Pulsante del corso: Q1 con le sagome di Q3. Tutta la scheda iscrive un candidato. */
-.annual-course { --qa: var(--ap-ist); display: grid; gap: 4px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--qa) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--qa) 10%, var(--ap-button)); color: color-mix(in srgb, var(--qa) 60%, var(--ap-cream)); }
-.annual-course.is-technician { --qa: var(--ap-tec); }
+.annual-course { --qa: var(--role-instructor); display: grid; gap: 4px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--qa) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--qa) 10%, var(--ap-button)); color: color-mix(in srgb, var(--qa) 60%, var(--ap-cream)); }
+.annual-course.is-technician { --qa: var(--role-technician); }
 .annual-course.can-add { cursor: pointer; }
 .annual-course.can-add:hover { background: color-mix(in srgb, var(--qa) 18%, var(--ap-button)); }
 .annual-course.can-add:focus-visible { outline: 2px solid var(--ap-teal); outline-offset: 2px; }
@@ -200,8 +198,7 @@
 .annual-seat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .annual-seat svg:first-child { fill: rgb(255 255 255 / 14%); }
 :root[data-theme="light"] .annual-seat svg:first-child { fill: #d2d0ce; }
-.annual-seat svg:last-child { fill: #3fbf7f; clip-path: inset(calc(100% - var(--fill)) 0 0 0); }
-.annual-course.is-technician .annual-seat svg:last-child { fill: #a98bff; }
+.annual-seat svg:last-child { fill: var(--qa); clip-path: inset(calc(100% - var(--fill)) 0 0 0); }
 .annual-course-minus, .annual-course-all { height: 24px; border: 1px solid color-mix(in srgb, var(--qa) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--qa) 18%, var(--ap-button)); color: var(--ap-cream); font: 600 13px var(--font-body, inherit); cursor: pointer; }
 .annual-course-minus { width: 26px; }
 .annual-course-all { padding: 0 8px; font-size: 11px; }

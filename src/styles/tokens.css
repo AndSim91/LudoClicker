@@ -20,6 +20,9 @@
   /* Blue used as text or accent line; skins may split it from the button fill. */
   --accent-ink: var(--blue-600);
   --success: #107c10;
+  --role-student: #0f6cbd;
+  --role-instructor: #107c10;
+  --role-technician: #7045a0;
   --warning: #c43e1c;
   --equipment-load: #c99324;
   --equipment-broken: #b42318;

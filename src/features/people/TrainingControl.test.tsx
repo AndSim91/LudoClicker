@@ -45,14 +45,27 @@ describe("TrainingControl active course", () => {
     );
   }
 
-  it("shows the emblem and the same progress on the blade and counter", () => {
+  it("shows the emblem and the same progress on the ring and counter", () => {
     const { container } = render(courseView());
     expect(screen.getByText("Corso Istruttori")).toBeVisible();
     expect(screen.getByText("Forma 1")).toBeVisible();
     expect(container.querySelector("img")).toHaveAttribute("src", "/form-assets/logos/form-1.png");
     expect(container).toHaveTextContent("24%");
-    expect(screen.getByRole("progressbar", { name: "Formazione di Giulia" }))
-      .toHaveAttribute("aria-valuenow", "24");
+    const ring = screen.getByRole("progressbar", { name: "Formazione di Giulia" });
+    expect(ring).toHaveAttribute("aria-valuenow", "24");
+    expect(ring.querySelector("circle[pathLength]")).toHaveAttribute("stroke-dasharray", "24 100");
+  });
+
+  it("uses the current phase of a combined course and distinguishes the technical qualification", () => {
+    const combined = { trainingTrack: "combined-instructor" } as const;
+    const { container, rerender } = render(courseView({ ...combined, trainingPhase: "athlete" }));
+    expect(container.querySelector(".training-progress.is-athlete")).toHaveTextContent("Corso Allievi");
+    expect(screen.getByText("attestato incluso")).toBeVisible();
+    rerender(courseView({ ...combined, trainingPhase: "instructor" }));
+    expect(container.querySelector(".training-progress.is-instructor")).toHaveTextContent("Corso Istruttori");
+    expect(screen.queryByText("attestato incluso")).toBeNull();
+    rerender(courseView({ trainingPhase: "technician" }));
+    expect(container.querySelector(".training-progress.is-technician")).toHaveTextContent("Corso Tecnico SIS");
   });
 
   it("shows the missing equipment instead of a misleading zero or moving bar", () => {

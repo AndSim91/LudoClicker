@@ -149,7 +149,7 @@ const MEDAL_RADII = [16, 19, 22] as const;
 
 /**
  * Copertura didattica in Modalità Onde: numeri sotto gli emblemi nella scheda
- * Istruttori, a sinistra nella pianificazione. Oro per gli Istruttori, lilla
+ * Istruttori, a sinistra nella pianificazione. Verde per gli Istruttori, glicine
  * per i Tecnici e «+1» più chiaro per chi sta studiando.
  * K2 «Quadranti» (06/10): around every logo the courses running on it, and in
  * the gap at the bottom how many athletes follow it.
