@@ -65,24 +65,26 @@ function QuickButton({
 
 export function QuickTeacherTraining({
   previews,
+  only,
   currentMonth,
   onStart,
 }: {
   previews: QuickTrainingPreviews;
+  only?: QuickTrainingKind;
   currentMonth: number;
   onStart: StartQuickTraining;
 }) {
   if (!previews.enabled) return null;
   return (
     <div className="instructor-quick-training" role="group" aria-label="Ufficio formazione">
-      <QuickButton
+      {only !== "technician" && <QuickButton
         kind="instructor"
         preview={previews.instructor}
         max={previews.instructorMax}
         course="Corso Istruttori"
         onStart={onStart}
-      />
-      {previews.technicianEnabled ? (
+      />}
+      {only === "instructor" ? null : previews.technicianEnabled ? (
         <QuickButton
           kind="technician"
           preview={previews.technician}

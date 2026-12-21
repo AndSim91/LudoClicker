@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getFormLogo } from "../../content/formLogos";
 import type { FormDefinition } from "../../content/forms";
 import type { FormId } from "../../game/types";
+import { PHONE_QUERY } from "../../shared/usePhone";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { getDefaultTrainingOption, getTrainingStageLabel } from "./peoplePresentation";
 
 export interface TrainingOption {
@@ -59,6 +61,7 @@ export function TrainingOptionPicker({
   const fieldRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  usePhoneBack(open, () => menuRef.current?.hidePopover?.());
   const selected = options.find((option) => option.definition.id === selectedFormId) ??
     getDefaultTrainingOption(options);
   const qualifications = options.filter((option) => option.qualification);
@@ -98,6 +101,11 @@ export function TrainingOptionPicker({
     const field = fieldRef.current;
     const menu = menuRef.current;
     if (!field || !menu) return;
+    // On a phone the choices dock above the safe area, away from the trigger.
+    if (window.matchMedia?.(PHONE_QUERY).matches) {
+      menu.removeAttribute("style");
+      return;
+    }
     const rect = field.getBoundingClientRect();
     const below = window.innerHeight - rect.bottom - MENU_GAP * 2;
     const above = rect.top - MENU_GAP * 2;
@@ -131,7 +139,7 @@ export function TrainingOptionPicker({
           <small>
             {selected.coverage === "uncovered" ? <i className="training-option-dot" aria-hidden="true" /> : null}
             <b>{selected.costLabel}</b>
-            {selected.qualified ? <span>· {qualifiedShortLabel(selected.qualified)}</span> : null}
+            {selected.qualified ? <span><span className="training-option-divider">· </span>{qualifiedShortLabel(selected.qualified)}</span> : null}
           </small>
         </span>
         <span className="training-option-chevron" aria-hidden="true">▾</span>

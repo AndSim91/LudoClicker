@@ -17,7 +17,7 @@ import { getTrainingPhase } from "../../game/teacherTrainingFlow";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
-import { getCollaboratorAssignmentCounts } from "../../game/collaboratorManagement";
+import { getCollaboratorAssignmentCounts, getInstructorPendingReleaseIds } from "../../game/collaboratorManagement";
 import { getEquipmentAutomaticRepairTarget } from "../../game/equipment";
 import { hasGadgetRuntimeWork } from "../../game/gadgetEconomy";
 import { getSchoolYear, isSummerBreak } from "../../game/calendar";
@@ -55,6 +55,7 @@ import { lessonRoster } from "./lessonRoster";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions } from "./trainingOptions";
 import { AvailableCoursesButton } from "./AvailableCoursesButton";
 import { OndeSectorBody } from "./OndeSectorBody";
+import { PhoneCoursePlanner, type PhoneCourseActions } from "./PhoneCoursePlanner";
 import { QuickTeacherTraining } from "./QuickTeacherTraining";
 import { useQuickTrainingPreviews } from "./useQuickTrainingPreviews";
 import { SectorMasteryIndicator } from "./SectorMasteryIndicator";
@@ -349,6 +350,7 @@ function StandardSectorCard({
 
 function InstructorSectorCard({
   state: stateOverride,
+  phoneCourses,
   actual,
   target,
   available,
@@ -361,6 +363,7 @@ function InstructorSectorCard({
   onQuickTeacherTraining,
 }: {
   state?: GameState;
+  phoneCourses?: PhoneCourseActions;
   actual: number;
   target: number;
   available: number;
@@ -400,18 +403,21 @@ function InstructorSectorCard({
   const formCoverage = useMemo(() => getFormCoverageCounts(instructors), [instructors]);
   const studyingOnlyForms = [...formCoverage.values()].filter((count) =>
     count.instructors === 0 && count.studyingInstructors > 0).length;
+  const leaving = useMemo(() => phoneCourses ? getInstructorPendingReleaseIds(state) : undefined, [phoneCourses, state]);
   // Chi può iniziare adesso una Formazione Istruttore (abilitazione o «Impara e abilita»),
   // con lo stesso elenco della colonna Formazione Istruttore.
-  const startableInstructors = useMemo(() => state.unlocks.forms
+  const instructorCandidates = useMemo(() => state.unlocks.forms
     ? instructors.filter((instructor) =>
-        getTrainingDefinitions(state, instructor, instructor).available.length > 0).length
-    : 0, [instructors, state]);
+        !(leaving && (leaving.has(instructor.id) || instructor.training || instructor.instructorCourse)) &&
+        getTrainingDefinitions(state, instructor, instructor).available.length > 0)
+    : [], [instructors, leaving, state]);
+  const startableInstructors = instructorCandidates.length;
   // Chi può prenotare adesso un Corso Tecnici SIS: libero, senza prenotazioni, con una Forma da abilitare.
-  const startableTechnicians = useMemo(() => sisUnlocked && state.unlocks.forms
-    ? instructors.filter((instructor) => !instructor.technicianCourse &&
+  const technicianCandidates = useMemo(() => sisUnlocked && state.unlocks.forms
+    ? instructors.filter((instructor) => !leaving?.has(instructor.id) && !instructor.technicianCourse &&
         !instructor.technicianCourseReservation &&
-        getTechnicianCourseDefinitions(instructor, courseXUnlocked).length > 0).length
-    : 0, [courseXUnlocked, instructors, sisUnlocked, state.unlocks.forms]);
+        getTechnicianCourseDefinitions(instructor, courseXUnlocked).length > 0)
+    : [], [courseXUnlocked, instructors, leaving, sisUnlocked, state.unlocks.forms]);
   const quickPreviews = useQuickTrainingPreviews(state, now);
   const quickHighlight = onQuickTeacherTraining
     ? { instructor: quickPreviews.instructor?.formId, technician: quickPreviews.technician?.formId }
@@ -482,14 +488,31 @@ function InstructorSectorCard({
   const coursesButton = office && quickPreviews.enabled ? null : (
     <AvailableCoursesButton
       instructors={startableInstructors}
-      technicians={startableTechnicians}
+      technicians={technicianCandidates.length}
       showTechnicians={sisUnlocked}
       onOpen={onOpen}
     />
   );
 
+  const lesson = (
+    <InstructorScene
+      studentsInCourses={studentCount}
+      profiles={studentProfiles}
+      activeMembers={state.school.activeMembers}
+      rarityCounts={memberRarityCounts}
+      weaponShares={memberWeaponShares}
+      schoolYear={getSchoolYear(state.school.currentMonth)}
+      coverage={coverage}
+      hasInstructors={instructors.length > 0}
+      hasTechnician={technicianCount > 0}
+    >
+      <span className="sector-scene-chip is-top-left"><b>{studentCount}</b> allievi</span>
+    </InstructorScene>
+  );
+
   return (
-    <article className={`instructor-sector-card ${outlook ? "is-table" : "is-quadrants"}`}>
+    <article className={`instructor-sector-card ${outlook ? "is-table" : "is-quadrants"}${phoneCourses ? " phone-courses" : ""}`}>
+      {phoneCourses && lesson}
       <header>
         <span className="sector-card-icon is-primary"><Icon name="people" /></span>
         <span className="instructor-sector-title">
@@ -521,6 +544,19 @@ function InstructorSectorCard({
         />
       </header>
 
+      {phoneCourses && leaving && (
+        <PhoneCoursePlanner
+          {...phoneCourses}
+          state={stateOverride}
+          instructors={instructors}
+          candidates={{ instructor: instructorCandidates, technician: technicianCandidates }}
+          leaving={leaving}
+          previews={quickPreviews}
+          onQuickTeacherTraining={onQuickTeacherTraining}
+          onOpenCentre={onOpen}
+        />
+      )}
+
       {outlook ? (
         <div className={`instructor-sector-body${annualPause ? " is-annual-pause" : ""}`}>
           <div className="instructor-table-scroll">
@@ -541,12 +577,12 @@ function InstructorSectorCard({
               <div><dt>Staff in formazione</dt><dd>{staffInTraining}</dd></div>
               <div><dt>Preparazione atletica</dt><dd>{!prepUnlocked ? "Da sbloccare" : preparationInstructorCount > 0 ? (summerBreak ? "Estiva" : "Continuativa") : "In attesa"}</dd></div>
             </dl>
-            {coursesButton ?? (
+            {!phoneCourses && (coursesButton ?? (
               <>
                 <span className="instructor-side-label">Ufficio formazione</span>
                 {office}
               </>
-            )}
+            ))}
           </aside>
         </div>
       ) : (
@@ -581,35 +617,21 @@ function InstructorSectorCard({
               </span>
             </p>
           </div>
-          <aside className="instructor-sector-side">
-            {/* G (13/10): the lesson in the gym, the data chips on it, the Ufficio formazione under it. */}
-            <InstructorScene
-              studentsInCourses={studentCount}
-              profiles={studentProfiles}
-              activeMembers={state.school.activeMembers}
-              rarityCounts={memberRarityCounts}
-              weaponShares={memberWeaponShares}
-              schoolYear={getSchoolYear(state.school.currentMonth)}
-              coverage={coverage}
-              hasInstructors={instructors.length > 0}
-              hasTechnician={technicianCount > 0}
-            >
-              {/* Andrea, 13/10: solo gli allievi (niente Forme insegnabili né «in formazione»). */}
-              <span className="sector-scene-chip is-top-left"><b>{studentCount}</b> allievi</span>
-            </InstructorScene>
+          {!phoneCourses && <aside className="instructor-sector-side">
+            {lesson}
             {coursesButton ?? (
               <div className="instructor-office">
                 <span className="instructor-side-label">Ufficio formazione</span>
                 {office}
               </div>
             )}
-          </aside>
+          </aside>}
         </div>
       )}
 
       <footer className="sector-card-foot instructor-sector-foot">
         <SectorMasteryIndicator collaborators={instructors} role="instructor" />
-        {coursesButton ? null : <button
+        {phoneCourses || coursesButton ? null : <button
           type="button"
           className="instructor-courses-link"
           aria-label={startableInstructors > 0
@@ -620,10 +642,10 @@ function InstructorSectorCard({
         >
           Corsi Istruttori disponibili · {startableInstructors}
         </button>}
-        <button type="button" className="sector-manage-button is-primary" aria-label="Gestisci Istruttori" onClick={onOpen}>
+        {!phoneCourses && <button type="button" className="sector-manage-button is-primary" aria-label="Gestisci Istruttori" onClick={onOpen}>
           Gestisci
           <Icon name="arrowRight" />
-        </button>
+        </button>}
       </footer>
     </article>
   );
@@ -713,6 +735,7 @@ export function CollaboratorSectorView({
       data-tutorial-region="collaborator-sectors"
     >
       {page !== "staff" && <InstructorSectorCard
+        phoneCourses={page === "training" ? panelProps : undefined}
         state={stateOverride}
         actual={assignmentCounts.instructor}
         target={targets.instructor ?? 0}

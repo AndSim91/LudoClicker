@@ -276,6 +276,11 @@ export function InstructorCompactActivity({
   );
 }
 
+// The phone planner stacks the price underneath the action.
+function pricedAction(label: string, cost: string) {
+  return <>{label}<span className="training-price-divider"> · </span><span className="training-price">{cost}</span></>;
+}
+
 export function TechnicianCourseControl({
   collaborator,
   state: stateOverride,
@@ -421,7 +426,7 @@ export function TechnicianCourseControl({
               ? "Seleziona una Forma"
               : lacksFunds
                 ? `Servono ${formatCurrency(cost)}`
-                : `Prenota SIS · ${formatCurrency(cost)}`}
+                : pricedAction("Prenota SIS", formatCurrency(cost))}
           </button>
         </>
       ) : null}
@@ -771,14 +776,14 @@ export function TrainingControl({
     : state.school.euros < selectedCost
       ? `Servono ${formatCurrency(selectedCost)}`
       : selectedOption?.scholarship
-        ? selectedIsQualification ? "Abilita · Gratis" : "Impara e abilita · Gratis"
+        ? pricedAction(selectedIsQualification ? "Abilita" : "Impara e abilita", "Gratis")
       : selectedIsQualification
-        ? `Abilita · ${formatCurrency(selectedCost)}`
+        ? pricedAction("Abilita", formatCurrency(selectedCost))
         : selectedOption?.contextLabel === "Qualifica inclusa"
-          ? `Impara e abilita · ${formatCurrency(selectedCost)}`
+          ? pricedAction("Impara e abilita", formatCurrency(selectedCost))
           : selectedCost === 0
             ? "Avvia gratuitamente"
-            : `Paga e avvia · ${formatCurrency(selectedCost)}`;
+            : pricedAction("Paga e avvia", formatCurrency(selectedCost));
 
   return (
     <div className={`training-control${variantClass}${needsSelection ? " has-options" : ""}`}>
