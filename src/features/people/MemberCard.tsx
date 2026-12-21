@@ -35,7 +35,7 @@ export function MemberCard({
   permanence?: MemberPermanence;
   preparation?: { arena: number; style: number };
   hiddenStatsHint: string;
-  portrait?: ReactNode;
+  portrait: ReactNode;
   favoriteButton: ReactNode;
   cancelButton: ReactNode;
   training: ReactNode;
@@ -54,9 +54,7 @@ export function MemberCard({
   return (
     <article className={`member-card ${rarityClass}`} aria-label={name}>
       <header>
-        {portrait ?? <span className="member-card-avatar" aria-hidden="true">
-          {contact.firstName.charAt(0)}{contact.lastName.charAt(0)}
-        </span>}
+        {portrait}
         <span className="member-card-identity">
           <PersonName displayName={name} rarity={contact.rarity} secretLegendary={secret} />
           {showDetails && <span className={`member-email rarity-address ${rarityClass}`}>{contact.email}</span>}

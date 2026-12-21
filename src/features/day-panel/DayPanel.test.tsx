@@ -275,7 +275,7 @@ describe("DayPanel", () => {
       activeMembers: DAY_TRIAL_GROUPING_UNLOCK_MEMBERS,
       peakActiveMembers: DAY_TRIAL_GROUPING_UNLOCK_MEMBERS,
     };
-    state.contacts[1] = { ...state.contacts[1], rarity: "legendary" };
+    state.contacts[1] = { ...state.contacts[1], rarity: "legendary", specialProfileId: "eva-parodi" };
 
     render(<DayPanel state={state} />);
 
@@ -283,6 +283,7 @@ describe("DayPanel", () => {
     expect(screen.getByText("1 in programma")).toBeVisible();
     expect(screen.getAllByText("Lezione di prova")).toHaveLength(1);
     expect(screen.getByText("Atleta 2")).toHaveClass("rarity-legendary");
+    expect(document.querySelector('.day-legend-ring [data-hair="long"]')).toBeInTheDocument();
 
     const ordinaryGroup = screen.getByText("1 lezione di prova").closest(".appointment-entry");
     expect(ordinaryGroup).not.toBeNull();

@@ -1152,6 +1152,7 @@ describe("TournamentsView", () => {
     expect(view.getByRole("heading", { name: "Sfida leggendaria" })).toBeVisible();
     expect(view.getByText("Enrico Giovanetti")).toBeVisible();
     expect(view.getByText("Mano decisiva")).toBeVisible();
+    expect(container.querySelector('.chronicles-portrait [data-hair="shortHawk"]')).toBeInTheDocument();
     expect(onPlayChroniclesHand).toHaveBeenCalledWith("paper");
   });
 });

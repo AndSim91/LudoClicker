@@ -57,6 +57,9 @@ describe("MessageList", () => {
     expect(screen.getByRole("tab", { name: "Evidenziata (2)" })).toBeVisible();
     const note = screen.getByRole("button", { name: /Un guanto cerca casa/ });
     expect(note).toHaveClass("read");
+    expect(note.querySelector(".message-avatar")).toHaveTextContent("S");
+    expect(screen.getByRole("button", { name: /Foto di gruppo/ })
+      .querySelector('.message-avatar [data-gender="female"]')).toBeInTheDocument();
     fireEvent.click(note);
     expect(onSelectMessage).toHaveBeenCalledWith("gym-glove");
     const full = [...state.messages, ...["a", "b", "c"].map((id) => message(id, id, "focused"))];
@@ -98,6 +101,7 @@ describe("MessageList", () => {
 
     const archive = screen.getByRole("region", { name: "Posta inviata" });
     expect(archive.querySelectorAll(".sent-row")).toHaveLength(75);
+    expect(archive.querySelectorAll(".message-avatar .athlete-portrait")).toHaveLength(75);
     expect(screen.getByText("Archivio 159")).toBeVisible();
     expect(screen.getByText("Pagina 1 di 3")).toBeVisible();
 

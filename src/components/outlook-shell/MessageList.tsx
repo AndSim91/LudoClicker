@@ -3,7 +3,8 @@ import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getInboxCategory, type InboxCategory } from "../../game/messages";
 import { isGameAreaUnlocked } from "../../game/progression";
-import { getContactsById } from "../../game/runtimeIndexes";
+import { getCollaboratorsByContactId, getContactsById } from "../../game/runtimeIndexes";
+import { ContactPortrait } from "../../features/people/ContactPortrait";
 import {
   selectActiveContact,
   selectActiveEmail,
@@ -17,6 +18,7 @@ import { formatTime } from "../../shared/formatters";
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import type { MailFolder } from "./FolderPane";
 import { getGymMailRows, type MailItem } from "./gymMail";
+import { SenderAvatar } from "./SenderAvatar";
 import { Icon } from "../common/Icon";
 
 function time(value: number) {
@@ -71,21 +73,25 @@ function haveSameInboxPresentation(left: GameState, right: GameState): boolean {
 }
 
 function haveSameSentPresentation(left: GameState, right: GameState): boolean {
-  return left.emails === right.emails &&
-    left.contacts.length === right.contacts.length &&
+  if (left.emails !== right.emails || left.appearancePurchases !== right.appearancePurchases ||
+    left.collaborators !== right.collaborators) return false;
+  if (left.contacts === right.contacts) return true;
+  return left.contacts.length === right.contacts.length &&
     left.contacts.every((contact, index) => {
       const current = right.contacts[index];
+      if (contact === current) return true;
       return contact.id === current.id &&
         contact.status === current.status &&
         contact.firstName === current.firstName &&
         contact.lastName === current.lastName &&
+        contact.appearance === current.appearance &&
+        (contact.forms === current.forms || (contact.forms.length === current.forms.length &&
+          contact.forms.every((form, i) => form === current.forms[i]))) &&
+        contact.gender === current.gender &&
+        contact.specialProfileId === current.specialProfileId &&
         contact.rarity === current.rarity &&
         contact.secretLegendaryId === current.secretLegendaryId;
     });
-}
-
-function initial(name: string): string {
-  return name.trim().charAt(0).toUpperCase();
 }
 
 function InboxRow({
@@ -103,8 +109,7 @@ function InboxRow({
       className={`message-row ${message.unread ? "unread" : "read"}${selected ? " selected" : ""}`}
       onClick={onSelect}
     >
-      {/* Fase 8: nearly every notice is A.N.D.E.R.'s, so the sender is an initial, not a line. */}
-      <span className="message-avatar" aria-hidden="true">{initial(message.sender)}</span>
+      <span className="message-avatar" aria-hidden="true"><SenderAvatar message={message} /></span>
       <span className="message-copy">
         <span className="sr-only">{message.sender}: </span>
         <strong>
@@ -258,7 +263,10 @@ export function MessageList({
               key={email.id}
               onClick={() => onSelectSentEmail(email.id)}
             >
-              <span className="message-avatar is-sent" aria-hidden="true">{contact ? initial(contact.firstName) : "?"}</span>
+              <span className="message-avatar is-sent" aria-hidden="true">
+                {contact ? <ContactPortrait contact={contact} student={getCollaboratorsByContactId(state.collaborators).get(contact.id)}
+                  owned={state.appearancePurchases} /> : "?"}
+              </span>
               <span className="message-copy">
                 <strong className={contact ? `rarity-name ${getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId))}` : undefined}>
                   {contact?.firstName} {contact?.lastName}

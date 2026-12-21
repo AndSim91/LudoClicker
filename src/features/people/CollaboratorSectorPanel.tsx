@@ -36,6 +36,7 @@ import { getRarityClassName } from "../../shared/rarityPresentation";
 import { toggleValue, usePersistentFilters } from "../../shared/usePersistentFilters";
 import { usePersistentTableSort } from "../../shared/usePersistentTableSort";
 import { CollaboratorDetailDrawer } from "./CollaboratorDetailDrawer";
+import { CollaboratorAvatar } from "./CollaboratorAvatar";
 import { getCollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import {
   sortSectorCollaborators,
@@ -102,14 +103,6 @@ const INSTRUCTOR_TECHNICIAN_SORT_KEYS = [
   ...INSTRUCTOR_SORT_KEYS,
   "technician-training",
 ] as const satisfies readonly SectorCollaboratorSortKey[];
-
-function getInitials(displayName: string): string {
-  return displayName
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("");
-}
 
 function SectorSortableHeader({
   label,
@@ -205,6 +198,7 @@ function SectorCollaboratorRow({
   const state = useGameStateSlices(
     [
       "acquisitionEvents",
+      "appearancePurchases",
       "automation",
       "collaborators",
       "contacts",
@@ -250,15 +244,7 @@ function SectorCollaboratorRow({
       )}`}
     >
       <div className="sector-roster-identity" data-label="Collaboratore">
-        <span
-          className={`person-avatar ${getRarityClassName(
-            collaborator.rarity,
-            Boolean(contact?.secretLegendaryId),
-          )}`}
-          aria-hidden="true"
-        >
-          {getInitials(collaborator.displayName)}
-        </span>
+        <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
         <div className="sector-roster-identity-copy">
           <PersonName
             displayName={collaborator.displayName}

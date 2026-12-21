@@ -33,6 +33,7 @@ import type {
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import { getCollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { CollaboratorDetailDrawer } from "./CollaboratorDetailDrawer";
+import { CollaboratorAvatar } from "./CollaboratorAvatar";
 import { StaffForms } from "./FormPathMap";
 import { PersonName } from "./PersonPresentation";
 import { InstructorCourseTabs } from "./InstructorCourseTabs";
@@ -64,6 +65,7 @@ export function CollaboratorList({
   const state = useGameStateSlices(
     [
       "acquisitionEvents",
+      "appearancePurchases",
       "automation",
       "collaboratorManagement",
       "collaborators",
@@ -183,13 +185,7 @@ export function CollaboratorList({
                 key={collaborator.id}
               >
                 <div className="collaborator-identity" data-label="Collaboratore">
-                  <div className={`person-avatar ${getRarityClassName(collaborator.rarity, Boolean(contact?.secretLegendaryId))}`} aria-hidden="true">
-                    {collaborator.displayName
-                      .split(" ")
-                      .map((part) => part[0])
-                      .slice(0, 2)
-                      .join("")}
-                  </div>
+                  <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
                   <div className="collaborator-copy">
                     <PersonName
                       displayName={collaborator.displayName}

@@ -10,6 +10,7 @@ import {
 } from "../../game/runtimeIndexes";
 import { selectDayTrials } from "../../game/selectors";
 import type {
+  Contact,
   GameState,
   NarrativeEffects,
   PersonRarity,
@@ -80,6 +81,7 @@ export interface DayNotification {
   groupKey?: string;
   /** One pip per trial: fills while waiting, moves in the gym, green or red at the end. */
   pips?: DayPip[];
+  trialPortrait?: { contact: Contact; owned?: readonly string[] };
   person?: {
     displayName: string;
     rarity: PersonRarity;
@@ -216,6 +218,7 @@ function selectTrialNotifications(state: GameState, gameNow: number): DayNotific
     };
 
     if (isSpecialTrial) {
+      if (contact) notification.trialPortrait = { contact, owned: state.appearancePurchases };
       specialTrialNotifications.push(notification);
       continue;
     }

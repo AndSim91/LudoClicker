@@ -4,9 +4,7 @@ import type { Contact } from "../../game/types";
 import { AppearanceEditor } from "./AppearanceEditor";
 import { useAppearancePurchases } from "./appearanceStore";
 import { MemberDialog } from "./MemberDialog";
-import { AthletePortrait } from "./AthletePortrait";
-import { memberProfile } from "./memberProfile";
-import "../../styles/member-portrait.css";
+import { ContactPortrait } from "./ContactPortrait";
 
 export function MemberPortrait({ contact, student, onApply, onEdit, selected }: {
   contact: Contact;
@@ -18,7 +16,7 @@ export function MemberPortrait({ contact, student, onApply, onEdit, selected }: 
   const [editing, setEditing] = useState(false);
   const owned = useAppearancePurchases();
   const title = `Personalizza ${contact.firstName} ${contact.lastName}`;
-  const image = <AthletePortrait profile={memberProfile(contact, student, "presentation", owned)} />;
+  const image = <ContactPortrait contact={contact} student={student} owned={owned} />;
   if (!contact.favorite || !onApply) return <span className="member-portrait">{image}</span>;
   return (
     <>

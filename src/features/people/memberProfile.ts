@@ -4,8 +4,8 @@ import type { Contact, FormId } from "../../game/types";
 import { trainingBlade } from "./athleteEquipment";
 import { athleteProfile, practiceProfile } from "./athleteMotion";
 
-type Student = Pick<Contact, "training" | "formBranchPreferences"> & { forms: readonly FormId[] };
-type Member = Pick<Contact, "id" | "rarity" | "specialProfileId" | "secretLegendaryId" | "gender" | "appearance">
+export type Student = Pick<Contact, "training" | "formBranchPreferences"> & { forms: readonly FormId[] };
+export type Member = Pick<Contact, "id" | "rarity" | "specialProfileId" | "secretLegendaryId" | "gender" | "appearance">
   & Partial<Pick<Contact, "firstName">>;
 
 /** L'identità resta sul contatto. Il percorso aggiornato può essere sul collaboratore. */

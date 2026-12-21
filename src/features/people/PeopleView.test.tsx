@@ -792,6 +792,7 @@ describe("PeopleView", () => {
       .closest(".sector-roster-row")
       ?.querySelector(".sector-roster-identity");
     expect(firstInstructorIdentity).not.toBeNull();
+    expect(firstInstructorIdentity?.querySelector(".person-avatar .athlete-portrait")).toBeInTheDocument();
     expect(within(firstInstructorIdentity as HTMLElement).getByLabelText(/Forme conosciute:/)).toBeVisible();
     expect(within(firstInstructorIdentity as HTMLElement).getByLabelText("Valori Arena e Stile")).toBeVisible();
 
@@ -1809,6 +1810,9 @@ describe("PeopleView", () => {
 
   it("shows collaborators and changes their single assignment", () => {
     const initial = createInitialState(1_000);
+    initial.contacts[0] = { ...initial.contacts[0], rarity: "legendary", specialProfileId: "andrea-simonazzi",
+      favorite: true, appearance: { hair: "wave" } };
+    initial.appearancePurchases = ["hair:wave"];
     const state = {
       ...initial,
       statistics: { ...initial.statistics, emailsSent: 10 },
@@ -1841,6 +1845,7 @@ describe("PeopleView", () => {
     expect(screen.getByText("Andrea Simonazzi")).toHaveClass("rarity-legendary");
     expect(screen.queryByText("VIP")).not.toBeInTheDocument();
     const collaboratorRegion = screen.getByRole("region", { name: "Collaboratori delle Onde" });
+    expect(collaboratorRegion.querySelector('.person-avatar [data-hair="wave"]')).toBeInTheDocument();
     // Modalità Onde: the collaborator carries the whole Forms map, a notch under what they teach.
     const formOneNode = within(collaboratorRegion).getAllByTitle(/^Forma 1/)[0];
     const courseXNode = within(collaboratorRegion).getAllByTitle(/^Corso X/)[0];
@@ -1857,6 +1862,7 @@ describe("PeopleView", () => {
     expect(screen.queryByText(/Potere VIP ×2/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Dettagli di Andrea Simonazzi" }));
     expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).not.toHaveTextContent("VIP");
+    expect(document.querySelector('.collaborator-detail-identity [data-hair="wave"]')).toBeInTheDocument();
     expect(screen.getByText("1 attestato · 0 qualifiche da Tecnico")).toBeVisible();
     rerender(<PeopleView state={{
       ...state,

@@ -30,7 +30,7 @@ export function DayAlerts({
   onOpenDay: () => void;
   onWatchFinal?: (resultId: string) => void;
 }) {
-  const state = useGameStateSlices(["contacts", "narrative", "scheduledTrials", "school", "tournaments"], stateOverride);
+  const state = useGameStateSlices(["appearancePurchases", "contacts", "narrative", "scheduledTrials", "school", "tournaments"], stateOverride);
   const timeSource = useGameTimeSource();
   const [fallbackNow] = useState(Date.now);
   const gameNow = useGameTime(true, ALERT_CHECK_INTERVAL_MS);

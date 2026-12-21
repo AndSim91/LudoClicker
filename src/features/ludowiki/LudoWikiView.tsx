@@ -14,16 +14,19 @@ import {
   type LudoWikiVisualIcon,
 } from "../../content/ludowiki";
 import { useGameState } from "../../game/GameStateContext";
+import { getCollaboratorsByContactId } from "../../game/runtimeIndexes";
 import { useOfficialStatsTier } from "../../game/useOfficialStatsTier";
 import { getHiddenStatsHint } from "../../game/athleteStats";
 import { AchievementsSection } from "./AchievementsSection";
 import { RarityOverview } from "./RarityOverview";
 import { searchManual } from "./manualSearch";
 import { ScenesSection } from "./ScenesSection";
+import { ContactPortrait, LegendaryPortrait } from "../people/ContactPortrait";
 import { describeMoment, type MomentContent } from "../moments/momentContent";
 import type { GameState, SpecialCollaboratorId } from "../../game/types";
 import {
   getDiscoveredLegendaryIds,
+  getLegendaryContact,
   getLegendaryDossier,
   getLegendaryEnrollmentCount,
   getLudodexStatus,
@@ -33,6 +36,7 @@ import { KeywordText } from "../../components/common/KeywordText";
 
 export type LudoWikiSection = "ludodex" | "achievements" | "scenes" | "manual";
 type LudodexFilter = "all" | "met" | "discovered";
+type LudodexState = Pick<GameState, "contacts" | "collaborators" | "appearancePurchases" | "legendaryCollaborators" | "network">;
 
 const wikiIconNames: Record<LudoWikiVisualIcon, IconName> = {
   contact: "contact",
@@ -61,22 +65,28 @@ const markClass: Record<LudodexStatus, string> = {
 };
 
 function LegendaryMark({
+  state,
   legendary,
   status,
   large = false,
 }: {
+  state: LudodexState;
   legendary: LudodexLegendary;
   status: LudodexStatus;
   large?: boolean;
 }) {
+  const contact = status === "unknown" ? undefined : getLegendaryContact(state.contacts, legendary.id);
   return (
     <span
       className={`ludodex-mark ${markClass[status]}${large ? " is-large" : ""}`}
       aria-hidden="true"
     >
-      {status === "unknown"
-        ? <Icon name="lock" />
-        : <span>{legendary.firstName.charAt(0)}{legendary.lastName.charAt(0)}</span>}
+      {status === "unknown" ? <Icon name="lock" /> : contact ? (
+        <ContactPortrait contact={contact} student={getCollaboratorsByContactId(state.collaborators).get(contact.id)}
+          owned={state.appearancePurchases} />
+      ) : (
+        <LegendaryPortrait id={legendary.id} retained={state.legendaryCollaborators.retainedProgress[legendary.id]} />
+      )}
     </span>
   );
 }
@@ -88,7 +98,7 @@ function LudodexListRow({
   selected,
   onSelect,
 }: {
-  state: Pick<GameState, "contacts" | "legendaryCollaborators" | "network">;
+  state: LudodexState;
   legendary: LudodexLegendary;
   status: LudodexStatus;
   selected: boolean;
@@ -108,7 +118,7 @@ function LudodexListRow({
       aria-label={accessibleName}
       aria-pressed={selected}
     >
-      <LegendaryMark legendary={legendary} status={status} />
+      <LegendaryMark state={state} legendary={legendary} status={status} />
       <span className="ludodex-row-copy">
         <small>{formatLudodexNumber(legendary)}</small>
         <strong>{status === "unknown" ? "???" : getLegendaryName(legendary)}</strong>
@@ -135,7 +145,7 @@ function LegendaryDossierPanel({
   status,
   onReplay,
 }: {
-  state: Pick<GameState, "contacts" | "legendaryCollaborators" | "network">;
+  state: LudodexState;
   legendary: LudodexLegendary;
   status: LudodexStatus;
   onReplay?: (id: SpecialCollaboratorId) => void;
@@ -145,7 +155,7 @@ function LegendaryDossierPanel({
     return (
       <section className="ludodex-dossier is-encountered" aria-labelledby="ludodex-dossier-title">
         <div className="ludodex-dossier-identity">
-          <LegendaryMark legendary={legendary} status="encountered" large />
+          <LegendaryMark state={state} legendary={legendary} status="encountered" large />
           <div>
             <small>{formatLudodexNumber(legendary)}</small>
             <h2 id="ludodex-dossier-title">{getLegendaryName(legendary)}</h2>
@@ -174,7 +184,7 @@ function LegendaryDossierPanel({
   if (status === "unknown") {
     return (
       <section className="ludodex-dossier is-locked" aria-label="Dossier non ancora scoperto">
-        <LegendaryMark legendary={legendary} status="unknown" large />
+        <LegendaryMark state={state} legendary={legendary} status="unknown" large />
         <small>{formatLudodexNumber(legendary)}</small>
         <h2>Leggendario sconosciuto</h2>
         <p>Al primo incontro scoprirai il nome. Per completare il dossier serve la prima iscrizione o, per gli avversari esterni, la prima vittoria contro di loro.</p>
@@ -201,7 +211,7 @@ function LegendaryDossierPanel({
   return (
     <section className="ludodex-dossier" aria-labelledby="ludodex-dossier-title">
       <div className="ludodex-dossier-identity">
-        <LegendaryMark legendary={legendary} status="enrolled" large />
+        <LegendaryMark state={state} legendary={legendary} status="enrolled" large />
         <div>
           <small>{formatLudodexNumber(legendary)}</small>
           <h2 id="ludodex-dossier-title">{getLegendaryName(legendary)}</h2>
@@ -253,7 +263,7 @@ function LegendaryDossierPanel({
   );
 }
 
-function LudodexSection({ state, onReplay }: { state: Pick<GameState, "contacts" | "legendaryCollaborators" | "network">; onReplay?: (id: SpecialCollaboratorId) => void }) {
+function LudodexSection({ state, onReplay }: { state: LudodexState; onReplay?: (id: SpecialCollaboratorId) => void }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<LudodexFilter>("all");
   const [selectedId, setSelectedId] = useState<SpecialCollaboratorId | null>(null);

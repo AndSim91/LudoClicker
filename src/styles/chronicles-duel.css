@@ -23,7 +23,7 @@
   overflow-wrap: anywhere;
 }
 
-.chronicles-monogram {
+.chronicles-portrait {
   position: relative;
   display: grid;
   flex: none;
@@ -35,10 +35,10 @@
   border-radius: 50%;
   box-shadow: 0 0 0 7px #091b36, 0 0 0 8px var(--frame), 0 0 40px #dca35a30;
   background: radial-gradient(circle, #4c443f, #0b2241 69%);
-  font: 54px/1 Georgia, serif;
+  padding: 7px;
 }
 
-.chronicles-monogram::before, .chronicles-monogram::after {
+.chronicles-portrait::before, .chronicles-portrait::after {
   content: "";
   position: absolute;
   inset: 5px;
@@ -46,7 +46,7 @@
   transform: rotate(45deg);
 }
 
-.chronicles-monogram::after {
+.chronicles-portrait::after {
   border-style: dashed;
   border-radius: 50%;
 }
@@ -259,7 +259,7 @@
 
 @media (max-width: 1170px) {
   .chronicles-duel-heading { padding-left: 26px; gap: 24px; }
-  .chronicles-monogram { width: 76px; height: 76px; font-size: 39px; }
+  .chronicles-portrait { width: 76px; height: 76px; }
   .chronicles-choice-area { gap: 16px; padding: 16px; }
   .chronicles-choice-controls > div { gap: 8px; }
   .chronicles-hand-history { padding-left: 16px; }
@@ -273,7 +273,7 @@
     padding: 16px 10px 0;
     text-align: center;
   }
-  .chronicles-monogram { display: none; }
+  .chronicles-portrait { display: none; }
   :root .chronicles-duel-heading h2 { font-size: 11px; }
   .chronicles-duel-heading strong { font-size: 23px; }
   :root .chronicles-duel-heading p { margin: 3px 0; font-size: 12px; }

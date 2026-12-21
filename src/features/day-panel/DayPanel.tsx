@@ -8,6 +8,7 @@ import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarity
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
+import { ContactPortrait } from "../people/ContactPortrait";
 import {
   DAY_NOTIFICATION_VISIBILITY_MS,
   getDayNotificationGroupKey,
@@ -117,10 +118,6 @@ function DayEffects({ effects }: { effects: readonly DayEffect[] }) {
   );
 }
 
-function getInitials(displayName: string): string {
-  return displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-}
-
 function getLegendaryTrialState(notification: DayNotification, timing: string): string {
   if (notification.phase === "scheduled") return timing;
   if (notification.phase === "in-progress") return "In palestra";
@@ -228,7 +225,9 @@ export function DayNotificationEntry({
       >
         <div className="appointment day-legend-body" aria-label={`${accessibleSubject}: ${state}`}>
           <span className="day-legend-ring" style={{ "--ring": ring } as CSSProperties} aria-hidden="true">
-            <span className={`person-avatar ${rarityClass}`}>{getInitials(notification.person.displayName)}</span>
+            <span className={`person-avatar ${rarityClass}`}>
+              {notification.trialPortrait && <ContactPortrait {...notification.trialPortrait} />}
+            </span>
           </span>
           <span className="day-legend-copy">
             <span className="day-legend-rarity">
@@ -367,6 +366,7 @@ function DayNotificationTimeline({
 }) {
   const state = useGameStateSlices(
     [
+      "appearancePurchases",
       "contacts",
       "narrative",
       "scheduledTrials",

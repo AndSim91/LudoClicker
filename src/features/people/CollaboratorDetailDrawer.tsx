@@ -19,6 +19,7 @@ import type {
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import { CollaboratorMasterySummary } from "./CollaboratorMasterySummary";
+import { CollaboratorAvatar } from "./CollaboratorAvatar";
 import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { FormLogoStrip, PersonName } from "./PersonPresentation";
 import { InstructorPanel, TrainingControl } from "./TrainingControl";
@@ -47,7 +48,7 @@ export function CollaboratorDetailDrawer({
   allowAssignment?: boolean;
   onClose: () => void;
 }) {
-  const state = useGameStateSlices(["equipment", "unlocks", "upgrades"], stateOverride);
+  const state = useGameStateSlices(["appearancePurchases", "equipment", "unlocks", "upgrades"], stateOverride);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const certificates = getVisibleForms(collaborator.instructorForms, courseXUnlocked).length;
   const qualifications = getVisibleForms(collaborator.technicianForms ?? [], courseXUnlocked).length;
@@ -90,9 +91,7 @@ export function CollaboratorDetailDrawer({
 
       <div className="collaborator-detail-scroll">
         <section className="collaborator-detail-identity">
-          <div className={`person-avatar ${getRarityClassName(collaborator.rarity, Boolean(contact?.secretLegendaryId))}`} aria-hidden="true">
-            {collaborator.displayName.split(" ").map((part) => part[0]).slice(0, 2).join("")}
-          </div>
+          <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
           <div>
             <PersonName
               displayName={collaborator.displayName}

@@ -36,6 +36,7 @@ describe("LudoWikiView", () => {
     expect(screen.getByRole("heading", { name: "LudoWiki" })).toBeVisible();
     expect(screen.getByText(`0 / ${LUDODEX_LEGENDARIES.length}`)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Leggendario sconosciuto" })).toBeVisible();
+    expect(document.querySelector(".ludodex-mark .athlete-portrait")).toBeNull();
     expect(screen.getAllByText("#001")).toHaveLength(2);
     expect(screen.queryByText("Voce 001")).not.toBeInTheDocument();
 
@@ -61,6 +62,7 @@ describe("LudoWikiView", () => {
     expect(screen.getByText(`0 / ${LUDODEX_LEGENDARIES.length}`)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Andrea Simonazzi" })).toBeVisible();
     expect(screen.getByText("Incontrato · mai iscritto")).toBeVisible();
+    expect(document.querySelectorAll('.ludodex-mark .athlete-portrait [data-hair="topknot"]')).toHaveLength(2);
     expect(screen.queryByText("Arena base")).not.toBeInTheDocument();
   });
 
@@ -75,10 +77,26 @@ describe("LudoWikiView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Incontrati" }));
     expect(screen.getAllByRole("button", { name: /Apri dossier di/ })).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: /Apri dossier di Daniele Maggi/ }));
+    expect(document.querySelector('.ludodex-mark.is-large [data-hair="ringlets"]')).toBeInTheDocument();
     expect(screen.getByText(/Sconfiggilo una volta/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Completi" }));
     expect(screen.getAllByRole("button", { name: /Apri dossier di/ })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Andrea Simonazzi" })).toBeVisible();
+  });
+
+  it("usa il taglio dell'iscritto nel catalogo e nel dossier anche con un contatto più recente", () => {
+    const state = createInitialState(1_000, "Verifica UI");
+    const enrolled = createAndreaContact(2_000);
+    state.legendaryCollaborators.enrolledProfileIds = ["andrea-simonazzi"];
+    state.contacts = [
+      { ...enrolled, favorite: true, appearance: { hair: "hawk" } },
+      { ...createAndreaContact(3_000), id: "altro-contatto", status: "lost" },
+    ];
+    const { container, rerender } = render(<LudoWikiView state={state} />);
+    expect(container.querySelectorAll('.ludodex-mark [data-hair="topknot"]')).toHaveLength(2);
+    rerender(<LudoWikiView state={{ ...state, appearancePurchases: ["hair:hawk"] }} />);
+    expect(container.querySelectorAll('.ludodex-mark [data-hair="hawk"]')).toHaveLength(2);
+    expect(container.querySelector(".ludodex-mark button")).toBeNull();
   });
 
   it("opens a complete dossier without a placeholder for a missing biography", () => {
@@ -140,6 +158,7 @@ describe("LudoWikiView", () => {
 
     render(<LudoWikiView state={state} />);
     expect(screen.getByText("Conservato dal Network delle scuole")).toBeVisible();
+    expect(document.querySelector('.ludodex-mark.is-large [data-hair="topknot"]')).toBeInTheDocument();
     expect(screen.getByText("90")).toBeVisible();
     expect(screen.getByText("80")).toBeVisible();
     expect(screen.queryByText("Scoperta permanente")).not.toBeInTheDocument();

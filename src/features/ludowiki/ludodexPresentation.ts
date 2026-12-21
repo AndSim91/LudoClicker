@@ -16,17 +16,24 @@ export interface LegendaryDossier {
   currentStatus: "enrolled" | "departed" | "remembered" | "external";
 }
 
-function getMostRelevantContact(
-  contacts: readonly Contact[],
-  profileId: SpecialCollaboratorId,
-): Contact | undefined {
-  let candidate: Contact | undefined;
+const legendaryContacts = new WeakMap<readonly Contact[], ReadonlyMap<SpecialCollaboratorId, Contact>>();
+
+/** Catalogo e dossier usano lo stesso contatto, prima l'iscritto e poi il più recente. */
+export function getLegendaryContact(contacts: readonly Contact[], profileId: SpecialCollaboratorId) {
+  const cached = legendaryContacts.get(contacts);
+  if (cached) return cached.get(profileId);
+  const byProfile = new Map<SpecialCollaboratorId, Contact>();
   for (const contact of contacts) {
-    if (contact.specialProfileId !== profileId) continue;
-    if (contact.status === "enrolled") return contact;
-    if (!candidate || contact.acquiredAt >= candidate.acquiredAt) candidate = contact;
+    const id = contact.secretLegendaryId ?? contact.specialProfileId;
+    if (!id) continue;
+    const previous = byProfile.get(id);
+    if (previous?.status === "enrolled") continue;
+    if (!previous || contact.status === "enrolled" || contact.acquiredAt >= previous.acquiredAt) {
+      byProfile.set(id, contact);
+    }
   }
-  return candidate;
+  legendaryContacts.set(contacts, byProfile);
+  return byProfile.get(profileId);
 }
 
 export { getDiscoveredLegendaryIds } from "../../game/legendaryDiscovery";
@@ -59,7 +66,7 @@ export function getLegendaryDossier(
     const [arenaBase, styleBase] = getSecretLegendaryProfile(legendary.secretLegendaryId).tournament;
     return { arenaBase, styleBase, currentStatus: "external" };
   }
-  const contact = getMostRelevantContact(state.contacts, legendary.id);
+  const contact = getLegendaryContact(state.contacts, legendary.id);
   if (contact) {
     const baseStats = getContactBaseStats(contact);
     return {

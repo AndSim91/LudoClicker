@@ -87,7 +87,7 @@
   color: var(--ink-muted);
 }
 
-.message-avatar svg {
+.message-avatar.is-draft svg {
   width: 16px;
   height: 16px;
 }

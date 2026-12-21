@@ -270,25 +270,20 @@
 }
 
 .ludodex-mark.is-discovered {
+  padding: 2px;
   border-color: var(--rarity-legendary-avatar-border);
-  color: var(--rarity-legendary-avatar-text);
   background: var(--rarity-legendary-avatar-background);
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / 42%);
 }
 
 .ludodex-mark.is-encountered {
+  padding: 2px;
   border-style: dashed;
   border-color: var(--rarity-legendary-avatar-border);
-  color: var(--ink);
   background: var(--surface);
 }
 
-.ludodex-mark span {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.ludodex-mark svg {
+.ludodex-mark.is-locked svg {
   width: 20px;
   height: 20px;
 }
@@ -298,11 +293,7 @@
   height: 118px;
 }
 
-.ludodex-mark.is-large span {
-  font-size: 34px;
-}
-
-.ludodex-mark.is-large svg {
+.ludodex-mark.is-locked.is-large svg {
   width: 36px;
   height: 36px;
 }
@@ -999,10 +990,6 @@
   .ludodex-mark.is-large {
     width: 78px;
     height: 78px;
-  }
-
-  .ludodex-mark.is-large span {
-    font-size: 24px;
   }
 
   .ludodex-dossier h2 {

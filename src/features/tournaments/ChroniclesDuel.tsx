@@ -1,6 +1,7 @@
 import { SECRET_LEGENDARIES } from "../../content/secretLegendaries";
 import { GAME_CONFIG } from "../../game/config";
 import type { ChroniclesChallenge, RockPaperScissorsChoice } from "../../game/types";
+import { LegendaryPortrait } from "../people/ContactPortrait";
 import { ChroniclesHandReplay } from "./ChroniclesClash";
 import { ChroniclesChoiceIcon } from "./ChroniclesIcons";
 import { CHOICE_LABELS, latestHand, legendaryName } from "./chroniclesPresentation";
@@ -85,8 +86,8 @@ export function ChroniclesDuel({
   return (
     <section className="chronicles-duel" aria-labelledby="chronicles-duel-title">
       <header className="chronicles-duel-heading" data-discipline={discipline}>
-        <div className="chronicles-monogram" aria-hidden="true">
-          <span>{firstName.charAt(0)}</span>
+        <div className="chronicles-portrait" aria-hidden="true">
+          <LegendaryPortrait id={challenge.legendaryId} />
         </div>
         <div>
           <h2 id="chronicles-duel-title">Sfida leggendaria</h2>
