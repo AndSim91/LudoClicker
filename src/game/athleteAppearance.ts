@@ -1,6 +1,7 @@
 import { BLADE_NAMES, HAIR, LEGENDARY_LOOKS, STARTING_HAIR, TUNIC_NAMES, WOLF_CUT, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
 import type { Contact, FormId } from "./types";
 import { HILTS, type HiltId } from "../content/hilts";
+import { GYM_SABER_COLORS } from "../content/gymStages";
 
 export interface AthleteAppearance {
   hair?: HairStyle;
@@ -10,6 +11,17 @@ export interface AthleteAppearance {
 }
 
 export type ApplyAppearance = (id: string, appearance: AthleteAppearance) => void;
+
+export type BladeReaction = "recoil" | "stare";
+
+/** La prova resta libera. Solo alla conferma Andrea sostituisce la lama rossa. */
+export function resolveBladeChoice(contact: Contact, appearance: AthleteAppearance) {
+  if (contact.specialProfileId !== "andrea-simonazzi" || appearance.blade !== GYM_SABER_COLORS["secret-legendary"]) {
+    return undefined;
+  }
+  const kind: BladeReaction = contact.lastBladeReaction === "recoil" ? "stare" : "recoil";
+  return { appearance: { ...appearance, blade: GYM_SABER_COLORS.common }, kind };
+}
 
 type Identity = Pick<Contact, "id" | "specialProfileId" | "secretLegendaryId" | "gender"> & Partial<Pick<Contact, "firstName" | "rarity">>;
 

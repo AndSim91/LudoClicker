@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { BLADE_NAMES, HAIR, TUNIC_NAMES, type HairStyle, type Tunic } from "../../content/athleteLooks";
 import { unlockedItem } from "../../game/appearanceShop";
-import { canChooseColors, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
+import { canChooseColors, resolveBladeChoice, type ApplyAppearance, type AthleteAppearance } from "../../game/athleteAppearance";
+import { motionReduced } from "../../shared/motion";
 import type { Contact } from "../../game/types";
 import { memberProfile } from "./memberProfile";
 import { subtunicColor } from "./athleteUniform";
@@ -52,6 +53,7 @@ function Palette<T extends string>({ label, colors, names, current, onChoose, lo
 function AppearanceForm({ contact, student, onApply, onClose, navigation }: EditorProps) {
   const [draft, setDraft] = useState<AthleteAppearance>(contact.appearance ?? {});
   const [saved, setSaved] = useState(false);
+  const [reaction, setReaction] = useState<ReturnType<typeof resolveBladeChoice>>();
   const unlocked = canChooseColors(student.forms);
   const owned = useAppearancePurchases();
   const original = memberProfile({ ...contact, appearance: undefined }, student, "presentation", owned);
@@ -70,16 +72,30 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
     setDraft(next);
   }
 
-  function apply() {
-    onApply(contact.id, unlocked ? draft : { hair: draft.hair });
+  function finish() {
+    setReaction(undefined);
     if (navigation) setSaved(true);
     else onClose();
   }
 
+  function apply() {
+    const appearance = unlocked ? draft : { hair: draft.hair };
+    const choice = resolveBladeChoice(contact, appearance);
+    onApply(contact.id, appearance);
+    if (choice && !motionReduced()) {
+      setReaction(choice);
+      return;
+    }
+    if (choice) setDraft(choice.appearance);
+    finish();
+  }
+
   return (
     <>
-      <AppearancePreview profile={profile} />
-      <div className="look-detail">
+      <AppearancePreview profile={profile} reaction={reaction && {
+        kind: reaction.kind, onIgnite: () => setDraft(reaction.appearance), onFinish: finish,
+      }} />
+      <div className="look-detail" inert={!!reaction}>
         <div className="look-options">
           <HairPicker profile={profile} available={cuts}
             onChoose={hair => edit({ ...draft, hair: hair === original.hair ? undefined : hair })} />
@@ -97,7 +113,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
         <div className="look-submit">
           <button type="button" onClick={() => edit({})}><span aria-hidden="true">↺ </span>Ripristina aspetto</button>
           <span role="status">{saved && !changed ? "Aspetto aggiornato" : ""}</span>
-          <button type="button" disabled={!changed} onClick={apply}>Applica</button>
+          <button type="button" disabled={!changed || !!reaction} onClick={apply}>Applica</button>
         </div>
       </div>
     </>

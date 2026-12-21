@@ -4,6 +4,7 @@ import { specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
+import { lookAtPlayer, recoilFromBlade } from "./bladeReactions";
 import { raiseBlade } from "./raiseBlade";
 import { walkForward } from "./walkForward";
 import { walkAcross } from "./walkAcross";
@@ -190,6 +191,8 @@ export const POSES = {
   walkAcross,
   raiseWalkingBlade,
   presentWeapon,
+  recoilFromBlade,
+  lookAtPlayer,
   armedGesture,
   carry,
   practice,

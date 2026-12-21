@@ -1,9 +1,54 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { GameStateProvider } from "../../game/GameStateContext";
 import type { Contact } from "../../game/types";
 import { AppearanceEditor } from "./AppearanceEditor";
+import { GYM_SABER_COLORS } from "../../content/gymStages";
+import { setMemberAppearance } from "../../game/memberPreferences";
+
+it("lascia provare il rosso e aspetta la riaccensione in blu e il cenno finale prima di chiudere", () => {
+  const state = createInitialState(1000);
+  const contact: Contact = { ...state.contacts[0], specialProfileId: "andrea-simonazzi", rarity: "legendary",
+    favorite: true, status: "enrolled", forms: ["form-1", "form-2", "course-y"] };
+  state.contacts[0] = contact;
+  const apply = vi.fn((id, appearance) => setMemberAppearance(state, id, appearance));
+  const close = vi.fn();
+  const draw = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
+  const tick = (ms: number) => act(() => draw.mock.calls.at(-1)![0](ms));
+  const button = (name: string) => screen.getByRole("button", { name });
+  try {
+    const { container, unmount } = render(
+      <GameStateProvider state={state}>
+        <AppearanceEditor contact={contact} student={contact} onApply={apply} onClose={close} />
+      </GameStateProvider>,
+    );
+    const light = () => container.querySelector(".look-preview .sport-light");
+    fireEvent.click(button("Lama Rosso"));
+    tick(5000);
+    expect(light()).toHaveAttribute("color", GYM_SABER_COLORS["secret-legendary"]);
+    expect(apply).not.toHaveBeenCalled();
+    fireEvent.click(button("Applica"));
+    expect(button("Applica")).toBeDisabled();
+    const saved = apply.mock.results[0].value.contacts[0];
+    expect(saved.appearance.blade).toBe(GYM_SABER_COLORS.common);
+    tick(5100);
+    tick(6100);
+    expect(light()).toHaveAttribute("color", GYM_SABER_COLORS["secret-legendary"]);
+    tick(7400);
+    expect(light()?.querySelector(".sport-glow")).toBeNull();
+    tick(8200);
+    expect(button("Lama Blu")).toHaveAttribute("aria-pressed", "true");
+    expect(light()).toHaveAttribute("color", GYM_SABER_COLORS.common);
+    expect(close).not.toHaveBeenCalled();
+    tick(8900);
+    expect(close).toHaveBeenCalledOnce();
+    expect(apply).toHaveBeenCalledOnce();
+    unmount();
+  } finally {
+    draw.mockRestore();
+  }
+});
 
 it("aggiorna il fiocco in anteprima e nel ritratto con la sottotunica, indipendentemente dalla lama", () => {
   const state = createInitialState(1000);

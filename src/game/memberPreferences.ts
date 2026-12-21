@@ -1,5 +1,5 @@
 import { unlockedItem } from "./appearanceShop";
-import { canChooseColors, validAppearance, type AthleteAppearance } from "./athleteAppearance";
+import { canChooseColors, resolveBladeChoice, validAppearance, type AthleteAppearance } from "./athleteAppearance";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
 import type { Contact, GameState } from "./types";
 
@@ -42,7 +42,12 @@ export function setMemberAppearance(state: GameState, id: string, appearance: At
   }
 
   const updated = { ...member };
-  if (appearance.hair || appearance.tunic || appearance.blade || appearance.hilt) updated.appearance = { ...appearance };
+  // Salva subito il risultato anche se il giocatore chiude l'editor durante il gesto.
+  const choice = resolveBladeChoice(member, appearance);
+  if (choice) {
+    updated.appearance = choice.appearance;
+    updated.lastBladeReaction = choice.kind;
+  } else if (appearance.hair || appearance.tunic || appearance.blade || appearance.hilt) updated.appearance = { ...appearance };
   else delete updated.appearance;
   return { ...state, contacts: state.contacts.map(contact => contact === member ? updated : contact) };
 }

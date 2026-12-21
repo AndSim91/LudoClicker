@@ -199,6 +199,15 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
   const twin = twinColor && alternate !== undefined && blade
     ? { color: twinColor, hilt, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
   const hinge = bend ? `rotate(${bend} ${x} 127) ` : "";
+  const { head: [hx, hy], headMotion } = shape;
+  const headTransform = headMotion
+    ? `translate(${hx} ${hy}) rotate(${headMotion.tilt}) scale(${headMotion.scale}) translate(${-hx} ${-hy})`
+    : undefined;
+  const head = (
+    <g className={body ? undefined : "athlete-torso"} transform={headTransform}>
+      <AthleteHead at={shape.head} hair={hair} uniform={uniform} facing={facing} turn={headMotion?.turn} />
+    </g>
+  );
   const upperBody = (
     <>
       <AthleteArms shape={shape} uniform={uniform} twin={twin}>
@@ -209,10 +218,9 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
           </g>
         </g>
         {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}
+        {headMotion && head}
       </AthleteArms>
-      <g className={body ? undefined : "athlete-torso"}>
-        <AthleteHead at={shape.head} hair={hair} uniform={uniform} facing={facing} />
-      </g>
+      {!headMotion && head}
       {children}
     </>
   );
@@ -221,7 +229,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
       {gender && (
         <g className={body ? undefined : "athlete-torso"}>
           <g className="athlete-nape">
-            <g transform={`${hinge}translate(${shape.head[0]} ${shape.head[1] - 96}) scale(${facing} 1)`}>
+            <g transform={`${hinge}${headTransform ? headTransform + " " : ""}translate(${hx} ${hy - 96}) scale(${facing} 1)`}>
               <AthleteHair gender={gender} hair={hair} uniform={uniform} />
             </g>
           </g>
@@ -235,7 +243,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
         </g>
       )}
       {rolling && <TuckedTrousers x={x} facing={facing} />}
-      {bend ? <g transform={hinge}>{upperBody}</g> : upperBody}
+      {bend || headMotion ? <g transform={hinge}>{upperBody}</g> : upperBody}
     </g>
   );
 }

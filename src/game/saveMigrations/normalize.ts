@@ -6,6 +6,7 @@ import {
   isSecretLegendaryId,
 } from "../legendaryAvailability";
 import { syncCourseXTitles } from "../courseXTitles";
+import { resolveBladeChoice } from "../athleteAppearance";
 import { releaseSwords } from "../equipment";
 import { getEnrolledLegendaryContacts } from "../runtimeIndexes";
 import type { Contact } from "../types";
@@ -80,6 +81,11 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
     }
     const standardLegendary = { ...contact };
     delete standardLegendary.secretLegendaryId;
+    // Anche per i salvataggi già alla versione corrente, senza avanzare la rotazione.
+    if (contact.appearance) {
+      const choice = resolveBladeChoice(contact, contact.appearance);
+      if (choice) standardLegendary.appearance = choice.appearance;
+    }
     return { ...standardLegendary, rarity: "legendary" as const };
   });
 

@@ -1,4 +1,4 @@
-import type { AthleteAppearance } from "./athleteAppearance";
+import type { AthleteAppearance, BladeReaction } from "./athleteAppearance";
 import type { AthleteGender } from "../content/athleteLooks";
 import type { ReputationSpending, ReputationUpgradeLevels } from "./reputation";
 import type { MusicSession } from "./musicSession";
@@ -89,6 +89,7 @@ export interface Contact {
   favorite?: boolean;
   readonly gender?: AthleteGender;
   appearance?: AthleteAppearance;
+  lastBladeReaction?: BladeReaction;
   /** Le scelte più recenti hanno un numero maggiore. Nei vecchi salvataggi era un flag. */
   prioritizedForEmail?: number | boolean;
   /** Un contatto ordinario può ricevere al massimo una seconda prova. */

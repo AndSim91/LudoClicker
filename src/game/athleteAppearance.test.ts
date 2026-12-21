@@ -7,7 +7,9 @@ import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { baseAppearance, validAppearance } from "./athleteAppearance";
 import { createInitialState, gameReducer } from "./engine";
 import { getMemberFavorites, setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
-import { exportGame, importGame } from "./save";
+import { exportGame, importGame, loadGame } from "./save";
+import { STORAGE_KEYS } from "../shared/storageKeys";
+import { GYM_SABER_COLORS } from "../content/gymStages";
 import { foundSchool } from "./schoolProgressionFlow";
 import type { Contact, FormId } from "./types";
 
@@ -23,6 +25,37 @@ function member(forms: FormId[]) {
 }
 
 describe("Aspetto degli iscritti", () => {
+  it("corregge solo la vecchia lama rossa di Andrea al carico e all'importazione, senza consumare il primo gesto", () => {
+    const { state, contact } = member(["form-1", "course-x", "form-2", "course-y"]);
+    const red = GYM_SABER_COLORS["secret-legendary"];
+    const blue = GYM_SABER_COLORS.common;
+    const look = { hair: "spike", tunic: "#ef4545", hilt: "abisso", blade: red } as const;
+    state.appearancePurchases = ["hilt:abisso"];
+    const andrea: Contact = { ...contact, firstName: "Andrea", lastName: "Simonazzi", gender: "male",
+      specialProfileId: "andrea-simonazzi", rarity: "legendary", appearance: look };
+    const other: Contact = { ...andrea, id: "other", email: "other@example.it", specialProfileId: undefined, rarity: "common" };
+    state.contacts = [andrea, other];
+    state.school.activeMembers = 2;
+    const legacy = exportGame(state);
+    localStorage.setItem(STORAGE_KEYS.gameSave, legacy);
+    for (const restored of [loadGame(), importGame(legacy)!]) {
+      const saved = restored.contacts.find(c => c.id === andrea.id)!;
+      expect(saved.appearance).toEqual({ ...look, blade: blue });
+      expect(saved.lastBladeReaction).toBeUndefined();
+      expect(restored.contacts.find(c => c.id === other.id)?.appearance).toEqual(look);
+      expect(setMemberAppearance(restored, other.id, look).contacts.find(c => c.id === other.id)?.appearance).toEqual(look);
+    }
+    const apply = (game: typeof state, blade: string) => setMemberAppearance(game, andrea.id, { ...look, blade });
+    const first = apply(importGame(legacy)!, red);
+    expect(first.contacts[0]).toMatchObject({ appearance: { ...look, blade: blue }, lastBladeReaction: "recoil" });
+    const green = apply(first, GYM_SABER_COLORS.rare);
+    const again = importGame(exportGame(green))!;
+    expect(again.contacts[0].appearance?.blade).toBe(GYM_SABER_COLORS.rare);
+    const second = apply(again, red);
+    expect(second.contacts[0]).toMatchObject({ appearance: { ...look, blade: blue }, lastBladeReaction: "stare" });
+    expect(apply(second, red).contacts[0].lastBladeReaction).toBe("recoil");
+  });
+
   it("conserva l'aspetto al rientro e lo elimina insieme alla stella", () => {
     const { state, contact } = member(["form-1", "form-2", "course-y"]);
     const appearance = { hair: "long", blade: "#ff6b6b", tunic: "#32b87c" } as const;

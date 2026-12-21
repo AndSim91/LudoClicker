@@ -9,7 +9,8 @@ import {
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
 import { BubbleHairline, BubblePony, RibbonHairline, RibbonPony, TwinHairline, TwinTails } from "./AthleteUpdos";
 import { TempleFade } from "./TempleFade";
-import { HairBand, type HairAccent } from "./HairBand";
+import { HairBand } from "./HairBand";
+import { FadedTopknot } from "./FadedTopknot";
 import { subtunicColor, type AthleteUniform } from "./athleteUniform";
 import type { AthleteProfile } from "./athleteMotion";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
@@ -55,8 +56,9 @@ function hasHairline(hair: AthleteProfile["hair"]): hair is keyof typeof HAIRLIN
   return !!hair && Object.hasOwn(HAIRLINES, hair);
 }
 
-export const AthleteHead = memo(function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, uniform = "novice", facing = 1 }: {
+export const AthleteHead = memo(function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, uniform = "novice", facing = 1, turn }: {
   at: Point; rim?: string; hair?: AthleteProfile["hair"]; uniform?: AthleteUniform; facing?: 1 | -1;
+  turn?: number;
 }) {
   if (hasHairline(hair)) {
     const Hairline = HAIRLINES[hair].front;
@@ -66,7 +68,7 @@ export const AthleteHead = memo(function AthleteHead({ at: [x, y], rim = "var(--
         <g transform={`translate(${x} ${y - 96}) scale(${facing} 1)`}
           fill={ATHLETE_INK} stroke={rim} strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round">
           <path d="M-7 96A7 7 0 0 0 7 96" fill="none" strokeWidth=".55" />
-          <Hairline accent={subtunicColor(uniform)} />
+          <Hairline accent={subtunicColor(uniform)} turn={turn} />
         </g>
       </g>
     );
@@ -75,7 +77,7 @@ export const AthleteHead = memo(function AthleteHead({ at: [x, y], rim = "var(--
     <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke={rim} strokeWidth=".55" />
   );
 }, (a, b) => a.at[0] === b.at[0] && a.at[1] === b.at[1] && a.facing === b.facing &&
-  a.hair === b.hair && a.uniform === b.uniform && a.rim === b.rim);
+  a.hair === b.hair && a.uniform === b.uniform && a.rim === b.rim && a.turn === b.turn);
 
 function ShortHair() {
   return (
@@ -110,23 +112,6 @@ function SweptHawk() {
       <path fill="none" stroke="#638fa9" strokeWidth=".4"
         d="M-5.47 88.61C-2.34 89.57.92 86.57 3.74 89.54M-6.06 85.78C-3.81 86.91-.17 84.87 2.67 87.44M-2.41 84.05C.91 84.24 2.87 84.81 3.98 87.76" />
       <path fill="none" stroke="#91b4ca" strokeWidth=".37" d="M-2.75 87.53Q-.78 86.87.71 87.23" />
-    </>
-  );
-}
-
-function FadedTopknot({ accent }: HairAccent) {
-  return (
-    <>
-      <path d="M-7 96C-7.08 91.95-6.17 91.21-5.74 89.87L-4.61 88.18L-2.13 85.98C-.72 87.28 1.66 85.73 4.22 86.99C5.89 87.82 6.1 89.13 6 90.94Q7.02 93.17 7 96" />
-      <TempleFade x2="27%" y2="93%"
-        d="M-6.72 96Q-6.7 93.31-5.78 91.15L-3.19 90.41Q.07 90.74 1.49 89.88Q-1.54 91-1.69 93.11C-3.68 93.76-4.46 94.91-4.93 96.88L-6.49 97.39Z" />
-      <path fill="none" stroke="#a8c9dc" strokeWidth=".44" d="M-5.84 91.18L-3.22 90.42Q.07 90.74 1.49 89.88L4.98 89.88L6.07 91.24" />
-      <path d="M-4.69 88.14C-5.74 87.86-6.87 86.47-7.26 85.91C-7.88 85.24-7.17 84.13-6.7 83.88Q-5.52 82.37-4.38 83.31C-3.68 83.78-2.45 85.01-2.16 85.95" />
-      <g fill="none" stroke="#608da6" strokeWidth=".4">
-        <path d="M-2.3 87.62C-.12 88.56 2.57 86.84 4.23 88.44M-3.38 88.47Q-2.1 89.6-.01 89.2" />
-        <path d="M-6.66 85.41Q-5.57 85.48-5.08 83.97M-5.85 86.46C-5.05 86.27-4.57 85.59-4.47 84.84M-4.52 86.33L-4.19 86.61" />
-        <HairBand d="M-4.63 88.25Q-3.96 86.75-2.03 85.94" accent={accent} gold="#efb966" width={.76} />
-      </g>
     </>
   );
 }

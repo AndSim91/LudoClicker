@@ -418,6 +418,7 @@ export function isValidGameState(value: unknown): value is GameState {
       isUniqueFormIdList(contact.forms) &&
       (contact.gender === undefined || contact.gender === "male" || contact.gender === "female") &&
       (contact.appearance === undefined || validAppearance(contact, contact.appearance)) &&
+      (contact.lastBladeReaction === undefined || contact.lastBladeReaction === "recoil" || contact.lastBladeReaction === "stare") &&
       (contact.favorite === undefined || typeof contact.favorite === "boolean") &&
       (contact.prioritizedForEmail === undefined || typeof contact.prioritizedForEmail === "boolean" ||
         isNonNegativeSafeInteger(contact.prioritizedForEmail)) &&
