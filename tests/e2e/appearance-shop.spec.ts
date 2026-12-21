@@ -11,6 +11,42 @@ async function openShop(page: Page) {
   return shop;
 }
 
+test("mantiene fermi personaggio e acquisto tra categorie e pagine del negozio estetico", async ({ page }) => {
+  await installGameSave(page, createProgressedGameSave());
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pausa", exact: true }).click();
+  const shop = await openShop(page);
+  const measure = () => shop.evaluate(el => {
+    const shopBox = el.getBoundingClientRect();
+    const boxes = [".look-preview", ".look-preview > svg", "footer", ".shop-checkout button"].map(selector => {
+      const box = el.querySelector(selector)!.getBoundingClientRect();
+      return [box.x - shopBox.x, box.y - shopBox.y, box.width, box.height].map(Math.round);
+    });
+    const fonts = [".shop-items button", ".shop-items small", "h2", "footer p"].map(selector =>
+      getComputedStyle(el.querySelector(selector)!).fontSize);
+    const cards = Array.from(el.querySelectorAll(".shop-items button"));
+    return {
+      size: [el.clientWidth, el.clientHeight], boxes, fonts,
+      fullPage: cards.length === 9 ? [cards[0].clientWidth, cards[0].clientHeight] : null,
+      clipped: cards.filter(card => card.scrollHeight > card.clientHeight + 1).map(card => card.textContent),
+    };
+  });
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    const click = (name: string) => shop.getByRole("button", { name, exact: true }).click();
+    await click("Capelli uomo");
+    await page.evaluate(() => document.fonts.ready);
+    const { fullPage: fullSize, ...reference } = await measure();
+    expect(reference.clipped).toEqual([]);
+    for (const name of ["Pagina successiva", "Capelli donna", "Pagina successiva", "Sottotuniche", "Lame", "Pagina successiva", "Else"]) {
+      await click(name);
+      const { fullPage, ...current } = await measure();
+      expect(current, name).toEqual(reference);
+      if (fullPage) expect(fullPage, name).toEqual(fullSize);
+    }
+  }
+});
+
 test("l'acquisto di un taglio aggiorna anche gli iscritti senza stella e resta stabile al rientro", async ({ page }) => {
   const state = createProgressedGameSave();
   const contacts = Array.from({ length: 16 }, (_, i): Contact => ({

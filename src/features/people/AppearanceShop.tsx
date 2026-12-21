@@ -63,7 +63,7 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
             onClick={() => select(APPEARANCE_SHOP.find(item => item.category === category)!)}>{title}</button>
         ))}
       </div>
-      <div className="shop-fitting" data-paged={pageCount > 1 || undefined}>
+      <div className="shop-fitting">
         <AppearancePreview profile={fitting(selected)} />
         <div className="shop-items" data-category={selected.category} role="group" aria-label="Articoli" key={`${selected.category}-${page}`}>
           {visible.map((item, index) => {
@@ -101,9 +101,8 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
       <footer>
         <div>
           <h2 aria-live="polite">{selected.name}{selected.field === "hilt" && ` · ${selected.finish}`}{!acquired && price < selected.price && " · Offerta di giugno"}</h2>
-          <p>{selected.field === "hair" ? "Ogni acquisto sblocca le acconciature per tutta la scuola"
-            : selected.field === "hilt" ? "Per i preferiti che hanno superato il Corso Y."
-            : "Personalizzazioni valide solo per gli atleti nella lista preferiti che abbiano completato CorsoY"}</p>
+          <p>{selected.field === "hair" ? "Per tutti gli atleti della scuola."
+            : "Per i preferiti che hanno superato il Corso Y."}</p>
           <p role="status">{acquired ? "Sbloccato in Personalizza." : !affordable ? "Fondi insufficienti."
             : "L’acquisto resta valido anche cambiando scuola."}</p>
         </div>
