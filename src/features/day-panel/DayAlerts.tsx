@@ -3,6 +3,7 @@ import { Icon } from "../../components/common/Icon";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
+import { usePhone } from "../../shared/usePhone";
 import { DayNotificationEntry } from "./DayPanel";
 import { getDayAlertKey, selectDayNotifications, type DayNotification } from "./dayNotifications";
 
@@ -31,6 +32,7 @@ export function DayAlerts({
   onWatchFinal?: (resultId: string) => void;
 }) {
   const state = useGameStateSlices(["appearancePurchases", "contacts", "narrative", "scheduledTrials", "school", "tournaments"], stateOverride);
+  const phone = usePhone();
   const timeSource = useGameTimeSource();
   const [fallbackNow] = useState(Date.now);
   const gameNow = useGameTime(true, ALERT_CHECK_INTERVAL_MS);
@@ -47,14 +49,15 @@ export function DayAlerts({
     seen: new Set(keyed.map((alert) => alert.key)) as ReadonlySet<string>,
     shown: [] as ShownAlert[],
   }));
-  if (keyed.some((alert) => !seen.has(alert.key))) {
-    setAlerts((previous) => {
-      const fresh = keyed.filter((alert) => !previous.seen.has(alert.key));
-      if (fresh.length === 0) return previous;
-      return {
-        seen: new Set([...previous.seen, ...fresh.map((alert) => alert.key)]),
-        shown: [...previous.shown, ...fresh].slice(-DAY_ALERT_LIMIT),
-      };
+  const fresh = keyed.filter((alert) => !seen.has(alert.key));
+  // On phones, events and mishaps stay in the calendar. Remember their keys so
+  // switching back to desktop cannot replay them or evict another visible alert.
+  const pending = [...shown, ...fresh];
+  const visible = phone ? pending.filter(({ notification }) => notification.kind !== "important-event") : pending;
+  if (fresh.length > 0 || visible.length !== shown.length) {
+    setAlerts({
+      seen: new Set([...seen, ...fresh.map((alert) => alert.key)]),
+      shown: visible.slice(-DAY_ALERT_LIMIT),
     });
   }
 
