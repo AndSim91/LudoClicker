@@ -1,4 +1,4 @@
-import { getFormDefinition, getVisibleForms } from "../../content/forms";
+import { getFormDefinition, getVisibleForms, type FormDefinition } from "../../content/forms";
 import { COURSE_IMMUNITY_MEMBER_LIMIT, getYearlyRiskReduction, type AthleteImmunityReason, type AthleteImmunityStatus } from "../../game/athleteImmunity";
 import { GAME_CONFIG } from "../../game/config";
 import { getMemberAnnualDepartureChance } from "../../game/formulas";
@@ -92,6 +92,11 @@ export function getMemberPermanence(
     ? "Con la Forma e la rarità attuali, il rinnovo di giugno è garantito."
     : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, chatRiskReduction > 0, courseGuaranteesRenewal)}`;
   return { level, label, detail };
+}
+
+export function getTrainingStageLabel({ id, branch }: FormDefinition): string {
+  if (branch) return "Specializzazione d'arma";
+  return id === "form-6" || id === "form-7" ? "Formazione avanzata" : "Formazione di base";
 }
 
 /** La prima Forma non coperta in scuola, altrimenti la prima della lista. */

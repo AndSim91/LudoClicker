@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getFormLogo } from "../../content/formLogos";
 import type { FormDefinition } from "../../content/forms";
 import type { FormId } from "../../game/types";
-import { getDefaultTrainingOption } from "./peoplePresentation";
+import { getDefaultTrainingOption, getTrainingStageLabel } from "./peoplePresentation";
 
 export interface TrainingOption {
   definition: FormDefinition;
@@ -39,7 +39,7 @@ function describe(option: TrainingOption, showContext: boolean) {
       ? "Nessuno la insegna"
       : option.qualified ? qualifiedLabel(option.qualified) : undefined,
     showContext && !option.qualification ? option.contextLabel : undefined,
-    definition.bonusLabel ?? (definition.branch ? "Specializzazione d'arma" : "Percorso lineare"),
+    definition.bonusLabel ?? getTrainingStageLabel(definition),
   ].filter(Boolean).join(" · ");
 }
 

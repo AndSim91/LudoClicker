@@ -3429,7 +3429,9 @@ Un'unica pagina, in quest'ordine:
   finiscono in archivio, frequentano, pagano e seguono i corsi come tutti e
   ricevono una scheda al prossimo corso. Nella
   colonna Prossimo passo, chi ha usato tutti i corsi dell'anno mostra «Corsi
-  dell'anno 1/1» (o 2/2, 3/3) con «Da settembre può seguire un altro corso».
+  dell'anno 1/1» (o 2/2, 3/3) con «Nuovo corso dal prossimo settembre».
+  L'anteprima del corso indica «Formazione di base» fino al Corso Y,
+  «Specializzazione d'arma» per le Forme 3–5 e «Formazione avanzata» per le Forme 6 e 7.
   Il limite riguarda la formazione da allievo. In Assegnazione, sotto il ruolo
   Istruttore, restano visibili le attività formative e le abilitazioni disponibili
   senza ripetere il conteggio dell'allievo. Nella

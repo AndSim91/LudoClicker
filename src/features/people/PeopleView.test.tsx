@@ -2378,7 +2378,7 @@ describe("PeopleView", () => {
     expect(staff.queryByLabelText("Formazione istruttore")).toBeEmptyDOMElement();
     const members = within(screen.getByRole("region", { name: "Iscritti" }));
     expect(members.getByText("Corsi dell'anno 1/1")).toBeVisible();
-    expect(members.getByText("Da settembre può seguire un altro corso")).toBeVisible();
+    expect(members.getByText("Nuovo corso dal prossimo settembre")).toBeVisible();
 
     rerender(view(true));
     expect(staff.getByRole("tabpanel")).toHaveTextContent("Nessuna abilitazione disponibile");
@@ -2783,7 +2783,7 @@ describe("PeopleView", () => {
     );
 
     expect(screen.getByText("Corsi dell'anno 1/1")).toBeVisible();
-    expect(screen.getByText("Da settembre può seguire un altro corso")).toBeVisible();
+    expect(screen.getByText("Nuovo corso dal prossimo settembre")).toBeVisible();
     expect(screen.queryByText("Percorso completato alla Forma 7")).not.toBeInTheDocument();
   });
 

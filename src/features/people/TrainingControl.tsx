@@ -687,7 +687,7 @@ export function TrainingControl({
       return (
         <div className={`training-locked${variantClass}`}>
           <strong>Corsi dell'anno {annualTrainingLimit}/{annualTrainingLimit}</strong>
-          <span>Da settembre può seguire un altro corso</span>
+          <span>Nuovo corso dal prossimo settembre</span>
         </div>
       );
     }

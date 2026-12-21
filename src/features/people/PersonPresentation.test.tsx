@@ -1,11 +1,22 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { FORM_DEFINITIONS } from "../../content/forms";
+import { FORM_DEFINITIONS, getFormDefinition } from "../../content/forms";
 import { createInitialState } from "../../game/engine";
 import { GameStateContext } from "../../game/GameStateContext";
-import { FormLogoStrip } from "./PersonPresentation";
+import { FormLogoStrip, TrainingFormPreview } from "./PersonPresentation";
 
 describe("nomi delle Forme", () => {
+  it.each([
+    ["form-1", "Formazione di base"],
+    ["course-y", "Formazione di base"],
+    ["form-3-staff", "Specializzazione d'arma"],
+    ["form-6", "Formazione avanzata"],
+    ["form-7", "Formazione avanzata"],
+  ] as const)("indica la fase della formazione per %s", (id, label) => {
+    const { container } = render(<TrainingFormPreview definition={getFormDefinition(id)!} />);
+    expect(within(container).getByText(label)).toBeVisible();
+  });
+
   it("definisce un nome lungo e uno corto per ogni Forma", () => {
     expect(
       FORM_DEFINITIONS.map(({ id, longName, shortName }) => [id, longName, shortName]),

@@ -8,6 +8,7 @@ import { isCourseXUnlocked } from "../../content/upgrades";
 import { useOptionalGameState } from "../../game/GameStateContext";
 import type { FormId, PersonRarity } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
+import { getTrainingStageLabel } from "./peoplePresentation";
 
 export function FormLogoStrip({
   forms,
@@ -136,7 +137,7 @@ export function TrainingFormPreview({ definition }: { definition: FormDefinition
       />
       <span>
         <strong>{definition.longName}</strong>
-        <small>{definition.branch ? "Specializzazione d'arma" : "Percorso lineare"}</small>
+        <small>{getTrainingStageLabel(definition)}</small>
       </span>
     </div>
   );
