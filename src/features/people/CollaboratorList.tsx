@@ -30,6 +30,7 @@ import type {
   GameState,
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { getCollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { CollaboratorDetailDrawer } from "./CollaboratorDetailDrawer";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
@@ -107,6 +108,10 @@ export function CollaboratorList({
     GAME_CONFIG.progressUpdateIntervalMs,
   );
   const gridMode = state.collaborators.length >= GRID_FROM;
+  const outlook = useOutlookTheme();
+  const cardMode = gridMode && !outlook;
+  const roles = (Object.keys(COLLABORATOR_ASSIGNMENT_LABELS) as Exclude<CollaboratorAssignment, null>[])
+    .filter((role) => isCollaboratorAssignmentAvailable(role, state.unlocks));
   const sortedCollaborators = useMemo(
     () => [...state.collaborators].sort((a, b) =>
       COLLABORATOR_ORDER.indexOf(a.assignment) - COLLABORATOR_ORDER.indexOf(b.assignment)),
@@ -142,7 +147,7 @@ export function CollaboratorList({
           </span>
         </div>
       ) : (
-        <div className={`collaborator-table${gridMode ? " is-grid" : ""}`}>
+        <div className={`collaborator-table${gridMode ? " is-grid" : ""}${cardMode ? " is-arena" : ""}`}>
           {gridMode ? null : (
             <div className="collaborator-table-head">
               <span>Collaboratore</span>
@@ -175,6 +180,39 @@ export function CollaboratorList({
             const nextMasteryLevel = masteryProgress
               ? COLLABORATOR_MASTERY_LEVELS[masteryProgress.level + 1]
               : undefined;
+            const masteryLevel = masteryProgress && (
+              <span className="collaborator-mastery-level">
+                <small>{masteryProgress.definition.name}</small>
+                <ProgressBar
+                  variant="circular"
+                  value={masteryProgress.progress}
+                  label={nextMasteryLevel
+                    ? `Progresso verso ${nextMasteryLevel.name}`
+                    : "Livello massimo raggiunto"}
+                  title={nextMasteryLevel
+                    ? `${masteryProgress.progress}% verso ${nextMasteryLevel.name}`
+                    : "Livello massimo raggiunto"}
+                />
+              </span>
+            );
+            const stats = (
+              <div className={cardMode ? "collaborator-card-stats" : "collaborator-official-stats"} data-label="Arena / Stile">
+                {(["arena", "style"] as const).map((stat) => (
+                  <span key={stat}>
+                    <small>{stat === "arena" ? "Arena" : "Stile"}</small>
+                    {officialStats ? (
+                      <OfficialStatValue value={officialStats[stat]} />
+                    ) : (
+                      <strong className="member-stat-locked" title={getHiddenStatsHint(statsTier)}>???</strong>
+                    )}
+                  </span>
+                ))}
+              </div>
+            );
+            const avatar = (
+              <CollaboratorAvatar collaborator={collaborator} contact={contact}
+                owned={state.appearancePurchases} fullLength={cardMode} />
+            );
 
             return (
               <article
@@ -183,15 +221,15 @@ export function CollaboratorList({
                 }${collaborator.assignment === null ? " is-unassigned" : ""}`}
                 key={collaborator.id}
               >
-                <div className="collaborator-identity" data-label="Collaboratore">
-                  <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
-                  <div className="collaborator-copy">
+                <div className={cardMode ? "collaborator-card-profile" : "collaborator-identity"} data-label="Collaboratore">
+                  {cardMode ? <div className="collaborator-arena">{avatar}{stats}</div> : avatar}
+                  <div className={cardMode ? "collaborator-card-name" : "collaborator-copy"}>
                     <PersonName
                       displayName={collaborator.displayName}
                       rarity={collaborator.rarity}
                       secretLegendary={Boolean(contact?.secretLegendaryId)}
                     />
-                    {contact ? (
+                    {contact && !cardMode ? (
                       <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>
                         {contact.email}
                       </span>
@@ -205,31 +243,16 @@ export function CollaboratorList({
                   </div>
                 </div>
 
-                <div className="collaborator-current-role" data-label="Assegnazione attuale">
-                  <strong>
-                    {collaborator.assignment
-                      ? getCollaboratorAssignmentLabel(
-                          collaborator.assignment,
-                          state.unlocks.social,
-                        )
-                      : "Non assegnato"}
-                  </strong>
-                  {collaborator.assignment && masteryProgress ? (
-                    <span className="collaborator-mastery-level">
-                      <small>{masteryProgress.definition.name}</small>
-                      <ProgressBar
-                        variant="circular"
-                        value={masteryProgress.progress}
-                        label={nextMasteryLevel
-                          ? `Progresso verso ${nextMasteryLevel.name}`
-                          : "Livello massimo raggiunto"}
-                        title={nextMasteryLevel
-                          ? `${masteryProgress.progress}% verso ${nextMasteryLevel.name}`
-                          : "Livello massimo raggiunto"}
-                      />
-                    </span>
-                  ) : <small>Assegna un ruolo per iniziare</small>}
-                </div>
+                {!cardMode && (
+                  <div className="collaborator-current-role" data-label="Assegnazione attuale">
+                    <strong>
+                      {collaborator.assignment
+                        ? getCollaboratorAssignmentLabel(collaborator.assignment, state.unlocks.social)
+                        : "Non assegnato"}
+                    </strong>
+                    {masteryLevel ?? <small>Assegna un ruolo per iniziare</small>}
+                  </div>
+                )}
 
                 <div className="collaborator-activity" data-label="Attività">
                   {collaborator.assignment === "instructor" ? (
@@ -271,53 +294,34 @@ export function CollaboratorList({
                   )}
                 </div>
 
-                <div className="collaborator-official-stats" data-label="Arena / Stile">
-                  <span>
-                    <small>Arena</small>
-                    {officialStats ? (
-                      <OfficialStatValue value={officialStats.arena} />
-                    ) : (
-                      <strong className="member-stat-locked" title={getHiddenStatsHint(statsTier)}>???</strong>
-                    )}
-                  </span>
-                  <span>
-                    <small>Stile</small>
-                    {officialStats ? (
-                      <OfficialStatValue value={officialStats.style} />
-                    ) : (
-                      <strong className="member-stat-locked" title={getHiddenStatsHint(statsTier)}>???</strong>
-                    )}
-                  </span>
-                </div>
+                {!cardMode && stats}
 
                 <div className="collaborator-assignment" data-label="Assegnazione">
-                  <span>Assegnazione</span>
-                  <select
-                    aria-label="Assegnazione"
-                    data-tutorial-region={state.unlocks.social
-                      ? "collaborator-social-assignment"
-                      : undefined}
-                    data-tutorial-target={state.unlocks.social ? "true" : undefined}
-                    value={collaborator.assignment ?? ""}
-                    disabled={automaticAssignment}
-                    title={automaticAssignment ? "Gestita dall'Assegnazione automatica" : undefined}
-                    onChange={(event) => onAssign(
-                      collaborator.id,
-                      (event.target.value || null) as CollaboratorAssignment,
-                    )}
-                  >
-                    <option value="">Non assegnato</option>
-                    {Object.keys(COLLABORATOR_ASSIGNMENT_LABELS)
-                      .filter((value) => isCollaboratorAssignmentAvailable(value as CollaboratorAssignment, state.unlocks))
-                      .map((value) => (
-                      <option value={value} key={value}>
-                        {getCollaboratorAssignmentLabel(
-                          value as Exclude<CollaboratorAssignment, null>,
-                          state.unlocks.social,
-                        )}
-                      </option>
-                    ))}
-                  </select>
+                  {cardMode ? null : <span>Assegnazione</span>}
+                  <div className="collaborator-role-field">
+                    <select
+                      aria-label="Assegnazione"
+                      data-tutorial-region={state.unlocks.social
+                        ? "collaborator-social-assignment"
+                        : undefined}
+                      data-tutorial-target={state.unlocks.social ? "true" : undefined}
+                      value={collaborator.assignment ?? ""}
+                      disabled={automaticAssignment}
+                      title={automaticAssignment ? "Gestita dall'Assegnazione automatica" : undefined}
+                      onChange={(event) => onAssign(
+                        collaborator.id,
+                        (event.target.value || null) as CollaboratorAssignment,
+                      )}
+                    >
+                      <option value="">{cardMode && !collaborator.assignment ? "Assegna ruolo" : "Non assegnato"}</option>
+                      {roles.map((role) => (
+                        <option value={role} key={role}>
+                          {getCollaboratorAssignmentLabel(role, state.unlocks.social)}
+                        </option>
+                      ))}
+                    </select>
+                    {cardMode && masteryLevel}
+                  </div>
                   {collaborator.assignment === "instructor" ? (
                     <InstructorCourseTabs
                       collaborator={collaborator}
@@ -329,7 +333,7 @@ export function CollaboratorList({
                   ) : null}
                 </div>
 
-                <div className="collaborator-row-actions" data-label="Azioni">
+                <div className={cardMode ? "collaborator-card-footer" : "collaborator-row-actions"} data-label="Azioni">
                   <button
                     type="button"
                     aria-label={`Dettagli di ${collaborator.displayName}`}
@@ -337,6 +341,7 @@ export function CollaboratorList({
                     onClick={() => setSelectedCollaboratorId(collaborator.id)}
                   >
                     Dettagli
+                    {cardMode && <Icon name="chevron" />}
                   </button>
                 </div>
 

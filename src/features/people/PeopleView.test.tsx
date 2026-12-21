@@ -2143,8 +2143,8 @@ describe("PeopleView", () => {
       assignment: index === 0 ? null : (index % 2 ? "writing" as const : "instructor" as const),
       rarity: "ultra-rare" as const,
     }));
-    const props = { onAssign: () => undefined, onStartTraining: () => undefined };
-    const unlocks = { ...initial.unlocks, collaborators: true };
+    const props = { onAssign: vi.fn(), onStartTraining: () => undefined };
+    const unlocks = { ...initial.unlocks, collaborators: true, forms: true };
     const { container, rerender } = render(
       <PeopleView state={{ ...initial, collaborators: staff(4), unlocks }} {...props} />,
     );
@@ -2156,9 +2156,20 @@ describe("PeopleView", () => {
     // Free first, then by sector; seven places in all, no word on the Consiglio.
     expect([...grid.querySelectorAll(".collaborator-row .rarity-name")].map((name) => name.textContent))
       .toEqual(["Collaboratore 0", "Collaboratore 2", "Collaboratore 4", "Collaboratore 1", "Collaboratore 3"]);
-    const instructor = grid.querySelectorAll(".collaborator-current-role")[1];
-    expect(instructor.querySelector("strong")).toHaveTextContent(/^Istruttore$/);
-    expect(instructor.querySelector("small")).toHaveTextContent(/^Novizio$/);
+    expect(grid.querySelectorAll(".collaborator-arena .athlete-figure")).toHaveLength(5);
+    expect(grid.querySelector(".rarity-address")).toBeNull();
+    expect(grid).not.toHaveTextContent(initial.contacts[0].email);
+    const [free, instructor] = within(grid as HTMLElement).getAllByRole("article");
+    const role = within(free).getByRole("combobox", { name: "Assegnazione" });
+    expect(role).toHaveDisplayValue("Assegna ruolo");
+    expect(free.querySelector(".collaborator-mastery-level")).toBeNull();
+    expect(within(instructor).getByRole("combobox", { name: "Assegnazione" })).toHaveDisplayValue("Istruttore");
+    expect(instructor.querySelector(".collaborator-mastery-level")).toHaveTextContent("Novizio");
+    expect(instructor.querySelectorAll(".member-stat-locked")).toHaveLength(2);
+    fireEvent.change(role, { target: { value: "writing" } });
+    expect(props.onAssign).toHaveBeenCalledWith("grid-0", "writing");
+    fireEvent.click(within(free).getByRole("button", { name: "Dettagli di Collaboratore 0" }));
+    expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).toHaveTextContent(initial.contacts[0].email);
     expect(grid.querySelectorAll(".collaborator-slot")).toHaveLength(2);
     expect(grid).not.toHaveTextContent(/Consiglio/);
     expect(within(grid as HTMLElement).queryByRole("columnheader")).toBeNull();

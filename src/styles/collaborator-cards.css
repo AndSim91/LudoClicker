@@ -1,0 +1,255 @@
+/* Le figurine compaiono solo nella griglia in modalità Onde. */
+.collaborator-list:has(> .is-arena) { container: collaborator-list / inline-size; }
+
+.collaborator-table.is-grid.is-arena { --grid-columns: 4; }
+
+@container collaborator-list (width < 1040px) {
+  .collaborator-table.is-grid.is-arena { --grid-columns: 2; }
+}
+
+@container collaborator-list (width < 526px) {
+  .collaborator-table.is-grid.is-arena { --grid-columns: 1; padding: 6px; }
+}
+
+.people-view .collaborator-table.is-grid.is-arena .collaborator-row {
+  --card-inset: clamp(10px, 4.4cqi, 20px);
+  --card-rule: rgb(192 225 233 / 36%);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--collaborator-accent);
+  border-radius: 12px;
+  background: #022638;
+  box-shadow: none;
+}
+
+.collaborator-table.is-arena .collaborator-row:is(:focus-within, .is-selected) {
+  outline: 2px solid var(--onde-wave);
+  outline-offset: 2px;
+}
+
+.people-view .collaborator-table.is-grid.is-arena .collaborator-row > [data-label] {
+  padding: 0;
+  margin-inline: var(--card-inset);
+}
+
+.people-view .collaborator-table.is-grid.is-arena .collaborator-row > .collaborator-card-profile {
+  margin: 0 0 10px;
+}
+
+.collaborator-arena {
+  position: relative;
+  height: clamp(112px, 44cqi, 195px);
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: url("/assets/collaborator-arena.webp") center / 100% 100% no-repeat;
+}
+
+.collaborator-arena > svg {
+  --kit-light: #c3dfff;
+  --kit-edge: #8799a6;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--collaborator-accent) 45%, transparent));
+}
+
+.collaborator-card-stats {
+  position: absolute;
+  inset: 12% 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 9%;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px var(--onde-abyss);
+}
+
+.collaborator-card-stats > span {
+  display: grid;
+  width: 30%;
+  justify-items: center;
+  gap: 2px;
+}
+
+.collaborator-card-stats small { font: 600 14px/1.1 var(--font-display); }
+.collaborator-card-stats strong {
+  font: 600 clamp(21px, 7.5cqi, 32px)/1.1 var(--font-body);
+  color: var(--onde-foam);
+  letter-spacing: .02em;
+}
+
+.collaborator-card-name {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  margin-inline: var(--card-inset);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.collaborator-card-name .rarity-name {
+  font: 600 clamp(18px, 6.7cqi, 27px)/1.1 var(--font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.collaborator-table.is-arena .collaborator-card-name .form-path-map {
+  --form-node: clamp(14px, 4.7cqi, 19px);
+  min-height: calc(3 * var(--form-node) + 11px);
+}
+
+.collaborator-card-name .form-path-lane-mark { width: 11px; font-size: 13px; }
+.collaborator-card-name :is(.form-path-segment, .form-path-lane) { gap: clamp(4px, 1.65cqi, 7px); }
+
+.is-arena .collaborator-assignment {
+  order: 1;
+  gap: 4px;
+}
+
+.is-arena .collaborator-role-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgb(170 226 240 / 60%);
+  border-radius: 6px;
+  background: #063449;
+}
+
+.is-arena .collaborator-role-field:focus-within { outline: 2px solid var(--focus); }
+
+.is-arena .collaborator-assignment .collaborator-role-field select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 600 16px var(--font-display);
+  cursor: pointer;
+}
+
+.is-arena .collaborator-role-field select option { background: var(--surface); }
+.is-arena .collaborator-role-field select:disabled { opacity: .7; cursor: default; }
+.is-arena .collaborator-role-field:has(select:enabled):hover { border-color: var(--onde-wave); }
+.is-arena .is-unassigned .collaborator-role-field {
+  border-color: var(--warning);
+  background: #74442e;
+}
+
+.is-arena .collaborator-mastery-level {
+  --surface: #063449;
+  --blue-600: var(--onde-wave);
+  justify-content: space-between;
+  width: 40%;
+  min-width: max-content;
+  margin-inline: 8px 10px;
+  padding-left: 5%;
+  border-left: 1px solid var(--card-rule);
+}
+
+.is-arena .collaborator-mastery-level small { color: var(--ink); font-size: 14px; }
+
+@container (width < 285px) {
+  .is-arena .collaborator-mastery-level {
+    width: auto;
+    padding-left: 6px;
+    margin-inline: 3px 6px;
+    gap: 4px;
+  }
+  .is-arena .collaborator-mastery-level small { font-size: 13px; }
+  .is-arena .collaborator-assignment .collaborator-role-field select { padding-inline: 5px 0; }
+}
+.is-arena .course-tabs { margin: 0; gap: 5px; }
+.is-arena .course-tabs-bar {
+  border: 0;
+  border-bottom: 1px solid var(--card-rule);
+  border-radius: 0;
+}
+
+.is-arena .course-tab { background: none; font-size: 14px; padding-inline: 2px; }
+.is-arena .collaborator-assignment .instructor-compact-training {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.is-arena .training-locked.training-compact > strong { font-size: 14px; font-weight: 500; }
+.is-arena .training-option-field .training-option-copy > :is(strong, small) {
+  white-space: normal;
+  flex-wrap: wrap;
+  row-gap: 1px;
+}
+
+.people-view .is-arena .collaborator-row .collaborator-activity {
+  order: 2;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  min-height: 82px;
+  margin-block: 8px 12px;
+}
+
+.people-view .is-arena .collaborator-row .collaborator-activity:has(.instructor-compact-activity-list) {
+  min-height: 0;
+  margin-bottom: 20px;
+}
+
+.is-arena :is(.collaborator-activity, .instructor-compact-activity) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.is-arena .instructor-compact-activity-list,
+.is-arena .collaborator-activity-progress.is-equipment,
+.is-arena .collaborator-activity-progress.is-empty,
+.is-arena .collaborator-progress-bar { grid-column: 1 / -1; }
+
+.is-arena .collaborator-activity-progress:not(.is-equipment, .is-empty) { display: contents; }
+.is-arena .collaborator-activity-progress > strong {
+  font: 600 16px/1.2 var(--font-display);
+  max-width: 10ch;
+  text-align: right;
+}
+
+.is-arena .collaborator-activity-title { flex-wrap: wrap; gap: 3px 9px; }
+.is-arena .collaborator-activity > .collaborator-activity-title { flex-direction: column; }
+.is-arena .collaborator-activity-title > :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.is-arena .collaborator-activity-title > strong { font: 600 16px/1.15 var(--font-body); }
+.is-arena .collaborator-progress-bar {
+  height: 8px;
+  background: var(--activity-track, #14475b);
+}
+
+.is-arena .collaborator-progress-bar:not(.is-indeterminate) > span {
+  background: var(--activity-color, #2fb9b4);
+}
+
+.is-arena .collaborator-card-footer {
+  order: 3;
+  border-top: 1px solid var(--card-rule);
+}
+
+.collaborator-card-footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--onde-wave);
+  font: 600 16px var(--font-display);
+}
+
+.collaborator-card-footer button:hover { background: var(--onde-hover); }
+.collaborator-card-footer svg { width: 24px; height: 24px; stroke-width: 2.4; transform: rotate(-90deg); }
