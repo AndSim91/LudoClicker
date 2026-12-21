@@ -350,7 +350,7 @@ export function CollaboratorList({
                 (_, index) => (
                   <div className="collaborator-slot" key={`slot-${index}`}>
                     <strong>Posto libero</strong>
-                    <span>Il prossimo Ultra Raro dopo il Corso Y</span>
+                    <span>In attesa di un collaboratore</span>
                   </div>
                 ),
               )
