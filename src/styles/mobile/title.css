@@ -1,0 +1,134 @@
+/* Ogni comando ha una propria area di tocco, anche con Jukebox e accelerazione. */
+:root .application-shell > .title-bar {
+  --slot: clamp(44px, 11vw, 54px);
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.application-shell .title-bar > :is(.title-menu, .title-fame),
+.application-shell .title-end :is(.window-controls, .day-panel-toggle > span) { display: none; }
+.application-shell .title-bar > .title-resources {
+  flex: 1 1 76px;
+  min-width: 54px;
+  padding-left: 2px;
+  container: funds / inline-size;
+}
+@container funds (max-width: 90px) {
+  :root .application-shell .title-resources > .title-balance {
+    padding-inline: 1px;
+  }
+  :root .application-shell .title-resources .title-balance strong {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.05;
+  }
+}
+.application-shell .title-bar > .title-equipment {
+  order: 0;
+  flex: 1 0 auto;
+  padding: 0;
+}
+.application-shell .title-equipment-toggle:has(.many-swords) { flex-direction: column; justify-content: center; gap: 1px; }
+.application-shell .title-equipment-toggle .many-swords { font-size: 13px; line-height: 1; }
+.title-equipment-toggle:has(.many-swords) .sword-gauge { width: 27px; }
+.sword-gauge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  aspect-ratio: 1;
+  position: relative;
+  color: white;
+}
+.sword-gauge::before, .title-bar .month-dial {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), black calc(100% - 2.5px));
+  pointer-events: none;
+}
+.sword-gauge::before {
+  content: "";
+  background: conic-gradient(
+    var(--equipment-healthy) var(--healthy),
+    var(--equipment-load) 0 calc(var(--healthy) + var(--wear)),
+    var(--equipment-reserved) 0 calc(var(--healthy) + var(--wear) + var(--reserved)),
+    var(--equipment-broken) 0
+  );
+}
+:root[data-theme="light"] .sword-gauge {
+  --equipment-healthy: #a4ffcf;
+  --equipment-load: #ffe083;
+  --equipment-broken: #ff998d;
+  --equipment-reserved: #acc9ec;
+}
+.application-shell .title-bar > .jukebox-anchor {
+  order: 0;
+  flex: 0 0 var(--slot);
+  height: 100%;
+}
+.title-bar .jukebox-anchor .jukebox-bar { height: 100%; }
+.title-bar .jukebox-anchor .jukebox-trigger,
+.application-shell .title-bar .title-month, .title-bar .phone-month,
+.application-shell .title-end .day-panel-toggle,
+.application-shell .title-time > .title-pause, .application-shell .title-time .title-speed {
+  width: var(--slot);
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.application-shell .title-bar .title-month { flex: 0 0 var(--slot); }
+.title-bar .phone-month { font: 600 14px/1 var(--phone-display); }
+.title-bar .month-dial {
+  width: 40px;
+  height: 40px;
+  margin: auto;
+  background: conic-gradient(#79e3e1 var(--progress-value), rgb(255 255 255 / 19%) 0);
+}
+.title-bar .month-dial > span, .title-time .title-speed svg { display: none; }
+.application-shell .title-end .day-panel-toggle {
+  border: none;
+  background: transparent;
+  position: relative;
+}
+.title-end .day-panel-toggle svg, .application-shell .title-pause svg { width: 21px; height: 21px; }
+.title-end .day-panel-toggle b {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  padding-inline: 3px;
+  box-shadow: 0 0 0 2px var(--phone-bar);
+}
+.application-shell .title-time:has(.title-speed) {
+  align-self: center;
+  height: 44px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 7%);
+}
+.application-shell .title-time .title-speed {
+  border-left: 1px solid rgb(255 255 255 / 18%);
+  font-size: 16px;
+}
+.title-time .title-speed-menu {
+  left: auto;
+  right: 4px;
+  max-height: calc(100dvh - var(--phone-top) - env(safe-area-inset-bottom) - 8px);
+  overflow-y: auto;
+  border-radius: 10px;
+}
+.title-time .title-speed-menu button { min-height: 44px; }
+@media (max-width: 374px) {
+  :root .application-shell > .title-bar:has(.title-speed):has(.jukebox-anchor) { --slot: clamp(42px, 12.5vw, 44px); }
+  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+  }
+  .title-bar:has(.title-speed):has(.jukebox-anchor) .sword-gauge { width: 27px; }
+  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle strong { font-size: 13px; line-height: 1; }
+  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle:has(.many-swords) {
+    padding-inline: 1px;
+  }
+}

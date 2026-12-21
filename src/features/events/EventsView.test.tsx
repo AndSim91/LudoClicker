@@ -15,6 +15,20 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
+  it("mostra il porto solo con la gestione dei settori sbloccata in modalità Onde", () => {
+    const state = createInitialState(1_000);
+    state.unlocks.collaborators = true;
+    const { container, rerender } = render(<EventsView state={state} onStart={vi.fn()} />);
+    const scene = () => container.querySelector(".sector-scene.is-events");
+    expect(scene()).toBeNull();
+    state.collaboratorManagement.aggregateViewUnlocked = true;
+    rerender(<EventsView state={state} onStart={vi.fn()} />);
+    expect(scene()).toHaveClass("is-idle");
+    document.documentElement.dataset.theme = "light";
+    rerender(<EventsView state={state} onStart={vi.fn()} />);
+    expect(scene()).toBeNull();
+  });
+
   it("uses the singular only for one pending invitation, including the draft", () => {
     const state = createInitialState(1_000);
     state.contacts = state.contacts.slice(0, 1);

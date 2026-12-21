@@ -1,0 +1,121 @@
+/* La barra riassume gli incarichi. Solo il selettore nel dialogo sposta le persone. */
+.automatic-assignment {
+  container-type: inline-size;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+.automatic-assignment header, .assignment-edit, .automatic-assignment .switch-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.automatic-assignment header { flex-wrap: wrap; gap: 0 10px; }
+.automatic-assignment header p { margin: 0; color: var(--ink-muted); font-size: 13px; }
+.assignment-edit {
+  color: var(--accent-ink);
+  background: transparent;
+  margin-left: auto;
+  padding: 0 4px;
+  font-weight: 600;
+}
+.automatic-assignment-shares {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.automatic-assignment-shares button {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px 9px;
+  font-size: 14px;
+  text-align: left;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.automatic-assignment-shares button:is(:hover, :focus-visible) { border-color: var(--accent-ink); }
+.automatic-assignment-label .is-short { display: none; }
+.automatic-assignment-effort {
+  display: flex;
+  gap: 3px;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.automatic-assignment-effort i { height: 6px; flex: 1; background: var(--line-strong); border-radius: 2px; }
+.automatic-assignment-effort i.is-filled { background: var(--accent-ink); }
+.automatic-assignment-people { font-weight: 600; color: var(--accent-ink); }
+.automatic-assignment-finishing { color: var(--ink-muted); grid-column: 1 / -1; }
+@container (max-width: 700px) {
+  .automatic-assignment-shares { gap: 3px; }
+  .automatic-assignment-shares button { grid-template-columns: 1fr; text-align: center; padding: 6px 3px; gap: 4px; }
+  .automatic-assignment-people { grid-row: 2; font-size: 16px; }
+  .automatic-assignment-effort { grid-row: 3; gap: 2px; }
+  .automatic-assignment-label { font: 600 13px/1.1 var(--font-display, sans-serif); }
+  .automatic-assignment-label .is-full { display: none; }
+  .automatic-assignment-label .is-short { display: inline; }
+}
+@container (max-width: 355px) {
+  .assignment-edit { font-size: 13px; gap: 4px; }
+  .automatic-assignment .switch-toggle { font-size: 14px; }
+  .automatic-assignment-label { font-size: 12px; }
+}
+
+.assignment-dialog {
+  width: min(460px, 100vw - 20px);
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  margin: auto;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-flyout);
+  overscroll-behavior: contain;
+}
+.assignment-dialog::backdrop { background: rgb(0 13 25 / 70%); }
+.assignment-dialog > div { padding: 6px clamp(12px,4vw,20px) 0; }
+.assignment-dialog :is(header,footer) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.assignment-dialog h2 { font: 600 22px/1.1 var(--font-display, sans-serif); margin: 0; }
+.assignment-dialog button { min-width: 44px; height: 44px; border-radius: 10px; background: transparent; color: inherit; }
+.assignment-dialog p { margin: 0 0 12px; color: var(--ink-muted); font-size: 14px; }
+.assignment-dialog fieldset { margin: 0; padding: 0 0 10px; border: 0; min-width: 0; }
+.assignment-dialog legend { width: 100%; padding: 0 1px 5px; font-size: 15px; font-weight: 600; }
+.assignment-dialog legend small { float: right; color: var(--accent-ink); font-size: 14px; }
+.assignment-dialog fieldset div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.assignment-dialog label { position: relative; }
+.assignment-dialog input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+.assignment-dialog label span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  background: var(--surface-muted);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.assignment-dialog input:disabled + span { opacity: .4; }
+.assignment-dialog input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -3px; }
+.assignment-dialog input:checked + span, .assignment-dialog footer button {
+  background: var(--blue-600);
+  border-color: transparent;
+  color: white;
+}
+:root[data-theme="dark"] .assignment-dialog :is(input:checked + span,footer button) {
+  background: var(--accent-ink);
+  color: #04283e;
+}
+.assignment-dialog footer { position: sticky; bottom: 0; padding: 10px 0; border-top: 1px solid var(--line); background: var(--surface); }
+.assignment-dialog footer small { color: var(--ink-muted); }
+.assignment-dialog footer button { font-weight: 600; padding: 0 22px; }

@@ -1,4 +1,5 @@
-import { memo, useId, type ButtonHTMLAttributes } from "react";
+import { Sword } from "lucide-react";
+import { memo, useId, type ButtonHTMLAttributes, type CSSProperties } from "react";
 
 import {
   getAvailableSwords,
@@ -29,6 +30,18 @@ function getBladeShares(equipment: EquipmentState) {
     inUse: share(inUse * 100),
     broken: share(broken * 100),
   };
+}
+
+/** Same segments as the blade in the equipment panel, wrapped around the phone icon. */
+export function SwordGauge({ equipment }: { equipment: EquipmentState }) {
+  const blade = getBladeShares(equipment);
+  return (
+    <i className="sword-gauge" aria-hidden="true" style={{
+      "--healthy": blade.healthy, "--wear": blade.wear, "--reserved": blade.inUse,
+    } as CSSProperties}>
+      <Sword size={18} />
+    </i>
+  );
 }
 
 const RIDGES = Array.from({ length: 15 }, (_, index) => 11 + index * 3.4);

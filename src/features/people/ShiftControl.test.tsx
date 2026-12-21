@@ -39,8 +39,10 @@ describe("ShiftControl", () => {
     render(<ShiftControl state={withUpgrades({ "collaborator-shifts": 3 })} onMove={vi.fn()} />);
     expect(screen.getByText("Turni")).toBeInTheDocument();
     expect(screen.getByText("30%")).toBeInTheDocument();
-    expect(screen.getByText("+2")).toBeInTheDocument();
-    expect(screen.getByText("fermo")).toBeInTheDocument();
+    expect(screen.getByText("Social riceve aiuto da 2 collaboratori")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Turni"));
+    expect(screen.getByText("+2 in aiuto")).toBeVisible();
+    expect(screen.getByText("2 in aiuto")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -53,6 +55,10 @@ describe("ShiftControl", () => {
       />,
     );
     expect(screen.getByText("Turni e precedenza")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Turni e precedenza"));
+    expect(screen.getByRole("button", { name: /Social: passa avanti/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /Attrezzatura: passa indietro/ }));
+    expect(onMove).toHaveBeenCalledWith("equipment", 3);
     fireEvent.click(screen.getByRole("button", { name: /Attrezzatura: passa avanti/ }));
     expect(onMove).toHaveBeenCalledWith("equipment", 1);
   });

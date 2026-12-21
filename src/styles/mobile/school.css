@@ -3,6 +3,7 @@
 .school-tabs { position: sticky; top: -6px; z-index: 3; }
 .people-view:has(.school-shortcuts) { display: flex; flex-direction: column; }
 .people-view:has(.school-shortcuts) > * { flex-shrink: 0; }
+.people-view > [data-tutorial-region="collaborator-section"] { scroll-margin-block-start: 54px; }
 .school-shortcuts {
   display: grid;
   grid-auto-flow: column;

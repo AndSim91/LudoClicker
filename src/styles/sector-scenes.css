@@ -28,6 +28,16 @@
   background: #0b4f6e;
 }
 
+.events-view > .sector-scene.is-events {
+  flex: none;
+  width: min(100%, 900px);
+  aspect-ratio: 1200 / 316;
+  min-height: 84px;
+  max-height: 176px;
+  margin: 8px auto;
+  border-radius: var(--radius-md);
+}
+
 .sector-scene-art {
   position: absolute;
   inset: 0;

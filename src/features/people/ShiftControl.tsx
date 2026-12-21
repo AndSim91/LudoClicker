@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsRight, GripVertical, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import {
@@ -12,13 +13,6 @@ import {
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type { CollaboratorMasteryRole, GameState } from "../../game/types";
 
-/**
- * «Turni e precedenza» (proposta B): one row of sectors. Whoever is idle helps
- * the first sector of the row that is working, and the same row decides who
- * spends scarce euros and swords first. Turni shows the states, Priorità
- * operative lets the player reorder (a click moves a sector one place ahead,
- * or drag it).
- */
 export function ShiftControl({
   state: stateOverride,
   onMove,
@@ -27,7 +21,7 @@ export function ShiftControl({
   onMove: (assignment: CollaboratorMasteryRole, toIndex: number) => void;
 }) {
   const state = useGameStateSlices(
-    ["acquisitionEvents", "collaboratorManagement", "collaborators", "contacts", "emails", "equipment", "gadgets", "school", "unlocks", "upgrades"],
+    ["acquisitionEvents", "collaboratorManagement", "collaborators", "contacts", "emails", "equipment", "gadgets", "school", "tournaments", "unlocks", "upgrades"],
     stateOverride,
   );
   const [dragged, setDragged] = useState<CollaboratorMasteryRole | null>(null);
@@ -40,68 +34,76 @@ export function ShiftControl({
   const summary = shifts ? getShiftSummary(state) : undefined;
   const share = Math.round(getShiftShare(state) * 100);
   const title = shifts && movable ? "Turni e precedenza" : shifts ? "Turni" : "Precedenza";
-  const help = [
-    shifts ? `Chi è fermo dà il ${share}% della sua resa al primo settore della fila che sta lavorando. Gli Istruttori possono aiutare ma non ricevono aiuto.` : "",
-    "Quando fondi e spade non bastano per tutti, si serve prima chi sta a sinistra.",
-    movable ? "Clic su un settore per farlo passare avanti, o trascinalo." : "Con «Priorità operative» potrai cambiare l'ordine.",
-  ].filter(Boolean).join(" ");
   const label = (role: CollaboratorMasteryRole) => getCollaboratorAssignmentLabel(role, state.unlocks.social);
+  const helpers = summary?.helpers ?? [];
+  const receiving = helpers.length ? summary?.receiver : undefined;
+  const message = receiving
+    ? `${label(receiving)} riceve aiuto da ${helpers.length} ${helpers.length === 1 ? "collaboratore" : "collaboratori"}`
+    : summary?.receiver ? "Nessun aiuto in corso" : "In attesa di attività";
   const moveTo = (role: CollaboratorMasteryRole, target: CollaboratorMasteryRole) =>
     onMove(role, full.indexOf(target));
 
   return (
-    <section className={`shift-control${shifts ? " is-on" : ""}`} aria-labelledby="shift-control-title">
-      <header title={help}>
-        <strong id="shift-control-title">{title}</strong>
-        {shifts ? <span className="shift-control-share">{share}%</span> : null}
-        <span className="shift-control-help" aria-hidden="true">?</span>
-        <p className="sr-only">{help}</p>
-      </header>
-      <ol className="shift-control-row">
-        {row.map((role, index) => {
-          const idle = summary?.idleRoles.has(role) ?? false;
-          const helpers = summary?.receiver === role ? summary.helpers.length : 0;
-          const content = (
-            <>
-              <span className="shift-control-position">{index + 1}</span>
-              <strong>{label(role)}</strong>
-              {helpers > 0 ? (
-                <span className="shift-control-state is-receiving" title={`${helpers} ${helpers === 1 ? "persona ferma dà" : "persone ferme danno"} una mano`}>
-                  +{helpers}<span className="sr-only"> in aiuto</span>
+    <details className="shift-control">
+      <summary>
+        <span className="shift-title">
+          <UsersRound size={18} aria-hidden="true" />
+          <strong>{title}</strong>
+          {shifts && <b>{share}%</b>}
+          <ChevronDown size={18} aria-hidden="true" />
+        </span>
+        {shifts && <span className={receiving ? "shift-flow active" : "shift-flow"}>{message}</span>}
+        <span className="shift-order">
+          {row.map((role, index) => (
+            <span key={role} className={receiving === role ? "active" : undefined}>
+              {index > 0 && <ChevronsRight size={13} aria-hidden="true" />}{label(role)}
+            </span>
+          ))}
+        </span>
+      </summary>
+      <div className="shift-details">
+        <p>Chi è in cima usa per primo fondi e spade.{shifts && ` Chi è fermo offre il ${share}% della sua resa al primo settore attivo. Gli istruttori possono solo dare aiuto.`}</p>
+        <ol aria-label="Ordine di precedenza">
+          {row.map((role, index) => {
+            const giving = helpers.filter(person => person.assignment === role).length;
+            const idle = summary?.idleRoles.has(role);
+            const staffed = state.collaborators.some(person => person.assignment === role);
+            const status = giving ? `${giving} in aiuto` : idle ? "In attesa" : !staffed ? "Nessun addetto" : "Al lavoro";
+            return (
+              <li key={role} className={dragged === role ? "dragging" : undefined}
+                draggable={movable}
+                onDragStart={event => {
+                  setDragged(role);
+                  event.dataTransfer.setData("text/plain", role);
+                  event.dataTransfer.effectAllowed = "move";
+                }}
+                onDragOver={event => { if (dragged) event.preventDefault(); }}
+                onDrop={event => {
+                  event.preventDefault();
+                  if (dragged && dragged !== role) moveTo(dragged, role);
+                  setDragged(null);
+                }}
+                onDragEnd={() => setDragged(null)}>
+                {movable && <GripVertical className="shift-grip" size={16} aria-hidden="true" />}
+                <b>{index + 1}</b>
+                <span>
+                  <strong>{label(role)}</strong>
+                  {shifts && (receiving === role
+                    ? <small className="active">+{helpers.length} in aiuto</small>
+                    : <small>{status}</small>)}
                 </span>
-              ) : idle ? (
-                <span className="shift-control-state">fermo</span>
-              ) : null}
-            </>
-          );
-          const className = `shift-control-sector${idle ? " is-idle" : ""}${dragged === role ? " is-dragging" : ""}`;
-          return (
-            <li key={role}>
-              {movable ? (
-                <button
-                  type="button"
-                  className={className}
-                  draggable
-                  aria-label={index > 0 ? `${index + 1}º ${label(role)}: passa avanti` : `1º ${label(role)}`}
-                  onClick={() => { if (index > 0) moveTo(role, row[index - 1]); }}
-                  onDragStart={(event) => { setDragged(role); event.dataTransfer.effectAllowed = "move"; }}
-                  onDragOver={(event) => { if (dragged) event.preventDefault(); }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    if (dragged && dragged !== role) moveTo(dragged, role);
-                    setDragged(null);
-                  }}
-                  onDragEnd={() => setDragged(null)}
-                >
-                  {content}
-                </button>
-              ) : (
-                <span className={className}>{content}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+                {movable && <>
+                  <button type="button" disabled={index === 0} aria-label={`${label(role)}: passa avanti`}
+                    onClick={() => moveTo(role, row[index - 1])}><ArrowUp size={18} /></button>
+                  <button type="button" disabled={index === row.length - 1} aria-label={`${label(role)}: passa indietro`}
+                    onClick={() => moveTo(role, row[index + 1])}><ArrowDown size={18} /></button>
+                </>}
+              </li>
+            );
+          })}
+        </ol>
+        {!movable && <p>Sblocca «Priorità operative» per cambiare l’ordine.</p>}
+      </div>
+    </details>
   );
 }

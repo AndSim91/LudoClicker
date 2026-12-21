@@ -31,17 +31,6 @@
   white-space: nowrap;
 }
 
-:root[data-theme="dark"] .people-view .shift-control {
-  margin: 12px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-:root[data-theme="dark"] .people-view .shift-control-share {
-  color: var(--onde-gold-bright);
-}
-
 @media (min-width: 761px) {
   :root[data-theme="dark"] .people-view .people-section:has(> .automatic-assignment) {
     display: grid;

@@ -1,12 +1,11 @@
-import { Sword } from "lucide-react";
 import { usePhone } from "../../shared/usePhone";
 import { useEffect, useRef } from "react";
 
 import { EquipmentDetailPanel } from "../equipment/EquipmentDetailPanel";
-import { SchoolSaber } from "../equipment/SchoolSaber";
+import { SchoolSaber, SwordGauge } from "../equipment/SchoolSaber";
 import { getAvailableSwords, getEffectiveDamagedSwords, getEquipmentRepairStatus, getReservedSwords } from "../../game/equipment";
 import type { GameState } from "../../game/types";
-import { formatExactNumber } from "./resourceFormatting";
+import { formatCompactNumber, formatExactNumber } from "./resourceFormatting";
 
 /**
  * Swords in the title bar: the hilt repairs, the label and the blade open the
@@ -74,11 +73,18 @@ export function TitleEquipment({
         title={`Spade disponibili: ${availableSwords} su ${equipment.totalSwords}${reservedLabel}`}
         onClick={toggle}
       >
-        {phone ? <Sword size={18} aria-hidden="true" /> : <small>Spade</small>}
-        <strong>{formatExactNumber(availableSwords)}</strong>
-        <span>su {formatExactNumber(equipment.totalSwords)}</span>
+        {phone ? <>
+          <SwordGauge equipment={equipment} />
+          <strong className={equipment.totalSwords >= 100 ? "many-swords" : undefined}>
+            {formatCompactNumber(availableSwords)}/{formatCompactNumber(equipment.totalSwords)}
+          </strong>
+        </> : <>
+          <small>Spade</small>
+          <strong>{formatExactNumber(availableSwords)}</strong>
+          <span>su {formatExactNumber(equipment.totalSwords)}</span>
+        </>}
       </button>
-      <SchoolSaber
+      {!phone && <SchoolSaber
         equipment={equipment}
         repair={getEquipmentRepairStatus(equipment, euros)}
         onRepair={onMaintainEquipment}
@@ -87,7 +93,7 @@ export function TitleEquipment({
           "aria-expanded": isOpen,
           onClick: toggle,
         }}
-      />
+      />}
       {isOpen ? (
         <div className="title-equipment-popover" role="dialog" aria-label="Spade della scuola" data-tutorial-anchor>
           <EquipmentDetailPanel

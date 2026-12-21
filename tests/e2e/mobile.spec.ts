@@ -320,6 +320,58 @@ test("tabellone a scorrimento locale e punteggio della finale a 320 pixel", asyn
   await expect(page.locator(".final-duel")).toHaveCount(0);
 });
 
+test("con Jukebox e accelerazione la nota, la giornata e la pausa hanno tocchi separati", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.upgrades.jukebox = 1;
+  state.upgrades["time-is-money"] = 4;
+  await installGameSave(page, state);
+  await page.goto("/");
+  const bar = page.locator(".title-bar");
+  const pause = bar.locator(".title-pause");
+  await bar.locator(".jukebox-trigger").tap();
+  await expect(page.getByRole("dialog", { name: "Jukebox delle Onde" })).toBeVisible();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await button(page, "Chiudi Jukebox").tap();
+  await pause.tap();
+  await expect(pause).toHaveAccessibleName("Riprendi");
+  await pause.tap();
+  await bar.locator(".title-speed").tap();
+  await bar.getByRole("menuitemradio", { name: /Tripla/ }).tap();
+  await expect(bar.locator(".title-speed")).toHaveText("3×");
+  await expect(bar.locator(".month-dial")).toBeVisible();
+  await expect(bar.locator(".title-equipment-toggle")).toHaveText("6/6");
+  await bar.locator(".day-panel-toggle").tap();
+  await expect(page.locator(".day-panel")).toBeVisible();
+  await expectFit(page);
+});
+
+test("in palestra le barre aprono i livelli e i turni si riordinano senza trascinare", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.unlocks.collaborators = true;
+  state.collaboratorManagement.aggregateViewUnlocked = true;
+  state.moments.seen.push("council");
+  state.upgrades["collaborator-shifts"] = 2;
+  state.upgrades["operational-priorities"] = 1;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await expect(page.locator(".school-tabs button")).toHaveText(["Palestra", "Corsi", "Iscritti"]);
+  await page.locator(".automatic-assignment input").tap();
+  await page.getByRole("button", { name: /Impegno di Eventi/ }).tap();
+  const levels = page.getByRole("dialog", { name: "Livelli dei settori" });
+  await levels.getByRole("radio", { name: "Eventi: livello 5" }).tap();
+  await page.goBack();
+  await expect(levels).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Impegno di Eventi: 5 su 5/ })).toBeVisible();
+  await page.locator(".shift-control summary").tap();
+  await button(page, "Eventi: passa avanti").tap();
+  await expect(page.locator(".shift-details li").first()).toContainText("Eventi");
+  await expectFit(page);
+  await button(page, "Corsi").tap();
+  await expect(page.locator(".instructor-sector-card")).toBeVisible();
+  await button(page, "Eventi").tap();
+  await expect(page.locator(".events-view .port-event")).toBeVisible();
+});
+
 test("la giornata resta sopra la scuola e i dossier si aprono con un tocco", async ({ page }) => {
   await openSchool(page);
   await button(page, "La mia giornata").tap();

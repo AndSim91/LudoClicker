@@ -21,6 +21,8 @@ import { FIRST_EVENT_TUTORIAL_SCENE_ID, isTutorialScenePending } from "../../gam
 import type { AcquisitionEvent, GameState } from "../../game/types";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { isCollaboratorAreaVisible } from "../../game/unlocks";
+import { SectorScene } from "../people/SectorScene";
 import { EventArt } from "./EventArt";
 import { PhoneEventInfo } from "./PhoneEventInfo";
 
@@ -88,6 +90,7 @@ export function EventsView({
       "activities",
       "availableContactPool",
       "collaborators",
+      "collaboratorManagement",
       "contacts",
       "equipment",
       "network",
@@ -139,6 +142,10 @@ export function EventsView({
           <p>Farsi vedere fuori dalla palestra.</p>
         </div>
       </header>}
+      {!outlook && state.collaboratorManagement.aggregateViewUnlocked && isCollaboratorAreaVisible(state) && (
+        <SectorScene role="events" upgrades={state.upgrades}
+          idle={!state.collaborators.some((person) => person.assignment === "events")} />
+      )}
       {phone ? (
         <section className="phone-event-resources" aria-label="Risorse disponibili per gli eventi">
           <span><strong><Icon name="mail" />{selectContactsAwaitingEmail(state).toLocaleString("it-IT")}</strong>Da invitare</span>

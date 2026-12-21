@@ -191,6 +191,28 @@ export function TitleBar({
     Math.max(0, (1 - (nextMonthAt - now) / GAME_CONFIG.gameMonthMs) * 100),
   );
 
+  const timeControls = (
+    <span className="title-time">
+      <button
+        className={isPaused ? "title-pause active" : "title-pause"}
+        type="button"
+        aria-label={isPaused ? "Riprendi" : "Pausa"}
+        aria-pressed={isPaused}
+        title={isPaused ? "Riprendi il gioco" : "Metti in pausa il gioco"}
+        onClick={onTogglePause}
+      >
+        <Icon name={isPaused ? "play" : "pause"} />
+      </button>
+      {maxGameSpeed > 1 ? (
+        <TitleSpeed
+          gameSpeed={gameSpeed}
+          maxGameSpeed={maxGameSpeed}
+          onChangeGameSpeed={onChangeGameSpeed}
+        />
+      ) : null}
+    </span>
+  );
+
   return (
     <header className="title-bar">
       <button className="title-menu" type="button" aria-label="Apri menu">
@@ -241,7 +263,7 @@ export function TitleBar({
         {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
         {!phone && <MonthlyIncomeSummary state={monthlyIncomeState} />}
       </div>
-      {jukeboxUnlocked && <JukeboxButton />}
+      {!phone && jukeboxUnlocked && <JukeboxButton />}
       <TitleEquipment
         equipment={equipment}
         euros={euros}
@@ -250,6 +272,7 @@ export function TitleBar({
         isOpen={equipmentOpen ?? localEquipmentOpen}
         onOpenChange={onEquipmentOpenChange ?? setLocalEquipmentOpen}
       />
+      {phone && jukeboxUnlocked && <JukeboxButton compact />}
       <span
         className="title-resource title-fame"
         aria-label={`Fama della scuola: ${formatExactNumber(fame)}`}
@@ -259,25 +282,7 @@ export function TitleBar({
           {formatCompactNumber(fame)}
         </strong>
       </span>
-      <span className="title-time">
-        <button
-          className={isPaused ? "title-pause active" : "title-pause"}
-          type="button"
-          aria-label={isPaused ? "Riprendi" : "Pausa"}
-          aria-pressed={isPaused}
-          title={isPaused ? "Riprendi il gioco" : "Metti in pausa il gioco"}
-          onClick={onTogglePause}
-        >
-          <Icon name={isPaused ? "play" : "pause"} />
-        </button>
-        {maxGameSpeed > 1 ? (
-          <TitleSpeed
-            gameSpeed={gameSpeed}
-            maxGameSpeed={maxGameSpeed}
-            onChangeGameSpeed={onChangeGameSpeed}
-          />
-        ) : null}
-      </span>
+      {!phone && timeControls}
       <span
         className="title-month"
         aria-label={`Mese corrente: ${monthName}, anno scolastico ${currentSchoolYear}`}
@@ -289,7 +294,8 @@ export function TitleBar({
           <small>Anno scolastico {currentSchoolYear}</small>
         </span>}
         <ProgressBar
-          className="month-progress"
+          variant={phone ? "circular" : "linear"}
+          className={phone ? "month-dial" : "month-progress"}
           label={`Avanzamento di ${monthName}, anno scolastico ${currentSchoolYear}`}
           value={monthProgress}
           durationMs={GAME_CONFIG.gameMonthMs}
@@ -303,6 +309,7 @@ export function TitleBar({
         </span>
         {dayPanelToggle}
       </div>
+      {phone && timeControls}
     </header>
   );
 }

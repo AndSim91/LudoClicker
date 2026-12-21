@@ -1,4 +1,6 @@
-import { Icon } from "../../components/common/Icon";
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { AssignmentLevelsDialog } from "./AssignmentLevelsDialog";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import {
   AUTOMATIC_MAX_LEVEL,
@@ -18,12 +20,6 @@ const SHORT_LABELS: Partial<Record<string, string>> = {
 
 const NOTCHES = Array.from({ length: AUTOMATIC_MAX_LEVEL }, (_, index) => index + 1);
 
-/**
- * «Assegnazione automatica» (4.7): one switch. On, each sector has an effort
- * bar of five notches, independent of the others; changing one moves people
- * right away and the newcomers follow the bars. Off, everything is back in
- * the player's hands.
- */
 export function AutomaticAssignmentControl({
   state: stateOverride,
   onToggle,
@@ -37,12 +33,16 @@ export function AutomaticAssignmentControl({
     ["collaboratorManagement", "collaborators", "unlocks"],
     stateOverride,
   );
+  const [selected, setSelected] = useState<CollaboratorMasteryRole | null>(null);
   const shares = state.collaboratorManagement.automaticShares;
-  const roles = getAutomaticAssignmentRoles(state);
   const counts = getAutomaticSectorCounts(state);
+  const sectors = getAutomaticAssignmentRoles(state).map(role => {
+    const label = getCollaboratorAssignmentLabel(role, state.unlocks.social);
+    return { role, label, level: getAutomaticShareLevel(shares?.[role]), people: counts[role] };
+  });
   const finishingLessons = Object.keys(state.collaboratorManagement.automaticPendingMoves ?? {}).length;
   const help = shares
-    ? "Più tacche, più persone in quel settore. Si spostano subito, e ci va chi è più portato."
+    ? "Tocca una barra per regolare i livelli di tutti i settori."
     : "Divide i collaboratori tra i settori con delle barre di impegno, nuovi arrivati compresi.";
   const finishingText = `${finishingLessons} ${finishingLessons === 1 ? "finisce" : "finiscono"} le lezioni, poi ${finishingLessons === 1 ? "cambia" : "cambiano"} settore`;
 
@@ -59,51 +59,33 @@ export function AutomaticAssignmentControl({
           <strong id="automatic-assignment-title">Assegnazione automatica</strong>
         </label>
         <p id="automatic-assignment-help" className={shares ? "sr-only" : undefined}>{help}</p>
+        {shares && <button className="assignment-edit" type="button" aria-haspopup="dialog"
+          onClick={() => setSelected(sectors[0].role)}>
+          <SlidersHorizontal size={16} aria-hidden="true" /> Livelli
+        </button>}
       </header>
-      {shares ? (
+      {shares && <>
         <ul className="automatic-assignment-shares" aria-label="Impegno dei settori">
-          {roles.map((role) => {
-            const label = getCollaboratorAssignmentLabel(role, state.unlocks.social);
-            const level = getAutomaticShareLevel(shares[role]);
-            const people = counts[role];
-            return (
-              <li key={role}>
-                <strong className="automatic-assignment-label" title={label}>
+          {sectors.map(({ role, label, level, people }) => (
+            <li key={role}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setSelected(role)}
+                aria-label={`Impegno di ${label}: ${level} su ${AUTOMATIC_MAX_LEVEL}, ${people} ${people === 1 ? "assegnato" : "assegnati"}. Modifica livelli`}>
+                <strong className="automatic-assignment-label">
                   <span className="is-full">{label}</span>
-                  <span className="is-short" aria-hidden="true">{SHORT_LABELS[label] ?? label}</span>
+                  <span className="is-short">{SHORT_LABELS[label] ?? label}</span>
                 </strong>
-                <span
-                  className="automatic-assignment-effort"
-                  role="group"
-                  aria-label={`Impegno di ${label}: ${level} su ${AUTOMATIC_MAX_LEVEL}`}
-                >
-                  {NOTCHES.map((notch) => (
-                    <button
-                      key={notch}
-                      type="button"
-                      className={notch <= level ? "is-filled" : undefined}
-                      aria-pressed={notch <= level}
-                      aria-label={`${label}: impegno ${notch} su ${AUTOMATIC_MAX_LEVEL}`}
-                      onClick={() => onChangeShare(role, notch === level ? notch - 1 : notch)}
-                    />
-                  ))}
+                <span className="automatic-assignment-effort">
+                  {NOTCHES.map(notch => <i key={notch} className={notch <= level ? "is-filled" : undefined} />)}
                 </span>
-                <span className="automatic-assignment-people" title={`${people} ${people === 1 ? "persona" : "persone"}`}>
-                  {people}
-                  <span className="sr-only"> {people === 1 ? "persona" : "persone"}</span>
-                </span>
-                {role === "instructor" && finishingLessons > 0 ? (
-                  <span className="automatic-assignment-finishing" title={finishingText}>
-                    <Icon name="clock" />
-                    {finishingLessons}
-                    <span className="sr-only">: {finishingText}</span>
-                  </span>
-                ) : null}
-              </li>
-            );
-          })}
+                <span className="automatic-assignment-people">{people}</span>
+              </button>
+            </li>
+          ))}
         </ul>
-      ) : null}
+        {finishingLessons > 0 && <small className="automatic-assignment-finishing">{finishingText}</small>}
+        {selected && <AssignmentLevelsDialog sectors={sectors} initial={selected}
+          onChange={onChangeShare} onClose={() => setSelected(null)} />}
+      </>}
     </section>
   );
 }

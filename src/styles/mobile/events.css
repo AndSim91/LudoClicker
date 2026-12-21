@@ -1,5 +1,11 @@
 .workspace .events-view { padding: 0 8px 12px; }
 
+.workspace .events-view > .sector-scene.is-events {
+  max-width: 660px;
+  max-height: 124px;
+  margin-bottom: 0;
+}
+
 .phone-event-resources {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

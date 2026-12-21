@@ -1,5 +1,5 @@
 import type { ApplyAppearance } from "../../game/athleteAppearance";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
 import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
 import { getGroupedMemberCount } from "../../game/memberGroups";
@@ -101,6 +101,7 @@ export function PeopleView({
     () => new Map(state.collaborators.map((collaborator) => [collaborator.id, collaborator])),
     [state.collaborators],
   );
+  const staff = useRef<HTMLElement>(null);
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
   const current = page === "training" && !showAggregateCollaborators ? "gym" : page;
@@ -114,7 +115,7 @@ export function PeopleView({
   return (
     <main key={current ?? "full"} className="overview-view people-view">
       {current && onPageChange ? (
-        <SchoolTabs page={current} staff={showCollaborators} training={showAggregateCollaborators} onChange={onPageChange} />
+        <SchoolTabs page={current} training={showAggregateCollaborators} onChange={onPageChange} />
       ) : <header className="people-hero">
         <span className="people-page-mark" aria-hidden="true">
           <Icon name="people" />
@@ -141,7 +142,7 @@ export function PeopleView({
         <div className="school-shortcuts">
           <button type="button" onClick={() => onPageChange("members")}><strong>{total}</strong> Iscritti attivi</button>
           {showCollaborators && (
-            <button type="button" onClick={() => onPageChange("staff")}>
+            <button type="button" onClick={() => staff.current?.scrollIntoView({ block: "start" })}>
               <strong>{availableCollaborators}/{state.collaborators.length}</strong> Collaboratori liberi
             </button>
           )}
@@ -153,12 +154,10 @@ export function PeopleView({
         </div>
       )}
       {(!current || current === "gym") && <GymScene state={stateOverride} compact={current === "gym"} />}
-      {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
-        <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
-      )}
-      {showCollaborators && (!current || current === "staff" || current === "training") ? (
+      {showCollaborators && (!current || current === "gym" || current === "training") ? (
         <section
           className="people-section"
+          ref={staff}
           data-tutorial-region="collaborator-section"
           data-tutorial-target="true"
         >
@@ -168,7 +167,7 @@ export function PeopleView({
             <span>{showAggregateCollaborators
               ? `${availableCollaborators}/${state.collaborators.length} liberi`
               : state.collaborators.length}</span>
-            {showAggregateCollaborators && onOpenAnnualReport ? (
+            {!current && showAggregateCollaborators && onOpenAnnualReport ? (
               <button type="button" className="annual-report-button" onClick={onOpenAnnualReport}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V7.5M6.5 13.5V4M10 13.5V9M13.5 13.5V2.5M1.5 13.5h13" /></svg>
                 Report annuale
@@ -189,7 +188,7 @@ export function PeopleView({
           </>}
           {showAggregateCollaborators ? (
             <CollaboratorSectorView
-              page={current}
+              page={current === "gym" ? "staff" : current}
               state={stateOverride}
               collaboratorsById={collaboratorsById}
               onIncrement={onIncrementCollaboratorAssignment ?? ignoreCollaboratorAssignmentChange}
@@ -211,6 +210,9 @@ export function PeopleView({
         </section>
       ) : null}
 
+      {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
+        <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
+      )}
       {(!current || current === "members") && <section className="people-section">
         <div className="people-section-heading is-inline-count">
           <h2>Iscritti attivi</h2>

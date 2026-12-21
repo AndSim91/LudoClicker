@@ -6,7 +6,7 @@ import { PlayerControls } from "./PlayerControls";
 import { MusicLists } from "./MusicLists";
 import { MiniPlayer } from "./MiniPlayer";
 
-export function JukeboxButton() {
+export function JukeboxButton({ compact = false }: { compact?: boolean }) {
   const playback = usePlayback();
   const { openShop, darkMode, blocked, playing, previewId } = playback;
   const [themeWhenOpened, setOpen] = useState<boolean | null>(null);
@@ -69,7 +69,7 @@ export function JukeboxButton() {
         data-playing={playing || !!previewId} onClick={() => setOpen(open ? null : darkMode)}>
         <Music size={20} aria-hidden="true" />
       </button>
-      {!blocked && <MiniPlayer playback={playback} />}
+      {!compact && !blocked && <MiniPlayer playback={playback} />}
     </div>
     {open && <div ref={panel} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
       style={{ "--note-x": "90%" } as CSSProperties}>

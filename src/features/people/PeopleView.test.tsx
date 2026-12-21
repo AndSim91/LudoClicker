@@ -245,10 +245,17 @@ describe("PeopleView", () => {
         onChangeAutomaticShare={onChangeShare}
       />,
     );
-    expect(screen.getByRole("group", { name: "Impegno di Eventi: 0 su 5" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Eventi: impegno 3 su 5" }));
+    fireEvent.click(screen.getByRole("button", { name: /Impegno di Eventi: 0 su 5/ }));
+    expect(onChangeShare).not.toHaveBeenCalled();
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    const dialog = screen.getByRole("dialog", { name: "Livelli dei settori" });
+    expect(within(dialog).getByRole("radio", { name: "Eventi: livello 0" })).toHaveFocus();
+    expect(within(dialog).getByRole("radio", { name: "Redazione: livello 0" })).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Eventi: livello 3" }));
     expect(onChangeShare).toHaveBeenCalledWith("events", 3);
-    fireEvent.click(screen.getByRole("button", { name: "Redazione: impegno 5 su 5" }));
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Redazione: livello 4" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fatto" }));
+    expect(dialog).not.toBeInTheDocument();
     expect(onChangeShare).toHaveBeenCalledWith("writing", 4);
   });
 

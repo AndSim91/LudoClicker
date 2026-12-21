@@ -18,7 +18,7 @@ export function PhoneSummary({ month, year, contacts, members, fame, followers, 
   return (
     <>
       <button type="button" className="phone-month" aria-expanded={open} aria-label={`Riepilogo di ${month}, anno ${year}`}
-        onClick={() => setOpen(!open)}>{month.slice(0, 3)} ▾</button>
+        onClick={() => setOpen(!open)}>{month.slice(0, 3)}</button>
       {open && <>
         <span className="phone-summary-shade" onClick={() => setOpen(false)} />
         <section className="phone-summary" role="dialog" aria-label="Riepilogo scuola">
