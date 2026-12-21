@@ -108,10 +108,16 @@ describe("Aspetto degli iscritti", () => {
 });
 
 describe("Shop estetico", () => {
-  it("offre lo stesso numero di tagli e le stesse fasce di prezzo per uomo e donna", () => {
+  it("applica il listino per categoria e le stesse fasce per i tagli uomo e donna", () => {
     expect(Object.keys(HAIR.female)).toHaveLength(Object.keys(HAIR.male).length);
-    const prices = (gender: "male" | "female") => APPEARANCE_SHOP.filter(item => item.category === gender).map(item => item.price);
+    const prices = (category: string) => APPEARANCE_SHOP.filter(item => item.category === category).map(item => item.price);
+    expect(prices("male")).toEqual([50, 50, 100, 100, 150, 150, 300, 300, 500, 500, 1_000, 1_000, 2_500, 2_500]);
     expect(prices("female")).toEqual(prices("male"));
+    expect(prices("tunic")).toEqual([500, 500, 500, 1_000, 2_500, 5_000, 5_000]);
+    for (const blade of APPEARANCE_SHOP.filter(item => item.field === "blade")) {
+      const special = blade.id === "blade:black" || blade.id === "blade:rainbow";
+      expect(blade.price).toBe(special ? 25_000 : blade.id === "blade:white" ? 1_000 : 500);
+    }
   });
 
   it("offre due tagli iniziali per sesso e vende tutti gli altri una volta sola", () => {
@@ -130,11 +136,11 @@ describe("Shop estetico", () => {
 
   it.each([
     ["ponytail", "Wolf cut", 0],
-    ["braid", "Doppie code", 500],
-    ["lowBun", "Hime cut", 750],
-    ["sideTail", "Coda a bolle", 1_000],
-    ["doubleBun", "Onde rétro", 2_500],
-    ["crownBraid", "Bixie", 3_500],
+    ["braid", "Doppie code", 300],
+    ["lowBun", "Hime cut", 500],
+    ["sideTail", "Coda a bolle", 500],
+    ["doubleBun", "Onde rétro", 1_000],
+    ["crownBraid", "Bixie", 2_500],
   ] as const)("aggiorna il taglio femminile %s senza perdere personalizzazioni o acquisti", (hair, name, price) => {
     const { state, contact } = member(["form-1"]);
     const id = `hair:${hair}`;
@@ -191,15 +197,11 @@ describe("Shop estetico", () => {
     }
   });
 
-  it("applica prezzi crescenti per categoria e addebita una sola volta il prezzo di catalogo", () => {
+  it("addebita una sola volta il prezzo di catalogo", () => {
     const { state } = member(["course-y"]);
-    state.school.euros = 250;
+    state.school.euros = 500;
     expect(new Set(APPEARANCE_SHOP.map(item => item.id)).size).toBe(APPEARANCE_SHOP.length);
-    for (const group of ["male", "female", "tunic", "blade"]) {
-      const prices = APPEARANCE_SHOP.filter(item => item.category === group).map(item => item.price);
-      expect(prices.every((price, i) => price > (prices[i - 1] ?? 0))).toBe(true);
-    }
-    expect(buyAppearance(state, "tunic:orange")).toBe(state);
+    expect(buyAppearance(state, "tunic:black")).toBe(state);
     expect(buyAppearance(state, "tunic:free")).toBe(state);
     const bought = gameReducer(state, { type: "BUY_APPEARANCE", itemId: "tunic:yellow", now: state.lastSavedAt });
     expect(bought.school.euros).toBe(0);
@@ -211,6 +213,22 @@ describe("Shop estetico", () => {
       expect(importGame(exportGame({ ...state, appearancePurchases: ids }))).toBeNull();
     }
   });
+
+  it.each([[5, 25_000], [6, 12_500], [7, 25_000], [18, 12_500], [19, 25_000]])(
+    "al mese %i addebita %i € per l'Arcobaleno e lascia la Nera a prezzo pieno", (month, price) => {
+      const { state } = member(["course-y"]);
+      state.school.currentMonth = month;
+      state.school.euros = price - 1;
+      expect(buyAppearance(state, "blade:rainbow")).toBe(state);
+      state.school.euros = price;
+      const bought = buyAppearance(state, "blade:rainbow");
+      expect(bought.appearancePurchases).toEqual(["blade:rainbow"]);
+      expect(bought.school.euros).toBe(0);
+      expect(bought.school.fundsHistory?.at(-1)).toMatchObject({ month, amount: -price, label: "Lama · Arcobaleno" });
+      state.school.euros = 25_000;
+      expect(buyAppearance(state, "blade:black").school.euros).toBe(0);
+    },
+  );
 
   it.each([
     ["orange", "Arancione"], ["turquoise", "Turchese"], ["magenta", "Magenta"], ["lime", "Lime"], ["rainbow", "Arcobaleno"],

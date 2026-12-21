@@ -1,5 +1,6 @@
-import { APPEARANCE_SHOP } from "../content/appearanceShop";
+import { APPEARANCE_SHOP, type AppearanceItem } from "../content/appearanceShop";
 import type { AthleteAppearance } from "./athleteAppearance";
+import { getCalendarMonth } from "./calendar";
 import { getSpendableEuros } from "./debt";
 import { roundCurrency } from "./economy";
 import { withFunds } from "./fundsHistory";
@@ -14,14 +15,20 @@ export function validAppearancePurchases(ids: unknown) {
     ids.every(id => validIds.has(id)) && new Set(ids).size === ids.length);
 }
 
+export function getAppearancePrice(item: AppearanceItem, currentMonth: number): number {
+  return item.id === "blade:rainbow" && getCalendarMonth(currentMonth) === 6 ? item.price / 2 : item.price;
+}
+
 export function buyAppearance(state: GameState, itemId: string): GameState {
   const item = items.get(itemId);
   const owned = state.appearancePurchases ?? [];
-  if (!item || owned.includes(itemId) || getSpendableEuros(state) < item.price) return state;
+  if (!item || owned.includes(itemId)) return state;
+  const price = getAppearancePrice(item, state.school.currentMonth);
+  if (getSpendableEuros(state) < price) return state;
   const label = { hair: "Capelli", tunic: "Sottotunica", blade: "Lama" }[item.field];
   return {
     ...state,
-    school: withFunds(state.school, roundCurrency(state.school.euros - item.price), `${label} · ${item.name}`),
+    school: withFunds(state.school, roundCurrency(state.school.euros - price), `${label} · ${item.name}`),
     appearancePurchases: [...owned, itemId],
   };
 }

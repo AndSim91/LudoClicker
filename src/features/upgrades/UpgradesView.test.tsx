@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getUpgradeDefinition, UPGRADE_DEFINITIONS } from "../../content/upgrades";
 import { createInitialState } from "../../game/engine";
 import { buyAllAffordableUpgrades } from "../../game/upgradeFlow";
-import { formatStat } from "../../shared/formatters";
+import { formatStat, formatWholeCurrency } from "../../shared/formatters";
 import { UpgradesView } from "./UpgradesView";
 import { stripKeywordMarkup } from "../../shared/keywordMarkup";
 
@@ -27,6 +27,27 @@ function withOpenTree(keep?: string) {
 const HIDDEN = { name: "Potenziamento da scoprire" };
 
 describe("UpgradesView", () => {
+  it("aggiorna l'offerta Arcobaleno al cambio di mese anche con il negozio aperto", () => {
+    const state = createInitialState(1_000);
+    const shop = (currentMonth: number) => (
+      <UpgradesView section="appearance" onBuyUpgrade={vi.fn()} onBuyAppearance={vi.fn()}
+        state={{ ...state, school: { ...state.school, currentMonth, euros: 12_500 } }} />
+    );
+    const { rerender } = render(shop(17));
+    const full = formatWholeCurrency(25_000);
+    const discounted = formatWholeCurrency(12_500);
+    const button = (name: string) => screen.getByRole("button", { name });
+    fireEvent.click(button("Lame"));
+    fireEvent.click(button(`Arcobaleno ${full}`));
+    expect(button(`Acquista · ${full}`)).toBeDisabled();
+    rerender(shop(18));
+    expect(button(`Arcobaleno ${discounted} · −50%`)).toHaveAttribute("aria-pressed", "true");
+    expect(button(`Acquista · ${discounted}`)).toBeEnabled();
+    rerender(shop(19));
+    expect(button(`Arcobaleno ${full}`)).toHaveAttribute("aria-pressed", "true");
+    expect(button(`Acquista · ${full}`)).toBeDisabled();
+  });
+
   it("keeps Social upgrades in their parent branches, hidden as a «?» until they open", () => {
     render(<UpgradesView state={createInitialState(1_000)} onBuyUpgrade={() => undefined} />);
 

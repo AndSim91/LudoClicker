@@ -795,7 +795,8 @@ export function UpgradesView({
       ) : null}
 
       {activeSection === "appearance" && onBuyAppearance ? (
-        <AppearanceShop funds={getSpendableEuros(state)} owned={state.appearancePurchases} onBuy={onBuyAppearance} />
+        <AppearanceShop funds={getSpendableEuros(state)} currentMonth={state.school.currentMonth}
+          owned={state.appearancePurchases} onBuy={onBuyAppearance} />
       ) : activeSection === "music" && onBuyMusic ? (
         <MusicShop funds={state.school.euros} onBuy={onBuyMusic} />
       ) : (

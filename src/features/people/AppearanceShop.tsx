@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { APPEARANCE_SHOP, type AppearanceItem } from "../../content/appearanceShop";
-import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
+import { getAppearancePrice } from "../../game/appearanceShop";
+import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
 import { AppearancePreview } from "./AppearancePreview";
 import { AppearanceSwatch } from "./AppearanceSwatch";
 import { AthletePortrait } from "./AthletePortrait";
@@ -27,14 +28,21 @@ function Sample({ item }: { item: AppearanceItem }) {
   return <AppearanceSwatch shop={item.field} color={item.value} />;
 }
 
-export function AppearanceShop({ funds, owned = [], onBuy }: {
+function Price({ item, currentMonth }: { item: AppearanceItem; currentMonth: number }) {
+  const price = getAppearancePrice(item, currentMonth);
+  return <small>{formatWholeCurrency(price)}{price < item.price && ` · −${formatPercent(1 - price / item.price)}`}</small>;
+}
+
+export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
   funds: number;
+  currentMonth: number;
   owned?: readonly string[];
   onBuy: (id: string) => void;
 }) {
   const [selected, select] = useState<AppearanceItem>(APPEARANCE_SHOP[0]);
   const acquired = owned.includes(selected.id);
-  const affordable = funds >= selected.price;
+  const price = getAppearancePrice(selected, currentMonth);
+  const affordable = funds >= price;
   const items = APPEARANCE_SHOP.filter(item => item.category === selected.category);
 
   return (
@@ -54,7 +62,7 @@ export function AppearanceShop({ funds, owned = [], onBuy }: {
               <span>{item.name}
                 {owned.includes(item.id)
                   ? <small className="shop-owned"><Check size={14} /> Acquistato</small>
-                  : <small>{formatWholeCurrency(item.price)}</small>}
+                  : <Price item={item} currentMonth={currentMonth} />}
               </span>
             </button>
           ))}
@@ -62,7 +70,7 @@ export function AppearanceShop({ funds, owned = [], onBuy }: {
       </div>
       <footer>
         <div>
-          <h2 aria-live="polite">{selected.name}</h2>
+          <h2 aria-live="polite">{selected.name}{!acquired && price < selected.price && " · Offerta di giugno"}</h2>
           <p>{selected.field === "hair" ? "Può comparire anche sugli allievi senza stella."
             : "Per tutti i preferiti che hanno superato il Corso Y."}</p>
           <p role="status">{acquired ? "Sbloccato in Personalizza." : !affordable ? "Fondi insufficienti."
@@ -71,7 +79,7 @@ export function AppearanceShop({ funds, owned = [], onBuy }: {
         <div className="shop-checkout">
           <span>Fondi disponibili <strong>{formatCurrency(funds)}</strong></span>
           <button type="button" disabled={acquired || !affordable} onClick={() => onBuy(selected.id)}>
-            {acquired ? "Acquistato" : `Acquista · ${formatWholeCurrency(selected.price)}`}
+            {acquired ? "Acquistato" : `Acquista · ${formatWholeCurrency(price)}`}
           </button>
         </div>
       </footer>
