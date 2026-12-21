@@ -1,3 +1,4 @@
+import { createGalleryRaster } from "./galleryRaster";
 import { watchSvgSize } from "./watchSvgSize";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -35,7 +36,10 @@ function sourceUrl(group: SVGGElement, frame: Frame, definitions?: Element[]) {
     for (const node of definitions) defs.append(node.cloneNode(true));
     snapshot.append(defs);
   }
-  snapshot.append(group.cloneNode(true));
+  const copy = group.cloneNode(true) as SVGGElement;
+  // Durante la sostituzione l'originale resta nascosto dietro la copia pronta.
+  copy.removeAttribute("display");
+  snapshot.append(copy);
   return "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(snapshot));
 }
 
@@ -93,20 +97,17 @@ export function cacheVector(group: SVGGElement | null, definitions?: Element[], 
 
 // Con molte copie annidate del pubblico è più economico comporle in un
 // unico PNG trasparente alla risoluzione dello schermo.
-async function snapshotImage(group: SVGGElement, drawing: StaticDrawing, current: () => boolean) {
+async function snapshotImage(
+  group: SVGGElement, drawing: StaticDrawing,
+  raster: ReturnType<typeof createGalleryRaster>, current: () => boolean, replacing: boolean,
+) {
   const frame = pixelFrame(group, drawing.bounds);
   if (!frame) return;
   const source = new Image();
   source.src = sourceUrl(group, frame, drawing.definitions);
   await source.decode();
   if (!current()) return;
-  const canvas = document.createElement("canvas");
-  canvas.width = frame.width;
-  canvas.height = frame.height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.drawImage(source, 0, 0);
-  const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+  const png = await raster.render(source, current, replacing);
   if (!png || !current()) return;
   const url = URL.createObjectURL(png);
   try {
@@ -123,38 +124,70 @@ async function snapshotImage(group: SVGGElement, drawing: StaticDrawing, current
 export function cacheStaticSvg(group: SVGGElement | null, drawing: StaticDrawing) {
   const scene = group?.ownerSVGElement;
   if (!group || !scene || typeof ResizeObserver === "undefined") return;
-  let generation = 0;
+  const raster = createGalleryRaster();
   let cache: SVGImageElement | undefined;
-  const reset = () => {
-    generation++;
-    if (cache) {
-      cache.remove();
-      URL.revokeObjectURL(cache.href.baseVal);
-      group.removeAttribute("display");
-      cache = undefined;
-    }
+  let disposed = false;
+  let running = false;
+  let pending = false;
+  let timer: number | undefined;
+  const current = () => !disposed && !pending;
+  const release = (image: SVGImageElement) => URL.revokeObjectURL(image.getAttribute("href")!);
+  const showOriginal = () => {
+    if (!cache) return;
+    cache.remove();
+    release(cache);
+    group.removeAttribute("display");
+    cache = undefined;
   };
-  const update = () => {
-    reset();
-    const version = generation;
-    void snapshotImage(group, drawing, () => version === generation).then(image => {
-      if (!image) return;
-      if (version !== generation) {
-        URL.revokeObjectURL(image.href.baseVal);
+  const update = async () => {
+    timer = undefined;
+    if (disposed || running) return;
+    running = true;
+    pending = false;
+    try {
+      const image = await snapshotImage(group, drawing, raster, current, !!cache);
+      if (!current()) {
+        if (image) release(image);
         return;
       }
+      if (!image) return showOriginal();
+      if (cache) {
+        cache.replaceWith(image);
+        release(cache);
+      } else {
+        group.before(image);
+        group.setAttribute("display", "none");
+      }
       cache = image;
-      group.before(image);
-      group.setAttribute("display", "none");
-    }).catch(() => { /* Il disegno vettoriale originale resta visibile. */ });
+    } catch {
+      if (current()) showOriginal();
+    } finally {
+      running = false;
+      if (pending && !disposed) schedule();
+    }
   };
 
-  const unwatch = watchSvgSize(scene, update);
-  const observer = new MutationObserver(update);
+  // Una sola richiesta in coda, anche se cambiano più allievi durante il lavoro.
+  // La finestra parte al primo cambio e non viene prolungata dai successivi.
+  const schedule = () => {
+    pending = true;
+    if (!running && timer === undefined) timer = window.setTimeout(update, 100);
+  };
+  const unwatch = watchSvgSize(scene, () => {
+    // Allo zoom la vecchia risoluzione non basta: usa subito i vettori.
+    showOriginal();
+    window.clearTimeout(timer);
+    pending = true;
+    void update();
+  });
+  const observer = new MutationObserver(schedule);
   for (const source of drawing.definitions) observer.observe(source, { childList: true });
   return () => {
+    disposed = true;
     unwatch();
     observer.disconnect();
-    reset();
+    window.clearTimeout(timer);
+    raster.dispose();
+    showOriginal();
   };
 }
