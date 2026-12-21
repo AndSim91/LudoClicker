@@ -1,11 +1,23 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { GameStateProvider } from "../../game/GameStateContext";
+import { createInitialState } from "../../game/initialState";
 import { FormCoverageMap, FormPathMap } from "./FormPathMap";
 import { FormLogoStrip } from "./PersonPresentation";
 
 afterEach(cleanup);
 
 describe("Rami della scheda Istruttori", () => {
+  it("mostra lo sblocco del Corso X anche se le Forme della persona non cambiano", () => {
+    const state = createInitialState(1_000);
+    const map = <FormPathMap forms={["form-1"]} />;
+    const view = render(<GameStateProvider state={state}>{map}</GameStateProvider>);
+    expect(screen.queryByTitle("Corso X · da fare")).toBeNull();
+    const upgraded = { ...state, upgrades: { ...state.upgrades, "project-x": 1 } };
+    view.rerender(<GameStateProvider state={upgraded}>{map}</GameStateProvider>);
+    expect(screen.getByTitle("Corso X · da fare")).toBeInTheDocument();
+  });
+
   it("affianca a ogni arma la sua sigla e illumina solo i tratti insegnabili", () => {
     const qualified = { instructors: 2, technicians: 1, studyingInstructors: 0, studyingTechnicians: 0 };
     const { container } = render(

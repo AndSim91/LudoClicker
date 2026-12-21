@@ -332,6 +332,10 @@
 }
 
 /* Still off screen and with «Riduci animazioni»: without animation the layers leave the compositor. */
+.iscene.is-offscreen {
+  content-visibility: hidden;
+}
+
 .iscene.is-offscreen *,
 :root.reduce-motion .iscene * {
   animation: none !important;

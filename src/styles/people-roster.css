@@ -627,9 +627,18 @@
 .member-row.rarity-legendary { box-shadow: inset 3px 0 var(--rarity-legendary-accent); }
 .member-row.rarity-secret-legendary { box-shadow: inset 3px 0 var(--rarity-secret-legendary-accent); }
 
-/* «Schede» view of the roster (4.7): same facts as a row, as cards. */
+/* Un solo livello per le righe e i loro emblemi, separato dalle animazioni
+   della palestra. Il dialogo di conferma resta fuori, ancorato alla finestra. */
 .member-table-rows {
   display: contents;
+}
+
+:root[data-theme="dark"] .gym-scene ~ .people-section .member-table-rows {
+  display: block;
+}
+
+:root[data-theme="dark"] .gym-scene ~ .people-section :is(.member-table-rows, .member-card-grid) {
+  transform: translateZ(0);
 }
 
 .member-view-switch {

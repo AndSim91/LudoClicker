@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   GYM_SABER_COLORS,
   GYM_STAGES,
@@ -13,7 +13,7 @@ import { GymMatchCourt } from "./GymMatchCourt";
 import { GymActor } from "./GymPair";
 import { gymHonours } from "./gymHonours";
 import { firstReptileVictory } from "../../game/superbaHistory";
-import { gymRoster, type GymPair } from "./gymRoster";
+import { gymRoster, sameGymCollaborators, type GymPair } from "./gymRoster";
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
@@ -144,14 +144,14 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
   return { turns, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
 }
 
-export function GymScene({ state: stateOverride, compact }: { state?: GameState; compact?: boolean }) {
+export const GymScene = memo(function GymScene({ state: stateOverride, compact }: { state?: GameState; compact?: boolean }) {
   const showVedetta = useGameSelector((state) => getCalendarMonth(state.school.currentMonth) === 8, stateOverride);
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
   const contacts = useGameSelector((state) => state.contacts, stateOverride);
   const owned = useGameSelector((state) => state.appearancePurchases, stateOverride);
-  const collaborators = useGameSelector((state) => state.collaborators, stateOverride);
+  const collaborators = useGameSelector((state) => state.collaborators, stateOverride, sameGymCollaborators);
   const groups = useGameSelector((state) => state.memberGroups, stateOverride);
   const tournaments = useGameSelector((state) => state.tournaments, stateOverride);
   const medalLogo = useGameSelector((state) => firstReptileVictory(state)?.edition?.logo, stateOverride);
@@ -254,4 +254,4 @@ export function GymScene({ state: stateOverride, compact }: { state?: GameState;
       </figcaption>
     </figure>
   );
-}
+});

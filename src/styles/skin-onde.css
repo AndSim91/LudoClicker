@@ -780,6 +780,15 @@
   overflow: hidden;
 }
 
+.gym-art {
+  position: absolute;
+  inset: 0;
+}
+
+.gym-art[data-distant] {
+  content-visibility: hidden;
+}
+
 .gym-stage[data-wings] {
   --min-unit: .9px;
 }

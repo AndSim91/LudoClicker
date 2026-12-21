@@ -22,7 +22,8 @@ function Arches() {
         </linearGradient>
       </defs>
       <g clipPath="url(#gym-arches)">
-        <GenoaHarbor {...frameHarbor(-4, -182, 648).frame} />
+        {/* Gli archi inquadrano solo le ordinate 431–634 del porto, sotto il cielo e sopra le creste. */}
+        <GenoaHarbor {...frameHarbor(-4, -182, 648).frame} lights={false} water="quay" />
         <rect y="8" width="640" height="100" fill="url(#gym-harbor-glass)" />
         {bays.map((x) => <path key={x} d={`M${x} 12h25l-55 90h-25ZM${x + 38} 12h6l-55 90h-6Z`} fill="#d0faff" opacity=".12" />)}
       </g>

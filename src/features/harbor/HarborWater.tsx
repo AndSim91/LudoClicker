@@ -36,7 +36,7 @@ function Ferry() {
 const crest = "c132 -11 141 -43 257 -34s171 48 271 32s110 10 192 2";
 const wave = `M0 0${crest.repeat(3)}`;
 
-export function HarborWater({ rockyShore }: { rockyShore?: ReactNode }) {
+export function HarborWater({ rockyShore, waves = true }: { rockyShore?: ReactNode; waves?: boolean }) {
   return (
     <>
       {ripples.map((d, i) => (
@@ -45,7 +45,7 @@ export function HarborWater({ rockyShore }: { rockyShore?: ReactNode }) {
       ))}
       <Ferry />
       {rockyShore}
-      <Waves clearShore={!!rockyShore} />
+      {waves && <Waves clearShore={!!rockyShore} />}
     </>
   );
 }

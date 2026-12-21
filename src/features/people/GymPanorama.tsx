@@ -3,6 +3,7 @@ import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
 import type { GymAthlete } from "./gymRoster";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { GymAcademy } from "./GymAcademy";
+import { SpectatorLibrary } from "./GymGrandstand";
 import { GymHall } from "./GymHallScenery";
 import type { GymPrize } from "./gymHonours";
 import { GymTrophies } from "./GymTrophies";
@@ -32,6 +33,18 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
   return () => observer.disconnect();
 }
 
+// Anticipa il rientro durante lo scorrimento. I controlli delle finestre
+// restano raggiungibili da tastiera e i duelli conservano il proprio tempo.
+function observeGymArt(art: HTMLDivElement | null) {
+  const root = art?.closest(".people-view");
+  if (!art || !root || typeof IntersectionObserver === "undefined") return;
+  const observer = new IntersectionObserver(([entry]) => {
+    art.toggleAttribute("data-distant", !entry.isIntersecting);
+  }, { root, rootMargin: "200px 0px" });
+  observer.observe(art);
+  return () => observer.disconnect();
+}
+
 interface Venue {
   stage: number;
   won: ReadonlySet<GymPrize>;
@@ -58,6 +71,7 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
         </>
       )}
       <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
+        {hall && <SpectatorLibrary audience={audience} />}
         <g id="gym-interior">
           {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
           {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
@@ -96,8 +110,10 @@ export function GymPanorama({ children, showVedetta, ...venue }: Venue & { child
             "--vb-h": view.h,
           } as CSSProperties}
         >
-          <Scenery {...venue} />
-          {children}
+          <div className="gym-art" ref={observeGymArt}>
+            <Scenery {...venue} />
+            {children}
+          </div>
           <GymWindows layout={venue.layout} visit={setVisit} />
         </div>
       </div>

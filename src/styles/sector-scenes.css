@@ -43,6 +43,10 @@
   inset: 0;
 }
 
+.sector-scene.is-offscreen .sector-scene-art {
+  content-visibility: hidden;
+}
+
 .sector-scene:is(.is-idle, .is-offscreen) .genoa-harbor *,
 .sector-scene .workshop-scene[data-task="empty"] .genoa-harbor * {
   animation-play-state: paused !important;

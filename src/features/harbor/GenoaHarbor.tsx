@@ -9,8 +9,8 @@ type Props = ComponentPropsWithoutRef<"svg"> & {
   animated?: boolean;
   /** "stars" lascia alla scena il fascio sincronizzato. false lascia anche il cielo. */
   lights?: boolean | "stars";
-  /** Omette l'acqua nei ritagli del cielo o nelle scene con un traghetto sincronizzato. */
-  water?: boolean;
+  /** Le finestre sulla banchina includono traghetto e riflessi, con le creste fuori campo. */
+  water?: boolean | "quay";
   /** Sagome immerse, sotto i riflessi e le onde del porto. */
   underwater?: ReactNode;
   /** Soggetti sugli scogli a sinistra, fra il traghetto e le creste in primo piano. */
@@ -43,7 +43,7 @@ export function GenoaHarbor({ animated = true, lights = true, water = true, clas
       {lights === "stars" ? <HarborStars /> : lights && <HarborLights />}
       <BigoLift />
       {underwater}
-      {water && <HarborWater rockyShore={rockyShore} />}
+      {water && <HarborWater rockyShore={rockyShore} waves={water !== "quay"} />}
       {children}
     </svg>
   );

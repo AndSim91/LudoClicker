@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { AthleteFigure } from "./AthleteFigure";
 import { specialty } from "./athleteEquipment";
 import { SportLight } from "./AthleteLights";
@@ -27,30 +28,62 @@ function fanId(fan: GymAthlete) {
   return `gym-fan-${fan.uniform.replace("#", "")}-${fan.hair ?? "plain"}`;
 }
 
-// Le gradinate riutilizzano due file di iscritti. Si sposta l'inizio di
-// ciascun settore per distribuire in modo irregolare le luci sugli spalti.
-export function SpectatorLibrary({ audience, cheering = false }: { audience: GymAthlete[]; cheering?: boolean }) {
+// Due file statiche nello stesso SVG, disegnate dal motore comune. Ogni settore
+// mostra una fascia dell'immagine, senza clonare tutti i nodi di ogni atleta.
+const PITCH = 14;
+const MARGIN = 40; // spazio per le lame oltre il primo e l'ultimo posto
+const ROW = 2 * MARGIN;
+
+export function SpectatorLibrary({ audience }: { audience: GymAthlete[] }) {
+  const drawing = useRef<SVGSVGElement>(null);
+  const strip = useRef<SVGGElement>(null);
+  const width = audience.length * PITCH + 2 * MARGIN;
+  const height = 2 * ROW;
+
+  useLayoutEffect(() => {
+    const source = drawing.current!;
+    const group = strip.current!;
+    // Un SVG esterno al documento non eredita la luce e i contorni della sala.
+    const style = getComputedStyle(source.parentElement!);
+    for (const key of ["--kit-edge", "--kit-light"]) source.style.setProperty(key, style.getPropertyValue(key));
+    const svg = new XMLSerializer().serializeToString(source);
+    const href = "data:image/svg+xml," + encodeURIComponent(svg);
+    if (group.firstElementChild?.getAttribute("href") === href) return;
+    // WebKit non aggiorna le copie <use> se cambia solo l’href dell’immagine.
+    // Inseriamo quindi l’immagine già completa nel gruppo condiviso.
+    const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+    image.setAttribute("width", String(width));
+    image.setAttribute("height", String(height));
+    image.setAttribute("href", href);
+    group.replaceChildren(image);
+  }, [audience, width, height]);
+
   return (
     <defs>
-      {[...new Map(audience.map(fan => [fanId(fan), fan])).entries()].map(([id, fan]) => (
-        <g key={id} id={id}>
-          <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={fan.uniform} gender={fan.gender} hair={fan.hair} />
-        </g>
-      ))}
-      {(cheering ? [false, true] : [false]).map((active) => (
-        <g id={active ? "gym-supporters" : "gym-stalls"} key={String(active)}>
-          {audience.map((fan, i) => {
-            const raised = active && [1, 5, 8, 14].includes(i % 17);
-            const scale = raised ? .43 : .53 + (i * 3 % 5) * .018;
-            return (
-              <g key={i} opacity={raised ? .86 : .74}
-                transform={`translate(${7 + i * 14} ${i * 7 % 5 - 4}) scale(${scale}) translate(0 -96)`}>
-                {raised ? <Cheer fan={fan} index={i} /> : <use href={`#${fanId(fan)}`} />}
-              </g>
-            );
-          })}
-        </g>
-      ))}
+      <svg ref={drawing} width={width} height={height} viewBox={`-${MARGIN} -${MARGIN} ${width} ${height}`}>
+        <defs>
+          {[...new Map(audience.map(fan => [fanId(fan), fan])).entries()].map(([id, fan]) => (
+            <g key={id} id={id}>
+              <AthleteFigure x={0} facing={1} shape={POSES.foldArms()} uniform={fan.uniform} gender={fan.gender} hair={fan.hair} />
+            </g>
+          ))}
+        </defs>
+        {[false, true].map((active) => (
+          <g transform={`translate(0 ${active ? ROW : 0})`} key={String(active)}>
+            {audience.map((fan, i) => {
+              const raised = active && [1, 5, 8, 14].includes(i % 17);
+              const scale = raised ? .43 : .53 + (i * 3 % 5) * .018;
+              return (
+                <g key={i} opacity={raised ? .86 : .74}
+                  transform={`translate(${(i + .5) * PITCH} ${i * 7 % 5 - 4}) scale(${scale}) translate(0 -96)`}>
+                  {raised ? <Cheer fan={fan} index={i} /> : <use href={`#${fanId(fan)}`} />}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </svg>
+      <g ref={strip} id="gym-audience" transform={`translate(${-MARGIN} ${-MARGIN})`} />
       <linearGradient id="gym-stands" x2="0" y2="1">
         <stop stopColor="#0d2940" /><stop offset=".55" stopColor="#091c2e" /><stop offset="1" stopColor="#041224" />
       </linearGradient>
@@ -65,13 +98,13 @@ export function StandRow({ x, y, width, scale = 1, cheer = false, offset = 0, se
   x: number; y: number; width: number; scale?: number; cheer?: boolean; offset?: number; seats: number;
 }) {
   const span = width / scale;
-  const copies = seats > 0 ? Math.ceil((span / 14 + offset) / seats) : 0;
+  const copies = seats > 0 ? Math.ceil((span / PITCH + offset) / seats) : 0;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <rect y="-11" width={span} height="24" fill="url(#gym-stands)" />
       <svg y="-29" width={span} height="40" overflow="hidden">
         {Array.from({ length: copies }, (_, i) =>
-          <use key={i} href={cheer ? "#gym-supporters" : "#gym-stalls"} x={(i * seats - offset) * 14} y="29" />)}
+          <use key={i} href="#gym-audience" x={(i * seats - offset) * PITCH} y={cheer ? 29 - ROW : 29} />)}
       </svg>
       <rect y="11" width={span} height="3" fill="url(#gym-railing)" />
       <path d={`M0 10h${span}`} stroke="#65deed" strokeOpacity=".53" />

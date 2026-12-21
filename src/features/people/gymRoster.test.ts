@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FormId, MemberGroup } from "../../game/types";
 import { trainingBlade } from "./athleteEquipment";
-import { gymRoster } from "./gymRoster";
+import { gymRoster, sameGymCollaborators } from "./gymRoster";
 import { memberProfile } from "./memberProfile";
 import { lessonRoster } from "./lessonRoster";
 import { createInitialState } from "../../game/initialState";
@@ -16,6 +16,18 @@ function group(count: number, ...forms: FormId[]): MemberGroup {
 }
 
 describe("gym roster", () => {
+  it("ignora la maestria ma aggiorna i posti quando cambia il percorso di un collaboratore", () => {
+    const student = { contactId: "a", forms: ["form-1" as const], mastery: 1 };
+    const next = { ...student, mastery: 2 };
+    expect(sameGymCollaborators([student], [next])).toBe(true);
+    expect(sameGymCollaborators([student], [])).toBe(false);
+    expect(sameGymCollaborators([student], [{ ...next, contactId: "b" }])).toBe(false);
+    expect(sameGymCollaborators([student], [{ ...next, forms: ["form-1", "form-2"] }])).toBe(false);
+    expect(sameGymCollaborators([student], [{ ...next, formBranchPreferences: ["Staffa"] }])).toBe(false);
+    const training = { formId: "form-2" as const, startedAt: 1, completesAt: 10 };
+    expect(sameGymCollaborators([student], [{ ...next, training }])).toBe(false);
+  });
+
   it("mostra l’elsa acquistata solo ai preferiti dopo Y e mantiene il colore della lama", () => {
     const contact = { ...member("a", "course-y"), favorite: true, appearance: { hilt: "abisso" as const, blade: "#ff6b6b" } };
     const owned = ["hilt:abisso"];

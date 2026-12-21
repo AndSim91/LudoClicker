@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { getFormLogo } from "../../content/formLogos";
 import { BRANCH_FORM_IDS, FORM_BRANCHES, FORM_DEFINITIONS, getFormDefinition } from "../../content/forms";
 import { isCourseXUnlocked } from "../../content/upgrades";
-import { useOptionalGameState } from "../../game/GameStateContext";
+import { useGameSelector } from "../../game/GameStateContext";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { CourseRings } from "./CourseRings";
@@ -41,8 +41,7 @@ function FormPathSkeleton({
   isActive: (formId: FormId) => boolean;
   instructorCard?: { above: ReactNode; below: ReactNode };
 }) {
-  const state = useOptionalGameState();
-  const courseX = state ? isCourseXUnlocked(state.upgrades) : true;
+  const courseX = useGameSelector(state => isCourseXUnlocked(state.upgrades), undefined, Object.is, () => true);
   const trunk: FormId[] = courseX
     ? ["form-1", "course-x", "form-2", "course-y"]
     : ["form-1", "form-2", "course-y"];
@@ -82,7 +81,7 @@ function FormPathSkeleton({
  * A Form the person may teach gets a notch underneath (concept B2, 06/10):
  * gold for the instructor certificate, lilac for the Technician qualification.
  */
-export function FormPathMap({
+export const FormPathMap = memo(function FormPathMap({
   forms,
   instructorForms = [],
   technicianForms = [],
@@ -129,7 +128,7 @@ export function FormPathMap({
       isActive={(formId) => learned.has(formId)}
     />
   );
-}
+});
 
 const ringText = (label: string, ring: CourseRing | undefined, booked = "in attesa di spade") =>
   !ring ? "" : ` · ${label} ${ring.waiting ? booked : `${Math.round(ring.progress)}%`}`;

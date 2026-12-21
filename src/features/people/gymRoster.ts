@@ -12,8 +12,18 @@ export type GymSeat = (turn: number) => GymAthlete;
 export type GymPair = [GymAthlete, GymAthlete];
 
 type Student = Pick<Contact, "forms" | "training" | "formBranchPreferences">;
+type GymCollaborator = Student & Pick<Collaborator, "contactId">;
 type Enrolment = Member & Pick<Contact, "status"> & Student;
 type Rank = ReturnType<typeof athleteRank>;
+
+// La maestria avanza a ogni tick, ma solo il percorso tecnico modifica il profilo in palestra.
+export function sameGymCollaborators(a: readonly GymCollaborator[], b: readonly GymCollaborator[]) {
+  return a === b || (a.length === b.length && a.every((student, i) => {
+    const next = b[i];
+    return student === next || (student.contactId === next.contactId && student.forms === next.forms &&
+      student.training?.formId === next.training?.formId && student.formBranchPreferences === next.formBranchPreferences);
+  }));
+}
 
 interface Entry {
   contact?: Enrolment;
@@ -78,7 +88,7 @@ function rotation({ seats, entries, counts, count }: Pool, owned?: readonly stri
 // sotto la propria quota. Le due file rispecchiano così la stessa scuola.
 export function gymRoster(
   contacts: readonly Enrolment[],
-  collaborators: readonly (Student & Pick<Collaborator, "contactId">)[],
+  collaborators: readonly GymCollaborator[],
   groups: readonly MemberGroup[],
   slots: number,
   owned?: readonly string[],

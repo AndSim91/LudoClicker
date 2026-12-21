@@ -176,7 +176,16 @@ describe("GymScene", () => {
     const lights = gym.querySelectorAll(".gym-cheer .sport-light");
     expect(lights.length).toBeGreaterThan(0);
     lights.forEach((sword) => expect(sword).toHaveAttribute("color", "#6fb6ff"));
+    const strip = gym.querySelector("#gym-audience")!;
+    const image = strip.querySelector("image")!;
+    const original = image.getAttribute("href");
+    expect(original).toMatch(/^data:image\/svg\+xml,/);
+    expect(gym.querySelectorAll('use[href="#gym-audience"]').length).toBeGreaterThan(1);
     view.rerender(school(5_000, true));
+    const updated = strip.querySelector("image")!;
+    expect(updated).not.toBe(image);
+    expect(updated.getAttribute("href")).not.toBe(original);
+    expect(decodeURIComponent(updated.getAttribute("href")!)).toContain('data-staff-hands="2"');
     const fans = [...gym.querySelectorAll(".gym-cheer")];
     expect(fans.length).toBeGreaterThan(0);
     for (const fan of fans) {
@@ -195,7 +204,11 @@ describe("GymScene", () => {
     expect(getGymFighterCount(100)).toBe(6);
     expect(gym.querySelector("#gym-walls .genoa-harbor .genoa-ripple")).not.toBeNull();
     view.rerender(at(500));
-    expect(gym.querySelector(".gym-academy .genoa-harbor")).not.toBeNull();
+    const harbor = gym.querySelector(".gym-academy .genoa-harbor")!;
+    for (const effect of [".genoa-ferry", ".genoa-ripple", ".genoa-lift"]) {
+      expect(harbor.querySelector(effect)).not.toBeNull();
+    }
+    expect(harbor.querySelector(".genoa-waves, .genoa-stars")).toBeNull();
     expect(gym.querySelector(".gym-stage")).not.toHaveClass("is-hall");
     expect(view.container.querySelectorAll(".gym-judge")).toHaveLength(2);
     expect(view.container.querySelectorAll(".gym-judge .judge-uniform")).toHaveLength(2);

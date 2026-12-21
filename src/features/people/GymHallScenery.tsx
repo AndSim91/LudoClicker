@@ -1,6 +1,6 @@
 import type { GymAthlete } from "./gymRoster";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
-import { SpectatorLibrary, StandRow } from "./GymGrandstand";
+import { StandRow } from "./GymGrandstand";
 import { LedBand, SponsorBoards } from "./GymSponsors";
 import { FloorCrest } from "./GymParquet";
 import { OrderStandard } from "./GymRoom";
@@ -92,7 +92,6 @@ export function GymHall({ layout, audience, contracts, formLogos }: {
   const open = layout.threshold >= 10_000;
   return (
     <g className="gym-palace">
-      <SpectatorLibrary audience={audience} cheering />
       {open ? <GymDome /> : <HallRoof full={full} />}
       <rect x="-410" y={open ? 0 : -5} width="1460" height="145" fill="#06192e" />
       {full ? <Gallery audience={audience} rows={4} y={open ? 0 : -4} scale={.57} /> : (
