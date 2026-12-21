@@ -6,6 +6,7 @@ import {
   getGymStageIndex,
 } from "../../content/gymStages";
 import { useGameSelector } from "../../game/GameStateContext";
+import { getCalendarMonth } from "../../game/calendar";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 import { GymMatchCourt } from "./GymMatchCourt";
@@ -144,6 +145,7 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
 }
 
 export function GymScene({ state: stateOverride, compact }: { state?: GameState; compact?: boolean }) {
+  const showVedetta = useGameSelector((state) => getCalendarMonth(state.school.currentMonth) === 8, stateOverride);
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
@@ -178,7 +180,7 @@ export function GymScene({ state: stateOverride, compact }: { state?: GameState;
 
   return (
     <figure className="gym-scene">
-      <GymPanorama formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
+      <GymPanorama showVedetta={showVedetta} formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
         {waiting && <GymWaiting profiles={audience} threshold={layout.threshold} />}
         {/* Walkers come before the pairs: in the back lane they pass behind them (concept V2). */}
         {rack.walks.map((walk) => walk.pair * 2 + 1 < fighterCount && (

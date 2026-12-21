@@ -13,6 +13,8 @@ type Props = ComponentPropsWithoutRef<"svg"> & {
   water?: boolean;
   /** Sagome immerse, sotto i riflessi e le onde del porto. */
   underwater?: ReactNode;
+  /** Soggetti sugli scogli a sinistra, fra il traghetto e le creste in primo piano. */
+  rockyShore?: ReactNode;
 };
 const { panorama } = HARBOR;
 
@@ -32,7 +34,7 @@ function BigoLift() {
 
 /** Panorama 16:9 per sfondi HTML e scene SVG. Gli oggetti della scena ospite
  * usano lo stesso spazio 1440 × 810. Inquadratura e transizioni restano al chiamante. */
-export function GenoaHarbor({ animated = true, lights = true, water = true, className = "", underwater, children, ...props }: Props) {
+export function GenoaHarbor({ animated = true, lights = true, water = true, className = "", underwater, rockyShore, children, ...props }: Props) {
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${HARBOR.width} ${HARBOR.height}`} preserveAspectRatio="xMidYMax meet"
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
@@ -41,7 +43,7 @@ export function GenoaHarbor({ animated = true, lights = true, water = true, clas
       {lights === "stars" ? <HarborStars /> : lights && <HarborLights />}
       <BigoLift />
       {underwater}
-      {water && <HarborWater />}
+      {water && <HarborWater rockyShore={rockyShore} />}
       {children}
     </svg>
   );

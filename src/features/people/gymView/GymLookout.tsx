@@ -8,6 +8,7 @@ import { GymCelebration } from "../GymNight";
 import { GymGlazing } from "./GymGlazing";
 import { gymCamera, type GymViewport } from "./gymCamera";
 import { gymWindows, type GymWindow } from "./gymWindows";
+import { Vedetta } from "./vedetta/Vedetta";
 import "./lookout.css";
 
 export interface Visit {
@@ -55,7 +56,11 @@ function transform({ x, y, sx, sy }: { x: number; y: number; sx: number; sy: num
   return `translate(${x} ${y}) scale(${sx} ${sy})`;
 }
 
-export function GymHarborZoom({ visit, onExit }: { visit: Visit; onExit: () => void }) {
+export function GymHarborZoom({ visit, showVedetta, onExit }: {
+  visit: Visit;
+  showVedetta: boolean;
+  onExit: () => void;
+}) {
   const { layout, opening, origin, gaze } = visit;
   const back = useRef<HTMLButtonElement>(null);
   const pane = useRef<SVGGElement>(null);
@@ -143,7 +148,8 @@ export function GymHarborZoom({ visit, onExit }: { visit: Visit; onExit: () => v
         <g ref={pane}>
           <GymGlazing opening={opening} bars={bars}>
             <g ref={city}>
-              <GenoaHarbor width={HARBOR.width} height={HARBOR.height}>
+              <GenoaHarbor width={HARBOR.width} height={HARBOR.height}
+                rockyShore={showVedetta && <Vedetta />}>
                 {opening.kind === "dome" && <GymCelebration wide />}
               </GenoaHarbor>
             </g>

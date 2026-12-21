@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { GYM_STAGES } from "../../../content/gymStages";
 import { createInitialState } from "../../../game/initialState";
 import { HARBOR } from "../../harbor/harborGeometry";
@@ -9,8 +9,35 @@ import { gymCamera } from "./gymCamera";
 import { gymWindows } from "./gymWindows";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   document.documentElement.classList.remove("reduce-motion");
+});
+
+it.each([1, 500, 10_000])("mostra Vedetta solo nel panorama di agosto con %i iscritti", (activeMembers) => {
+  document.documentElement.classList.add("reduce-motion");
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const initial = createInitialState(1000);
+  const at = (currentMonth: number) => (
+    <GymScene state={{ ...initial, school: { ...initial.school, activeMembers, currentMonth } }} />
+  );
+  const { container, rerender } = render(at(8));
+  const vedetta = () => container.querySelectorAll(".genoa-vedetta canvas");
+  expect(vedetta()).toHaveLength(0);
+  fireEvent.doubleClick(screen.getAllByRole("button", { name: /Guarda Genova/ })[0]);
+  const port = container.querySelector(".gym-harbor-zoom .genoa-harbor")!;
+  const waves = port.querySelector(".genoa-waves");
+  for (const month of [8, 9, 19, 20, 21, 31, 32, 33]) {
+    rerender(at(month));
+    const august = [8, 20, 32].includes(month);
+    expect(container.querySelector(".gym-harbor-zoom .genoa-harbor")).toBe(port);
+    expect(vedetta()).toHaveLength(august ? 1 : 0);
+    expect(waves?.hasAttribute("mask")).toBe(august);
+  }
+  rerender(at(44));
+  expect(vedetta()).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Torna in palestra" }));
+  expect(vedetta()).toHaveLength(0);
 });
 
 it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", () => {

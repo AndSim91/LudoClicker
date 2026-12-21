@@ -1,3 +1,5 @@
+import { useId, type ReactNode } from "react";
+
 // Riflessi allineati alle finestre e alle luci delle banchine.
 const lights = [228, 256, 281, 307, 331, 356, 389, 402, 451, 488, 508, 558, 589,
   610, 636, 689, 716, 765, 787, 810, 864, 899, 963, 1002, 1044, 1116, 1185, 1232, 1274, 1310, 1378, 1418];
@@ -34,7 +36,7 @@ function Ferry() {
 const crest = "c132 -11 141 -43 257 -34s171 48 271 32s110 10 192 2";
 const wave = `M0 0${crest.repeat(3)}`;
 
-export function HarborWater() {
+export function HarborWater({ rockyShore }: { rockyShore?: ReactNode }) {
   return (
     <>
       {ripples.map((d, i) => (
@@ -42,14 +44,28 @@ export function HarborWater() {
           strokeWidth="2.7" style={{ animationDelay: `${-i * .71}s` }} />
       ))}
       <Ferry />
-      <Waves />
+      {rockyShore}
+      <Waves clearShore={!!rockyShore} />
     </>
   );
 }
 
-function Waves() {
+function Waves({ clearShore }: { clearShore: boolean }) {
+  const id = useId();
   return (
-    <g className="genoa-waves">
+    <g className="genoa-waves" mask={clearShore ? `url(#${id}-inlet)` : undefined}>
+      {clearShore && (
+        <defs>
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="238" x2="397" y1="0" y2="0">
+            <stop stopColor="black" />
+            <stop offset=".41" stopColor="#161616" />
+            <stop offset="1" stopColor="white" />
+          </linearGradient>
+          <mask id={id + "-inlet"} maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="810">
+            <rect width="1440" height="810" fill={`url(#${id})`} />
+          </mask>
+        </defs>
+      )}
       {["#074363", "#08557b", "#04284a"].map((color, i) => (
         <g key={color} transform={`translate(0 ${779 + 32 * i})`}>
           <g className="genoa-wave" style={{ animationDuration: `${13 - i * 2}s`, animationDelay: `${-3.7 * i}s`,
