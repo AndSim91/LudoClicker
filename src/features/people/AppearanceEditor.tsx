@@ -8,6 +8,7 @@ import { subtunicColor } from "./athleteUniform";
 import { AppearancePreview } from "./AppearancePreview";
 import { AppearanceSwatch } from "./AppearanceSwatch";
 import { HairPicker } from "./HairPicker";
+import { HiltPicker } from "./HiltPicker";
 import { useAppearancePurchases } from "./appearanceStore";
 import "../../styles/appearance-editor.css";
 
@@ -62,7 +63,7 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
   const tunics = (Object.keys(TUNIC_NAMES) as Tunic[]).filter(color => available("tunic", color, original.uniform));
   const blades = Object.keys(BLADE_NAMES).filter(color => available("blade", color, original.saber));
   const changed = draft.hair !== contact.appearance?.hair || draft.tunic !== contact.appearance?.tunic
-    || draft.blade !== contact.appearance?.blade;
+    || draft.blade !== contact.appearance?.blade || draft.hilt !== contact.appearance?.hilt;
 
   function edit(next: AthleteAppearance) {
     setSaved(false);
@@ -89,8 +90,10 @@ function AppearanceForm({ contact, student, onApply, onClose, navigation }: Edit
           <Palette label="Lama" colors={blades} names={BLADE_NAMES} current={profile.saber}
             locked={unlocked ? undefined : { name: BLADE_NAMES[profile.saber], color: profile.saber }}
             onChoose={blade => edit({ ...draft, blade: blade === original.saber ? undefined : blade })} />
+          <HiltPicker current={profile.hilt} color={profile.saber} owned={owned} unlocked={unlocked}
+            onChoose={hilt => edit({ ...draft, hilt })} />
         </div>
-        {!unlocked && <p>Puoi scegliere i colori dopo aver superato il Corso Y.</p>}
+        {!unlocked && <p>Puoi scegliere i colori e l’elsa dopo aver superato il Corso Y.</p>}
         <div className="look-submit">
           <button type="button" onClick={() => edit({})}><span aria-hidden="true">↺ </span>Ripristina aspetto</button>
           <span role="status">{saved && !changed ? "Aspetto aggiornato" : ""}</span>

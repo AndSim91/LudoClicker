@@ -74,6 +74,24 @@
 .shop-items small { display: flex; justify-content: center; align-items: center; gap: 3px; margin-top: 3px; color: var(--gold); font: 500 14px var(--font-body, sans-serif); }
 .shop-items .shop-owned { color: #79e1bf; }
 .shop-items button > svg { width: clamp(56px, 8cqi, 100px); height: auto; }
+.shop-items[data-category="hilt"] { grid-auto-rows: auto; }
+.shop-items h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 600 21px/1.2 var(--font-display, sans-serif);
+  color: inherit;
+}
+.shop-items h3::after { content: ""; height: 1px; background: var(--edge); flex: 1; }
+.shop-items h3:not(:first-child) { margin-top: 16px; }
+@container upgrades (min-width: 851px) {
+  .shop-items[data-category="hilt"] { grid-template-rows: auto 1fr auto 1fr; }
+  .shop-items button > .hilt-sample { width: clamp(76px, 9.5cqi, 110px); }
+  .shop-items[data-category="hilt"] button { font-size: 21px; gap: 6px; }
+  .shop-items[data-category="hilt"] small { font-size: 16px; }
+}
 .shop-items i { flex: none; width: 46px; height: 46px; }
 .shop-tunic {
   clip-path: polygon(20% 5%, 35% 0, 50% 20%, 65% 0, 80% 5%, 100% 32%, 82% 50%, 77% 42%, 80% 100%, 20% 100%, 23% 42%, 18% 50%, 0 32%);
@@ -98,6 +116,10 @@
 .appearance-shop button:disabled { background: #273f54; color: #adc1d4; cursor: not-allowed; }
 .shop-checkout button:enabled:hover { filter: brightness(1.08); }
 @container upgrades (max-width: 850px) {
+  .shop-items[data-category="hilt"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-items[data-category="hilt"] button { flex-direction: column; justify-content: center; text-align: center; }
+  .shop-items[data-category="hilt"] small { justify-content: center; }
+  .shop-items h3 { font-size: 17px; }
   .shop-items { padding: 12px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shop-items button { flex-direction: row; justify-content: start; padding: 7px; text-align: left; font-size: 16px; gap: 9px; }
   .shop-items button > svg { width: 54px; }
@@ -108,6 +130,11 @@
   .shop-checkout strong { display: inline; font-size: 14px; }
 }
 @container upgrades (max-width: 580px) {
+  .shop-items[data-category="hilt"] { grid-template-columns: 1fr; }
+  .shop-items[data-category="hilt"] button { flex-direction: row; justify-content: start; text-align: left; }
+  .shop-items[data-category="hilt"] small { justify-content: start; }
+  .shop-items h3 { font-size: 14px; padding-block: 4px; }
+  .shop-items h3:not(:first-child) { margin-top: 6px; }
   .shop-categories button { padding: 4px; font-size: 14px; }
   .shop-fitting { grid-template-columns: 40% minmax(0, 1fr); min-height: 0; }
   .shop-items { grid-template-columns: 1fr; gap: 5px; padding: 9px 7px; }
@@ -115,7 +142,7 @@
   .shop-items small { font-size: 12px; margin-top: 0; }
   .shop-items button > svg { width: 38px; }
   .shop-items .shop-blade { height: 32px; }
-  .shop-fitting .look-preview svg { height: 54cqi; inset: 0; margin: auto; }
+  .shop-fitting .look-preview > svg { height: 54cqi; inset: 0; margin: auto; }
   .shop-fitting .look-stage { bottom: calc(50% - 26cqi); height: 5cqi; }
   .appearance-shop footer { padding: 10px; align-items: stretch; flex-direction: column; }
   .appearance-shop footer p { font-size: 13px; }

@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Check } from "lucide-react";
 import { APPEARANCE_SHOP, type AppearanceItem } from "../../content/appearanceShop";
+import { GYM_SABER_COLORS } from "../../content/gymStages";
 import { getAppearancePrice } from "../../game/appearanceShop";
 import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
 import { AppearancePreview } from "./AppearancePreview";
 import { AppearanceSwatch } from "./AppearanceSwatch";
 import { AthletePortrait } from "./AthletePortrait";
+import { HiltSample } from "./HiltPicker";
 import { memberProfile, type MemberProfile } from "./memberProfile";
 import "../../styles/appearance-editor.css";
 import "../../styles/appearance-shop.css";
 
 const categories = [
   ["male", "Capelli uomo"], ["female", "Capelli donna"], ["tunic", "Sottotuniche"], ["blade", "Lame"],
+  ["hilt", "Else"],
 ] as const;
 
 // Le prove usano modelli accademici indipendenti dagli iscritti e dai loro sblocchi.
@@ -20,11 +23,13 @@ function fitting(item: AppearanceItem): MemberProfile {
   const model = memberProfile({ id: "shop", rarity: "common", gender }, { forms: ["course-y", "form-3-long"] });
   if (item.field === "hair") return { ...model, hair: item.value };
   if (item.field === "tunic") return { ...model, uniform: item.value };
+  if (item.field === "hilt") return { ...model, saber: GYM_SABER_COLORS.common, hilt: item.value };
   return { ...model, saber: item.value };
 }
 
 function Sample({ item }: { item: AppearanceItem }) {
   if (item.field === "hair") return <AthletePortrait profile={fitting(item)} />;
+  if (item.field === "hilt") return <HiltSample hilt={item.value} color={GYM_SABER_COLORS.common} />;
   return <AppearanceSwatch shop={item.field} color={item.value} />;
 }
 
@@ -55,23 +60,31 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
       </div>
       <div className="shop-fitting">
         <AppearancePreview profile={fitting(selected)} />
-        <div className="shop-items" role="group" aria-label="Articoli">
-          {items.map(item => (
-            <button type="button" key={item.id} aria-pressed={item === selected} onClick={() => select(item)}>
-              <Sample item={item} />
-              <span>{item.name}
-                {owned.includes(item.id)
-                  ? <small className="shop-owned"><Check size={14} /> Acquistato</small>
-                  : <Price item={item} currentMonth={currentMonth} />}
-              </span>
-            </button>
-          ))}
+        <div className="shop-items" data-category={selected.category} role="group" aria-label="Articoli" key={selected.category}>
+          {items.map((item, index) => {
+            const previous = items[index - 1];
+            return (
+              <Fragment key={item.id}>
+                {item.field === "hilt" && (previous?.field !== "hilt" || item.group !== previous.group) &&
+                  <h3>{item.group}</h3>}
+                <button type="button" aria-pressed={item === selected} onClick={() => select(item)}>
+                  <Sample item={item} />
+                  <span>{item.name}
+                    {owned.includes(item.id)
+                      ? <small className="shop-owned"><Check size={14} /> Acquistato</small>
+                      : <Price item={item} currentMonth={currentMonth} />}
+                  </span>
+                </button>
+              </Fragment>
+            );
+          })}
         </div>
       </div>
       <footer>
         <div>
-          <h2 aria-live="polite">{selected.name}{!acquired && price < selected.price && " · Offerta di giugno"}</h2>
+          <h2 aria-live="polite">{selected.name}{selected.field === "hilt" && ` · ${selected.finish}`}{!acquired && price < selected.price && " · Offerta di giugno"}</h2>
           <p>{selected.field === "hair" ? "Ogni acquisto sblocca le acconciature per tutta la scuola"
+            : selected.field === "hilt" ? "Per i preferiti che hanno superato il Corso Y."
             : "Personalizzazioni valide solo per gli atleti nella lista preferiti che abbiano completato CorsoY"}</p>
           <p role="status">{acquired ? "Sbloccato in Personalizza." : !affordable ? "Fondi insufficienti."
             : "L’acquisto resta valido anche cambiando scuola."}</p>

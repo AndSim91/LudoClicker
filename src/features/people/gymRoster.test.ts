@@ -16,6 +16,15 @@ function group(count: number, ...forms: FormId[]): MemberGroup {
 }
 
 describe("gym roster", () => {
+  it("mostra l’elsa acquistata solo ai preferiti dopo Y e mantiene il colore della lama", () => {
+    const contact = { ...member("a", "course-y"), favorite: true, appearance: { hilt: "abisso" as const, blade: "#ff6b6b" } };
+    const owned = ["hilt:abisso"];
+    expect(gymRoster([contact], [], [], 1, owned)[0](0)).toMatchObject({ saber: "#ff6b6b", hilt: "abisso" });
+    expect(memberProfile(contact, contact).hilt).toBeUndefined();
+    expect(memberProfile(contact, { forms: [] }, "lesson", owned).hilt).toBeUndefined();
+    expect(memberProfile({ ...contact, favorite: false }, contact, "practice", owned).hilt).toBeUndefined();
+  });
+
   it("mantiene lo stesso taglio in palestra, a lezione e nel ritratto anche senza stella", () => {
     const state = createInitialState(1000);
     state.school.euros = 500;

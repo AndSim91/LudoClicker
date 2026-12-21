@@ -34,15 +34,15 @@ export function setMemberAppearance(state: GameState, id: string, appearance: At
   const member = state.contacts.find(contact => contact.id === id);
   if (!member?.favorite || member.status !== "enrolled" || !validAppearance(member, appearance)) return state;
   const student = getCollaboratorsByContactId(state.collaborators).get(id) ?? member;
-  if ((appearance.tunic || appearance.blade) && !canChooseColors(student.forms)) return state;
-  for (const field of ["hair", "tunic", "blade"] as const) {
+  if ((appearance.tunic || appearance.blade || appearance.hilt) && !canChooseColors(student.forms)) return state;
+  for (const field of ["hair", "tunic", "blade", "hilt"] as const) {
     const value = appearance[field];
     // Non perdere una vecchia scelta in attesa di sblocco quando si modifica un altro campo.
     if (value && value !== member.appearance?.[field] && !unlockedItem(state.appearancePurchases, field, value)) return state;
   }
 
   const updated = { ...member };
-  if (appearance.hair || appearance.tunic || appearance.blade) updated.appearance = { ...appearance };
+  if (appearance.hair || appearance.tunic || appearance.blade || appearance.hilt) updated.appearance = { ...appearance };
   else delete updated.appearance;
   return { ...state, contacts: state.contacts.map(contact => contact === member ? updated : contact) };
 }

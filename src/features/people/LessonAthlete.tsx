@@ -13,9 +13,9 @@ import { pickStaffMove, type KataLevel, type StaffMove } from "./instructorLesso
 const boxView = (x: number) => `${x - 50} 60 100 100`;
 
 /** The staff turns around its hilt (V1 Otto, V3 Mulino, V4 Spazzata e cavatappi), a new move at every loop. */
-function Staff({ x, f, color, level, delay, hand, joined, onCycle }: {
+function Staff({ x, f, color, hilt, level, delay, hand, joined, onCycle }: {
   x: number; f: 1 | -1; color: string; level: KataLevel; delay: number; hand: Point;
-  joined: boolean; onCycle: (single: boolean) => void;
+  hilt?: AthleteProfile["hilt"]; joined: boolean; onCycle: (single: boolean) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useMemo<StaffMove>(() => pickStaffMove(undefined), []);
@@ -36,7 +36,7 @@ function Staff({ x, f, color, level, delay, hand, joined, onCycle }: {
     <div className="iscene-staff-pos" style={{ "--hx": 50 + hand[0] - x, "--hy": hand[1] - 60, "--dir": f } as CSSProperties}>
       <div ref={ref} className={`iscene-staff k${level}`} data-move={first} style={{ "--dir": f, animationDelay: `${delay}s` } as CSSProperties}>
         <svg viewBox="-35 -35 70 70" aria-hidden="true">
-          <SportLight kind="staff" x={0} y={0} angle={0} color={color} twoHands={joined} />
+          <SportLight hilt={hilt} kind="staff" x={0} y={0} angle={0} color={color} twoHands={joined} />
         </svg>
       </div>
     </div>
@@ -69,6 +69,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color: defaultColor
   sample: SceneWeapon;
 }) {
   const color = tunic ? defaultColor : profile?.saber ?? defaultColor;
+  const hilt = tunic ? undefined : profile?.hilt;
   const form = profile?.form ?? level;
   const uniform = tunic ? "initiate" : profile?.uniform ?? NOVICE.uniform;
   const kind = profile ? specialty(profile.branch) ?? "long" : form <= 2 ? "long" : sample;
@@ -89,7 +90,7 @@ export function LessonAthlete({ x, f, level, delay, profile, color: defaultColor
   const amplitude = drillAmplitude(form, !!joined);
   const motion = { x, f, level, delay, joined, amplitude };
   const hand = staffCenter ?? arms[0][2]!;
-  const twin = { arm: arms[0], uniform, color, angle: f * (form === 5 ? 63 : 46), facing: f };
+  const twin = { hilt, arm: arms[0], uniform, color, angle: f * (form === 5 ? 63 : 46), facing: f };
   const free = !joined && kind !== "dual";
   return (
     <div className={`iscene-form k${level}`} data-form={form} data-specialty={kind}
@@ -114,13 +115,13 @@ export function LessonAthlete({ x, f, level, delay, profile, color: defaultColor
             {joined && <AthleteArm arm={arms[0]} uniform={uniform} back staffCenter={staffCenter} part="lower" />}
             <AthleteArm arm={joined ? arms[1] : arms[0]} uniform={uniform} staffCenter={staffCenter} />
           </svg>
-          <Staff x={x} f={f} hand={hand} color={color} level={level} delay={delay} joined={!!joined} onCycle={setSingleStaff} />
+          <Staff hilt={hilt} x={x} f={f} hand={hand} color={color} level={level} delay={delay} joined={!!joined} onCycle={setSingleStaff} />
         </div>
       ) : (
         <Arm {...motion}>
           {joined && <AthleteArm arm={arms[0]} uniform={uniform} back joined part="lower" />}
           <AthleteArm arm={joined ? arms[1] : arms[0]} uniform={uniform} joined={joined} />
-          <DirectedLight kind="long" line={blade} color={color} twoHands={joined} />
+          <DirectedLight hilt={hilt} kind="long" line={blade} color={color} twoHands={joined} />
         </Arm>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">

@@ -1,6 +1,6 @@
 import { getGymSaberRarities, type GymRarity, type GymRarityCounts } from "../../content/gymStages";
 import type { Collaborator, Contact, MemberGroup } from "../../game/types";
-import { memberProfile } from "./memberProfile";
+import { memberProfile, type Member } from "./memberProfile";
 import type { AthleteProfile } from "./athleteMotion";
 import { athleteRank } from "./athleteUniform";
 
@@ -12,8 +12,7 @@ export type GymSeat = (turn: number) => GymAthlete;
 export type GymPair = [GymAthlete, GymAthlete];
 
 type Student = Pick<Contact, "forms" | "training" | "formBranchPreferences">;
-type Enrolment = Pick<Contact, "id" | "status" | "rarity" | "secretLegendaryId" | "specialProfileId" | "appearance" | "gender">
-  & Partial<Pick<Contact, "firstName">> & Student;
+type Enrolment = Member & Pick<Contact, "status"> & Student;
 type Rank = ReturnType<typeof athleteRank>;
 
 interface Entry {

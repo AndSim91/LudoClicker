@@ -96,7 +96,7 @@ export function AthleteHalfLunge({ x, facing, color, uniform, tunic, delay, prof
         <AthleteArm arm={[[0, -9.6], [0, 0], [0, 9.6]]} uniform={uniform} part="lower" />
       </g>
       <g className="hl-joint" style={parts.sword}>
-        <SportLight kind="long" x={0} y={0} angle={0} color={color} />
+        <SportLight hilt={profile?.hilt} kind="long" x={0} y={0} angle={0} color={color} />
       </g>
     </g>
   );

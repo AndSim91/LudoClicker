@@ -34,6 +34,7 @@ function GuardLights({ slot, drop }: { slot: Slot; drop?: number }) {
           y={y}
           angle={angle}
           color={profile.saber}
+          hilt={profile.hilt}
           twoHands={guard.pose.joined}
           held={!falling}
         />
@@ -73,7 +74,7 @@ function Celebration({ slot, index }: { slot: Slot; index: number }) {
   return (
     <g className="abyss-salute">
       <AthleteFigure x={0} facing={1} shape={shape} body={body} {...profile}>
-        <AthleteLight shape={shape} kind={special ?? "long"} color={profile.saber} />
+        <AthleteLight hilt={profile.hilt} shape={shape} kind={special ?? "long"} color={profile.saber} />
       </AthleteFigure>
     </g>
   );

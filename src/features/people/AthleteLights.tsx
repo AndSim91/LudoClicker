@@ -1,7 +1,9 @@
 import { createContext, useContext, useId, type ReactNode } from "react";
+import type { HiltId } from "../../content/hilts";
+import { SatinHilt } from "./hilts/SatinHilt";
 import { BLACK_BLADE, RAINBOW_BLADE, RAINBOW_STOPS } from "../../content/athleteLooks";
 import type { Arm, AthletePose, Point } from "./athleteShape";
-import { HILT_FRONT, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, WHITE_BLADE, type SceneWeapon } from "./athleteEquipment";
+import { HILT_FRONT, HILT_REAR, LIGHT_LENGTH, LIGHT_WIDTH, LONG_HAND_OFFSET, STAFF_HAND_OFFSET, WHITE_BLADE, type SceneWeapon } from "./athleteEquipment";
 export type { Specialty } from "./athleteEquipment";
 
 const BladeWidthFactor = createContext(1);
@@ -48,6 +50,7 @@ function Glow({ start, end, color }: { start: number; end: number; color: string
 
 interface LightProps {
   kind: SceneWeapon;
+  hilt?: HiltId;
   color: string;
   off?: boolean;
   held?: boolean;
@@ -57,12 +60,12 @@ interface LightProps {
   gripBands?: boolean;
 }
 
-function Hilt({ kind, color, off, held, twoHands, gripBands }: LightProps) {
+function StandardHilt({ kind, color, off, twoHands, gripBands }: LightProps) {
   const front = HILT_FRONT[kind];
-  const rear = kind === "long" ? LONG_HAND_OFFSET + 4 : front;
+  const rear = HILT_REAR[kind];
   const staff = kind === "staff";
   return (
-    <g className="sport-hilt">
+    <>
       <rect x="-1.85" y={-front} width="3.7" height={front + rear} rx="1.2" fill="#222734" stroke="#98b3c2" strokeWidth=".55" />
       <path d={`M-1.6 ${1 - front}h3.2 M-1.6 ${rear - 1}h3.2`} stroke={off ? "#788190" : color} strokeWidth="1.35" />
       {staff && <path d="M-1.6 -5h3.2" stroke="#edf9ff" strokeWidth=".85" />}
@@ -71,7 +74,15 @@ function Hilt({ kind, color, off, held, twoHands, gripBands }: LightProps) {
         <path d="M-1.32 3.54l2.64 -.18M-1.32 4.64l2.64 -.18M-1.32 5.74l2.64 -.18M-1.32 6.84l2.64 -.18"
           fill="none" stroke="#667887" strokeWidth=".38" />
       )}
-      {held && (staff && twoHands ? (
+    </>
+  );
+}
+
+export function Hilt({ hilt, kind, held, twoHands, ...rest }: LightProps) {
+  return (
+    <g className="sport-hilt" data-hilt={hilt}>
+      {hilt ? <SatinHilt kind={kind} hilt={hilt} /> : <StandardHilt kind={kind} twoHands={twoHands} {...rest} />}
+      {held && (kind === "staff" && twoHands ? (
         <g data-staff-hands="2" fill="#021e33" stroke="var(--kit-light, #8198a8)" strokeWidth=".55">
           <circle className="athlete-hand" cy={-STAFF_HAND_OFFSET} r="2.7" />
           <circle className="athlete-hand" cy={STAFF_HAND_OFFSET} r="2.7" />
@@ -87,7 +98,7 @@ function Hilt({ kind, color, off, held, twoHands, gripBands }: LightProps) {
 }
 
 /** Perno sulla mano anteriore o al centro del bastone. */
-export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true, gripBands }: LightProps & {
+export function SportLight({ kind, hilt, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true, gripBands }: LightProps & {
   x: number; y: number; angle: number; extent?: number;
 }) {
   const staff = kind === "staff";
@@ -98,7 +109,7 @@ export function SportLight({ kind, x, y, angle, color, extent, off, turns = 0, t
         style={staff ? { transform: `rotate(${turns * 180}deg)` } : undefined}>
         {glow}
         {staff && !off && <g transform="rotate(180)">{glow}</g>}
-        <Hilt {...{ kind, color, off, held, twoHands, gripBands }} />
+        <Hilt {...{ kind, hilt, color, off, held, twoHands, gripBands }} />
       </g>
     </g>
   );

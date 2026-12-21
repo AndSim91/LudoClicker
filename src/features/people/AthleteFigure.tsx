@@ -16,12 +16,13 @@ const SEAM = "#11131d";
 const EDGE = "var(--kit-edge, #596372)";
 
 /** La maglietta e la giacca hanno lo stesso punto di appoggio delle spalle dell'omino. */
-export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
+export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor, hilt }: {
   x: number;
   uniform: AthleteUniform;
   facing: 1 | -1;
   freeArm?: boolean;
   twinColor?: string;
+  hilt?: AthleteProfile["hilt"];
 }) {
   const color = subtunicColor(uniform);
   return (
@@ -29,7 +30,7 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor }: {
       {freeArm && (
         <g className={twinColor ? "athlete-twin-arm" : "athlete-free-arm"}>
           <AthleteArm arm={[[-5.5, 107], [-11, 115], [-12, 124]]} uniform={uniform} back />
-          {twinColor && <SportLight kind="dual" x={-12} y={124} angle={-39} color={twinColor} />}
+          {twinColor && <SportLight kind="dual" x={-12} y={124} angle={-39} color={twinColor} hilt={hilt} />}
         </g>
       )}
       {color === undefined ? (
@@ -88,8 +89,8 @@ export function AthleteArm({ arm, uniform, back = false, joined = false, part = 
 }
 
 /** Ogni mano porta sempre la sua luce. Una rientra mentre l'altra avanza. */
-export function DualArm({ arm, uniform, back, active, color, angle, facing }: {
-  arm: Arm; uniform: AthleteUniform; back: boolean; active: boolean; color: string; angle: number; facing: number;
+export function DualArm({ arm, uniform, back, active, color, hilt, angle, facing }: {
+  arm: Arm; uniform: AthleteUniform; back: boolean; active: boolean; color: string; hilt?: AthleteProfile["hilt"]; angle: number; facing: number;
 }) {
   const [sx, sy] = arm[0];
   const [hx, hy] = arm[2]!;
@@ -103,7 +104,7 @@ export function DualArm({ arm, uniform, back, active, color, angle, facing }: {
       <AthleteArm arm={arm} uniform={uniform} back={back} />
       <g transform={`translate(${hx} ${hy})`}>
         <g className="dual-wrist" style={{ transform: active ? raised : lowered }}>
-          <SportLight kind="dual" x={0} y={0} angle={0} color={color} />
+          <SportLight kind="dual" x={0} y={0} angle={0} color={color} hilt={hilt} />
         </g>
       </g>
     </g>
@@ -115,7 +116,7 @@ export function AthleteArms({ shape, uniform, children, twin }: {
   shape: Pick<FigurePose, "arms" | "joined" | "staffCenter" | "frontal">;
   uniform: AthleteUniform;
   children?: ReactNode;
-  twin?: { color: string; facing: number; alternate: boolean; angle: number };
+  twin?: { color: string; hilt?: AthleteProfile["hilt"]; facing: number; alternate: boolean; angle: number };
 }) {
   const [near, far] = shape.joined ? [shape.arms[1], shape.arms[0]] : shape.arms;
   if (twin) return (
@@ -175,7 +176,7 @@ function SeatedTrousers({ x, facing, seat }: { x: number; facing: 1 | -1; seat: 
 
 /** Identica figura per la palestra a riposo, il duello, le pose finali e il podio. */
 export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaultSceneHair(gender),
-  body, rolling, twinColor, alternate, feet, bend, children }: {
+  body, rolling, twinColor, hilt, alternate, feet, bend, children }: {
   x: number;
   facing: 1 | -1;
   shape: FigurePose;
@@ -185,6 +186,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
   body?: FighterBody;
   rolling?: boolean;
   twinColor?: string;
+  hilt?: AthleteProfile["hilt"];
   alternate?: boolean;
   feet?: Footwork;
   /** Inclinazione del busto in gradi, compresi gli oggetti impugnati. */
@@ -195,7 +197,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
   const blade = shape.blade;
   const twin = twinColor && alternate !== undefined && blade
-    ? { color: twinColor, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
+    ? { color: twinColor, hilt, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
   const hinge = bend ? `rotate(${bend} ${x} 127) ` : "";
   const upperBody = (
     <>
@@ -203,7 +205,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
         <g className={body ? undefined : "athlete-torso"}>
           <g transform={`translate(0 ${dip}) rotate(${tilt} ${x} 128)`}>
             <path d={`M${x} 100V106`} stroke={ATHLETE_INK} strokeWidth="5" />
-            <AthleteTop x={x} uniform={uniform} facing={facing} freeArm={!twin && shape.arms.length === 1} twinColor={twinColor} />
+            <AthleteTop x={x} uniform={uniform} facing={facing} freeArm={!twin && shape.arms.length === 1} twinColor={twinColor} hilt={hilt} />
           </g>
         </g>
         {shape.seat && <SeatedTrousers x={x} facing={facing} seat={shape.seat} />}

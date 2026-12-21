@@ -5,7 +5,7 @@ import { trainingBlade } from "./athleteEquipment";
 import { athleteProfile, practiceProfile } from "./athleteMotion";
 
 export type Student = Pick<Contact, "training" | "formBranchPreferences"> & { forms: readonly FormId[] };
-export type Member = Pick<Contact, "id" | "rarity" | "specialProfileId" | "secretLegendaryId" | "gender" | "appearance">
+export type Member = Pick<Contact, "id" | "rarity" | "specialProfileId" | "secretLegendaryId" | "gender" | "appearance" | "favorite">
   & Partial<Pick<Contact, "firstName">>;
 
 /** L'identità resta sul contatto. Il percorso aggiornato può essere sul collaboratore. */
@@ -25,7 +25,9 @@ export function memberProfile(contact: Member, student: Student,
     ? appearance.tunic : profile.uniform;
   const saber = unlocked && appearance?.blade && unlockedItem(owned, "blade", appearance.blade)
     ? appearance.blade : trainingBlade(uniform, rarity, id);
-  return { ...profile, id, gender: base.gender, hair, uniform, saber };
+  const hilt = contact.favorite && unlocked && appearance?.hilt && unlockedItem(owned, "hilt", appearance.hilt)
+    ? appearance.hilt : undefined;
+  return { ...profile, id, gender: base.gender, hair, uniform, saber, hilt };
 }
 
 export type MemberProfile = ReturnType<typeof memberProfile>;

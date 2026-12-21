@@ -16,7 +16,7 @@ function SalutingAthlete({ member, time }: { member: SaluteMember; time: number 
       <g id={id} transform="translate(0 -150)">
         <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} feet={feet} bend={bend}>
           <BladeScale scale={size}>
-            <SportLight kind="long" x={hand[0]} y={hand[1]} angle={angle} color={color} off={!lit} />
+            <SportLight hilt={profile.hilt} kind="long" x={hand[0]} y={hand[1]} angle={angle} color={color} off={!lit} />
           </BladeScale>
         </AthleteFigure>
       </g>

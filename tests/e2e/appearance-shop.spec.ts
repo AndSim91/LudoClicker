@@ -136,6 +136,59 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await expect(shop.getByRole("button", { name: /Nera Acquistato/ })).toBeVisible();
 });
 
+test("prova e acquista un’elsa, la equipaggia dopo il Corso Y e può tornare a quella di serie", async ({ page }) => {
+  const state = createProgressedGameSave();
+  const member: Contact = {
+    id: "anna", firstName: "Anna", lastName: "Riva", email: "anna@example.it",
+    rarity: "common", gender: "female", status: "enrolled", source: "event", acquiredAt: state.createdAt,
+    favorite: true, forms: ["form-1", "course-x", "form-2", "course-y", "form-3-double"],
+  };
+  await installGameSave(page, { ...state, contacts: [member], collaborators: [],
+    school: { ...state.school, activeMembers: 1, euros: 25_000 } });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
+  await page.goto("/");
+  await button("Pausa").click();
+  const shop = await openShop(page);
+  await button("Else").click();
+  const samples = shop.locator(".shop-items button");
+  await expect(samples).toHaveCount(6);
+  for (const sample of await samples.all()) {
+    await sample.click();
+    const hilt = await sample.locator(".sport-hilt").getAttribute("data-hilt");
+    await expect(shop.locator(".look-preview .sport-hilt")).toHaveAttribute("data-hilt", hilt!);
+  }
+  await expect(shop.getByRole("heading", { name: "Meridiana · Eclissi" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await shop.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await shop.getByRole("button", { name: /Acquista · 25\.000/ }).click();
+  await expect(button("Acquistato")).toBeDisabled();
+  await samples.first().click();
+  await expect(shop.getByRole("button", { name: /Acquista · 10\.000/ })).toBeDisabled();
+  await page.setViewportSize({ width: 1512, height: 980 });
+  await button("Scuola").click();
+  await button("Personalizza Anna Riva").click();
+  await expect(editor.getByRole("group", { name: "Elsa" }).getByRole("button")).toHaveCount(2);
+  await button("Elsa Meridiana").click();
+  await expect(editor.locator(".look-preview .sport-hilt")).toHaveAttribute("data-hilt", "meridiana");
+  await button("Applica").click();
+  await button("Impostazioni").click();
+  await button("Salva ora").click();
+  await expect(page.getByRole("heading", { name: "Partita salvata" })).toBeVisible();
+  const saved = await readStoredGameSave(page);
+  expect(saved.contacts.find(c => c.id === member.id)?.appearance).toEqual({ hilt: "meridiana" });
+  expect(saved.appearancePurchases).toEqual(["hilt:meridiana"]);
+  await page.reload();
+  await button("Pausa").click();
+  await button("Scuola").click();
+  await button("Personalizza Anna Riva").click();
+  await expect(button("Elsa Meridiana")).toHaveAttribute("aria-pressed", "true");
+  await button("Elsa Di serie").click();
+  await button("Applica").click();
+  await expect(editor.locator(".look-preview .sport-hilt")).not.toHaveAttribute("data-hilt");
+  await expect(button("Elsa Meridiana")).toBeEnabled();
+});
+
 test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto della preferita", async ({ page }) => {
   const state = createProgressedGameSave();
   const eva: Contact = {
@@ -156,20 +209,22 @@ test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto
   await expect(page.getByRole("region", { name: "Album" })).toBeVisible();
   await button("Negozio estetico").click();
   await button("Capelli donna").click();
-  await shop.getByRole("button", { name: /Treccia/ }).click();
+  await shop.getByRole("button", { name: /Doppie code/ }).click();
   await shop.getByRole("button", { name: /Acquista ·/ }).click();
   await expect(shop.getByRole("button", { name: "Acquistato", exact: true })).toBeDisabled();
   await button("Potenziamenti").click();
   await expect(page.getByRole("button", { name: /^Compra tutto:/ })).toBeVisible();
   await button("Scuola").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".school-tabs").getByText("Iscritti", { exact: true }).click();
+  await button("Dettagli e corsi di Eva Parodi").click();
   await button("Personalizza Eva Parodi").click();
   const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });
   await button("Taglio di capelli · Lunghi").click();
   const picker = page.getByRole("dialog", { name: "Taglio di capelli" });
-  await expect(picker.locator(".hair-options button")).toHaveText(["Coda alta", "Lunghi", "Treccia"]);
+  await expect(picker.locator(".hair-options button")).toHaveText(["Wolf cut", "Lunghi", "Doppie code"]);
   await expect(picker.locator(".athlete-figure")).toHaveCount(3);
-  await expect(picker.getByRole("button", { name: "Treccia" }).locator(".athlete-figure")).toHaveAttribute("data-hair", "braid");
-  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(picker.getByRole("button", { name: "Doppie code" }).locator(".athlete-figure")).toHaveAttribute("data-hair", "braid");
   expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   // Anche i ritratti senza la spunta devono restare dentro il proprio pulsante.
   expect(await picker.locator(".hair-options .athlete-portrait").evaluateAll(icons => icons.every(icon => {
@@ -177,15 +232,16 @@ test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto
     const card = icon.parentElement!.getBoundingClientRect();
     return portrait.height > 0 && portrait.top >= card.top && portrait.bottom <= card.bottom;
   }))).toBe(true);
-  await button("Treccia").click();
+  await button("Doppie code").click();
   await expect(picker).toHaveCount(0);
   await expect(editor.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "braid");
   await expect(editor.getByRole("group", { name: "Lama" }).getByRole("button")).toBeDisabled();
+  await expect(editor.getByRole("group", { name: "Elsa" }).getByRole("button")).toBeDisabled();
   await button("Applica").click();
   await expect(editor).toContainText("Aspetto aggiornato");
   await button("Chiudi personalizzazione").click();
   await button("Personalizza Eva Parodi").click();
-  await expect(button("Taglio di capelli · Treccia")).toBeVisible();
+  await expect(button("Taglio di capelli · Doppie code")).toBeVisible();
   await button("Ripristina aspetto").click();
   await expect(button("Taglio di capelli · Lunghi")).toBeVisible();
   await expect(editor.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "long");

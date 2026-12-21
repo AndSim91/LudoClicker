@@ -90,6 +90,7 @@ function Arrival({
             y={hand[1]}
             angle={angle}
             color={profile.saber}
+            hilt={profile.hilt}
             twoHands={pose.joined}
             off={light <= 0}
             extent={HILT_FRONT[kind] + (LIGHT_LENGTH[kind] - HILT_FRONT[kind]) * light}

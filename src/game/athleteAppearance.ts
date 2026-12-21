@@ -1,10 +1,12 @@
 import { BLADE_NAMES, HAIR, LEGENDARY_LOOKS, STARTING_HAIR, TUNIC_NAMES, WOLF_CUT, type AthleteGender, type HairStyle, type Tunic } from "../content/athleteLooks";
 import type { Contact, FormId } from "./types";
+import { HILTS, type HiltId } from "../content/hilts";
 
 export interface AthleteAppearance {
   hair?: HairStyle;
   tunic?: Tunic;
   blade?: string;
+  hilt?: HiltId;
 }
 
 export type ApplyAppearance = (id: string, appearance: AthleteAppearance) => void;
@@ -58,7 +60,8 @@ export function canChooseColors(forms: readonly FormId[]) {
 
 export function validAppearance(contact: Contact, value: AthleteAppearance) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Object.keys(value).every(key => key === "hair" || key === "tunic" || key === "blade")
+  return Object.keys(value).every(key => key === "hair" || key === "tunic" || key === "blade" || key === "hilt")
+    && (value.hilt === undefined || (typeof value.hilt === "string" && Object.hasOwn(HILTS, value.hilt)))
     && (value.hair === undefined || (typeof value.hair === "string" && Object.hasOwn(HAIR[baseAppearance(contact).gender], value.hair)))
     && (value.tunic === undefined || (typeof value.tunic === "string" && Object.hasOwn(TUNIC_NAMES, value.tunic)))
     && (value.blade === undefined || (typeof value.blade === "string" && Object.hasOwn(BLADE_NAMES, value.blade)));

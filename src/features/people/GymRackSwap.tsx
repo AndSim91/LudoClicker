@@ -172,12 +172,12 @@ export function GymRackSwap({
                 <ProfileHair at={shape.head} facing={look.facing} profile={profile} />
                 <AthleteArms shape={shape} uniform={uniform}>
                   <AthleteTop x={homeX} facing={look.facing} uniform={uniform} freeArm={!joined}
-                    twinColor={special === "dual" && look.blade ? color : undefined} />
+                    hilt={profile.hilt} twinColor={special === "dual" && look.blade ? color : undefined} />
                 </AthleteArms>
                 <AthleteHead at={shape.head} hair={profile.hair} uniform={uniform} facing={look.facing} />
               </GymLayer>
               <div className="gym-walker-blade" style={{ opacity: look.blade ? 1 : 0 }}>
-                <GymLayer box={box}><AthleteLight kind={special ?? "long"} shape={shape} color={color} /></GymLayer>
+                <GymLayer box={box}><AthleteLight hilt={profile.hilt} kind={special ?? "long"} shape={shape} color={color} /></GymLayer>
               </div>
             </div>
           </div>

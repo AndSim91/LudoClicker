@@ -15,9 +15,9 @@ function Cheer({ fan, index }: { fan: GymAthlete; index: number }) {
   return (
     <g className="gym-cheer">
       <AthleteFigure x={0} facing={facing} shape={shape} body={body} uniform={fan.uniform} gender={fan.gender} hair={fan.hair} />
-      <SportLight kind={kind} x={x} y={y} angle={angle} color={fan.saber} twoHands={body === "win-sky"} />
+      <SportLight kind={kind} x={x} y={y} angle={angle} color={fan.saber} hilt={fan.hilt} twoHands={body === "win-sky"} />
       {kind === "dual" && shape.fist && (
-        <SportLight kind="dual" x={shape.fist[0]} y={shape.fist[1]} angle={-angle} color={fan.saber} />
+        <SportLight kind="dual" x={shape.fist[0]} y={shape.fist[1]} angle={-angle} color={fan.saber} hilt={fan.hilt} />
       )}
     </g>
   );

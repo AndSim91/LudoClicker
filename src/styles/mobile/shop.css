@@ -63,7 +63,9 @@ body > .phone-shop-shade { z-index: calc(var(--z-moment) + 9); }
 .shop-view .appearance-shop .shop-items button { min-height: 48px; }
 .shop-view .appearance-shop footer { gap: 6px; padding: 8px; }
 .shop-view .appearance-shop .shop-checkout { order: -1; }
-.shop-view .appearance-shop .look-preview svg { max-height: 100%; }
+.shop-view .appearance-shop .look-preview > svg { max-height: 100%; }
+.shop-view .shop-items[data-category="hilt"] button > .hilt-sample { width: 26px; height: 38px; flex: none; }
+.shop-view .shop-items[data-category="hilt"] h3 { font-size: 14px; padding-block: 3px; }
 @media (max-height: 480px) {
   .shop-view .appearance-shop .shop-fitting { height: 140px; }
   .shop-view .appearance-shop footer { align-items: stretch; flex-direction: column; }

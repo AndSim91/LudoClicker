@@ -53,8 +53,8 @@ export function ActionAthlete({ pose, saber, className, profile, alternate = fal
               shift: side * stride * 4, lift: side > 0 ? frontLift / 3 + jump * 4 : backLift / 3 + jump * 3,
               kneeOffset: side * (stride * 2 + jump * 5), roll: side * (stride * 16 + jump * 22),
             })}>
-            <DirectedLight kind={equipped.kind} line={equipped.blade} color={saber} projected twoHands={equipped.shape.joined} />
-            {equipped.kind === "dual" && <SportLight kind="dual" x={-13} y={118 - 8 * strength} angle={-39} color={saber} />}
+            <DirectedLight hilt={profile.hilt} kind={equipped.kind} line={equipped.blade} color={saber} projected twoHands={equipped.shape.joined} />
+            {equipped.kind === "dual" && <SportLight hilt={profile.hilt} kind="dual" x={-13} y={118 - 8 * strength} angle={-39} color={saber} />}
           </AthleteFigure>
         ) : <g className="gym-fighter">
           <AthleteSilhouette head={[tilt, 96 + dip]} d={`M${tilt} ${103 + dip}L${-tilt} ${hip}

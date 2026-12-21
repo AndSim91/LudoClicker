@@ -14,6 +14,21 @@ describe("Luci degli atleti", () => {
     ["staff", "staff", 2, 24],
     ["double", "dual", 2, 22.5],
   ] as const) {
+    it(`mantiene l'elsa scelta su ogni arma in palestra, duello e lezione per ${kind}`, () => {
+      const profile = { ...athleteProfile([`form-3-${branch}`], "a"), hilt: "meridiana" as const };
+      const props = { profile, x: 80, facing: -1 as const, saber: RAINBOW_BLADE };
+      const { container } = render(<>
+        <GymActor {...props} />
+        <svg><Fighter {...props} pose="attack" /></svg>
+        <LessonAthlete profile={profile} sample={kind} level={3} x={80} f={1} delay={0} color={props.saber} />
+      </>);
+      expect(container.querySelectorAll('.sport-hilt[data-hilt="meridiana"]')).toHaveLength(kind === "dual" ? 6 : 3);
+      expect(container.querySelectorAll(".sport-glow")).toHaveLength(count * 3);
+      const ids = Array.from(container.querySelectorAll(".sport-hilt linearGradient"), gradient => gradient.id);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
     it(`conserva larghezza, lunghezza di ogni lama ed elsa in tutte le pose per ${kind}`, () => {
       const profile = athleteProfile([`form-3-${branch}`], "a");
       for (const facing of [-1, 1] as const) {

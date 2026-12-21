@@ -7,9 +7,9 @@ const BELT = "#845c35";
 const WHITE = "#eef3f6";
 
 /** The LudoSport logo (split blade, two side points, the arch), `h` tall, centred on (x, y). */
-export function LudoLogo({ x, y, h, angle = 0 }: { x: number; y: number; h: number; angle?: number }) {
+export function LudoLogo({ x, y, h, angle = 0, color = WHITE }: { x: number; y: number; h: number; angle?: number; color?: string }) {
   return (
-    <g fill={WHITE} stroke={WHITE} strokeWidth={8} strokeLinejoin="round" transform={`translate(${x} ${y}) rotate(${angle}) scale(${h / 300}) translate(-60 -150)`}>
+    <g fill={color} stroke={color} strokeWidth={8} strokeLinejoin="round" transform={`translate(${x} ${y}) rotate(${angle}) scale(${h / 300}) translate(-60 -150)`}>
       <path d="M59 6 C55 50 51.5 105 51.5 154 L59 154 Z" />
       <path d="M61 6 C65 50 69.5 105 69.5 154 L61 154 Z" />
       <path d="M52 152 L69.5 152 L64.5 238 L56.5 238 Z" />

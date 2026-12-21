@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
 import { POSES } from "../people/athletePoses";
-import { NOVICE, specialty, type PairProfiles } from "../people/athleteMotion";
-import { SportLight, type Specialty } from "../people/AthleteLights";
+import { NOVICE, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
+import { SportLight } from "../people/AthleteLights";
 import { canTurn, CONTACT_MS, type BoutEffect, type BoutSide, type BoutStage, type BoutView } from "./boutChoreography";
 import { dropLayout } from "./boutGeometry";
 import { boutFrame } from "./boutFrame";
@@ -44,7 +44,9 @@ function Effect({ effect, contact, tournament }: { effect: BoutEffect; contact?:
 }
 
 /** Disarmo: the sword spins through the air and lands flat behind its owner (CSS, final-duel.css). */
-function Dropped({ saber, color, special }: { saber: ReturnType<typeof dropLayout>; color: string; special?: Specialty }) {
+function Dropped({ saber, color, profile }: { saber: ReturnType<typeof dropLayout>; color: string; profile: AthleteProfile }) {
+  const { hilt } = profile;
+  const special = specialty(profile.branch);
   const { bx, by } = saber;
   const angle = Math.atan2(bx, -by) * 180 / Math.PI;
   return (
@@ -53,8 +55,8 @@ function Dropped({ saber, color, special }: { saber: ReturnType<typeof dropLayou
         className="fd-dropped"
         style={{ "--dx": `${saber.dx}px`, "--floor": `${saber.floor}px`, "--spin": `${saber.spin}deg` } as CSSProperties}
       >
-        <SportLight kind={special ?? "long"} x={0} y={0} angle={angle} color={color} held={false} />
-        {special === "dual" && <SportLight kind="dual" x={-6} y={-3} angle={angle - 7} color={color} held={false} />}
+        <SportLight hilt={hilt} kind={special ?? "long"} x={0} y={0} angle={angle} color={color} held={false} />
+        {special === "dual" && <SportLight hilt={hilt} kind="dual" x={-6} y={-3} angle={angle - 7} color={color} held={false} />}
       </g>
     </g>
   );
@@ -130,7 +132,7 @@ export function BoutPair({
       {fighter("a")}
       {fighter("b")}
       {view.dropped ? <Dropped saber={dropLayout(stage, pair, view.dropped)} color={sabers[view.dropped.side]}
-        special={specialty(profiles[view.dropped.side === "a" ? 0 : 1].branch)} /> : null}
+        profile={profiles[view.dropped.side === "a" ? 0 : 1]} /> : null}
       {view.effects.map((effect) => (techniqueNames || effect.kind !== "tech" ? <Effect key={effect.id} effect={effect} contact={contact} tournament={tournament} /> : null))}
     </>
   );

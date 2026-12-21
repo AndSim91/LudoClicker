@@ -20,7 +20,7 @@ export function PresentationFigure({ profile, step = standing, lift = 1, light =
     <AthleteFigure x={0} facing={1} shape={pose} feet={step.feet}
       uniform={profile.uniform} gender={profile.gender} hair={profile.hair}>
       {weapon !== "none" && lights.map(({ kind, hand, angle }, index) => (
-        <SportLight key={index} kind={kind} x={hand[0]} y={hand[1]} angle={angle} color={profile.saber}
+        <SportLight key={index} kind={kind} x={hand[0]} y={hand[1]} angle={angle} color={profile.saber} hilt={profile.hilt}
           off={light === 0} extent={HILT_FRONT[kind] + (LIGHT_LENGTH[kind] - HILT_FRONT[kind]) * light}
           twoHands={pose.joined} />
       ))}

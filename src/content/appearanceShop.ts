@@ -2,6 +2,7 @@ import {
   BIXIE, BLACK_BLADE, BLADE_NAMES, BUBBLE_PONY, HAIR, HIME_CUT, RAINBOW_BLADE, RETRO_WAVES, TUNIC_NAMES, TWIN_TAILS, type Tunic,
 } from "./athleteLooks";
 import { GYM_SABER_COLORS } from "./gymStages";
+import { HILTS, HILT_IDS } from "./hilts";
 
 // Gli identificativi salvati restano indipendenti da prezzi, nomi e tonalità.
 function haircut<G extends keyof typeof HAIR>(category: G, value: keyof typeof HAIR[G] & string, price: number) {
@@ -61,6 +62,9 @@ export const APPEARANCE_SHOP = [
   blade("purple", "#aa5bff"),
   blade("black", BLACK_BLADE, 25_000),
   blade("rainbow", RAINBOW_BLADE, 25_000),
+  ...HILT_IDS.map(value => ({
+    category: "hilt" as const, field: "hilt" as const, id: `hilt:${value}`, value, ...HILTS[value],
+  })),
 ];
 
 export type AppearanceItem = typeof APPEARANCE_SHOP[number];

@@ -25,7 +25,7 @@ export function buyAppearance(state: GameState, itemId: string): GameState {
   if (!item || owned.includes(itemId)) return state;
   const price = getAppearancePrice(item, state.school.currentMonth);
   if (getSpendableEuros(state) < price) return state;
-  const label = { hair: "Capelli", tunic: "Sottotunica", blade: "Lama" }[item.field];
+  const label = { hair: "Capelli", tunic: "Sottotunica", blade: "Lama", hilt: "Elsa" }[item.field];
   return {
     ...state,
     school: withFunds(state.school, roundCurrency(state.school.euros - price), `${label} · ${item.name}`),

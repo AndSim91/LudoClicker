@@ -26,7 +26,7 @@ export function WinnerEntrance({ time, side, winner }: { time: number; side: -1 
           rx="6.2" ry="1.25" fill="#010810" opacity={.75 - .55 * foot.lift} />;
       })}
       <g transform="translate(0 -150)">
-        <SportLight kind="long" x={hand[0]} y={hand[1]} angle={angle} color={winner.color} off={!lit} extent={extent} />
+        <SportLight hilt={winner.hilt} kind="long" x={hand[0]} y={hand[1]} angle={angle} color={winner.color} off={!lit} extent={extent} />
         <AthleteFigure uniform={winner.uniform} gender={winner.gender ?? (side < 0 ? "female" : "male")}
           hair={winner.hair} facing={1} x={0} shape={pose} feet={stride.feet} />
         <g transform={`translate(0 103) rotate(${sway})`}>

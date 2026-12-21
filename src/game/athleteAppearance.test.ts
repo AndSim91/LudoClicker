@@ -247,6 +247,33 @@ describe("Shop estetico", () => {
     expect(getMemberFavorites(saved.contacts)[0].appearance).toEqual(look);
   });
 
+  it("addebita le sei else una sola volta e conserva la scelta separatamente dalla lama", () => {
+    const { state, contact } = member(["form-1", "course-y"]);
+    const hilts = APPEARANCE_SHOP.filter(item => item.field === "hilt");
+    expect(hilts.map(item => [item.value, item.price])).toEqual([
+      ["cobalt-nebula", 10_000], ["blood-moon", 10_000], ["dark-matter", 15_000],
+      ["lanterna", 25_000], ["abisso", 25_000], ["meridiana", 25_000],
+    ]);
+    state.school.euros = 110_000;
+    const look = { hilt: "abisso" } as const;
+    expect(setMemberAppearance(state, contact.id, look)).toBe(state);
+    expect(validAppearance(contact, JSON.parse('{"hilt":"constructor"}'))).toBe(false);
+    const bought = hilts.reduce((current, item) => {
+      const next = buyAppearance(current, item.id);
+      expect(next.school.euros).toBe(current.school.euros - item.price);
+      expect(buyAppearance(next, item.id)).toBe(next);
+      return next;
+    }, state);
+    const novice = { ...bought, contacts: [{ ...contact, forms: [] }] };
+    expect(setMemberAppearance(novice, contact.id, look)).toBe(novice);
+    const saved = importGame(exportGame(setMemberAppearance(bought, contact.id, look)))!;
+    expect(saved.appearancePurchases).toEqual(hilts.map(item => item.id));
+    expect(getMemberFavorites(saved.contacts)[0].appearance).toEqual(look);
+    const reset = setMemberAppearance(saved, contact.id, {});
+    expect(getMemberFavorites(reset.contacts)[0].appearance).toBeUndefined();
+    expect(reset.appearancePurchases).toEqual(saved.appearancePurchases);
+  });
+
   it("condivide gli acquisti tra i preferiti e mantiene i vincoli di sesso e Corso Y", () => {
     const { state, contact } = member(["form-1", "course-y"]);
     state.school.euros = 50_000;
