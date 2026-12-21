@@ -213,6 +213,35 @@ test("Upgrade mostra tutti i negozi e aggiorna i bonus a 320 pixel", async ({ pa
   await expect(page.getByRole("button", { name: /^Scrittura / })).toBeInViewport({ ratio: 1 });
 });
 
+test("i rami degli Upgrade si aprono sul posto e rispettano il movimento ridotto", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openSchool(page);
+  await button(page, "Upgrade").tap();
+  await button(page, "Tutti i rami").tap();
+  const branch = page.getByRole("button", { name: /^Creatività / });
+  const panel = page.locator("#upgrade-branch-writing");
+  const scrollTop = () => page.locator(".shop-view").evaluate(el => el.scrollTop);
+  const start = await scrollTop();
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(panel).not.toHaveCSS("transition-duration", "0s");
+  await branch.tap();
+  await expect(panel).not.toHaveAttribute("inert");
+  await expect(panel.getByRole("button", { name: /^Compra Controllo ortografico/ })).toBeVisible();
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  expect(await scrollTop()).toBe(start);
+
+  await page.getByRole("button", { name: /^Carisma / }).tap();
+  await expect(branch).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(panel.locator("button")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(panel).toHaveCSS("transition-duration", "0s");
+  await branch.tap();
+  await expect(panel).toBeVisible();
+  await expect(page.locator(".phone-branch[aria-expanded=true]")).toHaveCount(1);
+});
+
 test("Indietro chiude dettaglio, ramo e Upgrade senza comprare", async ({ page }) => {
   await openSchool(page);
   await button(page, "Upgrade").tap();

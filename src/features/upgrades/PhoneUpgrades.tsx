@@ -13,6 +13,7 @@ import {
 import type { GameState, UpgradeId } from "../../game/types";
 import { formatCurrency, formatStat } from "../../shared/formatters";
 import { usePhoneBack } from "../../shared/usePhoneBack";
+import { PhoneBranchPanel } from "./PhoneBranchPanel";
 import { phoneUpgradePreview } from "./phoneUpgradePreview";
 import {
   getCategoryTitle, getUpgradeLockReason, getUpgradeStatus,
@@ -115,11 +116,7 @@ function UpgradeBranches(props: Actions) {
     return (
       <section key={c.id} data-branch={c.id} className="phone-upgrade-group">
         <button type="button" className="phone-branch" aria-expanded={expanded}
-          onClick={event => {
-            const button = event.currentTarget;
-            setBranch(expanded ? null : c.id);
-            if (!expanded) requestAnimationFrame(() => button.scrollIntoView({ block: "start" }));
-          }}>
+          aria-controls={`upgrade-branch-${c.id}`} onClick={() => setBranch(expanded ? null : c.id)}>
           <span className="phone-upgrade-icon"><BranchIcon /></span>
           <span><strong>{c.title}</strong>
             <small>{c.id === "secrets" ? "Indizi" : c.id === "network" ? "Scuole fondate · " + state.network.schoolCount
@@ -134,11 +131,11 @@ function UpgradeBranches(props: Actions) {
           )}
           <ChevronDown size={18} />
         </button>
-        {expanded && <>
+        <PhoneBranchPanel id={`upgrade-branch-${c.id}`} open={expanded}>
           <p><KeywordText text={c.description} /></p>
           {items.map(item => <UpgradeRow key={item.id} {...props} item={item} />)}
           {all.length > items.length && <p>Ancora da scoprire nel ramo · {all.length - items.length}</p>}
-        </>}
+        </PhoneBranchPanel>
       </section>
     );
   });
@@ -218,15 +215,17 @@ export function PhoneUpgrades({ buyAll, benefits, ...props }: Actions & {
         Bonus <b>{benefits.length}</b>
       </button>
     </div>
-    {tab === "bonuses" ? (
-      <dl className="phone-upgrade-bonuses" aria-label="Bonus totali">
-        {benefits.map(benefit => (
-          <div key={benefit.label}><dt>{benefit.label}</dt><dd>{benefit.value}</dd></div>
-        ))}
-      </dl>
-    ) : tab === "branches" ? <UpgradeBranches {...props} />
-      : affordable.length ? <AvailableUpgrades {...props} affordable={affordable} />
-        : <NextUpgrades {...props} available={available} />}
+    <div className="phone-upgrade-content" key={tab}>
+      {tab === "bonuses" ? (
+        <dl className="phone-upgrade-bonuses" aria-label="Bonus totali">
+          {benefits.map(benefit => (
+            <div key={benefit.label}><dt>{benefit.label}</dt><dd>{benefit.value}</dd></div>
+          ))}
+        </dl>
+      ) : tab === "branches" ? <UpgradeBranches {...props} />
+        : affordable.length ? <AvailableUpgrades {...props} affordable={affordable} />
+          : <NextUpgrades {...props} available={available} />}
+    </div>
     <div className="phone-upgrade-bulk">
       <PurchaseNotice state={state} available={available} />
       <div className="phone-upgrade-funds">Fondi <strong>{formatCurrency(state.school.euros)}</strong></div>
