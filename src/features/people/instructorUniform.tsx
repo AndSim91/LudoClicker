@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ATHLETE_INK } from "./athleteShape";
 
 const KIMONO = "#211f25";
@@ -7,7 +8,7 @@ const BELT = "#845c35";
 const WHITE = "#eef3f6";
 
 /** The LudoSport logo (split blade, two side points, the arch), `h` tall, centred on (x, y). */
-export function LudoLogo({ x, y, h, angle = 0, color = WHITE }: { x: number; y: number; h: number; angle?: number; color?: string }) {
+export const LudoLogo = memo(function LudoLogo({ x, y, h, angle = 0, color = WHITE }: { x: number; y: number; h: number; angle?: number; color?: string }) {
   return (
     <g fill={color} stroke={color} strokeWidth={8} strokeLinejoin="round" transform={`translate(${x} ${y}) rotate(${angle}) scale(${h / 300}) translate(-60 -150)`}>
       <path d="M59 6 C55 50 51.5 105 51.5 154 L59 154 Z" />
@@ -18,7 +19,7 @@ export function LudoLogo({ x, y, h, angle = 0, color = WHITE }: { x: number; y: 
       <path d="M27 288 C27 262 43 246 60 246 C77 246 93 262 93 288 L89 288 C88 270 76 258 60 258 C44 258 32 270 31 288 Z" />
     </g>
   );
-}
+});
 
 /** The instructor's braid (concept T1, 13/10): short, the belt's brown, half width. */
 function Braid() {
@@ -30,7 +31,7 @@ function Braid() {
 }
 
 /** Both steps use the same wide cuffs, soles and embroidered front leg. */
-export function Trousers({ x, f = 1, closed = false, stance = 8 }: { x: number; f?: 1 | -1; closed?: boolean; stance?: number }) {
+export const Trousers = memo(function Trousers({ x, f = 1, closed = false, stance = 8 }: { x: number; f?: 1 | -1; closed?: boolean; stance?: number }) {
   const front = closed ? -3 : -stance;
   const back = closed ? 3 : stance + 1;
   return (
@@ -43,7 +44,7 @@ export function Trousers({ x, f = 1, closed = false, stance = 8 }: { x: number; 
       <LudoLogo x={front + (closed ? 0 : 1.5)} y={143} h={8} angle={closed ? 0 : 13} />
     </g>
   );
-}
+});
 
 /** Mirror the whole outfit on the return walk, including the wrap and the belt knot. */
 export function Uniform({ x, f, color, pupil = false, freeArm = !pupil }: { x: number; f: 1 | -1; color: string; pupil?: boolean; freeArm?: boolean }) {

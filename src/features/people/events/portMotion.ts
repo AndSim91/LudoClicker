@@ -1,3 +1,4 @@
+import { setSvgAttribute } from "../svgAttribute";
 import { bindPromenade } from "../../harbor/promenadeMotion";
 import type { ShowFrame } from "../DemoBout";
 import { ease, pulse } from "../sceneMotion";
@@ -8,7 +9,7 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
     Array.from(root.querySelectorAll<SVGElement>("[id]"), (node) => [node.id, node]),
   );
   const move = (id: string, value: string) =>
-    parts.get("pa-" + id)?.setAttribute("transform", value);
+    setSvgAttribute(parts.get("pa-" + id), "transform", value);
   const visitors = Array.from(root.querySelectorAll<SVGGElement>("[data-visitor]"), bindVisitor);
   const drawHarbor = bindPromenade(parts);
   const lamps = parts.get("pa-glow")?.querySelectorAll("use");
@@ -32,7 +33,7 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
       "helper",
       `translate(387 225) scale(-1.38 1.38) rotate(${-1.5 * Math.sin(6 * w)}) translate(0 -150)`,
     );
-    parts.get("pa-scan")?.setAttribute("opacity", String(pulse(9, 9.5, 10.36, 10.67, t)));
+    setSvgAttribute(parts.get("pa-scan"), "opacity", pulse(9, 9.5, 10.36, 10.67, t));
     move("scan", `translate(0 ${12 * ease(9.25, 10.55, t)})`);
     visitors.forEach((draw) => draw(t));
 

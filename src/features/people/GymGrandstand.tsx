@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { AthleteFigure } from "./AthleteFigure";
 import { specialty } from "./athleteEquipment";
 import { SportLight } from "./AthleteLights";
@@ -34,7 +34,7 @@ const PITCH = 14;
 const MARGIN = 40; // spazio per le lame oltre il primo e l'ultimo posto
 const ROW = 2 * MARGIN;
 
-export function SpectatorLibrary({ audience }: { audience: GymAthlete[] }) {
+export const SpectatorLibrary = memo(function SpectatorLibrary({ audience }: { audience: GymAthlete[] }) {
   const drawing = useRef<SVGSVGElement>(null);
   const strip = useRef<SVGGElement>(null);
   const width = audience.length * PITCH + 2 * MARGIN;
@@ -92,7 +92,12 @@ export function SpectatorLibrary({ audience }: { audience: GymAthlete[] }) {
       </linearGradient>
     </defs>
   );
-}
+}, ({ audience: a }, { audience: b }) => a === b || (a.length === b.length && a.every((fan, i) => {
+  // Un nuovo iscritto può ricalcolare i posti senza cambiare il disegno delle due file.
+  const next = b[i];
+  return fan.uniform === next.uniform && fan.gender === next.gender && fan.hair === next.hair &&
+    fan.branch === next.branch && fan.saber === next.saber && fan.hilt === next.hilt;
+})));
 
 export function StandRow({ x, y, width, scale = 1, cheer = false, offset = 0, seats }: {
   x: number; y: number; width: number; scale?: number; cheer?: boolean; offset?: number; seats: number;

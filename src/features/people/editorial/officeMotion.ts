@@ -1,3 +1,4 @@
+import { setSvgAttribute } from "../svgAttribute";
 import { pulse } from "../sceneMotion";
 export { phase, ease, pulse } from "../sceneMotion";
 
@@ -25,8 +26,7 @@ export function typingGesture(t: number) {
 export function officeLayers(root: SVGSVGElement) {
   const parts = new Map(Array.from(root.querySelectorAll<SVGElement>("[id]"), (node) => [node.id, node]));
   function set(name: string, key: string, value: string | number) {
-    const node = parts.get("rd-" + name)!;
-    if (node.getAttribute(key) !== String(value)) node.setAttribute(key, String(value));
+    setSvgAttribute(parts.get("rd-" + name), key, value);
   }
   return {
     set,

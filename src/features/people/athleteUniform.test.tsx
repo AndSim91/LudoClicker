@@ -5,6 +5,7 @@ import { TappaOneArt } from "../moments/TappaOneArt";
 import { athleteUniform, TUNICS } from "./athleteUniform";
 import { LOSE_BODIES, WIN_BODIES, bodyShape } from "./fighterBodies";
 import { Fighter } from "./GymPair";
+import { AthleteHead } from "./AthleteHair";
 
 describe("Divise LudoSport", () => {
   it("distingue il corso in svolgimento dalle Forme già conseguite, anche senza Corso X", () => {
@@ -19,6 +20,20 @@ describe("Divise LudoSport", () => {
     expect(TUNICS).toContain(color);
     expect(athleteUniform(["form-4-staff"], "a")).toBe(color);
     expect(athleteUniform(["course-y"], "a", "agonist-course")).toBe(color);
+  });
+
+  it("aggiorna posizione e acconciatura quando cambiano indipendentemente", () => {
+    const head = (x: number, hair: "crew" | "short", facing: 1 | -1 = 1) =>
+      <svg><AthleteHead at={[x, 96]} facing={facing} hair={hair} uniform="novice" /></svg>;
+    const view = render(head(100, "crew"));
+    const circle = () => view.container.querySelector("circle")!;
+    expect(circle()).toHaveAttribute("cx", "100");
+    view.rerender(head(102, "crew"));
+    expect(circle()).toHaveAttribute("cx", "102");
+    view.rerender(head(102, "short"));
+    expect(view.container.querySelector(".athlete-head g")).toHaveAttribute("transform", "translate(102 0) scale(1 1)");
+    view.rerender(head(102, "short", -1));
+    expect(view.container.querySelector(".athlete-head g")).toHaveAttribute("transform", "translate(102 0) scale(-1 1)");
   });
 
   it("mantiene testa e mano nelle coordinate del motore nelle sei pose finali", () => {

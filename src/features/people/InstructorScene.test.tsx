@@ -33,7 +33,9 @@ describe("InstructorScene", () => {
       expect(scene).toHaveClass("is-" + venue);
       expect(scene).toHaveAttribute("data-members", String(members));
       expect(scene.querySelector(".gym-bulb") !== null).toBe(members < 50);
-      expect(scene.querySelectorAll("use").length).toBeGreaterThanOrEqual(2);
+      for (const layer of ["#gym-walls", "#gym-interior", "#gym-surface"]) {
+        expect(scene.querySelectorAll(`use[href="${layer}"]`)).toHaveLength(1);
+      }
       for (const layer of scene.querySelectorAll("use")) {
         expect(view.container.querySelectorAll(layer.getAttribute("href")!)).toHaveLength(1);
       }

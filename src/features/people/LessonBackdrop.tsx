@@ -56,18 +56,14 @@ export const LessonBackdrop = memo(function LessonBackdrop({ stage, width }: { s
         </g>
       )}
       <svg width={backdropWidth} x={wing} height={floor} viewBox={view} overflow="hidden">
-        {room && (
-          <>
-            <use href="#gym-walls" />
-            {stage < 2 ? (
-              <g transform="translate(320 0)">
-                <g className="gym-bulb" style={{ transformOrigin: "0 0" }}>
-                  <use href="#gym-fixture-320" x="-320" />
-                </g>
-              </g>
-            ) : <><use href="#gym-fixture-219" /><use href="#gym-fixture-421" /></>}
-          </>
-        )}
+        <use href="#gym-walls" />
+        {room && (stage < 2 ? (
+          <g transform="translate(320 0)">
+            <g className="gym-bulb" style={{ transformOrigin: "0 0" }}>
+              <use href="#gym-fixture-320" x="-320" />
+            </g>
+          </g>
+        ) : <><use href="#gym-fixture-219" /><use href="#gym-fixture-421" /></>)}
         <use href="#gym-interior" />
       </svg>
       <svg y={floor} width={width} height={SCENE_HEIGHT - floor}

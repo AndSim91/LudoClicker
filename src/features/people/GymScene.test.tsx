@@ -10,6 +10,8 @@ import { startBoutView } from "../arena/boutChoreography";
 import { GymReferees } from "./GymReferees";
 import { getGymLayout, getRackSide, PAIR_GAP, TAPE_RADIUS } from "./gymHall";
 import { GymScene } from "./GymScene";
+import { GymBoutPair } from "./GymBoutPair";
+import { GymInView } from "./gymBoutRenderer";
 
 const from: GymPair = [
   { id: "a", uniform: "initiate", form: 2, saber: "#6fb6ff" },
@@ -181,6 +183,13 @@ describe("GymScene", () => {
     const original = image.getAttribute("href");
     expect(original).toMatch(/^data:image\/svg\+xml,/);
     expect(gym.querySelectorAll('use[href="#gym-audience"]').length).toBeGreaterThan(1);
+    const serialize = vi.spyOn(XMLSerializer.prototype, "serializeToString");
+    try {
+      view.rerender(school(5_000, false));
+      expect(serialize).not.toHaveBeenCalled();
+    } finally {
+      serialize.mockRestore();
+    }
     view.rerender(school(5_000, true));
     const updated = strip.querySelector("image")!;
     expect(updated).not.toBe(image);
@@ -238,6 +247,14 @@ describe("GymScene", () => {
     expect(screen.getByText("Massimo livello raggiunto")).toBeInTheDocument();
     expect(screen.queryByText(/Prossimo traguardo/)).not.toBeInTheDocument();
     expect(gym.querySelector(".gym-roof")).toBeNull();
+    const walls = gym.querySelector("#gym-walls")!;
+    expect(walls.querySelector(".gym-gallery")).not.toBeNull();
+    expect(walls.querySelector(".gym-sweep, .gym-led-scroll")).toBeNull();
+    const front = gym.querySelector("#gym-interior")!;
+    expect(front.closest("svg")).not.toBe(walls.closest("svg"));
+    for (const effect of [".gym-sweep", ".gym-led-scroll"]) {
+      expect(front.querySelector(effect)).not.toBeNull();
+    }
     expect(gym.querySelectorAll(".gym-night .genoa-harbor")).toHaveLength(2);
     expect(gym.querySelector(".gym-night .genoa-beam")).toBeNull();
     for (const selector of [".gym-led", ".gym-dome", ".gym-lanterna", ".gym-signal", ".gym-firework"]) {
@@ -343,6 +360,40 @@ describe("GymScene", () => {
     expect(writing()).toHaveLength(0);
     view.rerender(<GymReferees reading styleJudgeUp />);
     expect(writing()).toHaveLength(2);
+  });
+
+  it("al rientro ritrova il duello in corso e assegna una sola volta il punto anche fuori vista", () => {
+    const theme = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = "dark";
+    vi.useFakeTimers();
+    const roll = vi.spyOn(Math, "random").mockReturnValue(.2);
+    try {
+      const point = vi.fn();
+      const hold = { current: { busy: false, away: false } };
+      const pair = (visible: boolean) => (
+        <GymInView value={visible}>
+          <GymBoutPair leftX={170} rightX={232} profiles={from} hold={hold} onPoint={point} />
+        </GymInView>
+      );
+      const view = render(pair(false));
+      act(() => vi.advanceTimersByTime(3_500));
+      expect(hold.current.busy).toBe(true);
+      expect(view.container.querySelector(".gym-pair")).toBeNull();
+      view.rerender(pair(true));
+      expect(view.container.querySelector(".gym-pair.is-sparring")).not.toBeNull();
+      view.rerender(pair(false));
+      act(() => vi.advanceTimersByTime(5_000));
+      expect(point).toHaveBeenCalledTimes(1);
+      expect(view.container.querySelector(".gym-pair")).toBeNull();
+      view.rerender(pair(true));
+      expect(view.container.querySelector(".gym-pair")).not.toBeNull();
+      expect(point).toHaveBeenCalledTimes(1);
+    } finally {
+      roll.mockRestore();
+      vi.useRealTimers();
+      if (theme === undefined) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = theme;
+    }
   });
 
   it("walks a pair to the rack and back with other blades, waiting for the rack", () => {

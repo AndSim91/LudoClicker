@@ -2,9 +2,10 @@ import { memo, useCallback, useState, type CSSProperties, type ReactNode } from 
 import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
 import type { GymAthlete } from "./gymRoster";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
-import { GymAcademy } from "./GymAcademy";
+import { GymInView } from "./gymBoutRenderer";
+import { AcademyFront, AcademyWalls } from "./GymAcademy";
 import { SpectatorLibrary } from "./GymGrandstand";
-import { GymHall } from "./GymHallScenery";
+import { GymHall, GymHallEffects } from "./GymHallScenery";
 import type { GymPrize } from "./gymHonours";
 import { GymTrophies } from "./GymTrophies";
 import { GymLights } from "./GymLights";
@@ -35,11 +36,11 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
 
 // Anticipa il rientro durante lo scorrimento. I controlli delle finestre
 // restano raggiungibili da tastiera e i duelli conservano il proprio tempo.
-function observeGymArt(art: HTMLDivElement | null) {
+function observeGymArt(art: HTMLDivElement | null, onChange: (visible: boolean) => void) {
   const root = art?.closest(".people-view");
   if (!art || !root || typeof IntersectionObserver === "undefined") return;
   const observer = new IntersectionObserver(([entry]) => {
-    art.toggleAttribute("data-distant", !entry.isIntersecting);
+    onChange(entry.isIntersecting);
   }, { root, rootMargin: "200px 0px" });
   observer.observe(art);
   return () => observer.disconnect();
@@ -62,20 +63,20 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
   const hall = venue === "hall";
   return (
     <>
-      {venue === "room" && (
-        <>
-          <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
-            <g id="gym-walls"><RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} /></g>
-          </svg>
-          <GymLights pendant={stage < 2} />
-        </>
-      )}
-      <svg className="gym-backdrop" viewBox={viewBox} aria-hidden="true">
+      <svg className="gym-backdrop gym-walls" viewBox={viewBox} aria-hidden="true">
         {hall && <SpectatorLibrary audience={audience} />}
+        <g id="gym-walls">
+          {venue === "room" && <RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} />}
+          {venue === "academy" && <AcademyWalls layout={layout} />}
+          {hall && <GymHall layout={layout} formLogos={formLogos} seats={audience.length} contracts={sponsorContracts} />}
+        </g>
+      </svg>
+      {venue === "room" && <GymLights pendant={stage < 2} />}
+      <svg className="gym-backdrop gym-front" viewBox={viewBox} aria-hidden="true">
         <g id="gym-interior">
           {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
-          {venue === "academy" && <GymAcademy layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
-          {hall && <GymHall layout={layout} formLogos={formLogos} audience={audience} contracts={sponsorContracts} />}
+          {venue === "academy" && <AcademyFront layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
+          {hall && <GymHallEffects threshold={threshold} contracts={sponsorContracts} />}
           {(threshold >= 250 || won.size > 0) && (
             <GymTrophies won={won} medalLogo={medalLogo} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
               y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
@@ -90,6 +91,8 @@ export function GymPanorama({ children, showVedetta, ...venue }: Venue & { child
   const { frame: view, threshold } = venue.layout;
   const hall = venue.layout.venue === "hall";
   const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
+  const [inView, setInView] = useState(true);
+  const observe = useCallback((art: HTMLDivElement | null) => observeGymArt(art, setInView), []);
   const [visit, setVisit] = useState<Visit | null>(null);
   const active = visit?.layout === venue.layout ? visit : null;
   const exit = useCallback(() => {
@@ -110,9 +113,9 @@ export function GymPanorama({ children, showVedetta, ...venue }: Venue & { child
             "--vb-h": view.h,
           } as CSSProperties}
         >
-          <div className="gym-art" ref={observeGymArt}>
+          <div className="gym-art" ref={observe} data-distant={!inView || undefined}>
             <Scenery {...venue} />
-            {children}
+            <GymInView value={inView}>{children}</GymInView>
           </div>
           <GymWindows layout={venue.layout} visit={setVisit} />
         </div>

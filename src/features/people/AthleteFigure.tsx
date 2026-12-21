@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { defaultSceneHair } from "../../content/athleteLooks";
 import { ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
 import { subtunicColor, type AthleteUniform } from "./athleteUniform";
@@ -16,7 +16,7 @@ const SEAM = "#11131d";
 const EDGE = "var(--kit-edge, #596372)";
 
 /** La maglietta e la giacca hanno lo stesso punto di appoggio delle spalle dell'omino. */
-export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor, hilt }: {
+export const AthleteTop = memo(function AthleteTop({ x, uniform, facing, freeArm = false, twinColor, hilt }: {
   x: number;
   uniform: AthleteUniform;
   facing: 1 | -1;
@@ -47,7 +47,7 @@ export function AthleteTop({ x, uniform, facing, freeArm = false, twinColor, hil
       )}
     </g>
   );
-}
+});
 
 /** La manica segue il primo tratto del braccio. Polso e gomito restano quelli della posa. */
 export function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole", staffCenter }: {

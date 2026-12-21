@@ -52,10 +52,7 @@ function CeilingLamp({ x }: { x: number }) {
   );
 }
 
-export function GymAcademy({ layout, formLogos, contracts }: {
-  layout: GymLayout; formLogos: string[]; contracts: number;
-}) {
-  const academy = layout.threshold >= 1_000;
+export function AcademyWalls({ layout }: { layout: GymLayout }) {
   const championship = layout.threshold >= 2_000;
   return (
     <g className="gym-academy">
@@ -92,6 +89,21 @@ export function GymAcademy({ layout, formLogos, contracts }: {
       <g transform={championship ? `scale(1 ${ARCH_HEIGHT})` : undefined}>
         <Arches />
       </g>
+    </g>
+  );
+}
+
+interface AcademyProps {
+  layout: GymLayout;
+  formLogos: string[];
+  contracts: number;
+}
+
+export function AcademyFront({ layout, formLogos, contracts }: AcademyProps) {
+  const academy = layout.threshold >= 1_000;
+  const championship = layout.threshold >= 2_000;
+  return (
+    <g>
       {[-216, -125, -7, 102, 206, 434, 538, 647, 765, 856].map((x) => (
         <g key={x} transform={`translate(${x} 0)`}>
           <path d="M0 -10V132" stroke="#041729" strokeWidth="12" />
@@ -119,4 +131,8 @@ export function GymAcademy({ layout, formLogos, contracts }: {
       <GymParquet layout={layout} />
     </g>
   );
+}
+
+export function GymAcademy(props: AcademyProps) {
+  return <><AcademyWalls layout={props.layout} /><AcademyFront {...props} /></>;
 }

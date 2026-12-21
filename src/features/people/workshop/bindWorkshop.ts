@@ -1,3 +1,4 @@
+import { setSvgAttribute as set } from "../svgAttribute";
 import { bindDeskPose } from "../applyTypingPose";
 import { ease, phase, pulse as bell } from "../sceneMotion";
 import type { WorkshopSetup } from "./workshopModel";
@@ -10,8 +11,6 @@ const xy = (x: number, y: number) => `translate(${x} ${y})`;
 const rot = (angle: number, x = 0, y = 0) => `rotate(${angle} ${x} ${y})`;
 const sc = (x: number, y = x) => `scale(${x} ${y})`;
 type Part = SVGElement | undefined | null;
-const set = (node: Part, key: string, value: string | number) =>
-  node?.setAttribute(key, String(value));
 const move = (node: Part, value: string) => set(node, "transform", value);
 const alpha = (node: Part, value: number) => set(node, "opacity", r2(value));
 

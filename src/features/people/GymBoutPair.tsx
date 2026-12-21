@@ -1,7 +1,7 @@
 import { useContext, useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
 import { BoutPair } from "../arena/BoutPair";
 import { TournamentBout } from "../arena/TournamentBout";
-import { InterpolateGymBouts } from "./gymBoutRenderer";
+import { GymInView, InterpolateGymBouts } from "./gymBoutRenderer";
 import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
 import { GymActor } from "./GymPair";
@@ -49,6 +49,7 @@ export function GymBoutPair({
   away?: [boolean, boolean];
 }) {
 
+  const inView = useContext(GymInView);
   const Pair = useContext(InterpolateGymBouts) ? TournamentBout : BoutPair;
   const [view, setView] = useState<BoutView | { idle: BoutView["attacks"] }>(() => ({ idle: startBoutView().attacks }));
   const usesDual = useEffectEvent((side: BoutSide) => specialty(profiles[side === "a" ? 0 : 1].branch) === "dual");
@@ -96,6 +97,9 @@ export function GymBoutPair({
     };
   }, [leftX, rightX, hold, index, match]);
 
+  // Timers, turni, punti e prenotazioni della rastrelliera restano attivi.
+  // Al rientro usiamo direttamente la posa corrente, senza riprodurre le precedenti.
+  if (!inView) return null;
   if ("idle" in view) {
     return (
       <div className="gym-pair">

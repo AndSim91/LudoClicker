@@ -1,3 +1,4 @@
+import { setSvgAttribute as set } from "../svgAttribute";
 import { ease, phase, pulse } from "../sceneMotion";
 
 export const PORT_CYCLE = 24;
@@ -118,11 +119,11 @@ export function bindVisitor(root: SVGGElement) {
       if (!root.hasAttribute("display")) root.setAttribute("display", "none");
       return;
     }
-    root.removeAttribute("display");
-    root.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+    if (root.hasAttribute("display")) root.removeAttribute("display");
+    set(root, "transform", `translate(${x} ${y}) scale(${scale})`);
     const moving = 1 - phase(walk - 0.2, walk, t) + phase(end, end + 0.2, t);
     const turn = Math.sign(stop - from) * (1 - 2 * ease(end - 0.22, end + 0.04, t));
-    body.setAttribute("transform", `scale(${turn} 1) translate(0 -150)`);
+    set(body, "transform", `scale(${turn} 1) translate(0 -150)`);
     const swing = ((from - x) * Math.PI) / 22;
     const w = (time * Math.PI) / 2 + i;
     const dip = moving * 1.9 * Math.abs(Math.sin(swing)) + 0.32 * Math.sin(w);
@@ -135,20 +136,21 @@ export function bindVisitor(root: SVGGElement) {
         "d",
         `M${side * 2} ${126 - dip}L${foot * 0.5 + rise} ${136 - rise * 0.5}L${foot} ${148 - rise}`,
       );
-      shoes[j].setAttribute("d", `M${foot - 2} ${149 - rise}l6 ${0.6 * rise}`);
+      set(shoes[j], "d", `M${foot - 2} ${149 - rise}l6 ${0.6 * rise}`);
     }
     const raise = phone * pulse(walk + 0.6, walk + 1.17, end - 1, end - 0.52, t);
     const handX = 3 + a * (1 - raise) + 13 * raise,
       handY = 124 - 22 * raise - Math.abs(a) * 0.23;
     torso.setAttribute("transform", `translate(0 ${-dip}) rotate(${1.7 * moving} 0 126)`);
     head.setAttribute("transform", `rotate(${2 * Math.sin((w * 5) / 6) + 6 * raise} 0 102)`);
-    far.setAttribute("d", `M4 108L${5 - a * 0.55} 116L${8 - a + 5 * raise} ${124 - 18 * raise}`);
-    near.setAttribute(
+    set(far, "d", `M4 108L${5 - a * 0.55} 116L${8 - a + 5 * raise} ${124 - 18 * raise}`);
+    set(
+      near,
       "d",
       `M-4 107L${-5 + a * 0.54 + 10 * raise} ${117 - 2 * raise}L${handX} ${handY}`,
     );
-    sleeve.setAttribute("d", `M-4 107L${-4.4 + a * 0.22 + 4.8 * raise} ${111.6 - raise}`);
-    screen?.setAttribute("transform", `translate(${handX} ${handY}) rotate(7)`);
-    screen?.setAttribute("opacity", String(ease(0.1, 0.45, raise)));
+    set(sleeve, "d", `M-4 107L${-4.4 + a * 0.22 + 4.8 * raise} ${111.6 - raise}`);
+    set(screen, "transform", `translate(${handX} ${handY}) rotate(7)`);
+    set(screen, "opacity", String(ease(0.1, 0.45, raise)));
   };
 }

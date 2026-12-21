@@ -813,6 +813,16 @@
   height: 100%;
 }
 
+/* Con la cupola aperta le animazioni del porto separano già il pubblico
+   dal tetto. Evita un secondo livello grande quanto il palazzetto. */
+.gym-walls .gym-palace:not(.has-dome) {
+  will-change: opacity;
+}
+
+.gym-front {
+  transform: translateZ(0);
+}
+
 .gym-layer {
   position: absolute;
   left: calc(50% + (var(--x) - var(--vb-cx)) * var(--s));

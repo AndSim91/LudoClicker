@@ -1,17 +1,18 @@
-import type { GymAthlete } from "./gymRoster";
+import { memo } from "react";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { StandRow } from "./GymGrandstand";
 import { LedBand, SponsorBoards } from "./GymSponsors";
 import { FloorCrest } from "./GymParquet";
 import { OrderStandard } from "./GymRoom";
 import { GymStandards } from "./GymStandards";
+import { GymSkylight } from "./gymView/GymGlazing";
 import { GymDome } from "./GymDome";
 import { HallLighting, HallRoof } from "./GymRoof";
 
 const banks = [-404, -160, 84, 328, 572, 816];
 
-function Gallery({ audience, rows, y, scale }: {
-  audience: GymAthlete[]; rows: number; y: number; scale: number;
+function Gallery({ seats, rows, y, scale }: {
+  seats: number; rows: number; y: number; scale: number;
 }) {
   const height = rows * 24 * scale;
   return (
@@ -21,7 +22,7 @@ function Gallery({ audience, rows, y, scale }: {
         <g key={x} transform={`translate(${x} 0)`}>
           {Array.from({ length: rows }, (_, row) => (
             <StandRow key={row} x={-2 + row % 2 * 4} y={scale * (11 + row * 24)} width={224} scale={scale}
-              seats={audience.length} offset={(i * 7 + row * 3) % 11} cheer={(row + i) % 2 === 1} />
+              seats={seats} offset={(i * 7 + row * 3) % 11} cheer={(row + i) % 2 === 1} />
           ))}
           <path d={`M227 0h15v${height}h-15Z`} fill="#16293a" />
           <path d={`M234 0v${height}`} stroke="#82929c" strokeWidth="12" strokeDasharray="1.2 4" />
@@ -85,30 +86,28 @@ function HallCourt({ layout }: { layout: GymLayout }) {
   );
 }
 
-export function GymHall({ layout, audience, contracts, formLogos }: {
-  layout: GymLayout; audience: GymAthlete[]; contracts: number; formLogos: string[];
+export const GymHall = memo(function GymHall({ layout, seats, contracts, formLogos }: {
+  layout: GymLayout; seats: number; contracts: number; formLogos: string[];
 }) {
   const full = layout.threshold >= 5_000;
   const open = layout.threshold >= 10_000;
   return (
-    <g className="gym-palace">
+    <g className={open ? "gym-palace has-dome" : "gym-palace"}>
       {open ? <GymDome /> : <HallRoof full={full} />}
       <rect x="-410" y={open ? 0 : -5} width="1460" height="145" fill="#06192e" />
-      {full ? <Gallery audience={audience} rows={4} y={open ? 0 : -4} scale={.57} /> : (
+      {full ? <Gallery seats={seats} rows={4} y={open ? 0 : -4} scale={.57} /> : (
         <>
-          <Gallery audience={audience} rows={2} y={4} scale={.77} />
+          <Gallery seats={seats} rows={2} y={4} scale={.77} />
           <path d="M-410 47H1050M-410 82H1050" stroke="#bf9258" strokeWidth="1.8" />
         </>
       )}
-      <Gallery audience={audience} rows={2} y={88} scale={.92} />
+      <Gallery seats={seats} rows={2} y={88} scale={.92} />
       <rect x="-410" y={open ? 0 : -5} width="1460" height="141" fill="#00091a" opacity=".53" />
       <g transform="translate(320 -24) scale(.78) translate(-320 0)">
         <OrderStandard />
       </g>
       <GymStandards logos={formLogos} hall />
-      <g opacity=".83">
-        {full ? <LedBand contracts={contracts} /> : <SponsorBoards contracts={contracts} y={62} />}
-      </g>
+      {!full && <g opacity=".83"><SponsorBoards contracts={contracts} y={62} /></g>}
       {[-366, 862].map((x) => (
         <g key={x} transform={`translate(${x} 0)`}>
           <rect y="64" width="145" height="74" rx="2" fill="#071624" stroke="#4d7b91" strokeWidth="3" />
@@ -121,6 +120,19 @@ export function GymHall({ layout, audience, contracts, formLogos }: {
         <text y="26" fontSize="7" letterSpacing="3">GENOVA</text>
       </g>
       <HallCourt layout={layout} />
+    </g>
+  );
+});
+
+// La notte resta dietro il bordo della cupola. Il tabellone e i fari
+// si muovono sul livello anteriore, indipendente dalle tribune.
+export function GymHallEffects({ threshold, contracts }: { threshold: number; contracts: number }) {
+  const full = threshold >= 5_000;
+  const open = threshold >= 10_000;
+  return (
+    <g className="gym-hall-effects">
+      {!open && <GymSkylight full={full} />}
+      {full && <g opacity=".83"><LedBand contracts={contracts} /></g>}
       <HallLighting full={full} open={open} />
       {full && <><TVCamera x={-199} side={1} /><TVCamera x={839} side={-1} /></>}
     </g>

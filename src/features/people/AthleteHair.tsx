@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { BIXIE, BUBBLE_PONY, HIME_CUT, RETRO_WAVES, TWIN_TAILS, WOLF_CUT, defaultSceneHair } from "../../content/athleteLooks";
 import { BraidHairline, SideBraid } from "./AthleteBraids";
 import { Afro, AfroHairline, RingletFringe, Ringlets, ShortCurls, TousledCurls } from "./AthleteCurls";
@@ -54,7 +55,7 @@ function hasHairline(hair: AthleteProfile["hair"]): hair is keyof typeof HAIRLIN
   return !!hair && Object.hasOwn(HAIRLINES, hair);
 }
 
-export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, uniform = "novice", facing = 1 }: {
+export const AthleteHead = memo(function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hair, uniform = "novice", facing = 1 }: {
   at: Point; rim?: string; hair?: AthleteProfile["hair"]; uniform?: AthleteUniform; facing?: 1 | -1;
 }) {
   if (hasHairline(hair)) {
@@ -73,7 +74,8 @@ export function AthleteHead({ at: [x, y], rim = "var(--kit-light, #508198)", hai
   return (
     <circle className="athlete-head" cx={x} cy={y} r={ATHLETE_HEAD_R} fill={ATHLETE_INK} stroke={rim} strokeWidth=".55" />
   );
-}
+}, (a, b) => a.at[0] === b.at[0] && a.at[1] === b.at[1] && a.facing === b.facing &&
+  a.hair === b.hair && a.uniform === b.uniform && a.rim === b.rim);
 
 function ShortHair() {
   return (
@@ -142,7 +144,7 @@ const outlines = {
 };
 
 // Origine e orientamento della testa standard dell'atleta (0, 96), verso destra.
-export function AthleteHair({ gender, hair = defaultSceneHair(gender), uniform }: Pick<AthleteProfile, "gender" | "hair" | "uniform">) {
+export const AthleteHair = memo(function AthleteHair({ gender, hair = defaultSceneHair(gender), uniform }: Pick<AthleteProfile, "gender" | "hair" | "uniform">) {
   // Qui si disegnano i capelli dietro al corpo. Le attaccature seguono AthleteHead.
   if (!hair || hair === "crew") return null;
   const accent = subtunicColor(uniform);
@@ -175,4 +177,4 @@ export function AthleteHair({ gender, hair = defaultSceneHair(gender), uniform }
       <path d="M-5.6 91Q-3.1 88 1.1 88.4" stroke="#7191a1" strokeWidth=".43" fill="none" />
     </g>
   );
-}
+});

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
+import { GymInView } from "./gymBoutRenderer";
 import { GymBoutPair } from "./GymBoutPair";
 import { GYM_JUDGE_STAND_CHANCE, GYM_JUDGE_STAND_MS, rollGymCard } from "./gymMatch";
 import { GymReferees, type RaisedCard } from "./GymReferees";
@@ -48,11 +49,12 @@ export function GymMatchCourt({ x, index, profiles, judges, hold, away }: {
   hold: RefObject<RackHold>;
   away: boolean;
 }) {
+  const inView = useContext(GymInView);
   const match = useGymMatch();
   const reading = useJudgeReading(match.points);
   return (
     <>
-      {judges && (
+      {inView && judges && (
         <GymReferees card={match.card} styleJudgeUp={match.judgeUp} reading={reading} xs={judges} />
       )}
       <GymBoutPair leftX={x} rightX={x + PAIR_GAP} index={index} profiles={profiles}
