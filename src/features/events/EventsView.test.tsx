@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
-  it("passa alla griglia al quinto evento e aggiorna le barre con i bonus della scuola", () => {
+  it("nasconde i numeri delle barre in lista e in griglia e aggiorna il rischio con i bonus", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const state = createInitialState(1_000);
     state.school.fame = 10;
@@ -25,23 +25,25 @@ describe("EventsView", () => {
       within(screen.getByRole("heading", { name: title }).closest("article")!).getByRole("meter", { name });
     expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "list");
     expect(screen.getAllByRole("article")).toHaveLength(4);
-    expect(meter("Volantinaggio", "Potenzialità")).toHaveTextContent("5");
+    expect(meter("Volantinaggio", "Potenzialità")).toHaveAttribute("aria-valuetext", "Molto bassa");
     expect(meter("Volantinaggio", "Rischio")).toHaveAttribute("aria-valuenow", "0");
-    expect(meter("Sparring al parco", "Potenzialità")).toHaveTextContent("1–2");
+    expect(meter("Volantinaggio", "Rischio")).toHaveAttribute("aria-valuetext", "Nessuno");
+    for (const bar of screen.getAllByRole("meter")) expect(bar).not.toHaveTextContent(/\d/);
     expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "3");
 
     const next = {
       ...state,
       school: { ...state.school, fame: 15 },
-      tutorial: { ...state.tutorial, completedSceneIds: ["first-event"] },
-      upgrades: { ...state.upgrades, "all-fixed": 5, "qr-cards": 1 },
+      upgrades: { ...state.upgrades, "all-fixed": 5 },
     };
     rerender(<EventsView state={next} onStart={vi.fn()} />);
     expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "grid");
     expect(screen.getAllByRole("article")).toHaveLength(5);
-    expect(meter("Volantinaggio", "Potenzialità")).toHaveTextContent("1–2");
-    expect(meter("Sparring al parco", "Potenzialità")).toHaveTextContent("1–3");
-    expect(meter("Lezioni all'aperto", "Rischio")).toHaveTextContent("+24");
+    for (const bar of screen.getAllByRole("meter")) {
+      expect(bar).not.toHaveTextContent(/\d/);
+      expect(bar).not.toHaveAttribute("title");
+    }
+    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuetext", "Basso");
     expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "2");
     expect(container.querySelectorAll('[role="meter"][aria-valuenow="0"]')).toHaveLength(1);
   });

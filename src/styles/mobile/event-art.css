@@ -1,30 +1,57 @@
-/* The original event glyphs, with colors sampled from the harbor scene. */
-.phone-event-heading .event-art {
-  color: #8ceaf1;
-  --onde-groove: #137b9a;
-  --onde-gold-bright: #ffd178;
-  filter: drop-shadow(0 2px 3px #001c348c);
+/* Dusk over Genoa, using the same ink and gold as the port scene. */
+.event-landscape {
+  --sky: #376989;
+  --mist: #eca168;
+  --sun: #ffda95;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 120px;
+  height: calc(100% - 23px);
+  z-index: -1;
+  color: #041f32;
+  isolation: isolate;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, var(--event-paper), transparent 25%),
+    radial-gradient(ellipse 68px 47px at 80% calc(100% - 19px), var(--mist), transparent 96%),
+    linear-gradient(164deg, #08283f66, #0d344600 70%), var(--sky);
+  mask-image: linear-gradient(90deg, transparent 20%, #0002 43%, #000 78%);
 }
-[data-event="park-sparring"] .event-art { color: #bcefff; --onde-groove: #1471aa; }
-[data-event="kata-sea-waves"] .event-art { color: #95fff9; --onde-groove: #178bd0; }
-[data-event="organized-flyering"] .event-art { color: #59ecff; --onde-gold-bright: #ff8365; }
-[data-event="public-demo"] .event-art { color: #90e9ce; --onde-groove: #08695e; }
-[data-event="oktoberfest"] .event-art { color: #fff1cd; --onde-groove: #ba6720; }
-[data-event="sports-stand"] .event-art, [data-event="eldorado"] .event-art {
-  color: #ffda84;
-  --onde-groove: #cb781f;
-  --onde-gold-bright: #fff8cc;
+.event-landscape[data-scene="coast"] { --sky: #217999; --mist: #7fd8d4; }
+.event-landscape[data-scene="park"] { --sky: #237573; --mist: #c8d79a; }
+.event-landscape[data-scene="festival"] { --sky: #665697; --mist: #ec9a82; }
+[data-event="public-demo"] .event-landscape { --sky: #316790; --mist: #92cdc5; }
+[data-event="oktoberfest"] .event-landscape { --sky: #95503e; --mist: #ffc96e; }
+[data-event="sports-stand"] .event-landscape { --sky: #374e91; --mist: #ffa970; }
+[data-event="megacon-genova"] .event-landscape { --sky: #624598; --mist: #de99ec; }
+.event-horizon {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 60px;
+  mask-image: linear-gradient(black 74%, transparent);
 }
-[data-event="local-event"] .event-art { color: #ffaba2; --onde-groove: #c9384c; --onde-gold-bright: #96e48f; }
-:is([data-event="school-open-day"],[data-event="themed-event"],[data-event="megacon-genova"],[data-event="gamescom"]) .event-art {
-  color: #dabfff;
-  --onde-groove: #7251ac;
+.event-landscape .event-art {
+  --onde-groove: #103c54;
+  --onde-gold-bright: var(--sun);
+  color: #ffefd2;
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  right: 10px;
+  bottom: 20px;
+  filter: drop-shadow(0 1px 2px #001c34a8);
 }
-:is([data-event="genova-comics"],[data-event="milan-games-week"],[data-event="time-travel"]) .event-art {
-  color: #92cdff;
-  --onde-groove: #265aab;
+@container phone-event (min-width: 255px) {
+  .event-landscape {
+    height: 100%;
+    left: -50px;
+    mask-image: linear-gradient(90deg, black 80%, transparent);
+  }
+  .event-landscape .event-art { right: 21px; bottom: 30px; }
+  .event-horizon { height: 72px; }
 }
-:is([data-event="lucca-comics"],[data-event="romics"],[data-event="japan-expo"]) .event-art {
-  color: #ffaf8f;
-  --onde-groove: #993e44;
+@container phone-event (max-width: 163px) {
+  .event-landscape .event-art { width: 29px; height: 29px; right: 7px; }
 }

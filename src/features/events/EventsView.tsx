@@ -25,7 +25,7 @@ import { isCollaboratorAreaVisible } from "../../game/unlocks";
 import { SectorScene } from "../people/SectorScene";
 import { EventArt } from "./EventArt";
 import { PhoneEventInfo } from "./PhoneEventInfo";
-import { eventContactRanges, POTENTIAL_LEVELS } from "./eventMeters";
+import { POTENTIAL_LEVELS } from "./eventMeters";
 
 // Fase 8: the «risk» is how much the number of contacts varies, not a danger.
 const OUTCOME_LABELS: Record<AcquisitionEventDefinition["risk"], string> = {
@@ -93,7 +93,6 @@ export function EventsView({
       "contacts",
       "equipment",
       "network",
-      ...(phone ? ["emails", "gadgets", "tournaments"] as const : []),
       "school",
       "tutorial",
       "unlocks",
@@ -101,7 +100,6 @@ export function EventsView({
     ],
     stateOverride,
   );
-  const contactRange = useMemo(() => phone ? eventContactRanges(state) : null, [phone, state]);
   const [fallbackNow] = useState(Date.now);
   const runningEvents = useMemo(
     () => state.acquisitionEvents.filter((event) => event.status === "running"),
@@ -280,11 +278,8 @@ export function EventsView({
               }
               data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
             >
-              {contactRange ? (
+              {phone ? (
                 <PhoneEventInfo
-                  contacts={matching?.tutorialSceneId === FIRST_EVENT_TUTORIAL_SCENE_ID ||
-                    (definition.id === "park-sparring" && usesTutorialSparringDuration)
-                    ? String(GAME_CONFIG.tutorialSparringContacts) : contactRange(definition)}
                   event={definition}
                   illustrated={!outlook}
                   seconds={Math.round(displayedDurationMs / 1_000)}
