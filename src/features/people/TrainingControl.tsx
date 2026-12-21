@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import {
   getFormDefinition,
-  getFormTrainingCount,
   getInstructorFormCost,
   getInstructorQualificationCost,
   getStudentFormCost,
@@ -518,7 +517,7 @@ export function InstructorCompactTraining({
         state={stateOverride}
         collaboratorsById={collaboratorsById}
         onStartTraining={onStartTraining}
-        variant="compact"
+        variant="assignment"
       />
       {showTechnicianCourse && collaborator.technicianCourse ? (
         <TrainingControl
@@ -617,7 +616,7 @@ export function TrainingControl({
     formId: FormId,
     mode?: FormTrainingStartMode,
   ) => void;
-  variant?: "default" | "compact" | "roster";
+  variant?: "default" | "compact" | "assignment" | "roster";
   trainingMode?: FormTrainingStartMode;
   /** The course to show; by default the course as allievo, then the Corso Istruttori. */
   course?: FormTraining;
@@ -631,7 +630,6 @@ export function TrainingControl({
   );
   const [selectedFormId, setSelectedFormId] = useState<FormId | "">("");
   const trainingYear = getFormTrainingYear(state.school.currentMonth);
-  const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const instructorCounts = useMemo(
     () => countQualifiedInstructors(
@@ -640,13 +638,12 @@ export function TrainingControl({
     ),
     [state.collaborators],
   );
-  const annualTrainingAvailable =
-    getFormTrainingCount(student, trainingYear) < annualTrainingLimit;
   const collaborator = collaboratorsById.get(personId);
+  const isInstructorTraining = trainingMode === "standard" && collaborator?.assignment === "instructor";
   const hasAssignedInstructor = state.collaborators.some(
     (candidate) => candidate.assignment === "instructor",
   );
-  const variantClass = variant === "compact"
+  const variantClass = variant === "compact" || variant === "assignment"
     ? " training-compact"
     : variant === "roster"
       ? " training-roster"
@@ -666,27 +663,31 @@ export function TrainingControl({
       />
     );
   }
-  const summerBreak = isSummerBreak(state.school.currentMonth);
-  const summerInstructorTraining = summerBreak &&
-    trainingMode === "standard" &&
-    collaborator?.assignment === "instructor";
-  if (summerBreak && !summerInstructorTraining) {
+  if (isSummerBreak(state.school.currentMonth) && !isInstructorTraining) {
     return <div className={`training-locked${variantClass}`}><span>Pausa estiva</span><strong>Le Forme riprendono a settembre</strong></div>;
   }
 
   const {
     qualification: qualificationDefinitions,
-    available: academicallyAvailable,
+    available,
+    annualTrainingAvailable,
   } = getTrainingDefinitions(state, student, collaborator, trainingMode);
-  const available = academicallyAvailable;
 
-  if (academicallyAvailable.length === 0) {
+  if (available.length === 0) {
     if (!annualTrainingAvailable) {
-      // C2 (Andrea, 13/10): quanti corsi dell'anno sono stati usati e quando si riparte.
+      if (isInstructorTraining) {
+        if (variant === "assignment" && !isSISTechnicianCourseUnlocked(state.upgrades)) return null;
+        return (
+          <div className={`training-locked${variantClass}`}>
+            <strong>Nessuna abilitazione disponibile</strong>
+          </div>
+        );
+      }
+      const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
       return (
         <div className={`training-locked${variantClass}`}>
           <strong>Corsi dell'anno {annualTrainingLimit}/{annualTrainingLimit}</strong>
-          <span>riparte a settembre</span>
+          <span>Da settembre può seguire un altro corso</span>
         </div>
       );
     }

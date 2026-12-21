@@ -3429,7 +3429,10 @@ Un'unica pagina, in quest'ordine:
   finiscono in archivio, frequentano, pagano e seguono i corsi come tutti e
   ricevono una scheda al prossimo corso. Nella
   colonna Prossimo passo, chi ha usato tutti i corsi dell'anno mostra «Corsi
-  dell'anno 1/1» (o 2/2, 3/3) con «riparte a settembre» (C2, 13/10). Nella
+  dell'anno 1/1» (o 2/2, 3/3) con «Da settembre può seguire un altro corso».
+  Il limite riguarda la formazione da allievo. In Assegnazione, sotto il ruolo
+  Istruttore, restano visibili le attività formative e le abilitazioni disponibili
+  senza ripetere il conteggio dell'allievo. Nella
   scheda Istruttori, quando nessun allievo è in corso perché tutti, con e senza
   scheda, hanno già usato i corsi dell'anno, una fascia «Corsi dell'anno
   completati» (prima «Pausa didattica fino a settembre», che a marzo sembrava

@@ -2343,6 +2343,49 @@ describe("PeopleView", () => {
     expect(fastProgress).not.toHaveAttribute("aria-valuenow");
   });
 
+  it("keeps the annual course limit in Iscritti and out of the instructor assignment", () => {
+    const initial = createInitialState(1_000);
+    const member = { ...initial.contacts[0], status: "enrolled" as const };
+    const instructor: Collaborator = {
+      id: "instructor-at-limit",
+      contactId: member.id,
+      displayName: `${member.firstName} ${member.lastName}`,
+      joinedAt: 1_000,
+      forms: ["form-1"],
+      instructorForms: ["form-1"],
+      assignment: "instructor",
+      rarity: "legendary",
+      lastFormTrainingYear: getFormTrainingYear(13),
+    };
+    const view = (sis: boolean) => (
+      <PeopleView
+        state={{
+          ...initial,
+          school: { ...initial.school, activeMembers: 1, currentMonth: 13 },
+          contacts: [member],
+          collaborators: [instructor],
+          upgrades: { ...initial.upgrades, "sis-accreditation": sis ? 1 : 0 },
+          unlocks: { ...initial.unlocks, collaborators: true, forms: true },
+        }}
+        onAssign={vi.fn()}
+        onStartTraining={vi.fn()}
+        onBookTechnicianCourse={vi.fn()}
+      />
+    );
+    const { rerender } = render(view(false));
+    const staff = within(screen.getByRole("region", { name: "Collaboratori delle Onde" }));
+    expect(staff.getByRole("combobox", { name: "Assegnazione" })).toHaveValue("instructor");
+    expect(staff.queryByLabelText("Formazione istruttore")).toBeEmptyDOMElement();
+    const members = within(screen.getByRole("region", { name: "Iscritti" }));
+    expect(members.getByText("Corsi dell'anno 1/1")).toBeVisible();
+    expect(members.getByText("Da settembre può seguire un altro corso")).toBeVisible();
+
+    rerender(view(true));
+    expect(staff.getByRole("tabpanel")).toHaveTextContent("Nessuna abilitazione disponibile");
+    fireEvent.click(staff.getByRole("tab", { name: "Tecnici SIS" }));
+    expect(staff.getByText("Percorso Tecnico alla SIS")).toBeVisible();
+  });
+
   it("offers timed Instructor courses instead of a bulk certificate purchase", () => {
     const initial = createInitialState(1_000);
     const collaborator = {
@@ -2350,6 +2393,7 @@ describe("PeopleView", () => {
       contactId: initial.contacts[0].id,
       displayName: "Andrea Simonazzi",
       joinedAt: 1_000,
+      lastFormTrainingYear: getFormTrainingYear(initial.school.currentMonth),
       forms: ["form-1", "course-x", "form-2", "course-y"] as FormId[],
       instructorForms: [],
       assignment: "instructor" as const,
@@ -2739,7 +2783,7 @@ describe("PeopleView", () => {
     );
 
     expect(screen.getByText("Corsi dell'anno 1/1")).toBeVisible();
-    expect(screen.getByText("riparte a settembre")).toBeVisible();
+    expect(screen.getByText("Da settembre può seguire un altro corso")).toBeVisible();
     expect(screen.queryByText("Percorso completato alla Forma 7")).not.toBeInTheDocument();
   });
 
