@@ -187,6 +187,32 @@ test("prezzo diretto, sblocchi e dettagli degli Upgrade sul telefono", async ({ 
   await expectFit(page);
 });
 
+test("Upgrade mostra tutti i negozi e aggiorna i bonus a 320 pixel", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.upgrades.jukebox = 1;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Upgrade").tap();
+  for (const name of ["Potenziamenti", "Negozio musicale", "Negozio estetico"]) {
+    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("button", { name: /^Compra Tastiera comoda per/ }).tap();
+  await page.getByRole("button", { name: /^Compra Controllo ortografico per/ }).tap();
+  const bonus = page.getByRole("button", { name: /^Bonus / });
+  await page.locator(".phone-upgrade-row").last().scrollIntoViewIfNeeded();
+  await expect(bonus).toBeInViewport({ ratio: 1 });
+  await bonus.tap();
+  const summary = page.getByLabel("Bonus totali", { exact: true });
+  await expect(summary).toContainText("Caratteri per tocco");
+  await expect(summary.getByText("1,2", { exact: true })).toBeVisible();
+  await expect(summary).toContainText("Prenotazione (comune)");
+  await expect(summary).toContainText("41,29%");
+  await expect(page.locator(".phone-upgrade-price")).toHaveCount(0);
+  await expectFit(page);
+  await button(page, "Tutti i rami").tap();
+  await expect(page.getByRole("button", { name: /^Scrittura / })).toBeInViewport({ ratio: 1 });
+});
+
 test("Indietro chiude dettaglio, ramo e Upgrade senza comprare", async ({ page }) => {
   await openSchool(page);
   await button(page, "Upgrade").tap();

@@ -1,183 +1,34 @@
+@import "./upgrade-catalogue.css";
+
+/* Upgrade catalogue. The top rail switches stores, the lower one filters the catalogue. */
 .workspace .shop-view { padding: 8px; }
 :root[data-theme] .workspace .shop-view > .upgrade-page-header { gap: 2px 8px; padding: 0; margin-bottom: 4px; }
-:root[data-theme] .shop-view > .upgrade-page-header > div:nth-child(2) { min-width: 0; }
-:root[data-theme] .shop-view > .upgrade-page-header:has(.phone-upgrade-funds) > :is(svg, .icon),
-.shop-view .upgrade-page-header:has(.phone-upgrade-funds) p { display: none; }
-.phone-upgrade-funds { font: 700 22px var(--font-display, "Segoe UI", sans-serif); color: var(--onde-gold-bright, var(--accent-ink)); }
-.phone-upgrades {
-  --effect: var(--accent-ink);
-  --gold: var(--accent-ink);
-  color: var(--ink);
-  margin: 0 auto;
-  max-width: 660px;
-}
-:root[data-theme="dark"] .phone-upgrades { --effect: #81ece1; --gold: #ffd281; }
-.phone-upgrades button { min-height: 44px; touch-action: manipulation; }
-.phone-upgrade-tabs { display: flex; padding: 3px; background: var(--surface-muted); border-radius: 12px; }
-.phone-upgrade-tabs button {
-  flex: 1;
-  padding: 4px;
-  font: 600 16px var(--font-display, "Segoe UI", sans-serif);
-  color: var(--ink);
-  background: transparent;
-  border-radius: 9px;
-}
-.phone-upgrade-tabs button[aria-pressed=true] {
-  background: color-mix(in srgb, var(--effect) 12%, transparent);
-  color: var(--effect);
-  box-shadow: inset 0 -3px;
-}
-.phone-upgrade-tabs b { margin-left: 3px; font-size: 14px; }
-.phone-upgrade-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line);
-}
-.phone-upgrade-tools .upgrade-benefits-summary {
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: none;
-  font-size: 14px;
-}
-.phone-upgrade-tools .upgrade-benefits-summary[open] { width: 100%; }
-.phone-upgrade-tools .upgrade-benefits-summary summary { min-height: 44px; align-content: center; padding: 0; }
-.phone-upgrade-bulk:has(.upgrade-buy-all) {
-  position: sticky;
-  bottom: -16px;
-  z-index: 2;
-  padding: 9px 0 12px;
-  background: var(--phone-bar);
-}
-:root[data-theme] .phone-upgrade-bulk .upgrade-buy-all {
-  display: flex;
+.shop-view .upgrade-page-header .upgrade-header-actions:has(.music-preview) {
+  order: 6;
   width: 100%;
   justify-content: center;
-  color: var(--accent-ink);
-  background: var(--surface-muted);
-  border: 0;
-  border-radius: 9px;
-  box-shadow: none;
-  padding: 7px;
 }
-:root[data-theme] .phone-upgrade-bulk .upgrade-buy-all svg { display: none; }
-:root[data-theme] .phone-upgrade-bulk .upgrade-buy-all-text { display: grid; text-align: center; gap: 2px; }
-:root[data-theme] .phone-upgrade-bulk .upgrade-buy-all-text strong { font-size: 16px; min-height: 0; border: none; padding: 0; }
-:root[data-theme] .phone-upgrade-bulk .upgrade-buy-all-text small { position: static; transform: none; display: block; font-size: 14px; color: var(--ink-muted); }
-.phone-upgrades h3 {
-  margin: 12px 0 3px;
-  color: var(--accent-ink);
-  font: 600 13px var(--phone-display);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.phone-upgrades .phone-upgrade-tools:not(:has([open])) { float: right; padding: 0; border: 0; }
-.phone-upgrades .phone-upgrade-tools:not(:has([open])) + div h3 { margin-top: 0; padding-block: 11px 6px; }
-.phone-upgrades .phone-upgrade-tools:has([open]) { margin-top: 6px; }
-.phone-upgrade-tools .upgrade-benefits-summary:not([open]) summary { min-height: 38px; }
-.phone-upgrades .phone-upgrade-notice:not(:empty) { bottom: calc(var(--phone-nav) + 84px); }
-.phone-upgrade-row, .phone-branch {
-  clear: both;
-  display: grid;
+.shop-view .upgrade-page-header .music-preview button { min-width: 44px; min-height: 44px; }
+.shop-view .upgrade-page-header .music-preview input { width: min(45vw, 220px); }
+:root[data-theme] .workspace .shop-view .upgrade-nav {
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) clamp(74px, 22vw, 106px);
-  align-items: center;
-  gap: 8px;
-  padding: 6px 2px;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.phone-branch, .phone-upgrade-info {
+  margin: 0 auto;
+  max-width: 660px;
   background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font-size: 15px;
-  line-height: 1.24;
+  gap: 0;
+  border: none;
 }
-.phone-upgrade-info {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  padding: 3px 0;
-  gap: 10px;
+:root[data-theme] .workspace .shop-view .upgrade-nav button {
+  flex: 1 1 auto;
+  gap: 5px;
+  padding: 0 3px;
+  color: var(--ink-muted);
 }
-.phone-upgrade-info > span + span, .phone-branch > span + span { display: grid; gap: 2px; }
-.phone-upgrades :is(.phone-upgrade-info,.phone-branch) small { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
-.phone-upgrades :is(.phone-upgrade-info,.phone-branch) strong { font: 600 17px/1.12 var(--font-display, "Segoe UI", sans-serif); }
-.phone-upgrade-info span > span { color: var(--ink-muted); font-weight: 500; font-size: 14px; }
-.phone-branch b { color: var(--effect); }
-.phone-upgrade-info small { white-space: nowrap; }
-.phone-upgrade-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-top: 2px;
-  border-radius: 11px;
-  color: var(--tint,var(--effect));
-  background: color-mix(in srgb, currentColor 14%, transparent);
+:root[data-theme] .workspace .shop-view .upgrade-nav button[aria-pressed=true] {
+  color: var(--onde-gold-soft, var(--accent-ink));
+  box-shadow: inset 0 -2px currentColor;
 }
-.phone-upgrade-icon svg { width: 21px; height: 21px; }
-.phone-upgrades :is([data-branch="welcome"],[data-branch="network"]) { --tint: var(--gold); }
-.phone-upgrades :is([data-branch="writing"],[data-branch="secrets"]) { --tint: #7943bb; }
-.phone-upgrades :is([data-branch="equipment"],[data-branch="organization"]) { --tint: #2666c3; }
-:root[data-theme="dark"] .phone-upgrades :is([data-branch="writing"],[data-branch="secrets"]) { --tint: #dbb8ff; }
-:root[data-theme="dark"] .phone-upgrades :is([data-branch="equipment"],[data-branch="organization"]) { --tint: #96caff; }
-.phone-upgrade-price {
-  /* Il prezzo resta sotto il dito se l'anteprima passa a due righe. */
-  align-self: start;
-  margin-top: 3px;
-  background: linear-gradient(#ffe197, #f3bb5c);
-  color: #04283e;
-  font: 700 18px/1.12 var(--font-display, "Segoe UI", sans-serif);
-  border-radius: 10px;
-  padding: 6px 2px;
-  font-variant-numeric: tabular-nums;
-}
-.phone-upgrade-price:active:enabled { filter: brightness(.9); }
-.phone-upgrade-price:disabled { background: var(--surface-muted); color: var(--ink-muted); opacity: 1; }
-.phone-upgrade-price small { display: block; font-weight: 500; font-size: 13px; }
-.phone-upgrade-mark { color: var(--effect); text-align: center; }
-.phone-branch { grid-template-columns: auto minmax(0, 1fr) auto 18px; padding-block: 10px; }
-.phone-branch > svg { grid-column: 4; }
-.phone-branch[aria-expanded=true] > svg { transform: rotate(180deg); }
-.phone-upgrade-group p, .phone-upgrade-empty { color: var(--ink-muted); margin: 10px 0; font-size: 15px; }
-.phone-upgrade-notice:not(:empty) {
-  position: fixed;
-  inset: auto 12px calc(72px + env(safe-area-inset-bottom));
-  z-index: 20;
-  pointer-events: none;
-  background: #093647;
-  color: #b2fff3;
-  font-size: 16px;
-  font-weight: 600;
-  padding: 10px;
-  margin: auto;
-  max-width: 430px;
-  border: 1px solid #5ccbc1;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 4px 18px #01132155;
-}
-@media (max-width: 355px) {
-  .phone-upgrade-tools .upgrade-benefits-summary summary { font-size: 13px; }
-  .phone-upgrade-tools { gap: 2px; }
-  .phone-upgrade-icon { width: 32px; height: 32px; }
-  .phone-upgrade-info { gap: 6px; }
-  .phone-upgrade-info span > span { font-size: 14px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .phone-upgrade-row.just-bought .phone-upgrade-icon {
-    animation: mobile-upgrade-pulse .48s ease-out var(--spark-delay);
-  }
-  @keyframes mobile-upgrade-pulse {
-    35% { transform: scale(1.13); box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent); }
-  }
-}
+.shop-view .upgrade-nav button svg { display: block; width: 16px; height: 16px; }
 
 .phone-shop-shade { position: fixed; inset: 0; z-index: 48; background: rgb(0 13 25 / 62%); touch-action: none; }
 body > .phone-shop-shade { z-index: calc(var(--z-moment) + 9); }
@@ -243,4 +94,24 @@ body > .phone-shop-shade { z-index: calc(var(--z-moment) + 9); }
 .shop-view .appearance-shop footer { position: sticky; bottom: 0; background: var(--phone-bar); }
 .shop-view .appearance-shop .shop-checkout button { min-height: 48px; }
 .upgrade-dialog .upgrade-dialog-content header { padding-bottom: 8px; }
-.upgrade-dialog .upgrade-dialog-stats .upgrade-dialog-next { color: var(--accent-ink); font-size: 17px; }
+.shop-view .upgrade-dialog .upgrade-dialog-stats > div:not(:first-child) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.shop-view .upgrade-dialog .upgrade-dialog-stats dt { font-weight: 500; color: var(--ink-soft, var(--ink-muted)); }
+.shop-view .upgrade-dialog .upgrade-dialog-stats dd { font-weight: 500; }
+.shop-view .upgrade-dialog .phone-next-level dd { color: var(--accent-ink); font-size: 17px; }
+.shop-view .upgrade-dialog .upgrade-dialog-next { margin-bottom: 6px; font-size: 14px; }
+.shop-view .upgrade-dialog header .upgrade-dialog-close { min-width: 44px; font-size: 22px; }
+.shop-view .buy-all-backdrop {
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  align-items: end;
+}
+.shop-view .buy-all-dialog {
+  width: min(100%, 480px);
+  max-height: calc(92dvh - env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+}
+.shop-view .buy-all-dialog > footer { padding: 8px 14px 12px; }
+.shop-view .buy-all-dialog footer button { min-height: 46px; flex: 1; padding-inline: 5px; font-size: 15px; }
+.shop-view .buy-all-dialog summary { min-height: 44px; align-content: center; }

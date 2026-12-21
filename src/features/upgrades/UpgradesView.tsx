@@ -61,7 +61,7 @@ import type { GameState, SecretUpgradeId, UpgradeId } from "../../game/types";
 import { formatCurrency, formatPercent, formatShortCurrency, formatStat } from "../../shared/formatters";
 import { PhoneUpgrades } from "./PhoneUpgrades";
 import { phoneUpgradePreview } from "./phoneUpgradePreview";
-import { getEmailBookingChance, getEnrollmentChance } from "../../game/formulas";
+import { getEmailBookingChance, getEnrollmentChance, getWritingPower } from "../../game/formulas";
 import { getBuyAllPreview } from "../../game/upgradeFlow";
 import {
   getGadgetFollowerReach,
@@ -102,7 +102,8 @@ function formatUpgradePercentage(value: number) {
 
 function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
   const benefits = [
-    { label: "Caratteri per input", value: formatNumber(state.player.writingPower) },
+    phone ? { label: "Caratteri per tocco", value: formatNumber(getWritingPower(state)) }
+      : { label: "Caratteri per input", value: formatNumber(state.player.writingPower) },
   ];
   const perfectPhraseChance = getPerfectPhraseChance(state);
   if (perfectPhraseChance > 0) {
@@ -122,6 +123,9 @@ function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
   addPercentage("Contatti", "eventContactsMultiplier");
   addPercentage("Pubblico eventi", "eventAttendanceMultiplier");
   addPercentage("Velocità Redazione/Social", "editorialAutomationMultiplier");
+  if (phone && getCreativityProgress(state.upgrades) > 0) {
+    benefits.push({ label: "Prenotazione (comune)", value: formatPercent(getEmailBookingChance(state)) });
+  }
   if (phone && getUpgradeEffectTotal(state.upgrades, "enrollmentProgress")) {
     benefits.push({ label: "Iscrizione (comune)", value: formatPercent(getEnrollmentChance(state)) });
   } else addPercentage("Possibilità Iscrizioni", "enrollmentProgress");
@@ -649,7 +653,7 @@ export function UpgradeDetailsDialog({
                   {level} di {definition.maxLevel}
                 </dd>
               </div>
-              {phone && !completed && <div><dt>Prossimo livello</dt><dd><KeywordText text={phoneUpgradePreview(state, definition)} /></dd></div>}
+              {phone && !completed && <div className="phone-next-level"><dt>Prossimo livello</dt><dd><KeywordText text={phoneUpgradePreview(state, definition)} /></dd></div>}
               {phone && definition.effect === "enrollmentProgress"
                 ? <div><dt>Effetto</dt><dd>Aumenta la probabilità di iscrizione dopo la prova. Per un contatto comune ora è {formatPercent(getEnrollmentChance(state))}.</dd></div>
                 : <div><dt>Effetto</dt><dd><KeywordText text={definition.effectLabel} /></dd></div>}
@@ -762,16 +766,18 @@ export function UpgradesView({
   return (
     <main className="overview-view shop-view">
       <header className="upgrade-page-header">
-        <Icon name="spark" />
-        <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
-        {onSectionChange && <UpgradeNavigation section={activeSection} music={musicAvailable}
+        {phone ? <h1 className="sr-only">Upgrade</h1> : <>
+          <Icon name="spark" />
+          <div><h1>Upgrade</h1><p>Spendere oggi per lavorare meno domani.</p></div>
+        </>}
+        {onSectionChange && <UpgradeNavigation section={activeSection} music={musicAvailable} phone={phone}
           appearance={!!onBuyAppearance} onChange={onSectionChange} />}
-        <div className="upgrade-header-actions">
-          {activeSection === "music" && <MusicShopControls />}
-          {phone && activeSection === "upgrades"
-            ? <strong className="phone-upgrade-funds">{formatCurrency(state.school.euros)}</strong>
-            : buyAll}
-        </div>
+        {(!phone || activeSection === "music") && (
+          <div className="upgrade-header-actions">
+            {activeSection === "music" && <MusicShopControls />}
+            {!phone && buyAll}
+          </div>
+        )}
       </header>
       {showBuyAllDialog && buyAllPlan && onBuyAllUpgrades ? (
         <BuyAllDialog
@@ -835,7 +841,7 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade, buyAll }: {
   const toggleDetails = (upgradeId: UpgradeId, anchor: HTMLButtonElement) =>
     setSelection((current) => current?.upgradeId === upgradeId ? null : { upgradeId, anchor });
   const upgradeBenefits = getUpgradeBenefitsSummary(state, phone);
-  const benefits = (
+  const benefits = !phone && (
     <details className="upgrade-benefits-summary" aria-label="Riepilogo dei bonus ottenuti dagli upgrade">
       <summary>Bonus totali <span>({upgradeBenefits.length})</span></summary>
       <ul>
@@ -855,7 +861,7 @@ function UpgradeTree({ state: stateOverride, onBuyUpgrade, buyAll }: {
     />
   ) : null;
   if (phone) return <>
-    <PhoneUpgrades state={state} onSelect={toggleDetails} onBuy={onBuyUpgrade} buyAll={buyAll} benefits={benefits} />
+    <PhoneUpgrades state={state} onSelect={toggleDetails} onBuy={onBuyUpgrade} buyAll={buyAll} benefits={upgradeBenefits} />
     {details}
   </>;
 

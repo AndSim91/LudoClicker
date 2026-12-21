@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen, Check, ChevronDown, ChevronsUp, CircleHelp, ClipboardList, Feather, Gauge,
   Gift, GraduationCap, Handshake, Keyboard, LockKeyhole, Mail, Music, Network, Sparkles,
-  SpellCheck, UsersRound, Wrench, type LucideIcon,
+  CalendarDays, Clock, Eye, FileCheck, PackageOpen, Presentation, QrCode, ShieldCheck,
+  ShoppingBag, SpellCheck, Swords, UsersRound, Wrench, type LucideIcon,
 } from "lucide-react";
 import { KeywordText } from "../../components/common/KeywordText";
 import {
@@ -27,7 +28,10 @@ const branches: Record<UpgradeCategory, LucideIcon> = {
 const icons: Partial<Record<UpgradeId, LucideIcon>> = {
   "writing-rhythm": Gauge, "quick-phrases": ChevronsUp, "stock-phrases": Sparkles,
   "automatic-signature": Feather, "spell-check": SpellCheck, "professional-email": Mail,
-  "shared-calendar": BookOpen, jukebox: Music,
+  "prepared-presentation": Presentation, "qr-cards": QrCode, "official-supplier": Swords,
+  "pre-event-check": ShieldCheck, "gadget-showcase": ShoppingBag, "gadget-design-tools": PackageOpen,
+  "talent-eye": Eye, "shared-calendar": CalendarDays, "collaborator-shifts": Clock,
+  "standard-procedures": FileCheck, "e-learning": BookOpen, jukebox: Music,
 };
 
 interface Actions {
@@ -44,6 +48,13 @@ function missingFunds(amount: number) {
   return Number.isInteger(amount) ? `${formatStat(amount)} €` : formatCurrency(amount);
 }
 
+function Benefit({ text }: { text: string }) {
+  // Keep the before/after values together when the label needs a line of its own.
+  const [label, value, extra] = text.split(" · ");
+  if (!value || extra || !/^[+−×\d]/.test(value)) return <KeywordText text={text} />;
+  return <><KeywordText text={label} /> <span className="phone-upgrade-gain"><KeywordText text={value} /></span></>;
+}
+
 function UpgradeRow({ item, state, onBuy, onSelect }: Actions & { item: UpgradeDefinition }) {
   const level = state.upgrades[item.id];
   const status = getUpgradeStatus(state, item);
@@ -57,15 +68,21 @@ function UpgradeRow({ item, state, onBuy, onSelect }: Actions & { item: UpgradeD
     : phoneUpgradePreview(state, item);
   const details = (button: HTMLButtonElement) => onSelect(item.id, button);
   return (
-    <div className={`phone-upgrade-row${spark.className}`} data-branch={item.category}>
+    <div className={`phone-upgrade-row${spark.className}`} data-branch={item.category} data-status={status}>
       <button type="button" className="phone-upgrade-info" onClick={e => details(e.currentTarget)}
         aria-label={mystery ? "Percorso segreto · Indizio" : `${item.title} · Dettagli · livello ${level} di ${item.maxLevel} · ${benefit}`}>
-        <span key={spark.id} className="phone-upgrade-icon" style={spark.style}><SymbolIcon /></span>
-        <span>
+        <span key={spark.id} className="phone-upgrade-icon" style={spark.style} aria-hidden="true">
+          <SymbolIcon />
+          {!mystery && <svg className="phone-upgrade-ring" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" />
+            <circle cx="22" cy="22" r="20" pathLength="1" strokeDasharray={`${level / item.maxLevel} 1`} />
+          </svg>}
+        </span>
+        <span className="phone-upgrade-copy">
           <strong>{mystery ? "???" : item.title}{" "}
             {!mystery && <small>{level}/{item.maxLevel}{isPermanentUpgrade(item.id) && " · Fisso"}</small>}
           </strong>
-          <span><KeywordText text={benefit ?? ""} /></span>
+          <span><Benefit text={benefit ?? ""} /></span>
         </span>
       </button>
       {available ? (
@@ -90,7 +107,8 @@ function UpgradeBranches(props: Actions) {
     const open = items.filter(d => getUpgradeStatus(state, d) === "available");
     const count = open.filter(d => price(state, d) <= state.school.euros).length;
     const minCost = Math.min(...open.map(item => price(state, item)));
-    const nearest = open.filter(item => price(state, item) === minCost);
+    const nearest = !count && open.filter(item => price(state, item) === minCost).map(d => d.title).join(" o ");
+    const complete = items.length === all.length && items.every(d => getUpgradeStatus(state, d) === "completed");
     const points = getUpgradeCategoryPoints(state.upgrades, c.id);
     const expanded = branch === c.id;
     const BranchIcon = branches[c.id];
@@ -106,11 +124,14 @@ function UpgradeBranches(props: Actions) {
           <span><strong>{c.title}</strong>
             <small>{c.id === "secrets" ? "Indizi" : c.id === "network" ? "Scuole fondate · " + state.network.schoolCount
               : `${points} ${points === 1 ? "punto" : "punti"} nel ramo`}</small>
-            {!count && nearest.length > 0 &&
-              <small>Mancano {missingFunds(minCost - state.school.euros)} per {nearest.map(d => d.title).join(" o ")}</small>}
+            {nearest && <small>{nearest}</small>}
           </span>
-          {count > 0 && <b>{count} ora</b>}
-          {items.length === all.length && items.every(d => getUpgradeStatus(state, d) === "completed") && <b>Completo</b>}
+          {complete ? <b>Completo</b> : open.length > 0 && (
+            <span className="phone-branch-cost">
+              {count ? <><b>Da {formatStat(minCost)} €</b><small>{count} {count === 1 ? "disponibile" : "disponibili"}</small></>
+                : <><small>Mancano</small><strong>{missingFunds(minCost - state.school.euros)}</strong></>}
+            </span>
+          )}
           <ChevronDown size={18} />
         </button>
         {expanded && <>
@@ -133,7 +154,7 @@ function AvailableUpgrades({ affordable, ...props }: Actions & {
   if (added.length) setRows([...rows, ...added]);
   return rows.map((item, index) => (
     <div key={item.id}>
-      {rows[index - 1]?.category !== item.category && <h3>{getCategoryTitle(item.category)}</h3>}
+      {rows[index - 1]?.category !== item.category && <h3 data-branch={item.category}>{getCategoryTitle(item.category)}</h3>}
       <UpgradeRow {...props} item={item} />
     </div>
   ));
@@ -143,7 +164,7 @@ function NextUpgrades({ available, ...props }: Actions & { available: UpgradeDef
   const next = [...available].sort((a, b) => price(props.state, a) - price(props.state, b)).slice(0, 3);
   return <>
     <p className="phone-upgrade-empty">
-      {next.length ? "I prossimi acquisti più vicini" : "Hai completato tutti i potenziamenti aperti."}
+      {next.length ? "Prossimi acquisti" : "Hai completato tutti i potenziamenti aperti."}
     </p>
     {next.map(item => <UpgradeRow key={item.id} {...props} item={item} />)}
   </>;
@@ -172,23 +193,44 @@ function PurchaseNotice({ state, available }: { state: GameState; available: Upg
   return <div className="phone-upgrade-notice" role="status">{message}</div>;
 }
 
-export function PhoneUpgrades({ buyAll, benefits, ...props }: Actions & { buyAll: ReactNode; benefits: ReactNode }) {
-  const [showAll, setShowAll] = useState(false);
+type UpgradeTab = "available" | "branches" | "bonuses";
+
+export function PhoneUpgrades({ buyAll, benefits, ...props }: Actions & {
+  buyAll: ReactNode;
+  benefits: { label: string; value: string }[];
+}) {
+  const [tab, setTab] = useState<UpgradeTab>("available");
+  function switchTab(next: UpgradeTab, button: HTMLButtonElement) {
+    if (tab === next) return;
+    button.closest(".shop-view")?.scrollTo?.({ top: 0 });
+    setTab(next);
+  }
   const { state } = props;
   const available = UPGRADE_DEFINITIONS.filter(item => isUpgradeVisible(state, item) && getUpgradeStatus(state, item) === "available");
   const affordable = available.filter(item => price(state, item) <= state.school.euros);
   return <section className="phone-upgrades" aria-label="Piano degli Upgrade">
     <div className="phone-upgrade-tabs">
-      <button type="button" aria-pressed={!showAll} onClick={() => setShowAll(false)}>
-        Disponibili ora <b>{affordable.length}</b>
+      <button type="button" aria-pressed={tab === "available"} onClick={e => switchTab("available", e.currentTarget)}>
+        Disponibili <b>{affordable.length}</b>
       </button>
-      <button type="button" aria-pressed={showAll} onClick={() => setShowAll(true)}>Tutti i rami</button>
+      <button type="button" aria-pressed={tab === "branches"} onClick={e => switchTab("branches", e.currentTarget)}>Tutti i rami</button>
+      <button type="button" aria-pressed={tab === "bonuses"} onClick={e => switchTab("bonuses", e.currentTarget)}>
+        Bonus <b>{benefits.length}</b>
+      </button>
     </div>
-    <div className="phone-upgrade-tools">{benefits}</div>
-    {showAll ? <UpgradeBranches {...props} />
+    {tab === "bonuses" ? (
+      <dl className="phone-upgrade-bonuses" aria-label="Bonus totali">
+        {benefits.map(benefit => (
+          <div key={benefit.label}><dt>{benefit.label}</dt><dd>{benefit.value}</dd></div>
+        ))}
+      </dl>
+    ) : tab === "branches" ? <UpgradeBranches {...props} />
       : affordable.length ? <AvailableUpgrades {...props} affordable={affordable} />
         : <NextUpgrades {...props} available={available} />}
-    <div className="phone-upgrade-bulk">{buyAll}</div>
-    <PurchaseNotice state={state} available={available} />
+    <div className="phone-upgrade-bulk">
+      <PurchaseNotice state={state} available={available} />
+      <div className="phone-upgrade-funds">Fondi <strong>{formatCurrency(state.school.euros)}</strong></div>
+      {tab !== "bonuses" && buyAll}
+    </div>
   </section>;
 }

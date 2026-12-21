@@ -3,9 +3,10 @@ import "../../styles/upgrade-navigation.css";
 
 export type UpgradeSection = "upgrades" | "music" | "appearance";
 
-export function UpgradeNavigation({ section, music, appearance, onChange }: {
+export function UpgradeNavigation({ section, music, appearance, phone, onChange }: {
   section: UpgradeSection;
   music: boolean;
+  phone: boolean;
   appearance: boolean;
   onChange: (section: UpgradeSection) => void;
 }) {
@@ -15,11 +16,11 @@ export function UpgradeNavigation({ section, music, appearance, onChange }: {
       <button type="button" aria-pressed={section === "upgrades"} onClick={() => onChange("upgrades")}>
         <Layers size={21} /> Potenziamenti
       </button>
-      {music && <button type="button" aria-pressed={section === "music"} onClick={() => onChange("music")}>
-        <Music size={21} /> Negozio musicale
+      {music && <button type="button" aria-label="Negozio musicale" aria-pressed={section === "music"} onClick={() => onChange("music")}>
+        <Music size={21} /> {phone ? "Musica" : "Negozio musicale"}
       </button>}
-      {appearance && <button type="button" aria-pressed={section === "appearance"} onClick={() => onChange("appearance")}>
-        <ShoppingBag size={21} /> Negozio estetico
+      {appearance && <button type="button" aria-label="Negozio estetico" aria-pressed={section === "appearance"} onClick={() => onChange("appearance")}>
+        <ShoppingBag size={21} /> {phone ? "Estetica" : "Negozio estetico"}
       </button>}
     </nav>
   );
