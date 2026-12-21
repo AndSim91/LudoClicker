@@ -291,8 +291,8 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Eventi e attrezzatura",
         body: (_, phone) => phone ? [
-          "Gli [[Eventi]] portano nuovi **Contatti**. Controlla quanti **Iscritti** e quante **Spade** servono prima di partire.",
-          "A fine evento tornano disponibili. Le spade rotte si riparano dal menu **Spade**.",
+          "La **Potenzialità** indica quanti **Contatti** puoi trovare. Il **Rischio** mostra l’usura delle **Spade**.",
+          "Gli **Iscritti** e le **Spade** impegnati tornano disponibili a fine evento. Ripara le spade rotte dal menu **Spade**.",
         ] : [
           "Gli [[Eventi]] servono a far conoscere il nostro sport al mondo esterno: incontrerai persone, farai dimostrazioni e potrai scavarti una buca a terra fino a quando non trovi persone interessate a provare il nostro sport.",
           "Attenzione: generalmente le attività richiedono un numero minimo di **Iscritti** e impegnano le **Spade** della scuola. L'attrezzatura può accumulare usura e potrebbe anche danneggiarsi: quando serve, dovrai eseguire la manutenzione prima di riutilizzarla o potresti ritrovarti presto a non riuscire più a fare eventi o le lezioni di prova!",

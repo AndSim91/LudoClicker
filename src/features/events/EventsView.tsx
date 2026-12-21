@@ -25,8 +25,7 @@ import { isCollaboratorAreaVisible } from "../../game/unlocks";
 import { SectorScene } from "../people/SectorScene";
 import { EventArt } from "./EventArt";
 import { PhoneEventInfo } from "./PhoneEventInfo";
-
-const POTENTIAL_LEVELS = ["Molto bassa", "Bassa", "Media", "Alta", "Altissima"] as const;
+import { eventContactRanges, POTENTIAL_LEVELS } from "./eventMeters";
 
 // Fase 8: the «risk» is how much the number of contacts varies, not a danger.
 const OUTCOME_LABELS: Record<AcquisitionEventDefinition["risk"], string> = {
@@ -94,6 +93,7 @@ export function EventsView({
       "contacts",
       "equipment",
       "network",
+      ...(phone ? ["emails", "gadgets", "tournaments"] as const : []),
       "school",
       "tutorial",
       "unlocks",
@@ -101,6 +101,7 @@ export function EventsView({
     ],
     stateOverride,
   );
+  const contactRange = useMemo(() => phone ? eventContactRanges(state) : null, [phone, state]);
   const [fallbackNow] = useState(Date.now);
   const runningEvents = useMemo(
     () => state.acquisitionEvents.filter((event) => event.status === "running"),
@@ -146,14 +147,7 @@ export function EventsView({
         <SectorScene role="events" upgrades={state.upgrades}
           idle={!state.collaborators.some((person) => person.assignment === "events")} />
       )}
-      {phone ? (
-        <section className="phone-event-resources" aria-label="Risorse disponibili per gli eventi">
-          <span><strong><Icon name="mail" />{selectContactsAwaitingEmail(state).toLocaleString("it-IT")}</strong>Da invitare</span>
-          <span><strong><Icon name="people" />{availableMembers}/{state.school.activeMembers}</strong>Iscritti liberi</span>
-          <span><strong><Icon name="saber" />{availableSwords}/{state.equipment.totalSwords}</strong>Spade pronte</span>
-          {damagedSwords > 0 && <small>{quantityLabel(damagedSwords, "spada rotta", "spade rotte")} · Ripara dal menu Spade</small>}
-        </section>
-      ) : <>
+      {!phone && <>
       <div className="event-notice">
         <Icon name="contact" />
         <div>
@@ -186,7 +180,7 @@ export function EventsView({
         </div>
       </section>
       </>}
-      <section className="event-list">
+      <section className="event-list" data-layout={phone ? (visibleEvents.length > 4 ? "grid" : "list") : undefined}>
         {visibleEvents.map((definition) => {
           const matching = runningByDefinition.get(definition.id);
           const cooldown = state.activities.eventCooldowns[definition.id];
@@ -278,23 +272,26 @@ export function EventsView({
             <article
               className="event-row"
               key={definition.id}
-              data-risk={definition.risk.toLocaleLowerCase("it-IT")}
+              data-risk={phone ? undefined : definition.risk.toLocaleLowerCase("it-IT")}
+              data-event={phone ? definition.id : undefined}
               data-state={matching ? "running" : onCooldown ? "cooldown" : disabled ? "blocked" : "ready"}
               data-tutorial-region={
                 definition.id === "park-sparring" ? "park-sparring-event" : undefined
               }
               data-tutorial-target={definition.id === "park-sparring" ? "true" : undefined}
             >
-              {phone && (
+              {contactRange ? (
                 <PhoneEventInfo
+                  contacts={matching?.tutorialSceneId === FIRST_EVENT_TUTORIAL_SCENE_ID ||
+                    (definition.id === "park-sparring" && usesTutorialSparringDuration)
+                    ? String(GAME_CONFIG.tutorialSparringContacts) : contactRange(definition)}
                   event={definition}
                   illustrated={!outlook}
                   seconds={Math.round(displayedDurationMs / 1_000)}
                   wear={matching?.wearAdded ?? plannedWear}
                 />
-              )}
-              <div className="event-copy">
-                {phone ? risk : <>
+              ) : (
+                <div className="event-copy">
                   {!outlook && <EventArt id={definition.id} />}
                   <div className="event-meta">
                     <span><Icon name="clock" />{Math.round(displayedDurationMs / 1_000)} secondi</span>
@@ -305,19 +302,16 @@ export function EventsView({
                   <h2>{definition.title}</h2>
                   <strong>{definition.location}</strong>
                   <p>{definition.description}</p>
-                </>}
-                <small className="event-potential">
-                  <span className="event-potential-meter" aria-hidden="true">
-                    {POTENTIAL_LEVELS.map((level, index) => (
-                      <i
-                        key={level}
-                        className={index <= POTENTIAL_LEVELS.indexOf(definition.potential) ? "is-on" : undefined}
-                      />
-                    ))}
-                  </span>
-                  Resa: {definition.potential.toLocaleLowerCase("it-IT")}
-                </small>
-              </div>
+                  <small className="event-potential">
+                    <span className="event-potential-meter" aria-hidden="true">
+                      {POTENTIAL_LEVELS.map((level, index) => (
+                        <i key={level} className={index <= POTENTIAL_LEVELS.indexOf(definition.potential) ? "is-on" : undefined} />
+                      ))}
+                    </span>
+                    Resa: {definition.potential.toLocaleLowerCase("it-IT")}
+                  </small>
+                </div>
+              )}
               <button
                 className={matching ? "event-action event-cancel-button" : "event-action"}
                 type="button"
@@ -348,12 +342,16 @@ export function EventsView({
                     }
                   />
                 ) : null}
-                {(!phone || matching || onCooldown) && <EventRing value={ring.value} label={ring.label} />}
+                {!phone && <EventRing value={ring.value} label={ring.label} />}
                 <span className="event-action-text">
-                  <span className="event-action-main">{main}</span>
-                  <span className="event-action-detail">
-                    {readyOnPhone ? (definition.cost === 0 ? "Gratis" : formatWholeCurrency(definition.cost)) : detail}
-                  </span>
+                  {readyOnPhone ? <>
+                    <Icon name="play" />{definition.cost === 0 ? "Gratis" : formatWholeCurrency(definition.cost)}
+                  </> : phone ? <>
+                    {main}{matching && <strong>{clockLeft}</strong>}
+                  </> : <>
+                    <span className="event-action-main">{main}</span>
+                    <span className="event-action-detail">{detail}</span>
+                  </>}
                 </span>
                 {/* Fase 8: «Annulla» si vede solo sotto il puntatore o con il focus. */}
                 {matching && !phone ? (

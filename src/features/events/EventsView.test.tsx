@@ -12,9 +12,40 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("EventsView", () => {
+  it("passa alla griglia al quinto evento e aggiorna le barre con i bonus della scuola", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const state = createInitialState(1_000);
+    state.school.fame = 10;
+    const { container, rerender } = render(<EventsView state={state} onStart={vi.fn()} />);
+    const meter = (title: string, name: string) =>
+      within(screen.getByRole("heading", { name: title }).closest("article")!).getByRole("meter", { name });
+    expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "list");
+    expect(screen.getAllByRole("article")).toHaveLength(4);
+    expect(meter("Volantinaggio", "Potenzialità")).toHaveTextContent("5");
+    expect(meter("Volantinaggio", "Rischio")).toHaveAttribute("aria-valuenow", "0");
+    expect(meter("Sparring al parco", "Potenzialità")).toHaveTextContent("1–2");
+    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "3");
+
+    const next = {
+      ...state,
+      school: { ...state.school, fame: 15 },
+      tutorial: { ...state.tutorial, completedSceneIds: ["first-event"] },
+      upgrades: { ...state.upgrades, "all-fixed": 5, "qr-cards": 1 },
+    };
+    rerender(<EventsView state={next} onStart={vi.fn()} />);
+    expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "grid");
+    expect(screen.getAllByRole("article")).toHaveLength(5);
+    expect(meter("Volantinaggio", "Potenzialità")).toHaveTextContent("1–2");
+    expect(meter("Sparring al parco", "Potenzialità")).toHaveTextContent("1–3");
+    expect(meter("Lezioni all'aperto", "Rischio")).toHaveTextContent("+24");
+    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "2");
+    expect(container.querySelectorAll('[role="meter"][aria-valuenow="0"]')).toHaveLength(1);
+  });
+
   it("mostra il porto solo con la gestione dei settori sbloccata in modalità Onde", () => {
     const state = createInitialState(1_000);
     state.unlocks.collaborators = true;
