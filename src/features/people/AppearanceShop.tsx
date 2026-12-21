@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { APPEARANCE_SHOP, type AppearanceItem } from "../../content/appearanceShop";
 import { GYM_SABER_COLORS } from "../../content/gymStages";
 import { getAppearancePrice } from "../../game/appearanceShop";
@@ -12,6 +12,7 @@ import { memberProfile, type MemberProfile } from "./memberProfile";
 import "../../styles/appearance-editor.css";
 import "../../styles/appearance-shop.css";
 
+const ITEMS_PER_PAGE = 9;
 const categories = [
   ["male", "Capelli uomo"], ["female", "Capelli donna"], ["tunic", "Sottotuniche"], ["blade", "Lame"],
   ["hilt", "Else"],
@@ -49,6 +50,10 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
   const price = getAppearancePrice(selected, currentMonth);
   const affordable = funds >= price;
   const items = APPEARANCE_SHOP.filter(item => item.category === selected.category);
+  const pageCount = Math.ceil(items.length / ITEMS_PER_PAGE);
+  const page = Math.floor(items.indexOf(selected) / ITEMS_PER_PAGE);
+  const start = page * ITEMS_PER_PAGE;
+  const visible = items.slice(start, start + ITEMS_PER_PAGE);
 
   return (
     <section className="appearance-shop" aria-label="Negozio estetico">
@@ -58,11 +63,11 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
             onClick={() => select(APPEARANCE_SHOP.find(item => item.category === category)!)}>{title}</button>
         ))}
       </div>
-      <div className="shop-fitting">
+      <div className="shop-fitting" data-paged={pageCount > 1 || undefined}>
         <AppearancePreview profile={fitting(selected)} />
-        <div className="shop-items" data-category={selected.category} role="group" aria-label="Articoli" key={selected.category}>
-          {items.map((item, index) => {
-            const previous = items[index - 1];
+        <div className="shop-items" data-category={selected.category} role="group" aria-label="Articoli" key={`${selected.category}-${page}`}>
+          {visible.map((item, index) => {
+            const previous = visible[index - 1];
             return (
               <Fragment key={item.id}>
                 {item.field === "hilt" && (previous?.field !== "hilt" || item.group !== previous.group) &&
@@ -79,6 +84,19 @@ export function AppearanceShop({ funds, currentMonth, owned = [], onBuy }: {
             );
           })}
         </div>
+        {pageCount > 1 && (
+          <nav className="shop-pages" aria-label="Pagine del catalogo">
+            <button type="button" aria-label="Pagina precedente" disabled={page === 0}
+              onClick={() => select(items[start - ITEMS_PER_PAGE])}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <span aria-live="polite" aria-atomic="true">Pagina {page + 1} di {pageCount}</span>
+            <button type="button" aria-label="Pagina successiva" disabled={page === pageCount - 1}
+              onClick={() => select(items[start + ITEMS_PER_PAGE])}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </nav>
+        )}
       </div>
       <footer>
         <div>

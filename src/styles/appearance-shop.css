@@ -52,6 +52,20 @@
   background: linear-gradient(#04152966, #041529bf 72%, #02162e), url("/assets/legendary-arena.webp") center / cover;
 }
 .shop-fitting .look-stage { width: 58%; left: 21%; height: 9%; bottom: 5%; }
+.shop-fitting[data-paged] { grid-template-rows: minmax(0, 1fr) auto; }
+.shop-fitting[data-paged] .look-preview { grid-row: 1 / -1; }
+.shop-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px;
+  border-top: 1px solid var(--edge);
+  color: #c2d7eb;
+  font-variant-numeric: tabular-nums;
+}
+.shop-pages button { min-width: 44px; padding: 0; color: var(--gold); }
+.shop-pages button:disabled { opacity: .55; }
 .shop-items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -87,6 +101,12 @@
 .shop-items h3::after { content: ""; height: 1px; background: var(--edge); flex: 1; }
 .shop-items h3:not(:first-child) { margin-top: 16px; }
 @container upgrades (min-width: 851px) {
+  .shop-fitting[data-paged] { min-height: clamp(360px, 100dvh - 340px, 580px); }
+  .shop-fitting[data-paged] .shop-items { padding: 10px; gap: 8px; }
+  .shop-fitting[data-paged] .shop-items button { padding: 4px; gap: 4px; }
+  .shop-fitting[data-paged] .athlete-portrait { width: clamp(50px, 16vh - 70px, 90px); }
+  .shop-items:has(> button:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-items:has(> button:nth-child(2):last-child) .shop-blade { height: 110px; margin-block: 20px; }
   .shop-items[data-category="hilt"] { grid-template-rows: auto 1fr auto 1fr; }
   .shop-items button > .hilt-sample { width: clamp(76px, 9.5cqi, 110px); }
   .shop-items[data-category="hilt"] button { font-size: 21px; gap: 6px; }
@@ -130,6 +150,7 @@
   .shop-checkout strong { display: inline; font-size: 14px; }
 }
 @container upgrades (max-width: 580px) {
+  .shop-pages { font-size: 13px; padding: 3px 0; gap: 6px; }
   .shop-items[data-category="hilt"] { grid-template-columns: 1fr; }
   .shop-items[data-category="hilt"] button { flex-direction: row; justify-content: start; text-align: left; }
   .shop-items[data-category="hilt"] small { justify-content: start; }

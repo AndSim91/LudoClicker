@@ -61,20 +61,25 @@ body > .phone-shop-shade { z-index: calc(var(--z-moment) + 9); }
 .shop-view .appearance-shop .shop-fitting { min-height: 0; height: clamp(162px, 100dvh - 390px, 390px); }
 .shop-view .appearance-shop .shop-items { overflow-y: auto; align-content: start; }
 .shop-view .appearance-shop .shop-items button { min-height: 48px; }
+.shop-view .appearance-shop .shop-fitting[data-paged] { height: clamp(196px, 100dvh - 376px, 455px); }
+.shop-view .shop-fitting[data-paged] .shop-items { padding-block: 4px; }
+:root[data-theme] .shop-view .shop-fitting[data-paged] .shop-items button { min-height: 44px; padding-block: 2px; }
+.shop-view .shop-fitting[data-paged] .athlete-portrait { width: 35px; max-height: 38px; }
 .shop-view .appearance-shop footer { gap: 6px; padding: 8px; }
 .shop-view .appearance-shop .shop-checkout { order: -1; }
 .shop-view .appearance-shop .look-preview > svg { max-height: 100%; }
 .shop-view .shop-items[data-category="hilt"] button > .hilt-sample { width: 26px; height: 38px; flex: none; }
 .shop-view .shop-items[data-category="hilt"] h3 { font-size: 14px; padding-block: 3px; }
 @media (max-height: 480px) {
-  .shop-view .appearance-shop .shop-fitting { height: 140px; }
+  .shop-view .appearance-shop .shop-fitting,
+  .shop-view .appearance-shop .shop-fitting[data-paged] { height: 140px; }
   .shop-view .appearance-shop footer { align-items: stretch; flex-direction: column; }
   .shop-view .appearance-shop .shop-checkout { flex-direction: row; justify-content: space-between; }
 }
 
 .workspace .shop-view:has(.phone-upgrades) { scroll-padding-bottom: 90px; }
 :root .shop-view .upgrade-page-header .upgrade-nav { margin-block: 4px; }
-:root .shop-view .appearance-shop .shop-fitting { display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 1fr); gap: 8px; }
+:root .shop-view .appearance-shop .shop-fitting { display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 1fr); column-gap: 8px; }
 :root .shop-view .appearance-shop .shop-items { display: flex; flex-direction: column; gap: 0; }
 :root[data-theme] .shop-view .appearance-shop .shop-items button {
   flex: 0 0 auto;

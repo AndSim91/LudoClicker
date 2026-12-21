@@ -83,6 +83,7 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await shop.getByRole("button", { name: /Muccetto/ }).click();
   await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "topknot");
   await button("Capelli donna").click();
+  await button("Pagina successiva").click();
   await shop.getByRole("button", { name: /Onde rétro/ }).click();
   await expect(shop.locator(".look-preview .athlete-figure")).toHaveAttribute("data-hair", "doubleBun");
   await button("Sottotuniche").click();
@@ -96,6 +97,7 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
     const color = await item.locator(".shop-blade").evaluate(el => getComputedStyle(el).color);
     await expect(light).toHaveCSS("color", color);
   }
+  await button("Pagina successiva").click();
   await shop.getByRole("button", { name: /Arcobaleno/ }).click();
   await expect(light.locator("linearGradient stop")).toHaveCount(7);
   await shop.getByRole("button", { name: /Nera/ }).click();
@@ -104,6 +106,8 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   expect(await shop.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await shop.getByRole("button", { name: /Acquista ·/ }).click();
   await expect(shop.getByRole("button", { name: "Acquistato", exact: true })).toBeDisabled();
+  await expect(shop.getByText("Pagina 2 di 2")).toBeVisible();
+  await button("Pagina precedente").click();
   await shop.getByRole("button", { name: /Viola/ }).click();
   await expect(shop.getByRole("button", { name: /Acquista ·/ })).toBeDisabled();
   await page.setViewportSize({ width: 1512, height: 980 });
@@ -133,6 +137,7 @@ test("prova e acquista un aspetto per i preferiti senza modificare il preset del
   await expect(button("Lama Nera")).toHaveAttribute("aria-pressed", "true");
   await openShop(page);
   await button("Lame").click();
+  await button("Pagina successiva").click();
   await expect(shop.getByRole("button", { name: /Nera Acquistato/ })).toBeVisible();
 });
 

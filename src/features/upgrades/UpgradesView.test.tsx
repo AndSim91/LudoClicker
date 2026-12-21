@@ -27,6 +27,37 @@ function withOpenTree(keep?: string) {
 const HIDDEN = { name: "Potenziamento da scoprire" };
 
 describe("UpgradesView", () => {
+  it("mostra al massimo nove articoli per pagina e riparte dalla prima cambiando categoria estetica", () => {
+    const state = createInitialState(1_000);
+    const buy = vi.fn();
+    render(<UpgradesView section="appearance" onBuyUpgrade={vi.fn()} onBuyAppearance={buy}
+      state={{ ...state, school: { ...state.school, euros: 30_000 } }} />);
+    const shop = within(screen.getByRole("region", { name: "Negozio estetico" }));
+    const articles = () => within(shop.getByRole("group", { name: "Articoli" })).getAllByRole("button");
+    const button = (name: string) => shop.getByRole("button", { name });
+    for (const [category, total] of [
+      ["Capelli uomo", 14], ["Capelli donna", 14], ["Lame", 11], ["Sottotuniche", 7], ["Else", 6],
+    ] as const) {
+      fireEvent.click(button(category));
+      const first = articles();
+      expect(first).toHaveLength(Math.min(9, total));
+      if (total <= 9) {
+        expect(shop.queryByRole("navigation")).not.toBeInTheDocument();
+        continue;
+      }
+      expect(button("Pagina precedente")).toBeDisabled();
+      expect(shop.getByText("Pagina 1 di 2")).toBeInTheDocument();
+      fireEvent.click(button("Pagina successiva"));
+      const second = articles();
+      expect(second).toHaveLength(total - 9);
+      expect(new Set([...first, ...second].map(el => el.textContent)).size).toBe(total);
+      expect(second[0]).toHaveAttribute("aria-pressed", "true");
+      expect(button("Pagina successiva")).toBeDisabled();
+      expect(shop.getByText("Pagina 2 di 2")).toBeInTheDocument();
+    }
+    expect(buy).not.toHaveBeenCalled();
+  });
+
   it("aggiorna l'offerta Arcobaleno al cambio di mese anche con il negozio aperto", () => {
     const state = createInitialState(1_000);
     const shop = (currentMonth: number) => (
@@ -38,6 +69,7 @@ describe("UpgradesView", () => {
     const discounted = formatWholeCurrency(12_500);
     const button = (name: string) => screen.getByRole("button", { name });
     fireEvent.click(button("Lame"));
+    fireEvent.click(button("Pagina successiva"));
     fireEvent.click(button(`Arcobaleno ${full}`));
     expect(button(`Acquista · ${full}`)).toBeDisabled();
     rerender(shop(18));
