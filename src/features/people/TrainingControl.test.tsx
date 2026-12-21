@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GameTimeContext } from "../../game/GameTimeContext";
 import { createInitialState } from "../../game/initialState";
-import type { Collaborator, FormId, GameState } from "../../game/types";
+import type { Collaborator, FormId, FormTraining, GameState } from "../../game/types";
 import { TechnicianCourseControl, TrainingControl } from "./TrainingControl";
 
 function instructor(
@@ -19,6 +20,56 @@ function instructor(
     rarity: "legendary",
   };
 }
+
+describe("TrainingControl active course", () => {
+  afterEach(cleanup);
+
+  function courseView(course: Partial<FormTraining> = {}) {
+    const initial = createInitialState(24_000, "", false);
+    const trainee = instructor("Giulia", ["form-1"]);
+    return (
+      <GameTimeContext.Provider value={{
+        getNow: () => 24_000, getWallNow: () => 24_000, isPaused: true, speed: 1, updateIntervalMs: 1_000,
+      }}>
+        <TrainingControl
+          variant="compact"
+          personId={trainee.id}
+          displayName={trainee.displayName}
+          student={trainee}
+          state={{ ...initial, unlocks: { ...initial.unlocks, forms: true } }}
+          collaboratorsById={new Map()}
+          course={{ formId: "form-1", trainingPhase: "instructor", startedAt: 0, completesAt: 100_000, ...course }}
+          onStartTraining={vi.fn()}
+        />
+      </GameTimeContext.Provider>
+    );
+  }
+
+  it("shows the emblem and the same progress on the blade and counter", () => {
+    const { container } = render(courseView());
+    expect(screen.getByText("Corso Istruttori")).toBeVisible();
+    expect(screen.getByText("Forma 1")).toBeVisible();
+    expect(container.querySelector("img")).toHaveAttribute("src", "/form-assets/logos/form-1.png");
+    expect(container).toHaveTextContent("24%");
+    expect(screen.getByRole("progressbar", { name: "Formazione di Giulia" }))
+      .toHaveAttribute("aria-valuenow", "24");
+  });
+
+  it("shows the missing equipment instead of a misleading zero or moving bar", () => {
+    const { container } = render(courseView({ status: "waitingForEquipment" }));
+    expect(screen.getByText("In attesa di spade")).toBeVisible();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(container).not.toHaveTextContent("%");
+  });
+
+  it("does not reveal a locked Course X through its title or emblem", () => {
+    const { container } = render(courseView({ formId: "course-x", trainingPhase: "athlete" }));
+    expect(screen.getByText("Formazione precedente in corso")).toBeVisible();
+    expect(container.querySelector("img")).toBeNull();
+    expect(container).not.toHaveTextContent("Corso X");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "24");
+  });
+});
 
 describe("TrainingControl Instructor students", () => {
   it("shows the Instructor discount when a qualified colleague can teach the next Form", () => {

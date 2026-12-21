@@ -34,7 +34,6 @@ import {
   selectInstructorCapacity,
   selectInstructorTeachingCount,
 } from "../../game/selectors";
-import { getTrainingPhase } from "../../game/teacherTrainingFlow";
 import type {
   Collaborator,
   FormId,
@@ -45,10 +44,12 @@ import type {
 import { formatCurrency } from "../../shared/formatters";
 import {
   countQualifiedInstructors,
+  getInstructorTrainingProgress,
 } from "./instructorGroupPresentation";
 import { TrainingFormPreview } from "./PersonPresentation";
 import { getDefaultTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
+import { TrainingProgress } from "./TrainingProgress";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions } from "./trainingOptions";
 import { getQualifyingCourseCost, isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
 
@@ -103,17 +104,6 @@ function useInstructorTeachingEntries(state: GameState, instructorId: string) {
   );
 }
 
-function getTrainingProgress(
-  training: NonNullable<FormStudent["training"]>,
-  now: number,
-): number {
-  if (training.status === "waitingForEquipment") return 0;
-  const duration = training.completesAt - training.startedAt;
-  return duration <= 0
-    ? 100
-    : Math.min(100, Math.max(0, ((now - training.startedAt) / duration) * 100));
-}
-
 function getDisplayedTrainingCost(
   state: GameState,
   personId: string,
@@ -163,7 +153,7 @@ function InstructorTeachingSummary({
           ? undefined
           : getFormDefinition(entry.training.formId);
         const waitingForEquipment = entry.training.status === "waitingForEquipment";
-        const progress = getTrainingProgress(entry.training, now);
+        const progress = getInstructorTrainingProgress(entry.training, now);
         return (
           <div className="instructor-student" key={entry.id}>
             <span className="instructor-student-copy">
@@ -260,7 +250,7 @@ export function InstructorCompactActivity({
     <div className="instructor-compact-activity-list" aria-label="Allievi seguiti">
       {teaching.map((entry) => {
         const waitingForEquipment = entry.training.status === "waitingForEquipment";
-        const progress = getTrainingProgress(entry.training, now);
+        const progress = getInstructorTrainingProgress(entry.training, now);
         return (
           <span className="instructor-compact-activity" key={entry.id}>
             <span className="collaborator-activity-title">
@@ -640,10 +630,6 @@ export function TrainingControl({
     stateOverride,
   );
   const [selectedFormId, setSelectedFormId] = useState<FormId | "">("");
-  const now = useGameTime(
-    Boolean(shownTraining),
-    GAME_CONFIG.progressUpdateIntervalMs,
-  );
   const trainingYear = getFormTrainingYear(state.school.currentMonth);
   const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
@@ -668,65 +654,16 @@ export function TrainingControl({
 
   // Before the Forme open (10 members) nothing is shown: no lock, no spoiler (08/10/2026).
   if (!state.unlocks.forms) return null;
-  if (shownTraining?.formId === "course-x" && !courseXUnlocked) {
-    const progress = getTrainingProgress(shownTraining, now);
-    const waitingForEquipment = shownTraining.status === "waitingForEquipment";
-    return (
-      <div className={`training-progress${variantClass}`}>
-        <span>Formazione precedente in corso</span>
-        <strong>{waitingForEquipment ? "In attesa di spade" : `${Math.round(progress)}%`}</strong>
-        <ProgressBar
-          className="training-progress-bar"
-          label={`Formazione di ${displayName}`}
-          value={progress}
-          durationMs={shownTraining.completesAt - shownTraining.startedAt}
-        />
-      </div>
-    );
-  }
   if (shownTraining) {
-    const definition = isAgonistCourse(shownTraining.formId)
-      ? undefined
-      : getFormDefinition(shownTraining.formId);
-    const instructor = shownTraining.instructorId
-      ? collaboratorsById.get(shownTraining.instructorId)
-      : undefined;
-    const technician = shownTraining.technicianId
-      ? collaboratorsById.get(shownTraining.technicianId)
-      : undefined;
-    const trainingPhase = getTrainingPhase(shownTraining);
-    const courseTitle = shownTraining.refresher
-      ? `Corso di aggiornamento · ${definition?.longName ?? "Forma"}`
-      : trainingPhase === "instructor"
-      ? `Corso Istruttori · ${definition?.longName ?? "Forma"}`
-      : trainingPhase === "technician"
-        ? `Corso Tecnico SIS · ${definition?.longName ?? "Forma"}`
-        : getTrainingCourseTitle(
-            shownTraining.formId,
-            isAgonistCourseUnlocked(state.upgrades),
-            shownTraining.agonistCourseGrantsStats,
-          );
-    const progress = getTrainingProgress(shownTraining, now);
-    const waitingForEquipment = shownTraining.status === "waitingForEquipment";
     return (
-      <div className={`training-progress${variantClass}`}>
-        <span>
-          {courseTitle}
-          {definition?.branch ? ` — ${definition.branch}` : ""}
-          {instructor ? ` · con ${instructor.displayName}` : ""}
-          {technician ? ` · con il Tecnico ${technician.displayName}` : ""}
-          {shownTraining.trainingTrack === "combined-instructor" && trainingPhase === "athlete"
-            ? " · attestato incluso"
-            : ""}
-        </span>
-        <strong>{waitingForEquipment ? "In attesa di spade" : `${Math.round(progress)}%`}</strong>
-        <ProgressBar
-          className="training-progress-bar"
-          label={`Formazione di ${displayName}`}
-          value={progress}
-          durationMs={shownTraining.completesAt - shownTraining.startedAt}
-        />
-      </div>
+      <TrainingProgress
+        training={shownTraining}
+        displayName={displayName}
+        collaboratorsById={collaboratorsById}
+        courseXUnlocked={courseXUnlocked}
+        agonistCourseUnlocked={isAgonistCourseUnlocked(state.upgrades)}
+        variantClass={variantClass}
+      />
     );
   }
   const summerBreak = isSummerBreak(state.school.currentMonth);

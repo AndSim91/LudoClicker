@@ -294,7 +294,7 @@
 :root[data-theme="dark"] .short-goal-progress,
 :root[data-theme="dark"] .trial-progress,
 :root[data-theme="dark"] .mastery-track,
-:root[data-theme="dark"] .training-progress > div {
+:root[data-theme="dark"] .training-progress-bar {
   background: #29445c;
 }
 

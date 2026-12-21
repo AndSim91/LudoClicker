@@ -371,6 +371,11 @@
   margin-top: 4px;
 }
 
+.instructor-compact-training:has(> .training-progress) {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .training-control.training-compact {
   grid-template-columns: 1fr;
   align-items: stretch;
@@ -406,14 +411,11 @@
   font-size: 12px;
 }
 
-.training-progress.training-compact,
 .training-locked.training-compact {
   gap: 3px;
 }
 
-.training-progress.training-compact > span,
 .training-locked.training-compact > span,
-.training-progress.training-compact > strong,
 .training-locked.training-compact > strong {
   font-size: 12px;
   line-height: 1.3;
