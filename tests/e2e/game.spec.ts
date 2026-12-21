@@ -785,6 +785,8 @@ test("fonda una nuova scuola dal Network delle Onde dopo il titolo nazionale", a
   await page.getByRole("button", { name: "Network", exact: true }).click();
   await expect(page.getByText(/Onde di Levante · v/)).toBeVisible();
   await page.getByRole("button", { name: /Scuola 1, .*sede madre/ }).click();
-  await expect(page.getByText(new RegExp(`N° 1 · ${state.school.name} · ${state.school.city}`))).toBeVisible();
+  const school = page.getByRole("region", { name: "Mappa del Network" });
+  await expect(school.getByText(state.school.name, { exact: true })).toBeVisible();
+  await expect(school.getByText(`${state.school.city} · Sede madre`, { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Prepara la nuova scuola" })).toBeDisabled();
 });

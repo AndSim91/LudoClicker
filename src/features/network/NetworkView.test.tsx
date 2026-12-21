@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { createFinaleGame } from "../../game/testing/finale";
@@ -8,7 +8,11 @@ import { NetworkView } from "./NetworkView";
 afterEach(() => cleanup());
 
 function openDetails() {
-  fireEvent.click(screen.getByRole("button", { name: /Cosa conservi/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Reputazione da spendere/ }));
+}
+
+function career() {
+  return within(screen.getByRole("region", { name: "Progressi di carriera" }));
 }
 
 const ready = (): GameState => {
@@ -27,18 +31,19 @@ it("tracks stars and secrets and only reveals the last opponent when ready", () 
   const view = (current: GameState) =>
     <NetworkView state={current} onFoundSchool={vi.fn()} onOpenCthulhu={onOpenCthulhu} />;
   const { rerender } = render(view(state));
-  expect(screen.queryByText("1/25")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Costellazione" }));
-  expect(screen.getByText("1/25")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Progressi di carriera" })).toBeNull();
+  expect(screen.getByRole("button", { name: /Costellazione 1\/25/ })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Costellazione/ }));
+  expect(career().getByText("1/25")).toBeVisible();
   expect(screen.getByText(/Coordinamento multi-sede e Il tempo è denaro/)).toBeVisible();
   expect(screen.getByText(/Lucca Comics & Games/)).toBeVisible();
   expect(screen.queryByText(/Cthulhu/)).toBeNull();
   rerender(view({ ...state, network: { ...state.network, schoolCount: 8 } }));
   expect(screen.getByText(/Gran Consiglio/)).toBeVisible();
-  expect(screen.getByText("21/25")).toBeVisible();
+  expect(career().getByText("21/25")).toBeVisible();
   rerender(view(createFinaleGame()));
-  expect(screen.getByText(/25\/25/)).toBeVisible();
-  expect(screen.getByText(/24\/24/)).toBeVisible();
+  expect(career().getByText(/25\/25/)).toBeVisible();
+  expect(career().getByText(/24\/24/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Sfida Cthulhu nei Tornei/ }));
   expect(onOpenCthulhu).toHaveBeenCalledOnce();
 });
@@ -48,7 +53,7 @@ it("separates saved points from new ones and only includes the national bonus af
   const state = { ...base, school: { ...base.school, fame: 960 } };
   const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
   openDetails();
-  expect(screen.getByText("Punti non spesi").nextElementSibling).toHaveTextContent(/^0$/);
+  expect(screen.getByText("Reputazione non spesa").nextElementSibling).toHaveTextContent(/^0$/);
   expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+6$/);
   expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^6$/);
   expect(screen.getByText(/vinci il Nazionale in Arena o Stile/).closest("li")).toHaveTextContent("+3 possibili");
@@ -59,7 +64,7 @@ it("separates saved points from new ones and only includes the national bonus af
     tournaments: { ...state.tournaments, nationalTitlesCurrentSchool: 2 },
   };
   rerender(<NetworkView state={won} onFoundSchool={vi.fn()} />);
-  expect(screen.getByText("Punti non spesi").nextElementSibling).toHaveTextContent(/^4$/);
+  expect(screen.getByText("Reputazione non spesa").nextElementSibling).toHaveTextContent(/^4$/);
   expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+9$/);
   expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^13$/);
   expect(screen.getByText(/Bonus incluso/).closest("li")).toHaveTextContent(/\+3$/);
@@ -135,12 +140,14 @@ it("draws the schools left on the map and collapses the older ones", () => {
   render(<NetworkView state={{ ...initial, network: { ...initial.network, schools, schoolCount: 12, monthlyRent: 1_450 } }} onFoundSchool={vi.fn()} />);
 
   expect(screen.getByText("13 sedi")).toBeInTheDocument();
-  expect(screen.getByText("altre 10")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Archivio, 10 sedi" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Lame del Faro/ }));
-  expect(screen.getByText("N° 12 · Lame del Faro · Trieste · Fama non registrata")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Scuola 12, Lame del Faro/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("Fama non registrata")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Scuola 1, Ordine delle Onde/ }));
-  openDetails();
-  expect(screen.getByText(/N° 1 · Ordine delle Onde · Genova · Fama alla partenza 900 · Sede madre/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Potenziamenti" }));
+  expect(screen.getByText("Genova · Sede madre")).toBeVisible();
+  expect(screen.getByText("Fama alla partenza 900")).toBeVisible();
   expect(screen.getByText(/^1\.?450,00 €\/mese$/)).toBeInTheDocument();
 });
 
@@ -162,19 +169,21 @@ it("compares the real rewards at 735 Fama and applies the council to new points 
   const base = ready();
   const state = { ...base, school: { ...base.school, fame: 735 } };
   const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
-  expect(screen.getByText("5 punti Reputazione")).toBeVisible();
-  expect(screen.getByText("2 per l’Accademico + 3 per la Fama")).toBeVisible();
-  expect(screen.getByText("735 / 960")).toBeVisible();
-  expect(screen.getByText(/225 di Fama per 1 punto extra/)).toBeVisible();
+  expect(screen.getByRole("button", { name: /Reputazione da spendere 5 punti/ })).toBeVisible();
+  expect(screen.getByText("Titolo accademico").nextElementSibling).toHaveTextContent("+2");
+  expect(screen.getByText("Fama della scuola (735)").nextElementSibling).toHaveTextContent("+3");
+  expect(screen.getByText("Fama · 735 / 960")).toBeVisible();
+  expect(screen.getByText(/225 di Fama per il prossimo punto/)).toBeVisible();
   const bonuses = {
     ...state,
     network: { ...state.network, reputation: 4 },
     upgrades: { ...state.upgrades, "recommendation-letters": 1, "grand-council": 1 },
   };
   rerender(<NetworkView state={bonuses} onFoundSchool={vi.fn()} />);
-  expect(screen.getByText("16 punti Reputazione")).toBeVisible();
-  expect(screen.getByText(/225 di Fama per 2 punti extra/)).toBeVisible();
-  expect(screen.getByText(/Nazionale per altri 6 punti/)).toBeVisible();
+  expect(screen.getByRole("button", { name: /Reputazione da spendere 16 punti/ })).toBeVisible();
+  expect(screen.getByText(/Gran Consiglio/).nextElementSibling).toHaveTextContent("+6");
+  expect(screen.getByText(/225 di Fama per i prossimi 2 punti/)).toBeVisible();
+  expect(screen.getByText("Vinci il Nazionale")).toHaveTextContent("+6 punti");
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
   expect(screen.getByText("16 punti da spendere su 16")).toBeVisible();
 });
@@ -195,12 +204,12 @@ it("keeps all ten schools selectable, pauses the wave and returns to the current
   expect(screen.getByText(/Fama alla partenza 500/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Torna a Venezia" }));
   expect(screen.getByRole("button", { name: /Scuola 10,/ })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(screen.getByRole("button", { name: "Costellazione" }));
-  expect(screen.getByText("23/25")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Costellazione/ }));
+  expect(career().getByText("23/25")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Scuola 6,/ }));
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
   expect(screen.getByRole("button", { name: /Scuola 10,/ })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: "Costellazione" })).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByRole("button", { name: /Costellazione/ })).toHaveAttribute("aria-expanded", "false");
   expect(screen.getByRole("button", { name: "Riprendi l’onda" })).toBeVisible();
 });
 
@@ -212,9 +221,12 @@ it("keeps the light timeline and the modal foundation flow in Outlook", () => {
 });
 
 it("exposes the detailed panels when the tutorial points to them", () => {
-  render(<NetworkView state={ready()} onFoundSchool={vi.fn()} tutorialDetails />);
+  const state = ready();
+  const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} tutorialPanel="upgrades" />);
   expect(screen.getByRole("region", { name: /Potenziamenti/ })).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Resta per sempre" })).toBeVisible();
+  rerender(<NetworkView state={state} onFoundSchool={vi.fn()} tutorialPanel="keeps" />);
+  expect(screen.getByRole("heading", { name: "Conservi" })).toBeVisible();
+  expect(screen.queryByRole("region", { name: /Potenziamenti/ })).toBeNull();
 });
 
 it("keeps the draft on a theme change and never confirms by typing in the inline form", () => {
@@ -238,11 +250,48 @@ it("keeps a long map navigable without motion and shows the unlocked final chall
     render(<NetworkView state={createFinaleGame(20)} onFoundSchool={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Sfida Cthulhu/ })).toBeVisible();
     expect(screen.queryByRole("button", { name: /pausa l’onda/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "« Sede madre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sedi precedenti" }));
     expect(screen.getByRole("button", { name: /Scuola 1,/ })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: /^Torna a/ }));
     expect(screen.getByRole("button", { name: /Scuola 21,/ })).toHaveAttribute("aria-pressed", "true");
   } finally {
     document.documentElement.classList.remove("reduce-motion");
   }
+});
+
+it("paginates 52 schools from the active school to the mother school and back", () => {
+  const state = createFinaleGame(51);
+  state.network.schools.splice(1, 1);
+  state.school.city = "Cagliari";
+  render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
+  const prev = screen.getByRole("button", { name: "Sedi precedenti" });
+  const next = screen.getByRole("button", { name: "Sedi successive" });
+  expect(screen.getByText("52 sedi")).toBeVisible();
+  expect(screen.getByText("5 / 5")).toBeVisible();
+  expect(next).toBeDisabled();
+  const visited = new Set<number>();
+  for (let page = 5; page > 0; page--) {
+    const markers = screen.getAllByRole("button", { name: /^Scuola \d+,/ });
+    expect(markers.length).toBeLessThanOrEqual(11);
+    for (const marker of markers) visited.add(Number(marker.getAttribute("aria-label")!.split(/[, ]/)[1]));
+    if (page > 1) fireEvent.click(prev);
+  }
+  expect(visited.size).toBe(51);
+  expect(visited.has(2)).toBe(false);
+  expect(prev).toBeDisabled();
+  expect(screen.getByRole("button", { name: /Scuola 1, .*sede madre/ })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Archivio, 1 sede" }));
+  expect(screen.getByText("1 sede storica")).toBeVisible();
+  fireEvent.click(next);
+  expect(screen.getByText("2 / 5")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Torna a Cagliari" }));
+  expect(screen.getByRole("button", { name: /Scuola 52,/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("keeps the active school and the next marker together when the first page fills up", () => {
+  render(<NetworkView state={createFinaleGame(10)} onFoundSchool={vi.fn()} />);
+  expect(screen.getByRole("button", { name: /Scuola 11,/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("Prossima")).toBeVisible();
+  expect(screen.getByText("2 / 2")).toBeVisible();
+  expect(screen.getAllByRole("button", { name: /^Scuola \d+,/ })).toHaveLength(4);
 });

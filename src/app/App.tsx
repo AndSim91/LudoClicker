@@ -982,7 +982,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           ) : activeView === "network" ? (
             <StableNetworkView
               darkMode={darkMode}
-              tutorialDetails={tutorialTargets?.includes("network-upgrades") || tutorialTargets?.includes("network-keeps")}
+              tutorialPanel={tutorialTargets?.includes("network-upgrades") ? "upgrades"
+                : tutorialTargets?.includes("network-keeps") ? "keeps" : undefined}
               onFoundSchool={foundSchool}
               onFoundationOpenChange={setFoundationPaused}
               onOpenCthulhu={openCthulhu}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Flag } from "lucide-react";
 import { GAME_CONFIG } from "../../game/config";
 import {
   REPUTATION_UPGRADES,
@@ -80,7 +81,8 @@ export function FoundationDialog({
         }}
       >
         <header>
-          <h2 id="foundation-title">{inline ? "Prepara la nuova scuola" : "Fonda una nuova scuola"}</h2>
+          <h2 id="foundation-title">{inline ? <><Flag size={17} aria-hidden />Prepara la nuova scuola</> : "Fonda una nuova scuola"}</h2>
+          {inline && <button type="button" className="network-link" onClick={onCancel}>Annulla</button>}
           <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola parte con Fama zero. Conservi la Reputazione e i suoi potenziamenti.</p>
         </header>
 
@@ -96,7 +98,9 @@ export function FoundationDialog({
           <small id="foundation-city-help">Puoi tenere la città attuale oppure sceglierne un’altra.</small>
 
           <p className="foundation-budget" aria-live="polite">
-            <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>
+            {inline
+              ? <strong>Distribuisci la Reputazione</strong>
+              : <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>}
             <b className={left < 0 ? "is-over" : undefined}>{points(left)} da spendere su {formatStat(available)}</b>
           </p>
           {REPUTATION_UPGRADE_IDS.map((id) => {
@@ -104,21 +108,19 @@ export function FoundationDialog({
             const extra = added[id] ?? 0;
             return (
               <div key={id} className="foundation-row">
-                <LevelRing base={level} extra={extra} />
                 <span>{REPUTATION_UPGRADES[id].label}<small>{REPUTATION_UPGRADES[id].description} · <Change from={formatReputationEffect(id, level)} to={formatReputationEffect(id, level + extra)} changed={extra > 0} /></small></span>
                 <Stepper label={REPUTATION_UPGRADES[id].label} base={level} added={extra} onDown={() => change(id, -1)} onUp={() => change(id, 1)} canUp={canAdd(id)} />
               </div>
             );
           })}
           <div className="foundation-row">
-            <LevelRing base={0} extra={spending.rent} infinite />
             <span>Rendita del Network<small>Si consuma: ogni punto blocca {formatCurrency(Math.round(preview.rentPerPoint))}/mese da {state.school.name} · <Change from={formatCurrency(rentNow)} to={formatCurrency(rentNow + rentAdded)} unit="/mese" changed={spending.rent > 0} /></small></span>
             <Stepper label="Rendita del Network" base={0} added={spending.rent} onDown={() => change("rent", -1)} onUp={() => change("rent", 1)} canUp={canAdd()} />
           </div>
         </div>
 
         <footer>
-          <button type="button" className="secondary" onClick={onCancel}>Annulla</button>
+          {!inline && <button type="button" className="secondary" onClick={onCancel}>Annulla</button>}
           <span id="foundation-hint" role="status">{ready ? foundationHint(name, city, validSpending) : "Non puoi ancora fondare una scuola."}</span>
           <button type={inline ? "button" : "submit"} className="danger" disabled={!valid} aria-describedby="foundation-hint"
             onClick={inline ? () => onConfirm({ name, city }, spending) : undefined}>
@@ -134,31 +136,6 @@ export function FoundationDialog({
 function Change({ from, to, changed, unit = "" }: { from: string; to: string; changed: boolean; unit?: string }) {
   if (!changed) return <>{from}{unit}</>;
   return <><span className="foundation-was">{from}</span> → <b className="foundation-now">{to}{unit}</b></>;
-}
-
-const RING_R = 17;
-const RING_L = 2 * Math.PI * RING_R;
-
-/** The Network page dial: wave arc for the levels already active, gold for the ones added now; ∞ for the rent. */
-function LevelRing({ base, extra, infinite = false }: { base: number; extra: number; infinite?: boolean }) {
-  const max = GAME_CONFIG.reputationUpgradeMaxLevel;
-  const baseLen = (RING_L * base) / max;
-  return (
-    <svg className="foundation-ring" viewBox="0 0 44 44" aria-hidden="true">
-      {infinite ? (
-        <circle className={extra > 0 ? "is-added" : "is-base"} cx="22" cy="22" r={RING_R} />
-      ) : (
-        <>
-          <circle className="track" cx="22" cy="22" r={RING_R} />
-          <circle className="is-base" cx="22" cy="22" r={RING_R} strokeDasharray={`${baseLen} ${RING_L}`} />
-          <circle className="is-added" cx="22" cy="22" r={RING_R} strokeDasharray={`0 ${baseLen} ${(RING_L * extra) / max} ${RING_L}`} />
-        </>
-      )}
-      <text x="22" y={infinite ? 29 : 26.5} textAnchor="middle" className={`${infinite ? "is-infinite " : ""}${extra > 0 ? "is-added" : ""}`}>
-        {infinite ? "∞" : formatStat(base + extra)}
-      </text>
-    </svg>
-  );
 }
 
 /** The level already spent in white, the points added now as a gold "+n" beside it. */

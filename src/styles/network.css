@@ -316,36 +316,6 @@
   text-align: center;
 }
 
-:root[data-theme="dark"] .network-dial {
-  background: var(--blue-050);
-}
-
-.network-dial svg {
-  width: 54px;
-  height: 54px;
-}
-
-.network-dial circle {
-  fill: none;
-  stroke-width: 5;
-}
-
-.network-dial .track {
-  stroke: var(--line);
-}
-
-.network-dial .value {
-  stroke: var(--network-rep);
-  stroke-linecap: round;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-
-.network-dial text {
-  fill: var(--ink);
-  font: 600 13px var(--font-display, "Segoe UI", system-ui, sans-serif);
-}
-
 .network-dial span {
   font-size: 12px;
   font-weight: 600;
@@ -355,10 +325,6 @@
 .network-dial small {
   color: var(--network-rep);
   font-size: 11.5px;
-}
-
-:root[data-theme="dark"] .network-dial small {
-  color: var(--onde-gold-bright);
 }
 
 .network-rent {
@@ -520,7 +486,7 @@
 
 .foundation-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 6px 0;
@@ -579,45 +545,6 @@
 
 .foundation-was {
   color: var(--ink-soft);
-}
-
-/* Concept E (13/10): the Network page dial beside each row. */
-.foundation-ring {
-  width: 44px;
-  height: 44px;
-}
-
-.foundation-ring circle {
-  fill: none;
-  stroke-width: 4;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-
-.foundation-ring .track {
-  stroke: var(--line);
-}
-
-.foundation-ring .is-base {
-  stroke: var(--accent-ink);
-}
-
-.foundation-ring .is-added {
-  stroke: var(--network-rep);
-}
-
-.foundation-ring text {
-  fill: var(--ink);
-  font: 700 13px var(--font-body, "Segoe UI", system-ui, sans-serif);
-}
-
-.foundation-ring text.is-added {
-  fill: var(--network-rep);
-}
-
-.foundation-ring text.is-infinite {
-  font-size: 21px;
-  font-weight: 500;
 }
 
 .foundation-dialog > footer {
@@ -686,20 +613,5 @@
   .foundation-dialog > footer span {
     grid-column: 1 / -1;
     grid-row: 1;
-  }
-}
-
-@media (max-width: 440px) {
-  .foundation-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .foundation-row > span:not(.foundation-stepper) {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .foundation-stepper {
-    grid-column: 2;
   }
 }

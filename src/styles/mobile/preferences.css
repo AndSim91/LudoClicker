@@ -41,14 +41,6 @@
 .settings-view .settings-columns .settings-column { display: flex; flex-direction: column; }
 .settings-view .settings-column .settings-update-section { order: -1; }
 
-.network-view .network-map .tide-row { height: 140px; }
-.network-view .tide-row .tide-orb { width: min(34px,76cqw); }
-.network-view .network-map .tide-heading { min-height: 40px; padding-inline: 8px; }
-.network-view .network-map .tide-detail { padding: 6px 10px; }
-.network-view .network-decision { padding: 10px 12px; gap: 10px; }
-.network-view .network-decision .network-options { gap: 8px; }
-.network-view .network-decision .network-actions button { min-height: 46px; }
-.network-view .foundation-dialog .foundation-body { padding: 8px 12px; gap: 10px; }
 .network-view .foundation-row { gap: 8px; padding-block: 8px; }
 .network-view .foundation-names { gap: 8px; }
 .network-view .foundation-row .foundation-stepper { gap: 4px; }

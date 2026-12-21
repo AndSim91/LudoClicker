@@ -1,57 +1,39 @@
-/* La marea vive nella mappa. Le etichette restano ferme anche quando l'acqua si muove. */
+/* Il movimento segue i punti della curva, lasciando ferme le etichette. */
 .network-tide {
   container: tide / inline-size;
-  background: #031e35;
-  border-color: #22788e;
-  color: var(--onde-foam);
-  font: 400 15px/1.26 var(--network-text);
-  font-variant-numeric: tabular-nums;
+  background: var(--onde-groove);
+  color: var(--ink);
+  font-size: 12px;
 }
 
-.tide-heading, .tide-heading strong, .tide-detail {
+.tide-heading, .tide-pages, .tide-detail, .tide-detail > div, .tide-detail > span {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .tide-heading {
-  padding: 0 16px;
-  min-height: 40px;
-  background: linear-gradient(97deg, #06364d, #075163);
+  padding: 0 14px;
+  min-height: 37px;
+  background: #0b3c58;
+  border-bottom: 1px solid var(--line);
 }
-
-.tide-heading strong {
-  gap: 7px;
-  font-size: clamp(16px, 2cqw, 21px);
-  white-space: nowrap;
+.network-onde .tide-heading h2 { font-size: 14px; white-space: nowrap; }
+.network-onde .tide-heading h2 svg, .tide-detail svg, .tide-detail > span { color: var(--accent-ink); }
+.tide-heading > span { margin-right: auto; padding-left: 12px; border-left: 1px solid var(--line-strong); color: var(--ink-muted); }
+.tide-heading .network-link { min-width: 28px; padding-inline: 4px; }
+.tide-pages { gap: 3px; white-space: nowrap; }
+.tide-sea {
+  background: radial-gradient(ellipse at 82% -24%, #116573a3, transparent 68%),
+    linear-gradient(#07344c, #04263f 70%, #052239);
 }
-
-.tide-heading strong svg, .tide-detail strong { color: var(--tide-ice); }
-.tide-heading > span {
-  padding-left: 12px;
-  border-left: 1px solid #517e91;
-  color: #d3e6ee;
-  font-size: clamp(13px, 1.65cqw, 17px);
-}
-
-.tide-heading .network-link {
-  margin-left: auto;
-  font-size: 15px;
-  min-height: 40px;
-}
-
 .tide-row {
   position: relative;
   isolation: isolate;
   display: grid;
-  height: clamp(193px, min(22cqw, 29dvh), 270px);
-  background: radial-gradient(ellipse at 86% 0%, #085568, transparent 63%),
-    linear-gradient(#06364d, #03283c 53%, #021b2c);
+  height: clamp(144px, 16.5cqw, 184px);
   overflow: hidden;
 }
-
-.tide-row + .tide-row { border-top: 1px solid #23536a; }
-
+.tide-row + .tide-row { border-top: 1px solid var(--line); }
 .tide-water {
   position: absolute;
   inset: 0;
@@ -60,36 +42,31 @@
   overflow: visible;
   pointer-events: none;
 }
-
 .tide-marker {
-  container: mark / inline-size;
   position: relative;
   min-width: 0;
   margin: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 0;
   background: none;
-  color: inherit;
+  color: var(--ink-muted);
   font: inherit;
   text-align: center;
 }
-
 button.tide-marker { cursor: pointer; }
-button.tide-marker:focus-visible { outline: 2px solid #fff3bd; outline-offset: -3px; }
+button.tide-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+button.tide-marker:hover { background: linear-gradient(#74e1d806, #74e1d811); }
 button.tide-marker:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-
 .tide-marker::before {
   content: "";
   position: absolute;
   top: var(--tide-y);
-  bottom: 28%;
+  bottom: 30%;
   left: 50%;
-  border-left: 1px solid #8ccfdb40;
+  border-left: 1px solid #96d9d13d;
 }
-
 .tide-marker.is-next::before { display: none; }
-.tide-marker[aria-pressed="true"]::before { border-color: #97e7eb8a; }
 .tide-orb {
   position: absolute;
   top: var(--tide-y);
@@ -97,116 +74,104 @@ button.tide-marker:hover strong { text-decoration: underline; text-underline-off
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: min(var(--diameter), 76cqw);
+  width: min(35px, 66%);
   aspect-ratio: 1;
-  background: linear-gradient(#153c4f, #042138 55%, #09273c);
-  border: 2px solid #ffcc78;
+  background: #05263d;
+  border: 1.5px solid var(--onde-gold-bright);
   border-radius: 50%;
-  color: #ffda8b;
-  box-shadow: inset 0 0 0 2px #062538, inset 0 0 0 3px #ffc16b33,
-    0 0 calc(var(--diameter) * .63) #ffb84c80;
-  font: 600 clamp(13px, 24cqw, 17px)/1 var(--font-display);
+  color: #ffcf80;
+  box-shadow: 0 0 10px #ffc5634a, inset 0 0 0 3px #ffd4880e;
+  font: 600 14px/1 var(--font-display);
 }
-
-.tide-marker[aria-pressed="true"] .tide-orb {
-  background: linear-gradient(#ffe8af, #f0a74a);
-  color: #052538;
-  box-shadow: 0 0 0 3px #ffcf7e9c, 0 0 24px #f8ab45b0;
+.is-next .tide-orb, .is-older .tide-orb {
+  width: 23px;
+  color: var(--ink-soft);
+  border: 1px dashed currentColor;
+  background: var(--onde-groove);
+  box-shadow: none;
+  font-size: 12px;
 }
-
+.tide-marker[aria-pressed="true"] .tide-orb { background: var(--onde-gold-bright); color: #031e32; }
 .tide-marker.is-current .tide-orb {
-  color: #052538;
-  background: linear-gradient(#bbfff9, #72eae1 47%, #45bfc4);
-  border-color: #a7fff5;
-  box-shadow: 0 0 6px #87fcf6, 0 0 28px #66fceeab, 0 0 42px #47fff38a;
+  color: #031e32;
+  background: #75e1df;
+  border-color: #96f4e8;
+  box-shadow: 0 0 14px #6ce3db9c;
 }
-
 .is-current .tide-orb::after {
   content: "";
   position: absolute;
-  inset: -8px;
-  border: 1.5px solid var(--tide-ice);
+  inset: -5px;
+  border: 1px solid #78ebe394;
   border-radius: 50%;
-  animation: tide-pulse 2.7s ease-in-out infinite;
+  animation: tide-pulse 3.2s ease-in-out infinite;
 }
-
-.is-next .tide-orb, .is-older .tide-orb {
-  color: #b4e6ed;
-  border: 1.5px dashed #9edada;
-  background: #062b43;
-  box-shadow: none;
-}
-
 .tide-label {
   display: grid;
-  gap: 3px;
-  position: absolute;
-  top: 75%;
-  inset-inline: 2px;
   grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  position: absolute;
+  inset: 73% 1px auto;
+  line-height: 1.15;
 }
-
 .tide-label strong, .tide-label small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 600 clamp(12px, 23cqw, 18px)/1.1 var(--font-display);
+  font-size: 11.5px;
+  color: var(--ink-soft);
 }
-
-.tide-label small, .is-next .tide-label strong {
-  font-size: clamp(12px, 18cqw, 14px);
-  color: #c6e1e4;
-}
-
+.tide-label strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.is-next .tide-label strong { color: var(--ink-soft); font-size: 12px; font-weight: 400; }
 .tide-marker[aria-pressed="true"] strong { color: var(--onde-gold-bright); }
-.tide-marker.is-current :is(strong, small) { color: var(--tide-ice); }
+.tide-marker.is-current :is(strong, small) { color: var(--accent-ink); }
 
 .tide-detail {
   justify-content: space-between;
-  padding: 0 18px;
-  min-height: 44px;
+  padding: 4px 14px;
+  min-height: 37px;
   flex-wrap: wrap;
-  gap: 0 14px;
-  background: #03243a;
-  border-top: 1px solid #216079;
-  font-size: clamp(14px, 1.75cqw, 18px);
-  overflow-wrap: anywhere;
+  gap: 6px 12px;
+  border-top: 1px solid var(--line);
 }
-.tide-detail > span { min-width: 0; padding-block: 9px; }
-.tide-detail > span:first-child { color: #e1f3f5; }
+.tide-detail > div { gap: 4px 9px; flex-wrap: wrap; min-width: 0; }
+.tide-detail > div strong { font-size: 13px; }
+.tide-detail > div span { color: var(--ink-muted); padding-left: 9px; border-left: 1px solid var(--line-strong); }
+.tide-detail > span { gap: 6px; }
 .tide-detail .network-link { min-width: 0; }
 
-.tide-water, .tide-orb { animation: tide-breathe 7.5s ease-in-out infinite; }
-.tide-spark {
-  filter: drop-shadow(0 0 4px #ffcf68) drop-shadow(0 0 8px #fdec87);
-  animation: tide-travel 9s linear infinite;
-}
-.tide-reflection { animation: tide-reflection 3.2s ease-in-out infinite alternate; }
+.tide-water, .tide-orb { animation: tide-breathe 6s ease-in-out infinite; }
+.tide-spark { animation: tide-travel 8s linear infinite; }
+.tide-reflection { animation: tide-reflection 3s ease-in-out infinite alternate; }
 .tide-reflection:nth-child(odd) { animation-delay: -1.6s; }
-.tide-lines { animation: tide-lines 5.2s ease-in-out infinite alternate; }
-
-@keyframes tide-breathe { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
-@keyframes tide-pulse { 0%, 100% { opacity: .35; scale: .93; } 50% { opacity: .9; scale: 1.07; } }
+@keyframes tide-breathe { 0%, 100% { transform: translateY(-1.5px); } 50% { transform: translateY(2.5px); } }
+@keyframes tide-pulse { 0%, 100% { opacity: .45; scale: .98; } 50% { opacity: 1; scale: 1.11; } }
 @keyframes tide-travel { to { stroke-dashoffset: -1000; } }
-@keyframes tide-reflection { from { opacity: .32; translate: -2px 0; } to { opacity: .97; translate: 2px 0; } }
-@keyframes tide-lines { to { translate: 0 3px; opacity: .7; } }
-
+@keyframes tide-reflection { from { opacity: .45; } to { opacity: .94; translate: 2px 0; } }
 .tide-row.is-paused *, .tide-row.is-paused .tide-orb::after { animation-play-state: paused; }
 
-@container mark (max-width: 65px) {
-  .tide-label small span { display: none; }
+@container tide (max-width: 710px) {
+  .tide-label strong { font-size: 12px; }
+  .tide-label small { font-size: 11px; }
+  .tide-heading, .tide-detail { padding-inline: 10px; gap: 8px; }
+  .tide-heading > span { padding-left: 8px; font-size: 11.5px; }
 }
-@container tide (max-width: 690px) {
-  .tide-heading, .tide-detail { padding-inline: 11px; }
-  .tide-detail { padding-block: 7px; gap: 3px 12px; }
-  .tide-detail > span { padding: 0; }
+@container tide (max-width: 620px) {
+  .tide-row { height: 136px; }
+  .tide-detail > div { gap: 4px 6px; }
+  .tide-detail > div span { padding-left: 6px; }
 }
-@container tide (max-width: 595px) {
-  .tide-row { height: 187px; }
-  .tide-label small span { display: none; }
-  .tide-heading { min-height: 48px; gap: 8px; }
-  .tide-heading > span { padding-left: 8px; text-wrap: balance; }
-  .tide-heading .network-link { min-width: 42px; min-height: 44px; }
-  .tide-heading .network-link span { display: none; }
-  .tide-detail .network-link { font-size: 15px; }
+@container tide (max-width: 525px) {
+  .tide-heading { min-height: 43px; gap: 3px 7px; flex-wrap: wrap; }
+  .network-onde .tide-heading h2 { font-size: 13px; gap: 5px; }
+  .tide-heading > span { flex: 1; line-height: 1.2; }
+  .tide-heading:has(.tide-pages) > span, .tide-heading .network-link span { display: none; }
+  .tide-pages { margin-left: auto; gap: 0; }
+  .tide-label strong { font-size: 11.5px; }
+  .is-next .tide-label strong { font-size: 11px; }
+  .tide-orb { font-size: 13px; }
+  .tide-detail { padding-block: 7px; gap: 4px; }
+}
+@media (pointer: coarse) {
+  .tide-heading .network-link { min-width: 44px; }
 }

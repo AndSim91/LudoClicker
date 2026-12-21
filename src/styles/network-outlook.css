@@ -205,10 +205,6 @@
   padding-top: 0;
 }
 
-:root[data-theme="light"] .network-dial svg {
-  display: none;
-}
-
 :root[data-theme="light"] .network-dial > span {
   grid-area: name;
   font-size: 12px;
@@ -269,6 +265,16 @@
   white-space: nowrap;
 }
 
+:root[data-theme="light"] .network-retained h2 svg {
+  display: none;
+}
+
+:root[data-theme="light"] .network-retained p {
+  margin: 5px 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
 :root[data-theme="light"] .network-keeps li {
   border-color: var(--line-strong);
   border-radius: 4px;
@@ -286,13 +292,4 @@
 :root[data-theme="light"] .foundation-stepper sup,
 :root[data-theme="light"] .foundation-now {
   color: var(--blue-700);
-}
-
-/* Outlook: no dial, the rows stay plain text (ponytail: own Outlook concept still to choose). */
-:root[data-theme="light"] .foundation-ring {
-  display: none;
-}
-
-:root[data-theme="light"] .foundation-row {
-  grid-template-columns: minmax(0, 1fr) auto;
 }
