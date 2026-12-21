@@ -316,6 +316,12 @@
   min-width: 0;
 }
 
+.ludodex-dossier-identity .athlete-full-portrait {
+  flex: none;
+  width: clamp(92px, 30vw, 144px);
+  height: auto;
+}
+
 .ludodex-dossier-identity small,
 .ludodex-dossier > small,
 .ludowiki-article > header small {
@@ -328,6 +334,7 @@
 
 .ludodex-dossier h2 {
   margin: 5px 0 9px;
+  overflow-wrap: anywhere;
   font-size: 24px;
   font-weight: 600;
 }
@@ -983,7 +990,6 @@
   }
 
   .ludodex-dossier-identity {
-    align-items: flex-start;
     gap: 16px;
   }
 

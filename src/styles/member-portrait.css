@@ -1,6 +1,13 @@
-.member-portrait, .member-look, .athlete-portrait {
+.member-portrait, .member-look, .athlete-portrait, .athlete-full-portrait {
   --kit-light: #c3dfff;
   --kit-edge: #8799a6;
+}
+
+.athlete-full-portrait {
+  display: block;
+  background: radial-gradient(ellipse at 50% 84%, #194468, transparent 70%), #06162e;
+  border: 1px solid var(--rarity-legendary-avatar-border);
+  border-radius: 8px;
 }
 
 .member-portrait, .chronicles-selected li .member-portrait {

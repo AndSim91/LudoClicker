@@ -68,25 +68,32 @@ function LegendaryMark({
   state,
   legendary,
   status,
-  large = false,
+  dossier = false,
 }: {
   state: LudodexState;
   legendary: LudodexLegendary;
   status: LudodexStatus;
-  large?: boolean;
+  dossier?: boolean;
 }) {
-  const contact = status === "unknown" ? undefined : getLegendaryContact(state.contacts, legendary.id);
+  if (status === "unknown") {
+    return (
+      <span className={`ludodex-mark is-locked${dossier ? " is-large" : ""}`} aria-hidden="true">
+        <Icon name="lock" />
+      </span>
+    );
+  }
+  const contact = getLegendaryContact(state.contacts, legendary.id);
+  const portrait = contact ? (
+    <ContactPortrait contact={contact} student={getCollaboratorsByContactId(state.collaborators).get(contact.id)}
+      owned={state.appearancePurchases} fullLength={dossier} />
+  ) : (
+    <LegendaryPortrait id={legendary.id} retained={state.legendaryCollaborators.retainedProgress[legendary.id]}
+      fullLength={dossier} />
+  );
+  if (dossier) return portrait;
   return (
-    <span
-      className={`ludodex-mark ${markClass[status]}${large ? " is-large" : ""}`}
-      aria-hidden="true"
-    >
-      {status === "unknown" ? <Icon name="lock" /> : contact ? (
-        <ContactPortrait contact={contact} student={getCollaboratorsByContactId(state.collaborators).get(contact.id)}
-          owned={state.appearancePurchases} />
-      ) : (
-        <LegendaryPortrait id={legendary.id} retained={state.legendaryCollaborators.retainedProgress[legendary.id]} />
-      )}
+    <span className={`ludodex-mark ${markClass[status]}`} aria-hidden="true">
+      {portrait}
     </span>
   );
 }
@@ -155,7 +162,7 @@ function LegendaryDossierPanel({
     return (
       <section className="ludodex-dossier is-encountered" aria-labelledby="ludodex-dossier-title">
         <div className="ludodex-dossier-identity">
-          <LegendaryMark state={state} legendary={legendary} status="encountered" large />
+          <LegendaryMark state={state} legendary={legendary} status="encountered" dossier />
           <div>
             <small>{formatLudodexNumber(legendary)}</small>
             <h2 id="ludodex-dossier-title">{getLegendaryName(legendary)}</h2>
@@ -184,7 +191,7 @@ function LegendaryDossierPanel({
   if (status === "unknown") {
     return (
       <section className="ludodex-dossier is-locked" aria-label="Dossier non ancora scoperto">
-        <LegendaryMark state={state} legendary={legendary} status="unknown" large />
+        <LegendaryMark state={state} legendary={legendary} status="unknown" dossier />
         <small>{formatLudodexNumber(legendary)}</small>
         <h2>Leggendario sconosciuto</h2>
         <p>Al primo incontro scoprirai il nome. Per completare il dossier serve la prima iscrizione o, per gli avversari esterni, la prima vittoria contro di loro.</p>
@@ -211,7 +218,7 @@ function LegendaryDossierPanel({
   return (
     <section className="ludodex-dossier" aria-labelledby="ludodex-dossier-title">
       <div className="ludodex-dossier-identity">
-        <LegendaryMark state={state} legendary={legendary} status="enrolled" large />
+        <LegendaryMark state={state} legendary={legendary} status="enrolled" dossier />
         <div>
           <small>{formatLudodexNumber(legendary)}</small>
           <h2 id="ludodex-dossier-title">{getLegendaryName(legendary)}</h2>
@@ -345,6 +352,7 @@ function LudodexSection({ state, onReplay }: { state: LudodexState; onReplay?: (
       </aside>}
       {phone && !selectedId ? null : selectedLegendary ? (
         <LegendaryDossierPanel
+          key={selectedLegendary.id}
           onReplay={onReplay}
           state={state}
           legendary={selectedLegendary}
@@ -433,7 +441,8 @@ function ManualArticle({
 }
 
 function scrollToWikiSection() {
-  requestAnimationFrame(() => document.querySelector(".ludowiki-tabs")?.scrollIntoView?.({ block: "start" }));
+  // Le schede in alto restano fisse anche quando il catalogo è sceso fino in fondo.
+  requestAnimationFrame(() => document.querySelector(".ludowiki-view")?.scrollTo?.({ top: 0 }));
 }
 
 const ManualSection = memo(function ManualSection({ state }: { state?: GameState }) {

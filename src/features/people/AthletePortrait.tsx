@@ -20,11 +20,20 @@ const portraitFrames: Partial<Record<HairStyle, string>> = {
   sideBraid: "-21 81 35 36",
 };
 
-export function AthletePortrait({ profile }: { profile: MemberProfile }) {
+export function AthletePortrait({ profile, fullLength = false }: { profile: MemberProfile; fullLength?: boolean }) {
+  if (fullLength) {
+    return (
+      <svg className="athlete-full-portrait" viewBox="-32 65 64 95" aria-hidden="true">
+        <ellipse cx="0" cy="151" rx="23" ry="5" fill="#041327" stroke="#efbc66" strokeWidth=".5" />
+        <ellipse cx="0" cy="151" rx="19" ry="3.5" fill="none" stroke="#efbc6655" strokeWidth=".4" />
+        <PresentationFigure profile={profile} weapon="specialty" />
+      </svg>
+    );
+  }
   const viewBox = portraitFrames[profile.hair] ?? "-15.5 78 31 33";
   return (
     <svg className="athlete-portrait" viewBox={viewBox} aria-hidden="true">
-      <PresentationFigure profile={profile} portrait />
+      <PresentationFigure profile={profile} weapon="none" />
     </svg>
   );
 }
