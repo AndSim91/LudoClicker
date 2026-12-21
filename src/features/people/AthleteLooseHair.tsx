@@ -21,6 +21,41 @@ export function BluntFringe() {
   );
 }
 
+export function HimeCut() {
+  return (
+    <>
+      <path
+        d="M-8.3 90C-11.1 93.4-9.8 101.6-12.9 114.5L-9.5 114L-8.2 110.4L-8.5 113.9L-4.1 113L-3 100H3L4.1 113L8.5 113.9L8.2 110.4L9.5 114L12.9 114.5C9.8 101.6 11.1 93.4 8.3 90Z" />
+      {[1, -1].map(side => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <path fill="#113b56" stroke="none" d="M8 92L10 96Q9.9 107 11.6 112L9 110Z" />
+          <path fill="none" stroke="#6894ae" strokeWidth=".43" d="M9.1 98.3Q9.4 105.4 10.7 111.6" />
+          <path fill="none" stroke="#93b5c8" strokeWidth=".4" d="M9.9 101.6L10.3 105.2" />
+        </g>
+      ))}
+    </>
+  );
+}
+
+export function HimeHairline() {
+  return (
+    <>
+      <path d="M-6.9 96L-9.5 96C-9.3 88.4-7.3 85.2 0 85.2S9.3 88.4 9.5 96L6.9 96" />
+      <path fill="#113b56" stroke="none" d="M-8 92Q-6.8 86.3-1.4 86.4Q-5 87.7-5.9 92M8 92Q6.8 86.3 1.4 86.4Q5 87.7 5.9 92" />
+      <path stroke="#accde2" strokeWidth=".46"
+        d="M-9.4 93L-9.9 99.6L-5.8 99.1L-5.5 92.5L-2.6 92.9L-2 91.8L-1.8 92.9H1.8L2 91.8L2.6 92.9L5.5 92.5L5.8 99.1L9.9 99.6L9.4 93" />
+      {[1, -1].map(side => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <path fill="none" stroke="#6894ae" strokeWidth=".43"
+            d="M1 86.9Q2.7 88 2.8 90.5M3.3 87.6Q5 89 5.3 91.5M6.8 89.9L7.2 97.7M8.2 94.5L8.5 98" />
+          <path fill="none" stroke="#93b5c8" strokeWidth=".4" d="M3.8 89.8L4.2 91.2M1.2 90L1.3 91.3" />
+        </g>
+      ))}
+      <path fill="none" stroke="#ffca76" strokeWidth=".68" d="M-9.1 92.4L-6.4 91.5M-9.3 93.7L-6.5 92.8" />
+    </>
+  );
+}
+
 export function AngledBob() {
   return <path d="M-7.3 92L-6.8 98.9L6.7 101.8V92Z" stroke="none" />;
 }

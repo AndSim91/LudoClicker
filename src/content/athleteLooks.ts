@@ -5,6 +5,9 @@ import { GYM_SABER_COLORS } from "./gymStages";
 export const WOLF_CUT = "ponytail" as const;
 export const RETRO_WAVES = "doubleBun" as const;
 export const BIXIE = "crownBraid" as const;
+export const HIME_CUT = "lowBun" as const;
+export const TWIN_TAILS = "braid" as const;
+export const BUBBLE_PONY = "sideTail" as const;
 
 export const STARTING_HAIR = {
   female: { [WOLF_CUT]: "Wolf cut", long: "Lunghi" },
@@ -12,8 +15,9 @@ export const STARTING_HAIR = {
 };
 export const HAIR = {
   female: { ...STARTING_HAIR.female, fringe: "Frangia", bob: "Caschetto", wavyBob: "Caschetto mosso",
-    bun: "Chignon", ribbonPony: "Coda con fiocco", sidecut: "Rasatura laterale", pixie: "Pixie", braid: "Treccia",
-    lowBun: "Chignon basso", sideTail: "Coda laterale", longCurls: "Ricci lunghi", [RETRO_WAVES]: "Onde rétro",
+    bun: "Chignon", ribbonPony: "Coda con fiocco", sidecut: "Rasatura laterale", pixie: "Pixie",
+    [TWIN_TAILS]: "Doppie code", [HIME_CUT]: "Hime cut", [BUBBLE_PONY]: "Coda a bolle",
+    longCurls: "Ricci lunghi", [RETRO_WAVES]: "Onde rétro",
     sideBraid: "Treccia laterale", [BIXIE]: "Bixie" },
   male: { ...STARTING_HAIR.male, short: "Corti", wave: "Mossi",
     shortCurls: "Ricci corti", curl: "Ricci ribelli", afro: "Afro", ringlets: "Boccoli", part: "Riga laterale",
@@ -58,7 +62,7 @@ export const LEGENDARY_LOOKS = {
   "niccolo-efrati": male("short"),
   "marco-palena": male("short"),
   "lorenzo-todaro": male("wave"),
-  "elisa-brondolo": female("lowBun"),
+  "elisa-brondolo": female(HIME_CUT),
   "ruggero-pini": male("short"),
   "adriano-panico": male("crew"),
   "pietro-scarica": male("spike"),

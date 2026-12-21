@@ -1,4 +1,4 @@
-import { BIXIE, RETRO_WAVES, WOLF_CUT, type HairStyle } from "../../content/athleteLooks";
+import { BIXIE, BUBBLE_PONY, HIME_CUT, RETRO_WAVES, TWIN_TAILS, WOLF_CUT, type HairStyle } from "../../content/athleteLooks";
 import type { MemberProfile } from "./memberProfile";
 import { PresentationFigure } from "./PresentationFigure";
 
@@ -11,7 +11,9 @@ const portraitFrames: Partial<Record<HairStyle, string>> = {
   [RETRO_WAVES]: "-14.9 79.9 37 37",
   [BIXIE]: "-14 81.1 29.5 29.5",
   fringe: "-16 81 32 33",
-  lowBun: "-16.5 79.5 30 31",
+  [HIME_CUT]: "-17.5 80 35 35",
+  [TWIN_TAILS]: "-19.8 77.8 40.4 40.4",
+  [BUBBLE_PONY]: "-25.1 78.9 39 39",
   ribbonPony: "-19.5 80 33 34",
   sidecut: "-14 80 31 32",
   longCurls: "-17 81 34 35",

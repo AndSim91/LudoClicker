@@ -130,6 +130,9 @@ describe("Shop estetico", () => {
 
   it.each([
     ["ponytail", "Wolf cut", 0],
+    ["braid", "Doppie code", 500],
+    ["lowBun", "Hime cut", 750],
+    ["sideTail", "Coda a bolle", 1_000],
     ["doubleBun", "Onde rétro", 2_500],
     ["crownBraid", "Bixie", 3_500],
   ] as const)("aggiorna il taglio femminile %s senza perdere personalizzazioni o acquisti", (hair, name, price) => {

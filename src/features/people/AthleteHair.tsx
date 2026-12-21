@@ -1,10 +1,12 @@
-import { BIXIE, RETRO_WAVES, WOLF_CUT, defaultSceneHair } from "../../content/athleteLooks";
+import { BIXIE, BUBBLE_PONY, HIME_CUT, RETRO_WAVES, TWIN_TAILS, WOLF_CUT, defaultSceneHair } from "../../content/athleteLooks";
 import { BraidHairline, SideBraid } from "./AthleteBraids";
 import { Afro, AfroHairline, RingletFringe, Ringlets, ShortCurls, TousledCurls } from "./AthleteCurls";
 import { Bixie, BixieHairline, RetroWaves, RetroWavesHairline, WolfCut, WolfCutHairline } from "./AthleteLayeredCuts";
-import { AngledBob, AngledBobHairline, BluntCut, BluntFringe, CurlyHairline, LongCurls, Sidecut, WavyBob, WavyFringe } from "./AthleteLooseHair";
+import {
+  AngledBob, AngledBobHairline, BluntCut, BluntFringe, CurlyHairline, HimeCut, HimeHairline, LongCurls, Sidecut, WavyBob, WavyFringe,
+} from "./AthleteLooseHair";
 import { LayeredFringe, LayeredMane, StraightFringe, StraightMane, WindsweptFringe, WindsweptMane } from "./AthleteManes";
-import { LowBun, LowBunHairline, RibbonHairline, RibbonPony } from "./AthleteUpdos";
+import { BubbleHairline, BubblePony, RibbonHairline, RibbonPony, TwinHairline, TwinTails } from "./AthleteUpdos";
 import { TempleFade } from "./TempleFade";
 import type { AthleteProfile } from "./athleteMotion";
 import { ATHLETE_HEAD_R, ATHLETE_INK, type Point } from "./athleteShape";
@@ -36,7 +38,9 @@ const HAIRLINES = {
   wavyBob: { front: WavyFringe, back: WavyBob },
   ribbonPony: { front: RibbonHairline, back: RibbonPony },
   sidecut: { front: Sidecut },
-  lowBun: { front: LowBunHairline, back: LowBun },
+  [HIME_CUT]: { front: HimeHairline, back: HimeCut },
+  [TWIN_TAILS]: { front: TwinHairline, back: TwinTails },
+  [BUBBLE_PONY]: { front: BubbleHairline, back: BubblePony },
   longCurls: { front: CurlyHairline, back: LongCurls },
   sideBraid: { front: BraidHairline, back: SideBraid },
   [WOLF_CUT]: { front: WolfCutHairline, back: WolfCut },
@@ -131,9 +135,7 @@ const outlines = {
   ],
   pixie: ["M-7 99L-10 96L-8 95Q-12 89-5 86Q-1 83 4 85L8 84L7 87L10 87L8 90L9 95L6 98Z", "M-7 91Q-3 85 5 86M6 88L4 89"],
   long: ["M-10 118Q-8 114-9 97Q-10 85-1 85Q9 84 9 96Q8 110 11 117L7 114L6 119L4 101H-4L-6 117L-8 115Z", "M-7.5 103Q-10 88-1 87M1 87Q9 88 8 106"],
-  sideTail: ["M-6 98Q-10 101-9 108Q-16 106-13 95Q-12 91-8 91Q-7 85 0 86Q9 86 7 96Z", "M-11 96Q-13 101-11 104M-6 90Q-3 86 3 88"],
   bun: ["M-7 98Q-10 89-3 87Q-2 85 1 87Q10 87 7 99Z", "M-6 94Q-4 90 2 89"],
-  braid: ["M-6 97Q-9 92-7 90Q-6 85 0 86Q8 86 8 94L6 97Z", "M-5 90Q0 86 4 89"],
   wave: ["M-6 98Q-10 97-9 92L-11 91Q-7 90-7 88Q-4 84 0 86Q4 88 8 85Q11 90 7 92L9 94L6 97Z", "M-7 91Q-4 87 0 88Q3 90 6 88"],
 };
 
@@ -160,15 +162,6 @@ export function AthleteHair({ gender, hair = defaultSceneHair(gender) }: Pick<At
         <path d={shine} fill="none" stroke="#54829c" />
         {hair === "bun" && <path d="M-4 87Q0 86 4 87" stroke="#e4b575" strokeWidth="1.3" />}
         {hair === "lowTail" && <path d="M-9.1 99L-6.8 101.5" stroke="#e4b575" strokeWidth="1.2" />}
-        {hair === "sideTail" && <path d="M-9.5 91L-7.5 95" stroke="#e4b575" strokeWidth="1.2" />}
-        {hair === "braid" && [-1, 1].map(side => (
-          <g key={side} strokeWidth=".45">
-            {Array.from({ length: 6 }, (_, i) =>
-              <ellipse key={i} cx={side * (8.4 + Math.sin(i * 1.6) * .6)} cy={96.5 + i * 3.1} rx="2.1" ry="2.6"
-                stroke={i === 5 ? "#efb25c" : "#a1bdd4"} />
-            )}
-          </g>
-        ))}
       </g>
     );
   }
