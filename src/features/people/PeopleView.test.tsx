@@ -2117,6 +2117,9 @@ describe("PeopleView", () => {
     // Free first, then by sector; seven places in all, no word on the Consiglio.
     expect([...grid.querySelectorAll(".collaborator-row .rarity-name")].map((name) => name.textContent))
       .toEqual(["Collaboratore 0", "Collaboratore 2", "Collaboratore 4", "Collaboratore 1", "Collaboratore 3"]);
+    const instructor = grid.querySelectorAll(".collaborator-current-role")[1];
+    expect(instructor.querySelector("strong")).toHaveTextContent(/^Istruttore$/);
+    expect(instructor.querySelector("small")).toHaveTextContent(/^Novizio$/);
     expect(grid.querySelectorAll(".collaborator-slot")).toHaveLength(2);
     expect(grid).not.toHaveTextContent(/Consiglio/);
     expect(within(grid as HTMLElement).queryByRole("columnheader")).toBeNull();

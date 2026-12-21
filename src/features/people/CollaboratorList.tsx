@@ -11,7 +11,6 @@ import {
 import {
   COLLABORATOR_MASTERY_LEVELS,
   createInitialCollaboratorMastery,
-  getCollaboratorMasteryRoleLabel,
   getCollaboratorMasteryProgress,
 } from "../../content/mastery";
 import { getOfficialStatsVisibilityTier, isCourseXUnlocked } from "../../content/upgrades";
@@ -217,12 +216,7 @@ export function CollaboratorList({
                   </strong>
                   {collaborator.assignment && masteryProgress ? (
                     <span className="collaborator-mastery-level">
-                      <small>
-                        {getCollaboratorMasteryRoleLabel(
-                          collaborator.assignment,
-                          state.unlocks.social,
-                        )} · {masteryProgress.definition.name}
-                      </small>
+                      <small>{masteryProgress.definition.name}</small>
                       <ProgressBar
                         variant="circular"
                         value={masteryProgress.progress}
