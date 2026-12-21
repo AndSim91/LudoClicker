@@ -1,6 +1,7 @@
 import { memo } from "react";
-import { AthleteFigure } from "./AthleteFigure";
+import { SpectatorFigure } from "./SpectatorFigure";
 import type { AthleteProfile } from "./athleteMotion";
+import { sameSpectatorLook } from "./gymRoster";
 import { gymSeating } from "./gymSeating";
 import { GymLayer } from "./GymLayers";
 
@@ -21,7 +22,7 @@ export const GymWaiting = memo(function GymWaiting({ profiles, threshold }: { pr
                   data-waiting={pose.seat ?? "standing"}>
                   <ellipse cy="150" rx={pose.seat ? 20 : 13} ry="2.6" fill="#020913" opacity=".8" />
                   <g className="gym-onlooker" style={{ animationDelay: `${-index * 1.7}s` }}>
-                    <AthleteFigure x={0} facing={1} shape={pose} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} />
+                    <SpectatorFigure x={0} facing={1} shape={pose} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} />
                   </g>
                 </g>
               );
@@ -31,4 +32,5 @@ export const GymWaiting = memo(function GymWaiting({ profiles, threshold }: { pr
       ))}
     </>
   );
-});
+}, (a, b) => a.threshold === b.threshold && a.profiles.length === b.profiles.length &&
+  a.profiles.every((profile, i) => sameSpectatorLook(profile, b.profiles[i])));

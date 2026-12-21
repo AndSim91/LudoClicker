@@ -11,6 +11,10 @@ export interface GymAthlete extends AthleteProfile {
 export type GymSeat = (turn: number) => GymAthlete;
 export type GymPair = [GymAthlete, GymAthlete];
 
+export function sameSpectatorLook(a: AthleteProfile, b: AthleteProfile) {
+  return a.uniform === b.uniform && a.gender === b.gender && a.hair === b.hair;
+}
+
 type Student = Pick<Contact, "forms" | "training" | "formBranchPreferences">;
 type GymCollaborator = Student & Pick<Collaborator, "contactId">;
 type Enrolment = Member & Pick<Contact, "status"> & Student;

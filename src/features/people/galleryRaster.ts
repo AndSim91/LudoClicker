@@ -1,11 +1,20 @@
-function draw(source: HTMLImageElement) {
+// Campioniamo il vettore due volte per asse per conservare i contorni sottili.
+// Limitiamo solo il buffer temporaneo, mai la risoluzione fisica richiesta.
+function sample(source: HTMLImageElement, width: number, height: number) {
+  const scale = width * height <= 1_048_576 && width <= 4096 ? 2 : 1;
+  return createImageBitmap(source, {
+    resizeWidth: width * scale, resizeHeight: height * scale, resizeQuality: "high",
+  });
+}
+
+function nativePng(source: HTMLImageElement | ImageBitmap, width: number, height: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = source.naturalWidth;
-  canvas.height = source.naturalHeight;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.drawImage(source, 0, 0);
-  return canvas;
+  ctx.drawImage(source, 0, 0, width, height);
+  return new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
 }
 
 // Una sola composizione alla volta per tribuna. Se il browser non consente
@@ -13,17 +22,17 @@ function draw(source: HTMLImageElement) {
 export function createGalleryRaster() {
   let worker: Worker | undefined;
   let finish: ((result: Blob | null) => void) | undefined;
-  let supported = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined"
-    && typeof createImageBitmap === "function";
+  let canSample = typeof createImageBitmap === "function";
+  let canEncode = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined";
 
   function stop() {
-    supported = false;
+    canEncode = false;
     worker?.terminate();
     worker = undefined;
     finish?.(null);
   }
 
-  function encode(target: Worker, bitmap: ImageBitmap) {
+  function encode(target: Worker, bitmap: ImageBitmap, width: number, height: number) {
     return new Promise<Blob | null>(resolve => {
       const timeout = window.setTimeout(stop, 5000);
       finish = result => {
@@ -31,18 +40,20 @@ export function createGalleryRaster() {
         finish = undefined;
         resolve(result);
       };
-      target.postMessage(bitmap, [bitmap]);
+      target.postMessage({ bitmap, width, height }, [bitmap]);
     });
   }
 
   async function render(source: HTMLImageElement, current: () => boolean, replacing: boolean) {
-    const canvas = draw(source);
-    if (!canvas) return null;
-    // Per il primo disegno e lo zoom conserviamo la conversione nativa: niente
-    // attesa di avvio del worker mentre sono ancora visibili i vettori.
-    if (supported && replacing) {
+    const { naturalWidth: width, naturalHeight: height } = source;
+    if (canSample) {
       let bitmap: ImageBitmap | undefined;
       try {
+        // Il browser disegna direttamente l'SVG. Evitiamo di ridisegnare tutte
+        // le copie su un canvas della pagina prima di trasferirle al worker.
+        bitmap = await sample(source, width, height);
+        if (!current()) return null;
+        if (!replacing || !canEncode) return nativePng(bitmap, width, height);
         if (!worker) {
           worker = new Worker(new URL("./galleryWorker.ts", import.meta.url), { type: "module" });
           worker.onmessage = ({ data }: MessageEvent<Blob | null>) => finish?.(data);
@@ -52,21 +63,19 @@ export function createGalleryRaster() {
           };
           worker.onmessageerror = stop;
         }
-        bitmap = await createImageBitmap(canvas);
-        if (!current()) return null;
-        if (worker) {
-          const png = await encode(worker, bitmap);
-          if (png) return png;
-        }
+        const png = await encode(worker, bitmap, width, height);
+        if (png) return png;
         stop();
       } catch {
+        if (!bitmap) canSample = false;
         stop();
+        // Se il worker non si avvia, la bitmap non è stata trasferita.
+        if (bitmap?.width && current()) return nativePng(bitmap, width, height);
       } finally {
         bitmap?.close();
       }
     }
-    if (!current()) return null;
-    return new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+    return current() ? nativePng(source, width, height) : null;
   }
 
   return { render, dispose: stop };

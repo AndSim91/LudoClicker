@@ -20,7 +20,7 @@ function gallery() {
   raster.render.mockResolvedValue(new Blob());
 
   const scene = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  scene.innerHTML = '<defs><g id="gym-audience"/><g id="gym-stands"/><g id="gym-railing"/></defs><g id="seats"/>';
+  scene.innerHTML = '<defs><g id="gym-audience-rest"/><g id="gym-audience"/><g id="gym-stands"/><g id="gym-railing"/></defs><g id="seats"/>';
   const seats = scene.querySelector<SVGGElement>("#seats")!;
   const audience = scene.querySelector("#gym-audience")!;
   seats.getScreenCTM = () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) as DOMMatrix;
