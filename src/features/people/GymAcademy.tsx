@@ -6,8 +6,7 @@ import { GymParquet } from "./GymParquet";
 import { Door } from "./GymRenovation";
 import { OrderStandard } from "./GymRoom";
 import { SponsorBoards } from "./GymSponsors";
-
-const bays = [50, 154, 258, 382, 486, 590];
+import { ARCH_CENTRES as bays, ARCH_HEIGHT } from "./gymView/gymWindows";
 
 function Arches() {
   return (
@@ -89,7 +88,7 @@ export function GymAcademy({ layout, formLogos, contracts }: {
       <rect x="-7" y="-7" width="654" height="140" fill="url(#gym-stucco)" />
       <rect x="-410" y="97" width="1460" height="36" fill="url(#gym-slat)" />
       <path d="M-410 97H1050M-410 130H1050" stroke="#e6aa61" strokeWidth="3" />
-      <g transform={championship ? "scale(1 .60)" : undefined}>
+      <g transform={championship ? `scale(1 ${ARCH_HEIGHT})` : undefined}>
         <Arches />
       </g>
       {[-216, -125, -7, 102, 206, 434, 538, 647, 765, 856].map((x) => (

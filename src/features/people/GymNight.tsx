@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { GenoaHarbor } from "../harbor/GenoaHarbor";
 import { frameHarbor } from "../harbor/harborGeometry";
 
@@ -11,11 +12,19 @@ const bursts = [
   [636, -98, 14, "#ffe493", -7.3],
 ] as const;
 
-function Fireworks() {
+const harborBursts = [
+  [378, 110, 82, "#ffc471", -.9],
+  [975, 176, 75, "#61daff", -2.7],
+  [554, 313, 62, "#ffd582", -4.5],
+  [1060, 302, 70, "#ffa978", -6.4],
+] as const;
+
+function Fireworks({ wide }: { wide: boolean }) {
+  const rays = useId();
   return (
     <>
       <defs>
-        <g id="gym-burst-rays" strokeLinecap="round" fill="none">
+        <g id={rays} strokeLinecap="round" fill="none">
           {Array.from({ length: 28 }, (_, i) => {
             const a = i * Math.PI / 14;
             const r = 43 - i * 7 % 13;
@@ -29,12 +38,12 @@ function Fireworks() {
           <circle r="3" fill="#fffae5" />
         </g>
       </defs>
-      {bursts.map(([x, y, radius, color, delay]) => (
+      {(wide ? harborBursts : bursts).map(([x, y, radius, color, delay]) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${radius / 42})`} color={color}>
           <g className="gym-firework" style={{ animationDelay: `${delay}s` }}>
             <circle r="45" fill="url(#gym-spark-halo)" opacity=".34" />
-            <use href="#gym-burst-rays" />
-            <use href="#gym-burst-rays" transform="rotate(6) scale(.5)" opacity=".82" />
+            <use href={`#${rays}`} />
+            <use href={`#${rays}`} transform="rotate(6) scale(.5)" opacity=".82" />
           </g>
         </g>
       ))}
@@ -42,22 +51,26 @@ function Fireworks() {
   );
 }
 
-function OndeSignal() {
+export function GymCelebration({ wide = false }: { wide?: boolean }) {
+  const distance = wide ? 208 : 58;
   return (
-    <g transform="translate(320 -52)">
-      <g className="gym-signal">
-        <path d="M-3 0L-23 -58H23L3 0Z" fill="url(#gym-signal-rays)" />
-        <path d="M-1 0L-14 -58H12L1 0Z" fill="url(#gym-signal-rays)" opacity=".46" />
-        <g transform="translate(0 -58)">
-          <g className="gym-projection">
-            <ellipse rx="55" ry="40" fill="url(#gym-aurora)" />
-            <circle r="23" fill="#18618c" fillOpacity=".87" stroke="#baf5ff" strokeOpacity=".53" />
-            <image href="/assets/orders/onde.webp" x="-14" y="-18" width="28" height="36" preserveAspectRatio="xMidYMid meet" />
+    <>
+      <Fireworks wide={wide} />
+      <g transform={wide ? "translate(772 583) scale(2)" : "translate(320 -52)"}>
+        <g className="gym-signal">
+          <path d={`M-3 0L-23 -${distance}H23L3 0Z`} fill="url(#gym-signal-rays)" />
+          <path d={`M-1 0L-14 -${distance}H12L1 0Z`} fill="url(#gym-signal-rays)" opacity=".46" />
+          <g transform={`translate(0 -${distance})`}>
+            <g className="gym-projection">
+              <ellipse rx="55" ry="40" fill="url(#gym-aurora)" />
+              <circle r="23" fill="#18618c" fillOpacity=".87" stroke="#baf5ff" strokeOpacity=".53" />
+              <image href="/assets/orders/onde.webp" x="-14" y="-18" width="28" height="36" preserveAspectRatio="xMidYMid meet" />
+            </g>
           </g>
         </g>
+        <ellipse rx="24" ry="14" fill="url(#gym-aurora)" />
       </g>
-      <ellipse rx="24" ry="14" fill="url(#gym-aurora)" />
-    </g>
+    </>
   );
 }
 
@@ -108,8 +121,7 @@ export function GymNight() {
         <circle r="16" fill="url(#gym-spark-halo)" />
         <circle r="1.8" fill="#fff5c5" />
       </g>
-      <Fireworks />
-      <OndeSignal />
+      <GymCelebration />
     </g>
   );
 }

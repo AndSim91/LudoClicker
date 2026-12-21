@@ -1,0 +1,65 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { GYM_STAGES } from "../../../content/gymStages";
+import { createInitialState } from "../../../game/initialState";
+import { HARBOR } from "../../harbor/harborGeometry";
+import { GymScene } from "../GymScene";
+import { getGymLayout } from "../gymHall";
+import { gymCamera } from "./gymCamera";
+import { gymWindows } from "./gymWindows";
+
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("reduce-motion");
+});
+
+it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", () => {
+  document.documentElement.classList.add("reduce-motion");
+  const state = createInitialState(1000);
+  state.school.activeMembers = 500;
+  const { container } = render(<GymScene state={state} />);
+  const windows = screen.getAllByRole("button", { name: /Guarda Genova/ });
+  expect(windows).toHaveLength(6);
+  const pair = container.querySelector(".gym-pair");
+  expect(pair).toBeInTheDocument();
+  fireEvent.click(windows[0], { detail: 1 });
+  expect(screen.queryByText("Torna in palestra")).toBeNull();
+
+  for (const [index, leave] of [
+    () => fireEvent.click(screen.getByRole("button", { name: "Torna in palestra" })),
+    () => fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom > svg")!),
+    () => fireEvent.keyDown(document, { key: "Escape" }),
+  ].entries()) {
+    fireEvent.doubleClick(windows[index]);
+    expect(container.querySelector(".gym-harbor-zoom .genoa-ferry")).toBeInTheDocument();
+    expect(container.querySelector(".gym-pair")).toBe(pair);
+    leave();
+    expect(screen.queryByText("Torna in palestra")).toBeNull();
+    expect(container.querySelector(".gym-pair")).toBe(pair);
+  }
+});
+
+it("attraversa ciascun vetro dal punto selezionato e termina con Genova intera", () => {
+  GYM_STAGES.forEach(({ threshold }, stage) => {
+    const layout = getGymLayout(stage);
+    const windows = gymWindows(layout);
+    expect(windows).toHaveLength(layout.venue === "academy" ? 6 : 1);
+    for (const opening of windows) {
+      const cam = gymCamera(threshold, opening, .5);
+      const pano = { width: 800, height: 200, pane: { ...opening, x: 100, y: 20 } };
+      const start = cam.frame(0, pano).pane;
+      expect(start.x).toBeCloseTo(100);
+      expect(start.y).toBeCloseTo(20);
+      for (const t of [.2, .5, .8, 1]) {
+        const { pane, city } = cam.frame(t, pano);
+        expect(city.sx * pane.sx).toBeCloseTo(city.sy * pane.sy);
+      }
+      const { viewHeight, pane, city } = cam.frame(1, pano);
+      expect(viewHeight).toBe(450);
+      expect(pane.x + pane.sx * city.x).toBeCloseTo(0);
+      expect(pane.y + pane.sy * city.y).toBeCloseTo(0);
+      expect(pane.sx * city.sx * HARBOR.width).toBeCloseTo(pano.width);
+      expect(pane.sy * city.sy * HARBOR.height).toBeCloseTo(viewHeight);
+    }
+  });
+});

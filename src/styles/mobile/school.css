@@ -26,7 +26,7 @@
 .school-shortcuts > :first-child { border: 0; }
 .school-shortcuts strong { color: var(--accent-ink); font-size: 23px; }
 :root .workspace .people-view .gym-scene { margin: 0; background: transparent; border: 0; }
-.people-view .gym-pan { border-radius: 12px; }
+.people-view .gym-view { border-radius: 12px; }
 .people-view .gym-stage { --s: clamp(.74px, 100cqw / var(--vb-w), 1px); }
 :root[data-theme] .people-view .gym-scene figcaption { padding: 10px 4px 0; border: 0; gap: 6px; }
 :root[data-theme] .people-view .gym-scene figcaption strong { font: 600 24px var(--phone-display); color: var(--ink); }

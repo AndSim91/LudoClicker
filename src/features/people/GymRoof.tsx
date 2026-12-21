@@ -1,3 +1,5 @@
+import { GymSkylight } from "./gymView/GymGlazing";
+
 /** Travature curve e lucernari del palazzetto coperto. */
 export function HallRoof({ full }: { full: boolean }) {
   const top = full ? -107 : -82;
@@ -34,6 +36,7 @@ export function HallRoof({ full }: { full: boolean }) {
           <path d={`M-425 -6Q320 ${top * 2 + 2} 1065 -6`} stroke={dy ? "#d19757" : "#63859a"} strokeWidth="2" fill="none" />
         </g>
       ))}
+      <GymSkylight full={full} />
       <rect x="-410" y="-25" width="1460" height="23" fill="url(#gym-steel)" />
       <path d="M-410 -26H1050M-410 -3H1050" stroke="#030d17" strokeWidth="5" />
       <path d="M-410 -25H1050M-410 -4H1050" stroke="#6892a7" strokeWidth="1.4" />

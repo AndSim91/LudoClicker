@@ -3349,6 +3349,12 @@ Un'unica pagina, in quest'ordine:
     Genova. Il cielo occupa un quarto dell'altezza della scena. Tra la
     Lanterna e i fuochi d'artificio si muove il segnale delle Onde.
 
+  Nella pagina Scuola, un doppio clic o doppio tocco sul vetro apre la vista
+  animata di Genova. La telecamera attraversa la finestra scelta, compresi
+  i lucernari dei due palazzetti e la cupola del Tempio. Gli allenamenti
+  proseguono durante il movimento. Si rientra con «Torna in palestra»,
+  un doppio clic sul porto o Esc. Con «Riduci animazioni» il passaggio è immediato.
+
   La bacheca appare alla prima vittoria o da 250 iscritti, anche vuota.
   Scolastico, Accademico, Nazionale, Champion’s Arena, Chronicles e Cthulhu
   assegnano una coppa ciascuno. Per i tornei basta vincere in Arena o in Stile.

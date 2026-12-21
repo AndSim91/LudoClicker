@@ -1,4 +1,5 @@
-import { memo, useCallback, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useState, type CSSProperties, type ReactNode } from "react";
+import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
 import type { GymAthlete } from "./gymRoster";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { GymAcademy } from "./GymAcademy";
@@ -12,7 +13,13 @@ import { RoomBackdrop, RoomFront } from "./GymRoom";
 // A scroll alone never re-centres the picture.
 function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
   if (!viewport || typeof ResizeObserver === "undefined") return;
+  let width = 0;
+  let stageWidth = 0;
   const observer = new ResizeObserver(() => {
+    // Nascondere la barra di scorrimento durante lo zoom non deve spostare la palestra.
+    if (viewport.clientWidth === width && viewport.scrollWidth === stageWidth) return;
+    width = viewport.clientWidth;
+    stageWidth = viewport.scrollWidth;
     const overflow = viewport.scrollWidth - viewport.clientWidth;
     viewport.toggleAttribute("data-scroll", overflow > 1);
     // Su un telefono stretto inquadra un incontro intero, con i suoi due giudici.
@@ -69,22 +76,32 @@ export function GymPanorama({ children, ...venue }: Venue & { children: ReactNod
   const { frame: view, threshold } = venue.layout;
   const hall = venue.layout.venue === "hall";
   const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
+  const [visit, setVisit] = useState<Visit | null>(null);
+  const active = visit?.layout === venue.layout ? visit : null;
+  const exit = useCallback(() => {
+    setVisit(null);
+    requestAnimationFrame(() => active?.origin.focus({ preventScroll: true }));
+  }, [active]);
   return (
-    <div className="gym-pan" ref={ref} role="region" aria-label="Panorama della palestra">
-      <div
-        data-multiple-judges={venue.layout.judgeXs.length > 1 || undefined}
-        data-wings={!hall && threshold >= 1_000 || undefined}
-        className={hall ? "gym-stage is-hall" : threshold >= 100 ? "gym-stage is-group" : "gym-stage"}
-        style={{
-          "--vb-cx": view.x + view.w / 2,
-          "--vb-cy": view.y + view.h / 2,
-          "--vb-w": view.w,
-          "--vb-h": view.h,
-        } as CSSProperties}
-      >
-        <Scenery {...venue} />
-        {children}
+    <div className="gym-view" role="region" aria-label="Panorama della palestra">
+      <div className="gym-pan" ref={ref} inert={!!active}>
+        <div
+          data-multiple-judges={venue.layout.judgeXs.length > 1 || undefined}
+          data-wings={!hall && threshold >= 1_000 || undefined}
+          className={hall ? "gym-stage is-hall" : threshold >= 100 ? "gym-stage is-group" : "gym-stage"}
+          style={{
+            "--vb-cx": view.x + view.w / 2,
+            "--vb-cy": view.y + view.h / 2,
+            "--vb-w": view.w,
+            "--vb-h": view.h,
+          } as CSSProperties}
+        >
+          <Scenery {...venue} />
+          {children}
+          <GymWindows layout={venue.layout} visit={setVisit} />
+        </div>
       </div>
+      {active && <GymHarborZoom visit={active} onExit={exit} />}
     </div>
   );
 }

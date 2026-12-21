@@ -1,4 +1,5 @@
 import { GymNight } from "./GymNight";
+import { DOME } from "./gymView/gymWindows";
 
 // I due bordi dell'apertura racchiudono 91 delle 364 unità verticali.
 // Le nervature finiscono sul bordo interno, davanti al panorama di Genova.
@@ -14,7 +15,7 @@ export function GymDome() {
           <stop stopColor="#518398" /><stop offset=".48" stopColor="#122839" />
           <stop offset=".58" stopColor="#4a8ba6" /><stop offset="1" stopColor="#97d9ea" />
         </linearGradient>
-        <ellipse id="gym-aperture" cx="320" cy="-102" rx="549" ry="45.5" />
+        <ellipse id="gym-aperture" cx={DOME.x + DOME.w / 2} cy={DOME.y + DOME.h / 2} rx={DOME.w / 2} ry={DOME.h / 2} />
         <clipPath id="gym-skylight-opening"><use href="#gym-aperture" /></clipPath>
         <g id="gym-ribs" fill="none">
           {Array.from({ length: 10 }, (_, i) => {
