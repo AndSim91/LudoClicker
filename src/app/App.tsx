@@ -49,6 +49,7 @@ import { GameTimeProvider } from "../game/GameTimeProvider";
 import { crashReporter } from "../game/crashReporting";
 import { getAvailableSwords } from "../game/equipment";
 import { getMessageThreadKey } from "../game/messages";
+import { FINALE_MOMENT } from "../game/moments";
 import { useGameEngine } from "../game/useGameEngine";
 import { getAvailableStandardLegendaryProfiles } from "../game/legendaryAvailability";
 import { getGadgetFamilyUnitsSold } from "../game/gadgetRarity";
@@ -581,6 +582,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   usePhoneBack(Boolean(replayedMoment && !activeMoment), closeReplayedMoment);
   usePhoneBack(reptileTutorialOpen, () => setReptileTutorialOpen(false));
   usePhoneBack(Boolean(watchedFinal), closeFinal);
+  usePhoneBack(!!activeMoment && activeMoment !== FINALE_MOMENT && !ritual, dismissMoment);
   const markAllMessagesRead = useCallback(
     () => dispatch({ type: "MARK_ALL_MESSAGES_READ" }),
     [dispatch],

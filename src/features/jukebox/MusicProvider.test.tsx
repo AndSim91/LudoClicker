@@ -128,6 +128,24 @@ it("dal negozio riproduce e riprende i brani in libreria, con la sola anteprima 
   expect(buy).not.toHaveBeenCalled();
 });
 
+it("ritrova la coda del Jukebox dopo una scena di gioco", () => {
+  const state = createInitialState(1000, "Alex");
+  const view = (scene: boolean) => <MusicProvider collection={state.music} completed={false} darkMode
+    blocked={scene} openShop={vi.fn()} favorite={vi.fn()}>
+    <JukeboxButton />
+    {scene && <MomentLayer state={state} momentKey="social" onDismiss={vi.fn()} />}
+  </MusicProvider>;
+  const { rerender } = render(view(false));
+  fireEvent.click(screen.getByRole("button", { name: "Jukebox delle Onde" }));
+  const queue = screen.getByRole("button", { name: /^Coda \(/ });
+  fireEvent.click(queue);
+  rerender(view(true));
+  expect(queue).not.toBeVisible();
+  rerender(view(false));
+  expect(queue).toBeVisible();
+  expect(queue).toHaveAttribute("aria-pressed", "true");
+});
+
 it("mostra titolo e Play a riposo e offre comandi e volume durante l'ascolto", () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});

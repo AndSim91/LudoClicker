@@ -4,6 +4,7 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
 import { usePhone } from "../../shared/usePhone";
+import { notificationEvents } from "../feedback/notificationEvents";
 import { DayNotificationEntry } from "./DayPanel";
 import { getDayAlertKey, selectDayNotifications, type DayNotification } from "./dayNotifications";
 
@@ -68,7 +69,7 @@ function DesktopDayAlerts({ state: stateOverride, onOpenDay, onWatchFinal }: Day
   }));
 
   return (
-    <div className="day-alerts" role="status" aria-live="polite" aria-label="Avvisi della giornata">
+    <div {...notificationEvents} className="day-alerts" role="status" aria-live="polite" aria-label="Avvisi della giornata">
       {shown.map((alert) => (
         <DayAlert
           key={alert.key}

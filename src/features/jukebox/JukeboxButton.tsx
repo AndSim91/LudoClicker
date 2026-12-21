@@ -10,8 +10,9 @@ export function JukeboxButton({ compact = false }: { compact?: boolean }) {
   const playback = usePlayback();
   const { openShop, darkMode, blocked, playing, previewId } = playback;
   const [themeWhenOpened, setOpen] = useState<boolean | null>(null);
-  const open = themeWhenOpened !== null && darkMode === themeWhenOpened && !blocked;
-  if (!open && themeWhenOpened !== null) setOpen(null);
+  const mounted = themeWhenOpened === darkMode;
+  const open = mounted && !blocked;
+  if (!mounted && themeWhenOpened !== null) setOpen(null);
   const anchor = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -71,7 +72,7 @@ export function JukeboxButton({ compact = false }: { compact?: boolean }) {
       </button>
       {!compact && !blocked && <MiniPlayer playback={playback} />}
     </div>
-    {open && <div ref={panel} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
+    {mounted && <div ref={panel} hidden={blocked} id="jukebox-panel" role="dialog" aria-label="Jukebox delle Onde" tabIndex={-1}
       style={{ "--note-x": "90%" } as CSSProperties}>
       <div className="jukebox-body">
         <div className="jukebox-player">

@@ -5,6 +5,7 @@ import { superbaTheme } from "./superbaTheme";
 import { getReptileQualityLabel, REPTILE_SECTOR_LABELS } from "../../game/reptilePreparation";
 import type { ReptileSector, ReptileTournamentResult } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
+import { notificationEvents } from "../feedback/notificationEvents";
 import { KnockoutScene, SwissScene } from "./ReptileDayMatches";
 import { ReptileDayPodium } from "./ReptileDayPodium";
 import { dayFrames } from "./reptileDay";
@@ -100,6 +101,7 @@ export function ReptileDayLayer({ result, superba = result.superba ? SUPERBA_EDI
 
   return (
     <dialog
+      {...notificationEvents}
       ref={dialog}
       className={`reptile-view reptile-day-layer${superba ? " is-superba" : ""}`}
       {...superbaTheme(superba)}
@@ -110,6 +112,7 @@ export function ReptileDayLayer({ result, superba = result.superba ? SUPERBA_EDI
         else seek(last);
       }}
       onKeyDown={(event) => {
+        if (event.key === "Escape") event.stopPropagation();
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         seek(index + (event.key === "ArrowRight" ? 1 : -1));

@@ -10,6 +10,7 @@ import { Icon, type IconName } from "../../components/common/Icon";
 import { KeywordText } from "../../components/common/KeywordText";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { ContactPortrait } from "../people/ContactPortrait";
+import { notificationEvents } from "../feedback/notificationEvents";
 import {
   DAY_NOTIFICATION_VISIBILITY_MS,
   getDayNotificationGroupKey,
@@ -476,7 +477,7 @@ export function DayPanel({
   if (!isAlwaysOpen && !open) return null;
 
   return (
-    <aside className="day-panel" data-tutorial-target="true" aria-label="La mia giornata">
+    <aside {...notificationEvents} className="day-panel" data-tutorial-target="true" aria-label="La mia giornata">
       <div className="day-heading">
         <strong>La mia giornata</strong>
         <StoryGoalPill state={stateOverride} />

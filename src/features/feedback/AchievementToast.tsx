@@ -3,6 +3,7 @@ import { ACHIEVEMENT_TOTAL, describeAchievementGoal, describeAchievementKey } fr
 import { useGameSelector } from "../../game/GameStateContext";
 import type { AchievementKey, GameState } from "../../game/types";
 import { KeywordText } from "../../components/common/KeywordText";
+import { notificationEvents } from "./notificationEvents";
 
 const TOAST_LIFETIME_MS = 5_000;
 
@@ -67,7 +68,7 @@ export function AchievementToast({ state: stateOverride, onOpen }: { state?: Gam
 
   if (!toast) return null;
   return (
-    <div key={toast.id} className={`achievement-toast is-${toast.tier}`} role="status">
+    <div {...notificationEvents} key={toast.id} className={`achievement-toast is-${toast.tier}`} role="status">
       <button
         type="button"
         className="achievement-toast-open"

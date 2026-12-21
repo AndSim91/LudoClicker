@@ -46,7 +46,6 @@ export function TournamentOverview({ state: stateOverride, renderResults }: Tour
   const path = getTournamentSeasonPath(state, upcoming);
   return (
     <SeasonOverview
-      key={`${path.season}-${path.focus.level}-${path.focus.kind}-${upcoming?.absoluteMonth}`}
       state={state}
       path={path}
       upcoming={upcoming}
@@ -72,11 +71,12 @@ function SeasonOverview({ state, path, upcoming, renderResults }: {
 }) {
   const { season, stages, focus, summary } = path;
   const [selection, setSelection] = useState<TournamentLevel>();
-  const [detail, setDetail] = useState<"recap" | "results">();
+  // Il calendario avanza, la gara aperta resta quella scelta anche al cambio stagione.
+  const [detail, setDetail] = useState<{ kind: "recap" | "results"; stage: SeasonStage }>();
   const [teamOpen, setTeamOpen] = useState(false);
-  const selected = stages.find((stage) => stage.level === selection) ?? focus;
+  const selected = detail?.stage ?? stages.find((stage) => stage.level === selection) ?? focus;
   const { result, previous } = selected;
-  const openResult = detail === "results" ? result ?? previous : undefined;
+  const openResult = detail?.kind === "results" ? result ?? previous : undefined;
   const openResultId = openResult?.id;
   const resultsId = useId();
   const bar = useRef<HTMLDivElement>(null);
@@ -85,10 +85,10 @@ function SeasonOverview({ state, path, upcoming, renderResults }: {
     if (openResultId) bar.current?.scrollIntoView?.({ block: "nearest" });
   }, [openResultId]);
 
-  const toggleResults = () => setDetail(openResult ? undefined : "results");
+  const toggleResults = () => setDetail(openResult ? undefined : { kind: "results", stage: selected });
   const select = (stage: SeasonStage) => {
     setSelection(stage.level);
-    setDetail(stage.result && stage.result.id !== openResultId ? "results" : undefined);
+    setDetail(stage.result && stage.result.id !== openResultId ? { kind: "results", stage } : undefined);
     setTeamOpen(stage.kind === "next");
   };
 
@@ -100,8 +100,8 @@ function SeasonOverview({ state, path, upcoming, renderResults }: {
         <div className="season-stages">
           {stages.map((stage, index) => {
             const { kind, level, status, hint } = stage;
-            const active = selected === stage;
-            const showingResults = active && Boolean(openResult);
+            const active = selected.level === level;
+            const showingResults = !!stage.result && stage.result.id === openResultId;
             const Marker = active && kind === "played" ? Swords : stageIcons[kind];
             const connected = stages[index - 1]?.result && (kind === "played" || kind === "next");
             const label = TOURNAMENT_DEFINITIONS[level].label;
@@ -135,8 +135,8 @@ function SeasonOverview({ state, path, upcoming, renderResults }: {
           {result ? (
             <TournamentRecapPanel
               result={result}
-              expanded={detail === "recap"}
-              onToggleRecap={() => setDetail(detail === "recap" ? undefined : "recap")}
+              expanded={detail?.kind === "recap"}
+              onToggleRecap={() => setDetail(detail?.kind === "recap" ? undefined : { kind: "recap", stage: selected })}
               resultsId={openResult ? resultsId : undefined}
               onToggleResults={toggleResults}
             />

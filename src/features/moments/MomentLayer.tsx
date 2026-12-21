@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "../../shared/motion";
+import { notificationEvents, useNotificationDialog } from "../feedback/notificationEvents";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { GAME_CONFIG } from "../../game/config";
 import type { GameState, MomentKey } from "../../game/types";
@@ -109,25 +110,17 @@ function TimedMoment({ content, onDismiss, state }: { state: GameState; content:
     for (const animation of layer.current.getAnimations({ subtree: true })) animation.currentTime = offset;
   }, [offset]);
 
+  useNotificationDialog(buttonRef, onDismiss);
   useEffect(() => {
-    buttonRef.current?.focus();
     const timer = window.setTimeout(() => setFinished(true), duration);
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      onDismiss();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("keydown", handleKey);
-    };
-  }, [onDismiss, content.kind, duration]);
+    return () => window.clearTimeout(timer);
+  }, [content.kind, duration]);
 
   const secret = content.kind === "legendary" && content.secret;
   const victory = content.kind === "victory" ? ` is-${content.level}` : "";
   return (
     <div
+      {...notificationEvents}
       ref={layer}
       className={`moment-layer is-${content.kind}${secret ? " is-secret" : ""}${victory}${finished ? " is-finished" : ""}`}
       onClick={finished ? onDismiss : undefined}

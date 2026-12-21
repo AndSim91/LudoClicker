@@ -8,6 +8,7 @@ import { useAppearancePurchases } from "../people/appearanceStore";
 import type { Contact, TournamentParticipant, TournamentResult } from "../../game/types";
 import { motionReduced } from "../../shared/motion";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { notificationEvents, useNotificationDialog } from "../feedback/notificationEvents";
 import { FinalArena } from "./FinalArena";
 import { formsOf, getDuelScript, getOwnedFinal, type DuelScript, type DuelSide } from "./finalDuel";
 import { practiceProfile } from "../people/athleteMotion";
@@ -80,16 +81,7 @@ export function FinalDuelLayer({
   // Outlook is the light camouflage: there the final is a plain report (F9 can flip it mid-final).
   const outlook = useOutlookTheme();
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+  useNotificationDialog(closeRef, onClose);
 
   if (!final || !match) return null;
   const { a, b } = final;
@@ -107,7 +99,7 @@ export function FinalDuelLayer({
   const sabers: Record<DuelSide, string> = { a: left.blade, b: right.blade };
 
   return (
-    <div className="final-duel-layer" role="dialog" aria-modal="true" aria-labelledby="final-duel-title">
+    <div {...notificationEvents} className="final-duel-layer" role="dialog" aria-modal="true" aria-labelledby="final-duel-title">
       <div className={`final-duel${outlook ? " is-report" : ""}`}>
         <header>
           <div>

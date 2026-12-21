@@ -60,6 +60,48 @@ function openChronicles(view: ReturnType<typeof within>) {
 }
 
 describe("TournamentsView", () => {
+  it.each(["Panoramica", "Risultati"])("mantiene l'incontro aperto in %s quando arriva un altro risultato", (tab) => {
+    const { state, result } = createCompletedTournamentState();
+    const academy = simulateTournament(state, "academy", 1, 200_000, []).result;
+    const next = {
+      ...state,
+      school: { ...state.school, currentMonth: 17 },
+      tournaments: { ...state.tournaments, results: [result, academy], qualification: undefined },
+    };
+    const { container, rerender } = render(<TournamentsView state={state} />);
+    const view = within(container);
+    fireEvent.click(tab === "Panoramica"
+      ? view.getByRole("button", { name: "Apri risultati" })
+      : view.getByRole("tab", { name: "Risultati" }));
+    fireEvent.click(view.getByRole("button", { name: "Dettaglio incontro" }));
+    const detail = view.getByRole("button", { name: "Nascondi dettaglio" });
+    rerender(<TournamentsView state={next} />);
+    expect(detail).toBeVisible();
+    if (tab === "Panoramica") {
+      expect(view.getByRole("region", { name: /Risultati di Torneo Scolastico/ })).toContainElement(detail);
+      fireEvent.click(view.getByRole("button", { name: /Resoconto di Torneo Accademico/ }));
+      expect(view.getByRole("region", { name: /Risultati di Torneo Accademico/ })).toBeVisible();
+    } else {
+      const archive = view.getByRole("combobox", { name: "Cambia torneo" });
+      expect(archive).toHaveValue(result.id);
+      rerender(<TournamentsView state={next} tutorialTab="results" />);
+      expect(view.getByRole("combobox", { name: "Cambia torneo" })).toHaveValue(academy.id);
+    }
+  });
+
+  it("aggiorna la stagione senza chiudere il resoconto che si sta leggendo", () => {
+    const { state } = createCompletedTournamentState();
+    const { container, rerender } = render(<TournamentsView state={state} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole("button", { name: /Resoconto completo/ }));
+    const recap = view.getByRole("heading", { name: "Torneo Scolastico" });
+    rerender(<TournamentsView state={{ ...state, school: { ...state.school, currentMonth: 24 } }} />);
+    expect(view.getByRole("heading", { name: "Stagione 2" })).toBeVisible();
+    expect(recap).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /Resoconto completo/ }));
+    expect(recap).not.toBeInTheDocument();
+  });
+
   it("shows the tournament overview without duplicating the athletes page", () => {
     const state = createStateWithForms();
     const { container } = render(<TournamentsView state={state} />);

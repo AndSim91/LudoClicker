@@ -112,7 +112,8 @@ export function TournamentsView({
   const [openTournamentTab, setOpenTournamentTab] = useState<OpenTournamentTab>(
     focusCthulhu ? "cthulhu" : challenge ? "chronicles" : "reptile",
   );
-  const [selectedResultId, setSelectedResultId] = useState(focusResultId);
+  const results = state.tournaments.results;
+  const [openedResult, setOpenedResult] = useState(() => results.find(result => result.id === focusResultId));
   const [chroniclesLoading, setChroniclesLoading] = useState(false);
   const [beforeHand, setBeforeHand] = useState<ChroniclesChallenge>();
   const [cthulhuTeam, setCthulhuTeam] = useState<string[]>([]);
@@ -138,9 +139,12 @@ export function TournamentsView({
   if (chroniclesUnlocked) available.push("chronicles");
   if (cthulhuUnlocked) available.push("cthulhu");
   const visibleOpenTournamentTab = available.includes(openTournamentTab) ? openTournamentTab : available[0];
-  const latestResult = state.tournaments.results.at(-1);
-  const selectedResult =
-    state.tournaments.results.find((result) => result.id === selectedResultId) ?? latestResult;
+  // Fissa anche la prima gara mostrata di default. Una notifica può aggiungere
+  // risultati o far uscire quello aperto dallo storico durante la lettura.
+  const latestResult = results.at(-1);
+  if (visibleTab === "results" && !openedResult && latestResult) setOpenedResult(latestResult);
+  const archived = results.find(result => result.id === openedResult?.id);
+  const selectedResult = archived ?? openedResult;
   const latestChroniclesResult = [...state.tournaments.results]
     .reverse()
     .find((result) => result.level === "chronicles");
@@ -178,7 +182,7 @@ export function TournamentsView({
   if (tutorialTab !== shownTutorialTab) {
     setShownTutorialTab(tutorialTab);
     if (tutorialTab === "results") {
-      setSelectedResultId(undefined);
+      setOpenedResult(latestResult);
       setTab("results");
     } else if (tutorialTab === "reptile") {
       setTab("open");
@@ -211,7 +215,7 @@ export function TournamentsView({
     chroniclesStartTimerRef.current = window.setTimeout(() => {
       chroniclesStartTimerRef.current = undefined;
       onStartChroniclesRef.current(pendingContactIds);
-      setSelectedResultId(undefined);
+      setOpenedResult(undefined);
       setTab("open");
       setOpenTournamentTab("chronicles");
       setChroniclesStep({ previousResultId: latestChroniclesResult?.id });
@@ -256,7 +260,10 @@ export function TournamentsView({
           <StoredTournamentResults
             state={stateOverride}
             result={selectedResult}
-            archive={{ results: state.tournaments.results, onSelectResult: setSelectedResultId }}
+            archive={{
+              results: archived ? results : [selectedResult, ...results],
+              onSelectResult: id => setOpenedResult(results.find(result => result.id === id)),
+            }}
             onBackToOverview={() => setTab("overview")}
             onViewQualified={onOpenAthletes}
             chronicles={chronicles}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { AnnualReport } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
+import { notificationEvents } from "../feedback/notificationEvents";
 import { moveAnnualTab } from "./annualTabs";
 import { PagellaPage } from "./PagellaPage";
 import type { PlanningToggle } from "./ReviewWindow";
@@ -58,7 +59,7 @@ export function AnnualWindow({
   }, [pages.length]);
 
   return (
-    <div className="annual-layer" role="dialog" aria-modal="true" aria-labelledby="annual-title">
+    <div {...notificationEvents} className="annual-layer" role="dialog" aria-modal="true" aria-labelledby="annual-title">
       <section className="annual-window">
         <header>
           <div className="annual-top">
