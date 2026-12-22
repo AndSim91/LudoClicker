@@ -38,6 +38,28 @@ describe("Rami della scheda Istruttori", () => {
     expect(Array.from(labels, label => label.textContent)).toEqual(["F1", "CX", "F2", "CY"]);
   });
 
+  it("riduce solo i conteggi delle Forme con almeno tre cifre, anche per chi è in corso", () => {
+    const counts = { instructors: 99, technicians: 45, studyingInstructors: 0, studyingTechnicians: 0 };
+    render(
+      <FormCoverageMap
+        trunkAbove={<span>Arena Tecnica</span>}
+        counts={new Map([
+          ["form-1", counts],
+          ["form-2", { ...counts, instructors: 100 }],
+          ["course-y", { ...counts, studyingInstructors: 100 }],
+        ])}
+        activity={new Map()}
+        showTechnicians
+      />,
+    );
+
+    const numbers = (label: string) => screen.getByText(label).closest(".form-cover-numbers");
+    expect(numbers("F1")).not.toHaveClass("is-compact");
+    expect(numbers("F2")).toHaveClass("is-compact");
+    expect(numbers("CY")).toHaveClass("is-compact");
+    expect(numbers("CY")).toHaveTextContent("99+100");
+  });
+
   it("affianca a ogni arma la sua sigla e illumina solo i tratti insegnabili", () => {
     const qualified = { instructors: 2, technicians: 1, studyingInstructors: 0, studyingTechnicians: 0 };
     const { container } = render(

@@ -3,7 +3,7 @@
 .instructor-sector-map .form-path-map.is-coverage {
   --form-node: 31px;
   --medal: 52px;
-  --lane: 68px;
+  --lane: 74px;
   --weapon: 52px;
   --route: var(--onde-wave);
   --track: #436880;
@@ -155,9 +155,13 @@
 
 .instructor-sector-map .form-cover-numbers {
   display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  max-width: calc(100% - 4px);
+  min-height: calc(var(--lane) - var(--medal));
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  column-gap: 3px;
   color: var(--ink-soft);
   font-size: 13px;
 }
@@ -171,9 +175,19 @@
 }
 
 .instructor-sector-map .form-cover-numbers > :empty { display: none; }
-.instructor-sector-map .form-cover-studying { font-size: 0.9em; opacity: 0.9; }
+.instructor-sector-map .form-cover-studying { font-size: 0.9em; line-height: 1; opacity: 0.9; }
 .instructor-sector-map .form-cover-label { margin-right: 2px; }
 .instructor-sector-map .form-cover-node:has(.is-learned) .form-cover-label { color: var(--ink); }
+
+/* Se le qualifiche non stanno affiancate, ciascuna resta intera su una riga. */
+.instructor-sector-map .form-cover-numbers:is(.is-compact, :has(.form-cover-studying)) {
+  line-height: 11px;
+  column-gap: 2px;
+
+  > :is(.is-instructor, .is-technician) { padding: 0 1px; }
+}
+.instructor-sector-map .form-cover-numbers.is-compact { font-size: 11px; }
+.instructor-sector-map .form-cover-numbers.is-compact .form-cover-label { margin-right: 0; }
 
 @media (hover: hover) {
   .instructor-sector-map .form-cover-node:hover .form-path-node {
@@ -188,7 +202,7 @@
     --medal: 48px;
     --weapon: 44px;
   }
-  .instructor-sector-map .form-cover-numbers { gap: 2px; font-size: 12px; }
+  .instructor-sector-map .form-cover-numbers { column-gap: 2px; font-size: 12px; }
   .instructor-sector-map .form-cover-numbers > :is(.is-instructor, .is-technician) {
     padding-inline: 2px;
     min-width: 13px;
@@ -197,13 +211,13 @@
   /* Le due qualifiche possono essere in corso sulla stessa Forma. */
   .instructor-sector-map .form-cover-numbers:has(.form-cover-studying) {
     font-size: 11px;
-    gap: 1px;
+    column-gap: 1px;
   }
-  .instructor-sector-map .form-cover-numbers > :has(.form-cover-studying) { padding-inline: 1px; }
+  .instructor-sector-map .form-cover-numbers.is-compact { font-size: 10px; line-height: 1; column-gap: 1px; }
 }
 
 @container instructor-map (max-width: 240px) {
-  .instructor-sector-map .form-cover-numbers { font-size: 11px; gap: 1px; }
+  .instructor-sector-map .form-cover-numbers { font-size: 11px; column-gap: 1px; }
   .instructor-sector-map .form-cover-label { margin-right: 1px; }
 }
 

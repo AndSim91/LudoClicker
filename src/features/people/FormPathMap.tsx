@@ -195,6 +195,7 @@ export function FormCoverageMap({
     const technicians = showTechnicians ? count?.technicians ?? 0 : 0;
     const studyingInstructors = count?.studyingInstructors ?? 0;
     const studyingTechnicians = showTechnicians ? count?.studyingTechnicians ?? 0 : 0;
+    const compact = instructorCard && Math.max(instructors, technicians, studyingInstructors, studyingTechnicians) >= 100;
     const lit = instructors > 0;
     const pending = !lit && studyingInstructors + studyingTechnicians > 0;
     const next = highlight?.instructor === formId
@@ -213,7 +214,7 @@ export function FormCoverageMap({
         title={title}
         {...(onSelect ? { type: "button" as const, "aria-pressed": selected === formId, onClick: () => onSelect(formId) } : {})}
       >
-        <span className={`form-cover-numbers${showTechnicians ? " has-technicians" : ""}`} aria-hidden="true">
+        <span className={`form-cover-numbers${showTechnicians ? " has-technicians" : ""}${compact ? " is-compact" : ""}`} aria-hidden="true">
           {instructorCard ? <span className="form-cover-label">{label}</span> : null}
           {number(instructors, studyingInstructors, "is-instructor")}
           {showTechnicians ? number(technicians, studyingTechnicians, "is-technician") : null}
