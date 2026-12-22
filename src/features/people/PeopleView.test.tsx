@@ -141,6 +141,9 @@ describe("PeopleView", () => {
     view.rerender(
       <PeopleView state={state({ "training-office": 1, "sis-accreditation": 1 }, 0)} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
+    // I Fondi limitano Max, ma non cambiano il numero di persone disponibili.
+    expect(courses()).toHaveTextContent("Istruttori 1");
+    expect(sis()).toHaveTextContent("Tecnici SIS 1");
     expect(within(courses()).getByRole("button", { name: /Abilita F2.*875/ })).toBeDisabled();
     expect(within(sis()).getByRole("button", { name: /Prenota F1.*500/ })).toBeDisabled();
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();

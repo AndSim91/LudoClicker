@@ -44,10 +44,10 @@ export function getCourseRows(state: GameState, automatic: boolean) {
         studying.push(person.training.formId);
         if (person.training.status === "waitingForEquipment") waiting++;
       }
-    } else if (!automatic) {
+    } else {
       const choices = getTrainingDefinitions(state, person, person);
       if (choices.available.length) available++;
-      for (const definition of choices.available) {
+      for (const definition of automatic ? [] : choices.available) {
         if (instructors.has(definition.id)) continue;
         const qualification = choices.qualification.includes(definition);
         const offer = getTrainingOffer(state, person.id, person, definition, qualification, "standard");
@@ -64,10 +64,9 @@ export function getCourseRows(state: GameState, automatic: boolean) {
       if (person.technicianCourseReservation) reserved++;
       continue;
     }
-    if (automatic) continue;
     const forms = getTechnicianCourseDefinitions(person, courseX);
     if (forms.length) bookable++;
-    for (const definition of forms) {
+    for (const definition of automatic ? [] : forms) {
       if (technicians.has(definition.id)) continue;
       const cost = applyQualifyingCourseDiscount(state.upgrades, getTechnicianCourseCost(definition.cost));
       technicians.set(definition.id, {

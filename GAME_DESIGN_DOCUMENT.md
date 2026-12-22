@@ -2870,10 +2870,11 @@ con sotto la scelta dei corsi.
 
 **Corsi su due colonne** dopo il Consiglio, anche in Scuola → Corsi sul telefono.
 Gli Istruttori occupano tutta la larghezza finché il primo livello della SIS
-sblocca la colonna dei Tecnici a destra.
+sblocca la colonna dei Tecnici a destra. Accanto a ogni titolo resta sempre
+visibile il numero di persone disponibili, contate una volta per ruolo,
+anche dopo lo sblocco dell'Ufficio formazione.
 
-Prima dell'**Ufficio formazione** ogni colonna mostra le persone disponibili,
-contate una volta per ruolo. La scelta della Forma è gratuita. Il pulsante
+Prima dell'**Ufficio formazione** la scelta della Forma è gratuita. Il pulsante
 indica l'azione e il prezzo, oppure quanto manca. Per i Tecnici si vede
 anche da quale mese può partire il corso. Il corso va a chi è idoneo e ha
 più Maestria da Istruttore, poi più Stile.

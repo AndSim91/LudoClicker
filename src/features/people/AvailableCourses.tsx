@@ -72,7 +72,7 @@ function CourseRow({ data, state, technician, onStart, office }: {
   return (
     <div className={`instructor-available-row${technician ? " is-technician" : ""}${office ? " has-max" : ""}`} role="group" aria-label={`Corsi ${role}`}>
       <div className="course-role">
-        <strong>{role}{!plan && <> <b title={`Collaboratori disponibili: ${count}`}>{count}</b></>}</strong>
+        <strong>{role} <b title={`Collaboratori disponibili: ${count}`}>{count}</b></strong>
         {(plan ? plan.next : selected || reserved > 0) && (
           <small title={hint}>
             {activity || <>

@@ -549,9 +549,13 @@ test("da Corsi l’Ufficio aggiorna la proposta dopo ogni tocco e Max completa i
   await expect(button(page, "Ufficio formazione")).toHaveCount(0);
   await expect(planner.getByRole("group", { name: "Scegli la Forma" })).toHaveCount(0);
   await expect(planner).not.toContainText("Persona");
+  await expect(instructor).toContainText("Istruttori 2");
+  await expect(technician).toContainText("Tecnici SIS 2");
   await instructor.getByRole("button", { name: /Abilita F1.*125/ }).tap();
+  await expect(instructor).toContainText("Istruttori 1");
   await expect(instructor.getByRole("button", { name: /Abilita F2.*625/ })).toBeEnabled();
   await technician.getByRole("button", { name: /Prenota F1.*500/ }).tap();
+  await expect(technician).toContainText("Tecnici SIS 1");
   await expect(technician.getByRole("button", { name: /Prenota F2.*2.500/ })).toBeEnabled();
   const maxInstructor = instructor.getByRole("button", { name: /^Max/ });
   const maxSIS = technician.getByRole("button", { name: /^Max/ });
@@ -560,6 +564,8 @@ test("da Corsi l’Ufficio aggiorna la proposta dopo ogni tocco e Max completa i
   await expect(maxInstructor).toBeDisabled();
   await maxSIS.tap();
   await expect(maxSIS).toBeDisabled();
+  await expect(instructor).toContainText("Istruttori 0");
+  await expect(technician).toContainText("Tecnici SIS 0");
   await expect(technician.getByRole("status")).toHaveText("2 prenotati");
   await expect(panel).toHaveCount(0);
   await expectFit(page);
