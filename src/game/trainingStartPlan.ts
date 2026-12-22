@@ -31,6 +31,7 @@ import { getAvailableSwords, reserveSwords } from "./equipment";
 import { getContactsById, getInstructorTeachingCounts } from "./runtimeIndexes";
 import {
   compareInstructorTeachingPriority,
+  hasOrdinaryInstructorForForm,
   selectInstructorCapacity,
 } from "./selectors";
 import {
@@ -166,7 +167,15 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     if (!person || waiting?.status !== "waitingForEquipment") return undefined;
 
     const previousInstructorId = waiting.instructorId ?? waiting.requestedInstructorId;
-    if (isAgonistCourse(waiting.formId) && previousInstructorId === personId) {
+    // Drop an unpaid e-Learning request if its last teacher left. The slot is
+    // then free for the ordinary course, even before a sword becomes available.
+    const invalidRequest = isAgonistCourse(waiting.formId)
+      ? previousInstructorId === personId
+      : waiting.eLearning && (
+          collaborator?.assignment !== "instructor" ||
+          !hasOrdinaryInstructorForForm(this.state, waiting.formId)
+        );
+    if (invalidRequest) {
       this.updateTeachingCount(previousInstructorId, -1);
       if (collaborator) this.updateCollaborator({ ...collaborator, training: undefined });
       else if (contact) this.updateContact({ ...contact, training: undefined });

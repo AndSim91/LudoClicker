@@ -1837,7 +1837,7 @@ Regole:
   mostrare probabilità, fallimenti o messaggi al giocatore;
 - **Istruttori in e-Learning** (malus fisso): +15 punti percentuali di rischio
   e prolungamento del **25%** invece del 10% per la fase da atleta imparata da
-  sola con l'e-Learning («Impara e abilita» senza un Istruttore della Forma),
+  sola con l'e-Learning («Impara e abilita» senza un Istruttore libero),
   per la fase da Istruttore avviata dall'e-Learning e per gli allievi di un
   Istruttore abilitato con l'e-Learning in quella Forma. Gli allievi di un
   Istruttore che è anche Tecnico della Forma hanno invece −15 punti. «Master of
@@ -2551,14 +2551,19 @@ livello 5 sblocca Preparazione agonistica; i livelli 6–10 portano l'efficacia
 aggiuntiva della preparazione al 50%, mentre il livello 10 porta anche il
 massimo del corso a +5/+5.
 
-**Istruttori in e-Learning** (testo: «Il corso è registrato. Le domande si
-fanno nei commenti.») funziona sempre, anche senza l'assegnazione automatica:
-ogni Collaboratore assegnato come Istruttore avvia da solo il primo corso della
-lista che non sa ancora insegnare, con le stesse regole del pulsante del Centro
-didattico («Abilita» o «Impara e abilita»: costo, spade e posti annuali). Senza
-fondi riprova al tick successivo. Il Corso X entra con il livello 2 perché,
-quando è sbloccato, il percorso lo chiede prima di qualsiasi altra Forma
-(`automaticInstructorTraining.ts`). Questi corsi sono marcati
+**Istruttori in e-Learning** richiede la prima abilitazione ordinaria per
+ciascuna Forma. Il giocatore avvia il primo corso nel Centro didattico.
+Gli altri possono iscriversi in automatico quando un collega attivo ha già
+ottenuto l'abilitazione ordinaria nella stessa Forma, anche se sta insegnando.
+Un corso ancora da completare o un attestato solo e-Learning non bastano. Se viene meno
+il requisito, le richieste in attesa di spade liberano il posto senza spese.
+I corsi già iniziati proseguono.
+
+Con l'insegnamento automatico attivo, anche senza assegnazione automatica,
+ogni Istruttore segue l'ordine della lista e le regole del Centro didattico
+per «Abilita» e «Impara e abilita» (costo, spade e posti annuali). Senza fondi
+riprova al tick successivo. Il titolo di Corso X deriva da Forma 1 e Forma 2.
+I corsi avviati da `automaticInstructorTraining.ts` sono marcati
 `eLearning` e la Forma abilitata così finisce in `eLearningInstructorForms`:
 vedi il malus degli esami e il corso di aggiornamento dei Tecnici in 9.7.
 

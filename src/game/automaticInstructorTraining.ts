@@ -1,6 +1,6 @@
 import { mapPersonTrainings } from "./trainingSlots";
-import { getVisibleForms } from "../content/forms";
-import { getInstructorSelfTrainingTier, isCourseXUnlocked } from "../content/upgrades";
+import { getInstructorSelfTrainingTier } from "../content/upgrades";
+import { hasOrdinaryInstructorForForm } from "./selectors";
 import { startFormTraining } from "./trainingFlow";
 import type { FormId, GameState } from "./types";
 
@@ -19,19 +19,17 @@ export function getELearningForms(tier: number): FormId[] {
 }
 
 /**
- * «Istruttori in e-Learning»: every Istruttore takes the next instructor course
- * of the list on their own — the same course as the button in the Centro
- * didattico («Abilita» if they already know the Form, «Impara e abilita»
- * otherwise). Without funds, slots or swords nothing happens and it is tried
- * again at the next tick. The course is marked `eLearning`: see the hidden exam. Someone finishing lessons before changing sector is
- * left out.
+ * The first qualification for each Form must come from the Centro didattico.
+ * Once a colleague can teach it, e-Learning uses the same «Abilita» or
+ * «Impara e abilita» route, with the e-Learning exam rules.
  */
 export function startELearningInstructorCourses(state: GameState, now: number): GameState {
   const tier = getInstructorSelfTrainingTier(state.upgrades);
   // The «Insegnamento automatico» switch stops e-Learning too (15/10/2026: it kept spending).
   if (tier === 0 || !state.unlocks.forms || !state.automation.autoTeachingEnabled) return state;
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const forms = getELearningForms(tier);
+  const covered = new Set(forms.filter((formId) => hasOrdinaryInstructorForForm(state, formId)));
+  if (!covered.size) return state;
   const leaving = state.collaboratorManagement.automaticPendingMoves ?? {};
   // ponytail: retried every tick for each Istruttore with a course left; fine while they are few.
   return state.collaborators
@@ -40,9 +38,8 @@ export function startELearningInstructorCourses(state: GameState, now: number): 
       !(collaborator.id in leaving)
     )
     .reduce((current, collaborator) => {
-      const teaches = getVisibleForms(collaborator.instructorForms, courseXUnlocked);
-      const next = forms.find((formId) => !teaches.includes(formId));
-      if (!next) return current;
+      const next = forms.find((formId) => !collaborator.instructorForms.includes(formId));
+      if (!next || !covered.has(next)) return current;
       // «Abilita» uses the Corso Istruttori slot, «Impara e abilita» the allievo one.
       if (collaborator.forms.includes(next) ? collaborator.instructorCourse : collaborator.training) {
         return current;

@@ -11,6 +11,7 @@ import { createInitialState } from "./initialState";
 import { migrateAutomaticShareLevelsState } from "./saveMigrations/automaticShareLevels";
 import type { MigratableState } from "./saveMigrations/types";
 import { isValidGameState } from "./saveValidation";
+import { processWaitingTrainings, startFormTraining } from "./trainingFlow";
 import type { Collaborator, CollaboratorAssignment, FormId, GameState } from "./types";
 
 function collaborator(
@@ -212,8 +213,13 @@ describe("Assegnazione automatica (4.7)", () => {
 });
 
 describe("Istruttori in e-Learning", () => {
-  function withInstructor(extra: Partial<Collaborator> = {}, euros = 1_000, eLearning = 1): GameState {
-    const base = withCollaborators([collaborator(1, "writing"), collaborator(2, "instructor", extra)]);
+  function withInstructor(
+    extra: Partial<Collaborator> = {},
+    euros = 1_000,
+    eLearning = 1,
+    colleague = teacher(1, ["form-1"]),
+  ): GameState {
+    const base = withCollaborators([colleague, collaborator(2, "instructor", extra)]);
     return {
       ...base,
       unlocks: { ...base.unlocks, forms: true },
@@ -222,15 +228,46 @@ describe("Istruttori in e-Learning", () => {
     };
   }
 
-  it("lists the Forms of each level in path order, with Corso X once it exists", () => {
+  it("lists the Forms of each level in path order, excluding Corso X", () => {
     expect(getELearningForms(0)).toEqual([]);
     expect(getELearningForms(1)).toEqual(["form-1"]);
     expect(getELearningForms(2)).toEqual(["form-1", "form-2"]);
     expect(getELearningForms(3)).toEqual(["form-1", "form-2", "course-y"]);
   });
 
-  it("starts Forma 1 as an instructor (learn and qualify) when there are funds", () => {
-    const started = startELearningInstructorCourses(withInstructor(), 5_000);
+  it("leaves the first course to the player when the instructor is alone", () => {
+    const state = withInstructor({}, 1_000, 1, collaborator(1, "writing"));
+    expect(startELearningInstructorCourses(state, 2_000)).toBe(state);
+    const manual = startFormTraining(state, "collaborator-2", "form-1", 2_000);
+    expect(manual.collaborators[1].training?.trainingTrack).toBe("combined-instructor");
+    expect(manual.collaborators[1].training?.eLearning).toBeUndefined();
+  });
+
+  it("waits for the first ordinary qualification to finish before starting e-Learning", () => {
+    const first = collaborator(1, "instructor", { forms: ["form-1"] });
+    const state = withInstructor({ forms: ["form-1"] }, 1_000, 1, first);
+    expect(startELearningInstructorCourses(state, 1_000)).toBe(state);
+    const started = startFormTraining(state, first.id, "form-1", 1_000);
+    const course = started.collaborators[0].instructorCourse!;
+    expect(course.eLearning).toBeUndefined();
+    expect(startELearningInstructorCourses(started, 2_000)).toBe(started);
+
+    const qualified = gameReducer({ ...started, randomSeed: 1 }, { type: "TICK", now: course.completesAt });
+    expect(qualified.collaborators[0].instructorForms).toContain("form-1");
+    expect(qualified.collaborators[1].instructorCourse).toMatchObject({ formId: "form-1", eLearning: true });
+  });
+
+  it("requires an active colleague with an ordinary qualification in that Form", () => {
+    const qualified = teacher(1, ["form-1"]);
+    const moved = withInstructor({}, 1_000, 1, { ...qualified, assignment: "writing" });
+    expect(startELearningInstructorCourses(moved, 5_000)).toBe(moved);
+    const online = withInstructor({}, 1_000, 1, { ...qualified, eLearningInstructorForms: ["form-1"] });
+    expect(startELearningInstructorCourses(online, 5_000)).toBe(online);
+  });
+
+  it("allows learn and qualify in summer when a colleague already teaches Forma 1", () => {
+    const state = withInstructor();
+    const started = startELearningInstructorCourses({ ...state, school: { ...state.school, currentMonth: 7 } }, 5_000);
     const training = started.collaborators[1].training;
     expect(training).toMatchObject({ formId: "form-1", includesInstructorCertification: true, eLearning: true });
     expect(started.school.euros).toBeLessThan(1_000);
@@ -261,15 +298,36 @@ describe("Istruttori in e-Learning", () => {
     expect(startELearningInstructorCourses(off, 5_000)).toBe(off);
   });
 
-  it("goes on to Forma 2 at level 2, without the automatic assignment", () => {
-    const state = withInstructor({ forms: ["form-1"], instructorForms: ["form-1"] }, 5_000, 2);
+  it.each([2, 3])("requires a separate qualification for the new Form at level %i", (level) => {
+    const previous = getELearningForms(level - 1);
+    const trainee = { forms: previous, instructorForms: previous };
+    const blocked = withInstructor(trainee, 5_000, level, teacher(1, previous));
+    expect(startELearningInstructorCourses(blocked, 5_000)).toBe(blocked);
+
+    const forms = getELearningForms(level);
+    const state = withInstructor(trainee, 5_000, level, teacher(1, forms));
     expect(state.collaboratorManagement.automaticShares).toBeFalsy();
-    expect(startELearningInstructorCourses(state, 5_000).collaborators[1].training?.formId).toBe("form-2");
+    expect(startELearningInstructorCourses(state, 5_000).collaborators[1].training)
+      .toMatchObject({ formId: forms.at(-1), eLearning: true });
   });
 
-  it("runs in the game loop", () => {
+  it("checks the qualification again before spending money on a queued course", () => {
+    const state = withInstructor();
+    const queued = startELearningInstructorCourses({
+      ...state, equipment: { ...state.equipment, availableSwords: 0 },
+    }, 5_000);
+    expect(queued.collaborators[1].training).toMatchObject({ status: "waitingForEquipment", eLearning: true });
+    const ready = { ...queued, equipment: state.equipment };
+    const alone = processWaitingTrainings({ ...ready, collaborators: [queued.collaborators[1]] }, 6_000);
+    expect(alone.collaborators[0].training).toBeUndefined();
+    expect(alone.school.euros).toBe(state.school.euros);
+    expect(processWaitingTrainings(ready, 6_000).collaborators[1].training)
+      .toMatchObject({ status: "running", eLearning: true });
+  });
+
+  it("runs in the game loop with a qualified colleague", () => {
     const state = withInstructor();
     const ticked = gameReducer(state, { type: "TICK", now: state.lastSavedAt + 2_000 });
-    expect(ticked.collaborators.find((entry) => entry.id === "collaborator-2")?.training?.formId).toBe("form-1");
+    expect(ticked.collaborators[1].training).toMatchObject({ formId: "form-1", eLearning: true });
   });
 });

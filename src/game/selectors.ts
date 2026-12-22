@@ -140,6 +140,15 @@ export function canInstructorTeachForm(
   );
 }
 
+/** A completed ordinary qualification unlocks e-Learning even when the teacher is busy. */
+export function hasOrdinaryInstructorForForm(state: GameState, formId: FormId): boolean {
+  return state.collaborators.some((teacher) =>
+    teacher.instructorForms.includes(formId) &&
+    !teacher.eLearningInstructorForms?.includes(formId) &&
+    canInstructorTeachForm(state, teacher.id, formId)
+  );
+}
+
 // Collaborators are immutable: the ranking keys are computed once per object,
 // not at every comparison (a teaching pass compares hundreds of instructors).
 const instructorRankCache = new WeakMap<
