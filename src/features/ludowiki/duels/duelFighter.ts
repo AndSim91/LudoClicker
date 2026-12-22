@@ -59,7 +59,10 @@ export function techniques(forms: readonly FormId[]): DuelTechnique[] {
   if (forms.some(id => id !== "form-1")) {
     for (const strike of [...STRIKES, LATERAL_CUT]) options.push({ label: strike.name, strike, group: "other" });
   }
-  options.push({ label: "Disarmo", moment: { kind: "SAPD", name: "Disarmo" } });
+  const mixed = forms.includes("form-1") && forms.length > 1;
+  const disarm: BoutMoment = { kind: "SAPD", name: "Disarmo" };
+  if (mixed) options.push({ label: "Disarmo · F1", group: "first", moment: { ...disarm, motionForm: 1 } });
+  options.push({ label: "Disarmo", group: mixed ? "other" : undefined, moment: disarm });
   for (const id of forms) {
     const form = getFormDefinition(id);
     const motionForm = NUMERIC_FORM_BY_ID[id];
@@ -83,6 +86,11 @@ export function changeForms(fighter: DuelFighter, weapon: FormBranch, selected: 
   const compatible = available.filter(id => selected.some(old => NUMERIC_FORM_BY_ID[old] === NUMERIC_FORM_BY_ID[id]));
   const forms = compatible.length ? compatible : [available[0]];
   const options = techniques(forms);
-  const sequence = fighter.sequence.map(name => options.some(option => option.label === name) ? name : "");
+  const sequence = fighter.sequence.map(name => {
+    if (name === "Disarmo" && fighter.forms.length === 1 && fighter.forms[0] === "form-1" &&
+      forms.includes("form-1") && forms.length > 1) return "Disarmo · F1";
+    if (name === "Disarmo · F1" && forms.length === 1 && forms[0] === "form-1") return "Disarmo";
+    return options.some(option => option.label === name) ? name : "";
+  });
   return { ...fighter, weapon, forms, sequence };
 }

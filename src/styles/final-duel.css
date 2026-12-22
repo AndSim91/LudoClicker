@@ -586,6 +586,7 @@
   animation: fd-saber-fly 820ms ease-in forwards;
 }
 
+.fd-dropped[data-down] { animation: fd-saber-fall 340ms ease-in forwards; }
 .fd-dropped .sport-glow { animation: fd-flicker 2s ease-out forwards; }
 
 /* .gym-clash now lives on an HTML layer in the gym (origin = its box); in the
@@ -680,6 +681,12 @@ svg g.gym-clash {
 @keyframes fd-bump { 40% { transform: scale(1.35); } }
 @keyframes fd-cheer { 50% { transform: translateY(-8px); } }
 @keyframes fd-sag { 50% { transform: translateY(1px); } }
+@keyframes fd-saber-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  76% { transform: translate(var(--dx), var(--floor)) rotate(var(--spin)); animation-timing-function: ease-out; }
+  88% { transform: translate(var(--dx), calc(var(--floor) - 2px)) rotate(var(--spin)); }
+  100% { transform: translate(var(--dx), var(--floor)) rotate(var(--spin)); }
+}
 @keyframes fd-saber-fly {
   0% { transform: translate(0, 0) rotate(0deg); }
   40% { transform: translate(calc(var(--dx) * 0.35), -52px) rotate(calc(var(--spin) * 0.45)); }

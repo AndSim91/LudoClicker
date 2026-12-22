@@ -84,8 +84,9 @@ export function dropLayout(stage: BoutStage, pair: PairProfiles, drop: DroppedSa
   const bx = tips[drop.side].x - x;
   const by = tips[drop.side].y - arm.y;
   const start = Math.atan2(by, bx) * 180 / Math.PI;
-  const spin = (i === 0 ? -540 : 360) - start;
-  return { x: x + steps[i], y: arm.y, bx, by, dx: drop.dx, floor: 149 - arm.y, spin };
+  // Sotto la battuta del rin la lama si adagia sul posto, mantenendo il verso della punta.
+  const spin = drop.down ? -Math.atan(by / bx) * 180 / Math.PI : (i === 0 ? -540 : 360) - start;
+  return { x: x + steps[i], y: arm.y, bx, by, dx: drop.dx, floor: 149 - arm.y, spin, down: drop.down };
 }
 
 /** Il passo del concept resta sotto il bacino. La distanza in più fra i

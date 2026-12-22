@@ -43,7 +43,7 @@ function Effect({ effect, contact, tournament }: { effect: BoutEffect; contact?:
   }
 }
 
-/** Disarmo: the sword spins through the air and lands flat behind its owner (CSS, final-duel.css). */
+/** La caduta parte dalla posizione dell'elsa al distacco. */
 function Dropped({ saber, color, profile }: { saber: ReturnType<typeof dropLayout>; color: string; profile: AthleteProfile }) {
   const { hilt } = profile;
   const special = specialty(profile.branch);
@@ -53,6 +53,7 @@ function Dropped({ saber, color, profile }: { saber: ReturnType<typeof dropLayou
     <g transform={`translate(${saber.x} ${saber.y})`}>
       <g
         className="fd-dropped"
+        data-down={saber.down || undefined}
         style={{ "--dx": `${saber.dx}px`, "--floor": `${saber.floor}px`, "--spin": `${saber.spin}deg` } as CSSProperties}
       >
         <SportLight hilt={hilt} kind={special ?? "long"} x={0} y={0} angle={angle} color={color} held={false} />

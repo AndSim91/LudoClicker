@@ -3,6 +3,7 @@ import { pickTechniqueForm } from "../../game/athleteStats";
 import { singleStaffAttack, specialty, type MotionForm, type PairProfiles } from "../people/athleteMotion";
 import { HEAD_CUT, HEAD_Y, type CutForm } from "../people/headCut";
 import { exchangeSteps, type GymExchange } from "../people/gymSparring";
+import { ease } from "../people/sceneMotion";
 
 /**
  * How two stick athletes fight, shared by the Arena final of the tournaments
@@ -73,6 +74,7 @@ export interface DroppedSaber {
   steps: [number, number];
   height: number;
   dx: number;
+  down?: boolean;
   techniques?: BoutTechniques;
 }
 
@@ -92,7 +94,7 @@ export interface BoutTechniques {
 }
 
 type Action = BoutTechniques & { singleStaff?: boolean } & (
-  | { kind: "cross"; height: number }
+  | { kind: "cross"; height: number; rin?: "Disarmo" }
   | { kind: "feint" }
   | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean; headCut?: CutForm; rin?: "Settima" | "Ottava" }
 );
@@ -127,6 +129,12 @@ export function planWeaponMoves(events: readonly { type: string; action?: Action
 
 export const CONTACT_MS = 96;
 export const OTTAVA = { bind: 620, press: 620 + CONTACT_MS, low: 970, hit: 1400 };
+// Nel Disarmo la presa cede durante la pressione, prima del laterale dell'Ottava.
+const RIN_DROP_MS = OTTAVA.press + 150;
+export function rinBinding(attacker: BoutSide, ms: number) {
+  const steps: [number, number] = attacker === "a" ? [12, 0] : [0, -12];
+  return { steps, height: 101 + 26 * ease(OTTAVA.press, OTTAVA.low, ms) };
+}
 export const canTurn = (recovery: number | undefined, ms: number) => !!recovery && ms >= 180;
 
 /** What a bout looks like at a given moment. */
@@ -190,7 +198,8 @@ export function applyBoutEvent<V extends BoutView>(view: V, event: BoutEvent): V
     case "hit":
       return { ...view, hit: event.side };
     case "drop":
-      return { ...view, dropped: { ...event.saber, techniques: view.techniques } };
+      return { ...view, dropped: { ...event.saber, techniques: view.techniques },
+        effects: view.effects.filter(effect => effect.kind !== "clash") };
     case "pickup":
       return { ...view, dropped: undefined };
     case "point":
@@ -259,7 +268,8 @@ export function planFinish(assault: BoutAssault, profiles: PairProfiles | undefi
   const head = !assault.moment && roll() < 1 / (STRIKES.length + 1);
   if (!head && profile.form !== 1 && !profile.repertoire?.includes(1)) return assault;
   const attackRoll = roll();
-  const form = profile.repertoire?.length ? pickTechniqueForm(profile.repertoire, attackRoll) : profile.form;
+  const form = assault.moment?.motionForm ??
+    (profile.repertoire?.length ? pickTechniqueForm(profile.repertoire, attackRoll) : profile.form);
   const strike = head ? headStrike(form) : undefined;
   if (!strike && form === 1) {
     return { ...assault, motionForm: 1, strike: FIRST_FORM_STRIKES[Math.floor(roll() * FIRST_FORM_STRIKES.length)] };
@@ -332,32 +342,36 @@ export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: nu
   add(at + ms + 1_450, { type: "pose", side: attacker, pose: { pose: "attack" } });
 }
 
-/**
- * Disarmo (SAPD): the blade winds round the other's, the sword flies and falls
- * behind its owner, who takes the cut empty-handed and calls «OH!».
- */
+/** In Forma 1 il rin batte la lama verso terra. Le altre Forme la fanno volare
+ * dietro l'avversario. Seguono lo stesso taglio a mani vuote e la raccolta. */
 export function disarm(add: AddBoutEvent, stage: BoutStage, at: number, assault: BoutAssault) {
   const attacker = assault.winner;
   const defender = attacker === "a" ? "b" : "a";
   const dir = attacker === "a" ? 1 : -1;
   const base = attacker === "a" ? stage.left : stage.right;
   if (assault.moment) add(at, { type: "effect", effect: { kind: "tech", x: base, y: 60, moment: assault.moment } });
-  const steps: [number, number] = attacker === "a" ? [9, 0] : [0, -9];
-  const height = 102;
-  add(at, { type: "move", ms: 120, steps, action: { kind: "cross", attacker, height } });
-  add(at + 120, { type: "effect", effect: { kind: "clash" } });
-  const turn = 120 + CONTACT_MS;
-  BIND_ANGLES.forEach((angle, index) => {
-    const t = at + turn + ((BIND_MS - turn) * index) / (BIND_ANGLES.length - 1);
-    add(t, { type: "pose", side: attacker, pose: { pose: "attack", angle } });
-  });
-
-  const drop = at + BIND_MS;
-  const dx = dir * 52;
+  const motionForm = assault.moment?.motionForm ?? assault.motionForm;
+  const down = motionForm === 1;
+  const ms = down ? RIN_DROP_MS : BIND_MS;
+  const { steps, height } = down ? rinBinding(attacker, ms)
+    : { steps: (attacker === "a" ? [9, 0] : [0, -9]) as [number, number], height: 102 };
+  add(at, { type: "move", ms: down ? ms : 120, steps, action: {
+    kind: "cross", attacker, height, motionForm, attackRoll: assault.attackRoll, rin: down ? "Disarmo" : undefined,
+  } });
+  add(at + (down ? OTTAVA.bind : 120), { type: "effect", effect: { kind: "clash" } });
+  if (!down) {
+    const turn = 120 + CONTACT_MS;
+    BIND_ANGLES.forEach((angle, index) => {
+      const t = at + turn + ((BIND_MS - turn) * index) / (BIND_ANGLES.length - 1);
+      add(t, { type: "pose", side: attacker, pose: { pose: "attack", angle } });
+    });
+  }
+  const drop = at + ms;
+  const dx = dir * (down ? 8 : 52);
   add(drop, { type: "pose", side: defender, pose: { pose: "guard", unarmed: true } });
   add(drop, { type: "hit", side: defender });
-  add(drop, { type: "drop", saber: { side: defender, steps, height, dx } });
-  decisive(add, stage, drop + FLY_MS - 160, DISARM_CUT_MS, { ...assault, moment: undefined }, dx);
+  add(drop, { type: "drop", saber: { side: defender, steps, height, dx, down } });
+  decisive(add, stage, at + DISARM_MS - DISARM_CUT_MS, DISARM_CUT_MS, { ...assault, motionForm, moment: undefined }, dx);
 }
 
 /** Recovering after the decisive move: back on guard, or the sword picked up. */

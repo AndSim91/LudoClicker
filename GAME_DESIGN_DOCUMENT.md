@@ -5949,7 +5949,8 @@ Riferimenti visivi per gli animatori del gioco
 - **Forma 1** — due mani insieme durante gli scambi, come nel kendo.
   I tagli di base sono Diagonale, Laterale, Montante alla gamba e Laterale
   inverso. La Settima porta il rin dietro la schiena e termina in diagonale
-  sul braccio. Nell'Ottava il rin in avanti incontra la lama avversaria,
+  sul braccio, con entrambe le mani più in basso della punta.
+  Nell'Ottava il rin in avanti incontra la lama avversaria,
   la abbassa e libera la linea per il laterale al busto.
   Nel fendente con passo le braccia salgono e la spada si ferma orizzontale
   alla sommità della testa, con le mani alla quota della punta. Il tocco
@@ -6194,8 +6195,10 @@ l'Arena, a destra il telefono di Servizio.
   più sanzioni da −0,5 (voto di Stile assoluto, modello C del 07/10:
   `docs/tournament-system-design.md` § 5).
 - **Disarmo** (decisione del 05/10; SAPD = Sync, Armoniche, Prese, Disarmi):
-  quando c'è, si vede la spada che vola e cade a terra; l'atleta disarmato
-  prende il taglio a mani vuote e chiama «OH!», poi raccoglie la spada.
+  in Forma 1 il rin in avanti dell'Ottava batte la lama avversaria verso
+  terra e la fa cadere ai piedi di chi la impugna. Nelle altre Forme la
+  spada vola dietro l'atleta. Chi è disarmato prende il taglio a mani vuote
+  e chiama «OH!», poi raccoglie la spada.
 - **Fine** (decisione del 05/10): chi vince esulta e chi perde è triste, con
   la spada spenta; una posa a caso tra tre per parte.
 - **Servizio** si compila mentre si combatte, per **entrambi** gli atleti

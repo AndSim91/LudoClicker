@@ -121,7 +121,8 @@ export function GymBoutPair({
     const guard = POSES.readyGuard(profile, view.attacks[side] - Number(view.action?.attacker === side));
     return guard.derived || guard.twoHands || guard.forward || (guard.single && finish?.kind === "finish");
   });
-  const Pair = interpolate || followGuard || (finish?.kind === "finish" && finish.headCut) ? TournamentBout : BoutPair;
+  const followWeapon = (finish?.kind === "finish" && finish.headCut) || (finish?.kind === "cross" && finish.rin);
+  const Pair = interpolate || followGuard || followWeapon ? TournamentBout : BoutPair;
   const box = { x: leftX - 100, y: 40, w: rightX - leftX + 200, h: 120 };
   return (
     <GymLayer box={box} className="gym-bout">

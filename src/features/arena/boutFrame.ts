@@ -4,7 +4,7 @@ import { ARM_CUT_HAND } from "../people/firstFormRin";
 import { HILT_FRONT, LIGHT_LENGTH, specialty } from "../people/athleteEquipment";
 import type { BladeTarget } from "../people/bladeSweep";
 import type { PairProfiles } from "../people/athleteMotion";
-import { OTTAVA, type BoutPosition, type BoutSide, type BoutStage, type BoutView } from "./boutChoreography";
+import { OTTAVA, rinBinding, type BoutPosition, type BoutSide, type BoutStage, type BoutView } from "./boutChoreography";
 import { boutLayout, crossing, placeHeadCut } from "./boutGeometry";
 
 type Layout = ReturnType<typeof boutLayout>;
@@ -56,10 +56,8 @@ function target({ action }: BoutPosition, layout: Layout, side: BoutSide): Blade
 
 // Un solo attacco. Il contatto scende con entrambe le lame e si scioglie
 // prima del laterale, senza far ripartire i piedi o cambiare mano.
-function ottava(stage: BoutStage, end: Layout, attacker: BoutSide, progress: number) {
-  const ms = progress * OTTAVA.hit;
-  const steps: [number, number] = attacker === "a" ? [12, 0] : [0, -12];
-  const height = 101 + 26 * ease(OTTAVA.press, OTTAVA.low, ms);
+function forwardRinFrame(stage: BoutStage, end: Layout, attacker: BoutSide, ms: number) {
+  const { steps, height } = rinBinding(attacker, ms);
   const bind = crossing(stage, end.profiles, steps, height);
   const final = ms >= OTTAVA.low;
   return {
@@ -77,14 +75,15 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
   if (progress === undefined || !origin || poses.a.body || poses.b.body) return boutLayout(stage, profiles, view);
   const clash = view.effects.some(e => e.kind === "clash");
   const locked = view.hit || (action && poses[action.attacker].sweep === 1);
-  const pressure = action?.kind === "finish" && action.rin === "Ottava";
-  const hold = pressure ? OTTAVA.bind / OTTAVA.hit : 1;
+  const pressure = (action?.kind === "finish" && action.rin === "Ottava") ||
+    (action?.kind === "cross" && action.rin === "Disarmo");
+  const hold = pressure ? OTTAVA.bind / view.moveMs : 1;
   const p = locked ? 1 : clash ? Math.max(progress, hold) : progress;
   const end = destination(stage, profiles, view);
   if (p === 1 && (!action || action.kind === "cross")) return end;
   const start = destination(stage, profiles, origin);
   const frame: Frame = { profiles: end.profiles, steps: [...end.steps], tips: {} };
-  const beat = pressure ? ottava(stage, end, action.attacker, p) : undefined;
+  const beat = pressure ? forwardRinFrame(stage, end, action.attacker, p * view.moveMs) : undefined;
   if (beat?.contact) frame.contact = beat.contact;
   const u = beat?.progress ?? p;
   const stride = u * u * (3 - 2 * u);

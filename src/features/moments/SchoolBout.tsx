@@ -18,7 +18,7 @@ function planBout() {
   const events: BoutEvent[] = [];
   const add: AddBoutEvent = (t, event) => events.push({ t: Math.round(t), ...event });
   const at = addExchanges(add, 600, 1_000, Math.random);
-  disarm(add, STAGE, at, { winner: "a", strike: LATERAL_CUT });
+  disarm(add, STAGE, at, { winner: "a", motionForm: 1, strike: LATERAL_CUT });
   const point = events.find((event) => event.type === "point")!.t;
   const kept = events.filter((event) => event.t <= point);
   kept.push(

@@ -23,6 +23,19 @@ describe("Arena di prova della LudoWiki", () => {
     expect([...new Set(captions)]).toEqual(["Viola · Montante · F1", "Viola · Taglio alla gamba · F4", "Viola · Laterale inverso · F1"]);
   });
 
+  it("distingue il rin dal disarmo classico anche con entrambe le Forme portate", () => {
+    const a = { ...PRACTICE.a, sequence: ["Disarmo · F1", "Disarmo"] };
+    const { beats } = planDuel({ ...lineup, a }, "disarmi", "a");
+    const drops = beats.filter((beat, i) => beat.view.dropped && !beats[i - 1].view.dropped);
+    expect(drops.map(beat => [beat.caption, beat.view.dropped?.down])).toEqual([
+      ["Viola · Disarmo · F1", true], ["Viola · Disarmo · F4", false],
+    ]);
+    expect(beats.at(-1)?.score).toEqual({ a: 2, b: 0 });
+    const novice = changeForms(a, "Spada Lunga", ["form-1"]);
+    expect(novice.sequence[0]).toBe("Disarmo");
+    expect(changeForms(novice, "Spada Lunga", a.forms).sequence[0]).toBe("Disarmo · F1");
+  });
+
   it("filtra le tecniche per arma e Forma senza perdere le scelte ancora valide", () => {
     const next = changeForms(lineup.a, "Spada Lunga", ["form-4-long"]);
     expect(next.sequence).toEqual(["", "Mano Fantasma · F4", "Taglio alla gamba"]);

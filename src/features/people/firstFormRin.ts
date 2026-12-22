@@ -6,7 +6,8 @@ import { ease, pulse } from "./sceneMotion";
 import type { Footwork } from "./WalkingTrousers";
 
 const length = LIGHT_LENGTH.long;
-export const ARM_CUT_HAND: Point = [18, 102];
+// Nella chiusura della Settima la presa scende verso la cintura, la punta resta sul braccio.
+export const ARM_CUT_HAND: Point = [13, 122];
 
 const openings: Partial<Record<MotionForm, { hand: Point; angle: number }>> = {};
 function opening(form: MotionForm) {
