@@ -10,7 +10,6 @@ type Layout = ReturnType<typeof boutLayout>;
 type Frame = Layout & {
   feet?: Partial<Record<BoutSide, ReturnType<typeof POSES.fencingStep>>>;
   trails?: Partial<Record<BoutSide, string>>;
-  guardWeight?: Partial<Record<BoutSide, number>>;
 };
 
 /** Durante l'avvicinamento le due lame possono già incrociarsi prima della
@@ -87,15 +86,6 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
     const { hand, tip } = sweep(p);
     (frame.hands ??= {})[side] = hand;
     frame.tips[side] = tip;
-    // La seconda presa (6) e il busto (7) seguono l'uscita e il rientro
-    // senza alterare la traiettoria o il contatto calcolato per la lama.
-    if ((to.form === 6 || to.form === 7) && !specialty(to.branch)) {
-      const out = a.kind === "guard" && from.form === to.form;
-      if (out || b.kind === "guard") {
-        const time = out ? p : 1 - p;
-        (frame.guardWeight ??= {})[side] = 1 - ease(0, to.form === 6 ? .42 : 1, time);
-      }
-    }
     if ((leaving || entering) && connectGuard(frame, side, index, base, dir, leaving ? p : 1 - p, .42)) continue;
     if (b.kind === "cut" && p < 1) {
       const previous = Math.max(0, p - 36 / view.moveMs);

@@ -4,6 +4,7 @@ import { ATHLETE_HEAD_R, athletePose, type Arm, type Point } from "./athleteShap
 import { IDLE_TRICK_MS } from "./instructorLesson";
 import { blend, longGrip, mix, rad, turn, type SwordPose } from "./longSwordPose";
 import { highGuardArm, oneHandGuard } from "./oneHandGuard";
+import { twoHandGuard } from "./twoHandGuard";
 import { ease, phase, pulse } from "./sceneMotion";
 
 export const HEAD_CUT = {
@@ -99,9 +100,9 @@ export function headCut(form: CutForm, t: number): SwordPose {
   let { hand, angle, lean, extent } = state;
   // La presa si raccorda soltanto ai margini del rin. Il secondo giro
   // della Forma 6 prosegue direttamente nel fendente inverso.
-  const guard = form === 1 ? undefined : oneHandGuard(form);
+  const guard = form === 6 ? twoHandGuard(6) : form === 4 ? oneHandGuard(4) : undefined;
   const held = form === 4 ? 1 - pulse(50, 350, 3970, 4680, t)
-    : form === 6 ? 1 - pulse(0, 220, 2930, 3650, t) : 0;
+    : form === 6 ? 1 - pulse(80, 400, 2930, 3650, t) : 0;
   if (guard && held) {
     hand = blend(hand, guard.hand, held);
     angle = mix(angle, guard.angle + (t > HEAD_CUT[form].release ? 720 : 0), held);
@@ -125,13 +126,30 @@ export function headCut(form: CutForm, t: number): SwordPose {
     const mid = blend(s, end, .5 - (form === 6 ? cut * .065 : 0));
     const elbow: Point = [mid[0] - dy * dist / d, mid[1] + dx * dist / d];
     if (held && form === 4) return highGuardArm(0, 1, [s, elbow, end]);
-    return guard && held ? [s, blend(elbow, guard.arm[1], held), end] : [s, elbow, end];
+    if (held && guard && "arms" in guard) {
+      const [start, bend] = guard.arms[0];
+      return [blend(s, start, held), blend(elbow, bend, held), end];
+    }
+    return [s, elbow, end];
   });
   if (!joined) {
     const gesture = form === 6 ? pulse(240, 900, 2820, 3620, t) : pulse(240, 900, 3910, 4600, t);
     const elbow = blend([-11, 115], [-13.2, 114], gesture);
     const palm = blend([-12, 124], [-7.6, 121], gesture);
     arms.push([[-5.5, 107], blend(elbow, [-15.3, 111.7], upper), blend(palm, [-12 - 8 * cut, 119 + 1.5 * cut], upper)]);
+    // Il braccio di sostegno lascia la presa prima del giro e la ritrova
+    // solo alla cintura. La lama resta guidata dal polso anteriore.
+    if (held && guard && "arms" in guard) {
+      const [shoulder, elbow, wrist] = arms[1];
+      const support = guard.arms[1];
+      const weight = held ** 2;
+      const arc = Math.sin(Math.PI * weight);
+      const bend = blend(elbow, support[1], weight);
+      const palm = blend(wrist!, support[2]!, weight);
+      bend[0] -= 4 * arc;
+      palm[1] += 4 * arc;
+      arms[1] = [shoulder, bend, palm];
+    }
   }
   const { step, retreat } = HEAD_CUT[form];
   const stride = pulse(step, step + 630, retreat, retreat + 680, t);
@@ -143,7 +161,7 @@ export function headCut(form: CutForm, t: number): SwordPose {
     }),
     shape: {
       head: [-1.6 * up, 96 + 1.7 * up], headMotion: { tilt: -lean * .65 - 5 * up, turn: 0 },
-      arms, joined, stance: FORM_MOTION[form].stance, blade: grip.blade,
+      arms, joined: joined || (form === 6 && held === 1), stance: FORM_MOTION[form].stance, blade: grip.blade,
     },
   };
 }

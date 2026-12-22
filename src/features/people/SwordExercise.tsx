@@ -25,10 +25,10 @@ function ArmSegments({ uniform, back, joined, second, part }: {
 }
 
 export function GuardedArm({ x, f, form, uniform, color, hilt, sleeve }: {
-  x: number; f: 1 | -1; form: 4 | 5 | 7; uniform: AthleteUniform; color: string; hilt?: AthleteProfile["hilt"]; sleeve?: boolean;
+  x: number; f: 1 | -1; form: 4 | 5 | 6 | 7; uniform: AthleteUniform; color: string; hilt?: AthleteProfile["hilt"]; sleeve?: boolean;
 }) {
   const { name, css } = guardTransitions[form];
-  const joined = form === 7;
+  const joined = form === 6 || form === 7;
   return (
     <g className={name} transform={`translate(${x} 0) scale(${f} 1)`}>
       <ArmSegments uniform={uniform} back={joined} joined={joined} part={sleeve ? "upper" : joined ? "lower" : undefined} />
@@ -48,7 +48,10 @@ export function SwordExercise({ form, f, profile, tunic, color }: {
 }) {
   const { name, css } = swordDrill(form);
   const { shape, feet } = form === 3 ? POSES.derivedGuard() : POSES.headCut(form, 0);
-  const { joined, frontal } = shape;
+  const frontal = shape.frontal || form === 6;
+  // Nel rin inverso l'avambraccio guida rimane in primo piano anche
+  // dopo che il secondo braccio ha lasciato l'elsa.
+  const joined = shape.joined && form !== 6;
   const uniform = tunic ? "initiate" : profile?.uniform ?? "novice";
   const arms = [0, 1].map(i => {
     const back = joined ? !i : !!i;
@@ -76,7 +79,7 @@ export function SwordExercise({ form, f, profile, tunic, color }: {
               {frontal ? <>{arms[1]}{arms[0]}</> : arms[joined ? 1 : 0]}
               <g className="sword-weapon" data-lesson-cycle="">
                 <SportLight kind="long" color={color} hilt={tunic ? undefined : profile?.hilt}
-                  x={0} y={0} angle={0} twoHands={joined} gripBands />
+                  x={0} y={0} angle={0} twoHands={shape.joined} gripBands />
               </g>
             </g>
           </g>

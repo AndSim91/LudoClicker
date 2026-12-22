@@ -77,12 +77,11 @@ export function drillAmplitude(form: MotionForm, joined: boolean) {
 export const singleStaffAttack = (roll: () => number) => roll() < .2;
 
 export const GUARD_HAND: Point = [11.5, 112];
-export const GUARD_TIP: Point = [18, 76];
 
 export function joinedHands(form: MotionForm, guard: boolean, special?: Specialty, singleStaff = false) {
   if (special === "staff") return guard || !singleStaff;
   if (special === "dual") return false;
-  return FORM_MOTION[form].joined && !(form === 6 && guard);
+  return FORM_MOTION[form].joined;
 }
 
 /** Nelle pose basse delle doppie spade scende anche il polso, così le figure non si sovrappongono. */

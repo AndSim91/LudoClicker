@@ -15,18 +15,18 @@ describe("Guardia e fendente in gara", () => {
       type: "move", t: 0, ms: 300, steps: [8, 2], action: { attacker: "a", kind: "cross", height: 101 },
     });
     const back = applyBoutEvent(attack, { type: "move", t: 300, ms: 240, recovery: 1, steps: [0, 0] });
-    const start = boutFrame(stage, pair, attack, 0);
-    expect(start.guardWeight).toEqual({ a: 1, b: 1 });
-    const shape = (side: "a" | "b") => POSES.stance(side === "a" ? stage.left : stage.right, side === "a" ? 1 : -1,
-      "attack", { form: side === "a" ? 6 : 7, hand: start.hands![side], tip: start.tips[side], guardWeight: start.guardWeight![side] });
-    expect(shape("a").joined).toBe(false);
-    expect(shape("b").lean).toBe(-15);
-    expect(boutFrame(stage, pair, attack, .5).guardWeight).toEqual({ a: 0, b: .5 });
-    const clash = boutFrame(stage, pair, attack, 1);
-    expect(clash.contact?.y).toBeCloseTo(101);
-    expect(clash.guardWeight).toBeUndefined();
-    expect(boutFrame(stage, pair, back, .99).guardWeight?.a).toBeGreaterThan(.99);
-    expect(boutFrame(stage, pair, back, .99).guardWeight?.b).toBeGreaterThan(.99);
+    for (const [side, x, f, form] of [["a", stage.left, 1, 6], ["b", stage.right, -1, 7]] as const) {
+      const profile = { ...NOVICE, form };
+      for (const count of [0, 1, 2]) expect(POSES.readyGuard(profile, count).twoHands).toBe(true);
+      const [hx, hy, tx, ty] = POSES.stance(x, f, "guard", { form }).blade;
+      for (const frame of [boutFrame(stage, pair, attack, 0), boutFrame(stage, pair, back, .9999)]) {
+        expect(frame.hands![side]![0]).toBeCloseTo(hx);
+        expect(frame.hands![side]![1]).toBeCloseTo(hy);
+        expect(frame.tips[side]!.x).toBeCloseTo(tx);
+        expect(frame.tips[side]!.y).toBeCloseTo(ty);
+      }
+    }
+    expect(boutFrame(stage, pair, attack, 1).contact?.y).toBeCloseTo(101);
   });
 
   it("la derivata resta una guardia da cui escono tutti i tagli", () => {

@@ -6,7 +6,7 @@ import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
 import { derivedGuard } from "./derivedGuard";
 import { oneHandGuard } from "./oneHandGuard";
-import { forwardGuard } from "./forwardGuard";
+import { twoHandGuard } from "./twoHandGuard";
 import { headCut } from "./headCut";
 import { lookAtPlayer, recoilFromBlade } from "./bladeReactions";
 import { raiseBlade } from "./raiseBlade";
@@ -90,8 +90,8 @@ function readyGuard(profile?: AthleteProfile, attacks = 0, phase: "idle" | "prep
     // La derivata a due mani è facoltativa. Le altre guardie di spada
     // lunga restano le stesse anche dopo un numero dispari di colpi.
     derived: weapon === "long" && profile.form === 3 && attacks % 2 === 0,
-    single: weapon === "long" && (profile.form === 4 || profile.form === 5 || profile.form === 6),
-    forward: weapon === "long" && profile.form === 7,
+    single: weapon === "long" && (profile.form === 4 || profile.form === 5),
+    twoHands: weapon === "long" && (profile.form === 6 || profile.form === 7),
     wave: weapon === "staff" ? { ...wave, ms: wave.ms * 1.12, lift: wave.lift * .8 } : wave,
   };
 }
@@ -189,7 +189,7 @@ export const POSES = {
   stance: athletePose,
   derivedGuard,
   oneHandGuard,
-  forwardGuard,
+  twoHandGuard,
   headCut,
   bladeSweep,
   fencingStep,

@@ -41,24 +41,7 @@ describe("Guardie di spada lunga a una mano", () => {
     expect(shortest).toBeGreaterThan(6);
   });
 
-  it("la Forma 6 riprende la linea della Forma 1 a una mano anche ai due estremi del rin", () => {
-    const normal = POSES.stance(0, 1, "guard", { form: 1 });
-    const single = POSES.stance(0, 1, "guard", { form: 6 });
-    expect(single.blade).toEqual(normal.blade);
-    expect(single.joined).toBe(false);
-    expect(single.arms).toHaveLength(1);
-    const [x, y, tx, ty] = single.blade;
-    for (const t of [0, HEAD_CUT[6].ms]) {
-      const { shape, hand, angle } = POSES.headCut(6, t);
-      expect(shape.joined).toBe(false);
-      expect(hand).toEqual([x, y]);
-      expect(angle % 360).toBeCloseTo(Math.atan2(tx - x, y - ty) * 180 / Math.PI);
-      expect(shape.arms[0][1][1]).toBeCloseTo(single.arms[0][1][1]);
-    }
-    expect(POSES.stance(0, 1, "attack", { form: 6 }).joined).toBe(true);
-  });
-
-  it.each([4, 5, 6] as const)("riprende la stessa guardia dopo ogni colpo solo con la lunga in Forma %s", form => {
+  it.each([4, 5] as const)("riprende la stessa guardia dopo ogni colpo solo con la lunga in Forma %s", form => {
     const profile = { ...NOVICE, form };
     for (const count of [0, 1, 2]) expect(POSES.readyGuard(profile, count).single).toBe(true);
     for (const branch of ["Staffa", "Doppia spada corta"] as const) {

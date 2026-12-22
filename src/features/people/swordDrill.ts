@@ -1,5 +1,5 @@
 import { HILT_FRONT, LIGHT_LENGTH } from "./athleteEquipment";
-import { FORM_MOTION } from "./athleteMotion";
+import { FORM_MOTION, poseArms } from "./athleteMotion";
 import { POSES } from "./athletePoses";
 import type { Point } from "./athleteShape";
 import { HEAD_CUT } from "./headCut";
@@ -39,6 +39,7 @@ function transforms(p: SwordPose, limb: ReturnType<typeof limbTransforms>) {
     sleeve: limb(first[0], first[1], 0), arm: limb(first[1], first[2]!, 1),
     otherSleeve: limb(second[0], second[1], 2), otherArm: limb(second[1], second[2]!, 3),
     weapon: place([hx, hy], angle - lean),
+    support: shape.joined ? "1" : "0",
     glow: `scaleY(${round((extent - HILT_FRONT.long) / (LIGHT_LENGTH.long - HILT_FRONT.long))})`,
   };
 }
@@ -62,16 +63,18 @@ function buildDrill(form: SwordForm) {
   }));
   type Joint = keyof typeof frames[number]["parts"];
   function rules(part: Joint) {
+    if (part === "support" && form !== 6) return "";
     const selector = part === "front" ? ".sword-legs > g:first-child" : part === "rear" ? ".sword-legs > g:last-child"
-      : part === "glow" ? ".sport-glow" : ".sword-" + part;
+      : part === "glow" ? ".sport-glow" : part === "support" ? ".hilt-support" : ".sword-" + part;
+    const property = part === "support" ? "opacity" : "transform";
     const keys = frames.filter(({ parts }, i) => parts[part] !== frames[i - 1]?.parts[part] ||
       parts[part] !== frames[i + 1]?.parts[part]);
     const initial = frames[0].parts[part];
     const target = `.iscene-form[data-technique="${name}"] ${selector}`;
-    if (keys.length <= 2) return `${target}{transform:${initial}}`;
-    const motion = keys.map(({ at, parts }) => `${at}%{transform:${parts[part]}}`).join("");
+    if (keys.length <= 2) return `${target}{${property}:${initial}}`;
+    const motion = keys.map(({ at, parts }) => `${at}%{${property}:${parts[part]}}`).join("");
     return `@keyframes ${name}-${part}{${motion}}
-      ${target}{transform:${initial};animation:${name}-${part} ${ms}ms linear var(--delay) infinite}`;
+      ${target}{${property}:${initial};animation:${name}-${part} ${ms}ms linear var(--delay) infinite}`;
   }
   const css = (Object.keys(frames[0].parts) as Joint[]).map(rules).join("\n");
   return { name, ms, css };
@@ -88,10 +91,10 @@ export function swordDrill(form: SwordForm) {
 
 // Il giro di taglio e parata resta quello della lezione. Solo all'inizio
 // e alla fine il braccio si raccoglie nella guardia della propria Forma.
-function guardTransition(form: 4 | 5 | 7) {
-  const guard = POSES.oneHandGuard(form === 7 ? 5 : form);
-  const start = form === 7 ? POSES.forwardGuard(0, 1).hand : guard.hand;
-  const active = form === 7 ? POSES.stance(0, 1, "guard", { form: 1 })
+function guardTransition(form: 4 | 5 | 6 | 7) {
+  const joined = form === 6 || form === 7;
+  const guard = joined ? POSES.twoHandGuard(form) : POSES.oneHandGuard(form);
+  const active = joined ? POSES.stance(0, 1, "guard", { form: 1 })
     : POSES.stance(0, 1, "attack", { form, tip: form === 4 ? { x: 18, y: 76 } : undefined });
   const [hx, hy, tx, ty] = active.blade;
   const angle = Math.atan2(tx - hx, hy - ty) / rad;
@@ -101,16 +104,14 @@ function guardTransition(form: 4 | 5 | 7) {
     const k = u * u * (3 - 2 * u);
     const at = i === 0 ? "0%,10%,92%,100%" : `${10 + i}%,${round(92 - 14 * u)}%`;
     const tilt = mix(guard.angle, angle, k);
-    const wrist = blend(start, [hx, hy], k);
+    const wrist = blend(guard.hand, [hx, hy], k);
     const weapon = place(wrist, tilt);
-    if (form === 7) {
-      const { arms: [a, b], lean } = POSES.forwardGuard(0, 1, 1 - k, {
-        hand: wrist, tip: endpoint(wrist, tilt, LIGHT_LENGTH.long),
-      });
+    if ("arms" in guard) {
+      const tip = endpoint(wrist, tilt, LIGHT_LENGTH.long);
+      const [a, b] = poseArms(0, 1, form, wrist, tip, true);
       return {
         at, weapon, sleeve: limb(a[0], a[1], 0), arm: limb(a[1], wrist, 1),
         otherSleeve: limb(b[0], b[1], 2), otherArm: limb(b[1], b[2]!, 3),
-        torso: `rotate(calc(var(--f) * ${round(lean)}deg))`,
       };
     }
     const shoulder = blend(guard.arm[0], active.arms[0][0], k);
@@ -118,7 +119,7 @@ function guardTransition(form: 4 | 5 | 7) {
     return { at, weapon, sleeve: limb(shoulder, elbow, 0), arm: limb(elbow, wrist, 1) };
   });
   const name = "guard-return-" + form;
-  const css = (["sleeve", "arm", "weapon", "otherSleeve", "otherArm", "torso"] as const).map(part => {
+  const css = (["sleeve", "arm", "weapon", "otherSleeve", "otherArm"] as const).map(part => {
     if (!frames[0][part]) return "";
     const keys = frames.map(frame => `${frame.at}{transform:${frame[part]}}`).join("");
     return `@keyframes ${name}-${part}{${keys}}
@@ -127,4 +128,6 @@ function guardTransition(form: 4 | 5 | 7) {
   return { name, css };
 }
 
-export const guardTransitions = { 4: guardTransition(4), 5: guardTransition(5), 7: guardTransition(7) };
+export const guardTransitions = {
+  4: guardTransition(4), 5: guardTransition(5), 6: guardTransition(6), 7: guardTransition(7),
+};

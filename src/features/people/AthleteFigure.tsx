@@ -5,7 +5,6 @@ import { subtunicColor, type AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
 import { dualTransforms } from "./dualLesson";
-import { FREE_ARM } from "./oneHandGuard";
 import { SportLight } from "./AthleteLights";
 import { AthleteHair, AthleteHead } from "./AthleteHair";
 import type { AthleteProfile } from "./athleteMotion";
@@ -31,7 +30,7 @@ export const AthleteTop = memo(function AthleteTop({ x, uniform, facing, freeArm
     <g transform={`translate(${x} 0) scale(${facing} 1)`} data-uniform={uniform === "novice" || uniform === "initiate" ? uniform : "academic"}>
       {freeArm && (
         <g className={twinColor ? "athlete-twin-arm" : "athlete-free-arm"}>
-          <AthleteArm arm={FREE_ARM} uniform={uniform} back />
+          <AthleteArm arm={[[-5.5, 107], [-11, 115], [-12, 124]]} uniform={uniform} back />
           {twinColor && <SportLight kind="dual" x={-12} y={124} angle={-39} color={twinColor} hilt={hilt} />}
         </g>
       )}
@@ -194,7 +193,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
   bend?: number;
   children?: ReactNode;
 }) {
-  const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : shape.lean ?? 0;
+  const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
   const blade = shape.blade;
   const twin = twinColor && alternate !== undefined && blade

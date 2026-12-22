@@ -29,7 +29,6 @@ export function Fighter({
   tip: blade,
   sword,
   hand,
-  guardWeight,
   feet,
   targetY,
   declare = false,
@@ -52,7 +51,6 @@ export function Fighter({
   tip?: { x: number; y: number; projected?: boolean };
   sword?: SwordPose;
   hand?: Point;
-  guardWeight?: number;
   feet?: ReturnType<typeof POSES.fencingStep>;
   targetY?: number;
   /** Free hand raised: the touched athlete calls «OH!». */
@@ -82,7 +80,7 @@ export function Fighter({
     );
   }
   const shape = body ? POSES.result(body, x, facing, special) : POSES.stance(x, facing, stancePose, {
-    form: profile?.form, special, tip: blade, hand, guardWeight, targetY, unarmed, declare, singleStaff,
+    form: profile?.form, special, tip: blade, hand, targetY, unarmed, declare, singleStaff,
   });
   const motion = profile?.form === 4 && !body && !unarmed && !declare && (!blade || hand) ? accent : undefined;
   const pair = special === "dual" && !body && !unarmed && !declare;

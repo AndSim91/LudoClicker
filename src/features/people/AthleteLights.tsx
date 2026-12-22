@@ -89,7 +89,7 @@ export function Hilt({ hilt, kind, held, twoHands, ...rest }: LightProps) {
         </g>
       ) : (
         <g fill="#021e33" stroke="#8ba9b9" strokeWidth=".55">
-          {kind === "long" && twoHands && <circle cy={LONG_HAND_OFFSET} r="2.55" />}
+          {kind === "long" && twoHands && <circle className="hilt-support" cy={LONG_HAND_OFFSET} r="2.55" />}
           <circle r="2.55" />
         </g>
       ))}
