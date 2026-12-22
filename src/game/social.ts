@@ -39,14 +39,15 @@ export function getLocalFollowers(school: SocialAudience): number {
   return school.followers - (school.followersAtFoundation ?? 0);
 }
 
-/** I fedeli del Network restano. La quota dei nuovi che si unisce a loro
- * cala gradualmente con entrambi i pubblici, senza salti fra fasce. */
+/** I fedeli restano. La quota dei nuovi cala con entrambi i pubblici fino al minimo garantito. */
 function retainedFollowers(school: SocialAudience, baseLossPercent: number): number {
-  const { networkScale, localScale } = GAME_CONFIG.socialFollowerTransfer;
+  const { networkScale, localScale, minRetentionPercent } = GAME_CONFIG.socialFollowerTransfer;
   const network = school.followersAtFoundation ?? 0;
   const local = getLocalFollowers(school);
   const share = (100 - baseLossPercent) / 100 / (1 + network / networkScale) / (1 + local / localScale);
-  return network + Math.round(local * share);
+  // Arrotonda per eccesso solo il minimo, così vale anche per pochi nuovi follower.
+  const guaranteed = Math.ceil(local * minRetentionPercent / 100);
+  return network + Math.max(guaranteed, Math.round(local * share));
 }
 
 export function getFollowerTransferRange(school: SocialAudience) {

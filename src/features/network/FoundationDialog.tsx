@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
-import { formatFollowerTransferRange } from "../../content/social";
+import { FOLLOWER_TRANSFER_GUARANTEE, formatFollowerTransferRange } from "../../content/social";
 import { GAME_CONFIG } from "../../game/config";
 import { getLocalFollowers } from "../../game/social";
 import {
@@ -90,7 +90,7 @@ export function FoundationDialog({
             <p>
               Porterai con te <strong>{formatFollowerTransferRange(state.school)}</strong> follower su {formatStat(state.school.followers)}.{" "}
               {getLocalFollowers(state.school) > 0
-                ? "Solo i follower acquisiti qui possono lasciarti. Alla conferma scoprirai quanti resteranno fedeli al Network."
+                ? FOLLOWER_TRANSFER_GUARANTEE
                 : "Tutti i tuoi follower sono già fedeli al Network."}
             </p>
           )}

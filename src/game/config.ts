@@ -150,6 +150,7 @@ export const GAME_CONFIG = {
   socialFollowerTransfer: {
     minLossPercent: 40,
     maxLossPercent: 60,
+    minRetentionPercent: 20,
     networkScale: 1_500,
     localScale: 2_500,
   },

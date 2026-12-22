@@ -84,18 +84,21 @@ it("separates saved points from new ones and only includes the national bonus af
   expect(screen.getByText("13 punti da spendere su 13")).toBeVisible();
 });
 
-it("mostra l'intervallo dei follower prima di confermare la fondazione", () => {
+it.each([
+  [2_500, "1.700–1.714"],
+  [4_000, "2.000"],
+])("mostra la previsione e il minimo garantito con %i follower prima della conferma", (followers, expected) => {
   const state = ready();
-  state.school.followers = 4_000;
+  state.school.followers = followers;
   state.school.followersAtFoundation = 1_500;
   const onFoundSchool = vi.fn();
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
   fireEvent.click(screen.getByRole("button", { name: /Cosa conservi/ }));
   expect(screen.getByText("Già fedeli al Network")).toHaveTextContent("1.500");
-  expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent("1.750–1.875");
+  expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent(expected);
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
-  expect(screen.getByText("1.750–1.875")).toBeVisible();
-  expect(screen.getByText(/Solo i follower acquisiti qui/)).toBeVisible();
+  expect(screen.getByText(expected)).toBeVisible();
+  expect(screen.getByText(/almeno il 20% di quelli acquisiti in questa scuola/)).toBeVisible();
   expect(onFoundSchool).not.toHaveBeenCalled();
 });
 

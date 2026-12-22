@@ -4424,12 +4424,17 @@ Alla conferma si estrae una perdita di base **P** tra il **40% e il 60%**,
 uniforme a punti percentuali interi. La quota dei nuovi che segue il Network
 si dimezza a parità di altre condizioni con 1.500 fedeli rispetto a zero,
 e si dimezza di nuovo a 2.500 nuovi rispetto alla quota iniziale.
-La crescita è continua, senza salti fra fasce.
+Il Network conserva sempre **almeno il 20% dei nuovi Follower**. Si arrotonda
+per eccesso solo il minimo garantito. Con 6 nuovi Follower, ad esempio,
+ne seguono il giocatore almeno 2.
 
-`Nuova base = R + arrotonda(N × (1 − P) / (1 + R / 1.500) / (1 + N / 2.500))`
+`Quota calcolata = arrotonda(N × (1 − P) / (1 + R / 1.500) / (1 + N / 2.500))`
 
-Con 1.500 fedeli e 2.500 nuovi, per esempio, il Network passa a 1.750–1.875
-Follower. Prima della conferma mostra l'intervallo e la Posta comunica il
+`Nuova base = R + max(Quota calcolata, arrotonda per eccesso(N × 20%))`
+
+Con 1.500 fedeli e 2.500 nuovi, il minimo garantito di 500 supera l'intera
+fascia calcolata di 250–375. La nuova scuola parte quindi con 2.000 Follower.
+Prima della conferma il Network mostra l'intervallo o il totale certo. La Posta comunica il
 risultato. Tutti i Follower mantengono lo stesso valore per sponsorizzazioni,
 Eventi e Gadget. Il trasferimento lascia invariato il traguardo Virale e la
 nuova scuola parte con Fama zero. Nei salvataggi privi di base ereditata **R**
