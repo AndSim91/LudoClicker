@@ -20,12 +20,13 @@ const wings = [
     ...places[4 + i % 3], x: 8 + i * 35, y: 155 + i % 4,
   })),
 ];
-// Con tre arene c'è spazio per un gruppo anche fra la rastrelliera e il campo.
-const groups = [...places, ...places.map((seat) => ({ ...seat, x: seat.x + 253 }))];
+// Nella Sala delle Forme i due gruppi lasciano al centro la rastrelliera.
+const groupOffset = 218;
+const groups = [...places, ...places.map((seat) => ({ ...seat, x: seat.x + groupOffset }))];
 
 export function gymSeating(threshold: number) {
   if (threshold >= 2_000) return { seats: wings, scale: .69, start: -323, width: 173 };
-  if (threshold >= 1_000) return { seats: groups, scale: .69, start: -277, width: 290 };
+  if (threshold >= 1_000) return { seats: groups, scale: 1, start: -311, width: 152 + groupOffset };
   if (threshold >= 500) return { seats: places, scale: .76, start: -101, width: 152 };
   return { seats: places, scale: 1, start: -158, width: 152 };
 }
