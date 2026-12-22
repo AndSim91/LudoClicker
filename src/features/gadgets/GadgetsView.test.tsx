@@ -25,6 +25,8 @@ afterEach(() => {
 const handlers = () => ({
   onStartProject: vi.fn(),
   onStartRevision: vi.fn(),
+  onQueue: vi.fn(),
+  onEditQueue: vi.fn(),
   onStartMinigame: vi.fn(),
   onSkipMinigame: vi.fn(),
   onCompleteMinigame: vi.fn(),
@@ -94,6 +96,32 @@ function openPolsino() {
 }
 
 describe("GadgetsView desktop", () => {
+  it("separates current sales from the average and lets the player manage a waiting order", () => {
+    const state = unlockedState();
+    const actions = handlers();
+    const onOpenStaff = vi.fn();
+    state.gadgets.monthlyRevenue.units = 8;
+    state.gadgets.monthlyRevenue.recentUnits = [6, 0, 9];
+    state.gadgets.activeWorks = [{ productId: "keychain", kind: "development", rarity: "common", completedWorkMs: 1 }];
+    const view = render(<GadgetsView state={state} onOpenStaff={onOpenStaff} {...actions} />);
+    expect(screen.getByText("8 pz")).toBeVisible();
+    expect(screen.getByText("5 pz")).toBeVisible();
+    expect(screen.getByText("Ultimi 3 mesi conclusi")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Collaboratori assegnati ai Gadget · 0/ }));
+    expect(onOpenStaff).toHaveBeenCalledOnce();
+    const card = within(screen.getByRole("article", { name: "Polsino" }));
+    fireEvent.click(card.getByRole("button", { name: /Accoda progetto/ }));
+    const order = { productId: "wristband", kind: "development", rarity: "common" } as const;
+    expect(actions.onQueue).toHaveBeenCalledExactlyOnceWith(order);
+    expect(actions.onStartProject).not.toHaveBeenCalled();
+    const queued = { ...state, gadgets: { ...state.gadgets, workQueue: [order] } };
+    view.rerender(<GadgetsView state={queued} onOpenStaff={onOpenStaff} {...actions} />);
+    expect(screen.getByText("In attesa di collaboratori")).toBeVisible();
+    fireEvent.click(screen.getByText("Coda di lavoro · 1"));
+    fireEvent.click(screen.getByRole("button", { name: "Togli Polsino dalla coda" }));
+    expect(actions.onEditQueue).toHaveBeenCalledExactlyOnceWith("wristband", "remove");
+  });
+
   it("shows all variants and the price on each card and starts work only on request", () => {
     const state = unlockedState();
     state.gadgets.products.keychain.unlocked = true;
@@ -562,7 +590,7 @@ describe("GadgetsView mobile", () => {
     };
     view.rerender(<GadgetsView state={next} {...actions} />);
     expect(screen.getByRole("region", { name: "Dettaglio Polsino" })).toBeVisible();
-    expect(screen.getByText("1 in coda")).toBeVisible();
+    expect(screen.getByText("1 altro collaudo")).toBeVisible();
     expect(screen.getByRole("progressbar", { name: "Avanzamento Maglietta" })).toHaveAttribute("aria-valuenow", "10");
     expect(screen.getByText("Scegli lavoro")).toBeVisible();
     expect(screen.queryByText(/Occasione Raro/)).toBeNull();

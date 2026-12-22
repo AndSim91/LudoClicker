@@ -37,7 +37,10 @@ export function getEstimatedMonthlyGadgetIncome(state: GameState): number {
     gadgetIncomeEstimateCache.crossSellCursor === state.gadgets.crossSellCursor
   ) return gadgetIncomeEstimateCache.value;
 
-  let projectedState = state;
+  // A queued purchase must not be subtracted from the estimate of sales income.
+  let projectedState = state.gadgets.workQueue?.length
+    ? { ...state, gadgets: { ...state.gadgets, workQueue: undefined } }
+    : state;
   let elapsedMs = 0;
   while (elapsedMs < GAME_CONFIG.gameMonthMs) {
     const stepMs = Math.min(

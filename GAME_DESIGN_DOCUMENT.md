@@ -4707,18 +4707,25 @@ fanno parte del catalogo base.
 ### 19.2 Progettazione, revisione e Collaboratori
 
 Il laboratorio ha un **banco**; **Multitasking** (§ 10.6) ne aggiunge uno per
-livello, fino a tre. Ogni banco porta avanti un progetto o una revisione di un
+livello, fino a tre. Dal salvataggio v101 il lavoro già in corso occupa
+il primo banco. Ogni banco porta avanti un progetto o una revisione di un
 prodotto diverso, **alla velocità piena** del laboratorio: la produttività non
 si divide. La bottega animata di Collaboratori in modalità Onde affianca il
 collaudo pronto e il traguardo delle prossime 100 vendite. La fascia dei banchi
 indica avanzamento, tempo residuo alla velocità corrente e posti liberi.
-«Scegli lavoro» evidenzia i prodotti acquistabili. Se manca produttività si
-può comunque pagare e raggiungere la gestione dei Collaboratori. Ogni collaudo
-successivo aspetta **in coda** e diventa disponibile quando il precedente
-si chiude, senza avviarsi da solo (salvataggio v101: il lavoro in corso diventa il primo banco). Il
-costo viene scalato quando parte un progetto o una revisione, senza
-annullamento e senza rimborso. La produttività
-del settore è:
+«Scegli lavoro» evidenzia le schede disponibili. Con tutti i banchi occupati
+si possono **accodare** progetti e revisioni, un lavoro per prodotto. Si può
+portare un lavoro in cima o toglierlo finché è in attesa. Il primo lavoro
+parte sul primo banco libero quando ci sono fondi e produttività sufficienti.
+Se manca uno dei due, la coda aspetta e indica il motivo. Se nel frattempo
+torna gratis una rarità che cambia la revisione scelta, l'ordine decade.
+Il costo viene scalato solo all'avvio, senza annullamento e senza rimborso.
+Chi avvia manualmente un lavoro può comunque pagare prima di assegnare personale.
+
+I **collaudi** aspettano separatamente. Il successivo diventa disponibile
+quando si chiude il precedente, senza avviarsi da solo. Un collaudo in attesa
+lascia il banco libero per il lavoro seguente.
+La produttività del settore si calcola così.
 
 ```text
 P = somma della produttività dei Collaboratori assegnati a Gadget
@@ -4822,7 +4829,12 @@ Il moltiplicatore cresce del 50% per livello: ×1 per Comune, ×1,50 per Raro,
 redditività base resta quindi quella definita per ciascun prodotto; costi e
 tempi di revisione mantengono invece gli scatti del 25%.
 I guadagni vengono accreditati continuamente e le vendite passate non vengono
-rivalutate quando la qualità aumenta. Su desktop il catalogo dispone le schede
+rivalutate quando la qualità aumenta. In alto si vedono i Collaboratori
+assegnati al settore, con accesso alla gestione, i pezzi venduti e i ricavi
+del mese corrente. La media mensile considera fino agli ultimi tre mesi di
+gioco conclusi con dati disponibili, inclusi quelli a zero vendite. Un vecchio
+salvataggio che registra già incassi senza il numero di pezzi inizia a contare
+dal mese successivo. Su desktop il catalogo dispone le schede
 dei prodotti su due colonne, una quando lo spazio è ridotto. Ogni scheda mostra
 foto, ricavi del mese, qualità e vendite per variante, ritorni gratuiti in
 arrivo, costo e durata del lavoro. I comandi sono disponibili sulla scheda.

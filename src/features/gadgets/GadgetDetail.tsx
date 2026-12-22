@@ -17,17 +17,21 @@ export type PracticeAction = (id: GadgetProductId, rarity: GadgetRarity) => void
 
 export function WorkButton({ row, onWork }: { row: GadgetRow; onWork: WorkAction }) {
   const { action, id } = row;
+  if (row.position) {
+    return <button type="button" className="gadget-command" onClick={() => onWork(id, "remove")}>Togli dalla coda</button>;
+  }
   if (!action) return null;
   return (
     <>
       {action.blocked && <p className="gadget-caution">{action.blocked}</p>}
       <div className="gadget-cost">
         <button type="button" className="gadget-command" disabled={!!action.blocked}
-          onClick={() => onWork(id, action.kind)}>
+          onClick={() => onWork(id, action.kind, action.queue)}>
           {action.label} · {formatWholeCurrency(action.cost)}
         </button>
         <span><Icon name="clock" />{workTime(action.ms)}</span>
       </div>
+      {action.queue && <small className="gadget-payment">Paghi solo quando parte il lavoro.</small>}
     </>
   );
 }

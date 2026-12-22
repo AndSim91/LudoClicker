@@ -7,6 +7,39 @@ import {
 import { collectFees } from "./membershipFlow";
 
 describe("Gadget monthly revenue", () => {
+  it("counts pieces across rarities, including extra sales once, and retains three closed months including zeros", () => {
+    const initial = createInitialState(1_000);
+    const { gadgets } = initial;
+    gadgets.products.keychain.unlocked = true;
+    const products = structuredClone(gadgets.products);
+    Object.assign(products.keychain.rarities.common, { unitsSold: 6, extraUnitsSold: 2, totalProfit: 30 });
+    Object.assign(products.keychain.rarities.rare, { unitsSold: 4, totalProfit: 50 });
+    const month = initial.school.currentMonth;
+    const sold = recordGadgetMonthlyRevenue(gadgets, gadgets.products, products, month);
+    expect(sold.monthlyRevenue.units).toBe(10);
+    const next = resetGadgetMonthlyRevenueForMonth(sold, month + 1);
+    expect(next.monthlyRevenue).toMatchObject({ units: 0, recentUnits: [10] });
+    const quiet = resetGadgetMonthlyRevenueForMonth(next, month + 2);
+    quiet.monthlyRevenue.units = 8;
+    const third = resetGadgetMonthlyRevenueForMonth(quiet, month + 3);
+    expect(third.monthlyRevenue.recentUnits).toEqual([10, 0, 8]);
+    third.monthlyRevenue.units = 7;
+    expect(resetGadgetMonthlyRevenueForMonth(third, month + 4).monthlyRevenue.recentUnits).toEqual([0, 8, 7]);
+  });
+
+  it("does not invent sales counts for a legacy month with existing revenue", () => {
+    const { gadgets, school } = createInitialState(1_000);
+    gadgets.products.keychain.unlocked = true;
+    delete gadgets.monthlyRevenue.units;
+    gadgets.monthlyRevenue.totals.keychain = 100;
+    const products = structuredClone(gadgets.products);
+    products.keychain.rarities.common.unitsSold = 3;
+    products.keychain.rarities.common.totalProfit = 20;
+    const result = recordGadgetMonthlyRevenue(gadgets, gadgets.products, products, school.currentMonth);
+    expect(result.monthlyRevenue.units).toBeUndefined();
+    expect(resetGadgetMonthlyRevenueForMonth(result, school.currentMonth + 1).monthlyRevenue.recentUnits).toBeUndefined();
+  });
+
   it("records cumulative family revenue for the current month", () => {
     const initial = createInitialState(1_000);
     const wristband = initial.gadgets.products.wristband;

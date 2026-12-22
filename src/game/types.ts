@@ -1100,12 +1100,18 @@ export interface GadgetProductState {
 export interface GadgetMonthlyRevenueState {
   month: number;
   totals: Record<GadgetProductId, number>;
+  /** Older saves tracked money only. Never infer units from prices. */
+  units?: number;
+  recentUnits?: number[];
 }
 
-export interface GadgetWorkState {
+export interface GadgetWorkOrder {
   productId: GadgetProductId;
   kind: GadgetWorkKind;
   rarity: GadgetRarity;
+}
+
+export interface GadgetWorkState extends GadgetWorkOrder {
   opportunityRarity?: GadgetRarity;
   completedWorkMs: number;
 }
@@ -1126,6 +1132,8 @@ export interface GadgetState {
   products: Record<GadgetProductId, GadgetProductState>;
   /** One per bench: 1, then 2 or 3 with Multitasking. */
   activeWorks: GadgetWorkState[];
+  /** Unpaid jobs, in order of assignment to the next available bench. */
+  workQueue?: GadgetWorkOrder[];
   minigame?: GadgetMinigameState;
   /** Collaudi ready while another one is open: played in order. */
   minigameQueue?: GadgetMinigameState[];
@@ -1497,6 +1505,8 @@ export type GameAction =
   | { type: "SET_GAME_SPEED"; speed: number }
   | { type: "START_GADGET_PROJECT"; productId: GadgetProductId; now: number }
   | { type: "START_GADGET_REVISION"; productId: GadgetProductId; now: number }
+  | { type: "QUEUE_GADGET_WORK"; order: GadgetWorkOrder }
+  | { type: "EDIT_GADGET_QUEUE"; productId: GadgetProductId; change: "first" | "remove" }
   | { type: "START_GADGET_MINIGAME"; productId: GadgetProductId }
   | { type: "SKIP_GADGET_MINIGAME"; productId: GadgetProductId }
   | { type: "COMPLETE_GADGET_MINIGAME"; productId: GadgetProductId; score: number }

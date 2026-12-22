@@ -127,7 +127,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
                 <Activity aria-hidden="true" />
                 <span>Collaudo pronto</span>
                 <b>{GADGET_DEFINITIONS[ready].name}</b>
-                {!!minigameQueue?.length && <small>{minigameQueue.length} in coda</small>}
+                {!!minigameQueue?.length && <small>{minigameQueue.length === 1 ? "1 altro collaudo" : `${minigameQueue.length} altri collaudi`}</small>}
               </h2>
               <GadgetTestButtons id={ready} onStart={onStart} onSkip={onSkip} />
               <small id="gadget-skip-note">{minigame?.kind === "revision"
@@ -153,7 +153,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
         {compact && ready && (
           <button className="gadget-command primary" type="button" onClick={() => onStart(ready)}>
             <Icon name="play" />Avvia collaudo · {GADGET_DEFINITIONS[ready].name}
-            {minigameQueue?.length ? ` · ${minigameQueue.length} in coda` : ""}
+            {minigameQueue?.length ? ` · +${minigameQueue.length}` : ""}
           </button>
         )}
         <Benches model={model} choosing={choosing} onChoose={onChoose} />

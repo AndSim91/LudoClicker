@@ -5,13 +5,14 @@ import {
 import { GADGET_RARITIES, getNextGadgetRarity } from "../../content/gadgetRarities";
 import { getGadgetRarityChanceMultiplier, getGadgetWorkCapacity } from "../../content/upgrades";
 import { getGadgetProductivity, getGadgetWorkSpeed } from "../../game/gadgetEconomy";
-import { getGadgetWorkFor, isGadgetMinigameQueued } from "../../game/gadgetFlow";
+import { getGadgetMonthlyUnits } from "../../game/gadgetRevenue";
+import { gadgetOrderCost, getGadgetWorkFor, isGadgetMinigameQueued } from "../../game/gadgetWork";
 import {
   canRollNextGadgetRarity, getGadgetFamilyUnitsSold, getGadgetRarityUpgradeChance,
   getHighestUnlockedGadgetRarity, getUnlockedGadgetRarities, isGadgetRarityMastered,
 } from "../../game/gadgetRarity";
 import { getIncomingGadget, getSavedGadgetQuality, RETURNING_RARITIES } from "../../game/gadgetReturns";
-import type { GadgetProductId, GadgetWorkKind, GameState } from "../../game/types";
+import type { GadgetProductId, GadgetWorkKind, GadgetWorkOrder, GameState } from "../../game/types";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
 
 export function workTime(ms: number) {
@@ -65,11 +66,18 @@ function productOffer(state: GameState, id: GadgetProductId) {
 
 export function workshopModel(state: GameState, speed = 1) {
   const { gadgets, school } = state;
-  const { activeWorks, products, monthlyRevenue } = gadgets;
+  const { activeWorks, products, monthlyRevenue, workQueue = [] } = gadgets;
   const totals = monthlyRevenue?.month === school.currentMonth ? monthlyRevenue.totals : undefined;
   const capacity = getGadgetWorkCapacity(state.upgrades);
   const free = capacity - activeWorks.length;
   const productivity = getGadgetProductivity(state);
+  const staff = state.collaborators.filter(person => person.assignment === "gadget").length;
+  const history = monthlyRevenue.recentUnits ?? [];
+  const sales = {
+    units: getGadgetMonthlyUnits(monthlyRevenue),
+    months: history.length,
+    average: history.length ? history.reduce((sum, units) => sum + units, 0) / history.length : undefined,
+  };
   const rates = {
     development: getGadgetWorkSpeed(state, "development", productivity) * speed,
     revision: getGadgetWorkSpeed(state, "revision", productivity) * speed,
@@ -82,32 +90,40 @@ export function workshopModel(state: GameState, speed = 1) {
     const required = getGadgetWorkRequirement(work.productId, work.kind, work.rarity);
     return { work, ms: duration(work.kind, required - work.completedWorkMs) };
   });
-  const earliest = Math.min(...benches.map(bench => bench.ms));
-  const busy = free > 0 ? undefined : Number.isFinite(earliest)
-    ? `Primo banco libero tra circa ${workTime(earliest)}` : "Banchi occupati · lavoro in pausa";
+  const earliest = free > 0 ? 0 : Math.min(...benches.map(bench => bench.ms));
+  const queue = workQueue.map(order => ({
+    ...order, cost: gadgetOrderCost(order),
+    ms: duration(order.kind, getGadgetWorkRequirement(order.productId, order.kind, order.rarity)),
+  }));
+  const mustQueue = free <= 0 || queue.length > 0;
   const rows = GADGET_PRODUCT_ORDER.flatMap(id => {
     const product = products[id];
     const incoming = getIncomingGadget(state, id);
     if (!product.unlocked && !incoming) return [];
     const rarity = getHighestUnlockedGadgetRarity(product);
-    const offer = incoming ? undefined : productOffer(state, id);
+    const position = queue.findIndex(job => job.productId === id) + 1;
+    const offer = incoming || position ? undefined : productOffer(state, id);
     const missing = (offer?.cost ?? 0) - school.euros;
     const funds = missing > 0 ? `Mancano ${Number.isInteger(missing) ? formatWholeCurrency(missing) : formatCurrency(missing)}` : undefined;
-    const blocked = [funds, busy].filter(Boolean).join(" · ");
     const action = offer?.kind && {
-      ...offer, blocked, ms: duration(offer.kind, getGadgetWorkRequirement(id, offer.kind, rarity)),
+      ...offer,
+      queue: mustQueue ? { productId: id, kind: offer.kind, rarity } : undefined,
+      label: !mustQueue ? offer.label : offer.kind === "development" ? "Accoda progetto" : "Accoda revisione",
+      blocked: mustQueue ? "" : funds ?? "",
+      ms: duration(offer.kind, getGadgetWorkRequirement(id, offer.kind, rarity)),
     };
     return [{
-      id, product, rarity, incoming, action, status: offer?.status,
+      id, product, rarity, incoming, action, position, status: position ? `In coda · ${position}°` : offer?.status,
       revenue: totals?.[id] ?? 0, returning: nextReturn(state, id),
       missingMastery: getUnlockedGadgetRarities(product).filter(r => !isGadgetRarityMastered(state, id, r)).length,
     }];
   });
   const leader = rows.filter(row => row.revenue > 0).sort((a, b) => b.revenue - a.revenue)[0];
   const total = rows.reduce((sum, row) => sum + row.revenue, 0);
-  return { rows, leader, total, free, benches, productivity };
+  return { rows, leader, total, free, benches, productivity, staff, sales, queue, earliest, mustQueue };
 }
 
 export type Workshop = ReturnType<typeof workshopModel>;
 export type GadgetRow = Workshop["rows"][number];
-export type WorkAction = (id: GadgetProductId, kind: GadgetWorkKind) => void;
+export type WorkAction = (id: GadgetProductId, kind: GadgetWorkKind | "remove", queue?: GadgetWorkOrder) => void;
+export type EditQueue = (id: GadgetProductId, change: "first" | "remove") => void;

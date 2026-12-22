@@ -1,6 +1,6 @@
 import { withFunds } from "./fundsHistory";
 import { recordIncomeBySource } from "./membershipEconomy";
-import { getFundsGainMultiplier, getGadgetRarityChanceMultiplier, getGadgetWorkCapacity, getUpgradeEffectTotal } from "../content/upgrades";
+import { getFundsGainMultiplier, getUpgradeEffectTotal } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
 import {
   GADGET_DEFINITIONS,
@@ -8,7 +8,6 @@ import {
   GADGET_EVENT_STALL_PEOPLE_SHARE,
   GADGET_PRODUCT_ORDER,
   GADGET_PROJECT_UNLOCK_SALES,
-  getGadgetRevisionCost,
   getGadgetWorkRequirement,
   getNextGadgetProductId,
 } from "../content/gadgets";
@@ -29,14 +28,12 @@ import {
   type SellableGadgetVariant,
 } from "./gadgetEconomy";
 import {
-  canRollNextGadgetRarity,
   isGadgetRarityMastered,
   getGadgetAudienceUnitsSold,
   getGadgetFamilyUnitsSold,
-  getGadgetRarityUpgradeChance,
-  getHighestUnlockedGadgetRarity,
 } from "./gadgetRarity";
 import { recordGadgetMonthlyRevenue } from "./gadgetRevenue";
+import { fillGadgetBenches, promoteNextMinigame } from "./gadgetWork";
 import { restoreCareerGadgets } from "./gadgetReturns";
 import { roundCurrency } from "./economy";
 import { GAME_CONFIG } from "./config";
@@ -52,28 +49,7 @@ import type {
   TournamentResult,
 } from "./types";
 
-/** Multitasking: a bench is free while fewer works run than the lab holds. */
-export function hasFreeGadgetBench(state: GameState): boolean {
-  return state.gadgets.activeWorks.length < getGadgetWorkCapacity(state.upgrades);
-}
-
-export function getGadgetWorkFor(
-  gadgets: GadgetState,
-  productId: GadgetProductId,
-): GadgetWorkState | undefined {
-  return gadgets.activeWorks.find((work) => work.productId === productId);
-}
-
-export function isGadgetMinigameQueued(gadgets: GadgetState, productId: GadgetProductId): boolean {
-  return (gadgets.minigameQueue ?? []).some((queued) => queued.productId === productId);
-}
-
-/** When the open collaudo closes, the next one in the queue becomes the open one. */
-function promoteNextMinigame(gadgets: GadgetState): GadgetState {
-  if (gadgets.minigame || !gadgets.minigameQueue?.length) return gadgets;
-  const [next, ...rest] = gadgets.minigameQueue;
-  return { ...gadgets, minigame: next, minigameQueue: rest };
-}
+export { hasFreeGadgetBench, getGadgetWorkFor, isGadgetMinigameQueued, startGadgetProject, startGadgetRevision } from "./gadgetWork";
 
 function clampScore(score: number): number {
   return Math.max(0, Math.min(100, Math.round(Number.isFinite(score) ? score : 0)));
@@ -129,101 +105,6 @@ export function unlockGadgetSectorFromTournamentResult(
   return didOwnedAthleteWinNational(result)
     ? unlockGadgetSector(state, now)
     : state;
-}
-
-export function startGadgetProject(
-  state: GameState,
-  productId: GadgetProductId,
-): GameState {
-  const definition = GADGET_DEFINITIONS[productId];
-  const product = state.gadgets.products[productId];
-  if (
-    !state.unlocks.gadget ||
-    !product?.unlocked ||
-    product.projectPurchased ||
-    !hasFreeGadgetBench(state) ||
-    state.school.euros < definition.projectCost
-  ) return state;
-
-  return {
-    ...state,
-    school: withFunds(state.school, roundCurrency(state.school.euros - definition.projectCost), `Progetto · ${definition.name}`),
-    gadgets: {
-      ...state.gadgets,
-      products: {
-        ...state.gadgets.products,
-        [productId]: { ...product, projectPurchased: true },
-      },
-      activeWorks: [...state.gadgets.activeWorks, {
-        productId,
-        kind: "development",
-        rarity: "common",
-        completedWorkMs: 0,
-      }],
-    },
-  };
-}
-
-export function startGadgetRevision(
-  state: GameState,
-  productId: GadgetProductId,
-): GameState {
-  const product = state.gadgets.products[productId];
-  const resultForProduct = state.gadgets.minigame?.status === "result" &&
-    state.gadgets.minigame.productId === productId;
-  const rarity = product ? getHighestUnlockedGadgetRarity(product) : "common";
-  const rarityState = product?.rarities[rarity];
-  const nextRarity = getNextGadgetRarity(rarity);
-  const canRollNext = product
-    ? canRollNextGadgetRarity(state, productId, rarity)
-    : false;
-  const canImprove = Boolean(
-    rarityState && (rarityState.quality < 100 || canRollNext),
-  );
-  const cost = getGadgetRevisionCost(productId, rarity);
-  if (
-    !state.unlocks.gadget ||
-    !product?.unlocked ||
-    !product.projectPurchased ||
-    !product.prototypeCompleted ||
-    !canImprove ||
-    !hasFreeGadgetBench(state) ||
-    getGadgetWorkFor(state.gadgets, productId) ||
-    isGadgetMinigameQueued(state.gadgets, productId) ||
-    (state.gadgets.minigame?.productId === productId && !resultForProduct) ||
-    state.school.euros < cost
-  ) return state;
-
-  let randomSeed = state.randomSeed;
-  let opportunityRarity: GadgetRarity | undefined;
-  if (canRollNext && nextRarity) {
-    const [roll, nextSeed] = nextRandom(randomSeed);
-    randomSeed = nextSeed;
-    if (roll < getGadgetRarityUpgradeChance(
-      product,
-      rarity,
-      getGadgetRarityChanceMultiplier(state.upgrades),
-    )) {
-      opportunityRarity = nextRarity;
-    }
-  }
-
-  return {
-    ...state,
-    randomSeed,
-    school: withFunds(state.school, roundCurrency(state.school.euros - cost), `Revisione · ${GADGET_DEFINITIONS[productId].name}`),
-    gadgets: promoteNextMinigame({
-      ...state.gadgets,
-      minigame: resultForProduct ? undefined : state.gadgets.minigame,
-      activeWorks: [...state.gadgets.activeWorks, {
-        productId,
-        kind: "revision",
-        rarity,
-        opportunityRarity,
-        completedWorkMs: 0,
-      }],
-    }),
-  };
 }
 
 export function startGadgetMinigame(
@@ -840,6 +721,22 @@ export function processGadgets(
   now: number,
 ): GameState {
   if (!state.unlocks.gadget || elapsedMs <= 0) return state;
-  const progressed = processGadgetWork(state, elapsedMs);
-  return processGadgetSales(progressed, elapsedMs, now);
+  let current = fillGadgetBenches(state);
+  let remaining = elapsedMs;
+  // A long step can cover several jobs. Only pass unspent time on to a freed bench.
+  while (remaining > 0) {
+    let step = remaining;
+    if (current.gadgets.workQueue?.length) {
+      for (const work of current.gadgets.activeWorks) {
+        const rate = getGadgetWorkSpeed(current, work.kind);
+        if (rate <= 0) continue;
+        const left = getGadgetWorkRequirement(work.productId, work.kind, work.rarity) - work.completedWorkMs;
+        step = Math.min(step, Math.max(1, Math.ceil(left / rate)));
+      }
+    }
+    const progressed = processGadgetWork(current, step);
+    current = fillGadgetBenches(processGadgetSales(progressed, step, now - remaining + step));
+    remaining -= step;
+  }
+  return current;
 }

@@ -3,7 +3,7 @@ import {
   GADGET_PROJECT_UNLOCK_SALES,
   GADGET_RARITY_RETURN_SALES,
 } from "../content/gadgets";
-import { getGadgetFamilyUnitsSold } from "./gadgetRarity";
+import { getGadgetFamilyUnitsSold, getHighestUnlockedGadgetRarity } from "./gadgetRarity";
 import type {
   GadgetProductId,
   GadgetProductState,
@@ -126,11 +126,17 @@ export function restoreCareerGadgets(state: GameState, now: number): GameState {
     if (product !== products[productId]) products = { ...products, [productId]: product };
   });
   if (returns.length === 0) return state;
+  const workQueue = state.gadgets.workQueue?.filter(({ productId, kind, rarity }) => {
+    const product = products[productId];
+    if (product === state.gadgets.products[productId]) return true;
+    return kind === "revision" && rarity === getHighestUnlockedGadgetRarity(product);
+  });
   return {
     ...state,
     gadgets: {
       ...state.gadgets,
       products,
+      workQueue,
       returns: [...(state.gadgets.returns ?? []), ...returns].slice(-RETURN_RECORD_LIMIT),
     },
   };

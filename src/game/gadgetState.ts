@@ -1,7 +1,7 @@
 import { GADGET_PRODUCT_ORDER } from "../content/gadgets";
 import { GADGET_RARITY_ORDER } from "../content/gadgetRarities";
 import { createInitialGadgetRarities } from "./gadgetRarity";
-import { createInitialGadgetMonthlyRevenueState } from "./gadgetRevenue";
+import { createInitialGadgetMonthlyRevenueState, GADGET_SALES_MONTHS } from "./gadgetRevenue";
 import type {
   GadgetProductId,
   GadgetProductState,
@@ -9,6 +9,7 @@ import type {
   GadgetMinigameState,
   GadgetState,
   GadgetWorkState,
+  GadgetWorkOrder,
 } from "./types";
 
 export function createInitialGadgetProductState(
@@ -38,10 +39,14 @@ export function createInitialGadgetState(currentMonth = 9): GadgetState {
   };
 }
 
-function isValidGadgetWork(work: GadgetWorkState): boolean {
-  return isProductId(work.productId) &&
+function isValidOrder(work: GadgetWorkOrder): boolean {
+  return isProductId(work?.productId) &&
     (work.kind === "development" || work.kind === "revision") &&
-    isGadgetRarity(work.rarity) &&
+    isGadgetRarity(work.rarity);
+}
+
+function isValidGadgetWork(work: GadgetWorkState): boolean {
+  return isValidOrder(work) &&
     (work.opportunityRarity === undefined || isGadgetRarity(work.opportunityRarity)) &&
     isFiniteNonNegative(work.completedWorkMs);
 }
@@ -124,6 +129,11 @@ export function isValidGadgetState(value: unknown): value is GadgetState {
     const total = state.monthlyRevenue.totals[productId];
     if (!isFiniteNonNegative(total)) return false;
   }
+  const { units, recentUnits } = state.monthlyRevenue;
+  const validCount = (value: number) => Number.isSafeInteger(value) && value >= 0;
+  if (units !== undefined && !validCount(units)) return false;
+  if (recentUnits !== undefined && (!Array.isArray(recentUnits) ||
+      recentUnits.length > GADGET_SALES_MONTHS || !recentUnits.every(validCount))) return false;
   if (state.eventStall !== undefined && (
     !Number.isSafeInteger(state.eventStall?.month) ||
     !isFiniteNonNegative(state.eventStall?.attempts)
@@ -137,6 +147,11 @@ export function isValidGadgetState(value: unknown): value is GadgetState {
     )
   )) return false;
   if (!Array.isArray(state.activeWorks) || !state.activeWorks.every(isValidGadgetWork)) return false;
+  if (state.workQueue !== undefined) {
+    const queue = state.workQueue;
+    if (!Array.isArray(queue) || queue.length > GADGET_PRODUCT_ORDER.length || !queue.every(isValidOrder) ||
+        new Set(queue.map(job => job.productId)).size !== queue.length) return false;
+  }
   if (state.minigame && !isValidGadgetMinigame(state.minigame)) return false;
   if (state.minigameQueue !== undefined && (
     !Array.isArray(state.minigameQueue) ||

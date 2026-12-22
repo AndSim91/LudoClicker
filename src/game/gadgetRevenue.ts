@@ -1,12 +1,19 @@
 import { GADGET_PRODUCT_ORDER } from "../content/gadgets";
 import { roundCurrency } from "./economy";
-import { getGadgetFamilyProfit } from "./gadgetRarity";
+import { getGadgetFamilyProfit, getGadgetFamilyUnitsSold } from "./gadgetRarity";
 import type {
   GadgetMonthlyRevenueState,
   GadgetProductId,
   GadgetProductState,
   GadgetState,
 } from "./types";
+
+export const GADGET_SALES_MONTHS = 3;
+
+/** Older saves only recorded revenue. A month without any sales still has a known count. */
+export function getGadgetMonthlyUnits(revenue: GadgetMonthlyRevenueState) {
+  return revenue.units ?? (Object.values(revenue.totals).some(Boolean) ? undefined : 0);
+}
 
 function createProductRecord<T>(createValue: () => T): Record<GadgetProductId, T> {
   return Object.fromEntries(
@@ -20,6 +27,7 @@ export function createInitialGadgetMonthlyRevenueState(
   return {
     month: Math.max(1, Math.floor(month)),
     totals: createProductRecord(() => 0),
+    units: 0,
   };
 }
 
@@ -27,9 +35,15 @@ export function resetGadgetMonthlyRevenueForMonth(
   gadgets: GadgetState,
   month: number,
 ): GadgetState {
+  const previous = gadgets.monthlyRevenue;
+  const monthlyRevenue = createInitialGadgetMonthlyRevenueState(month);
+  const units = getGadgetMonthlyUnits(previous);
+  if (gadgets.products.keychain.unlocked && previous.month + 1 === month && units !== undefined) {
+    monthlyRevenue.recentUnits = [...(previous.recentUnits ?? []), units].slice(-GADGET_SALES_MONTHS);
+  }
   return {
     ...gadgets,
-    monthlyRevenue: createInitialGadgetMonthlyRevenueState(month),
+    monthlyRevenue,
   };
 }
 
@@ -45,8 +59,17 @@ export function recordGadgetMonthlyRevenue(
     : createInitialGadgetMonthlyRevenueState(month);
   let changed = monthlyRevenue !== currentMonthlyRevenue;
   const totals = { ...monthlyRevenue.totals };
+  let units = getGadgetMonthlyUnits(monthlyRevenue);
 
   for (const productId of GADGET_PRODUCT_ORDER) {
+    if (productsBefore[productId] === productsAfter[productId]) continue;
+    if (units !== undefined) {
+      const sold = getGadgetFamilyUnitsSold(productsAfter[productId]) - getGadgetFamilyUnitsSold(productsBefore[productId]);
+      if (sold > 0) {
+        units += sold;
+        changed = true;
+      }
+    }
     const delta = roundCurrency(
       getGadgetFamilyProfit(productsAfter[productId]) -
         getGadgetFamilyProfit(productsBefore[productId]),
@@ -60,7 +83,8 @@ export function recordGadgetMonthlyRevenue(
   return {
     ...gadgets,
     monthlyRevenue: {
-      month,
+      ...monthlyRevenue,
+      units,
       totals,
     },
   };

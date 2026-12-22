@@ -3,19 +3,22 @@ import { Icon } from "../../components/common/Icon";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTimeSource } from "../../game/GameTimeContext";
 import { getHighestUnlockedGadgetRarity } from "../../game/gadgetRarity";
-import type { GadgetProductId, GadgetRarity, GameState } from "../../game/types";
+import type { GadgetProductId, GadgetRarity, GadgetWorkOrder, GameState } from "../../game/types";
 import { formatWholeCurrency } from "../../shared/formatters";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { GadgetCatalog } from "./GadgetCatalog";
 import { GadgetRhythmGame } from "./GadgetRhythmGame";
 import { GadgetWorkshop } from "./GadgetWorkshop";
-import { workshopModel, type WorkAction } from "./workshopModel";
+import { workshopModel, type EditQueue, type WorkAction } from "./workshopModel";
+import { GadgetQueue, GadgetStats } from "./GadgetOverview";
 
 export function GadgetsView({
   state: stateOverride,
   onOpenStaff,
   onStartProject,
   onStartRevision,
+  onQueue,
+  onEditQueue,
   onStartMinigame,
   onSkipMinigame,
   onCompleteMinigame,
@@ -26,6 +29,8 @@ export function GadgetsView({
   onOpenStaff?: () => void;
   onStartProject: (productId: GadgetProductId) => void;
   onStartRevision: (productId: GadgetProductId) => void;
+  onQueue: (order: GadgetWorkOrder) => void;
+  onEditQueue: EditQueue;
   onStartMinigame: (productId: GadgetProductId) => void;
   onSkipMinigame: (productId: GadgetProductId) => void;
   onCompleteMinigame: (productId: GadgetProductId, score: number) => void;
@@ -59,9 +64,11 @@ export function GadgetsView({
   const clock = useGameTimeSource();
   const model = workshopModel(state, clock?.isPaused ? 0 : clock?.speed);
   const [choosing, setChoosing] = useState(false);
-  const startWork: WorkAction = (id, kind) => {
+  const startWork: WorkAction = (id, kind, queue) => {
     setChoosing(false);
-    if (kind === "development") onStartProject(id);
+    if (queue) onQueue(queue);
+    else if (kind === "remove") onEditQueue(id, "remove");
+    else if (kind === "development") onStartProject(id);
     else onStartRevision(id);
   };
   const minigame = state.gadgets.minigame;
@@ -83,12 +90,15 @@ export function GadgetsView({
           <h1>Gadget</h1>
           <p>Progetta i prodotti della scuola e affidane la vendita ai Collaboratori.</p>
         </div>
+        <GadgetStats model={model} onOpenStaff={onOpenStaff} />
         <div className="gadget-month">Ricavi del mese<strong>{formatWholeCurrency(model.total)}</strong></div>
       </header>
       <div className="gadget-shop">
         <GadgetWorkshop state={state} model={model} outlook={outlook} choosing={choosing}
           onChoose={() => setChoosing(!choosing)} onWork={startWork} onOpenStaff={onOpenStaff}
           onStart={onStartMinigame} onSkip={onSkipMinigame} />
+        <GadgetQueue model={model} funds={state.school.euros} onEdit={onEditQueue}
+          choosing={choosing} onChoose={() => setChoosing(!choosing)} />
         <GadgetCatalog state={state} model={model} outlook={outlook} choosing={choosing}
           playing={!!practice || !!minigame && minigame.status !== "ready"}
           onStart={onStartMinigame} onSkip={onSkipMinigame}

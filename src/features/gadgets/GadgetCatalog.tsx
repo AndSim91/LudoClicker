@@ -16,6 +16,13 @@ import { GadgetTestButtons } from "./GadgetWorkshop";
 import { salesLeft, type WorkAction, type Workshop } from "./workshopModel";
 
 const numbers = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+
+function choiceHint(available: boolean, mustQueue: boolean, phone: boolean) {
+  if (!available) return phone ? "Nessun lavoro avviabile ora. Apri un prodotto per i dettagli." : "Nessun lavoro avviabile ora.";
+  if (mustQueue) return "Scegli un prodotto evidenziato da aggiungere alla coda. Paghi quando parte il lavoro.";
+  return phone ? "Scegli un prodotto evidenziato per vedere costi e durata." : "Puoi avviare i lavori sulle schede evidenziate.";
+}
+
 const Thumbnail = memo(function Thumbnail({ id, product, locked }: {
   id: GadgetProductId; product: GadgetProductState; locked: boolean;
 }) {
@@ -122,9 +129,7 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
           {order && <button className="gadget-link" type="button" onClick={sortByRevenue}>Riordina</button>}
           {phone && <span>Questo mese</span>}
         </div>
-        {choosing && <p className="gadget-choices" role="status">{choices.length
-          ? phone ? "Scegli un prodotto evidenziato per vedere costi e durata." : "Puoi avviare i lavori sulle schede evidenziate."
-          : phone ? "Nessun lavoro avviabile ora. Apri un prodotto per i dettagli." : "Nessun lavoro avviabile ora."}</p>}
+        {choosing && <p className="gadget-choices" role="status">{choiceHint(choices.length > 0, model.mustQueue, phone)}</p>}
         {rows.map(row => {
           const { id, product, rarity, revenue, incoming, action, status } = row;
           const actionable = choosing && choices.includes(row);
@@ -154,11 +159,12 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
                     hint ? <span>{hint}</span> :
                     <span><b>{GADGET_RARITIES[rarity].label}</b> · {product.rarities[rarity].quality}%</span>}
                   {updates[id] && updates[id] !== hint && <em role="status">{updates[id]}</em>}
+                  {!!row.position && !hint && <em>{status}</em>}
                   {GADGET_DEFINITIONS[id].premiumOnly && <span>Solo premium</span>}
                   {actionable && <em>{action?.label}</em>}
                 </span>
                 {!incoming && <>
-                  {!actionable && (!hint || action) && <span aria-hidden="true" className="gadget-row-action">{status ?? action?.label}</span>}
+                  {!actionable && !row.position && (!hint || action) && <span aria-hidden="true" className="gadget-row-action">{status ?? action?.label}</span>}
                   <strong className="gadget-revenue">{formatWholeCurrency(revenue)}</strong>
                   <ChevronDown aria-hidden="true" />
                 </>}

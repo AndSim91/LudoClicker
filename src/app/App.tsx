@@ -71,6 +71,7 @@ import type {
   FormId,
   FormTrainingStartMode,
   GadgetProductId,
+  GadgetWorkOrder,
   GameState,
   RockPaperScissorsChoice,
   ReptileSector,
@@ -785,6 +786,15 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     }),
     [dispatch, getGameNow],
   );
+  const queueGadgetWork = useCallback(
+    (order: GadgetWorkOrder) => dispatch({ type: "QUEUE_GADGET_WORK", order }),
+    [dispatch],
+  );
+  const editGadgetQueue = useCallback(
+    (productId: GadgetProductId, change: "first" | "remove") =>
+      dispatch({ type: "EDIT_GADGET_QUEUE", productId, change }),
+    [dispatch],
+  );
   const startGadgetMinigame = useCallback(
     (productId: GadgetProductId) => dispatch({
       type: "START_GADGET_MINIGAME",
@@ -984,6 +994,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onOpenStaff={openGadgetStaff}
               onStartProject={startGadgetProject}
               onStartRevision={startGadgetRevision}
+              onQueue={queueGadgetWork}
+              onEditQueue={editGadgetQueue}
               onStartMinigame={startGadgetMinigame}
               onSkipMinigame={skipGadgetMinigame}
               onCompleteMinigame={completeGadgetMinigame}

@@ -1,3 +1,9 @@
+.gadget-view .gadget-heading { flex-wrap: wrap; }
+.gadget-stats { order: 1; width: 100%; justify-content: space-between; }
+.gadget-stats > * { flex: 1; padding-inline: 4px; text-align: center; }
+.gadget-stats > :last-child { border: 0; }
+.gadget-stats strong { justify-content: center; font-size: 16px; }
+.gadget-stats button { min-height: 40px; }
 .gadget-view .gadget-shop { margin-top: 10px; }
 .gadget-view .gadget-month strong { font-size: 18px; }
 .gadget-view .gadget-dock { top: -8px; }

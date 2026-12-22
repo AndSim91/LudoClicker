@@ -38,6 +38,17 @@ const BEST: Best = {
 };
 
 describe("Gadget di carriera (15/10/2026)", () => {
+  it("drops only outdated orders immediately when a free rarity returns", () => {
+    const start = restoreCareerGadgets(school(BEST), 2_000);
+    start.gadgets.workQueue = [
+      { productId: "keychain", kind: "revision", rarity: "common" },
+      { productId: "mug", kind: "development", rarity: "common" },
+    ];
+    const result = restoreCareerGadgets(sold(start, "keychain", "common", 25), 3_000);
+    expect(result.gadgets.workQueue).toEqual([start.gadgets.workQueue[1]]);
+    expect(result.school.euros).toBe(start.school.euros);
+  });
+
   it("brings back the keychain, then its rarities every 25 sales and the next product at 100", () => {
     const start = restoreCareerGadgets(school(BEST), 2_000);
     expect(start.gadgets.products.keychain).toMatchObject({ unlocked: true, accepted: true, projectPurchased: true });

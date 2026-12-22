@@ -50,6 +50,7 @@ import {
   startGadgetProject,
   startGadgetRevision,
 } from "./gadgetFlow";
+import { editGadgetQueue, queueGadgetWork } from "./gadgetWork";
 import {
   cancelReptile,
   completeReptileMinigame,
@@ -171,6 +172,8 @@ export function createGameActionHandlers(
       state,
       action.productId,
     ),
+    QUEUE_GADGET_WORK: (state, action) => queueGadgetWork(state, action.order),
+    EDIT_GADGET_QUEUE: (state, action) => editGadgetQueue(state, action.productId, action.change),
     START_GADGET_MINIGAME: (state, action) => startGadgetMinigame(
       state,
       action.productId,

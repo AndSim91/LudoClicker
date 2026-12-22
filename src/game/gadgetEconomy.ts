@@ -192,5 +192,6 @@ export function getSellableGadgetVariants(
 
 export function hasGadgetRuntimeWork(state: GameState): boolean {
   if (!state.unlocks.gadget || getGadgetProductivity(state) <= 0) return false;
-  return state.gadgets.activeWorks.length > 0 || getSellableGadgetVariants(state).length > 0;
+  return state.gadgets.activeWorks.length > 0 || !!state.gadgets.workQueue?.length ||
+    getSellableGadgetVariants(state).length > 0;
 }

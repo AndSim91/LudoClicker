@@ -30,9 +30,11 @@ describe("Gadget · tempi dei banchi", () => {
     expect(model.free).toBe(0);
     const remaining = getGadgetWorkDurationMs(state, "wristband", "revision") * (15000 / required) / 2;
     expect(model.benches[1].ms).toBeCloseTo(remaining);
-    expect(model.rows.at(-1)?.action?.blocked).toBe(`Primo banco libero tra circa ${Math.ceil(remaining / 1000)} s`);
-    expect(workshopModel(state, 0).rows.at(-1)?.action?.blocked).toMatch(/pausa/);
+    expect(model.earliest).toBeCloseTo(remaining);
+    expect(model.rows.at(-1)?.action?.queue).toEqual({ productId: "mug", kind: "development", rarity: "common" });
+    expect(workshopModel(state, 0).earliest).toBe(Infinity);
     state.upgrades = { ...state.upgrades, multitasking: 2 };
+    expect(workshopModel(state).rows.at(-1)?.action?.queue).toBeUndefined();
     expect(workshopModel(state).rows.at(-1)?.action?.blocked).toBe("");
   });
 

@@ -973,7 +973,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Il motore del capitalismo",
         body: [
-          "In alto trovi i banchi e i collaudi pronti. Se un banco è fermo, usa **Gestisci Collaboratori** per assegnare qualcuno ai [[Gadget]].",
+          "In alto trovi i banchi, i collaudi e la media dei pezzi venduti negli ultimi tre mesi conclusi. Tocca **Collaboratori** per gestire chi lavora ai [[Gadget]].",
           "Il Pubblico raggiungibile indica quante persone puoi rendere partecipi del nostro splendido lavoro. **Iscritti** e, con gli [[Upgrade]], **Follower** lo faranno crescere; oltre quella soglia restano possibili vendite occasionali, ma più lente.",
         ],
         focusRegions: ["main", "gadget-overview"],
@@ -985,6 +985,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Dal progetto alle borse di studio",
         body: [
           "Ogni scheda mostra costi e durata. Sul telefono, tocca il prodotto per aprirla. Acquista il progetto, attendi lo sviluppo e affronta il collaudo. La vendita parte subito dopo.",
+          "A banchi occupati, usa **Accoda**. Il lavoro parte sul primo banco libero e paghi solo all’avvio.",
           "Una qualità più alta aumenta la possibilità di vendita ed anche il guadagno per unità venduta.",
           "Ogni revisione può offrire una nuova rarità. Controlla la percentuale prima di spendere. Se capita l’occasione, basta il **50%** al collaudo!",
         ],
