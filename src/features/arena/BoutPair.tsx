@@ -86,7 +86,7 @@ export function BoutPair({
   profiles?: PairProfiles;
   progress?: number;
 }) {
-  const { profiles, steps, tips, hands, swords, feet, trails, contact } = boutFrame(stage, pair, view, progress);
+  const { profiles, steps, tips, hands, swords, feet, trails, contact, guardWeight } = boutFrame(stage, pair, view, progress);
   const tournament = progress !== undefined;
   const locked = view.effects.some((e) => e.kind === "clash") || (view.action && view.poses[view.action.attacker].sweep === 1);
   const fighter = (side: BoutSide) => {
@@ -117,6 +117,7 @@ export function BoutPair({
             tip={tips[side]}
             sword={swords?.[side]}
             hand={hands?.[side]}
+            guardWeight={guardWeight?.[side]}
             feet={tournament ? feet?.[side] ?? POSES.fencingStep(0, 0) : undefined}
             targetY={view.action?.kind === "finish" && view.action.attacker === side ? view.action.y : undefined}
             guard={rest?.derived ? rest : POSES.readyGuard(profiles[index], view.attacks[side], phase)}

@@ -11,6 +11,7 @@ type Layout = ReturnType<typeof boutLayout>;
 type Frame = Layout & {
   feet?: Partial<Record<BoutSide, ReturnType<typeof POSES.fencingStep>>>;
   trails?: Partial<Record<BoutSide, string>>;
+  guardWeight?: Partial<Record<BoutSide, number>>;
 };
 
 /** Durante l'avvicinamento le due lame possono già incrociarsi prima della
@@ -124,6 +125,14 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
     const { hand, tip } = sweep(u);
     (frame.hands ??= {})[side] = hand;
     frame.tips[side] = tip;
+    // In Forma 7 il braccio libero si accosta alla presa durante la
+    // preparazione. Il colpo e l'incrocio mantengono le coordinate originali.
+    if (to.form === 7 && !specialty(to.branch)) {
+      const leavingGuard = a.kind === "guard" && from.form === 7;
+      if (leavingGuard || b.kind === "guard") {
+        (frame.guardWeight ??= {})[side] = 1 - ease(0, .48, leavingGuard ? u : 1 - u);
+      }
+    }
     if ((leaving || entering) && connectGuard(frame, side, index, base, dir, leaving ? u : 1 - u, .42)) continue;
     if ((b.kind === "cut" || spinning) && u < 1) {
       const duration = beat ? beat.final ? OTTAVA.hit - OTTAVA.low : OTTAVA.bind : view.moveMs;

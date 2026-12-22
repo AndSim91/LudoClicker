@@ -113,12 +113,12 @@ export function DualArm({ arm, uniform, back, active, color, hilt, angle, facing
 
 /** Il busto copre la spalla lontana. La manica in primo piano porta il simbolo. */
 export function AthleteArms({ shape, uniform, children, twin }: {
-  shape: Pick<FigurePose, "arms" | "joined" | "staffCenter" | "frontal">;
+  shape: Pick<FigurePose, "arms" | "joined" | "staffCenter" | "frontal" | "guardLean">;
   uniform: AthleteUniform;
   children?: ReactNode;
   twin?: { color: string; hilt?: AthleteProfile["hilt"]; facing: number; alternate: boolean; angle: number };
 }) {
-  const [near, far] = shape.joined ? [shape.arms[1], shape.arms[0]] : shape.arms;
+  const [near, far] = shape.joined || shape.guardLean ? [shape.arms[1], shape.arms[0]] : shape.arms;
   if (twin) return (
     <g className="athlete-arms">
       <DualArm arm={near} uniform={uniform} {...twin} back active={twin.alternate} />
@@ -193,7 +193,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
   bend?: number;
   children?: ReactNode;
 }) {
-  const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : 0;
+  const tilt = body === "lose-head" || body === "lose-knee" ? 7 * facing : shape.guardLean ?? 0;
   const dip = body === "lose-knee" ? 5 : body === "lose-head" ? 2 : 0;
   const blade = shape.blade;
   const twin = twinColor && alternate !== undefined && blade

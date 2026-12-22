@@ -5973,8 +5973,8 @@ Riferimenti visivi per gli animatori del gioco
   Il fendente inverso a una mano comincia durante il secondo giro del rin,
   senza pausa. La differenza si legge dal gomito più basso, a mano invariata.
 - **Forma 7** — ritmo brusco e movimenti impetuosi.
-  In guardia il busto resta dritto. Le due mani tengono l'elsa alla stessa
-  altezza della Forma 5 e la lama mantiene la stessa linea quasi orizzontale.
+  In guardia una sola mano regge la spada con la punta rivolta in basso.
+  Il busto e il braccio libero sono leggermente protesi verso l'avversario.
 
 Le Forme 3, 4 e 5 conservano il proprio carattere in tutti e tre i rami
 (spada lunga, doppie spade corte e saberstaff). Il ramo cambia il disegno

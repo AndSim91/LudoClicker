@@ -110,7 +110,12 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
     );
   }
   const attack = (form === 5 && kind !== "long") || (kind === "staff" && singleStaff);
-  const { head, arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
+  // La lezione di Forma 7 usa i due bracci del taglio. La guardia
+  // allontana il polso posteriore dall'elsa e inclina il busto.
+  const forward = form === 7 && kind === "long";
+  const torso = (part: ReactNode) => forward
+    ? <g className="sword-torso" style={{ transformOrigin: `${x}px 128px` }}>{part}</g> : part;
+  const { head, arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack || forward ? "attack" : "guard", {
     form, special: kind === "long" ? undefined : kind, singleStaff,
   });
   const amplitude = drillAmplitude(form, !!joined);
@@ -123,11 +128,11 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
   const highGuard = form === 4 && kind === "long";
   const face = (
     <svg viewBox={boxView(x)} aria-hidden="true">
-      <AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} />
+      {torso(<AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} />)}
     </svg>
   );
   return (
-    <div className={`iscene-form k${level}`} data-form={form} data-specialty={kind}
+    <div className={`iscene-form k${level}${forward ? " guard-return-7" : ""}`} data-form={form} data-specialty={kind}
       data-technique={move} data-step={step} ref={actor}
       style={{ "--f": f, "--drill": `${DRILL_MS[form]}ms`, "--delay": `${delay}s`, animationDelay: `${delay}s` } as CSSProperties}>
       {dual && <style href={dual.wrist} precedence="lesson">{dual.css}</style>}
@@ -140,11 +145,11 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back active={false} /></svg>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
-        {!tunic && <ProfileHair at={head} facing={f} profile={profile} />}
+        {!tunic && torso(<ProfileHair at={head} facing={f} profile={profile} />)}
         <g className="lesson-legs"><Trousers x={x} stance={stance} /></g>
         {step === "air" && <TuckedTrousers x={x} facing={f} />}
-        {tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :
-          <AthleteTop x={x} facing={f} uniform={uniform} freeArm={free} />}
+        {torso(tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :
+          <AthleteTop x={x} facing={f} uniform={uniform} freeArm={free} />)}
       </svg>
       {highGuard && face}
       {dual ? (

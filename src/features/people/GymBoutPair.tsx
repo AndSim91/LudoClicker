@@ -119,7 +119,7 @@ export function GymBoutPair({
   const followGuard = rest.some((profile, i) => {
     const side = i ? "b" : "a";
     const guard = POSES.readyGuard(profile, view.attacks[side] - Number(view.action?.attacker === side));
-    return guard.derived || guard.twoHands || (guard.single && finish?.kind === "finish");
+    return guard.derived || guard.twoHands || guard.forward || (guard.single && finish?.kind === "finish");
   });
   const Pair = interpolate || followGuard || (finish?.kind === "finish" && finish.headCut) ? TournamentBout : BoutPair;
   const box = { x: leftX - 100, y: 40, w: rightX - leftX + 200, h: 120 };

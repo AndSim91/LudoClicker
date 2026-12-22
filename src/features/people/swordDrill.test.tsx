@@ -8,16 +8,21 @@ import { LessonAthlete } from "./LessonAthlete";
 import { turn } from "./longSwordPose";
 
 describe("Esercizi di spada lunga", () => {
-  it.each([1, -1] as const)("in Forma 7 riprende la linea della 5 a due mani e a busto dritto, verso %s", f => {
-    const five = POSES.stance(85, f, "guard", { form: 5 });
+  it.each([1, -1] as const)("in Forma 7 protende il busto e la mano libera sopra la lama bassa, verso %s", f => {
     const guard = POSES.stance(85, f, "guard", { form: 7 });
-    const [a, b, c, d] = guard.blade;
-    expect(guard.joined).toBe(true);
-    expect(guard.head).toEqual([85, 96]);
-    expect(guard.blade).toEqual(five.blade);
-    const [rearX, rearY] = guard.arms[1][2]!;
-    expect(Math.hypot(rearX - a, rearY - b)).toBeCloseTo(LONG_HAND_OFFSET);
-    expect((c - a) * (rearY - b)).toBeCloseTo((d - b) * (rearX - a));
+    const [x, y, tx, ty] = guard.blade;
+    expect(guard.joined).toBe(false);
+    expect(guard.arms[0][2]).toEqual([x, y]);
+    expect(guard.guardLean).toBe(9 * f);
+    expect((guard.head[0] - 85) * f).toBeGreaterThan(0);
+    const [freeX, freeY] = guard.arms[1][2]!;
+    expect((freeX - x) * f).toBeGreaterThan(0);
+    expect(y - freeY).toBeGreaterThan(10);
+    expect((tx - x) * f).toBeGreaterThan(0);
+    expect(ty - y).toBeGreaterThan(20);
+    const { angle, lift } = FORM_MOTION[7].guard;
+    expect(turn([tx, ty], [85, 107], f * angle)[1] + lift).toBeLessThan(148);
+    expect(POSES.stance(85, f, "attack", { form: 7 }).joined).toBe(true);
   });
 
   it.each([1, -1] as const)("in Forma 6 tiene entrambe le mani alla cintura e la punta sopra il terreno, verso %s", f => {
@@ -48,7 +53,7 @@ describe("Esercizi di spada lunga", () => {
     for (const t of [400, 1500, HEAD_CUT[6].stop]) expect(POSES.headCut(6, t).shape.joined).toBe(false);
   });
 
-  it("parte con due mani sull'elsa in entrambi gli esercizi di Forma 6 e in Forma 7", () => {
+  it("conserva la doppia presa in Forma 6 e separa il braccio libero in guardia di Forma 7", () => {
     const lesson = (form: 6 | 7) => <LessonAthlete profile={athleteProfile([], "a", `form-${form}`)}
       level={3} f={-1} x={80} delay={0} sample="long" color="blue" />;
     const { container, rerender } = render(lesson(6));
@@ -57,7 +62,8 @@ describe("Esercizi di spada lunga", () => {
     fireEvent.animationIteration(container.querySelector("[data-lesson-cycle]")!);
     expect(hands()).toHaveLength(2);
     rerender(lesson(7));
-    expect(hands()).toHaveLength(2);
+    expect(container.querySelector(".guard-return-7 .sword-otherArm")).toBeTruthy();
+    expect(container.querySelector(".guard-return-7 .sword-torso")).toBeTruthy();
     expect(container.querySelectorAll(".sport-light")).toHaveLength(1);
     expect(container.querySelectorAll(".athlete-sleeve")).toHaveLength(2);
     expect(container.querySelector(".athlete-free-arm")).toBeNull();

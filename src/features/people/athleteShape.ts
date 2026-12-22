@@ -2,6 +2,7 @@ import { attackWrist, FORM_MOTION, GUARD_HAND, joinedHands, poseArms, type Motio
 import { LIGHT_LENGTH, type SceneWeapon } from "./athleteEquipment";
 import { highGuardArm, oneHandGuard } from "./oneHandGuard";
 import { twoHandGuard } from "./twoHandGuard";
+import { forwardGuard } from "./forwardGuard";
 
 /**
  * The stick athlete of the game (07/10): the same figure fights the Arena
@@ -24,6 +25,8 @@ export function atShoulder([[x, y], elbow, wrist]: Arm): Arm {
 export interface AthletePose extends AthleteShape {
   arms: Arm[];
   joined?: boolean;
+  /** Rotazione del solo busto. La posa ha già posizionato testa e braccia. */
+  guardLean?: number;
   staffCenter?: Point;
   blade: [number, number, number, number];
   /** Distanza tra il centro e il piede sinistro, in unità della palestra. */
@@ -43,7 +46,7 @@ export interface AthleteShape {
 }
 
 /** Un atleta in attesa può stare a mani libere, anche seduto a terra. */
-export type FigurePose = Pick<AthletePose, "head" | "arms" | "joined" | "staffCenter" | "stance"> & {
+export type FigurePose = Pick<AthletePose, "head" | "arms" | "joined" | "staffCenter" | "stance" | "guardLean"> & {
   frontal?: boolean;
   headMotion?: { tilt: number; turn: number };
   blade?: AthletePose["blade"];
@@ -62,6 +65,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   hand?: Point;
   tip?: { x: number; y: number };
   targetY?: number;
+  guardWeight?: number;
   unarmed?: boolean;
   declare?: boolean;
 } = {}): AthletePose {
@@ -73,13 +77,21 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   const [offset, height] = !form ? [14, 116] : guard && (joined || options.special)
     ? GUARD_HAND : attackWrist(form, options.special === "dual", options.targetY);
   const resting = guard && !declare && !unarmed && !options.special && !options.hand && !options.tip;
+  const stance = form ? FORM_MOTION[form].stance : 8;
+  if (form === 7 && !declare && !unarmed && !options.special) {
+    const line = options.hand && options.tip && { hand: options.hand, tip: [options.tip.x, options.tip.y] as Point };
+    if (resting || (options.guardWeight && line)) {
+      const { hand, tip, head, lean, arms, joined } = forwardGuard(x, facing, options.guardWeight, line);
+      return { head, guardLean: lean, arms, joined, stance, blade: [...hand, ...tip],
+        d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}` };
+    }
+  }
   const ready = resting && (form === 4 || form === 5) ? oneHandGuard(form, x, facing)
-    : resting && (form === 6 || form === 7) ? twoHandGuard(form, x, facing) : undefined;
+    : resting && form === 6 ? twoHandGuard(form, x, facing) : undefined;
   const hand: Point = options.hand ?? ready?.hand ?? [x + offset * facing, height];
   const tip: Point = options.tip ? [options.tip.x, options.tip.y]
     : ready ? ready.tip
     : guard ? [x + (options.special === "staff" ? offset : 18) * facing, 76] : [x + 44 * facing, 90];
-  const stance = form ? FORM_MOTION[form].stance : 8;
   const arms: Arm[] = ready ? ("arms" in ready ? ready.arms : [ready.arm]) : unarmed
     ? [atShoulder([[x, 110], [x + 12 * facing, 108], [x + 14 * facing, 98]])]
     : form ? poseArms(x, facing, form, hand, tip, joined, options.special) : [[[x, 110], hand]];

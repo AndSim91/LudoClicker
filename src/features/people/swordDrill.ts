@@ -93,7 +93,7 @@ export function swordDrill(form: SwordForm) {
 // e alla fine il braccio si raccoglie nella guardia della propria Forma.
 function guardTransition(form: 4 | 5 | 6 | 7) {
   const joined = form === 6 || form === 7;
-  const guard = joined ? POSES.twoHandGuard(form) : POSES.oneHandGuard(form);
+  const guard = form === 7 ? POSES.forwardGuard() : form === 6 ? POSES.twoHandGuard(form) : POSES.oneHandGuard(form);
   const active = joined ? POSES.stance(0, 1, "guard", { form: 1 })
     : POSES.stance(0, 1, "attack", { form, tip: form === 4 ? { x: 18, y: 76 } : undefined });
   const [hx, hy, tx, ty] = active.blade;
@@ -108,10 +108,13 @@ function guardTransition(form: 4 | 5 | 6 | 7) {
     const weapon = place(wrist, tilt);
     if ("arms" in guard) {
       const tip = endpoint(wrist, tilt, LIGHT_LENGTH.long);
-      const [a, b] = poseArms(0, 1, form, wrist, tip, true);
+      const forward = form === 7 ? POSES.forwardGuard(0, 1, 1 - k, { hand: wrist, tip }) : undefined;
+      const [a, b] = forward?.arms ?? poseArms(0, 1, form, wrist, tip, true);
       return {
         at, weapon, sleeve: limb(a[0], a[1], 0), arm: limb(a[1], wrist, 1),
         otherSleeve: limb(b[0], b[1], 2), otherArm: limb(b[1], b[2]!, 3),
+        torso: forward && `rotate(calc(var(--f) * ${round(forward.lean)}deg))`,
+        support: forward && (forward.joined ? "1" : "0"),
       };
     }
     const shoulder = blend(guard.arm[0], active.arms[0][0], k);
@@ -119,11 +122,13 @@ function guardTransition(form: 4 | 5 | 6 | 7) {
     return { at, weapon, sleeve: limb(shoulder, elbow, 0), arm: limb(elbow, wrist, 1) };
   });
   const name = "guard-return-" + form;
-  const css = (["sleeve", "arm", "weapon", "otherSleeve", "otherArm"] as const).map(part => {
+  const css = (["sleeve", "arm", "weapon", "otherSleeve", "otherArm", "torso", "support"] as const).map(part => {
     if (!frames[0][part]) return "";
-    const keys = frames.map(frame => `${frame.at}{transform:${frame[part]}}`).join("");
+    const selector = part === "support" ? ".hilt-support" : `.sword-${part}`;
+    const property = part === "support" ? "opacity" : "transform";
+    const keys = frames.map(frame => `${frame.at}{${property}:${frame[part]}}`).join("");
     return `@keyframes ${name}-${part}{${keys}}
-      .${name} .sword-${part}{transform:${frames[0][part]};animation:${name}-${part} var(--drill) linear var(--delay) infinite}`;
+      .${name} ${selector}{${property}:${frames[0][part]};animation:${name}-${part} var(--drill) linear var(--delay) infinite}`;
   }).join("\n");
   return { name, css };
 }

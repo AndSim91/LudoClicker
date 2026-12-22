@@ -81,7 +81,7 @@ export const GUARD_HAND: Point = [11.5, 112];
 export function joinedHands(form: MotionForm, guard: boolean, special?: Specialty, singleStaff = false) {
   if (special === "staff") return guard || !singleStaff;
   if (special === "dual") return false;
-  return FORM_MOTION[form].joined;
+  return FORM_MOTION[form].joined && !(form === 7 && guard);
 }
 
 /** Nelle pose basse delle doppie spade scende anche il polso, così le figure non si sovrappongono. */
@@ -93,7 +93,7 @@ export function attackWrist(form: MotionForm, dual: boolean, targetY = 0): Point
 
 // Gomito sul lato inferiore del segmento spalla-polso. Lo scorcio è più
 // marcato per il braccio lontano. A piena estensione il gomito si distende.
-function bentArm(shoulder: Point, wrist: Point, f: 1 | -1, length: number): Arm {
+export function bentArm(shoulder: Point, wrist: Point, f: 1 | -1, length: number): Arm {
   const dx = wrist[0] - shoulder[0];
   const dy = wrist[1] - shoulder[1];
   const span = Math.hypot(dx, dy);
