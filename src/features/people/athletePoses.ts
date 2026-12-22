@@ -1,4 +1,4 @@
-import { athletePose, athleteWalk, ponytail, type Arm, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
+import { athletePose, athleteWalk, ponytail, stanceGeometry, type Arm, type AthleteShape, type FigurePose, type Point } from "./athleteShape";
 import { acrobatics, FORM_MOTION, joinedHands, poseArms, type AthleteProfile } from "./athleteMotion";
 import { specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
@@ -64,9 +64,12 @@ function practice(x: number) {
   return { head, hand: [blade[0], blade[1]] as [number, number] };
 }
 
+const plantedFeet = () => ({ shift: 0, lift: 0 });
+
 /** Avanza per primo il piede sul lato dello spostamento. L'altro fa da
  * perno e poi si richiama. Il peso è la frazione di strada già percorsa. */
 function fencingStep(distance: number, weight: number) {
+  if (distance === 0) return plantedFeet;
   const steps = Math.max(1, Math.ceil(Math.abs(distance) / 23));
   const travel = distance / steps;
   const phase = weight * steps % 1;
@@ -190,6 +193,7 @@ export const POSES = {
   typeAtDesk,
   workAtDesk,
   stance: athletePose,
+  stanceGeometry,
   derivedGuard,
   oneHandGuard,
   twoHandGuard,

@@ -1,6 +1,6 @@
 import { attackWrist, type AthleteProfile } from "./athleteMotion";
 import { LIGHT_LENGTH, specialty } from "./athleteEquipment";
-import { athletePose, type Point } from "./athleteShape";
+import { stanceGeometry, type Point } from "./athleteShape";
 
 // Ampiezza del caricamento e rapidità del taglio. La Forma 3 resta raccolta,
 // la 5 carica il peso prima del colpo, la 7 parte subito.
@@ -44,9 +44,9 @@ function lateralSweep(a: Grip, b: Grip, facing: 1 | -1, length: number, from: nu
   } };
 }
 
-/** Il polso guida l'elsa. Le rotazioni mantengono la lunghezza reale dell'arma. */
+/** Presa e bersaglio sono gli stessi per tutta la traiettoria, scia compresa. */
 export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
-  start: BladeTarget, end: BladeTarget, progress: number, startForm = profile.form) {
+  start: BladeTarget, end: BladeTarget, startForm = profile.form) {
   const { form, branch } = profile;
   const special = specialty(branch);
   function grip(target: BladeTarget, form: AthleteProfile["form"]) {
@@ -61,7 +61,7 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
     // Per finte e schivate si porta la presa davanti al corpo, anche
     // quando il movimento parte con la mano accanto alla guancia.
     const pose = form === 4 && !special && target.kind !== "guard" ? "attack" : "guard";
-    const [gx, gy, tx, ty] = athletePose(x, facing, pose, { form, special }).blade;
+    const [gx, gy, tx, ty] = stanceGeometry(x, facing, pose, { form, special }).blade;
     switch (target.kind) {
       case "guard": return { x: gx, y: gy, angle: Math.atan2(ty - gy, (tx - gx) * facing) };
       case "evade": return { x: gx - facing * 3, y: gy + 5, angle: -61 * degrees };
@@ -72,6 +72,11 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
   const a = grip(start, startForm);
   const b = grip(end, form);
   const length = LIGHT_LENGTH[special ?? "long"];
+  return (progress: number) => interpolate(a, b, facing, form, length, end, progress);
+}
+
+function interpolate(a: Grip, b: Grip, facing: 1 | -1, form: AthleteProfile["form"],
+  length: number, end: BladeTarget, progress: number) {
   if (end.kind === "cut" && end.lateral && end.from !== undefined) {
     return lateralSweep(a, b, facing, length, end.from, progress);
   }

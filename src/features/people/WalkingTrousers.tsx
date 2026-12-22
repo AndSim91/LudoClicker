@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { LudoLogo } from "./instructorUniform";
 
 export type Footwork = (side: number) => {
@@ -7,7 +8,7 @@ type Gait = { step: number; walking: number } | { feet: Footwork };
 
 /** Passo visto di fronte. La gamba in appoggio resta a terra mentre
  * l'altra accorcia la falcata, piega il ginocchio e solleva il piede. */
-export function WalkingTrousers({ stance, ...gait }: { stance: number } & Gait) {
+export const WalkingTrousers = memo(function WalkingTrousers({ stance, ...gait }: { stance: number } & Gait) {
   return [1, -1].map((side) => {
     const foot = "feet" in gait ? gait.feet(side) : undefined;
     const { step, walking } = "walking" in gait ? gait : { step: 0, walking: 0 };
@@ -33,4 +34,4 @@ export function WalkingTrousers({ stance, ...gait }: { stance: number } & Gait) 
       </g>
     );
   });
-}
+});

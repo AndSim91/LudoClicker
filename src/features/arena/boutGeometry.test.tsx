@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { athleteProfile, NOVICE, specialty, type PairProfiles } from "../people/athleteMotion";
 import { POSES } from "../people/athletePoses";
 import { HILT_FRONT, LIGHT_LENGTH } from "../people/athleteEquipment";
@@ -23,6 +23,36 @@ function plan() {
 }
 
 describe("Geometria dei duelli", () => {
+  it("riusa le prese fra i fotogrammi e le aggiorna al cambio di campo, coppia o azione", () => {
+    const move = applyBoutEvent(startBoutView(), {
+      t: 0, type: "move", steps: [9, 3], ms: 240, action: { attacker: "a", kind: "cross", height: 101 },
+    });
+    const draw = (progress: number, stage = gym, pair = profiles, view = move) => (
+      <svg><BoutPair stage={stage} profiles={pair} view={view} progress={progress} sabers={{ a: "red", b: "blue" }} /></svg>
+    );
+    const sweep = vi.spyOn(POSES, "bladeSweep");
+    try {
+      const { container, rerender } = render(draw(.25));
+      const first = container.innerHTML;
+      expect(sweep).toHaveBeenCalledTimes(2);
+      rerender(draw(.7));
+      expect(container.innerHTML).not.toEqual(first);
+      rerender(draw(.25));
+      expect(container.innerHTML).toEqual(first);
+      expect(sweep).toHaveBeenCalledTimes(2);
+      rerender(draw(.25, final));
+      expect(sweep).toHaveBeenCalledTimes(4);
+      const pair: PairProfiles = [NOVICE, NOVICE];
+      rerender(draw(.25, final, pair));
+      expect(sweep).toHaveBeenCalledTimes(6);
+      const back = applyBoutEvent(move, { type: "move", t: 240, steps: [0, 0], ms: 280 });
+      rerender(draw(.25, final, pair, back));
+      expect(sweep).toHaveBeenCalledTimes(8);
+    } finally {
+      sweep.mockRestore();
+    }
+  });
+
   it("estrae attacco e parata separatamente e conserva entrambe le Forme fino al recupero", () => {
     const pair: PairProfiles = [
       athleteProfile(["form-1", "form-2", "form-3-long", "form-4-long"], "a"),

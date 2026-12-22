@@ -2,7 +2,7 @@ import type { FormId } from "../../../game/types";
 import {
   applyBoutEvent, LATERAL_CUT, startBoutView, type BoutSide, type BoutView,
 } from "../../arena/boutChoreography";
-import { bladeContact, boutFrame } from "../../arena/boutFrame";
+import { bladeContact, prepareBoutMotion } from "../../arena/boutFrame";
 import { athleteProfile, type AthleteProfile, type PairProfiles } from "../../people/athleteMotion";
 import { CELESTIAL_CREAM } from "../../people/athleteUniform";
 import { ease, phase } from "../../people/sceneMotion";
@@ -35,7 +35,10 @@ function duel(profiles: PairProfiles, spread: number, moves: Move[]) {
     });
     beats.push({ at, view, strike: action?.kind === "cross" ? at + ms : undefined });
   });
-  return { stage, profiles, beats };
+  return {
+    stage, profiles,
+    beats: beats.map(beat => ({ ...beat, motion: prepareBoutMotion(stage, profiles, beat.view) })),
+  };
 }
 
 export const center = duel([fighter("form-3-long", "female"), fighter("form-7", "male")], 57, [
@@ -65,15 +68,15 @@ export function atTime({ beats, stage, profiles }: Duel, time: number) {
   const ms = time * 1000;
   let index = 0;
   while (index + 1 < beats.length && beats[index + 1].at <= ms) index++;
-  const { at, view, strike } = beats[index];
+  const { at, view, strike, motion } = beats[index];
   const progress = view.moveMs ? phase(at, at + view.moveMs, ms) : 1;
-  const pair = { view, stage, profiles, progress, sabers: lights };
+  const frame = motion(progress);
+  const pair = { view, stage, profiles, progress, frame, sabers: lights };
   // Il bagliore segue il primo contatto. Nel recupero restano solo le
   // scintille già partite dal punto in cui le lame si sono fermate.
   const hit = strike ? beats[index] : beats[index - 1];
   if (!hit?.strike) return { pair };
-  const frame = boutFrame(stage, profiles, hit.view, strike ? progress : 1);
-  const point = bladeContact(frame, profiles);
+  const point = bladeContact(strike ? frame : hit.motion(1), profiles);
   if (!point) return { pair };
   return { pair, impact: { ...point, age: time - hit.strike / 1000, live: !!strike, last: index === beats.length - 1 } };
 }

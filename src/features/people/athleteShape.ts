@@ -58,7 +58,7 @@ export const athleteBody = (x: number, stance = 8, neck = 104) =>
   `M${x} ${neck} L${x} 128 M${x} 128 L${x - stance} 150 M${x} 128 L${x + stance + 1} 150`;
 
 /** Il profilo fissa la guardia. Durante il colpo prevalgono le coordinate della scena. */
-export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack", options: {
+export function stanceGeometry(x: number, facing: 1 | -1, pose: "guard" | "attack", options: {
   form?: MotionForm;
   special?: "staff" | "dual";
   singleStaff?: boolean;
@@ -68,7 +68,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   guardWeight?: number;
   unarmed?: boolean;
   declare?: boolean;
-} = {}): AthletePose {
+} = {}): Omit<AthletePose, "d"> {
   const { form, unarmed, declare } = options;
   const guard = pose === "guard";
   const joined = !!form && !unarmed && !declare && joinedHands(form, guard, options.special, options.singleStaff);
@@ -82,8 +82,7 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
     const line = options.hand && options.tip && { hand: options.hand, tip: [options.tip.x, options.tip.y] as Point };
     if (resting || (options.guardWeight && line)) {
       const { hand, tip, head, lean, arms, joined } = forwardGuard(x, facing, options.guardWeight, line);
-      return { head, guardLean: lean, arms, joined, stance, blade: [...hand, ...tip],
-        d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}` };
+      return { head, guardLean: lean, arms, joined, stance, blade: [...hand, ...tip] };
     }
   }
   const ready = resting && (form === 4 || form === 5) ? oneHandGuard(form, x, facing)
@@ -101,7 +100,18 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   if (declare) arms.push(atShoulder([[x, 110], [x - 10 * facing, 96], [x - 10 * facing, 84]]));
   const blade: AthletePose["blade"] = [...hand, ...tip];
   const staffCenter = joined && options.special === "staff" ? hand : undefined;
-  return { head: [x, 96], arms, joined, staffCenter, stance, d: `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`, blade };
+  return { head: [x, 96], arms, joined, staffCenter, stance, blade };
+}
+
+/** La figura in divisa usa direttamente le articolazioni. Solo la silhouette
+ * richiede un tracciato unico per busto, gambe e braccia. */
+export function stancePath(x: number, { stance, arms }: Pick<AthletePose, "stance" | "arms">) {
+  return `${athleteBody(x, stance)} ${arms.map(armPath).join(" ")}`;
+}
+
+export function athletePose(...args: Parameters<typeof stanceGeometry>): AthletePose {
+  const shape = stanceGeometry(...args);
+  return { ...shape, d: stancePath(args[0], shape) };
 }
 
 /** Someone walking past, arms by the sides and no blade. */

@@ -9,6 +9,27 @@ import { POSES } from "./athletePoses";
 import { LIGHT_LENGTH, LIGHT_WIDTH, WHITE_BLADE } from "./athleteEquipment";
 
 describe("Luci degli atleti", () => {
+  it("aggiorna prospettiva, presa e colore anche dopo uno spostamento del polso", () => {
+    const draw = (x: number, scale: number, color = "blue", twoHands = false) => (
+      <svg><BladeScale scale={scale}>
+        <SportLight kind="staff" x={x} y={80} angle={x} color={color} twoHands={twoHands} />
+      </BladeScale></svg>
+    );
+    const { container, rerender } = render(draw(0, 1));
+    const light = container.querySelector(".sport-light")!;
+    const initial = light.innerHTML;
+    rerender(draw(24, 1));
+    expect(light).toHaveAttribute("transform", "translate(24 80) rotate(24)");
+    expect(light.innerHTML).toEqual(initial);
+    rerender(draw(24, .5));
+    for (const halo of light.querySelectorAll(".sport-glow path:first-child")) {
+      expect(halo).toHaveAttribute("stroke-width", String(2 * LIGHT_WIDTH.halo));
+    }
+    rerender(draw(24, .5, BLACK_BLADE, true));
+    expect(light.querySelectorAll(".athlete-hand")).toHaveLength(2);
+    expect(light.querySelector(".sport-glow path:last-child")).toHaveAttribute("stroke", BLACK_BLADE);
+  });
+
   for (const [branch, kind, count, length] of [
     ["long", "long", 1, 35.5],
     ["staff", "staff", 2, 24],

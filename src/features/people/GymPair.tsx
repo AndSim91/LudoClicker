@@ -3,7 +3,7 @@ import "../../styles/athlete-motion.css";
 import { GymLayer } from "./GymLayers";
 import { boxAround } from "./gymBox";
 import { POSES } from "./athletePoses";
-import type { Point } from "./athleteShape";
+import { stancePath, type Point } from "./athleteShape";
 import { AthleteSilhouette } from "./Athlete";
 import { AthleteFigure } from "./AthleteFigure";
 import { LongSwordFigure } from "./LongSwordFigure";
@@ -81,7 +81,8 @@ export function Fighter({
       </g>
     );
   }
-  const shape = body ? POSES.result(body, x, facing, special) : POSES.stance(x, facing, stancePose, {
+  const result = body ? POSES.result(body, x, facing, special) : undefined;
+  const shape = result ?? POSES.stanceGeometry(x, facing, stancePose, {
     form: profile?.form, special, tip: blade, hand, guardWeight, targetY, unarmed, declare, singleStaff,
   });
   const motion = profile?.form === 4 && !body && !unarmed && !declare && (!blade || hand) ? accent : undefined;
@@ -96,7 +97,7 @@ export function Fighter({
           alternate={pair ? guard.alternate : undefined} twinColor={special === "dual" && !unarmed ? saber : undefined} />
       ) : (
         <>
-          <AthleteSilhouette head={shape.head} d={shape.d} />
+          <AthleteSilhouette head={shape.head} d={result?.d ?? stancePath(x, shape)} />
           {shape.fist && <circle className="gym-fist" cx={shape.fist[0]} cy={shape.fist[1]} r={2.6} />}
         </>
       )}
@@ -140,7 +141,6 @@ export function GymActor({
 }) {
   const offset = `${-delay}s`;
   const special = specialty(profile.branch);
-  const shape = POSES.stance(x, facing, pose, { form: profile.form, special });
   const motion = profile.form === 4 ? accent : undefined;
   if (guard.derived && pose === "guard") {
     return (
@@ -154,6 +154,7 @@ export function GymActor({
       </div>
     );
   }
+  const shape = POSES.stanceGeometry(x, facing, pose, { form: profile.form, special });
   const [hand, handY, tipX, tipY] = shape.blade;
   const tip = { x: tipX, y: tipY };
   const geometry: Array<[number, number]> = [

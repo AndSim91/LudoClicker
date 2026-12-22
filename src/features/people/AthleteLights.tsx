@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, type ReactNode } from "react";
+import { createContext, memo, useContext, useId, type ReactNode } from "react";
 import type { HiltId } from "../../content/hilts";
 import { SatinHilt } from "./hilts/SatinHilt";
 import { BLACK_BLADE, RAINBOW_BLADE, RAINBOW_STOPS } from "../../content/athleteLooks";
@@ -97,20 +97,30 @@ export function Hilt({ hilt, kind, held, twoHands, ...rest }: LightProps) {
   );
 }
 
-/** Perno sulla mano anteriore o al centro del bastone. */
-export function SportLight({ kind, hilt, x, y, angle, color, extent, off, turns = 0, turning, twoHands, held = true, gripBands }: LightProps & {
-  x: number; y: number; angle: number; extent?: number;
-}) {
+// Lo spostamento del polso aggiorna solo il gruppo esterno. Glow continua
+// a seguire la prospettiva della scena tramite BladeWidthFactor.
+const LightAssembly = memo(function LightAssembly({
+  kind, hilt, color, extent, off, turns = 0, turning, twoHands, held = true, gripBands,
+}: LightProps & { extent?: number }) {
   const staff = kind === "staff";
   const glow = !off && <Glow start={HILT_FRONT[kind]} end={extent ?? LIGHT_LENGTH[kind]} color={color} />;
   return (
-    <g className={`sport-light is-${kind}`} transform={`translate(${x} ${y}) rotate(${angle})`} color={color}>
-      <g className={staff ? "staff-ends" : undefined} data-turning={turning || undefined}
-        style={staff ? { transform: `rotate(${turns * 180}deg)` } : undefined}>
-        {glow}
-        {staff && !off && <g transform="rotate(180)">{glow}</g>}
-        <Hilt {...{ kind, hilt, color, off, held, twoHands, gripBands }} />
-      </g>
+    <g className={staff ? "staff-ends" : undefined} data-turning={turning || undefined}
+      style={staff ? { transform: `rotate(${turns * 180}deg)` } : undefined}>
+      {glow}
+      {staff && !off && <g transform="rotate(180)">{glow}</g>}
+      <Hilt {...{ kind, hilt, color, off, held, twoHands, gripBands }} />
+    </g>
+  );
+});
+
+/** Perno sulla mano anteriore o al centro del bastone. */
+export function SportLight({ x, y, angle, ...light }: LightProps & {
+  x: number; y: number; angle: number; extent?: number;
+}) {
+  return (
+    <g className={`sport-light is-${light.kind}`} transform={`translate(${x} ${y}) rotate(${angle})`} color={light.color}>
+      <LightAssembly {...light} />
     </g>
   );
 }

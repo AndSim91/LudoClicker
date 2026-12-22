@@ -1,11 +1,13 @@
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { Fighter } from "../people/GymPair";
 import { POSES } from "../people/athletePoses";
 import { NOVICE, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
 import { SportLight } from "../people/AthleteLights";
 import { canTurn, CONTACT_MS, type BoutEffect, type BoutSide, type BoutStage, type BoutView } from "./boutChoreography";
 import { dropLayout } from "./boutGeometry";
-import { boutFrame } from "./boutFrame";
+import { boutFrame, prepareBoutMotion } from "./boutFrame";
+
+const beginners: PairProfiles = [NOVICE, NOVICE];
 
 function Effect({ effect, contact, tournament }: { effect: BoutEffect; contact?: { x: number; y: number }; tournament: boolean }) {
   switch (effect.kind) {
@@ -75,8 +77,9 @@ export function BoutPair({
   sabers,
   techniqueNames = true,
   demo = false,
-  profiles: pair = [NOVICE, NOVICE],
+  profiles: pair = beginners,
   progress,
+  frame,
 }: {
   view: BoutView;
   stage: BoutStage;
@@ -86,9 +89,15 @@ export function BoutPair({
   demo?: boolean;
   profiles?: PairProfiles;
   progress?: number;
+  /** La regia può aver già calcolato il fotogramma per gli effetti di contatto. */
+  frame?: ReturnType<typeof boutFrame>;
 }) {
-  const { profiles, steps, tips, hands, swords, feet, trails, contact, guardWeight } = boutFrame(stage, pair, view, progress);
   const tournament = progress !== undefined;
+  const interpolate = tournament && !frame;
+  const motion = useMemo(() => interpolate ? prepareBoutMotion(stage, pair, view) : undefined,
+    [stage, pair, view, interpolate]);
+  const { profiles, steps, tips, hands, swords, feet, trails, contact, guardWeight } =
+    frame ?? (motion && tournament ? motion(progress) : boutFrame(stage, pair, view));
   const locked = view.effects.some((e) => e.kind === "clash") || (view.action && view.poses[view.action.attacker].sweep === 1);
   const fighter = (side: BoutSide) => {
     const pose = view.poses[side];

@@ -67,60 +67,103 @@ function forwardRinFrame(stage: BoutStage, end: Layout, attacker: BoutSide, ms: 
   };
 }
 
-/** Un solo avanzamento per piedi e armi. Il contatto del copione ha la precedenza
- * anche se il browser ha saltato l'ultimo fotogramma del movimento. */
+/** Fotogramma singolo per le scene senza interpolazione e per le anteprime. */
 export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutView, progress?: number): Frame {
-  const { action, origin, poses } = view;
+  const { action, poses } = view;
   if (progress === undefined && action?.kind === "finish" && action.rin) progress = poses[action.attacker].sweep ?? 0;
-  if (progress === undefined || !origin || poses.a.body || poses.b.body) return boutLayout(stage, profiles, view);
+  if (progress === undefined) return boutLayout(stage, profiles, view);
+  return prepareBoutMotion(stage, profiles, view)(progress);
+}
+
+/** Un solo piano per il movimento in corso. Durante la pressione il bersaglio
+ * si sposta con l'incrocio e va invece ricalcolato ad ogni fotogramma. */
+export function prepareBoutMotion(stage: BoutStage, profiles: PairProfiles, view: BoutView): (progress: number) => Frame {
+  const { action, origin, poses } = view;
+  if (!origin || poses.a.body || poses.b.body) {
+    const still = boutLayout(stage, profiles, view);
+    return () => still;
+  }
   const clash = view.effects.some(e => e.kind === "clash");
   const locked = view.hit || (action && poses[action.attacker].sweep === 1);
   const pressure = (action?.kind === "finish" && action.rin === "Ottava") ||
     (action?.kind === "cross" && action.rin === "Disarmo");
   const hold = pressure ? OTTAVA.bind / view.moveMs : 1;
-  const p = locked ? 1 : clash ? Math.max(progress, hold) : progress;
   const end = destination(stage, profiles, view);
-  if (p === 1 && (!action || action.kind === "cross")) return end;
+  if ((locked || (clash && !pressure)) && (!action || action.kind === "cross")) return () => end;
   const start = destination(stage, profiles, origin);
+  const motion = planFighters(stage, view, origin, start, end, pressure);
+  return (progress) => {
+    const p = locked ? 1 : clash ? Math.max(progress, hold) : progress;
+    if (p === 1 && (!action || action.kind === "cross")) return end;
+    const beat = pressure ? forwardRinFrame(stage, end, action.attacker, p * view.moveMs) : undefined;
+    return interpolate(motion, p, beat);
+  };
+}
+
+function planFighters(stage: BoutStage, view: BoutView, origin: BoutPosition, start: Layout, end: Layout, pressure: boolean) {
+  const { action, poses, attacks } = view;
+  const finish = action ?? origin.action;
+  const fighters = (["a", "b"] as const).map((side, index) => {
+    const base = index ? stage.right : stage.left;
+    const dir: 1 | -1 = index ? -1 : 1;
+    const from = start.profiles[index], to = end.profiles[index];
+    const before = attacks[side] - Number(action?.attacker === side);
+    const leavingGuard = !origin.action && POSES.readyGuard(from, before).derived;
+    const entering = !action && POSES.readyGuard(to, attacks[side]).derived;
+    const headCut = finish?.kind === "finish" && finish.attacker === side && finish.headCut
+      ? { form: finish.headCut, x: finish.x } : undefined;
+    const backRin = action?.kind === "finish" && action.attacker === side && action.rin === "Settima"
+      ? action : undefined;
+    const a = target(origin, start, side);
+    const b = target(view, end, side);
+    const idle = a.kind === "guard" && b.kind === "guard" && from.form === to.form;
+    const sweep = pressure || headCut || backRin || idle || poses[side].declare || poses[side].unarmed
+      ? undefined : POSES.bladeSweep(base, dir, to, a, b, from.form);
+    return { side, index, base, dir, from, to, leavingGuard, entering, headCut, backRin, a, b, sweep };
+  });
+  return { stage, view, start, end, fighters };
+}
+
+function interpolate({ stage, view, start, end, fighters }: ReturnType<typeof planFighters>,
+  p: number, beat?: ReturnType<typeof forwardRinFrame>): Frame {
+  const { action, poses } = view;
   const frame: Frame = { profiles: end.profiles, steps: [...end.steps], tips: {} };
-  const beat = pressure ? forwardRinFrame(stage, end, action.attacker, p * view.moveMs) : undefined;
   if (beat?.contact) frame.contact = beat.contact;
   const u = beat?.progress ?? p;
   const stride = u * u * (3 - 2 * u);
   const fromSteps = beat?.final ? beat.bind.steps : start.steps;
   const toSteps = beat && !beat.final ? beat.bind.steps : end.steps;
-  for (const [index, side] of (["a", "b"] as const).entries()) {
+  for (const fighter of fighters) {
+    const { index, side, base, dir, from, to, entering, headCut, backRin } = fighter;
     const distance = toSteps[index] - fromSteps[index];
     frame.steps[index] = fromSteps[index] + distance * stride;
     (frame.feet ??= {})[side] = POSES.fencingStep(distance, stride);
     if (poses[side].declare || poses[side].unarmed) continue;
-    const base = index ? stage.right : stage.left, dir = index ? -1 : 1;
-    const from = start.profiles[index], to = end.profiles[index];
-    const before = view.attacks[side] - Number(action?.attacker === side);
-    const leaving = !beat?.final && !origin.action && POSES.readyGuard(from, before).derived;
-    const entering = !action && POSES.readyGuard(to, view.attacks[side]).derived;
-    const finish = action ?? origin.action;
-    if (finish?.kind === "finish" && finish.attacker === side && finish.headCut) {
-      placeHeadCut(frame, stage, side, finish.headCut, finish.x, p, (action ? start : end).steps[index], !action);
+    const leaving = !beat?.final && fighter.leavingGuard;
+    if (headCut) {
+      placeHeadCut(frame, stage, side, headCut.form, headCut.x, p, (action ? start : end).steps[index], !action);
       if (leaving || entering) connectGuard(frame, side, index, base, dir, leaving ? p : 1 - p, .12);
       continue;
     }
-    if (action?.kind === "finish" && action.rin === "Settima" && action.attacker === side) {
-      const pose = POSES.backRin(from.form, p, action.y, frame.feet[side]!);
+    if (backRin) {
+      const pose = POSES.backRin(from.form, p, backRin.y, frame.feet[side]!);
       (frame.swords ??= {})[side] = pose;
       (frame.hands ??= {})[side] = [base + dir * pose.hand[0], pose.hand[1]];
       frame.tips[side] = { x: base + dir * pose.tip[0], y: pose.tip[1] };
       if (leaving) connectGuard(frame, side, index, base, dir, p, .12);
       continue;
     }
-    const parry = beat && { kind: "parry" as const, tip: beat.bind.tips[side] };
-    const a = parry && beat?.final ? parry : target(origin, start, side);
-    const b = parry && !beat?.final ? parry : target(view, end, side);
-    if (a.kind === "guard" && b.kind === "guard" && from.form === to.form) continue;
+    let { a, b, sweep } = fighter;
     const spinning = beat && !beat.final && action?.attacker === side;
-    const sweep = (time: number) => spinning
-      ? POSES.forwardRin(base, dir, from.form, time, beat.bind.tips[side])
-      : POSES.bladeSweep(base, dir, to, a, b, time, beat?.final ? to.form : from.form);
+    if (beat) {
+      const parry = { kind: "parry" as const, tip: beat.bind.tips[side] };
+      if (beat.final) a = parry;
+      else b = parry;
+      sweep = spinning
+        ? (time: number) => POSES.forwardRin(base, dir, from.form, time, beat.bind.tips[side])
+        : POSES.bladeSweep(base, dir, to, a, b, beat.final ? to.form : from.form);
+    }
+    if (!sweep) continue;
     const { hand, tip } = sweep(u);
     (frame.hands ??= {})[side] = hand;
     frame.tips[side] = tip;
