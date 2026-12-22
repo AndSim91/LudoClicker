@@ -97,13 +97,14 @@ export function headCut(form: CutForm, t: number): SwordPose {
   const state = form === 1 ? twoHandCut(t) : rinCut(form, t);
   const { travel, lift, strike, back } = state;
   let { hand, angle, lean, extent } = state;
-  // La presa alta accompagna solo l'ingresso nel rin e il ritorno dopo
-  // il tocco. Al centro della sequenza rimangono i tempi del fendente 4C.
-  const guard = form === 4 ? oneHandGuard(4) : undefined;
-  const held = guard ? 1 - pulse(50, 350, 3970, 4680, t) : 0;
+  // La presa si raccorda soltanto ai margini del rin. Il secondo giro
+  // della Forma 6 prosegue direttamente nel fendente inverso.
+  const guard = form === 1 ? undefined : oneHandGuard(form);
+  const held = form === 4 ? 1 - pulse(50, 350, 3970, 4680, t)
+    : form === 6 ? 1 - pulse(0, 220, 2930, 3650, t) : 0;
   if (guard && held) {
     hand = blend(hand, guard.hand, held);
-    angle = mix(angle, guard.angle + (t > HEAD_CUT[4].release ? 720 : 0), held);
+    angle = mix(angle, guard.angle + (t > HEAD_CUT[form].release ? 720 : 0), held);
     lean *= 1 - held;
     extent = mix(extent, length, held);
   }
@@ -123,7 +124,8 @@ export function headCut(form: CutForm, t: number): SwordPose {
     const dist = mix(bend, i ? 4.1 : joined ? 2.9 : form === 6 ? 5.7 : 2.7, cut);
     const mid = blend(s, end, .5 - (form === 6 ? cut * .065 : 0));
     const elbow: Point = [mid[0] - dy * dist / d, mid[1] + dx * dist / d];
-    return held ? highGuardArm(0, 1, [s, elbow, end]) : [s, elbow, end];
+    if (held && form === 4) return highGuardArm(0, 1, [s, elbow, end]);
+    return guard && held ? [s, blend(elbow, guard.arm[1], held), end] : [s, elbow, end];
   });
   if (!joined) {
     const gesture = form === 6 ? pulse(240, 900, 2820, 3620, t) : pulse(240, 900, 3910, 4600, t);

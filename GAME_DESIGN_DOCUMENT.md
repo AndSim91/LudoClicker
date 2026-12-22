@@ -5958,9 +5958,13 @@ Riferimenti visivi per gli animatori del gioco
   La guardia di spada lunga è quella normale a una mano, con la lama quasi
   orizzontale e la punta appena più alta della presa.
 - **Forma 6** — gesti rilassati, essenziali ed efficaci.
+  La guardia normale mantiene la stessa inclinazione della Forma 1,
+  con una sola mano sull'elsa e il braccio posteriore libero.
   Il fendente inverso a una mano comincia durante il secondo giro del rin,
   senza pausa. La differenza si legge dal gomito più basso, a mano invariata.
 - **Forma 7** — ritmo brusco e movimenti impetuosi.
+  In guardia il busto è proteso in avanti e la presa è a due mani.
+  La lama resta quasi orizzontale, alla stessa inclinazione della Forma 5.
 
 Le Forme 3, 4 e 5 conservano il proprio carattere in tutti e tre i rami
 (spada lunga, doppie spade corte e saberstaff). Il ramo cambia il disegno

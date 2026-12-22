@@ -121,26 +121,34 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
   const twin = { hilt, arm: arms[0], uniform, color, angle: dual?.angle ?? 0, facing: f, lesson: dual };
   const free = !joined && kind !== "dual";
   const highGuard = form === 4 && kind === "long";
+  const forward = form === 7 && kind === "long";
+  const upright: Point = forward ? [x, 96] : head;
+  const torso = forward ? { className: "sword-torso", style: { transformOrigin: `${x}px 128px` } } : undefined;
   const face = (
     <svg viewBox={boxView(x)} aria-hidden="true">
-      <AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} />
+      <g {...torso}><AthleteHead at={upright} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} /></g>
     </svg>
   );
   return (
-    <div className={`iscene-form k${level}`} data-form={form} data-specialty={kind}
+    <div className={`iscene-form k${level}${forward ? " guard-return-7" : ""}`} data-form={form} data-specialty={kind}
       data-technique={move} data-step={step} ref={actor}
       style={{ "--f": f, "--drill": `${DRILL_MS[form]}ms`, "--delay": `${delay}s`, animationDelay: `${delay}s` } as CSSProperties}>
       {dual && <style href={dual.wrist} precedence="lesson">{dual.css}</style>}
-      {joined && <Arm {...motion} cycle={kind === "long"}><AthleteArm arm={arms[0]} uniform={uniform} back joined part="upper" /></Arm>}
+      {joined && <Arm {...motion} cycle={kind === "long"}>
+        {forward ? <GuardedArm x={x} f={f} form={7} uniform={uniform} color={color} sleeve /> :
+          <AthleteArm arm={arms[0]} uniform={uniform} back joined part="upper" />}
+      </Arm>}
       {dual && (
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back active={false} /></svg>
       )}
       <svg viewBox={boxView(x)} aria-hidden="true">
-        {!tunic && <ProfileHair at={head} facing={f} profile={profile} />}
+        {!tunic && <g {...torso}><ProfileHair at={upright} facing={f} profile={profile} /></g>}
         <g className="lesson-legs"><Trousers x={x} stance={stance} /></g>
         {step === "air" && <TuckedTrousers x={x} facing={f} />}
-        {tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :
-          <AthleteTop x={x} facing={f} uniform={uniform} freeArm={free} />}
+        <g {...torso}>
+          {tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :
+            <AthleteTop x={x} facing={f} uniform={uniform} freeArm={free} />}
+        </g>
       </svg>
       {highGuard && face}
       {dual ? (
@@ -154,8 +162,8 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
           </svg>
           <Staff hilt={hilt} x={x} f={f} hand={hand} color={color} level={level} delay={restarted ? 0 : delay} joined={!!joined} move={move} />
         </div>
-      ) : form === 4 || form === 5 ? (
-        <Arm {...motion} cycle>
+      ) : form === 4 || form === 5 || form === 7 ? (
+        <Arm {...motion} cycle={!joined}>
           <GuardedArm x={x} f={f} form={form} uniform={uniform} color={color} hilt={hilt} />
         </Arm>
       ) : (

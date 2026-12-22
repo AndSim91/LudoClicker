@@ -9,32 +9,36 @@ import { guardTransitions, swordDrill } from "./swordDrill";
 import type { AthleteUniform } from "./athleteUniform";
 import { WalkingTrousers } from "./WalkingTrousers";
 
-function ArmSegments({ uniform, back, joined, second }: {
-  uniform: AthleteUniform; back?: boolean; joined?: boolean; second?: boolean;
+function ArmSegments({ uniform, back, joined, second, part }: {
+  uniform: AthleteUniform; back?: boolean; joined?: boolean; second?: boolean; part?: "upper" | "lower";
 }) {
   return (
     <>
-      <g className={second ? "sword-otherSleeve" : "sword-sleeve"}>
+      {part !== "lower" && <g className={second ? "sword-otherSleeve" : "sword-sleeve"}>
         <AthleteArm arm={[[0, 0], [0, 10], [0, 20]]} part="upper" uniform={uniform} back={back} joined={joined} />
-      </g>
-      <g className={second ? "sword-otherArm" : "sword-arm"}>
+      </g>}
+      {part !== "upper" && <g className={second ? "sword-otherArm" : "sword-arm"}>
         <AthleteArm arm={[[0, -10], [0, 0], [0, 10]]} part="lower" uniform={uniform} back={back} joined={joined} />
-      </g>
+      </g>}
     </>
   );
 }
 
-export function GuardedArm({ x, f, form, uniform, color, hilt }: {
-  x: number; f: 1 | -1; form: 4 | 5; uniform: AthleteUniform; color: string; hilt?: AthleteProfile["hilt"];
+export function GuardedArm({ x, f, form, uniform, color, hilt, sleeve }: {
+  x: number; f: 1 | -1; form: 4 | 5 | 7; uniform: AthleteUniform; color: string; hilt?: AthleteProfile["hilt"]; sleeve?: boolean;
 }) {
   const { name, css } = guardTransitions[form];
+  const joined = form === 7;
   return (
     <g className={name} transform={`translate(${x} 0) scale(${f} 1)`}>
-      <style href={name} precedence="lesson">{css}</style>
-      <ArmSegments uniform={uniform} />
-      <g className="sword-weapon">
-        <SportLight kind="long" x={0} y={0} angle={0} hilt={hilt} color={color} gripBands />
-      </g>
+      <ArmSegments uniform={uniform} back={joined} joined={joined} part={sleeve ? "upper" : joined ? "lower" : undefined} />
+      {!sleeve && <>
+        <style href={name} precedence="lesson">{css}</style>
+        {joined && <ArmSegments uniform={uniform} second joined />}
+        <g className="sword-weapon">
+          <SportLight kind="long" x={0} y={0} angle={0} hilt={hilt} color={color} twoHands={joined} gripBands />
+        </g>
+      </>}
     </g>
   );
 }

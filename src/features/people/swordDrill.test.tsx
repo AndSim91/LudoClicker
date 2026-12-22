@@ -1,12 +1,43 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { athleteProfile } from "./athleteMotion";
+import { LONG_HAND_OFFSET } from "./athleteEquipment";
 import { POSES } from "./athletePoses";
 import { HEAD_CUT, HEAD_Y } from "./headCut";
 import { LessonAthlete } from "./LessonAthlete";
 import { turn } from "./longSwordPose";
 
 describe("Esercizi di spada lunga", () => {
+  it.each([1, -1] as const)("in Forma 7 piega il busto verso %s senza abbassare la punta rispetto alla 5", f => {
+    const { blade: [x, y, tx, ty] } = POSES.stance(85, f, "guard", { form: 5 });
+    const guard = POSES.stance(85, f, "guard", { form: 7 });
+    const [a, b, c, d] = guard.blade;
+    expect(guard.joined).toBe(true);
+    expect(guard.lean).toBe(15 * f);
+    expect((guard.head[0] - 85) * f).toBeGreaterThan(7);
+    expect((a - x) * f).toBeGreaterThan(0);
+    expect(c - a).toBeCloseTo(tx - x);
+    expect(d - b).toBeCloseTo(ty - y);
+    const [rearX, rearY] = guard.arms[1][2]!;
+    expect(Math.hypot(rearX - a, rearY - b)).toBeCloseTo(LONG_HAND_OFFSET);
+    expect((c - a) * (rearY - b)).toBeCloseTo((d - b) * (rearX - a));
+  });
+
+  it("a lezione impugna una sola spada, con una mano in Forma 6 e due in Forma 7", () => {
+    const lesson = (form: 6 | 7) => <LessonAthlete profile={athleteProfile([], "a", `form-${form}`)}
+      level={3} f={-1} x={80} delay={0} sample="long" color="blue" />;
+    const { container, rerender } = render(lesson(6));
+    const hands = () => container.querySelectorAll(".sport-hilt circle");
+    expect(hands()).toHaveLength(1);
+    fireEvent.animationIteration(container.querySelector("[data-lesson-cycle]")!);
+    expect(hands()).toHaveLength(1);
+    rerender(lesson(7));
+    expect(hands()).toHaveLength(2);
+    expect(container.querySelectorAll(".sport-light")).toHaveLength(1);
+    expect(container.querySelectorAll(".athlete-sleeve")).toHaveLength(2);
+    expect(container.querySelector(".athlete-free-arm")).toBeNull();
+  });
+
   it.each([
     ["form-1", "head-cut"], ["form-3-long", "derived-guard"],
     ["form-4-long", "rin-cut"], ["form-6", "inverse-rin-cut"],

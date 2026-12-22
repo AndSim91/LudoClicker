@@ -114,12 +114,12 @@ export function GymBoutPair({
   }
   // Room for the footwork, the «OH!» above the heads and the sword flying behind.
   const finish = view.action ?? view.origin?.action;
-  // Segui la presa nei raccordi dalla derivata e nei tagli a una mano.
+  // Segui la presa della derivata, l'inclinazione del busto e i tagli a una mano.
   const rest = boutProfiles(profiles, view.action ? view.origin?.techniques : view.techniques);
   const followGuard = rest.some((profile, i) => {
     const side = i ? "b" : "a";
     const guard = POSES.readyGuard(profile, view.attacks[side] - Number(view.action?.attacker === side));
-    return guard.derived || (guard.single && finish?.kind === "finish");
+    return guard.derived || guard.forward || (guard.single && finish?.kind === "finish");
   });
   const Pair = interpolate || followGuard || (finish?.kind === "finish" && finish.headCut) ? TournamentBout : BoutPair;
   const box = { x: leftX - 100, y: 40, w: rightX - leftX + 200, h: 120 };
