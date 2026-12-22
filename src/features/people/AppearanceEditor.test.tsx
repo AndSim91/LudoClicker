@@ -7,9 +7,10 @@ import { AppearanceEditor } from "./AppearanceEditor";
 import { GYM_SABER_COLORS } from "../../content/gymStages";
 import { setMemberAppearance } from "../../game/memberPreferences";
 
-it("lascia provare il rosso e aspetta la riaccensione in blu e il cenno finale prima di chiudere", () => {
+it.each(["recoil", "stare"] as const)("reagisce al rosso senza zoom e aspetta il ritorno al blu prima di chiudere (%s)", kind => {
   const state = createInitialState(1000);
   const contact: Contact = { ...state.contacts[0], specialProfileId: "andrea-simonazzi", rarity: "legendary",
+    lastBladeReaction: kind === "stare" ? "recoil" : undefined,
     favorite: true, status: "enrolled", forms: ["form-1", "form-2", "course-y"] };
   state.contacts[0] = contact;
   const apply = vi.fn((id, appearance) => setMemberAppearance(state, id, appearance));
@@ -31,11 +32,14 @@ it("lascia provare il rosso e aspetta la riaccensione in blu e il cenno finale p
     fireEvent.click(button("Applica"));
     expect(button("Applica")).toBeDisabled();
     const saved = apply.mock.results[0].value.contacts[0];
+    expect(saved.lastBladeReaction).toBe(kind);
     expect(saved.appearance.blade).toBe(GYM_SABER_COLORS.common);
     tick(5100);
     tick(6100);
     expect(light()).toHaveAttribute("color", GYM_SABER_COLORS["secret-legendary"]);
-    tick(7400);
+    const head = container.querySelector(".look-preview .athlete-head");
+    expect(head?.closest('[transform*="scale("]')).toBeNull();
+    tick(7500);
     expect(light()?.querySelector(".sport-glow")).toBeNull();
     tick(8200);
     expect(button("Lama Blu")).toHaveAttribute("aria-pressed", "true");

@@ -3,7 +3,7 @@ import type { BladeReaction } from "../../game/athleteAppearance";
 import { FORM_MOTION } from "./athleteMotion";
 import type { MemberProfile } from "./memberProfile";
 import { PresentationFigure } from "./PresentationFigure";
-import { ease, playScene, pulse } from "./sceneMotion";
+import { ease, playScene } from "./sceneMotion";
 import { useOnScreen } from "./useOnScreen";
 
 interface Reaction {
@@ -40,13 +40,9 @@ function BladeReactionFigure({ profile, reaction }: { profile: MemberProfile; re
     return () => cancelAnimationFrame(frame);
   }, [duration, on]);
 
-  // Allarga il campo quando il braccio si distende, tenendo i piedi sulla pedana.
-  const pullBack = pulse(0, .5, duration - .35, duration, time);
   return (
-    <g transform={`translate(0 150) scale(${1 - .16 * pullBack}) translate(0 -150)`}>
-      <PresentationFigure profile={profile} gesture={{ movement, progress: time / duration }}
-        light={1 - ease(off[0], off[1], time) + ease(on[0], on[1], time)} />
-    </g>
+    <PresentationFigure profile={profile} gesture={{ movement, progress: time / duration }}
+      light={1 - ease(off[0], off[1], time) + ease(on[0], on[1], time)} />
   );
 }
 

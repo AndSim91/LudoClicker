@@ -200,9 +200,7 @@ export function AthleteFigure({ x, facing, shape, uniform, gender, hair = defaul
     ? { color: twinColor, hilt, facing, alternate, angle: Math.atan2(blade[2] - blade[0], blade[1] - blade[3]) * 180 / Math.PI } : undefined;
   const hinge = bend ? `rotate(${bend} ${x} 127) ` : "";
   const { head: [hx, hy], headMotion } = shape;
-  const headTransform = headMotion
-    ? `translate(${hx} ${hy}) rotate(${headMotion.tilt}) scale(${headMotion.scale}) translate(${-hx} ${-hy})`
-    : undefined;
+  const headTransform = headMotion ? `rotate(${headMotion.tilt} ${hx} ${hy})` : undefined;
   const head = (
     <g className={body ? undefined : "athlete-torso"} transform={headTransform}>
       <AthleteHead at={shape.head} hair={hair} uniform={uniform} facing={facing} turn={headMotion?.turn} />
