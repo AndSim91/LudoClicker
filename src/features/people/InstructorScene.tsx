@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
 import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
@@ -8,7 +8,7 @@ import type { AthleteProfile } from "./athleteMotion";
 import { BladeScale, SportLight } from "./AthleteLights";
 import { specialty, trainingBlade } from "./athleteEquipment";
 import { demonstration, highestLesson, type LessonSchool } from "./mixedLesson";
-import { useMixedLesson } from "./useMixedLesson";
+import { useMixedLesson, type LessonInfo } from "./useMixedLesson";
 import { useOnScreen } from "./useOnScreen";
 import type { LessonProfile } from "./lessonRoster";
 import { LessonBackdrop } from "./LessonBackdrop";
@@ -21,8 +21,6 @@ import {
   ROLE_COLORS,
   SCENE_HEIGHT,
   idlePauseMs,
-  getSceneStudentCount,
-  NARROW_SCENE_UNITS,
   nextRoundDelayMs,
   pickIdleTrick,
   planInstructorScene,
@@ -191,47 +189,27 @@ function useSceneBox() {
 type RoundPhase = "lead" | "out" | "back";
 
 export const InstructorScene = memo(function InstructorScene({
-  studentsInCourses,
   profiles: specifiedProfiles,
   school,
-  activeMembers,
   rarityCounts = NO_RARITIES,
   weaponShares = LONG_ONLY,
-  schoolYear,
-  coverage,
-  hasInstructors,
-  hasTechnician,
-  children,
-}: {
-  studentsInCourses: number;
+  ...info
+}: LessonInfo & {
   profiles?: readonly PupilProfile[];
   school?: LessonSchool;
-  activeMembers: number;
   rarityCounts?: GymRarityCounts;
   /** Members by weapon: with the rarities, the students drawn at every school year. */
   weaponShares?: SceneWeaponShares;
-  schoolYear: number;
-  coverage: readonly FormId[];
-  hasInstructors: boolean;
-  /** With at least one Tecnico in the school the tunic turns lilac. */
-  hasTechnician: boolean;
-  /** The data chips over the scene. */
-  children?: ReactNode;
 }) {
   const [ref, size, onScreen] = useSceneBox();
   const width = (size.width / size.height) * SCENE_HEIGHT;
   const still = useSyncExternalStore(watchSceneMotion, ambientMotionStopped);
   const active = onScreen && !still;
-  const attending = hasInstructors ? studentsInCourses : 0;
-  // A settembre montare tutta la classe nello stesso aggiornamento dei
-  // contatori blocca il disegno. Solo il numero di figure può attendere.
-  const requested = useDeferredValue(school ? getSceneStudentCount(attending, activeMembers, false) : 0);
-  const mixed = useMixedLesson(
-    school, requested,
-    getSceneStudentCount(8, activeMembers, width < NARROW_SCENE_UNITS), active, ref,
-  );
+  const mixed = useMixedLesson(school, info, still);
+  const { studentsInCourses, activeMembers, schoolYear, coverage, hasInstructors, hasTechnician, children } =
+    school ? mixed.info : info;
   const profiles = school ? mixed.pupils : specifiedProfiles;
-  const visible = school ? mixed.count : attending;
+  const visible = hasInstructors ? studentsInCourses : 0;
   const course = highestLesson(coverage);
   const guide = useMemo(() => demonstration(course), [course]);
   // I profili reali fissano la tecnica di ciascuno. La copertura cambia

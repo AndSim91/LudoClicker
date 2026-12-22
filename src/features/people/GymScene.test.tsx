@@ -157,7 +157,7 @@ describe("GymScene", () => {
     }
   });
 
-  it("aggiorna i duellanti senza rimescolare il pubblico e veste i nuovi spettatori secondo il grado attuale", () => {
+  it("mantiene duellanti e pubblico durante le promozioni e veste i nuovi spettatori secondo il grado attuale", () => {
     const initial = createInitialState(1_000);
     const school = (count: number, advanced: boolean) => <GymScene state={{
       ...initial,
@@ -173,7 +173,8 @@ describe("GymScene", () => {
     expect(gym.querySelectorAll('.gym-pair .is-long[color="#6fb6ff"]')).toHaveLength(6);
     view.rerender(school(250, true));
     expect(gym.querySelectorAll('.gym-waiting [data-uniform="initiate"]')).toHaveLength(14);
-    expect(gym.querySelectorAll('.gym-actor[data-form="3"] .is-staff')).toHaveLength(6);
+    expect(gym.querySelectorAll('.gym-pair .is-long[color="#6fb6ff"]')).toHaveLength(6);
+    expect(gym.querySelector('.gym-actor[data-form="3"] .is-staff')).toBeNull();
     view.rerender(school(5_000, false));
     const lights = gym.querySelectorAll(".gym-cheer .sport-light");
     expect(lights.length).toBeGreaterThan(0);
@@ -395,6 +396,40 @@ describe("GymScene", () => {
       expect(point).toHaveBeenCalledTimes(1);
     } finally {
       roll.mockRestore();
+      vi.useRealTimers();
+      if (theme === undefined) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = theme;
+    }
+  });
+
+  it("conserva le due coppie durante il cambio alla rastrelliera anche se cambia l'elenco", () => {
+    const theme = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = "dark";
+    vi.useFakeTimers();
+    const random = vi.spyOn(Math, "random").mockReturnValue(.75);
+    try {
+      const state = createInitialState(1_000);
+      const gym = (advanced: boolean) => <GymScene state={{
+        ...state, school: { ...state.school, activeMembers: 25 },
+        memberGroups: [{ source: "event", count: 25, rarity: "rare", formBranchPreferences: ["Staffa"],
+          forms: advanced ? ["course-y", "form-3-staff"] : ["form-2"] }],
+      }} />;
+      const { container, rerender } = render(gym(false));
+      const count = (selector: string) => container.querySelectorAll(selector).length;
+      const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+      advance(139_999);
+      rerender(gym(true));
+      expect(count(".gym-pair .is-long")).toBe(2);
+      advance(1_001);
+      expect(count(".gym-walker .is-long")).toBe(2);
+      rerender(gym(false));
+      for (let i = 0; i < 8; i++) advance(7_000);
+      expect(count(".gym-walker .is-staff")).toBe(2);
+      for (let i = 0; i < 5; i++) advance(7_000);
+      expect(count(".gym-walker")).toBe(0);
+      expect(count(".gym-pair .is-staff")).toBe(2);
+    } finally {
+      random.mockRestore();
       vi.useRealTimers();
       if (theme === undefined) delete document.documentElement.dataset.theme;
       else document.documentElement.dataset.theme = theme;

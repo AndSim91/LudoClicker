@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { lazy, memo, Suspense, useCallback, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { graphics, sceneQuality } from "../../shared/graphicsQuality";
 import { motionReduced, watchSceneMotion } from "../../shared/motion";
 import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
@@ -110,14 +110,13 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
   const active = visit?.layout === venue.layout ? visit : null;
   const [covered, setCovered] = useState(false);
   const visible = inView && !(active && covered);
-  const root = useRef<HTMLDivElement>(null);
-  const audience = useGymAudience(spectators, hall, inView && !active, root);
+  const audience = useGymAudience(spectators, hall, inView && !active);
   const exit = useCallback(() => {
     setVisit(null);
     requestAnimationFrame(() => active?.origin.focus({ preventScroll: true }));
   }, [active]);
   return (
-    <div ref={root} className="gym-view" data-visiting={!!active || undefined}
+    <div className="gym-view" data-visiting={!!active || undefined}
       role="region" aria-label="Panorama della palestra">
       <div className="gym-pan" ref={ref} inert={!!active}>
         <div

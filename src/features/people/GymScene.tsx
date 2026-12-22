@@ -13,7 +13,7 @@ import { GymMatchCourt } from "./GymMatchCourt";
 import { GymActor } from "./GymPair";
 import { gymHonours } from "./gymHonours";
 import { firstReptileVictory } from "../../game/superbaHistory";
-import { gymRoster, sameGymCollaborators, sameGymContacts, type GymPair } from "./gymRoster";
+import { gymRoster, sameGymCollaborators, sameGymContacts, type GymPair, type GymSeat } from "./gymRoster";
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
@@ -50,12 +50,20 @@ interface RackWalk {
   id: number;
   pair: number;
   side: RackSide;
+  to: GymPair;
 }
 
 // Al cambio si avanza nella fila di entrambi gli atleti, solo a scambio
 // concluso, con una coppia per volta su ciascuna rastrelliera.
-function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout) {
-  const [turns, setTurns] = useState<number[]>([]);
+function useRackSwaps(seats: GymSeat[], layout: GymLayout) {
+  const fighterCount = seats.length;
+  const enabled = fighterCount >= 2;
+  const turns = useRef<number[]>([]);
+  const [lineup, setProfiles] = useState(() => seats.map(seat => seat(0)));
+  // Una nuova capienza aggiunge o toglie posti. Chi è ancora in campo
+  // conserva anche aspetto, divisa e arma fino al passaggio alla rastrelliera.
+  const profiles = lineup.length === fighterCount ? lineup : seats.map((seat, i) => lineup[i] ?? seat(0));
+  if (profiles !== lineup) setProfiles(profiles);
   const [walks, setWalks] = useState<RackWalk[]>([]);
   // One hold per pair (four at most), shared with the pair's component.
   const h0 = useRef<RackHold>({ away: false, busy: false });
@@ -78,9 +86,9 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
   }), []);
   const due = useRef<number[]>([]);
   const nextId = useRef(0);
-  const live = useRef({ walks, layout });
+  const live = useRef({ walks, layout, seats });
   useEffect(() => {
-    live.current = { walks, layout };
+    live.current = { walks, layout, seats };
   });
 
   // A new layout (more pairs, no rack) starts the clocks again, staggered.
@@ -94,7 +102,7 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
         hold.current.away = false;
       });
       setWalks([]);
-      setTurns([]);
+      turns.current = [];
     };
   }, [enabled, fighterCount]);
 
@@ -102,7 +110,7 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
     if (!enabled) return undefined;
     const holds = [h0, h1, h2, h3];
     const timer = window.setInterval(() => {
-      const { walks: walking, layout: scene } = live.current;
+      const { walks: walking, layout: scene, seats: queue } = live.current;
       if (!canSpar()) return;
       const now = Date.now();
       const pair = due.current.findIndex((at, index) => {
@@ -115,10 +123,13 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
       if (pair < 0) return;
       holds[pair].current.away = true;
       nextId.current += 1;
+      // Prenota gli ingressi una sola volta, anche se la scuola cambia durante il tragitto.
+      const turn = (turns.current[pair] ?? 0) + 1;
       const walk: RackWalk = {
         id: nextId.current,
         pair,
         side: getRackSide(scene, pair),
+        to: [queue[2 * pair](turn), queue[2 * pair + 1](turn)],
       };
       live.current.walks = [...walking, walk];
       setWalks((list) => [...list, walk]);
@@ -133,16 +144,17 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
     live.current.walks = rest;
     [h0, h1, h2, h3][walk.pair].current.away = false;
     due.current[walk.pair] = Date.now() + between(Math.random, GYM_LIFESPAN_MS);
-    setTurns((current) => {
+    turns.current[walk.pair] = (turns.current[walk.pair] ?? 0) + 1;
+    setProfiles((current) => {
       const next = [...current];
-      next[walk.pair] = (next[walk.pair] ?? 0) + 1;
+      next.splice(2 * walk.pair, 2, ...walk.to);
       return next;
     });
     setWalks(rest);
   }, []);
 
   const away = (pair: number) => walks.some((walk) => walk.pair === pair);
-  return { turns, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
+  return { profiles, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
 }
 
 export const GymScene = memo(function GymScene({ state: stateOverride, compact, onPetVedetta }: {
@@ -169,19 +181,21 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const waiting = judges && layout.venue !== "hall";
   const audienceSize = layout.venue === "hall" ? 36 : waiting ? gymSeating(layout.threshold).seats.length * 2 : 0;
   const sampleSize = fighterCount + audienceSize;
-  const seats = useMemo(() => gymRoster(contacts, collaborators, groups ?? [], sampleSize, owned),
-    [contacts, collaborators, groups, sampleSize, owned]);
+  const seats = useMemo(() => {
+    // Prepariamo le file aggiornate soltanto se qualcuno deve davvero entrare.
+    let queue: GymSeat[] | undefined;
+    return Array.from({ length: sampleSize }, (_, i): GymSeat => turn => {
+      queue ??= gymRoster(contacts, collaborators, groups ?? [], sampleSize, owned);
+      return queue[i](turn);
+    });
+  }, [contacts, collaborators, groups, sampleSize, owned]);
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
-  const rack = useRackSwaps(stage >= 1 && fighterCount >= 2, fighterCount, layout);
+  const fighters = useMemo(() => seats.slice(0, fighterCount), [seats, fighterCount]);
+  const rack = useRackSwaps(fighters, layout);
   const spectators = useMemo(() => seats.slice(fighterCount), [seats, fighterCount]);
-  const profiles = useMemo(() => seats.slice(0, fighterCount)
-    .map((seat, i) => seat(rack.turns[Math.floor(i / 2)] ?? 0)), [seats, fighterCount, rack.turns]);
+  const { profiles } = rack;
   const pairProfiles = (pair: number): GymPair => [profiles[2 * pair], profiles[2 * pair + 1]];
-  function nextPair(pair: number): GymPair {
-    const turn = (rack.turns[pair] ?? 0) + 1;
-    return [seats[2 * pair](turn), seats[2 * pair + 1](turn)];
-  }
   const slotX = layout.pairSpots.flatMap((x) => [x, x + PAIR_GAP]);
 
   return (
@@ -195,7 +209,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
             id={walk.id}
             homes={[slotX[2 * walk.pair], slotX[2 * walk.pair + 1]]}
             from={pairProfiles(walk.pair)}
-            to={nextPair(walk.pair)}
+            to={walk.to}
             rack={rack.racks[walk.side > 0 ? 0 : 1]}
             side={walk.side}
             onDone={rack.onDone}

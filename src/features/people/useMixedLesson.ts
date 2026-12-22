@@ -1,70 +1,43 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { isLessonCycle } from "./lessonTechniques";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { FormId } from "../../game/types";
+import { getSceneStudentCount } from "./instructorLesson";
 import { fillLesson, sampleLesson, type LessonSchool } from "./mixedLesson";
 
-function start(school: LessonSchool | undefined, count: number) {
-  const pupils = school && count ? fillLesson(sampleLesson(school, count), count, []) : [];
-  return { pupils, count };
+const LESSON_INTERVAL_MS = 10_000;
+
+export interface LessonInfo {
+  studentsInCourses: number;
+  activeMembers: number;
+  schoolYear: number;
+  coverage: readonly FormId[];
+  hasInstructors: boolean;
+  hasTechnician: boolean;
+  children?: ReactNode;
 }
 
-// Una sola scadenza per classe. La coda dei corsi può cambiare anche più
-// volte durante un esercizio senza azzerare l'attesa o spostare gli allievi.
-export function useMixedLesson(
-  school: LessonSchool | undefined, requested: number, capacity: number,
-  active: boolean, scene: RefObject<HTMLDivElement | null>,
-) {
-  const [group, setGroup] = useState(() => start(school, requested));
-  const turn = useRef(0);
-  // Se un corso termina, gli altri non cambiano fila. Una pausa vera chiude
-  // la classe. Conserviamo anche i posti nascosti da un pannello più stretto.
-  const count = requested ? Math.min(capacity, Math.max(group.count, requested)) : 0;
-  if (!requested && group.count) setGroup(start(undefined, 0));
-  if (school && requested > group.count) {
-    const extra = requested - group.count;
-    const pool = sampleLesson(school, extra, group.pupils);
-    setGroup({ count: requested, pupils: [...group.pupils, ...fillLesson(pool, extra, group.pupils)] });
-  }
+function readLesson(school: LessonSchool | undefined, info: LessonInfo, turn: number) {
+  // Conserviamo anche i posti nascosti da un pannello stretto, senza trattenere
+  // l'intera rubrica della scuola per la durata della lezione.
+  const count = school && info.hasInstructors
+    ? getSceneStudentCount(info.studentsInCourses, info.activeMembers, false) : 0;
+  const pupils = school && count ? fillLesson(sampleLesson(school, count, [], turn), count, []) : [];
+  return { info, pupils, turn };
+}
 
-  const latest = useRef({ school, group });
-  useLayoutEffect(() => { latest.current = { school, group }; }, [school, group]);
-
-  const enabled = !!school && active && count > 0;
+export function useMixedLesson(school: LessonSchool | undefined, info: LessonInfo, still: boolean) {
+  const [lesson, setLesson] = useState(() => readLesson(school, info, 0));
+  const latest = useRef({ school, info, still });
+  useLayoutEffect(() => { latest.current = { school, info, still }; });
+  const enabled = !!school;
   useEffect(() => {
-    const root = scene.current;
-    if (!enabled || !root) return;
-    let timer: number;
-    let seat: Element | null = null;
-    const finish = (event: Event) => {
-      if (!isLessonCycle(event)) return;
-      seat?.removeEventListener("animationiteration", finish);
-      const index = turn.current++ % count;
-      const { school, group } = latest.current;
-      if (school) {
-        const others = group.pupils.slice(0, count).filter((_, i) => i !== index);
-        const pool = sampleLesson(school, 1, group.pupils, turn.current);
-        const [next] = fillLesson(pool, 1, others);
-        if (next) {
-          const pupils = group.pupils.slice();
-          pupils[index] = next;
-          setGroup({ ...group, pupils });
-        }
-      }
-      schedule();
-    };
-    const schedule = () => {
-      // Il ciclo più lungo dura 5,6 s. Restiamo entro un minuto anche
-      // aspettando il recupero della tecnica già iniziata.
-      timer = window.setTimeout(() => {
-        seat = root.querySelector(`[data-lesson-seat="${turn.current % count}"]`);
-        if (seat) seat.addEventListener("animationiteration", finish);
-        else schedule();
-      }, 30_000 + Math.random() * 24_000);
-    };
-    schedule();
-    return () => {
-      window.clearTimeout(timer);
-      seat?.removeEventListener("animationiteration", finish);
-    };
-  }, [enabled, count, scene]);
-  return { count, pupils: group.pupils };
+    if (!enabled) return;
+    // Anche una classe vuota ha il proprio turno. I dieci secondi decorrono
+    // dal cambio mostrato, senza recuperare scadenze arretrate dopo una pausa.
+    const timer = window.setTimeout(() => {
+      const { school, info, still } = latest.current;
+      setLesson(readLesson(school, info, still ? 0 : lesson.turn + 1));
+    }, LESSON_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [enabled, lesson]);
+  return lesson;
 }

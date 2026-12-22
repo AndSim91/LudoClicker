@@ -44,60 +44,73 @@ it("rappresenta livelli e armi, anche dall'archivio, senza duplicare i posti", (
   expect(highestLesson(["form-2", "course-y"])).toBe("form-2");
 });
 
-it("cambia soltanto il posto previsto a fine esercizio e usa la scuola aggiornata", () => {
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+it("sincronizza allievi, istruttore e conteggio ogni 10 secondi anche se la scuola cambia di continuo", () => {
   vi.useFakeTimers();
-  vi.spyOn(Math, "random").mockReturnValue(0);
   const students = [pupil("a"), pupil("b"), pupil("c")];
   const view = render(lesson(students));
-  const seat = (i: number) => view.container.querySelector(`[data-lesson-seat="${i}"]`)!;
+  const seats = () => [...view.container.querySelectorAll("[data-lesson-seat]")];
+  const first = seats();
   const guide = () => view.container.querySelector(".is-instructor .iscene-form");
-  const [first, second, third] = [seat(0), seat(1), seat(2)];
-  const cycle = (seat: Element) => seat.querySelector("[data-lesson-cycle]")!;
+  for (let i = 0; i < 9; i++) {
+    wait(1_000);
+    view.rerender(lesson(students, i % 2, "form-7"));
+  }
+  wait(999);
+  view.rerender(lesson([pupil("new", "form-4-double")], 1, "form-7"));
   expect(guide()).toHaveAttribute("data-form", "5");
   expect(guide()).toHaveAttribute("data-specialty", "staff");
-  act(() => vi.advanceTimersByTime(29_999));
-  view.rerender(lesson([pupil("new", "form-4-double"), ...students], 1, "form-7"));
+  expect(view.getByText("3 allievi")).toBeTruthy();
+  expect(seats()).toHaveLength(3);
+  seats().forEach((seat, i) => expect(seat).toBe(first[i]));
+  wait(1);
   expect(guide()).toHaveAttribute("data-form", "7");
   expect(view.getByText("1 allievo")).toBeTruthy();
-  fireEvent.animationIteration(cycle(first));
-  expect(seat(0)).toBe(first);
-  act(() => vi.advanceTimersByTime(1));
-  fireEvent.animationIteration(cycle(second));
-  expect(seat(0)).toBe(first);
-  fireEvent.animationIteration(cycle(first));
-  expect(seat(0)).not.toBe(first);
-  expect(seat(0).querySelector(".iscene-form")).toHaveAttribute("data-specialty", "dual");
-  expect(seat(1)).toBe(second);
-  expect(seat(2)).toBe(third);
-  view.rerender(lesson(students, 0));
-  expect(view.container.querySelector("[data-lesson-seat]")).toBeNull();
+  expect(seats()).toHaveLength(1);
+  expect(seats()[0].querySelector(".iscene-form")).toHaveAttribute("data-specialty", "dual");
+});
+
+it.each([0, 1])("mantiene la pausa per dieci secondi interi partendo da %i allievi", count => {
+  vi.useFakeTimers();
+  const students = [pupil("a", "form-2")];
+  const view = render(lesson(students, count));
+  const seated = () => view.container.querySelector("[data-lesson-seat]");
+  if (count) {
+    view.rerender(lesson(students, 0));
+    wait(9_999);
+    expect(seated()).not.toBeNull();
+    wait(1);
+  }
+  expect(seated()).toBeNull();
+  view.rerender(lesson(students, 1));
+  wait(9_999);
+  expect(seated()).toBeNull();
   expect(view.container.querySelector(".iscene-idle")).toBeTruthy();
-  view.rerender(lesson([pupil("again", "form-2")], 1));
-  expect(seat(0).querySelector(".athlete-half-lunge")).toBeTruthy();
+  expect(view.getByText("0 allievi")).toBeTruthy();
+  wait(1);
+  expect(seated()?.querySelector(".athlete-half-lunge")).toBeTruthy();
+  expect(view.getByText("1 allievo")).toBeTruthy();
 });
 
 it.each([
   ["form-2", ".hl-joint[data-lesson-cycle]"],
   ["form-4-double", '.dual-arm[data-hand="near"]'],
   ["form-3-staff", ".iscene-staff"],
-] as const)("per %s aspetta il ciclo del gesto e rispetta la riduzione del movimento", (form, selector) => {
+] as const)("per %s i gesti non cambiano l'allievo e il movimento ridotto evita ricambi casuali", (form, selector) => {
   vi.useFakeTimers();
   const students = [pupil("a", form), pupil("b")];
   document.documentElement.classList.add("reduce-motion");
   const view = render(lesson(students, 1));
-  const current = () => view.container.querySelector('[data-lesson-seat="0"]')!;
-  const first = current();
-  const joint = first.querySelector(selector)!;
-  act(() => vi.advanceTimersByTime(54_000));
-  fireEvent.animationIteration(joint);
-  expect(current()).toBe(first);
+  const seat = () => view.container.querySelector('[data-lesson-seat="0"]')!;
+  const first = seat();
+  wait(10_000);
+  expect(seat()).toBe(first);
   document.documentElement.classList.remove("reduce-motion");
-  view.rerender(lesson(students, 1));
-  act(() => vi.advanceTimersByTime(54_000));
-  const part = first.querySelector(":is(.hl-joint,.dual-wrist,.iscene-arm):not([data-lesson-cycle])")!;
-  fireEvent.animationIteration(part);
-  if (joint.firstElementChild) fireEvent.animationIteration(joint.firstElementChild);
-  expect(current()).toBe(first);
-  fireEvent.animationIteration(joint);
-  expect(current()).not.toBe(first);
+  view.rerender(lesson([pupil("new", "form-5-long")], 1));
+  wait(9_999);
+  fireEvent.animationIteration(first.querySelector(selector)!);
+  expect(seat()).toBe(first);
+  wait(1);
+  expect(seat()).not.toBe(first);
 });

@@ -1,6 +1,8 @@
-import { useEffect, useEffectEvent, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { ambientMotionStopped } from "../../shared/motion";
 import type { GymSeat } from "./gymRoster";
-import { canSpar } from "./gymSparring";
+
+const AUDIENCE_INTERVAL_MS = 30_000;
 
 function opening(seats: GymSeat[]) {
   return { fans: seats.map(seat => seat(0)), turn: 0 };
@@ -8,9 +10,7 @@ function opening(seats: GymSeat[]) {
 
 // Una sola scadenza per tutto il pubblico. Cambiare gli iscritti o le loro
 // abilitazioni aggiorna le file di ingresso, senza risorteggiare i presenti.
-export function useGymAudience(
-  seats: GymSeat[], hall: boolean, active: boolean, root: RefObject<HTMLDivElement | null>,
-) {
+export function useGymAudience(seats: GymSeat[], hall: boolean, active: boolean) {
   const [{ fans, turn }, setAudience] = useState(() => opening(seats));
   const size = seats.length;
   if (fans.length !== size) setAudience(opening(seats));
@@ -38,30 +38,12 @@ export function useGymAudience(
 
   useEffect(() => {
     if (!active || !size) return;
-    let timer: number;
-    let watcher: Element | undefined;
-    function finish(event: Event) {
-      if (event.target !== watcher) return;
-      watcher?.removeEventListener("animationiteration", finish);
-      if (canSpar()) advance();
-      else schedule();
-    }
-    function schedule() {
-      // Il movimento laterale dura 5,3 s. Lasciamo il tempo di finirlo.
-      timer = window.setTimeout(() => {
-        if (!canSpar()) return schedule();
-        if (hall) return advance();
-        watcher = root.current?.querySelectorAll(".gym-onlooker")[index];
-        if (watcher) watcher.addEventListener("animationiteration", finish);
-        else schedule();
-      }, 30_000 + Math.random() * (hall ? 30_000 : 24_000));
-    }
-    schedule();
-    return () => {
-      window.clearTimeout(timer);
-      watcher?.removeEventListener("animationiteration", finish);
-    };
-  }, [active, hall, index, root, size, turn]);
+    // Il tempo reale non dipende né dalla velocità di gioco né dalle animazioni del fondale.
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !ambientMotionStopped()) advance();
+    }, AUDIENCE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [active, size]);
 
   return fans;
 }
