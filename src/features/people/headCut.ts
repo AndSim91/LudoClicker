@@ -7,8 +7,14 @@ import { highGuardArm, oneHandGuard } from "./oneHandGuard";
 import { twoHandGuard } from "./twoHandGuard";
 import { ease, phase, pulse } from "./sceneMotion";
 
+// Il tempo di esecuzione cambia, la curva originale resta intera anche in classe.
+const firstCut = { ms: 3800, stop: 2240, release: 2610, step: 1140, retreat: 2820, reach: 66.4 };
+const firstTime = (ms: number) => ms * 7 / 10;
 export const HEAD_CUT = {
-  1: { ms: 3800, stop: 2240, release: 2610, step: 1140, retreat: 2820, reach: 66.4 },
+  1: {
+    ms: firstTime(firstCut.ms), stop: firstTime(firstCut.stop), release: firstTime(firstCut.release),
+    step: firstTime(firstCut.step), retreat: firstTime(firstCut.retreat), reach: firstCut.reach,
+  },
   4: { ms: 4800, stop: 3240, release: 3690, step: 2140, retreat: 3940, reach: 68.9 },
   6: { ms: 3800, stop: 2330, release: 2720, step: 1350, retreat: 2930, reach: 68.9 },
 } as const;
@@ -51,7 +57,7 @@ function inverseAngle(t: number, contact: number) {
 }
 
 function twoHandCut(t: number) {
-  const { stop, release } = HEAD_CUT[1];
+  const { stop, release } = firstCut;
   const lift = ease(290, 1340, t), strike = ease(1170, stop, t), back = ease(release, 3580, t);
   const travel = 6.5 * pulse(1220, 2140, 2770, 3630, t);
   const guard: Point = [gx, gy];
@@ -95,6 +101,7 @@ function rinCut(form: 4 | 6, t: number) {
 }
 
 export function headCut(form: CutForm, t: number): SwordPose {
+  if (form === 1) t = t * firstCut.ms / HEAD_CUT[1].ms;
   const state = form === 1 ? twoHandCut(t) : rinCut(form, t);
   const { travel, lift, strike, back } = state;
   let { hand, angle, lean, extent } = state;
@@ -151,7 +158,7 @@ export function headCut(form: CutForm, t: number): SwordPose {
       arms[1] = [shoulder, bend, palm];
     }
   }
-  const { step, retreat } = HEAD_CUT[form];
+  const { step, retreat } = form === 1 ? firstCut : HEAD_CUT[form];
   const stride = pulse(step, step + 630, retreat, retreat + 680, t);
   return {
     hand, tip: grip.tip, angle, lean, travel, extent,

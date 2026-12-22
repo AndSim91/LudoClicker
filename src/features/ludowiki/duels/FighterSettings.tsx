@@ -19,6 +19,13 @@ interface SettingsProps {
 export function FighterSettings({ side, fighter, profile, onChange, onPick, onPreview }: SettingsProps) {
   const { name, weapon, forms, sequence } = fighter;
   const options = techniques(forms);
+  const mixed = forms.includes("form-1") && forms.length > 1;
+  const menu = (choices: typeof options) => choices.map(option => <option key={option.label}>{option.label}</option>);
+  const choices = mixed ? <>
+    <optgroup label="Forma 1">{menu(options.filter(option => option.group === "first"))}</optgroup>
+    <optgroup label="Altre Forme">{menu(options.filter(option => option.group === "other"))}</optgroup>
+    {menu(options.filter(option => !option.group))}
+  </> : menu(options);
   const label = `Atleta ${side.toUpperCase()}`;
   return (
     <section className="wiki-fighter" data-side={side} aria-label={label}>
@@ -55,7 +62,7 @@ export function FighterSettings({ side, fighter, profile, onChange, onPick, onPr
             <select aria-label={i ? `Tecnica decisiva ${i + 1}` : "Tecnica decisiva"} value={technique}
               onChange={event => onChange({ ...fighter, sequence: sequence.map((old, n) => n === i ? event.target.value : old) })}>
               <option value="">Casuale a ogni assalto</option>
-              {options.map(option => <option key={option.label}>{option.label}</option>)}
+              {choices}
             </select>
             {i === 0 && sequence.length < POINTS_TO_WIN &&
               <button type="button" aria-label="Aggiungi tecnica" title="Aggiungi tecnica"

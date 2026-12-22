@@ -1,5 +1,6 @@
 import { getFormDefinition } from "../../content/forms";
-import { STRIKES, type BoutAssault, type BoutMoment, type BoutSide } from "../arena/boutChoreography";
+import { planFinish, STRIKES, type BoutAssault, type BoutMoment, type BoutSide } from "../arena/boutChoreography";
+import { practiceProfile, type PairProfiles } from "../people/athleteMotion";
 import { LOSE_BODIES, WIN_BODIES, type FighterBody } from "../people/fighterBodies";
 import { getAthleteWeapon, NUMERIC_FORM_BY_ID } from "../../game/athleteStats";
 import {
@@ -145,5 +146,13 @@ export function getDuelScript({ match, a, b }: OwnedFinal): DuelScript {
     win: pick(roll, WIN_BODIES),
     lose: pick(roll, LOSE_BODIES),
   } as const;
-  return { assaults, penalties, ending };
+  // Il resoconto testuale e la riproduzione devono concordare anche se
+  // l'atleta alterna la Forma 1 e i tagli delle Forme successive.
+  const kit = (p: TournamentParticipant) => practiceProfile(formsOf(p), p.id, undefined, p.weapon && [p.weapon]);
+  const profiles: PairProfiles = [kit(a), kit(b)];
+  const planned = assaults.map(assault => {
+    const profile = profiles[assault.winner === "a" ? 0 : 1];
+    return profile.form === 1 || profile.repertoire?.includes(1) ? planFinish(assault, profiles, roll) : assault;
+  });
+  return { assaults: planned, penalties, ending };
 }

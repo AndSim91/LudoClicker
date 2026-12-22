@@ -2,7 +2,7 @@ import { FORM_DEFINITIONS, getFormDefinition } from "../../../content/forms";
 import { getAthleteWeapon, getTechniqueForms, NUMERIC_FORM_BY_ID } from "../../../game/athleteStats";
 import { COMPLEX_TECHNIQUES, SAPD_FORMS } from "../../../game/styleJudging";
 import type { Contact, FormBranch, FormId } from "../../../game/types";
-import { headStrike, LATERAL_CUT, STRIKES, type BoutMoment, type BoutSide, type BoutStrike } from "../../arena/boutChoreography";
+import { FIRST_FORM_STRIKES, headStrike, LATERAL_CUT, STRIKES, type BoutMoment, type BoutSide, type BoutStrike } from "../../arena/boutChoreography";
 import { memberProfile, type Member, type Student } from "../../people/memberProfile";
 
 export interface DuelFighter {
@@ -45,13 +45,20 @@ export const weaponForms = (weapon: FormBranch) => getTechniqueForms(allForms, w
 
 export interface DuelTechnique {
   label: string;
+  group?: "first" | "other";
   strike?: BoutStrike;
   moment?: BoutMoment;
 }
 
 // Come in finale, le tecniche di stile usano il movimento della loro Forma.
 export function techniques(forms: readonly FormId[]): DuelTechnique[] {
-  const options: DuelTechnique[] = [...STRIKES, LATERAL_CUT].map(strike => ({ label: strike.name, strike }));
+  const options: DuelTechnique[] = [];
+  if (forms.includes("form-1")) {
+    for (const strike of FIRST_FORM_STRIKES) options.push({ label: strike.name, strike, group: "first" });
+  }
+  if (forms.some(id => id !== "form-1")) {
+    for (const strike of [...STRIKES, LATERAL_CUT]) options.push({ label: strike.name, strike, group: "other" });
+  }
   options.push({ label: "Disarmo", moment: { kind: "SAPD", name: "Disarmo" } });
   for (const id of forms) {
     const form = getFormDefinition(id);

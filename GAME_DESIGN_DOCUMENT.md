@@ -5942,8 +5942,13 @@ Iniziato e si muove ancora in Forma 1.
 Riferimenti visivi per gli animatori del gioco
 
 - **Forma 1** — due mani insieme durante gli scambi, come nel kendo.
+  I tagli di base sono Diagonale, Laterale, Montante alla gamba e Laterale
+  inverso. La Settima porta il rin dietro la schiena e termina in diagonale
+  sul braccio. Nell'Ottava il rin in avanti incontra la lama avversaria,
+  la abbassa e libera la linea per il laterale al busto.
   Nel fendente con passo le braccia salgono e la spada si ferma orizzontale
-  alla sommità della testa, con le mani alla quota della punta.
+  alla sommità della testa, con le mani alla quota della punta. Il tocco
+  arriva dopo 784 ms in gara e dopo 1.568 ms nell'esercizio a lezione.
   Un braccio si libera per la dichiarazione del punto.
 - **Forma 2** — gesti fluidi ispirati alla sciabola.
 - **Forma 3** — stabile ed equilibrata, con una postura raccolta.

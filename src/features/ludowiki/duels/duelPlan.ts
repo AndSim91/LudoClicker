@@ -1,5 +1,6 @@
+import { pickTechniqueForm } from "../../../game/athleteStats";
 import {
-  addExchanges, AFTERMATH_MS, applyBoutEvent, decisive, decisiveMs, disarm, planWeaponMoves, startBoutView, STRIKES,
+  addExchanges, AFTERMATH_MS, applyBoutEvent, decisive, decisiveMs, disarm, planFinish, planWeaponMoves, startBoutView, STRIKES,
   type AddBoutEvent, type BoutEvent, type BoutSide, type BoutView,
 } from "../../arena/boutChoreography";
 import { boutProfiles } from "../../arena/boutGeometry";
@@ -38,8 +39,14 @@ export function planDuel(lineup: Lineup, seed: string, preview?: BoutSide) {
     const name = sequence[points[winner] % sequence.length];
     const options = choices[winner];
     const choice = options.find(option => option.label === name) ?? pick(options);
-    const assault = { winner, strike: choice.strike ?? pick(STRIKES), moment: choice.moment };
+    const strike = choice.strike ?? pick(STRIKES);
+    // I vecchi tagli rimangono disponibili solo alle altre Forme portate.
+    const repertoire = profiles[winner === "a" ? 0 : 1].repertoire;
+    const motionForm = choice.group === "other" && repertoire?.includes(1)
+      ? pickTechniqueForm(repertoire.filter(form => form !== 1), roll()) : undefined;
+    const planned = { winner, strike, motionForm, moment: choice.moment };
     const disarming = choice.moment?.name === "Disarmo";
+    const assault = disarming ? planFinish(planned, profiles, roll) : planned;
     const ms = decisiveMs(assault, disarming);
     if (!preview) at = addExchanges(add, at, 1450 + roll() * 1350, roll);
     cuts.set(at, choice.moment?.name ?? assault.strike.name);

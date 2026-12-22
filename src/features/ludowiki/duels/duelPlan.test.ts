@@ -10,6 +10,19 @@ const lineup: Lineup = {
 };
 
 describe("Arena di prova della LudoWiki", () => {
+  it("offre i nuovi tagli solo in Forma 1 e li mantiene in Forma 1 anche nel repertorio misto", () => {
+    const first = techniques(["form-1"]).map(option => option.label);
+    expect(first).toEqual(["Diagonale", "Laterale", "Montante", "Laterale inverso", "Disarmo",
+      "Fendente alla testa · F1", "Settima · F1", "Ottava · F1"]);
+    const other = techniques(["form-4-long"]).map(option => option.label);
+    expect(other).toContain("Taglio alla gamba");
+    expect(other).not.toContain("Montante");
+    const a = { ...PRACTICE.a, sequence: ["Montante", "Taglio alla gamba", "Laterale inverso"] };
+    const { beats } = planDuel({ ...lineup, a }, "misto", "a");
+    const captions = beats.filter(beat => beat.view.action?.kind === "finish").map(beat => beat.caption);
+    expect([...new Set(captions)]).toEqual(["Viola · Montante · F1", "Viola · Taglio alla gamba · F4", "Viola · Laterale inverso · F1"]);
+  });
+
   it("filtra le tecniche per arma e Forma senza perdere le scelte ancora valide", () => {
     const next = changeForms(lineup.a, "Spada Lunga", ["form-4-long"]);
     expect(next.sequence).toEqual(["", "Mano Fantasma · F4", "Taglio alla gamba"]);
@@ -29,7 +42,7 @@ describe("Arena di prova della LudoWiki", () => {
     const cuts = beats.filter(beat => beat.view.action?.kind === "finish" && beat.t === beat.moveAt);
     expect([...new Set(cuts.map(beat => beat.caption))]).toEqual([
       "Viola · Fendente alla testa · F1", "Viola · Mano Fantasma · F4",
-      expect.stringMatching(/^Viola · Taglio alla gamba · F[14]$/),
+      "Viola · Taglio alla gamba · F4",
     ]);
     expect(boutProfiles(profiles, cuts[0].view.action)[0].form).toBe(1);
     expect(beats.at(-1)?.score).toEqual({ a: 3, b: 0 });

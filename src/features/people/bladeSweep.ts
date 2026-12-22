@@ -19,8 +19,8 @@ const ease = (p: number) => p * p * (3 - 2 * p);
 const degrees = Math.PI / 180;
 
 export type BladeTarget =
-  | { kind: "cut" | "parry"; tip: { x: number; y: number }; from?: number; targetY?: number; lateral?: boolean }
-  | { kind: "feint" | "evade" | "lower" | "guard" };
+  | { kind: "cut" | "parry"; tip: { x: number; y: number }; from?: number; targetY?: number; lateral?: boolean; wrist?: Point }
+  | { kind: "feint" | "evade" | "lower" | "pressed" | "guard" };
 
 type Grip = { x: number; y: number; angle: number };
 
@@ -51,10 +51,13 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
   const special = specialty(branch);
   function grip(target: BladeTarget, form: AthleteProfile["form"]) {
     if (target.kind === "cut" || target.kind === "parry") {
-      const [reach, y] = attackWrist(form, special === "dual", target.targetY);
+      const [reach, y] = target.wrist ?? attackWrist(form, special === "dual", target.targetY);
       const hx = x + reach * facing;
       return { x: hx, y, angle: Math.atan2(target.tip.y - y, (target.tip.x - hx) * facing) };
     }
+    // Dopo la battuta dell'Ottava l'elsa resta sotto la linea del busto,
+    // anche se la guardia di partenza era accanto al viso.
+    if (target.kind === "pressed") return { x: x + facing * 10, y: 123, angle: 35 * degrees };
     // Per finte e schivate si porta la presa davanti al corpo, anche
     // quando il movimento parte con la mano accanto alla guancia.
     const pose = form === 4 && !special && target.kind !== "guard" ? "attack" : "guard";

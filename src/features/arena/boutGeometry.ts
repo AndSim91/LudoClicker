@@ -4,6 +4,7 @@ import type { BoutPosition, BoutSide, BoutStage, BoutTechniques, DroppedSaber } 
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
 import { POSES } from "../people/athletePoses";
 import { HEAD_CUT, type CutForm } from "../people/headCut";
+import { ARM_CUT_HAND } from "../people/firstFormRin";
 import type { SwordPose } from "../people/longSwordPose";
 import type { Point as Hand } from "../people/athleteShape";
 
@@ -135,7 +136,9 @@ export function boutLayout(stage: BoutStage, pair: PairProfiles, view: BoutPosit
   const index = side === "a" ? 0 : 1;
   const dir = side === "a" ? 1 : -1;
   const base = side === "a" ? stage.left : stage.right;
-  const arm = light(profiles[index], action.kind === "finish" ? action.y : undefined);
+  const arm = action.rin === "Settima"
+    ? { offset: ARM_CUT_HAND[0], y: ARM_CUT_HAND[1], length: LIGHT_LENGTH.long }
+    : light(profiles[index], action.y);
   // Il laterale tocca con il tratto finale della lama, lasciando la punta oltre il fianco.
   const reach = action.lateral ? arm.length * .88 : arm.length;
   const dy = action.y - arm.y;

@@ -8,6 +8,7 @@ import { derivedGuard } from "./derivedGuard";
 import { oneHandGuard } from "./oneHandGuard";
 import { twoHandGuard } from "./twoHandGuard";
 import { headCut } from "./headCut";
+import { backRin, forwardRin } from "./firstFormRin";
 import { lookAtPlayer, recoilFromBlade } from "./bladeReactions";
 import { raiseBlade } from "./raiseBlade";
 import { walkForward } from "./walkForward";
@@ -191,6 +192,8 @@ export const POSES = {
   oneHandGuard,
   twoHandGuard,
   headCut,
+  backRin,
+  forwardRin,
   bladeSweep,
   fencingStep,
   halfLunge,

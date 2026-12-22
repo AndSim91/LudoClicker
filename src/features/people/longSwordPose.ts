@@ -16,6 +16,7 @@ export function endpoint([x, y]: Point, angle: number, length: number): Point {
 }
 
 export interface SwordPose {
+  behind?: boolean;
   shape: FigurePose & { blade: [number, number, number, number] };
   feet: Footwork;
   travel: number;
