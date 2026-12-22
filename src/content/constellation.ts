@@ -35,8 +35,8 @@ export const CENTER_X = 92;
 
 export const CONSTELLATION_SIZE = CONSTELLATION_SLOTS.length;
 
-// Punta, profilo esterno, base, fiamma interna e quattro segmenti delle onde.
-const STARS_PER_SCHOOL = [1, 3, 2, 2, 2, 3, 4, 2, 2, 2, 2] as const;
+// Sede madre sulla punta, poi profilo, base, fiamma interna e due sezioni delle onde.
+const STARS_PER_SCHOOL = [1, 3, 2, 4, 3, 4, 4, 4] as const;
 export const CONSTELLATION_PRESTIGES = STARS_PER_SCHOOL.length - 1;
 export const STAR_SCHOOLS = STARS_PER_SCHOOL.flatMap((count, school) =>
   Array.from({ length: count }, () => school));

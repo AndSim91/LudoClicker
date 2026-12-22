@@ -35,7 +35,7 @@ export function labelPoint(school: number, right: boolean) {
 }
 
 // Una coppia speculare si accende insieme. La scia arriva alla punta a 2,53 s.
-// Dopo l'undicesima sede il gruppo nuovo è sopra la lama e il simbolo resta intero.
+// A simbolo completo la nuova stella appare sopra la lama.
 const rows = [...new Set(points.map(p => p.y))];
 export function ignition(i: number, before: number, complete: boolean) {
   if (i === 0) return 2.53;
@@ -47,7 +47,7 @@ export function ignition(i: number, before: number, complete: boolean) {
   return complete ? 4.055 : 3.86 + .17 * (row - rows.indexOf(points[before].y));
 }
 
-// Un secondo per leggere le ultime due stelle prima dell'impulso dalle onde alla punta.
+// Un secondo per leggere le ultime stelle prima dell'impulso dalle onde alla punta.
 export const goldTime = (time: number) => Math.min(time, 4.08) + Math.max(0, time - 5.22);
 export const bell = (value: number) => Math.exp(-value * value);
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;

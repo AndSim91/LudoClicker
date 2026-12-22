@@ -4523,8 +4523,9 @@ la mostra come «Network delle Onde».
 Il **Network** conta le stelle della costellazione e le schede complete
 dei Leggendari Segreti del Ludodex. Per rivelare la sfida servono entrambe.
 
-- La sede madre illumina la prima stella. Dieci prestigi accendono altre
-  24 stelle in sezioni simmetriche da 3, 2, 2, 2, 3, 4, 2, 2, 2 e 2 punti.
+- La sede madre illumina la prima stella. Sette prestigi accendono altre
+  24 stelle in sezioni simmetriche da 3, 2, 4, 3, 4, 4 e 4 punti.
+  La costellazione è completa all'ottava sede.
   La mappa continua ad accogliere nuove scuole anche dopo il completamento.
 - Dei 24 Segreti, 22 devono essere stati iscritti almeno una volta nella
   carriera. Per Panico e Maggi, che rimangono esterni, serve una vittoria
@@ -6110,14 +6111,14 @@ costellazione dell'Ordine e l'Inflazione di Luce:
   sezione simmetrica del simbolo, lungo la lama, la fiamma interna e le
   onde. La Fama della sede determina la luminosità dei suoi punti. Le
   stelle da accendere si vedono in filigrana. La fondazione dura 7,5
-  secondi. Solo all'undicesima sede dura 9,1 secondi. Si vedono tutte
+  secondi. Solo all'ottava sede dura 9,1 secondi. Si vedono tutte
   le 25 stelle prima che un impulso dorato salga dalle onde alla punta
-  e riveli lo stemma dell'Ordine. Dalla dodicesima sede la nuova stella si
+  e riveli lo stemma dell'Ordine. Dalla nona sede la nuova stella si
   illumina sopra la punta, conservando il simbolo completo. La mappa
   mantiene il limite di 50 sedi. La scena riporta l'ordinale, i nomi e
   le città delle due sedi, la Fama della scuola lasciata se registrata
   e il Leggendario che segue. In Outlook compare
-  il conteggio delle stelle, ad esempio «23 → 25 di 25». La geometria è in
+  il conteggio delle stelle, ad esempio «21 → 25 di 25». La geometria è in
   `src/content/constellation.ts`, la scena in `src/features/moments/foundation/`.
 - **Inflazione di Luce** torna **a ogni aumento**, al massimo una volta
   l'anno a settembre. In Modalità Onde si apre una busta di Lama di Luce

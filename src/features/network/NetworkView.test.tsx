@@ -45,10 +45,15 @@ it("tracks stars and secrets and only reveals the last opponent when ready", () 
   expect(career().queryByText(/Il tempo è denaro/)).toBeNull();
   rerender(view({ ...state, network: { ...state.network, schoolCount: 3 } }));
   expect(career().getByText(/Il tempo è denaro \(livello 4\) e Circuito del Network/)).toBeVisible();
+  rerender(view(createFinaleGame(6)));
+  expect(career().getByText("21/25")).toBeVisible();
+  expect(career().getByText(/Fondazioni 6\/7 · La prossima fondazione accende 4 stelle/)).toBeVisible();
+  expect(screen.queryByText(/Cthulhu/)).toBeNull();
   rerender(view({ ...state, network: { ...state.network, schoolCount: 8 } }));
   expect(screen.getByText(/Gran Consiglio/)).toBeVisible();
-  expect(career().getByText("21/25")).toBeVisible();
-  rerender(view(createFinaleGame()));
+  expect(career().getByText(/Simbolo completo. Scopri i Leggendari Segreti/)).toBeVisible();
+  expect(screen.queryByText(/Cthulhu/)).toBeNull();
+  rerender(view(createFinaleGame(7)));
   expect(career().getByText(/25\/25/)).toBeVisible();
   expect(career().getByText(/24\/24/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Sfida Cthulhu nei Tornei/ }));
@@ -236,7 +241,7 @@ it("keeps all ten schools selectable, pauses the wave and returns to the current
   fireEvent.click(screen.getByRole("button", { name: "Torna a Venezia" }));
   expect(screen.getByRole("button", { name: /Scuola 10,/ })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(screen.getByRole("button", { name: /Costellazione/ }));
-  expect(career().getByText("23/25")).toBeVisible();
+  expect(career().getByText(/25\/25/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Scuola 6,/ }));
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
   expect(screen.getByRole("button", { name: /Scuola 10,/ })).toHaveAttribute("aria-pressed", "true");

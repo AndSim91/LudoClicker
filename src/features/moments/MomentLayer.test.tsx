@@ -140,25 +140,25 @@ describe("MomentLayer", () => {
     );
   });
 
-  it("completes both waves on the tenth foundation, including the stars of schools without fame", () => {
+  it("completes both waves on the seventh foundation, including the stars of schools without fame", () => {
     const initial = createInitialState(1_000, "Verifica UI");
-    const schools = Array.from({ length: 10 }, (_, index) => ({
+    const schools = Array.from({ length: 7 }, (_, index) => ({
       name: index === 0 ? "Ordine delle Onde" : `Scuola ${index + 1}`,
-      city: index === 9 ? "Bergamo" : `Città ${index + 1}`,
+      city: index === 6 ? "Bergamo" : `Città ${index + 1}`,
       ...(index < 2 ? {} : { fame: 1_000 + index * 300 }),
     }));
     const state = {
       ...initial,
       school: { ...initial.school, name: "Scuola del Vento", city: "Torino" },
-      network: { ...initial.network, schools, schoolCount: 10 },
+      network: { ...initial.network, schools, schoolCount: schools.length },
     };
     const { container } = render(<MomentLayer state={state} momentKey="foundation" onDismiss={vi.fn()} />);
 
-    expect(screen.getByRole("dialog", { name: "L'undicesima sede dell'Ordine" })).toBeVisible();
-    expect(screen.getByText("Scuola 10 entra nel Network con 3.700 di Fama; Scuola del Vento apre a Torino.")).toBeVisible();
-    expect(screen.getByText("23 → 25 di 25")).toBeVisible();
-    expect(container.querySelectorAll(".moment-star")).toHaveLength(23);
-    expect(container.querySelectorAll(".moment-star-new")).toHaveLength(2);
+    expect(screen.getByRole("dialog", { name: "L'ottava sede dell'Ordine" })).toBeVisible();
+    expect(screen.getByText("Scuola 7 entra nel Network con 2.800 di Fama; Scuola del Vento apre a Torino.")).toBeVisible();
+    expect(screen.getByText("21 → 25 di 25")).toBeVisible();
+    expect(container.querySelectorAll(".moment-star")).toHaveLength(21);
+    expect(container.querySelectorAll(".moment-star-new")).toHaveLength(4);
     expect(container.querySelectorAll(".moment-star.is-unknown")).toHaveLength(3);
     expect(container.querySelectorAll(".moment-constellation-ghost circle")).toHaveLength(0);
   });
@@ -243,7 +243,7 @@ describe("MomentLayer", () => {
   it("waits at the six-athlete salute for Avanti, then starts the complete credits (§ 17.7)", () => {
     vi.useFakeTimers();
     const state = createChallengeGame();
-    Object.assign(state.statistics.career!, { previousSchoolMonths: 175, previousSuperbaWins: 3, schoolsRecorded: 10 });
+    Object.assign(state.statistics.career!, { previousSchoolMonths: 175, previousSuperbaWins: 3, schoolsRecorded: state.network.schoolCount });
     const onDismiss = vi.fn();
     const { container } = render(<MomentLayer state={state} momentKey={FINALE_MOMENT} onDismiss={onDismiss} />);
     expect(screen.getByRole("dialog", { name: "Il saluto dell’Ordine" })).toBeVisible();
@@ -301,7 +301,7 @@ describe("MomentLayer", () => {
       "...In ogni caso, in quanto a voi, quanto a quello che non potete fare che voi, per voi qualcosa da poter fare dovrebbe esserci.",
     ]);
     expect(screen.getByText("Anni di gioco").nextElementSibling).toHaveTextContent("14");
-    expect(screen.getByText("Scuole aperte").nextElementSibling).toHaveTextContent("11");
+    expect(screen.getByText("Scuole aperte").nextElementSibling).toHaveTextContent("8");
     const best = getChallengers(state)[0];
     expect(screen.getByText("Atleta più forte").nextElementSibling?.textContent).toBe(best.name);
     expect(credits).not.toHaveTextContent(/Arena|Stile/);

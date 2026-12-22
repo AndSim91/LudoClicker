@@ -16,6 +16,8 @@ describe("finale (§ 17.7)", () => {
     expect(canStartAcquisitionEvent(state, "eldorado", 2_000)).toBe(false);
     state.school = { ...state.school, fame: 3500, euros: 500_000, activeMembers: 200 };
     state.equipment = { ...state.equipment, totalSwords: 500, availableSwords: 500 };
+    expect(canStartAcquisitionEvent(state, "eldorado", 2_000)).toBe(false);
+    state.network.schoolCount = 10;
     const started = startAcquisitionEvent(state, "eldorado", 2_000);
     expect(started.school.euros).toBe(0);
     expect(started.acquisitionEvents[0]?.definitionId).toBe("eldorado");

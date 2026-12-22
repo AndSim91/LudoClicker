@@ -562,7 +562,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       `Il Nazionale aggiunge ${GAME_CONFIG.reputationNationalTitlePoints} punti di **Reputazione**, la Champion's Arena ${GAME_CONFIG.reputationTournamentPoints.champions}, il Reptile o la Superba ${GAME_CONFIG.reputationTournamentPoints.reptile} e le Chronicles ${GAME_CONFIG.reputationTournamentPoints.chronicles}.`,
       "Torneo della Superba e Corso X, una volta sbloccati, restano per sempre.",
       "Il Ludodex e i progressi permanenti dei [[r:Leggendari]] non vengono cancellati.",
-      `La sede madre accende la prima stella. Ogni prestigio illumina una sezione del simbolo. Completa la costellazione (${FINALE_REQUIRED_SCHOOLS} fondazioni) e scopri tutti i ${FINALE_REQUIRED_SECRET_LEGENDARIES} Leggendari Segreti nel Ludodex. Si aprirà una sfida segreta in Tornei › Open. Per chi non si iscrive mai conta la prima vittoria contro di lui.`,
+      `La sede madre accende la prima stella. Ogni prestigio illumina una sezione del simbolo. Dopo ${FINALE_REQUIRED_SCHOOLS} fondazioni hai ${FINALE_REQUIRED_SCHOOLS + 1} sedi e la costellazione è completa. Se hai scoperto anche tutti i ${FINALE_REQUIRED_SECRET_LEGENDARIES} Leggendari Segreti nel Ludodex, si apre una sfida segreta in Tornei › Open. Per chi non si iscrive mai conta la prima vittoria contro di lui.`,
     ],
     related: ["economia-scuola", "tornei", "rarita-leggendari"],
   },

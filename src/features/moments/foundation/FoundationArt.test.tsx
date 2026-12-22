@@ -40,26 +40,26 @@ it("porta in scena il passaggio reale dalla sesta sede alla settima e conserva l
   expect(scene.querySelector("#fn-beam")).not.toBeNull();
   expect(scene.querySelector(".fn-previous")).toHaveTextContent("Trieste12.345 di FamaOrdine dei Venti");
   expect(scene.querySelector(".fn-next")).toHaveTextContent("MessinaScuola dello Stretto");
-  expect(scene.querySelectorAll(".moment-star")).toHaveLength(13);
+  expect(scene.querySelectorAll(".moment-star")).toHaveLength(17);
   expect(scene.querySelectorAll(".moment-star-new")).toHaveLength(4);
-  expect(scene.querySelectorAll(".moment-constellation-ghost circle")).toHaveLength(8);
+  expect(scene.querySelectorAll(".moment-constellation-ghost circle")).toHaveLength(4);
   expect(scene.querySelector("#fn-symbol")).toBeNull();
   act(() => { vi.advanceTimersByTime(7_500); });
-  expect(scene).toHaveTextContent("17 stelle su 25");
+  expect(scene).toHaveTextContent("21 stelle su 25");
   expect(screen.getByRole("button", { name: "Chiudi" })).toBeVisible();
 });
 
-it("nella replica dell'undicesima sede mostra le 25 stelle prima dello stemma, poi aspetta il clic", () => {
+it("nella replica dell'ottava sede mostra le 25 stelle prima dello stemma, poi aspetta il clic", () => {
   vi.useFakeTimers();
   const state = career(11);
   const dismiss = vi.fn();
-  const { container } = render(<MomentLayer content={describeFoundation(state, 11)} state={state} onDismiss={dismiss} />);
+  const { container } = render(<MomentLayer content={describeFoundation(state, 8)} state={state} onDismiss={dismiss} />);
   const scene = container.querySelector(".fn-scene")!;
   expect(scene.querySelector(".genoa-harbor")).not.toBeNull();
   act(() => { vi.advanceTimersByTime(5_000); });
   expect(scene.querySelector(".genoa-harbor")).toBeNull();
-  expect(scene.querySelector(".fn-previous")).toHaveTextContent("Città 101.000 di FamaScuola 10");
-  expect(scene.querySelector(".fn-next")).toHaveTextContent("Città 11Scuola 11");
+  expect(scene.querySelector(".fn-previous")).toHaveTextContent("Città 7700 di FamaScuola 7");
+  expect(scene.querySelector(".fn-next")).toHaveTextContent("Città 8Scuola 8");
   expect(scene).not.toHaveTextContent("Trieste");
   expect(Number(scene.querySelector(".moment-star-new")?.getAttribute("opacity"))).toBeGreaterThan(.9);
   expect(scene.querySelector(".fn-complete small")).toHaveTextContent("25 stelle su 25");
@@ -76,16 +76,16 @@ it("nella replica dell'undicesima sede mostra le 25 stelle prima dello stemma, p
 
 it("mostra subito stemma e dati di entrambe le sedi con le animazioni ridotte", () => {
   document.documentElement.classList.add("reduce-motion");
-  const { container } = render(<MomentLayer state={career(10)} momentKey="foundation" onDismiss={vi.fn()} />);
-  expect(container.querySelector(".fn-previous")).toHaveTextContent("1.000 di Fama");
+  const { container } = render(<MomentLayer state={career(7)} momentKey="foundation" onDismiss={vi.fn()} />);
+  expect(container.querySelector(".fn-previous")).toHaveTextContent("700 di Fama");
   expect(container.querySelector(".fn-next")).toHaveTextContent("TriesteOrdine dei Venti");
   expect(container.querySelector(".fn-complete")).toHaveTextContent("La costellazione è completa");
   expect(screen.getByRole("button", { name: "Chiudi" })).toBeVisible();
 });
 
-it("oltre l'undicesima accende una stella sopra il simbolo senza ripetere il finale", () => {
+it("alla nona sede accende una stella sopra il simbolo senza ripetere il finale", () => {
   document.documentElement.classList.add("reduce-motion");
-  const { container } = render(<MomentLayer state={career(11)} momentKey="foundation" onDismiss={vi.fn()} />);
+  const { container } = render(<MomentLayer state={career(8)} momentKey="foundation" onDismiss={vi.fn()} />);
   const scene = container.querySelector(".fn-scene")!;
   expect(scene.querySelectorAll(".moment-star")).toHaveLength(25);
   expect(scene.querySelectorAll(".moment-star-new")).toHaveLength(1);

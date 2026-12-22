@@ -31,7 +31,7 @@ describe("potenziale dei sei atleti", () => {
       pronta: true, segretiCompleti: true, sbloccato: false, fondi: false,
     });
     expect(state.finale?.cthulhu).toBeUndefined();
-    state.network.schoolCount = 10;
+    state.network.schoolCount = 7;
     state.school.euros = 666;
     const seed = state.randomSeed;
     const sample = misuraCthulhu(state);

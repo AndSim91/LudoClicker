@@ -15,7 +15,7 @@ it("keeps the threshold inside a band and never fills the gradient", () => {
 
 it("hides the secret tab until both objectives are met", () => {
   const state = createChallengeGame();
-  state.network.schoolCount = 9;
+  state.network.schoolCount = 6;
   render(<TournamentsView state={state} focusCthulhu />);
   expect(screen.queryByText("Cthulhu")).toBeNull();
 });

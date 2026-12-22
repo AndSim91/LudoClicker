@@ -7,7 +7,7 @@ import { createFinaleGame } from "./testing/finale";
 
 describe("accesso al torneo segreto", () => {
   it("lights a symmetrical section at every prestige and keeps the full symbol afterwards", () => {
-    expect(Array.from({ length: 12 }, (_, i) => getLitStars(i))).toEqual([1, 4, 6, 8, 10, 13, 17, 19, 21, 23, 25, 25]);
+    expect(Array.from({ length: 9 }, (_, i) => getLitStars(i))).toEqual([1, 4, 6, 10, 13, 17, 21, 25, 25]);
     expect(STAR_SCHOOLS).toHaveLength(CONSTELLATION_SLOTS.length);
     CONSTELLATION_SLOTS.forEach(([, x, y], i) => {
       const mirror = CONSTELLATION_SLOTS.findIndex(([, a, b]) => a === 184 - x && b === y);
@@ -15,16 +15,16 @@ describe("accesso al torneo segreto", () => {
     });
   });
 
-  it("counts the mother school as a star and needs the last foundation", () => {
+  it("counts the mother school and unlocks the challenge at the eighth school", () => {
     expect(getFinaleRequirements(createInitialState(1_000))).toEqual({
       schools: 0, stars: 1, secretLegendaries: 0, unlocked: false,
     });
-    const locked = createFinaleGame(9);
-    expect(getFinaleRequirements(locked)).toEqual({ schools: 9, stars: 23, secretLegendaries: 24, unlocked: false });
+    const locked = createFinaleGame(6);
+    expect(getFinaleRequirements(locked)).toEqual({ schools: 6, stars: 21, secretLegendaries: 24, unlocked: false });
     expect(refreshFinaleUnlocked(locked, 5_000)).toBe(locked);
-    const unlocked = createFinaleGame(10);
-    expect(getFinaleRequirements(unlocked)).toEqual({ schools: 10, stars: 25, secretLegendaries: 24, unlocked: true });
-    expect(getFinaleRequirements(createFinaleGame(26)).stars).toBe(25);
+    const unlocked = createFinaleGame(7);
+    expect(getFinaleRequirements(unlocked)).toEqual({ schools: 7, stars: 25, secretLegendaries: 24, unlocked: true });
+    expect(getFinaleRequirements(createFinaleGame(26))).toMatchObject({ stars: 25, unlocked: true });
     const stamped = refreshFinaleUnlocked(unlocked, 5_000);
     expect(getFinaleState(stamped)).toEqual({ completato: false, sbloccatoAt: 5_000 });
     expect(refreshFinaleUnlocked(stamped, 9_000)).toBe(stamped);

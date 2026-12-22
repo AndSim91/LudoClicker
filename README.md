@@ -61,14 +61,14 @@ tutti i Segreti e la prima con costellazione completa e fondi sufficienti.
 Riporta le vittorie su 64 duelli di prova a parità di squadra, senza alterare
 la partita. Un valore `null` indica una condizione mai osservata.
 
-Per valutare dieci prestigi, si può fondare appena possibile le prime dieci
-volte e restare nell'undicesima scuola fino a ottenere squadra, Segreti e
-fondi. Il motore mantiene le regole del gioco e non effettua la sfida.
+Per valutare il finale all'ottava sede, si può fondare appena possibile le
+prime sette volte e restare nell'ottava scuola fino a ottenere squadra,
+Segreti e fondi. Il motore mantiene le regole del gioco e non effettua la sfida.
 Con `--reputation atleti` confronta Genetica seguita da Formazione con la
 distribuzione uniforme, usando gli stessi semi per entrambe le strategie.
 
 ```bash
-node scripts/motore.mjs --prepara-finale --fondazioni-rapide 10 --scuole 11 --reputation atleti --partite 6 --seme 2 --ore-scuola 7
+node scripts/motore.mjs --prepara-finale --fondazioni-rapide 7 --scuole 8 --reputation atleti --partite 6 --seme 2 --ore-scuola 7
 ```
 
 ## Funzioni disponibili
@@ -87,7 +87,7 @@ node scripts/motore.mjs --prepara-finale --fondazioni-rapide 10 --scuole 11 --re
 - pausa completa del gioco durante la chiusura: avanza solo mentre è aperto;
 - tornei automatici con classifiche Arena e Stile, qualificazioni e premi;
 - fondazione di nuove scuole, reputazione e bonus permanenti di rete;
-- finale segreto nei Tornei Open dopo le 25 stelle della costellazione (10 prestigi) e le 24 schede segrete del Ludodex. Sei atleti devono battere Cthulhu in Arena e in Stile. La partita continua in modalità libera;
+- finale segreto nei Tornei Open dopo le 25 stelle della costellazione (8 sedi, inclusa la sede madre) e le 24 schede segrete del Ludodex. Sei atleti devono battere Cthulhu in Arena e in Stile. La partita continua in modalità libera;
 - salvataggi locali versionati, backup, migrazioni, export/import e reset con doppia conferma.
 
 ## Nota sui marchi

@@ -60,12 +60,13 @@ describe("Cthulhu", () => {
     state.school.euros = 665.99;
     expect(completeChallenge(state, ids, now)).toBe(state);
     state.school.euros = 666;
-    state.network.schoolCount = 9;
+    state.network.schoolCount = 6;
     expect(completeChallenge(state, ids, now)).toBe(state);
   });
 
   it("keeps the original ending and unlocks ToccoDiGilo only on the first win, with unlimited rematches", () => {
     const state = createChallengeGame();
+    state.randomSeed = 3; // Due vittorie consecutive per verificare che il finale si veda una volta sola.
     const ids = roster(state);
     const won = completeChallenge(state, ids, now);
     expect(won.finale?.cthulhu?.last).toMatchObject({ arena: 176002.2, style: 176002.2, won: true, broken: 0 });
@@ -91,7 +92,7 @@ describe("Cthulhu", () => {
     lost.tournaments.academyTitlesCurrentSchool = 1;
     const later = now + GAME_CONFIG.gameMonthMs / 4;
     const founded = foundSchool(lost, { name: "Ordine", city: "Genova" }, later);
-    expect(founded.network.schoolCount).toBe(11);
+    expect(founded.network.schoolCount).toBe(lost.network.schoolCount + 1);
     expect(monthsUntilChallenge(founded, later)).toBeCloseTo(5.75);
     expect(founded.finale?.cthulhu?.attempts).toBe(1);
   });
