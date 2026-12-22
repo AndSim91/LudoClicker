@@ -834,6 +834,15 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   const showMessageList = mailOpen && (!compactMail || listingMail);
   const showFolderPane = showMessageList && !phone;
   const needsName = !state.profile.displayName.trim();
+  // Le scene sovrapposte non devono cambiare il livello della pagina sottostante.
+  const graphicsView = hasBlockingReptileFlow ? "reptile"
+    : watchedFinal ? "duel"
+    : showsMoment ? "moment"
+    : showsAnnual ? "annual"
+    : tutorial.activeScene ? "tutorial"
+    : hasActiveGadgetMinigame ? "rhythm"
+    : phone && activeView === "contacts" ? schoolPage
+    : activeView;
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
     <MusicProvider key={musicSession} collection={state.music} completed={!!state.finale?.completato}
@@ -1091,7 +1100,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           <span>Tutti i messaggi sono aggiornati.</span>
           <span>Profilo: {state.profile.displayName}</span>
           <span>Connesso localmente</span>
-          <GraphicsMonitor adaptive={adaptiveGraphics} showFps={showFps} />
+          <GraphicsMonitor adaptive={adaptiveGraphics} showFps={showFps}
+            scene={`${darkMode ? "onde" : "office"}-${phone ? "phone" : "desktop"}-${graphicsView}`} />
           <b>
             {state.school.name} · v{APP_VERSION}
           </b>

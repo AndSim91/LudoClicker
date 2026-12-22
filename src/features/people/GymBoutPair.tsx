@@ -68,7 +68,7 @@ export function GymBoutPair({
     const later = (ms: number, next: () => void) => timers.push(window.setTimeout(next, ms));
     const idle = () => later(nextIdleMs(Math.random, pace), () => {
       timers = []; // everything scheduled before has fired
-      if (!canSpar() || rack?.away || !rollsBout(Math.random, pace)) {
+      if (!canSpar(index) || rack?.away || !rollsBout(Math.random, pace)) {
         idle();
         return;
       }

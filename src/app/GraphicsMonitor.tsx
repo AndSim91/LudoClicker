@@ -1,31 +1,52 @@
-import { useEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { watchFrameRate } from "./frameRate";
+import { createGraphicsProfile, type EffectsLevel } from "./graphicsProfile";
 
-const label = { full: "", light: " · Effetti ridotti", minimal: " · Effetti minimi" };
+const label: Record<EffectsLevel, string> = {
+  full: "Completa",
+  balanced: "Bilanciata",
+  light: "Ridotta",
+  essential: "Essenziale",
+  minimal: "Minima",
+};
 
-export function GraphicsMonitor({ adaptive, showFps }: { adaptive: boolean; showFps: boolean }) {
+function applyLevel(level: EffectsLevel) {
+  const root = document.documentElement;
+  if ((root.dataset.effects ?? "full") === level) return;
+  if (level === "full") delete root.dataset.effects;
+  else root.dataset.effects = level;
+}
+
+interface MonitorProps {
+  adaptive: boolean;
+  showFps: boolean;
+  scene?: string;
+}
+
+export const GraphicsMonitor = memo(function GraphicsMonitor({ adaptive, showFps, scene = "game" }: MonitorProps) {
   const counter = useRef<HTMLElement>(null);
+  const profiles = useRef(new Map<string, ReturnType<typeof createGraphicsProfile>>());
   const enabled = adaptive || showFps;
 
-  useEffect(() => {
+  useLayoutEffect(() => () => applyLevel("full"), []);
+
+  useLayoutEffect(() => {
+    const memory = profiles.current;
+    if (!adaptive) memory.clear();
+    const profile = adaptive ? memory.get(scene) ?? createGraphicsProfile() : undefined;
+    if (profile) memory.set(scene, profile);
+    applyLevel(profile?.level ?? "full");
     if (!enabled || typeof requestAnimationFrame !== "function") return;
-    const root = document.documentElement;
-    const stop = watchFrameRate(adaptive, (fps, level) => {
-      // Solo un cambio di livello deve risvegliare gli osservatori delle scene.
-      if ((root.dataset.effects ?? "full") !== level) {
-        if (level === "full") delete root.dataset.effects;
-        else root.dataset.effects = level;
-      }
+    return watchFrameRate(sample => {
+      profile?.observe(sample);
+      const level = profile?.level ?? "full";
+      applyLevel(level);
       if (counter.current) {
-        const text = `${fps} FPS${label[level]}`;
+        const text = adaptive ? `${sample.fps} FPS · ${label[level]}` : `${sample.fps} FPS`;
         if (counter.current.textContent !== text) counter.current.textContent = text;
       }
-    });
-    return () => {
-      stop();
-      delete root.dataset.effects;
-    };
-  }, [adaptive, enabled]);
+    }, profile?.resetSamples);
+  }, [adaptive, enabled, scene]);
 
-  return showFps ? <small className="fps-counter" ref={counter}>… FPS</small> : null;
-}
+  return showFps ? <small key={`${scene}-${adaptive}`} className="fps-counter" ref={counter}>… FPS</small> : null;
+});

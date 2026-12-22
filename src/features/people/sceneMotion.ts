@@ -35,7 +35,10 @@ export function playScene(
     previous = 0;
     if (!active || ambientMotionStopped()) draw(still);
     else {
-      interval = document.documentElement.dataset.effects === "light" ? Math.max(50, minFrameMs) : minFrameMs;
+      // Solo i disegni di contorno: circa 30, 20 o 12 aggiornamenti al secondo.
+      const { effects } = document.documentElement.dataset;
+      const limit = effects === "essential" ? 80 : effects === "light" ? 50 : effects === "balanced" ? 32 : 0;
+      interval = Math.max(limit, minFrameMs);
       draw(progress.time);
       frame = requestAnimationFrame(tick);
     }

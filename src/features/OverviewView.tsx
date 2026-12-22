@@ -118,11 +118,11 @@ export function OverviewView({
               <label className="settings-toggle-row"><span><strong>Tema scuro · Modalità Onde</strong><small>La veste di gioco dell'Ordine delle Onde.<span className="keyboard-hint"> Premi F9 per passare subito alla vista chiara da ufficio e tornare indietro.</span></small></span><input type="checkbox" checked={darkMode} onChange={(event) => onDarkModeChange(event.target.checked)} /></label>
               <label className="settings-toggle-row"><span><strong>Riduci animazioni</strong><small>Disattiva transizioni, barre animate e cursore lampeggiante.</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => onReduceMotionChange(event.target.checked)} /></label>
               <label className="settings-toggle-row">
-                <span><strong>Qualità grafica automatica</strong><small>Alleggerisce gli effetti sotto i 30 FPS e li ripristina quando il gioco torna fluido.</small></span>
+                <span><strong>Qualità grafica automatica</strong><small>Adatta gli effetti su cinque livelli per ogni schermata, sotto i 30 FPS o in caso di scatti ripetuti.</small></span>
                 <input type="checkbox" checked={adaptiveGraphics} onChange={(event) => onAdaptiveGraphicsChange(event.target.checked)} />
               </label>
               <label className="settings-toggle-row">
-                <span><strong>Mostra FPS</strong><small>Mostra i fotogrammi al secondo stimati e segnala quando gli effetti sono ridotti.</small></span>
+                <span><strong>Mostra FPS</strong><small>Mostra i fotogrammi al secondo stimati e il livello scelto dalla qualità automatica.</small></span>
                 <input type="checkbox" checked={showFps} onChange={(event) => onShowFpsChange(event.target.checked)} />
               </label>
               <OutlookMusicSetting />

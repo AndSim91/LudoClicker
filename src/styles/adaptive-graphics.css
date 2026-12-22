@@ -1,16 +1,9 @@
-/* Effetti decorativi. Manteniamo il movimento dei duelli e gli indicatori di gioco. */
+/* Bilanciata: luci secondarie, particelle e filtri. */
 :root[data-effects] :is(
-  .gym-bulb, .gym-emission, .gym-glint, .gym-motes, .gym-sweep, .gym-lantern-beam,
-  .gym-signal, .gym-projection, .gym-rack-lights, .gym-onlooker, .sport-glow,
-  .fd-beam, .fd-flash, .fd-stars circle, .fd-rune-ring,
-  .tide-water, .tide-orb, .tide-spark, .tide-reflection,
-  .genoa-beam, .genoa-flash, .genoa-stars, .genoa-lift, .genoa-ferry, .genoa-bob,
-  .genoa-wake, .genoa-ripple, .genoa-wave, .jukebox-trigger svg,
-  .instructor-preparation-loop.is-indeterminate > span
-),
-:root[data-effects] .event-cancel-button .event-action-fill > span::before,
-:root[data-effects] .appointment-pip-live::after,
-:root[data-effects] .progress-bar-linear.is-indeterminate > span::before {
+  .gym-emission, .gym-glint, .gym-motes, .gym-rack-lights, .sport-glow,
+  .fd-flash, .fd-stars circle, .tide-spark, .tide-reflection,
+  .genoa-flash, .genoa-stars, .genoa-wake, .genoa-ripple, .jukebox-trigger svg
+) {
   animation: none !important;
 }
 
@@ -24,11 +17,30 @@
   filter: none !important;
 }
 
-/* La palestra può finire lo scambio già in corso. Le lezioni restano in posa. */
-:root[data-effects="minimal"] :is(
-  .gym-breath, .gym-fighter, .gym-led-scroll, .iscene *, .sector-scene-art *,
+/* Ridotta: ferma i fondali, lasciando in movimento gli atleti e le attività. */
+:root[data-effects]:not([data-effects="balanced"]) :is(
+  .gym-bulb, .gym-sweep, .gym-lantern-beam, .gym-signal, .gym-projection, .gym-onlooker,
+  .fd-beam, .fd-rune-ring, .tide-water, .tide-orb, .genoa-beam, .genoa-lift,
+  .genoa-ferry, .genoa-bob, .genoa-wave, .instructor-preparation-loop.is-indeterminate > span
+),
+:root[data-effects]:not([data-effects="balanced"]) :is(
+  .event-cancel-button .event-action-fill > span, .progress-bar-linear.is-indeterminate > span
+)::before,
+:root[data-effects]:not([data-effects="balanced"]) .appointment-pip-live::after {
+  animation: none !important;
+}
+
+/* Essenziale: niente oscillazioni in guardia, allievi in seconda fila in posa. */
+:root:is([data-effects="essential"], [data-effects="minimal"]) :is(
+  .gym-breath, .gym-led-scroll, .gym-stage [data-guard] :is(.athlete-arm, .guard-weapon, .dual-arm, .dual-wrist),
+  .iscene .is-back-row *,
   .title-balance strong.is-rising
 ) {
+  animation: none !important;
+}
+
+/* Minima: posa fissa nelle scene decorative, senza interrompere i duelli dei tornei. */
+:root[data-effects="minimal"] :is(.gym-stage .gym-fighter, .iscene *, .sector-scene-art *) {
   animation: none !important;
 }
 

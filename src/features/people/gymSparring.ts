@@ -82,7 +82,10 @@ export function exchangeSteps(exchange: GymExchange): [number, number] {
     : [-giveGround, -exchange.reach];
 }
 
-export function canSpar(): boolean {
-  // The gym is drawn only in Modalità Onde: no bouts behind the Outlook camouflage.
-  return !document.hidden && document.documentElement.dataset.theme === "dark" && !ambientMotionStopped();
+export function canSpar(pairIndex?: number): boolean {
+  const { theme, effects } = document.documentElement.dataset;
+  // Solo la coppia centrale può aprire nuovi scambi in modalità essenziale.
+  // Pubblico e rastrelliere chiamano senza indice e attendono il ripristino.
+  return !document.hidden && theme === "dark" && !ambientMotionStopped()
+    && (effects !== "essential" || pairIndex === 0);
 }
