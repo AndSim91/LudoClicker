@@ -21,7 +21,6 @@ import { getCollaboratorAssignmentCounts } from "../../game/collaboratorManageme
 import { getEquipmentAutomaticRepairTarget } from "../../game/equipment";
 import { hasGadgetRuntimeWork } from "../../game/gadgetEconomy";
 import { getSchoolYear, isSummerBreak } from "../../game/calendar";
-import { isAnnualTeachingExhausted } from "../../game/memberGroups";
 import {
   selectActiveEmail,
   selectAthleticPreparationInstructorIds,
@@ -427,17 +426,6 @@ function InstructorSectorCard({
   const technicianCount = instructors.filter((instructor) => (instructor.technicianForms ?? []).length > 0).length;
   const preparationInstructorCount = selectAthleticPreparationInstructorIds(state).size;
   const summerBreak = isSummerBreak(state.school.currentMonth);
-  // B2 (Andrea, 13/10): Istruttori fermi perché tutti hanno già fatto il corso dell'anno.
-  const annualPause = useMemo(
-    () => studentCount === 0 && instructors.length > 0 && isAnnualTeachingExhausted(state),
-    [instructors.length, state, studentCount],
-  );
-  const pauseBand = annualPause ? (
-    <p className="instructor-annual-pause" role="status">
-      <b>Corsi dell'anno completati.</b> Tutti gli iscritti hanno già seguito il loro corso
-      di quest'anno: gli Istruttori riprendono a settembre, con il nuovo anno di corsi.
-    </p>
-  ) : null;
 
   const courses = showOffice && onQuickTeacherTraining ? (
     <div className="instructor-office">
@@ -525,9 +513,8 @@ function InstructorSectorCard({
       )}
 
       {outlook ? (
-        <div className={`instructor-sector-body${annualPause ? " is-annual-pause" : ""}`}>
+        <div className="instructor-sector-body">
           <div className="instructor-table-scroll">
-            {pauseBand}
             <InstructorCoverageTable
               counts={formCoverage}
               activity={activity}
@@ -548,9 +535,8 @@ function InstructorSectorCard({
           </aside>
         </div>
       ) : (
-        <div className={`instructor-sector-body${annualPause ? " is-annual-pause" : ""}`}>
+        <div className="instructor-sector-body">
           <div className="instructor-sector-map">
-            {pauseBand}
             <FormCoverageMap
               counts={formCoverage}
               activity={activity}

@@ -9,7 +9,6 @@ import {
   departGroupedMembers,
   getGroupedMemberCount,
   groupExcessMembers,
-  isAnnualTeachingExhausted,
   materializeGroupedMembers,
   sampleBinomial,
 } from "./memberGroups";
@@ -82,25 +81,6 @@ describe("member groups", () => {
 
     expect(ids.has("weak-rare")).toBe(true);
     expect(ids.has("talent")).toBe(true);
-  });
-
-  it("knows when everyone has used this year's course (Andrea, 13/10)", () => {
-    const base = withMembers(3);
-    const month = 9 + 12 * 4; // settembre: niente pausa estiva
-    const year = getFormTrainingYear(month);
-    const trained = (contact: Contact): Contact => contact.status === "enrolled"
-      ? { ...contact, lastFormTrainingYear: year, formTrainingYearCount: 1 }
-      : contact;
-    const state: GameState = {
-      ...base,
-      school: { ...base.school, currentMonth: month },
-      unlocks: { ...base.unlocks, forms: true },
-      contacts: base.contacts.map(trained),
-    };
-
-    expect(isAnnualTeachingExhausted(state)).toBe(true);
-    expect(isAnnualTeachingExhausted({ ...state, contacts: base.contacts })).toBe(false);
-    expect(isAnnualTeachingExhausted({ ...state, school: { ...state.school, currentMonth: month - 1 } })).toBe(false);
   });
 
   it("groups members with weapon preferences and gives them back", () => {

@@ -3485,13 +3485,9 @@ Un'unica pagina, in quest'ordine:
   «Specializzazione d'arma» per le Forme 3–5 e «Formazione avanzata» per le Forme 6 e 7.
   Il limite riguarda la formazione da allievo. In Assegnazione, sotto il ruolo
   Istruttore, restano visibili le attività formative e le abilitazioni disponibili
-  senza ripetere il conteggio dell'allievo. Nella
-  scheda Istruttori, quando nessun allievo è in corso perché tutti, con e senza
-  scheda, hanno già usato i corsi dell'anno, una fascia «Corsi dell'anno
-  completati» (prima «Pausa didattica fino a settembre», che a marzo sembrava
-  la pausa estiva) sta sopra la mappa (Onde, mappa attenuata) o in cima alla tabella
-  (Outlook), senza cambiare l'altezza della scheda (B2, 13/10;
-  `isAnnualTeachingExhausted`).
+  senza ripetere il conteggio dell'allievo. Quando tutti hanno esaurito i corsi
+  dell'anno, la mappa e la tabella degli Istruttori mantengono la stessa
+  disposizione, senza avvisi aggiuntivi.
   In Modalità Onde (06/10) le Forme di ogni iscritto sono la mappa del percorso
   completo (F1, Corso X se sbloccato, F2, Corso Y, una corsia per Spada Lunga,
   Staffa e Doppie Spade Corte con le Forme 3–5, poi F6 e F7): le Forme imparate

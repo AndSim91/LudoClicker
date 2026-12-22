@@ -3,10 +3,8 @@ import { prospectGender } from "./athleteAppearance";
 import { createRandomProspect } from "../content/prospectDirectory";
 import { getAthleteImmunityStatus, getYearlyRiskReduction, isAthleteImmuneFromDeparture } from "./athleteImmunity";
 import { advanceRandomSeed, RARITY_BASE_RANGE, rollAthleteBaseStats } from "./athleteStats";
-import { getFormTrainingYear, getSchoolYear, isSummerBreak } from "./calendar";
-import { getFormTrainingCount } from "../content/forms";
-import { areAllFormBranchesUnlocked, getAnnualFormTrainingLimit, getInstructorStudentBranchCapacity, isAgonistCourseUnlocked, isCourseXUnlocked } from "../content/upgrades";
-import { getAutomaticFormCandidates } from "./formProgression";
+import { getFormTrainingYear, getSchoolYear } from "./calendar";
+import { isAgonistCourseUnlocked } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
 import { makeGameId } from "./ids";
 import { nextRandom } from "./random";
@@ -387,38 +385,4 @@ export function removeGroupedMembers(state: GameState, count: number): GameState
   return remaining === count
     ? state
     : { ...state, memberGroups: groups.length > 0 ? groups : undefined };
-}
-
-/**
- * Pausa didattica (Andrea, 13/10): nobody, with or without a scheda, can start a
- * Forma this training year because everyone who still has one to learn has already
- * used the yearly courses. False in the summer break, which has its own message.
- */
-export function isAnnualTeachingExhausted(
-  state: Pick<GameState, "collaborators" | "contacts" | "memberGroups" | "school" | "upgrades" | "unlocks">,
-): boolean {
-  if (!state.unlocks.forms || isSummerBreak(state.school.currentMonth)) return false;
-  const trainingYear = getFormTrainingYear(state.school.currentMonth);
-  const limit = getAnnualFormTrainingLimit(state.upgrades);
-  const courseX = isCourseXUnlocked(state.upgrades);
-  const unrestricted = areAllFormBranchesUnlocked(state.upgrades);
-  let blocked = false;
-  const instructorBranches = getInstructorStudentBranchCapacity(state.upgrades);
-  const check = (member: Pick<Contact, "rarity" | "forms" | "formBranchPreferences" | "lastFormTrainingYear" | "formTrainingYearCount"> & { assignment?: string | null }) => {
-    if (getAutomaticFormCandidates(member, courseX, unrestricted, instructorBranches).length === 0) return true;
-    if (getFormTrainingCount(member, trainingYear) < limit) return false;
-    blocked = true;
-    return true;
-  };
-  // A collaborator studies with the Forme and the yearly count of his own record.
-  const staff = new Map(state.collaborators.map((collaborator) => [collaborator.contactId, collaborator]));
-  for (const contact of state.contacts) {
-    if (contact.status !== "enrolled") continue;
-    const collaborator = staff.get(contact.id);
-    if (!check(collaborator ? { ...contact, ...collaborator, rarity: contact.rarity } : contact)) return false;
-  }
-  for (const group of state.memberGroups ?? []) {
-    if (group.count > 0 && !check(group)) return false;
-  }
-  return blocked;
 }
