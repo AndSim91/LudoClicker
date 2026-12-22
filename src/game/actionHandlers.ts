@@ -14,6 +14,7 @@ import { markAllMessagesRead, markMessageRead } from "./inboxFlow";
 import { cancelMemberEnrollment } from "./membershipFlow";
 import { setMemberAppearance, toggleMemberFavorite } from "./memberPreferences";
 import { setContactEmailPriority } from "./contactEmailPriority";
+import { petVedetta } from "./vedetta";
 import { playChroniclesHand } from "./chroniclesFlow";
 import {
   changeAutomaticShare,
@@ -219,6 +220,7 @@ export function createGameActionHandlers(
       state,
       action.contactId,
     ),
+    PET_VEDETTA: (state, action) => petVedetta(state, action.now),
     SET_CONTACT_EMAIL_PRIORITY: (state, action) => setContactEmailPriority(
       state,
       action.contactId,

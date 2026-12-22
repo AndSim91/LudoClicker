@@ -30,6 +30,7 @@ export function PeopleView({
   focusGadgetStaff,
   onPageChange,
   onOpenDay,
+  onPetVedetta,
   onCompose,
   onOpenEvents,
   state: stateOverride,
@@ -50,6 +51,7 @@ export function PeopleView({
   page?: SchoolPage;
   focusGadgetStaff?: boolean;
   onOpenDay?: () => void;
+  onPetVedetta?: () => void;
   onCompose?: () => void;
   onOpenEvents?: (view: "events") => void;
   onPageChange?: (page: SchoolPage) => void;
@@ -155,7 +157,9 @@ export function PeopleView({
             <button type="button" onClick={onOpenAnnualReport}>Report annuale</button>}
         </div>
       )}
-      {(!current || current === "gym") && <GymScene state={stateOverride} compact={current === "gym"} />}
+      {(!current || current === "gym") && (
+        <GymScene state={stateOverride} compact={current === "gym"} onPetVedetta={onPetVedetta} />
+      )}
       {showCollaborators && (!current || current === "gym" || current === "training") ? (
         <section
           className="people-section"

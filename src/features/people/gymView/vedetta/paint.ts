@@ -128,5 +128,6 @@ export function bindVedetta(c: CanvasRenderingContext2D, mark: HTMLImageElement)
     done();
     if (medal.layer === "mouth") medallion(brush, mark, medal);
     done();
+    return pose;
   };
 }

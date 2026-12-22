@@ -98,7 +98,7 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
   );
 });
 
-export function GymPanorama({ children, showVedetta, ...venue }: Venue & { children: ReactNode; showVedetta: boolean }) {
+export function GymPanorama({ children, rockyShore, ...venue }: Venue & { children: ReactNode; rockyShore?: ReactNode }) {
   const { frame: view, threshold } = venue.layout;
   const hall = venue.layout.venue === "hall";
   const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
@@ -133,7 +133,7 @@ export function GymPanorama({ children, showVedetta, ...venue }: Venue & { child
           <GymWindows layout={venue.layout} visit={setVisit} />
         </div>
       </div>
-      {active && <GymHarborZoom visit={active} showVedetta={showVedetta} onExit={exit} />}
+      {active && <GymHarborZoom visit={active} rockyShore={rockyShore} onExit={exit} />}
     </div>
   );
 }

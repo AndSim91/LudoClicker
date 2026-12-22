@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { motionReduced } from "../../../shared/motion";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { HARBOR } from "../../harbor/harborGeometry";
@@ -8,7 +8,6 @@ import { GymCelebration } from "../GymNight";
 import { GymGlazing } from "./GymGlazing";
 import { gymCamera, type GymViewport } from "./gymCamera";
 import { gymWindows, type GymWindow } from "./gymWindows";
-import { Vedetta } from "./vedetta/Vedetta";
 import "./lookout.css";
 
 export interface Visit {
@@ -56,9 +55,9 @@ function transform({ x, y, sx, sy }: { x: number; y: number; sx: number; sy: num
   return `translate(${x} ${y}) scale(${sx} ${sy})`;
 }
 
-export function GymHarborZoom({ visit, showVedetta, onExit }: {
+export function GymHarborZoom({ visit, rockyShore, onExit }: {
   visit: Visit;
-  showVedetta: boolean;
+  rockyShore?: ReactNode;
   onExit: () => void;
 }) {
   const { layout, opening, origin, gaze } = visit;
@@ -143,13 +142,13 @@ export function GymHarborZoom({ visit, showVedetta, onExit }: {
 
   return (
     <div className="gym-harbor-zoom" role="region" aria-label="Genova di notte">
-      <svg width="100%" height="100%" aria-hidden="true" onDoubleClick={() => leave.current()}
+      <svg width="100%" height="100%" aria-hidden={!rockyShore} onDoubleClick={() => leave.current()}
         onClick={(event) => { if (doubleTap(event)) leave.current(); }}>
         <g ref={pane}>
           <GymGlazing opening={opening} bars={bars}>
             <g ref={city}>
               <GenoaHarbor width={HARBOR.width} height={HARBOR.height}
-                rockyShore={showVedetta && <Vedetta />}>
+                aria-hidden={!rockyShore} rockyShore={rockyShore}>
                 {opening.kind === "dome" && <GymCelebration wide />}
               </GenoaHarbor>
             </g>

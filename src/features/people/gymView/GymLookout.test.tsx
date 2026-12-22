@@ -40,6 +40,28 @@ it.each([1, 500, 10_000])("mostra Vedetta solo nel panorama di agosto con %i isc
   expect(vedetta()).toHaveLength(0);
 });
 
+it("accarezza Vedetta anche da tastiera, senza uscire al doppio tocco sul procione", () => {
+  document.documentElement.classList.add("reduce-motion");
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const state = createInitialState(1000);
+  state.school.currentMonth = 8;
+  const onPet = vi.fn();
+  const { container } = render(<GymScene state={state} onPetVedetta={onPet} />);
+  fireEvent.doubleClick(screen.getAllByRole("button", { name: /Guarda Genova/ })[0]);
+  const target = screen.getByRole("button", { name: "Accarezza Vedetta" });
+  fireEvent.click(target, { detail: 1 });
+  const heart = container.querySelector(".vedetta-heart");
+  expect(heart).toBeInTheDocument();
+  fireEvent.click(target, { detail: 2 });
+  fireEvent.doubleClick(target);
+  expect(heart).not.toBeInTheDocument();
+  expect(container.querySelector(".vedetta-heart")).toBeInTheDocument();
+  fireEvent.keyDown(target, { key: "Enter" });
+  expect(onPet).toHaveBeenCalledTimes(3);
+  fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom > svg")!);
+  expect(target).not.toBeInTheDocument();
+});
+
 it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", () => {
   document.documentElement.classList.add("reduce-motion");
   const state = createInitialState(1000);

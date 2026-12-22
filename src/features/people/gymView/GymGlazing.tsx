@@ -28,7 +28,7 @@ export function GymGlazing({ opening, children, bars }: {
       <g clipPath={`url(#${id})`}>
         {children}
         {grid && (
-          <g ref={bars}>
+          <g ref={bars} pointerEvents="none">
             <rect width={opening.w} height={height} fill={`url(#${id}-glass)`} />
             <path d={grid} stroke="#091e32" strokeWidth={thickness} />
             <path d={grid} stroke="#63859a" strokeOpacity=".7" strokeWidth="1" />

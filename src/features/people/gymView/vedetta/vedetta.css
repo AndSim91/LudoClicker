@@ -1,0 +1,27 @@
+.vedetta-touch {
+  pointer-events: all;
+  cursor: pointer;
+  touch-action: manipulation;
+  stroke-width: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.vedetta-touch:focus:not(:focus-visible) { outline: none; }
+.vedetta-touch:focus-visible { outline: 2px solid #ffda92; outline-offset: 2px; }
+@media (pointer: coarse) {
+  .vedetta-touch { stroke-width: 28px; }
+}
+
+.vedetta-heart {
+  filter: drop-shadow(0 2px 3px #00132b);
+  animation: vedetta-heart 1.2s ease-out both;
+}
+@media (max-width: 600px) {
+  .vedetta-heart { scale: 1.35; }
+}
+@keyframes vedetta-heart {
+  0% { transform: translateY(14px) scale(.25); opacity: 0; }
+  18% { transform: translateY(-2px) scale(1.14); opacity: 1; }
+  34% { transform: translateY(-8px) scale(1); }
+  70% { opacity: 1; }
+  100% { transform: translateY(-47px) scale(.8); opacity: 0; }
+}

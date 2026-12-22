@@ -679,6 +679,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     (contactId, appearance) => dispatch({ type: "SET_MEMBER_APPEARANCE", contactId, appearance }),
     [dispatch],
   );
+  const petVedetta = useCallback(
+    () => dispatch({ type: "PET_VEDETTA", now: getGameNow() }),
+    [dispatch, getGameNow],
+  );
   const cancelMemberEnrollment = useCallback(
     (contactId: string) => dispatch({ type: "CANCEL_MEMBER_ENROLLMENT", contactId }),
     [dispatch],
@@ -952,6 +956,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onToggleFavorite={toggleMemberFavorite}
               onApplyAppearance={setMemberAppearance}
               onCancelEnrollment={cancelMemberEnrollment}
+              onPetVedetta={petVedetta}
               onOpenAnnualReport={openAnnualReport}
             />
           ) : activeView === "tournaments" ? (

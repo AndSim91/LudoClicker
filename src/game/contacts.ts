@@ -342,13 +342,17 @@ export function createAcquiredContacts(
   count: number,
   source: AcquiredContactSource,
   now: number,
-  options?: { forcedRarity?: ForcedContactRarity },
+  options?: { forcedRarity?: ForcedContactRarity; firstProfile?: SpecialCollaboratorProfile },
 ): { contacts: Contact[]; nextSeed: number } {
   // Nobody to create (an event that met no one): nothing below would change (20/10/2026).
   if (!(count >= 1)) return { contacts: [], nextSeed: state.randomSeed };
   let nextSeed = state.randomSeed;
   let progress = state.legendaryCollaborators;
   const reservedProfileIds = getReservedLegendaryProfileIds(state, now);
+  // Un incontro mirato non può produrre un doppione o un sostituto casuale.
+  if (options?.firstProfile && reservedProfileIds.has(options.firstProfile.id)) {
+    return { contacts: [], nextSeed };
+  }
   // The ids already taken. A new id carries `now` (makeGameId), so only contacts made
   // at this same instant can clash: one pass with startsWith, no index of everyone.
   const samePrefix = `${makeGameId("contact", now, "")}`;
@@ -368,11 +372,14 @@ export function createAcquiredContacts(
       !isInitialSchool || queuePosition > GAME_CONFIG.guaranteedAndreaContactPosition;
     const isGuaranteedAndreaPosition = queuePosition ===
       GAME_CONFIG.guaranteedAndreaContactPosition && isInitialSchool;
-    const canGuaranteeAndrea = isGuaranteedAndreaPosition &&
-      !reservedProfileIds.has(ANDREA_SIMONAZZI_ID);
-    const selected = canGuaranteeAndrea
+    const guaranteedProfile = index === 0 && options?.firstProfile
+      ? options.firstProfile
+      : isGuaranteedAndreaPosition && !reservedProfileIds.has(ANDREA_SIMONAZZI_ID)
+        ? ANDREA_SIMONAZZI_PROFILE
+        : undefined;
+    const selected = guaranteedProfile
       ? {
-          profile: ANDREA_SIMONAZZI_PROFILE,
+          profile: guaranteedProfile,
           legendaryRolled: true,
           nextSeed,
         }

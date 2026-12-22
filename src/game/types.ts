@@ -1526,6 +1526,7 @@ export type GameAction =
   | { type: "TOGGLE_MEMBER_FAVORITE"; contactId: string }
   | { type: "SET_MEMBER_APPEARANCE"; contactId: string; appearance: AthleteAppearance }
   | { type: "SET_CONTACT_EMAIL_PRIORITY"; contactId: string }
+  | { type: "PET_VEDETTA"; now: number }
   | { type: "CANCEL_MEMBER_ENROLLMENT"; contactId: string }
   | {
       type: "START_FORM_TRAINING";

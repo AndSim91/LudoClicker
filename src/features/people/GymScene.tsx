@@ -19,6 +19,7 @@ import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
 import { GymWaiting } from "./GymWaiting";
 import { GymPanorama } from "./GymPanorama";
+import { Vedetta } from "./gymView/vedetta/Vedetta";
 import { GymLayer } from "./GymLayers";
 import { PAIR_GAP, getGymLayout, getRackSide, mirrorX, type GymLayout, type RackSide } from "./gymHall";
 import { GymRackSwap, type RackTurns } from "./GymRackSwap";
@@ -144,7 +145,11 @@ function useRackSwaps(enabled: boolean, fighterCount: number, layout: GymLayout)
   return { turns, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
 }
 
-export const GymScene = memo(function GymScene({ state: stateOverride, compact }: { state?: GameState; compact?: boolean }) {
+export const GymScene = memo(function GymScene({ state: stateOverride, compact, onPetVedetta }: {
+  state?: GameState;
+  compact?: boolean;
+  onPetVedetta?: () => void;
+}) {
   const showVedetta = useGameSelector((state) => getCalendarMonth(state.school.currentMonth) === 8, stateOverride);
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
@@ -180,7 +185,8 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact }
 
   return (
     <figure className="gym-scene">
-      <GymPanorama showVedetta={showVedetta} formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
+      <GymPanorama rockyShore={showVedetta && <Vedetta onPet={onPetVedetta} />}
+        formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
         {waiting && <GymWaiting profiles={audience} threshold={layout.threshold} />}
         {/* Walkers come before the pairs: in the back lane they pass behind them (concept V2). */}
         {rack.walks.map((walk) => walk.pair * 2 + 1 < fighterCount && (
