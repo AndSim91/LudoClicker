@@ -75,7 +75,7 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
   const choices = rows.filter(row => row.action && !row.action.blocked);
   const detail = current && (
     <GadgetDetail key={current.id} row={current} mastery={state.network.gadgetMastery?.[current.id]}
-      outlook={outlook} stopped={model.projected <= 0} onWork={onWork} onPractice={onPractice} onOpenStaff={onOpenStaff} />
+      outlook={outlook} stopped={model.productivity <= 0} onWork={onWork} onPractice={onPractice} onOpenStaff={onOpenStaff} />
   );
 
   function select(id?: GadgetProductId) {

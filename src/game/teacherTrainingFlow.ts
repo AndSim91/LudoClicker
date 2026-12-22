@@ -1,9 +1,8 @@
-import { getReptileOrdinaryShare } from "./reptileSectors";
+import { getInstructorWorkRate } from "./sectorMastery";
 import { getSpendableEuros } from "./debt";
 import {
   FORM_DEFINITIONS,
   getFormDefinition,
-  getCollaboratorProductivity,
   getInstructorQualificationDuration,
   getInternalInstructorQualificationCost,
   needsCourseXRecovery,
@@ -316,8 +315,7 @@ export function processTechnicianCourseReservations(
       collaborator.id,
       now,
       getTechnicianCourseDuration(definition.durationMs) /
-        (getCollaboratorProductivity(collaborator, "instructor") *
-          getReptileOrdinaryShare(nextState, "instructor")),
+        getInstructorWorkRate(nextState, collaborator),
       {
         formId: reservation.formId,
         status: "running",
@@ -502,8 +500,7 @@ function processInstructorQualifications(
       now,
       getInstructorQualificationDuration(definition.durationMs) *
         (candidate.refresher ? GAME_CONFIG.refresherCourseDurationShare : 1) /
-        (getCollaboratorProductivity(trainee, "instructor") *
-          getReptileOrdinaryShare(nextState, "instructor")),
+        getInstructorWorkRate(nextState, trainee),
       {
         formId: candidate.formId,
         status: "running",

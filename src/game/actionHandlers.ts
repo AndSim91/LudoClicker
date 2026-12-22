@@ -19,7 +19,6 @@ import {
   changeAutomaticShare,
   decrementCollaboratorAssignment,
   incrementCollaboratorAssignment,
-  moveOperationalPriority,
   setAutomaticAssignment,
 } from "./collaboratorManagement";
 import { postponeLightInflationEvent } from "./lightInflation";
@@ -214,11 +213,6 @@ export function createGameActionHandlers(
       decrementCollaboratorAssignment(
       state,
       action.assignment,
-    ),
-    MOVE_OPERATIONAL_PRIORITY: (state, action) => moveOperationalPriority(
-      state,
-      action.assignment,
-      action.toIndex,
     ),
     SET_MEMBER_APPEARANCE: (state, action) => setMemberAppearance(state, action.contactId, action.appearance),
     TOGGLE_MEMBER_FAVORITE: (state, action) => toggleMemberFavorite(

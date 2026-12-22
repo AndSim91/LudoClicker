@@ -1,7 +1,6 @@
 import { usePhone } from "../../shared/usePhone";
 import type { Ref } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
-import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
 import { getEmailBuildLength } from "../../content/emailBuild";
 import { EMAIL_PRESENTATION_LEVELS } from "../../content/emailPresentation";
@@ -11,6 +10,7 @@ import { useGameSelector } from "../../game/GameStateContext";
 import { getSendingEmails } from "../../game/runtimeIndexes";
 import {
   selectActiveContact,
+  hasAutomaticWriter,
   selectActiveEmail,
   selectRecentEmailsPerMinute,
 } from "../../game/selectors";

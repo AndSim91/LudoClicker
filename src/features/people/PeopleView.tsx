@@ -13,7 +13,6 @@ import type {
 } from "../../game/types";
 import { isCollaboratorAreaVisible } from "../../game/unlocks";
 import { AutomaticAssignmentControl } from "./AutomaticAssignmentControl";
-import { ShiftControl } from "./ShiftControl";
 import { CollaboratorList } from "./CollaboratorList";
 import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { PhoneMission } from "./PhoneMission";
@@ -44,7 +43,6 @@ export function PeopleView({
   onBookTechnicianCourse,
   onIncrementCollaboratorAssignment,
   onDecrementCollaboratorAssignment,
-  onMoveOperationalPriority,
   onToggleAutomaticAssignment,
   onChangeAutomaticShare,
   onOpenAnnualReport,
@@ -70,10 +68,6 @@ export function PeopleView({
   onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
   onIncrementCollaboratorAssignment?: (assignment: CollaboratorMasteryRole) => void;
   onDecrementCollaboratorAssignment?: (assignment: CollaboratorMasteryRole) => void;
-  onMoveOperationalPriority?: (
-    assignment: CollaboratorMasteryRole,
-    toIndex: number,
-  ) => void;
   onToggleAutomaticAssignment?: (enabled: boolean) => void;
   onChangeAutomaticShare?: (assignment: CollaboratorMasteryRole, level: number) => void;
   /** Consiglio delle Onde: «Report annuale», the year so far and last year's pagella. */
@@ -189,9 +183,6 @@ export function PeopleView({
               onToggle={onToggleAutomaticAssignment}
               onChangeShare={onChangeAutomaticShare}
             />
-          ) : null}
-          {onMoveOperationalPriority ? (
-            <ShiftControl state={stateOverride} onMove={onMoveOperationalPriority} />
           ) : null}
           </>}
           {showAggregateCollaborators ? (

@@ -1458,23 +1458,20 @@ Regole:
   (`collaboratorManagement.automaticShares`, 20 per tacca;
   `automaticPendingMoves`; `src/game/collaboratorManagement.ts`,
   `src/game/automaticAssignmentPlan.ts`; salvataggio v89);
-- **Turni e precedenza**: una sola fila di settori (ordine iniziale: Redazione,
-  Eventi, Attrezzatura, Istruttore, Gadget; Gadget solo da sbloccato) decide
-  due cose. Con **Turni dei collaboratori**, chi è fermo dà il 10% per livello
-  della sua produttività (massimo 50%) al **primo settore della fila che sta
-  lavorando**; gli Istruttori possono aiutare ma non ricevono aiuto. Un
-  settore lavora se: Redazione ha il Social o un'email in scrittura, Eventi un
-  evento in corso, Attrezzatura usura da riparare, Gadget un lavoro o un
-  prodotto in vendita; un Istruttore è fermo se non insegna, non si forma e
-  non c'è Preparazione atletica. La stessa fila decide chi consuma per primo
-  Euro e spade a ogni ciclo (contano Attrezzatura, Eventi e Istruttori, gli
-  unici che spendono da soli). **Priorità operative** rende la fila
-  modificabile: clic su un settore per farlo passare avanti, o trascinarlo.
-  Nella pagina Scuola è una striscia sotto «Assegnazione automatica» che
-  compare con il primo dei due potenziamenti e mostra «+N» sul settore che
-  riceve aiuto e «fermo» sui settori fermi (`src/game/collaboratorFallback.ts`,
-  `src/features/people/ShiftControl.tsx`). Le scelte del vecchio settore
-  secondario (`fallbackAssignments`, `secondaryAssignment`) sono ignorate;
+- **Tutoraggio** dà il 20% di esperienza in più per livello a chi ha almeno
+  un collega di grado superiore nello stesso settore. Più tutor non sommano
+  il bonus. A parità di grado il bonus cessa, anche se gli XP differiscono.
+  I bonus di Tutoraggio e Manuale operativo si sommano. Al massimo si
+  guadagnano 2,5 XP al secondo e si raggiunge Leggenda in 48 minuti con
+  un tutor sempre di grado superiore.
+- **Scuola di eccellenza** aumenta la produttività individuale del 2% per
+  ogni **altro** collega di grado Leggenda nello stesso settore, fino al
+  20%. Conta la Maestria nell'incarico attuale, qualunque sia la rarità.
+  I due bonus sono visibili nelle Maestrie dei dettagli del collaboratore.
+  Si applicano anche agli acquisti precedenti, a parità di costo e livello.
+- I collaboratori lavorano solo nel settore assegnato. Le operazioni
+  automatiche usano fondi e spade nell'ordine Eventi, Attrezzatura,
+  Istruttori. Le vecchie preferenze salvate sono ignorate.
 - un collaboratore non leggendario può lasciare la scuola soltanto tramite
   eventi narrativi casuali;
 
@@ -2570,11 +2567,11 @@ le entrate ricorrenti.
 | Potenziamento | Effetto completo | Costi per livello |
 | --- | --- | --- |
 | Manuale operativo | +10% esperienza Maestria per livello; massimo +50% | 500 / 1.000 / 2.000 / 4.000 / 8.000 € |
-| Turni dei collaboratori | chi è fermo dà il 10% della produttività per livello al primo settore al lavoro della fila; massimo 50% | 2.500 / 5.000 / 10.000 / 20.000 / 40.000 € |
+| Tutoraggio | +20% di esperienza per livello con almeno un collega di grado superiore nello stesso settore, fino al +100% | 2.500 / 5.000 / 10.000 / 20.000 / 40.000 € |
 | Procedure standard | +5% velocità automazioni generiche per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
 | Ufficio formazione | nel Centro didattico i pulsanti «Forma un Istruttore» e «Forma un Tecnico» (questo solo con la SIS) | 15.000 € |
 | Modulo di iscrizione | +5% entrate dalle quote per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
-| Priorità operative | rende modificabile la fila «Turni e precedenza» (chi consuma per primo Euro e spade e chi riceve aiuto) | 25.000 € |
+| Scuola di eccellenza | +2% di produttività per ogni altro collega di grado Leggenda nello stesso settore, fino al +20% | 25.000 € |
 | A.N.D.E.R. | +10% a tutte le entrate ricorrenti per livello; massimo +50% | 10.000 / 25.000 / 50.000 / 100.000 / 200.000 € |
 | Conto deposito | +0,5% al mese sui primi 250.000 € di Fondi per livello; massimo 6.250 € al mese | 10.000 / 20.000 / 40.000 / 80.000 / 160.000 € |
 | Anticipo di cassa | nella Pianificazione delle Onde si può spendere oltre i Fondi; interessi del creditore 20% / 16,25% / 12,5% / 8,75% / 5% (§ 12.7) | 3.000 / 6.000 / 12.000 / 24.000 / 48.000 € |
@@ -2592,9 +2589,9 @@ Le automazioni generiche (Procedure standard e Coordinamento multi-sede del
 Network, fino
 a +75% insieme) accelerano Redazione/Social, manutenzione dell'attrezzatura,
 sviluppo, revisioni e capacità commerciale Gadget e Preparazione agonistica.
-Soglie in punti di Organizzazione: Manuale operativo 0, Turni dei collaboratori
-3, Procedure standard 8, Ufficio formazione 8, Modulo di iscrizione 13, Priorità operative 18 e
-**Turni dei collaboratori almeno al livello 1** (la fila serve ai Turni),
+Soglie in punti di Organizzazione: Manuale operativo 0, Tutoraggio 3,
+Procedure standard 8, Ufficio formazione 8, Modulo di iscrizione 13,
+Scuola di eccellenza 18 e **Tutoraggio almeno al livello 1**,
 A.N.D.E.R. 18, Conto deposito 23, Anticipo di cassa 8. Coordinamento multi-sede è passato al Network
 dell'Ordine (§ 10.13). Gli interessi del **Conto deposito** («La banca paga poco, ma
 paga. Il tesoriere dorme meglio.») si calcolano a fine mese sui Fondi di quel
@@ -3386,10 +3383,10 @@ Un'unica pagina, in quest'ordine:
   indossano la maglietta blu. I cartellini si vedono solo mentre vengono alzati.
 - Collaboratori (dal primo Collaboratore delle Onde): elenco individuale con
   assegnazioni, che dall'ottavo Collaboratore diventa una gestione aggregata per
-  settore con i tasti + e −, i settori secondari e le priorità operative;
+  settore con i tasti + e − e i dettagli della Maestria;
   sopra, l'interruttore «Assegnazione automatica» (§ 9.2). In Modalità Onde
   (06/10) l'interruttore è una pastiglia accanto al titolo, con la spiegazione
-  nel tooltip, e Turni e barre di impegno stanno sotto senza pannello; la
+  nel tooltip, e le barre di impegno stanno sotto senza pannello; la
   scheda Istruttori è la mappa con i quadranti K2 ad altezza fissa (vedi
   sopra). Sempre in Onde le schede dei
   settori sono tutte alte uguali e hanno una scena animata (Tavola 4 del
@@ -4694,12 +4691,9 @@ del settore è:
 P = somma della produttività dei Collaboratori assegnati a Gadget
 ```
 
-Le rarità, la Maestria dell'incarico e i bonus globali di Forma 6 e Forma 7
-concorrono a `P`. I bonus specifici dei rami d'arma non modificano Gadget. Un
-Collaboratore assegnato guadagna 1 XP di Maestria Gadget al secondo, come negli
-altri incarichi. A `P` si aggiunge, quando Gadget è il primo settore al lavoro della fila
-«Turni e precedenza», la quota dei Collaboratori fermi (potenziamento Turni
-dei collaboratori, 10% per livello, massimo 50%).
+La rarità, la Maestria Gadget e Scuola di eccellenza concorrono a `P`. Un
+Collaboratore assegnato guadagna 1 XP di Maestria Gadget al secondo, più
+gli eventuali bonus di Manuale operativo e Tutoraggio.
 
 Il tempo effettivo di progettazione è `lavoroBase / P`; una revisione Comune
 richiede un terzo del lavoro iniziale. Costo e lavoro di revisione crescono in
@@ -4999,9 +4993,8 @@ squadre: ×1 / ×1,5 / ×2 / ×2,5 / ×3 / ×3,5 per 16 / 32 / 64 / 128 / 256 / 
   sua forza e lavora a metà sul lavoro normale (Redazione con Flusso e Frase
   perfetta, eventi, produzione Gadget, riparazioni, e per gli Istruttori
   formazioni avviate in quel periodo e Preparazione atletica). Chi è **fermo**
-  (lo stesso criterio di «Turni e precedenza»: settore senza lavoro, Istruttori
-  giudicati persona per persona) dà **tutto** alla barra e non aiuta altri
-  settori.
+  (settore senza lavoro, Istruttori valutati persona per persona) dà
+  **tutto** alla barra.
 - I collaboratori **senza incarico** aiutano la barra più indietro, ma valgono
   il **50%** della loro forza. Non aiutano mai una barra senza nessuno
   assegnato: **un settore vuoto non avanza** e il torneo non può partire. La

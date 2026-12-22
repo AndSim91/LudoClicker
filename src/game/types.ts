@@ -461,8 +461,9 @@ export interface CollaboratorManagementState {
   aggregateViewUnlocked: boolean;
   targets: Record<Exclude<CollaboratorMasteryRole, "gadget">, number> &
     Partial<Record<"gadget", number>>;
+  /** Ordine storico, ignorato dal motore e mantenuto per la convalida dei salvataggi. */
   operationalPriorities: CollaboratorMasteryRole[];
-  /** ponytail: ignored since «Turni e precedenza» (proposta B); kept only so old saves validate. */
+  /** Solo per la compatibilità con i vecchi salvataggi. */
   fallbackAssignments?: Partial<Record<CollaboratorMasteryRole, CollaboratorMasteryRole>>;
   /**
    * «Assegnazione automatica» (4.7): present = on. Effort of each sector, 20
@@ -515,7 +516,7 @@ export interface Collaborator {
   technicianCourse?: FormTraining;
   formBranchPreferences?: FormBranch[];
   assignment: CollaboratorAssignment;
-  /** ponytail: ignored since «Turni e precedenza» (proposta B); kept only so old saves validate. */
+  /** Solo per la compatibilità con i vecchi salvataggi. */
   secondaryAssignment?: CollaboratorAssignment;
   mastery?: CollaboratorMastery;
   rarity: PersonRarity;
@@ -1521,11 +1522,6 @@ export type GameAction =
   | {
       type: "DECREMENT_COLLABORATOR_ASSIGNMENT";
       assignment: CollaboratorMasteryRole;
-    }
-  | {
-      type: "MOVE_OPERATIONAL_PRIORITY";
-      assignment: CollaboratorMasteryRole;
-      toIndex: number;
     }
   | { type: "TOGGLE_MEMBER_FAVORITE"; contactId: string }
   | { type: "SET_MEMBER_APPEARANCE"; contactId: string; appearance: AthleteAppearance }

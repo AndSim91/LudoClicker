@@ -1,11 +1,10 @@
 import { getEmailBuildLength } from "../../content/emailBuild";
-import { getCollaboratorProductivity } from "../../content/forms";
+import { getWorkProductivity } from "../../game/sectorMastery";
 import {
   getEquipmentSwordRepairWork,
   getUpgradeEffectTotal,
 } from "../../content/upgrades";
 import { GAME_CONFIG } from "../../game/config";
-import { getCollaboratorFallbackProductivity } from "../../game/collaboratorFallback";
 import { workshopStatus } from "./workshop/workshopModel";
 import { selectActiveEmail } from "../../game/selectors";
 import { GADGET_DEFINITIONS } from "../../content/gadgets";
@@ -45,10 +44,10 @@ function getAutomationCycleDurationMs(
 ): number | undefined {
   const productivity = state.collaborators.reduce(
     (total, collaborator) => collaborator.assignment === assignment
-      ? total + getCollaboratorProductivity(collaborator, assignment)
+      ? total + getWorkProductivity(state, collaborator)
       : total,
     0,
-  ) + getCollaboratorFallbackProductivity(state, assignment);
+  );
   if (productivity <= 0) return undefined;
   const automationMultiplier = 1 +
     getUpgradeEffectTotal(state.upgrades, "automationMultiplier") +
@@ -91,10 +90,10 @@ function getProjectedEquipmentProgress({
 function getWritingAutomationRate(state: GameState, workShare = 1): number {
   const productivity = state.collaborators.reduce(
     (total, collaborator) => collaborator.assignment === "writing"
-      ? total + getCollaboratorProductivity(collaborator, "writing")
+      ? total + getWorkProductivity(state, collaborator)
       : total,
     0,
-  ) + getCollaboratorFallbackProductivity(state, "writing");
+  );
   return productivity *
     GAME_CONFIG.collaboratorWritingPerSecond *
     state.player.writingPower *

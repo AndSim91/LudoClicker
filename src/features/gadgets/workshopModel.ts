@@ -4,7 +4,6 @@ import {
 } from "../../content/gadgets";
 import { GADGET_RARITIES, getNextGadgetRarity } from "../../content/gadgetRarities";
 import { getGadgetRarityChanceMultiplier, getGadgetWorkCapacity } from "../../content/upgrades";
-import { getShiftShare } from "../../game/collaboratorFallback";
 import { getGadgetProductivity, getGadgetWorkSpeed } from "../../game/gadgetEconomy";
 import { getGadgetWorkFor, isGadgetMinigameQueued } from "../../game/gadgetFlow";
 import {
@@ -71,16 +70,9 @@ export function workshopModel(state: GameState, speed = 1) {
   const capacity = getGadgetWorkCapacity(state.upgrades);
   const free = capacity - activeWorks.length;
   const productivity = getGadgetProductivity(state);
-  // Before the first project, idle colleagues can join a shift only once a bench has work.
-  const projected = getShiftShare(state) <= 0 || activeWorks.length || Object.values(products).some(product => product.accepted)
-    ? productivity
-    : getGadgetProductivity({
-        ...state,
-        gadgets: { ...gadgets, activeWorks: [{ productId: "keychain", kind: "development", rarity: "common", completedWorkMs: 0 }] },
-      });
   const rates = {
-    development: getGadgetWorkSpeed(state, "development", projected) * speed,
-    revision: getGadgetWorkSpeed(state, "revision", projected) * speed,
+    development: getGadgetWorkSpeed(state, "development", productivity) * speed,
+    revision: getGadgetWorkSpeed(state, "revision", productivity) * speed,
   };
   const duration = (kind: GadgetWorkKind, amount: number) => {
     const rate = rates[kind];
@@ -113,7 +105,7 @@ export function workshopModel(state: GameState, speed = 1) {
   });
   const leader = rows.filter(row => row.revenue > 0).sort((a, b) => b.revenue - a.revenue)[0];
   const total = rows.reduce((sum, row) => sum + row.revenue, 0);
-  return { rows, leader, total, free, benches, productivity, projected };
+  return { rows, leader, total, free, benches, productivity };
 }
 
 export type Workshop = ReturnType<typeof workshopModel>;

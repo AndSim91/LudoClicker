@@ -6,6 +6,7 @@ import {
   getCollaboratorMasteryLevel,
 } from "../content/mastery";
 import { getUpgradeEffectTotal } from "../content/upgrades";
+import { advanceMastery } from "./sectorMastery";
 import { addInboxMessage } from "./messages";
 import { makeGameId } from "./ids";
 import type {
@@ -44,10 +45,11 @@ export function addAssignedCollaboratorMasteryExperience(
   elapsedMs: number,
   now: number,
 ): GameState {
-  const amount = (Math.max(0, elapsedMs) / 1_000) *
-    COLLABORATOR_MASTERY_XP_PER_SECOND *
+  const seconds = elapsedMs / 1_000;
+  if (!Number.isFinite(seconds) || seconds <= 0) return state;
+  const baseRate = COLLABORATOR_MASTERY_XP_PER_SECOND *
     (1 + getUpgradeEffectTotal(state.upgrades, "masteryExperienceMultiplier"));
-  if (!Number.isFinite(amount) || amount <= 0) return state;
+  if (!Number.isFinite(baseRate) || baseRate <= 0) return state;
 
   const leveledUp: Array<{
     displayName: string;
@@ -62,7 +64,7 @@ export function addAssignedCollaboratorMasteryExperience(
       if (!role) return collaborator;
       const mastery = collaborator.mastery ?? createInitialCollaboratorMastery();
       const currentXp = Math.max(0, mastery[role] ?? 0);
-      const nextXp = currentXp + amount;
+      const nextXp = advanceMastery(state, role, currentXp, seconds, baseRate);
       if (getCollaboratorMasteryLevel(nextXp) > getCollaboratorMasteryLevel(currentXp)) {
         const definition = getCollaboratorMasteryDefinition(nextXp);
         leveledUp.push({

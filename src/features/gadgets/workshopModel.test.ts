@@ -36,14 +36,14 @@ describe("Gadget · tempi dei banchi", () => {
     expect(workshopModel(state).rows.at(-1)?.action?.blocked).toBe("");
   });
 
-  it("forecasts shift help before the first payment without starting any work", () => {
+  it("keeps the first bench paused without assigned staff, including on an old save", () => {
     const state = staffed();
     state.collaborators[0].assignment = "events";
     state.upgrades = { ...state.upgrades, "collaborator-shifts": 5 };
     state.collaboratorManagement.operationalPriorities = ["gadget", "writing", "events", "equipment", "instructor"];
     const model = workshopModel(state);
     expect(model.productivity).toBe(0);
-    expect(model.projected).toBeGreaterThan(0);
+    expect(model.rows[0].action?.ms).toBe(Infinity);
     expect(state.gadgets.activeWorks).toHaveLength(0);
     const paid = startGadgetProject(state, "keychain");
     expect(model.rows[0].action?.ms).toBe(getGadgetWorkDurationMs(paid, "keychain", "development"));

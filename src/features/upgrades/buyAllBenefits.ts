@@ -130,9 +130,9 @@ export function getBuyAllBenefits(before: UpgradeLevels, after: UpgradeLevels, s
   add("Efficacia della preparazione", "athleticPreparationPower");
 
   add("Maestria guadagnata", "masteryExperienceMultiplier");
-  add("Lavoro trasferito ai settori attivi", "collaboratorFallbackTier");
+  add("Esperienza con un collega di grado superiore", "tutoringExperienceBonus");
   add("Formazione rapida degli insegnanti", "quickTeacherTrainingUnlock", unlocked);
-  add("Riordino dei settori", "operationalPrioritiesUnlock", unlocked);
+  add("Produttività per collega di grado Leggenda", "productivityPerLegend", (delta) => `+${formatPercent(delta)} (max +20%)`);
   add("Entrate dalle quote mensili", "membershipIncomeMultiplier");
   add("Entrate da quote e Social", "incomeMultiplier");
   add("Interessi mensili sui fondi", "depositInterestRate");

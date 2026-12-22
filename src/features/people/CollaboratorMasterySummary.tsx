@@ -5,19 +5,21 @@ import {
   getCollaboratorMasteryRoleLabel,
   getCollaboratorMasteryProgress,
 } from "../../content/mastery";
-import type { Collaborator } from "../../game/types";
+import { getExcellenceBonus, getTutoringBonus } from "../../game/sectorMastery";
+import { getUpgradeEffectTotal } from "../../content/upgrades";
+import { formatPercent } from "../../shared/formatters";
+import type { Collaborator, GameState } from "../../game/types";
 
 export function CollaboratorMasterySummary({
+  state,
   collaborator,
-  socialUnlocked = false,
-  gadgetUnlocked = false,
   defaultOpen = false,
 }: {
+  state: GameState;
   collaborator: Collaborator;
-  socialUnlocked?: boolean;
-  gadgetUnlocked?: boolean;
   defaultOpen?: boolean;
 }) {
+  const { social: socialUnlocked, gadget: gadgetUnlocked } = state.unlocks;
   const mastery = collaborator.mastery ?? createInitialCollaboratorMastery();
   const visibleRoles = COLLABORATOR_MASTERY_ROLES.filter(
     (role) => role !== "gadget" || gadgetUnlocked,
@@ -26,6 +28,9 @@ export function CollaboratorMasterySummary({
   const activeProgress = activeRole
     ? getCollaboratorMasteryProgress(mastery[activeRole])
     : undefined;
+  const tutoring = getTutoringBonus(state, collaborator);
+  const excellence = getExcellenceBonus(state, collaborator);
+  const perLegend = getUpgradeEffectTotal(state.upgrades, "productivityPerLegend");
   const activeXpLabel = activeProgress?.nextXp === undefined
     ? `${activeProgress?.currentXp ?? 0} XP`
     : `${activeProgress.currentXp}/${activeProgress.nextXp} XP`;
@@ -49,6 +54,20 @@ export function CollaboratorMasterySummary({
             : `${visibleRoles.length} percorsi disponibili`}
         </small>
       </summary>
+      {activeRole && getUpgradeEffectTotal(state.upgrades, "tutoringExperienceBonus") > 0 && (
+        <small>
+          Tutoraggio · {tutoring > 0 ? `+${formatPercent(tutoring)} esperienza`
+            : activeProgress?.nextXp === undefined ? "Grado massimo raggiunto"
+            : "Serve un collega di grado superiore"}
+        </small>
+      )}
+      {activeRole && perLegend > 0 && (
+        <small>
+          Scuola di eccellenza · {excellence > 0 ? `+${formatPercent(excellence)} produttività`
+            : activeProgress?.nextXp === undefined ? `+${formatPercent(perLegend)} ai colleghi`
+            : "Serve un collega di grado Leggenda"}
+        </small>
+      )}
       <div className="mastery-grid">
         {visibleRoles.map((role) => {
           const progress = getCollaboratorMasteryProgress(mastery[role]);

@@ -228,36 +228,24 @@ function tickStep(
 
   nextState = collectFees(nextState, now, gainMultiplier, wallNow);
   nextState = reconcileCollaboratorManagement(nextState);
-  const automaticOperationOrder = nextState.collaboratorManagement.operationalPriorities;
-  for (const role of automaticOperationOrder) {
-    if (role === "equipment") {
-      nextState = processAutomaticEquipmentRepair(nextState);
-      continue;
-    }
-    if (role === "events") {
-      if (allowAutomaticEventStarts) {
-        nextState = processAutomaticEvents(nextState, now);
-      }
-      continue;
-    }
-    if (role !== "instructor") continue;
-    nextState = processWaitingTrainings(nextState, now);
-    nextState = processPriorityInstructorQualifications(nextState, now);
-    nextState = startELearningInstructorCourses(nextState, now);
-    nextState = processTechnicianCourseReservations(nextState, now);
-    nextState = processAutomaticTeaching(
-      nextState,
-      now,
-      startFormTraining,
-      startAgonistCourse,
-      createTrainingStartPlan,
-    );
-    nextState = refreshTrainingDurations(nextState, now);
-    nextState = processInstructorAthleticPreparation(
-      nextState,
-      automationElapsedMs * getReptileOrdinaryShare(nextState, "instructor"),
-    );
-  }
+  if (allowAutomaticEventStarts) nextState = processAutomaticEvents(nextState, now);
+  nextState = processAutomaticEquipmentRepair(nextState);
+  nextState = processWaitingTrainings(nextState, now);
+  nextState = processPriorityInstructorQualifications(nextState, now);
+  nextState = startELearningInstructorCourses(nextState, now);
+  nextState = processTechnicianCourseReservations(nextState, now);
+  nextState = processAutomaticTeaching(
+    nextState,
+    now,
+    startFormTraining,
+    startAgonistCourse,
+    createTrainingStartPlan,
+  );
+  nextState = refreshTrainingDurations(nextState, now);
+  nextState = processInstructorAthleticPreparation(
+    nextState,
+    automationElapsedMs * getReptileOrdinaryShare(nextState, "instructor"),
+  );
   nextState = processNarrativeEvent(nextState, now, gainMultiplier);
   // Qualunque strada renda disponibile un contatto (prova recuperata, collaboratori,
   // salvataggi vecchi) deve aprire la bozza: mai Posta vuota con contatti in attesa.

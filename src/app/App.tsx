@@ -765,11 +765,6 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     }
     return names;
   }, [state.collaborators]);
-  const moveOperationalPriority = useCallback(
-    (assignment: CollaboratorMasteryRole, toIndex: number) =>
-      dispatch({ type: "MOVE_OPERATIONAL_PRIORITY", assignment, toIndex }),
-    [dispatch],
-  );
   const startGadgetProject = useCallback(
     (productId: GadgetProductId) => dispatch({
       type: "START_GADGET_PROJECT",
@@ -950,7 +945,6 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onDecrementCollaboratorAssignment={decrementCollaboratorAssignment}
               onToggleAutomaticAssignment={toggleAutomaticAssignment}
               onChangeAutomaticShare={changeAutomaticShare}
-              onMoveOperationalPriority={moveOperationalPriority}
               onStartTraining={startTraining}
               onBookTechnicianCourse={bookTechnicianCourse}
               onQuickTeacherTraining={startQuickTeacherTraining}

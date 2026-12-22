@@ -7,7 +7,7 @@ import {
 import { createInitialState } from "./initialState";
 import { gameReducer } from "./engine";
 import { improveRandomAthletes } from "./collaboratorAutomationOutcomes";
-import { isPrimarySectorIdle } from "./collaboratorFallback";
+import { isPrimarySectorIdle } from "./collaboratorActivity";
 import { selectAthleticPreparationInstructorIds } from "./selectors";
 import type { Collaborator, GameState } from "./types";
 
@@ -190,7 +190,7 @@ describe("instructor athletic preparation", () => {
 });
 
 describe("Preparazione atletica senza bersagli (15/10/2026)", () => {
-  it("is not an activity: no capacity weight, and the Istruttore counts as «fermo» for the Turni", () => {
+  it("is not an activity: no capacity weight, and the Istruttore counts as «fermo» for Reptile", () => {
     const state = preparationState(5);
     const noTarget: GameState = {
       ...state,

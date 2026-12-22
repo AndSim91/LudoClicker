@@ -449,6 +449,8 @@ describe("UpgradesView", () => {
         "prepared-presentation": 3,
         "coordinated-demo": 1,
         "organized-rack": 2,
+        "collaborator-shifts": 3,
+        "operational-priorities": 1,
         "registration-form": 1,
         "instructor-versatility": 5,
         "technical-arena": 1,
@@ -467,6 +469,8 @@ describe("UpgradesView", () => {
     expect(within(summary).getByText("Riserva manutenzione")).toBeVisible();
     expect(within(summary).getByText("24 punti")).toBeVisible();
     expect(within(summary).getByText("Quote mensili")).toBeVisible();
+    expect(within(summary).getByText("Esperienza con un collega di grado superiore").parentElement).toHaveTextContent("+60%");
+    expect(within(summary).getByText("Produttività per collega di grado Leggenda").parentElement).toHaveTextContent("+2%");
     expect(within(summary).queryByText("Spade")).not.toBeInTheDocument();
     expect(within(summary).getByText("Rami per Istruttore")).toBeVisible();
     expect(within(summary).getByText("+2")).toBeVisible();

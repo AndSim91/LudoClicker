@@ -9,6 +9,7 @@ import { getCollaboratorBonusSummary, getVisibleForms } from "../../content/form
 import { getCollaboratorMasteryRoleLabel } from "../../content/mastery";
 import { PERSON_RARITIES } from "../../content/rarities";
 import { isCourseXUnlocked } from "../../content/upgrades";
+import { getWorkProductivity } from "../../game/sectorMastery";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type {
   Collaborator,
@@ -48,7 +49,7 @@ export function CollaboratorDetailDrawer({
   allowAssignment?: boolean;
   onClose: () => void;
 }) {
-  const state = useGameStateSlices(["appearancePurchases", "equipment", "unlocks", "upgrades"], stateOverride);
+  const state = useGameStateSlices(["appearancePurchases", "collaborators", "equipment", "unlocks", "upgrades"], stateOverride);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const certificates = getVisibleForms(collaborator.instructorForms, courseXUnlocked).length;
   const qualifications = getVisibleForms(collaborator.technicianForms ?? [], courseXUnlocked).length;
@@ -65,6 +66,7 @@ export function CollaboratorDetailDrawer({
     collaborator.assignment
       ? getCollaboratorMasteryRoleLabel(collaborator.assignment, state.unlocks.social)
       : "",
+    getWorkProductivity(state, collaborator),
   );
   const badgeLabel = PERSON_RARITIES[collaborator.rarity].collaboratorBadgeLabel;
 
@@ -165,9 +167,8 @@ export function CollaboratorDetailDrawer({
         <section className="collaborator-detail-section">
           <h3>Maestrie</h3>
           <CollaboratorMasterySummary
+            state={state}
             collaborator={collaborator}
-            socialUnlocked={state.unlocks.social}
-            gadgetUnlocked={state.unlocks.gadget}
             defaultOpen
           />
         </section>

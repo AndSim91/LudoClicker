@@ -1,10 +1,9 @@
-import { getReptileOrdinaryShare } from "./reptileSectors";
+import { getInstructorWorkRate } from "./sectorMastery";
 import { isDebtBlocked } from "./debt";
 import {
   AGONIST_COURSE_ID,
   canTrainForm,
   getAgonistCourseRequiredSwords,
-  getCollaboratorProductivity,
   getFormDefinition,
   getFormTrainingCount,
   getInstructorFormCost,
@@ -324,8 +323,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     const baseDuration = agonistCourseUnlocked
       ? GAME_CONFIG.agonistCourseDurationMs
       : getTechnicalArenaDurationMs(arenaLevel);
-    const trainingSpeed = getCollaboratorProductivity(instructor, "instructor") *
-      getReptileOrdinaryShare(this.state, "instructor");
+    const trainingSpeed = getInstructorWorkRate(this.state, instructor);
     const training = scheduleTraining(
       this.state,
       personId,
@@ -426,8 +424,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         collaborator.id,
         this.now,
         getInstructorQualificationDuration(definition.durationMs) /
-          (getCollaboratorProductivity(collaborator, "instructor") *
-            getReptileOrdinaryShare(this.state, "instructor")),
+          getInstructorWorkRate(this.state, collaborator),
         {
           formId,
           status: "running",
@@ -519,8 +516,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       ? 1 + getUpgradeEffectTotal(this.state.upgrades, "instructorTeachingSpeed")
       : 1;
     const trainingSpeed = trainingInstructor
-      ? getCollaboratorProductivity(trainingInstructor, "instructor") *
-        instructorTeachingSpeed * getReptileOrdinaryShare(this.state, "instructor")
+      ? getInstructorWorkRate(this.state, trainingInstructor) * instructorTeachingSpeed
       : 1;
     const training = scheduleTraining(
       this.state,

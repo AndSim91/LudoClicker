@@ -84,7 +84,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
   onSkip: (id: GadgetProductId) => void;
   onOpenStaff?: () => void;
 }) {
-  const { rows, productivity, projected, leader, benches } = model;
+  const { rows, productivity, leader, benches } = model;
   const { minigame, minigameQueue } = state.gadgets;
   const ready = minigame?.status === "ready" ? minigame.productId : undefined;
   const project = rows.find(row => row.action?.kind === "development");
@@ -127,15 +127,15 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
             <>
               <h2>Crea il primo Portachiavi</h2>
               <p>Avvia il progetto, collauda il prototipo e lascia la vendita ai Collaboratori.</p>
-              {projected <= 0 && <StaffNotice onOpenStaff={onOpenStaff} />}
+              {productivity <= 0 && <StaffNotice onOpenStaff={onOpenStaff} />}
               <WorkButton row={first} onWork={onWork} />
             </>
           ) : (
             <h2>{project ? `Nuovo progetto · ${GADGET_DEFINITIONS[project.id].name}` :
-              benches.length ? (projected > 0 ? "Laboratorio al lavoro" : "Laboratorio in pausa") : "Bottega delle Onde"}</h2>
+              benches.length ? (productivity > 0 ? "Laboratorio al lavoro" : "Laboratorio in pausa") : "Bottega delle Onde"}</h2>
           )}
           {!first && <Milestone model={model} />}
-          {projected <= 0 && !first && <StaffNotice selling={!benches.length && !project} onOpenStaff={onOpenStaff} />}
+          {productivity <= 0 && !first && <StaffNotice selling={!benches.length && !project} onOpenStaff={onOpenStaff} />}
         </div>
       </section>
       <div className="gadget-dock">

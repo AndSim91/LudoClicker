@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen, Check, ChevronDown, ChevronsUp, CircleHelp, ClipboardList, Feather, Gauge,
   Gift, GraduationCap, Handshake, Keyboard, LockKeyhole, Mail, Music, Network, Sparkles,
-  CalendarDays, Clock, Eye, FileCheck, PackageOpen, Presentation, QrCode, ShieldCheck,
+  Award, CalendarDays, Eye, FileCheck, PackageOpen, Presentation, QrCode, ShieldCheck,
   ShoppingBag, SpellCheck, Swords, UsersRound, Wrench, type LucideIcon,
 } from "lucide-react";
 import { KeywordText } from "../../components/common/KeywordText";
@@ -31,7 +31,8 @@ const icons: Partial<Record<UpgradeId, LucideIcon>> = {
   "automatic-signature": Feather, "spell-check": SpellCheck, "professional-email": Mail,
   "prepared-presentation": Presentation, "qr-cards": QrCode, "official-supplier": Swords,
   "pre-event-check": ShieldCheck, "gadget-showcase": ShoppingBag, "gadget-design-tools": PackageOpen,
-  "talent-eye": Eye, "shared-calendar": CalendarDays, "collaborator-shifts": Clock,
+  "talent-eye": Eye, "shared-calendar": CalendarDays, "collaborator-shifts": GraduationCap,
+  "operational-priorities": Award,
   "standard-procedures": FileCheck, "e-learning": BookOpen, jukebox: Music,
 };
 

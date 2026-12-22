@@ -423,7 +423,27 @@ test("con Jukebox e accelerazione la nota, la giornata e la pausa hanno tocchi s
   await expectFit(page);
 });
 
-test("in palestra le barre aprono i livelli e i turni si riordinano senza trascinare", async ({ page }) => {
+test("i vecchi acquisti mostrano i bonus nei dettagli della Maestria senza Turni", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.unlocks.collaborators = true;
+  state.upgrades["collaborator-shifts"] = 2;
+  state.upgrades["operational-priorities"] = 1;
+  state.collaborators = ["Ada Bianchi", "Aldo Rossi"].map((displayName, i) => ({
+    id: `writer-${i}`, contactId: state.contacts[i].id, displayName, joinedAt: state.createdAt + i,
+    forms: [], instructorForms: [], formBranchPreferences: [], assignment: "writing", rarity: "ultra-rare",
+    mastery: { writing: i ? 7200 : 0, events: 0, equipment: 0, instructor: 0 },
+  }));
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Dettagli di Ada Bianchi").tap();
+  const details = page.locator(".collaborator-mastery");
+  await expect(details.getByText("Tutoraggio · +40% esperienza")).toBeVisible();
+  await expect(details.getByText("Scuola di eccellenza · +2% produttività")).toBeVisible();
+  await expect(page.locator(".shift-control")).toHaveCount(0);
+  await expectFit(page);
+});
+
+test("in palestra le barre di impegno restano disponibili senza la sezione Turni", async ({ page }) => {
   const state = createProgressedGameSave();
   state.unlocks.collaborators = true;
   state.collaboratorManagement.aggregateViewUnlocked = true;
@@ -440,9 +460,8 @@ test("in palestra le barre aprono i livelli e i turni si riordinano senza trasci
   await page.goBack();
   await expect(levels).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Impegno di Eventi: 5 su 5/ })).toBeVisible();
-  await page.locator(".shift-control summary").tap();
-  await button(page, "Eventi: passa avanti").tap();
-  await expect(page.locator(".shift-details li").first()).toContainText("Eventi");
+  await expect(page.locator(".shift-control")).toHaveCount(0);
+  await expect(page.getByText(/^(Turni|Turni e precedenza|Precedenza)$/)).toHaveCount(0);
   await expectFit(page);
   await button(page, "Corsi").tap();
   await expect(page.locator(".instructor-sector-card")).toBeVisible();

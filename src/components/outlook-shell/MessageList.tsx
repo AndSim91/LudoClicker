@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { hasAutomaticWriter } from "../../game/collaboratorFallback";
 import { useGameSelector } from "../../game/GameStateContext";
 import { getInboxCategory, type InboxCategory } from "../../game/messages";
 import { isGameAreaUnlocked } from "../../game/progression";
@@ -7,6 +6,7 @@ import { getCollaboratorsByContactId, getContactsById } from "../../game/runtime
 import { ContactPortrait } from "../../features/people/ContactPortrait";
 import {
   selectActiveContact,
+  hasAutomaticWriter,
   selectActiveEmail,
   selectSentEmails,
   selectSentEmailStatus,

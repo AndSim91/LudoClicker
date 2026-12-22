@@ -4,14 +4,8 @@ import {
   decrementCollaboratorAssignment,
   getCollaboratorAssignmentCounts,
   incrementCollaboratorAssignment,
-  moveOperationalPriority,
   reconcileCollaboratorManagement,
 } from "./collaboratorManagement";
-import {
-  getCollaboratorFallbackProductivity,
-  getShiftReceiver,
-  getShiftSummary,
-} from "./collaboratorFallback";
 import { createInitialState } from "./initialState";
 import { gameReducer } from "./engine";
 import type { Collaborator, CollaboratorAssignment, GameState } from "./types";
@@ -427,73 +421,7 @@ describe("collaborator aggregate management", () => {
       .toBe("instructor");
   });
 
-  it("lets the row of Turni e precedenza be reordered only with Priorità operative", () => {
-    const initial = createInitialState(1_000);
-    expect(moveOperationalPriority(initial, "equipment", 1)).toBe(initial);
-
-    const unlocked = {
-      ...initial,
-      upgrades: { ...initial.upgrades, "operational-priorities": 1 },
-    };
-    expect(
-      moveOperationalPriority(unlocked, "equipment", 1).collaboratorManagement.operationalPriorities,
-    ).toEqual(["writing", "equipment", "events", "instructor", "gadget"]);
-    expect(
-      moveOperationalPriority(unlocked, "gadget", 0).collaboratorManagement.operationalPriorities,
-    ).toEqual(["gadget", "writing", "events", "equipment", "instructor"]);
-  });
-
-  it("sends whoever is idle to the first working sector of the row, never to Istruttori", () => {
-    const initial = createInitialState(1_000);
-    const runningEvent = {
-      id: "active-event",
-      definitionId: "park-sparring" as const,
-      title: "Sparring",
-      location: "Parco",
-      startedAt: 1_000,
-      resolvesAt: 5_000,
-      cost: 0,
-      peopleMet: 0,
-      demonstrationsGiven: 0,
-      contactReward: 0,
-      membersUsed: 0,
-      equipmentUsed: 0,
-      wearAdded: 0,
-      collaboratorId: "collaborator-1",
-      status: "running" as const,
-    };
-    const state: GameState = {
-      ...initial,
-      unlocks: { ...initial.unlocks, social: true },
-      collaborators: [
-        collaborator(1, "events"),
-        collaborator(2, "events"),
-        collaborator(3, "writing"),
-      ],
-      upgrades: { ...initial.upgrades, "collaborator-shifts": 5 },
-    };
-    // Eventi without an event is idle: its people help Social, first of the row at work.
-    expect(getShiftSummary(state).idleRoles).toEqual(new Set(["events"]));
-    expect(getCollaboratorFallbackProductivity(state, "writing")).toBeGreaterThan(0);
-    expect(getCollaboratorFallbackProductivity(state, "events")).toBe(0);
-
-    const eventsFirst: GameState = {
-      ...state,
-      collaboratorManagement: {
-        ...state.collaboratorManagement,
-        operationalPriorities: ["instructor", "events", "writing", "equipment", "gadget"],
-      },
-    };
-    // Eventi still idle: the help skips it (and Istruttori) and goes to Social.
-    expect(getShiftReceiver(eventsFirst)).toBe("writing");
-    // With an event running, nobody is idle any more.
-    const busy = { ...eventsFirst, acquisitionEvents: [runningEvent] };
-    expect(getShiftReceiver(busy)).toBe("events");
-    expect(getShiftSummary(busy).helpers).toEqual([]);
-    expect(getCollaboratorFallbackProductivity(busy, "events")).toBe(0);
-  });
-
-  it("lets the chosen operational priority spend scarce euros first", () => {
+  it("uses the default spending order even when a save used to put instructors first", () => {
     const initial = createInitialState(1_000, "", false);
     const student = {
       ...initial.contacts[0],
@@ -531,15 +459,15 @@ describe("collaborator aggregate management", () => {
     expect(equipmentFirst.school.euros).toBe(36);
     expect(equipmentFirst.contacts[0].training).toBeUndefined();
 
-    const instructorFirst = gameReducer({
+    const legacyOrder = gameReducer({
       ...commonState,
       collaboratorManagement: {
         ...commonState.collaboratorManagement,
         operationalPriorities: ["writing", "events", "instructor", "equipment", "gadget"],
       },
     }, { type: "TICK", now: 2_500 });
-    expect(instructorFirst.contacts[0].training?.status).toBe("running");
-    expect(instructorFirst.school.euros).toBe(0);
-    expect(instructorFirst.equipment.wear).toBe(1);
+    expect(legacyOrder.contacts[0].training).toBeUndefined();
+    expect(legacyOrder.school.euros).toBe(36);
+    expect(legacyOrder.equipment.wear).toBe(0);
   });
 });

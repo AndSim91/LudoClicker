@@ -10,9 +10,8 @@ import {
   getGadgetWorkRequirement,
 } from "../content/gadgets";
 import { GADGET_RARITIES, GADGET_RARITY_ORDER } from "../content/gadgetRarities";
-import { getCollaboratorProductivity } from "../content/forms";
+import { getWorkProductivity } from "./sectorMastery";
 import { getUpgradeEffectTotal } from "../content/upgrades";
-import { getCollaboratorFallbackProductivity } from "./collaboratorFallback";
 import { getGadgetAudienceUnitsSold } from "./gadgetRarity";
 import type {
   GadgetProductId,
@@ -56,10 +55,10 @@ export function getGadgetAudience(state: GameState): number {
 export function getGadgetProductivity(state: GameState): number {
   return state.collaborators.reduce(
     (total, collaborator) => collaborator.assignment === "gadget"
-      ? total + getCollaboratorProductivity(collaborator, "gadget")
+      ? total + getWorkProductivity(state, collaborator)
       : total,
     0,
-  ) * getReptileOrdinaryShare(state, "gadget") + getCollaboratorFallbackProductivity(state, "gadget");
+  ) * getReptileOrdinaryShare(state, "gadget");
 }
 
 export function getGadgetDevelopmentSpeed(upgrades: UpgradeLevels): number {

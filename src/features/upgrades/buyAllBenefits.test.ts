@@ -14,6 +14,14 @@ describe("Compra tutto benefits", () => {
     ]);
   });
 
+  it("mostra l'esperienza del Tutoraggio e la produttività per ogni altra Leggenda", () => {
+    const after = { ...initial, "collaborator-shifts": 3, "operational-priorities": 1 };
+    expect(getBuyAllBenefits(initial, after, 0)).toEqual([
+      { label: "Esperienza con un collega di grado superiore", value: "+60%" },
+      { label: "Produttività per collega di grado Leggenda", value: "+2% (max +20%)" },
+    ]);
+  });
+
   it("shows secondary effects at their real rates and reductions with a minus sign", () => {
     const before = { ...initial, "winning-advertising": 3 };
     const after = { ...before, "winning-advertising": 4, "all-fixed": 1 };

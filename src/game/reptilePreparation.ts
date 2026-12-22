@@ -1,12 +1,11 @@
 import { withFunds } from "./fundsHistory";
-import { getCollaboratorProductivity } from "../content/forms";
+import { getWorkProductivity } from "./sectorMastery";
 import { getCalendarMonth } from "./calendar";
-import { athleticPreparationOnce, isPrimarySectorIdle } from "./collaboratorFallback";
+import { athleticPreparationOnce, isPrimarySectorIdle } from "./collaboratorActivity";
 import { GAME_CONFIG } from "./config";
 import { getSpendableEuros } from "./debt";
 import { getGameMonthPosition } from "./eventCooldowns";
 import {
-  REPTILE_ROLE_BY_SECTOR,
   REPTILE_SECTORS,
   getReptileSectorForRole,
   isReptileBarOpen,
@@ -153,7 +152,7 @@ export function getReptileBarRates(state: GameState): Partial<Record<ReptileSect
   const preparing = athleticPreparationOnce(state);
   for (const collaborator of state.collaborators) {
     if (!collaborator.assignment) {
-      unassignedPower += getCollaboratorProductivity(collaborator, null) * GAME_CONFIG.reptileUnassignedShare;
+      unassignedPower += getWorkProductivity(state, collaborator) * GAME_CONFIG.reptileUnassignedShare;
       unassignedCount += 1;
       continue;
     }
@@ -163,7 +162,7 @@ export function getReptileBarRates(state: GameState): Partial<Record<ReptileSect
     const idle = isPrimarySectorIdle(state, collaborator, preparing);
     entry.assigned += 1;
     if (idle) entry.idle += 1;
-    entry.rate += getCollaboratorProductivity(collaborator, REPTILE_ROLE_BY_SECTOR[sector]) *
+    entry.rate += getWorkProductivity(state, collaborator) *
       (idle ? 1 : GAME_CONFIG.reptilePreparationShare);
   }
   if (unassignedPower > 0) {

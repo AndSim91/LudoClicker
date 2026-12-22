@@ -2,10 +2,9 @@ import { getNetworkEventContactMultiplier } from "../content/upgrades";
 import { getReptileOrdinaryShare } from "./reptileSectors";
 import { getReputationMultiplier } from "./reputation";
 import type { AcquisitionEventDefinition } from "../content/events";
-import { getCollaboratorBaseProductivity } from "../content/forms";
+import { getTeamBaseProductivity } from "./sectorMastery";
 import { getUpgradeEffectTotal } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
-import { getCollaboratorFallbackProductivity } from "./collaboratorFallback";
 import { nextRandom } from "./random";
 import { getAvailableContactCount } from "./runtimeIndexes";
 import { getSocialEventPromotionBonus } from "./social";
@@ -29,12 +28,8 @@ export function getEventCharismaBonus(state: GameState): number {
 }
 
 export function getEventCollaboratorMultiplier(state: GameState): number {
-  const effectiveCollaborators = state.collaborators
-    .filter((collaborator) => collaborator.assignment === "events")
-    .reduce(
-      (total, collaborator) => total + getCollaboratorBaseProductivity(collaborator),
-      0,
-    ) * getReptileOrdinaryShare(state, "events") + getCollaboratorFallbackProductivity(state, "events");
+  const effectiveCollaborators = getTeamBaseProductivity(state, "events") *
+    getReptileOrdinaryShare(state, "events");
   return Math.max(1, effectiveCollaborators) ** EVENT_COLLABORATOR_EXPONENT;
 }
 

@@ -130,6 +130,8 @@ function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
     benefits.push({ label: "Iscrizione (comune)", value: formatPercent(getEnrollmentChance(state)) });
   } else addPercentage("Possibilità Iscrizioni", "enrollmentProgress");
   addPercentage("Automazione", "automationMultiplier");
+  addPercentage("Esperienza con un collega di grado superiore", "tutoringExperienceBonus");
+  addPercentage("Produttività per collega di grado Leggenda", "productivityPerLegend");
   addPercentage("Entrate", "incomeMultiplier");
   addPercentage("Quote mensili", "membershipIncomeMultiplier");
   addPercentage("Costi corsi Istruttori/Tecnici", "courseCostReduction", "−");

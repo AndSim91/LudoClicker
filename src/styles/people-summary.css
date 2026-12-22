@@ -172,6 +172,13 @@
   list-style: none;
 }
 
+.collaborator-mastery > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
 .collaborator-mastery summary::-webkit-details-marker {
   display: none;
 }

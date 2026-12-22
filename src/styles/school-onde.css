@@ -21,7 +21,7 @@
 }
 
 /* A2: «Assegnazione automatica» è una pastiglia accanto al titolo; le barre di
-   impegno (se accese) e i Turni stanno sotto, senza pannello. */
+   impegno, se accese, stanno sotto, senza pannello. */
 :root[data-theme="dark"] .people-view .automatic-assignment header p:not(.sr-only) {
   position: absolute;
   width: 1px;

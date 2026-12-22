@@ -305,11 +305,12 @@ export function getCollaboratorProductivity(
 export function getCollaboratorBonusSummary(
   collaborator: Collaborator,
   sectorLabel: string,
+  productivity: number,
 ): string {
   if (!collaborator.assignment) return "Nessun incarico";
   const mastery = getCollaboratorMasteryDefinition(collaborator.mastery?.[collaborator.assignment] ?? 0);
-  const yieldLabel = getCollaboratorProductivity(collaborator).toLocaleString("it-IT", {
-    maximumFractionDigits: 1,
+  const yieldLabel = productivity.toLocaleString("it-IT", {
+    maximumFractionDigits: 3,
   });
   return `${sectorLabel} ×${yieldLabel} · ${mastery.name} +${Math.round(mastery.multiplier * 100)}%`;
 }

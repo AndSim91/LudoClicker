@@ -3,7 +3,6 @@ import {
   FORM_DEFINITIONS,
   canTrainForm,
   getInstructorAthleticPreparationProductivity,
-  getCollaboratorProductivity,
   getFormDefinition,
   getFormTrainingCount,
   getStudentFormCost,
@@ -22,7 +21,7 @@ import {
   isCourseXUnlocked,
 } from "../content/upgrades";
 import { getCalendarMonth, getFormTrainingYear, isSummerBreak } from "./calendar";
-import { getCollaboratorFallbackProductivity } from "./collaboratorFallback";
+import { getExcellenceBonus, getWorkProductivity } from "./sectorMastery";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import {
   improveRandomAthletes,
@@ -315,16 +314,14 @@ export function processAutomation(
   let equipmentProductivity = 0;
   for (const collaborator of state.collaborators) {
     if (collaborator.assignment === "writing") {
-      writingProductivity += getCollaboratorProductivity(collaborator);
+      writingProductivity += getWorkProductivity(state, collaborator);
     } else if (collaborator.assignment === "equipment") {
-      equipmentProductivity += getCollaboratorProductivity(collaborator);
+      equipmentProductivity += getWorkProductivity(state, collaborator);
     }
   }
   // A sector still filling its Reptile bar keeps half its power for the bar.
   writingProductivity *= getReptileOrdinaryShare(state, "writing");
   equipmentProductivity *= getReptileOrdinaryShare(state, "equipment");
-  writingProductivity += getCollaboratorFallbackProductivity(state, "writing");
-  equipmentProductivity += getCollaboratorFallbackProductivity(state, "equipment");
   const activeEmail = selectActiveEmail(state);
   const wasWriting = activeEmail?.status === "writing";
   const producingSocialContent = state.unlocks.social;
@@ -615,6 +612,7 @@ export function processInstructorAthleticPreparation(
   const productivity = availableInstructors.reduce(
     (total, collaborator) =>
       total + getInstructorAthleticPreparationProductivity(collaborator) *
+        (1 + getExcellenceBonus(state, collaborator)) *
         getAthleticPreparationShare(state, collaborator.id),
     0,
   );

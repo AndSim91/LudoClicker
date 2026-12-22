@@ -31,6 +31,10 @@ import {
   getScheduledTrialsByStart,
 } from "./runtimeIndexes";
 
+export function hasAutomaticWriter(state: GameState): boolean {
+  return state.collaborators.some((person) => person.assignment === "writing");
+}
+
 export function selectActiveEmail(state: GameState): CampaignEmail | undefined {
   // Le email in invio stanno in Posta in uscita: la bozza è la prima ancora da spedire.
   return getActiveCampaignEmails(state.emails).find((email) => email.status !== "sending");

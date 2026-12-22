@@ -3,7 +3,7 @@ import {
   getUpgradeEffectTotal,
 } from "../content/upgrades";
 import type { AcquisitionEventDefinition } from "../content/events";
-import { getCollaboratorBaseProductivity } from "../content/forms";
+import { getTeamBaseProductivity } from "./sectorMastery";
 import { PERSON_RARITIES } from "../content/rarities";
 import { GAME_CONFIG } from "./config";
 import {
@@ -47,9 +47,7 @@ export function getEnrollmentChance(
   rarity: PersonRarity = "common",
   previousFailures = 0,
 ) {
-  const instructorProductivity = state.collaborators
-    .filter((collaborator) => collaborator.assignment === "instructor")
-    .reduce((total, collaborator) => total + getCollaboratorBaseProductivity(collaborator), 0);
+  const instructorProductivity = getTeamBaseProductivity(state, "instructor");
   const instructorEffectiveness = 1 + getUpgradeEffectTotal(
     state.upgrades,
     "instructorEnrollmentEffectiveness",

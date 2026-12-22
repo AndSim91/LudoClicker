@@ -4,10 +4,7 @@ import {
   getCollaboratorProductivity,
   getVisibleForms,
 } from "../content/forms";
-import {
-  isCourseXUnlocked,
-  isOperationalPrioritiesUnlocked,
-} from "../content/upgrades";
+import { isCourseXUnlocked } from "../content/upgrades";
 import {
   createAdvantageTable,
   getAutomaticTargets,
@@ -441,27 +438,6 @@ export function decrementCollaboratorAssignment(
       },
     },
   });
-}
-
-/** Moves a sector of «Turni e precedenza» to a place of the row (index in the full list). */
-export function moveOperationalPriority(
-  state: GameState,
-  assignment: CollaboratorMasteryRole,
-  toIndex: number,
-): GameState {
-  if (!isOperationalPrioritiesUnlocked(state.upgrades)) return state;
-  const priorities = [...state.collaboratorManagement.operationalPriorities];
-  const index = priorities.indexOf(assignment);
-  if (index < 0 || index === toIndex || toIndex < 0 || toIndex >= priorities.length) return state;
-  priorities.splice(index, 1);
-  priorities.splice(toIndex, 0, assignment);
-  return {
-    ...state,
-    collaboratorManagement: {
-      ...state.collaboratorManagement,
-      operationalPriorities: priorities,
-    },
-  };
 }
 
 /* ---- «Assegnazione automatica» (4.7) ---- */

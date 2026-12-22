@@ -1,8 +1,7 @@
-import { getReptileOrdinaryShare } from "./reptileSectors";
+import { getInstructorWorkRate } from "./sectorMastery";
 import { addCareer } from "./career";
 import {
   FORM_BRANCHES,
-  getCollaboratorProductivity,
   getFormDefinition,
   getInstructorQualificationDuration,
   getTechnicianCourseDuration,
@@ -499,8 +498,7 @@ function resolveTrainingSlot(
         collaborator.id,
         context.now,
         getInstructorQualificationDuration(definition.durationMs) /
-          (getCollaboratorProductivity(collaborator, "instructor") *
-            getReptileOrdinaryShare(context.state, "instructor")),
+          getInstructorWorkRate(context.state, collaborator),
         {
           formId: training.formId,
           status: "running",
