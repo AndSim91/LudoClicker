@@ -7,6 +7,8 @@ import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
 import { BladeScale, SportLight } from "./AthleteLights";
 import { trainingBlade } from "./athleteEquipment";
+import { demonstration, highestLesson, type LessonSchool } from "./mixedLesson";
+import { useMixedLesson } from "./useMixedLesson";
 import type { LessonProfile } from "./lessonRoster";
 import { LessonBackdrop } from "./LessonBackdrop";
 import { LessonAthlete } from "./LessonAthlete";
@@ -18,6 +20,8 @@ import {
   ROLE_COLORS,
   SCENE_HEIGHT,
   idlePauseMs,
+  getSceneStudentCount,
+  NARROW_SCENE_UNITS,
   nextRoundDelayMs,
   pickIdleTrick,
   planInstructorScene,
@@ -35,12 +39,15 @@ import {
  * animazioni» and without students.
  */
 
+const NO_RARITIES: GymRarityCounts = {};
+const LONG_ONLY: SceneWeaponShares = { long: 1, staff: 0, dual: 0 };
+const NO_FORMS: FormId[] = [];
 const INSTRUCTOR_BLADE = GYM_SABER_COLORS.legendary;
 
 /** A box of the scene, 100 × 100 units around a figure standing on x (y 60–160). */
-function FigureBox({ x, className, style, children }: { x: number; className?: string; style?: CSSProperties; children: ReactNode }) {
+function FigureBox({ x, seat, className, style, children }: { x: number; seat?: number; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <div className={`iscene-box${className ? ` ${className}` : ""}`} style={{ "--bx": x, ...style } as CSSProperties}>
+    <div data-lesson-seat={seat} className={`iscene-box${className ? ` ${className}` : ""}`} style={{ "--bx": x, ...style } as CSSProperties}>
       {children}
     </div>
   );
@@ -50,7 +57,7 @@ const boxView = (x: number) => `${x - 50} 60 100 100`;
 
 type PupilProfile = AthleteProfile & Partial<Pick<LessonProfile, "id" | "rarity">>;
 
-function Pupil({ student, level, profile }: { student: SceneStudent; level: KataLevel; profile?: PupilProfile }) {
+const Pupil = memo(function Pupil({ student, level, profile, index }: { student: SceneStudent; index: number; level: KataLevel; profile?: PupilProfile }) {
   const scale = student.back ? .86 : 1;
   const color = trainingBlade(
     profile?.uniform ?? "novice",
@@ -58,7 +65,7 @@ function Pupil({ student, level, profile }: { student: SceneStudent; level: Kata
     profile?.id ?? `pupil-${student.delay}`,
   );
   return (
-    <FigureBox x={student.x} className={student.back ? "is-back-row" : undefined}
+    <FigureBox seat={index} x={student.x} className={student.back ? "is-back-row" : undefined}
       style={student.back ? { transform: `scale(${scale})` } : undefined}>
       <BladeScale scale={scale}>
         <LessonAthlete x={student.x} f={-1} level={level} delay={student.delay} profile={profile}
@@ -66,16 +73,16 @@ function Pupil({ student, level, profile }: { student: SceneStudent; level: Kata
       </BladeScale>
     </FigureBox>
   );
-}
+});
 
-function Instructor({ x, tunic, level, profile }: { x: number; tunic: string; level: KataLevel; profile?: AthleteProfile }) {
+const Instructor = memo(function Instructor({ x, tunic, level, profile }: { x: number; tunic: string; level: KataLevel; profile?: AthleteProfile }) {
   return (
     <FigureBox x={x} className="is-instructor">
       <LessonAthlete x={x} f={1} level={level} delay={0} profile={profile ?? { form: level, uniform: "initiate" }}
         sample="long" color={INSTRUCTOR_BLADE} tunic={tunic} />
     </FigureBox>
   );
-}
+});
 
 /** Keep both steps behind the hanging front panel of the kimono. */
 function Walker({ x, f, tunic }: { x: number; f: 1 | -1; tunic: string }) {
@@ -191,10 +198,11 @@ type RoundPhase = "lead" | "out" | "back";
 
 export const InstructorScene = memo(function InstructorScene({
   studentsInCourses,
-  profiles,
+  profiles: specifiedProfiles,
+  school,
   activeMembers,
-  rarityCounts,
-  weaponShares,
+  rarityCounts = NO_RARITIES,
+  weaponShares = LONG_ONLY,
   schoolYear,
   coverage,
   hasInstructors,
@@ -203,10 +211,11 @@ export const InstructorScene = memo(function InstructorScene({
 }: {
   studentsInCourses: number;
   profiles?: readonly PupilProfile[];
+  school?: LessonSchool;
   activeMembers: number;
-  rarityCounts: GymRarityCounts;
+  rarityCounts?: GymRarityCounts;
   /** Members by weapon: with the rarities, the students drawn at every school year. */
-  weaponShares: SceneWeaponShares;
+  weaponShares?: SceneWeaponShares;
   schoolYear: number;
   coverage: readonly FormId[];
   hasInstructors: boolean;
@@ -217,23 +226,35 @@ export const InstructorScene = memo(function InstructorScene({
 }) {
   const [ref, size, onScreen] = useSceneBox();
   const width = (size.width / size.height) * SCENE_HEIGHT;
+  const active = onScreen && !motionReduced();
+  const attending = hasInstructors ? studentsInCourses : 0;
+  const mixed = useMixedLesson(
+    school, school ? getSceneStudentCount(attending, activeMembers, false) : 0,
+    getSceneStudentCount(8, activeMembers, width < NARROW_SCENE_UNITS), active, ref,
+  );
+  const profiles = school ? mixed.pupils : specifiedProfiles;
+  const visible = school ? mixed.count : attending;
+  const course = highestLesson(coverage);
+  const guide = useMemo(() => demonstration(course), [course]);
+  // I profili reali fissano la tecnica di ciascuno. La copertura cambia
+  // solo il gesto del docente, senza ricalcolare la disposizione dei posti.
+  const planCoverage = school ? NO_FORMS : coverage;
   const plan = useMemo(
     () => planInstructorScene({
       width,
-      studentsInCourses: hasInstructors ? studentsInCourses : 0,
+      studentsInCourses: visible,
       activeMembers,
       rarityCounts,
       weaponShares,
       schoolYear,
-      coverage,
+      coverage: planCoverage,
     }),
-    [activeMembers, coverage, hasInstructors, rarityCounts, schoolYear, studentsInCourses, weaponShares, width],
+    [activeMembers, planCoverage, rarityCounts, schoolYear, visible, weaponShares, width],
   );
   const scale = size.width / plan.span;
   const tunic = hasTechnician ? ROLE_COLORS.technician : ROLE_COLORS.instructor;
   const teaching = plan.students.length > 0;
-  // The round does not follow the courses (Andrea, 13/10): only the screen and «Riduci animazioni».
-  const active = onScreen && !motionReduced();
+  const instructor = school ? guide : profiles?.[0];
 
   // Correction round (13/10): every 60–90 s the instructor walks between the rows and back.
   const [phase, setPhase] = useState<RoundPhase>("lead");
@@ -296,13 +317,13 @@ export const InstructorScene = memo(function InstructorScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownPhase, scale]);
 
-  const lessonLevel = (i: number): KataLevel => {
-    const form = profiles?.[i]?.form;
+  const lessonLevel = (profile?: AthleteProfile): KataLevel => {
+    const form = profile?.form;
     if (!form) return plan.level;
     return form === 1 || form === 2 ? form : 3;
   };
   const pupils = (back: boolean) => plan.students.map((student, i) => student.back === back
-    ? <Pupil key={i} student={student} level={lessonLevel(i)} profile={profiles?.[i]} />
+    ? <Pupil key={profiles?.[i]?.id ?? i} index={i} student={student} level={lessonLevel(profiles?.[i])} profile={profiles?.[i]} />
     : null);
   return (
     <div
@@ -314,7 +335,7 @@ export const InstructorScene = memo(function InstructorScene({
       <LessonBackdrop width={width} stage={plan.stage} />
       {pupils(true)}
       {hasInstructors && !teaching && shownPhase === "lead" ? <Practicer tunic={tunic} moving={active} /> : null}
-      {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={lessonLevel(0)} profile={profiles?.[0]} /> : null}
+      {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={lessonLevel(instructor)} profile={instructor} /> : null}
       {/* A round already started ends even if the courses empty the rows meanwhile. */}
       {shownPhase !== "lead" ? (
         <div ref={walkerRef} className="iscene-walker">

@@ -2871,23 +2871,27 @@ sopra l'altro e la scena scende a circa 100 px.
 `instructorLesson.ts`, `instructor-scene.css`), solo in Onde. La lezione usa lo stesso
 fondale della Palestra, dalla Palestra di fortuna al parquet fino al Tempio
 delle Onde con la cupola aperta. Le luci, gli stendardi, i trofei e gli sponsor seguono
-l'evoluzione della scuola. L'Istruttore a sinistra guida la Forma e gli
-allievi, su due file sfalsate da 4 rivolte verso di lui, la ripetono un attimo
-dopo. Il limite di allievi visibili cresce con la Palestra da 1 a 2, 3, 4,
-6 e infine 8 (al massimo 4 se la colonna è stretta). Il motore comune degli atleti usa il profilo di chi
-segue il corso, anche quando si tratta di un collaboratore. Prevale l'arma
-del corso e il docente segue il primo della fila. Novizi e Iniziati hanno
-sempre la lama blu, anche durante il Corso Y. Dopo Y la lama è gialla per i
-leggendari, rossa per i leggendari segreti, blu, verde, fucsia o bianca
-per gli altri. Lo stesso allievo mantiene il colore che ha in Palestra.
-Il docente conserva la lama dorata. Solo per i posti senza profilo si
-ricorre al campione annuale. Nel campione, finché i posti bastano, c'è
-almeno un allievo per ogni rarità presente tra gli iscritti (archivio compreso,
-prima le più rare) e per ogni arma usata (staffa, doppia, spada lunga); gli
-altri posti seguono le proporzioni degli iscritti (per le armi conta l'arma
-preferita, divisa in parti uguali se sono più d'una, e la spada lunga per chi
-non ne ha), in un ordine nuovo ogni anno. Il primo posto, il più vicino
-all'Istruttore, ha la spada lunga se qualcuno la usa.
+l'evoluzione della scuola. L'Istruttore a sinistra dimostra la Forma numerica
+più alta fra quelle insegnabili nella scuola. Gli allievi, su due file
+sfalsate, si esercitano sulle rispettive Forme. Il limite di allievi visibili
+cresce con la Palestra da 1 a 2, 3, 4, 6 e infine 8 (al massimo 4 se la
+colonna è stretta).
+
+La **classe mista** è rappresentativa. All'inizio si scelgono profili reali
+fra chi frequenta i corsi e gli iscritti della scuola, inclusi collaboratori
+e gruppi d'archivio. Si privilegiano Forme e armi diverse, rispettando la
+progressione, l'aspetto e la dotazione di ciascuno. Il contatore indica
+sempre il numero reale di allievi. La classe può crescere, ma conserva i
+posti occupati quando qualcuno finisce una tecnica. Ogni 30–60 secondi
+di scena attiva, se c'è un sostituto, cambia un solo allievo al termine
+del suo esercizio. A corsi conclusi l'Istruttore si allena da solo.
+Il ricambio riguarda soltanto la scena.
+
+Novizi e Iniziati hanno sempre la lama blu, anche durante il Corso Y.
+Dopo Y la lama è gialla per i leggendari, rossa per i leggendari segreti,
+blu, verde, fucsia o bianca per gli altri, salvo personalizzazioni sbloccate.
+Lo stesso allievo mantiene il colore che ha in Palestra.
+Il docente conserva la lama dorata.
 La staffa e le due spade corte hanno entrambe le lame dello stesso colore.
 Il ritmo della sequenza segue la Forma dell'allievo. In Forma 2, dopo il
 taglio e la parata alta, si esegue un **semiaffondo a una mano**. Prima si
