@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { isSISTechnicianCourseUnlocked } from "../../content/upgrades";
 import {
   previewQuickTeacherTraining,
-  startAllQuickTeacherTrainings,
+  previewMaxQuickTeacherTraining,
   type QuickTrainingKind,
   type QuickTrainingPreview,
 } from "../../game/quickTeacherTraining";
@@ -38,8 +38,7 @@ function previewCourses(state: GameState, kind: QuickTrainingKind): QuickTrainin
   const next = previewQuickTeacherTraining(state, kind, state.lastSavedAt);
   // Conserva solo il riepilogo, senza tenere in memoria la partita simulata.
   if (!next?.affordable) return { next, max: { started: 0, cost: 0 } };
-  const { started, cost } = startAllQuickTeacherTrainings(state, kind, state.lastSavedAt);
-  return { next, max: { started, cost } };
+  return { next, max: previewMaxQuickTeacherTraining(state, kind, state.lastSavedAt) };
 }
 
 export function useQuickTrainingPreviews(override: GameState | undefined, enabled: boolean) {

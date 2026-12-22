@@ -5,6 +5,7 @@ import { createInitialState } from "./initialState";
 import {
   countTeacherCoverage,
   getTeacherCourseCandidates,
+  previewMaxQuickTeacherTraining,
   previewQuickTeacherTraining,
   startAllQuickTeacherTrainings,
   startQuickTeacherTraining,
@@ -44,6 +45,49 @@ function school(collaborators: Collaborator[], styles: number[], upgrades: Parti
 const known: FormId[] = ["form-1", "course-x", "form-2"];
 
 describe("Ufficio formazione", () => {
+  it.each([
+    ["instructor", 2, 100_000, 0],
+    ["instructor", 7, 100_000, 20],
+    ["instructor", 9, 2_500, 3],
+    ["technician", 2, 100_000, 0],
+    ["technician", 7, 100_000, 0],
+    ["technician", 9, 5_000, 0],
+  ] as const)("matches individual clicks and the Max quote for %s in month %i", (kind, month, euros, swords) => {
+    const teachers = Array.from({ length: 12 }, (_, i) =>
+      instructor(i + 1, i % 3 ? known : ["form-1"], i % 2 ? ["form-1"] : [], i * 75));
+    const base = school(teachers, teachers.map((_, i) => 100 + i), {
+      "sis-accreditation": 1, "project-x": 1, "cost-of-service": 2,
+    });
+    const state: GameState = {
+      ...base,
+      equipment: { ...base.equipment, totalSwords: swords, availableSwords: swords },
+      school: { ...base.school, currentMonth: month, euros },
+    };
+    const before = structuredClone(state);
+    const estimate = previewMaxQuickTeacherTraining(state, kind, 5_000);
+    expect(state).toEqual(before);
+    let current = state;
+    let started = 0;
+    for (; started < teachers.length * 2; started++) {
+      const next = startQuickTeacherTraining(current, kind, 5_000);
+      if (next === current) break;
+      current = next;
+    }
+    const batch = startAllQuickTeacherTrainings(state, kind, 5_000);
+    expect(batch.state).toEqual(current);
+    expect(batch.started).toBe(started);
+    expect(estimate).toEqual({ started, cost: batch.cost });
+  });
+
+  it("allows a qualification after the annual student limit, without starting another student course", () => {
+    const teacher = { ...instructor(1, ["form-1"], []), lastFormTrainingYear: 0, formTrainingYearCount: 1 };
+    const state = school([teacher], [100]);
+    const batch = startAllQuickTeacherTrainings(state, "instructor", 5_000);
+    expect(batch.state.collaborators[0].instructorCourse?.formId).toBe("form-1");
+    expect(batch.state.collaborators[0].training).toBeUndefined();
+    expect(previewMaxQuickTeacherTraining(state, "instructor", 5_000)).toEqual({ started: 1, cost: batch.cost });
+  });
+
   it("does nothing without the upgrade", () => {
     const state = school([instructor(1, known, ["form-1"])], [100], { "training-office": 0 });
     expect(startQuickTeacherTraining(state, "instructor", 5_000)).toBe(state);

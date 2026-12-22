@@ -228,13 +228,13 @@ export function refreshTrainingDurations(state: GameState, now: number): GameSta
   };
 }
 
-export function bookTechnicianCourse(
+/** La stessa verifica serve al preventivo e alla prenotazione effettiva. */
+export function getTechnicianBooking(
   state: GameState,
-  collaboratorId: string,
+  collaborator: Collaborator,
   formId: FormId,
-  now: number,
-): GameState {
-  const collaborator = state.collaborators.find((candidate) => candidate.id === collaboratorId);
+  pendingReleaseIds = getInstructorPendingReleaseIds(state),
+) {
   const definition = getFormDefinition(formId);
   const cost = definition
     ? applyQualifyingCourseDiscount(
@@ -242,9 +242,7 @@ export function bookTechnicianCourse(
         getTechnicianCourseCost(definition.cost),
       )
     : Infinity;
-  const pendingReleaseIds = getInstructorPendingReleaseIds(state);
   if (
-    !collaborator ||
     !definition ||
     !hasOwnInstructorCourse(formId) ||
     !isSISTechnicianCourseUnlocked(state.upgrades) ||
@@ -256,7 +254,21 @@ export function bookTechnicianCourse(
     collaborator.technicianCourseReservation ||
     collaborator.technicianCourse ||
     getSpendableEuros(state) < cost
-  ) return state;
+  ) return undefined;
+  return { cost, definition };
+}
+
+export function bookTechnicianCourse(
+  state: GameState,
+  collaboratorId: string,
+  formId: FormId,
+  now: number,
+): GameState {
+  const collaborator = state.collaborators.find((candidate) => candidate.id === collaboratorId);
+  if (!collaborator) return state;
+  const booking = getTechnicianBooking(state, collaborator, formId);
+  if (!booking) return state;
+  const { cost, definition } = booking;
 
   const booked: GameState = {
     ...state,
@@ -283,13 +295,10 @@ export function processTechnicianCourseReservations(
   now: number,
 ): GameState {
   if (!state.automation.autoTeachingEnabled) return state;
-  if (!state.collaborators.some((collaborator) => collaborator.technicianCourseReservation)) {
-    return state;
-  }
-  let nextState = state;
-  const pendingReleaseIds = getInstructorPendingReleaseIds(state);
+  // Le prenotazioni per la prossima estate non hanno ancora lavoro da fare.
   const reservations = state.collaborators
-    .filter((collaborator) => collaborator.technicianCourseReservation)
+    .filter(({ technicianCourseReservation: booking }) =>
+      booking && booking.eligibleMonth <= state.school.currentMonth)
     .sort((left, right) =>
       (left.technicianCourseReservation?.bookedAt ?? 0) -
         (right.technicianCourseReservation?.bookedAt ?? 0) ||
@@ -297,6 +306,9 @@ export function processTechnicianCourseReservations(
       left.id.localeCompare(right.id)
     );
 
+  if (!reservations.length) return state;
+  let nextState = state;
+  const pendingReleaseIds = getInstructorPendingReleaseIds(state);
   for (const reservedCollaborator of reservations) {
     const collaborator = nextState.collaborators.find(
       (candidate) => candidate.id === reservedCollaborator.id,

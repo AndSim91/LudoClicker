@@ -7,7 +7,7 @@ import { getCompletedTrialsByMostRecent, getContactsById } from "./runtimeIndexe
 import type { Contact, GameState, ScheduledTrial, SpecialCollaboratorId } from "./types";
 
 export interface TrialEnrollmentGuaranteeContext {
-  contactsById: ReadonlyMap<string, Contact>;
+  contactsById: Pick<ReadonlyMap<string, Contact>, "get">;
   recentTrials: readonly ScheduledTrial[];
   legendaryPity: number;
 }

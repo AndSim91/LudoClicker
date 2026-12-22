@@ -14,7 +14,7 @@ import { completeEquipmentUse, getPlannedEquipmentWear, releaseSwords } from "./
 import { getEnrollmentChance } from "./formulas";
 import { updateLegendaryPityAfterTrial } from "./legendaryPity";
 import { nextRandom } from "./random";
-import { getCompletedTrialsByMostRecent, getContactsById } from "./runtimeIndexes";
+import { createContactLookup, getCompletedTrialsByMostRecent } from "./runtimeIndexes";
 import { addMessage } from "./stateUpdates";
 import {
   getLegendaryEnrollmentChance,
@@ -64,13 +64,13 @@ export function resolveStartedTrialBatch(
   if (requestedTrials.length === 0) return state;
 
   const trialsById = new Map(state.scheduledTrials.map((trial) => [trial.id, trial]));
-  const contactsById = new Map(getContactsById(state.contacts));
   const recentTrials = [...getCompletedTrialsByMostRecent(state.scheduledTrials)];
   const trialPositions = new Map(
     state.scheduledTrials.map((trial, index) => [trial.id, index]),
   );
   const trialUpdates = new Map<string, ScheduledTrial>();
   const contactUpdates = new Map<string, Contact>();
+  const contactsById = createContactLookup(state.contacts, contactUpdates);
   const enrollmentBonus = scaleCurrencyGain(GAME_CONFIG.enrollmentBonus, gainMultiplier * getFundsGainMultiplier(state.upgrades));
   let nextState = state;
   // Porta un amico: new members who bring a contact, added once after the batch.
@@ -163,7 +163,6 @@ export function resolveStartedTrialBatch(
     trialUpdates.set(trial.id, completedTrial);
     insertCompletedTrial(recentTrials, completedTrial, trialPositions);
     if (resolvedContact) {
-      contactsById.set(resolvedContact.id, resolvedContact);
       contactUpdates.set(resolvedContact.id, resolvedContact);
     }
 

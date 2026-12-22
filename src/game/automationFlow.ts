@@ -633,9 +633,9 @@ export function processAutomaticTeaching(
   const students = [
     ...state.contacts.filter((contact) =>
       contact.status === "enrolled" &&
-      !collaboratorContactIds.has(contact.id) &&
       !contact.training &&
-      getFormTrainingCount(contact, trainingYear) < annualTrainingLimit
+      getFormTrainingCount(contact, trainingYear) < annualTrainingLimit &&
+      !collaboratorContactIds.has(contact.id)
     ),
     ...state.collaborators.filter((collaborator) =>
       !collaborator.training &&
@@ -643,6 +643,12 @@ export function processAutomaticTeaching(
       getFormTrainingCount(collaborator, trainingYear) < annualTrainingLimit
     ),
   ];
+  // A fine anno spesso tutti hanno già utilizzato i corsi disponibili.
+  // In quel caso non serve costruire la graduatoria dei posti degli istruttori.
+  if (!students.length) {
+    rememberAutomaticTeachingNoOp(state);
+    return state;
+  }
   // Tappa del Consiglio delle Onde (12/10/2026, first school, from the first Scolastico
   // to the Consiglio): Ultra Rari go first for F1, F2 and Corso Y, as if they were favorites.
   const councilTappa = state.network.schoolCount === 0 &&

@@ -1,8 +1,8 @@
 import { getAvailableSwords, reserveSwords } from "./equipment";
 import { incrementLegendaryPity } from "./legendaryPity";
 import {
+  createContactLookup,
   getCompletedTrialsByMostRecent,
-  getContactsById,
   getScheduledTrialsByStart,
 } from "./runtimeIndexes";
 import {
@@ -33,7 +33,7 @@ export function processScheduledTrialStarts(
   // Le decisioni restano sequenziali; gli elenchi vengono ricopiati una sola volta al commit.
   const trialUpdates = new Map<string, ScheduledTrial>();
   const contactUpdates = new Map<string, Contact>();
-  let contactsById: Map<string, Contact> | undefined;
+  const contactsById = createContactLookup(state.contacts, contactUpdates);
   let recentTrials: readonly ScheduledTrial[] | undefined;
   let availableSwords = Math.floor(getAvailableSwords(state.equipment));
   let reservedSwordsCount = 0;
@@ -42,13 +42,13 @@ export function processScheduledTrialStarts(
   let secretLegendaries = state.network.secretLegendaries;
 
   const getGuaranteeContext = (): TrialEnrollmentGuaranteeContext => {
-    contactsById ??= new Map(getContactsById(state.contacts));
     recentTrials ??= getCompletedTrialsByMostRecent(state.scheduledTrials);
     return { contactsById, recentTrials, legendaryPity };
   };
 
   for (const trial of trialsToStart) {
-    if (getContactsById(state.contacts).get(trial.contactId)?.status === "enrolled") {
+    const contact = contactsById.get(trial.contactId);
+    if (contact?.status === "enrolled") {
       trialUpdates.set(trial.id, { ...trial, status: "cancelled" });
       continue;
     }
@@ -70,15 +70,12 @@ export function processScheduledTrialStarts(
       cancellationReason: "equipment",
     });
     cancelledTrialsCount += 1;
-    if (contactsById?.get(trial.contactId)?.specialProfileId) {
+    if (contact?.specialProfileId) {
       legendaryPity = incrementLegendaryPity(legendaryPity);
     }
 
-    const mutableContactsById = contactsById;
-    const contact = mutableContactsById?.get(trial.contactId);
-    if (contact && mutableContactsById) {
+    if (contact) {
       const lostContact: Contact = { ...contact, status: "lost" };
-      mutableContactsById.set(contact.id, lostContact);
       contactUpdates.set(contact.id, lostContact);
     }
 

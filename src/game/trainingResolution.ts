@@ -17,7 +17,7 @@ import { syncCourseXTitles } from "./courseXTitles";
 import { GAME_CONFIG } from "./config";
 import { completeEquipmentUse, getPlannedEquipmentWear } from "./equipment";
 import { nextRandom } from "./random";
-import { getInstructorTeachingCounts } from "./runtimeIndexes";
+import { createContactLookup, getInstructorTeachingCounts } from "./runtimeIndexes";
 import {
   getTrainingDurationMultiplier,
   getTrainingPhase,
@@ -56,7 +56,7 @@ export interface TrainingFlowDependencies {
 
 interface TrainingResolutionContext {
   state: GameState;
-  contactsById: Map<string, Contact>;
+  contactsById: ReturnType<typeof createContactLookup>;
   collaboratorsById: Map<string, Collaborator>;
   contactUpdates: Map<string, Contact>;
   collaboratorUpdates: Map<string, Collaborator>;
@@ -87,13 +87,14 @@ function createContext(
   now: number,
   dependencies: TrainingFlowDependencies,
 ): TrainingResolutionContext {
+  const contactUpdates = new Map<string, Contact>();
   return {
     state,
-    contactsById: new Map(state.contacts.map((contact) => [contact.id, contact])),
+    contactsById: createContactLookup(state.contacts, contactUpdates),
     collaboratorsById: new Map(
       state.collaborators.map((collaborator) => [collaborator.id, collaborator]),
     ),
-    contactUpdates: new Map(),
+    contactUpdates,
     collaboratorUpdates: new Map(),
     teachingCounts: new Map(
       getInstructorTeachingCounts(state.contacts, state.collaborators),
@@ -104,7 +105,6 @@ function createContext(
 }
 
 function updateContact(context: TrainingResolutionContext, contact: Contact): void {
-  context.contactsById.set(contact.id, contact);
   context.contactUpdates.set(contact.id, contact);
 }
 
@@ -136,9 +136,7 @@ function materializeCollections(context: TrainingResolutionContext): void {
 }
 
 function rebuildIndexes(context: TrainingResolutionContext): void {
-  context.contactsById = new Map(
-    context.state.contacts.map((contact) => [contact.id, contact]),
-  );
+  context.contactsById = createContactLookup(context.state.contacts, context.contactUpdates);
   context.collaboratorsById = new Map(
     context.state.collaborators.map((collaborator) => [collaborator.id, collaborator]),
   );

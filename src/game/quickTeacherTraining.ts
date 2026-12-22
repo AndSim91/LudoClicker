@@ -1,10 +1,16 @@
 import { getCollaboratorMasteryLevel } from "../content/mastery";
-import { getFormDefinition, hasFormPrerequisites, hasOwnInstructorCourse } from "../content/forms";
-import { isCourseXUnlocked, isQuickTeacherTrainingUnlocked, isSISTechnicianCourseUnlocked } from "../content/upgrades";
+import { getFormDefinition, getFormTrainingCount, hasFormPrerequisites, hasOwnInstructorCourse } from "../content/forms";
+import { getAnnualFormTrainingLimit, isCourseXUnlocked, isQuickTeacherTrainingUnlocked, isSISTechnicianCourseUnlocked } from "../content/upgrades";
+import { getFormTrainingYear } from "./calendar";
+import { getContactsById, getInstructorTeachingCounts } from "./runtimeIndexes";
+import { createTrainingStartPlan } from "./trainingStartPlan";
+import { createAutomaticInstructorSlots } from "./automaticInstructorSlots";
+import { selectInstructorCapacity } from "./selectors";
 import { getAthleteTournamentStats } from "./athleteStats";
 import { getFormBonusMultiplier } from "./reputation";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
-import { bookTechnicianCourse } from "./teacherTrainingFlow";
+import { bookTechnicianCourse, getTechnicianBooking } from "./teacherTrainingFlow";
+import { roundCurrency } from "./economy";
 import { startFormTraining } from "./trainingFlow";
 import type { Collaborator, FormId, GameState } from "./types";
 
@@ -75,7 +81,7 @@ export function startQuickTeacherTraining(
   kind: QuickTrainingKind,
   now: number,
 ): GameState {
-  return pickQuickTeacherTraining(state, kind, now).state;
+  return startNextCourse(state, kind, now, createCoursePicker(state, kind)).state;
 }
 
 export interface QuickTrainingPreview {
@@ -100,11 +106,12 @@ export function previewQuickTeacherTraining(
     equipment: { ...state.equipment, totalSwords: state.equipment.totalSwords + 1_000, availableSwords: state.equipment.availableSwords + 1_000 },
   };
   // Il clic può ripiegare su un corso meno costoso. Mostra proprio quello.
-  const actual = pickQuickTeacherTraining(ready, kind, now);
+  const pick = createCoursePicker(state, kind);
+  const actual = startNextCourse(ready, kind, now, pick);
   const affordable = Boolean(actual.formId);
-  const picked = affordable ? actual : pickQuickTeacherTraining({
+  const picked = affordable ? actual : startNextCourse({
     ...ready, debt: undefined, school: { ...state.school, euros: PREVIEW_FUNDS },
-  }, kind, now);
+  }, kind, now, pick);
   if (!picked.formId) return undefined;
   const funds = affordable ? state.school.euros : PREVIEW_FUNDS;
   const cost = Math.round((funds - picked.state.school.euros) * 100) / 100;
@@ -113,29 +120,33 @@ export function previewQuickTeacherTraining(
   return { formId: picked.formId, cost, affordable, action: kind === "technician" ? "Prenota" : learnsOnly ? "Impara" : "Abilita" };
 }
 
+// Il prossimo corso e i due pulsanti Max condividono la stessa graduatoria.
+const rankings = new WeakMap<GameState, readonly Collaborator[]>();
+
 /** Instructors who can take a course, best first: Maestria da Istruttore, then Stile. */
-export function rankTrainingInstructors(state: GameState): Collaborator[] {
+export function rankTrainingInstructors(state: GameState): readonly Collaborator[] {
+  const cached = rankings.get(state);
+  if (cached) return cached;
   const leaving = getInstructorPendingReleaseIds(state);
   const instructors = state.collaborators.filter(
     (collaborator) => collaborator.assignment === "instructor" && !leaving.has(collaborator.id),
   );
-  const contactIds = new Set(instructors.map((collaborator) => collaborator.contactId));
-  const contacts = new Map(
-    state.contacts.filter((contact) => contactIds.has(contact.id)).map((contact) => [contact.id, contact]),
-  );
+  const contacts = getContactsById(state.contacts);
+  const courseX = isCourseXUnlocked(state.upgrades);
+  const formBonus = getFormBonusMultiplier(state);
   const style = (collaborator: Collaborator) => {
     const contact = contacts.get(collaborator.contactId);
     return contact
       ? getAthleteTournamentStats(
           contact,
           collaborator.forms,
-          isCourseXUnlocked(state.upgrades),
+          courseX,
           collaborator,
-          getFormBonusMultiplier(state),
+          formBonus,
         ).style
       : 0;
   };
-  return instructors
+  const ranked = instructors
     .map((collaborator) => ({
       collaborator,
       level: getCollaboratorMasteryLevel(collaborator.mastery?.instructor),
@@ -143,6 +154,8 @@ export function rankTrainingInstructors(state: GameState): Collaborator[] {
     }))
     .sort((a, b) => b.level - a.level || b.style - a.style)
     .map((entry) => entry.collaborator);
+  rankings.set(state, ranked);
+  return ranked;
 }
 
 /** Starts the course for one collaborator; the state is unchanged if a rule refuses it. */
@@ -172,29 +185,109 @@ export function getTeacherCourseCandidates(
     !covers(collaborator, formId, kind) && canReach(collaborator, formId, kind));
 }
 
-function pickQuickTeacherTraining(
-  state: GameState,
-  kind: QuickTrainingKind,
-  now: number,
-): { state: GameState; formId?: FormId; personId?: string } {
-  const none = { state };
-  if (!state.unlocks.forms || !isQuickTeacherTrainingUnlocked(state.upgrades)) return none;
-  if (kind === "technician" && !isSISTechnicianCourseUnlocked(state.upgrades)) return none;
+// «Impara» come allievo non aumenta la copertura degli Istruttori.
+type TryCourse = (index: number, formId: FormId) => "covered" | "learn" | undefined;
+type CoursePicker = (start: TryCourse) => { personId: string; formId: FormId } | undefined;
+
+/**
+ * Durante «Max» cambiano fondi, posti e copertura. Nessun corso finisce
+ * fra due scelte, quindi Maestria, Stile e ordine dei docenti restano uguali.
+ * Ogni scelta viene comunque convalidata sullo stato corrente dal corso reale.
+ */
+function createCoursePicker(state: GameState, kind: QuickTrainingKind): CoursePicker {
+  if (!state.unlocks.forms || !isQuickTeacherTrainingUnlocked(state.upgrades) ||
+    (kind === "technician" && !isSISTechnicianCourseUnlocked(state.upgrades))) {
+    return () => undefined;
+  }
+
   const ranked = rankTrainingInstructors(state);
   const coverage = countTeacherCoverage(ranked, kind);
-  const forms = QUICK_TRAINING_FORM_ORDER
-    .filter(hasOwnInstructorCourse)
-    .map((formId) => ({ formId, count: coverage.get(formId) ?? 0 }))
-    .sort((a, b) => a.count - b.count); // stabile: a parità resta l'ordine di Andrea
-
-  for (const { formId } of forms) {
-    for (const collaborator of ranked) {
-      if (covers(collaborator, formId, kind) || !canReach(collaborator, formId, kind)) continue;
-      const next = startTeacherCourse(state, collaborator.id, formId, kind, now);
-      if (next !== state) return { state: next, formId, personId: collaborator.id };
+  const year = getFormTrainingYear(state.school.currentMonth);
+  const limit = getAnnualFormTrainingLimit(state.upgrades);
+  const positions = new Map(state.collaborators.map((person, i) => [person.id, i]));
+  const forms = QUICK_TRAINING_FORM_ORDER.filter(hasOwnInstructorCourse).map((formId, order) => {
+    const candidates: number[] = [];
+    for (const person of ranked) {
+      if (covers(person, formId, kind)) continue;
+      if (kind === "technician" && (person.technicianCourse || !person.forms.includes(formId))) continue;
+      // Chi ha esaurito i corsi annuali può ancora abilitarsi su una Forma nota.
+      if (kind === "instructor" && !person.forms.includes(formId) && getFormTrainingCount(person, year) >= limit) continue;
+      if (canReach(person, formId, kind)) candidates.push(positions.get(person.id)!);
     }
+    return { formId, order, count: coverage.get(formId) ?? 0, candidates };
+  }).filter((form) => form.candidates.length);
+
+  return (start) => {
+    forms.sort((a, b) => a.count - b.count || a.order - b.order);
+    for (const form of forms) {
+      for (const index of form.candidates) {
+        const outcome = start(index, form.formId);
+        if (!outcome) continue;
+        if (outcome === "covered") form.count++;
+        return { formId: form.formId, personId: state.collaborators[index].id };
+      }
+    }
+  };
+}
+
+function startNextCourse(state: GameState, kind: QuickTrainingKind, now: number, pick: CoursePicker) {
+  let next = state;
+  const choice = pick((index, formId) => {
+    const person = state.collaborators[index];
+    if (covers(person, formId, kind) || !canReach(person, formId, kind)) return;
+    next = startTeacherCourse(state, person.id, formId, kind, now);
+    if (next === state) return;
+    return covers(next.collaborators[index], formId, kind) ? "covered" : "learn";
+  });
+  return { state: next, ...choice };
+}
+
+const MAX_COURSES = 1_000;
+
+/** Il preventivo segue le stesse scelte del clic. Non pubblica stati intermedi
+ * e non ricalcola la durata di tutti i corsi dopo ogni singolo avvio. */
+export function previewMaxQuickTeacherTraining(state: GameState, kind: QuickTrainingKind, now: number) {
+  const pick = createCoursePicker(state, kind);
+  let balance = state.school.euros;
+  let started = 0;
+  if (kind === "technician") {
+    const booked = new Set<number>();
+    const leaving = getInstructorPendingReleaseIds(state);
+    const quote: TryCourse = (index, formId) => {
+      if (booked.has(index)) return;
+      const booking = getTechnicianBooking(state, state.collaborators[index], formId, leaving);
+      if (!booking || balance < booking.cost) return;
+      booked.add(index);
+      balance = roundCurrency(balance - booking.cost);
+      return "covered";
+    };
+    while (started < MAX_COURSES && pick(quote)) started++;
+  } else {
+    const loads = new Map(getInstructorTeachingCounts(state.contacts, state.collaborators));
+    const slots = createAutomaticInstructorSlots(
+      state.collaborators, getInstructorPendingReleaseIds(state), loads,
+      selectInstructorCapacity(state), isCourseXUnlocked(state.upgrades),
+    );
+    const plan = createTrainingStartPlan(state, now, loads, slots.pick);
+    // Abilitazione e corso da allievo possono procedere in parallelo.
+    const learning = new Set<number>();
+    const qualifying = new Set<number>();
+    const quote: TryCourse = (index, formId) => {
+      const person = state.collaborators[index];
+      const occupied = person.forms.includes(formId) ? qualifying : learning;
+      if (occupied.has(index)) return;
+      const result = plan.startFormTraining(person.id, formId);
+      if (!result) return;
+      occupied.add(index);
+      const { training } = result;
+      const teacher = training.instructorId ?? training.requestedInstructorId;
+      if (teacher) loads.set(teacher, (loads.get(teacher) ?? 0) + 1);
+      return training.trainingTrack === "athlete" ? "learn" : "covered";
+    };
+    while (started < MAX_COURSES && pick(quote)) started++;
+    balance = plan.availableEuros;
   }
-  return none;
+  return { started, cost: Math.round((state.school.euros - balance) * 100) / 100 };
 }
 
 export interface QuickTrainingBatch {
@@ -210,11 +303,11 @@ export interface QuickTrainingBatch {
  * va sulla Forma più scoperta; se la più scoperta costa troppo, ne prova una più economica.
  */
 export function startAllQuickTeacherTrainings(state: GameState, kind: QuickTrainingKind, now: number): QuickTrainingBatch {
+  const pick = createCoursePicker(state, kind);
   let current = state;
   let started = 0;
-  // ponytail: tetto di sicurezza; ogni giro avvia un corso o si ferma.
-  for (let guard = 0; guard < 1_000; guard += 1) {
-    const next = pickQuickTeacherTraining(current, kind, now).state;
+  while (started < MAX_COURSES) {
+    const next = startNextCourse(current, kind, now, pick).state;
     if (next === current) break;
     current = next;
     started += 1;

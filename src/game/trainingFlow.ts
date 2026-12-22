@@ -266,7 +266,7 @@ export function startFormTraining(
     !collaborator.instructorForms.includes(formId),
   );
   if (isSummerBreak(state.school.currentMonth) && !canQualify) return state;
-  const member = state.contacts.find((candidate) =>
+  const member = collaborator ? undefined : state.contacts.find((candidate) =>
     candidate.id === personId &&
     candidate.status === "enrolled" &&
     !state.collaborators.some((existing) => existing.contactId === candidate.id),

@@ -6,16 +6,17 @@ import type {
   PendingEmailOutcome,
   ScheduledTrial,
 } from "./types";
-import { getPersonTrainings, hasAnyTraining } from "./trainingSlots";
-import { getLineage } from "./replaceById";
+import { hasAnyTraining, TRAINING_SLOTS, type SlottedPerson } from "./trainingSlots";
+import { getLineage, indexById } from "./replaceById";
 
 type TrainingPerson = Contact | Collaborator;
 
 /** Earliest end among the running courses of a person (every slot). */
 export function getPersonNextTrainingDeadline(person: TrainingPerson): number | undefined {
   let deadline: number | undefined;
-  for (const [, training] of getPersonTrainings(person)) {
-    if (training.status === "waitingForEquipment") continue;
+  for (const slot of TRAINING_SLOTS) {
+    const training = (person as SlottedPerson)[slot];
+    if (!training || training.status === "waitingForEquipment") continue;
     if (deadline === undefined || training.completesAt < deadline) deadline = training.completesAt;
   }
   return deadline;
@@ -303,7 +304,7 @@ export function getNextTrainingDeadline<T extends TrainingPerson>(
 ): number | undefined {
   return cacheDeadline(
     trainingDeadlineCache as WeakMap<T[], number>,
-    people,
+    getPeopleInTraining(people),
     getPersonNextTrainingDeadline,
   );
 }
@@ -334,9 +335,26 @@ export function getWaitingTrainingsByPriority(
 export function getContactsById(contacts: Contact[]): ReadonlyMap<string, Contact> {
   const cached = contactsByIdCache.get(contacts);
   if (cached) return cached;
-  const index = new Map(contacts.map((contact) => [contact.id, contact]));
+  const index = new Map<string, Contact>();
+  for (const contact of contacts) index.set(contact.id, contact);
   contactsByIdCache.set(contacts, index);
   return index;
+}
+
+/** Le prove e i corsi vedono subito gli aggiornamenti del proprio gruppo.
+ * Per pochi contatti usiamo la posizione già nota. Se le letture diventano
+ * numerose, riutilizziamo l'indice dell'intera scuola senza copiarlo. */
+export function createContactLookup(contacts: Contact[], updates: ReadonlyMap<string, Contact>) {
+  let index = contactsByIdCache.get(contacts);
+  let searches = 0;
+  return {
+    get(id: string): Contact | undefined {
+      const updated = updates.get(id);
+      if (updated) return updated;
+      if (!index && ++searches > 8) index = getContactsById(contacts);
+      return index ? index.get(id) : contacts[indexById(contacts, id)];
+    },
+  };
 }
 
 const isAvailable = (contact: Contact | undefined) => contact?.status === "available";

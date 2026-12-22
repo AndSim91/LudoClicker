@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { processAutomaticTeaching } from "./automationFlow";
 import { createInitialState } from "./engine";
 import {
+  createContactLookup,
   getActiveCampaignEmails,
   getAvailableContactCount,
   getContactsAwaitingEmailCount,
@@ -27,6 +28,22 @@ import { resolveTrial } from "./trialFlow";
 import type { Contact, ScheduledTrial } from "./types";
 
 describe("runtime indexes", () => {
+  it("uses the latest changes in a batch without writing into the shared contact index", () => {
+    const template = createInitialState(1_000).contacts[0];
+    const contacts = Array.from({ length: 40 }, (_, i) => ({ ...template, id: `person-${i}` }));
+    const changes = new Map<string, Contact>();
+    const lookup = createContactLookup(contacts, changes);
+    expect(lookup.get("missing")).toBeUndefined();
+    for (const contact of contacts) {
+      expect(lookup.get(contact.id)).toBe(contact);
+      const updated: Contact = { ...contact, status: "enrolled" };
+      changes.set(contact.id, updated);
+      expect(lookup.get(contact.id)).toBe(updated);
+    }
+    expect(lookup.get(contacts[0].id)).toBe(changes.get(contacts[0].id));
+    expect(getContactsById(contacts).get(contacts[0].id)).toBe(contacts[0]);
+  });
+
   it("indexes collaborators by contact once per source array", () => {
     const collaborators = createInitialState(1_000).collaborators;
     const index = getCollaboratorsByContactId(collaborators);
