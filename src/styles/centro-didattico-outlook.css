@@ -157,7 +157,7 @@
 }
 
 /* Corsi manuali, con lo stesso sfondo delle righe dell'Ufficio. */
-:root[data-theme="light"] .instructor-available-courses {
+:root[data-theme="light"] .instructor-available-row {
   border-radius: 4px;
   color: var(--ink);
   background: var(--surface);

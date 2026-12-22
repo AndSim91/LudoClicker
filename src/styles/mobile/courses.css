@@ -8,7 +8,7 @@
 }
 .phone-courses > .iscene {
   container: iscene / inline-size;
-  height: clamp(104px, 33vw, 155px);
+  height: clamp(124px, 40vw, 174px);
   border: none;
   border-radius: 0;
 }
@@ -36,13 +36,10 @@
 .phone-courses .instructor-auto-teaching-toggle strong { font-size: 15px; font-weight: 500; }
 
 .course-planner { padding: 0 10px; }
-.course-planner .instructor-available-courses { padding-inline: 7px; }
-.course-planner .instructor-available-row { padding-block: 7px; row-gap: 5px; }
-.course-planner .course-role small { margin-top: 3px; }
-.course-planner :is(.course-max, .course-status) { min-height: 44px; }
-.course-planner :is(.course-action, .training-shortcuts button, .training-shortcuts select) {
+.course-planner .instructor-available-courses { gap: 6px; }
+.course-planner .instructor-available-row { padding: 6px 4px; gap: 5px 4px; }
+.course-planner :is(.course-max, .course-status, .course-action, .training-shortcuts button, .training-shortcuts select) {
   min-height: 44px;
-  font-size: 14px;
 }
 .course-planner .course-links { display: flex; justify-content: space-between; gap: 6px; }
 .course-planner .course-links button {

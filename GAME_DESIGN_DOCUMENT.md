@@ -2867,16 +2867,17 @@ l'emblema su **fondo rosso** (`arena-tecnica.png`), il Corso Agonisti su fondo
 azzurro con la stella. A destra la scena della **Lezione degli Istruttori**
 con sotto la scelta dei corsi.
 
-**Due righe** dopo il Consiglio, anche in Scuola → Corsi sul telefono.
-La riga Istruttori e, dal primo livello della SIS, la riga Tecnici SIS
-mostrano quante persone sono disponibili, contando ognuna una volta per
-ruolo. Si sceglie una Forma senza spendere. Il pulsante indica l'azione
+**Corsi su due colonne** dopo il Consiglio, anche in Scuola → Corsi sul telefono.
+Gli Istruttori occupano tutta la larghezza finché il primo livello della SIS
+sblocca la colonna dei Tecnici a destra. Ogni colonna mostra quante persone
+sono disponibili, contando ognuna una volta per ruolo.
+Si sceglie una Forma senza spendere. Il pulsante indica l'azione
 e il prezzo, oppure quanto manca. Per i Tecnici si vede anche da quale
 mese può partire il corso. A parità di Forma si assegna il corso a chi è
 idoneo e ha più Maestria da Istruttore, poi più Stile. I nomi e la scelta
 individuale restano nel Centro didattico.
 
-Con **Ufficio formazione** compare «Max» a destra di ciascuna riga.
+Solo con **Ufficio formazione** compare «Max» accanto al tasto del corso singolo.
 Indica il numero di corsi e la spesa totale. Un clic avvia i corsi
 Istruttori o prenota quelli SIS, distribuendoli sulle Forme meno coperte
 indipendentemente dalla selezione manuale. A zero il tasto è grigio e

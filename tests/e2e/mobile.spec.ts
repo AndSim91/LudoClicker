@@ -517,6 +517,11 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   await expect(panel).toHaveCount(0);
   await expect(planner).toBeVisible();
   await page.setViewportSize({ width: 320, height: 640 });
+  const left = await instructor.boundingBox();
+  const right = await technician.boundingBox();
+  if (!left || !right) throw new Error("Mancano le colonne dei corsi");
+  expect(left.y).toBe(right.y);
+  expect(left.x + left.width).toBeLessThan(right.x);
   const maxInstructor = instructor.getByRole("button", { name: /^Max/ });
   const maxSIS = technician.getByRole("button", { name: /^Max/ });
   await expectFit(page);
