@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { GameStateProvider } from "../../game/GameStateContext";
+import { syncCourseXTitles } from "../../game/courseXTitles";
 import { createInitialState } from "../../game/initialState";
 import { FormCoverageMap, FormPathMap } from "./FormPathMap";
 import { FormLogoStrip } from "./PersonPresentation";
@@ -8,11 +9,17 @@ import { FormLogoStrip } from "./PersonPresentation";
 afterEach(cleanup);
 
 describe("Rami della scheda Istruttori", () => {
-  it("mostra l'attestato derivato senza segnare Corso X come appreso da allievo", () => {
-    render(<FormPathMap forms={["form-1", "form-2"]} instructorForms={["form-1", "form-2", "course-x"]} />);
-    const title = screen.getByTitle("Corso X · Attestato da istruttore · Titolo da Forma 1 e Forma 2");
-    expect(title).toHaveClass("is-instructor");
-    expect(title).not.toHaveClass("is-learned");
+  it("mostra il Corso X dell'istruttore anche da allievo solo dopo lo sblocco", () => {
+    const state = createInitialState(1_000);
+    const person = syncCourseXTitles({ forms: ["form-1", "form-2"], instructorForms: ["form-1", "form-2"] });
+    const map = <FormPathMap {...person} />;
+    const view = render(<GameStateProvider state={state}>{map}</GameStateProvider>);
+    expect(screen.getByLabelText("Forme conosciute: Forma 1, Forma 2")).toBeInTheDocument();
+    expect(screen.queryByTitle(/Corso X/)).toBeNull();
+    const upgraded = { ...state, upgrades: { ...state.upgrades, "project-x": 1 } };
+    view.rerender(<GameStateProvider state={upgraded}>{map}</GameStateProvider>);
+    expect(screen.getByTitle("Corso X · Attestato da istruttore")).toHaveClass("is-instructor", "is-learned");
+    expect(screen.getByLabelText("Forme conosciute: Forma 1, Corso X, Forma 2")).toBeInTheDocument();
   });
 
   it("mostra lo sblocco del Corso X anche se le Forme della persona non cambiano", () => {

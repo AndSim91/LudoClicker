@@ -1,4 +1,4 @@
-import type { FormId } from "./types";
+import type { FormId, FormTraining } from "./types";
 
 /**
  * Corso X titles are never earned with their own course (decision of 13/10):
@@ -7,9 +7,11 @@ import type { FormId } from "./types";
  * e-Learning if either Forma 1 or Forma 2 is.
  */
 interface TitleHolder {
+  forms: FormId[];
   instructorForms: FormId[];
   technicianForms?: FormId[];
   eLearningInstructorForms?: FormId[];
+  training?: FormTraining;
 }
 
 export const COURSE_X_TITLE_REQUIREMENTS: readonly FormId[] = ["form-1", "form-2"];
@@ -27,6 +29,13 @@ export function hasBothCourseXTitles(forms: readonly FormId[] | undefined): bool
 /** Returns the same object when nothing changes, so callers can keep identity checks. */
 export function syncCourseXTitles<T extends TitleHolder>(holder: T): T {
   const instructor = hasBothCourseXTitles(holder.instructorForms);
+  // Il titolo vale anche da allievo. Mantieni l'ultima Forma raggiunta e i corsi già frequentati.
+  let forms = holder.forms;
+  if (instructor && !forms.includes("course-x")) {
+    forms = [...forms];
+    forms.splice(forms.indexOf("form-1") + 1, 0, "course-x");
+  }
+  const training = instructor && holder.training?.formId === "course-x" ? undefined : holder.training;
   const instructorForms = setCourseX(holder.instructorForms, instructor)!;
   const technicianForms = setCourseX(holder.technicianForms, hasBothCourseXTitles(holder.technicianForms));
   const eLearningInstructorForms = setCourseX(
@@ -34,9 +43,11 @@ export function syncCourseXTitles<T extends TitleHolder>(holder: T): T {
     instructor && COURSE_X_TITLE_REQUIREMENTS.some((formId) => holder.eLearningInstructorForms?.includes(formId)),
   );
   if (
+    forms === holder.forms &&
+    training === holder.training &&
     instructorForms === holder.instructorForms &&
     technicianForms === holder.technicianForms &&
     eLearningInstructorForms === holder.eLearningInstructorForms
   ) return holder;
-  return { ...holder, instructorForms, technicianForms, eLearningInstructorForms };
+  return { ...holder, forms, training, instructorForms, technicianForms, eLearningInstructorForms };
 }

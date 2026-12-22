@@ -90,9 +90,14 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
     return { ...standardLegendary, rarity: "legendary" as const };
   });
 
-  // Corso X titles follow Forma 1 + Forma 2 (decision of 13/10), old saves included.
+  let released = 0;
+  // Il titolo di Corso X vale anche da allievo nei salvataggi già alla versione corrente.
   const collaborators = state.collaborators?.map((saved) => {
     const collaborator = normalizeCourseXTraining(syncCourseXTitles(saved));
+    if (saved.training?.formId === "course-x" && !collaborator.training &&
+        saved.training.status !== "waitingForEquipment") {
+      released += saved.training.equipmentUsed ?? 0;
+    }
     const canonicalContact = collaborator.specialProfileId
       ? canonicalContactByProfile.get(collaborator.specialProfileId)
       : undefined;
@@ -130,7 +135,6 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
   const activeTrialProfiles = new Set<string>();
   const specialTrials = new Set(state.scheduledTrials?.flatMap((trial) =>
     trial.status === "scheduled" && trial.secretLegendaryId ? [trial.contactId] : []));
-  let released = 0;
   const scheduledTrials = state.scheduledTrials?.filter((trial) => {
     if (trial.status !== "scheduled") return true;
     const profileId = legendaryProfileByContactId.get(trial.contactId);

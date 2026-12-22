@@ -141,7 +141,7 @@ describe("Legendary save invariants", () => {
 });
 
 describe("derived Corso X titles", () => {
-  it("keeps a Tecnico of Forma 1 and 2 who never learned Corso X as a Form", () => {
+  it("riconosce al Tecnico di Forma 1 e 2 anche il Corso X da allievo", () => {
     const initial = createInitialState(1_000, "", false);
     const technician = syncCourseXTitles<Collaborator>({
       id: "tech",
@@ -158,6 +158,7 @@ describe("derived Corso X titles", () => {
       rarity: "ultra-rare",
     });
     expect(technician.technicianForms).toContain("course-x");
+    expect(technician.forms).toEqual(["form-1", "course-x", "form-2"]);
     expect(isValidGameState({ ...initial, collaborators: [technician] })).toBe(true);
   });
 });

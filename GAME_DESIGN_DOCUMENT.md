@@ -2023,9 +2023,12 @@ operativo. Il percorso è disponibile per ogni formazione che assegna un badge,
 incluso Corso Y, ma esclude il Corso Agonisti e il Corso X. Il Corso Tecnico
 richiede il primo livello di **Tu conosci la SIS?**.
 
-**Corso X.** Si frequenta soltanto come allievi, anche quando si ricopre
-l'incarico di Istruttore. L'abilitazione a insegnarlo si ottiene automaticamente
-quando si possiedono entrambi gli attestati di Istruttore di Forma 1 e Forma 2.
+**Corso X.** Chi ottiene gli attestati di Istruttore di Forma 1 e Forma 2
+diventa automaticamente Istruttore di Corso X e lo acquisisce anche da allievo,
+senza un altro corso, costi, esami o posti annuali aggiuntivi. Il riconoscimento
+vale anche per gli attestati già presenti nei salvataggi, indipendentemente
+dall'incarico attuale. Chi lo ha già frequentato conserva un unico Corso X.
+Prima dello sblocco del Percorso Segreto il corso resta nascosto e senza bonus.
 Anche nella formazione interna il Tecnico abilita a una Forma per volta,
 con il costo e la durata di quella Forma. Chi è Tecnico di entrambe diventa
 anche Tecnico di Corso X (`src/game/courseXTitles.ts`). Corso X resta

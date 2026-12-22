@@ -15,7 +15,7 @@ import {
 import { getContactBaseStats } from "./athleteStats";
 import { syncCourseXTitles } from "./courseXTitles";
 import { GAME_CONFIG } from "./config";
-import { completeEquipmentUse, getPlannedEquipmentWear } from "./equipment";
+import { completeEquipmentUse, getPlannedEquipmentWear, releaseSwords } from "./equipment";
 import { nextRandom } from "./random";
 import { createContactLookup, getInstructorTeachingCounts } from "./runtimeIndexes";
 import {
@@ -328,6 +328,17 @@ function resolveInstructorOrTechnicianPhase(
       }, slot, undefined));
   updateCollaborator(context, updated);
   transitionTeachingLoad(context, training, undefined);
+  // La qualifica può arrivare mentre la stessa persona sta recuperando X da allievo.
+  const recovery = collaborator.training;
+  if (recovery?.formId === "course-x" && !updated.training) {
+    transitionTeachingLoad(context, recovery, undefined);
+    if (recovery.status !== "waitingForEquipment" && recovery.equipmentUsed) {
+      context.state = {
+        ...context.state,
+        equipment: releaseSwords(context.state.equipment, recovery.equipmentUsed),
+      };
+    }
+  }
   context.state = context.dependencies.addMessage(
     context.state,
     context.now,

@@ -23,6 +23,11 @@ const TAIL: FormId[] = ["form-6", "form-7"];
 
 const formName = (formId: FormId) => getFormDefinition(formId)?.longName ?? formId;
 
+function useVisibleTrunk(planning = false) {
+  const courseX = useGameSelector(state => isCourseXUnlocked(state.upgrades), undefined, Object.is, () => true);
+  return getVisibleForms(TRUNK, courseX && !planning);
+}
+
 /**
  * Corso X is a step for students, a derived title in coverage and never
  * a selectable qualification in the annual plan.
@@ -34,9 +39,9 @@ function FormPathSkeleton({
   node,
   isActive,
   instructorCard,
-  planning = false,
+  trunk,
 }: {
-  planning?: boolean;
+  trunk: FormId[];
   className?: string;
   ariaLabel: string;
   title?: string;
@@ -44,8 +49,6 @@ function FormPathSkeleton({
   isActive: (formId: FormId) => boolean;
   instructorCard?: { above: ReactNode; below: ReactNode };
 }) {
-  const courseX = useGameSelector(state => isCourseXUnlocked(state.upgrades), undefined, Object.is, () => true);
-  const trunk = getVisibleForms(TRUNK, courseX && !planning);
   return (
     <div className={`form-path-map${className ? ` ${className}` : ""}`} aria-label={ariaLabel} title={title}>
       {instructorCard ? (
@@ -94,12 +97,12 @@ export const FormPathMap = memo(function FormPathMap({
   /** T5 (10/10): Istruttore abilitato con l'e-Learning, simbolo del Wi-Fi sul logo. */
   eLearningForms?: readonly FormId[];
 }) {
+  const trunk = useVisibleTrunk();
   const learned = new Set(forms);
   const node = (formId: FormId) => {
     const technician = technicianForms.includes(formId);
     const instructor = instructorForms.includes(formId);
-    const derived = formId === "course-x" && instructor && !learned.has(formId);
-    const showTitle = learned.has(formId) || derived;
+    const showTitle = learned.has(formId);
     const eLearning = instructor && !technician && eLearningForms.includes(formId);
     return (
       <span
@@ -110,7 +113,7 @@ export const FormPathMap = memo(function FormPathMap({
           ? " · Qualifica da Tecnico"
           : eLearning
             ? " · Attestato da istruttore (e-Learning) · in attesa di un Tecnico"
-            : instructor ? " · Attestato da istruttore" : ""}${derived ? " · Titolo da Forma 1 e Forma 2" : ""}`}
+            : instructor ? " · Attestato da istruttore" : ""}`}
       >
         <img src={getFormLogo(formId).assetPath} alt="" />
       </span>
@@ -119,11 +122,12 @@ export const FormPathMap = memo(function FormPathMap({
   const learnedNames = FORM_BRANCHES.flatMap((branch) => BRANCH_FORM_IDS[branch])
     .concat(TAIL)
     .filter((formId) => learned.has(formId));
-  const trunkLearned = TRUNK.filter((formId) => learned.has(formId));
+  const trunkLearned = trunk.filter((formId) => learned.has(formId));
   const names = [...trunkLearned, ...learnedNames].map(formName);
 
   return (
     <FormPathSkeleton
+      trunk={trunk}
       ariaLabel={names.length > 0 ? `Forme conosciute: ${names.join(", ")}` : "Forme conosciute: nessuna"}
       title={names.length > 0 ? `Forme conosciute: ${names.join(", ")}` : undefined}
       node={node}
@@ -177,6 +181,7 @@ export function FormCoverageMap({
   trunkAbove?: ReactNode;
   trunkBelow?: ReactNode;
 }) {
+  const trunk = useVisibleTrunk(!!onSelect);
   const instructorCard = trunkAbove || trunkBelow ? { above: trunkAbove, below: trunkBelow } : undefined;
   const at = (formId: FormId) => counts.get(formId);
   const covered = (formId: FormId) => (at(formId)?.instructors ?? 0) > 0;
@@ -230,12 +235,12 @@ export function FormCoverageMap({
     );
   };
   const coveredNames = FORM_DEFINITIONS.map(({ id }) => id)
-    .filter((id) => covered(id) && (!onSelect || id !== "course-x")).map(formName);
+    .filter((id) => covered(id) && (id !== "course-x" || trunk.includes(id))).map(formName);
 
   return (
     <FormPathSkeleton
       className="is-coverage"
-      planning={!!onSelect}
+      trunk={trunk}
       ariaLabel={coveredNames.length > 0 ? `Forme insegnabili: ${coveredNames.join(", ")}` : "Forme insegnabili: nessuna"}
       node={node}
       isActive={instructorCard ? covered : (formId) => counts.has(formId)}

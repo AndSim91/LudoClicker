@@ -1,6 +1,7 @@
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import { getCollaboratorAssignmentLabel } from "../content/collaboratorRoles";
 import { getRetainedLegendaryProgress } from "./contacts";
+import { syncCourseXTitles } from "./courseXTitles";
 import { makeGameId } from "./ids";
 import { getEnrolledLegendaryContacts } from "./runtimeIndexes";
 import { addMessage } from "./stateUpdates";
@@ -48,7 +49,7 @@ export function recruitCollaborator(
   };
   const nextState: GameState = unlockSocialIfEligible({
     ...state,
-    collaborators: [...state.collaborators, collaborator],
+    collaborators: [...state.collaborators, retained ? syncCourseXTitles(collaborator) : collaborator],
     unlocks: { ...state.unlocks, collaborators: true },
     statistics: {
       ...state.statistics,

@@ -678,7 +678,7 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     const finished = resolveFormTraining({ ...summer, randomSeed: 1 }, candidate.id,
       course!.completesAt, { addMessage, recruitCollaborator });
     expect(finished.collaborators[0].technicianForms).toEqual(["form-1", "form-2", "course-x"]);
-    expect(finished.collaborators[0].forms).toEqual(["form-1", "form-2"]);
+    expect(finished.collaborators[0].forms).toEqual(["form-1", "course-x", "form-2"]);
   });
 
   it("abilita separatamente a Forma 1 e Forma 2 e solo allora assegna il titolo di Corso X", () => {
@@ -707,14 +707,43 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     });
     const afterFirst = finish(first);
     expect(afterFirst.collaborators[1].instructorForms).toEqual(["form-1"]);
+    expect(afterFirst.collaborators[1].forms).toEqual(["form-1", "form-2"]);
 
     const second = processAutomaticInstructorQualifications(afterFirst, 100_000);
     expect(second.collaborators[1].instructorCourse?.formId).toBe("form-2");
     const qualified = finish(second);
     expect(qualified.collaborators[1].instructorForms).toEqual(["form-1", "form-2", "course-x"]);
+    expect(qualified.collaborators[1].forms).toEqual(known);
+    expect(qualified.collaborators[1].formTrainingYearCount).toBeUndefined();
+    expect(qualified.collaborators[1].training).toBeUndefined();
+    expect(qualified.equipment).toEqual(ready.equipment);
     expect(qualified.school.euros).toBe(ready.school.euros -
       getInternalInstructorQualificationCost(50) - getInternalInstructorQualificationCost(250));
     expect(processAutomaticInstructorQualifications(qualified, 200_000)).toBe(qualified);
     expect(bookTechnicianCourse(qualified, trainee.id, "course-x", 200_000)).toBe(qualified);
   });
+
+  it.each(["running", "waitingForEquipment"] as const)(
+    "libera il recupero X in parallelo (%s) quando arriva il secondo attestato",
+    (status) => {
+      const state = createInitialState(1_000, "", false);
+      const person = instructor(state, "trainee", 1_000, ["form-1", "form-2"], ["form-2"]);
+      state.equipment = { ...state.equipment, totalSwords: 2, availableSwords: 0, damagedSwords: 0 };
+      state.collaborators = [{
+        ...person,
+        training: {
+          formId: "course-x", trainingTrack: "athlete", status, equipmentUsed: 1,
+          startedAt: 1_000, completesAt: 9_000,
+        },
+        instructorCourse: {
+          formId: "form-1", trainingTrack: "instructor", examWaived: true,
+          startedAt: 1_000, completesAt: 2_000,
+        },
+      }];
+      const result = resolveFormTraining(state, person.id, 2_000, { addMessage, recruitCollaborator });
+      expect(result.collaborators[0].forms).toEqual(["form-1", "course-x", "form-2"]);
+      expect(result.collaborators[0].training).toBeUndefined();
+      expect(result.equipment.availableSwords).toBe(status === "running" ? 1 : 0);
+    },
+  );
 });
