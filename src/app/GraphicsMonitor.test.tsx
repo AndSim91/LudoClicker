@@ -60,7 +60,7 @@ it("ignora cali isolati e ripristina un livello alla volta solo con fluidità st
   expect(ambientMotionStopped()).toBe(true);
   expect(motionReduced()).toBe(false);
   clock.seconds(9, 60);
-  clock.seconds(1, 44);
+  clock.seconds(1, 29);
   clock.seconds(9, 45);
   expect(root.dataset.effects).toBe("minimal");
   clock.seconds(1, 45);
@@ -74,21 +74,17 @@ it("ignora cali isolati e ripristina un livello alla volta solo con fluidità st
   expect(container.textContent).toBe("60 FPS · Completa");
 });
 
-it("allunga le attese dopo ricadute consecutive e le azzera dopo una prova riuscita", () => {
+it("riprova sempre dopo 10 secondi stabili anche con ricadute consecutive", () => {
   const clock = frameClock();
   render(<GraphicsMonitor adaptive showFps={false} />);
   clock.frame(0);
-  for (const wait of [10, 30, 60, 120, 120]) {
+  for (const fps of [55, 55, 44, 30, 60]) {
     clock.seconds(3, 25);
-    clock.seconds(wait - 1, 55);
+    clock.seconds(9, fps);
     expect(root.dataset.effects).toBe("balanced");
-    clock.seconds(1, 55);
+    clock.seconds(1, fps);
     expect(root.dataset.effects).toBeUndefined();
   }
-  clock.seconds(10, 60);
-  clock.seconds(3, 25);
-  clock.seconds(10, 55);
-  expect(root.dataset.effects).toBeUndefined();
 });
 
 it("riconosce gli scatti ripetuti anche con media alta, ignorando un singolo blocco", () => {
@@ -116,7 +112,7 @@ it("sotto i 18 FPS interviene di due livelli e recupera anche su uno schermo a 3
   expect(root.dataset.effects).toBe("light");
   clock.seconds(2, 12);
   expect(root.dataset.effects).toBe("minimal");
-  clock.seconds(29, 30);
+  clock.seconds(9, 30);
   expect(root.dataset.effects).toBe("minimal");
   clock.seconds(1, 30);
   expect(root.dataset.effects).toBe("essential");
