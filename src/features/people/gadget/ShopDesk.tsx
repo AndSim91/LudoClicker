@@ -155,7 +155,7 @@ export function ShopDesk({ setup }: { setup: ShopSetup }) {
                   <rect
                     x="-24"
                     y="8"
-                    width={0.46 * (i ? setup.thirdProgress : setup.secondProgress)}
+                    data-tray-progress={i}
                     height="3"
                     fill="#61dac5"
                     rx="1"

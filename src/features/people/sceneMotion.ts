@@ -17,11 +17,12 @@ export function playScene(
   progress: { time: number },
   draw: (seconds: number) => void,
   still: number,
+  minFrameMs = 32,
 ) {
   let frame = 0,
     previous = 0;
   const tick = (now: number) => {
-    if (now - previous >= 32) {
+    if (now - previous >= minFrameMs) {
       if (previous) progress.time += Math.min(0.1, (now - previous) / 1000);
       draw(progress.time);
       previous = now;

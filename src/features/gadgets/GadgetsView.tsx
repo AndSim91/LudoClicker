@@ -10,7 +10,7 @@ import { GadgetCatalog } from "./GadgetCatalog";
 import { GadgetRhythmGame } from "./GadgetRhythmGame";
 import { GadgetWorkshop } from "./GadgetWorkshop";
 import { workshopModel, type EditQueue, type WorkAction } from "./workshopModel";
-import { GadgetQueue, GadgetStats } from "./GadgetOverview";
+import { GadgetStats } from "./GadgetOverview";
 
 export function GadgetsView({
   state: stateOverride,
@@ -91,14 +91,18 @@ export function GadgetsView({
           <p>Progetta i prodotti della scuola e affidane la vendita ai Collaboratori.</p>
         </div>
         <GadgetStats model={model} onOpenStaff={onOpenStaff} />
-        <div className="gadget-month">Ricavi del mese<strong>{formatWholeCurrency(model.total)}</strong></div>
+        <div className="gadget-month" title={model.income.months
+          ? `Media degli incassi effettivi · ${model.income.months === 1 ? "ultimo mese concluso" : `ultimi ${model.income.months} mesi conclusi`}`
+          : "Stima basata sul catalogo attuale, in attesa del primo mese di vendite concluso"}>
+          {model.income.months ? "Ricavi medi al mese" : "Ricavi stimati al mese"}
+          <strong>{formatWholeCurrency(model.income.value)}</strong>
+          <small>Questo mese · {formatWholeCurrency(model.total)}</small>
+        </div>
       </header>
       <div className="gadget-shop">
         <GadgetWorkshop state={state} model={model} outlook={outlook} choosing={choosing}
           onChoose={() => setChoosing(!choosing)} onWork={startWork} onOpenStaff={onOpenStaff}
-          onStart={onStartMinigame} onSkip={onSkipMinigame} />
-        <GadgetQueue model={model} funds={state.school.euros} onEdit={onEditQueue}
-          choosing={choosing} onChoose={() => setChoosing(!choosing)} />
+          onEditQueue={onEditQueue} onStart={onStartMinigame} onSkip={onSkipMinigame} />
         <GadgetCatalog state={state} model={model} outlook={outlook} choosing={choosing}
           playing={!!practice || !!minigame && minigame.status !== "ready"}
           onStart={onStartMinigame} onSkip={onSkipMinigame}

@@ -2,6 +2,7 @@ import type { ShopSetup } from "./shopModel";
 import { shopOrder } from "./shopModel";
 import { bindProduct } from "./productMotion";
 import { bindRoom } from "./roomMotion";
+import { bindShopTeam } from "./teamMotion";
 import { set } from "./shopSvg";
 
 export const SALE_CYCLE = 7.6;
@@ -23,12 +24,13 @@ function shopFrame(t: number, setup: ShopSetup) {
 export function bindShop(root: SVGSVGElement, setup: ShopSetup) {
   const parts = new Map(Array.from(root.querySelectorAll<SVGElement>("[id]"), (node) => [node.id, node]));
   const el = (id: string) => parts.get("bg-" + id);
+  const team = bindShopTeam(root);
   const room = bindRoom(root, el, setup);
   const product = setup.task === "empty" ? null : bindProduct(root, el, setup);
   const pairItem = el("pair")?.querySelector("use");
   let last = -1;
   let order: ReturnType<typeof shopOrder>;
-  return (t: number) => {
+  return (t: number, ambient = t) => {
     const turn = Math.floor(t / SALE_CYCLE);
     if (last !== turn) {
       last = turn;
@@ -43,7 +45,8 @@ export function bindShop(root: SVGSVGElement, setup: ShopSetup) {
       else pairItem?.removeAttribute("href");
     }
     const u = shopFrame(t, setup);
-    room(t, u, product ? order.product : undefined);
+    team(ambient);
+    room(ambient, u, product ? order.product : undefined);
     product?.(t, u, turn, order.product, order.pair);
   };
 }

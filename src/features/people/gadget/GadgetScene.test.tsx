@@ -29,6 +29,42 @@ afterEach(() => {
 });
 
 describe("Bottega delle Onde", () => {
+  it("uses a single clock and keeps the foreground and assistant joints independent as staff increases", () => {
+    const request = vi.fn(() => 32);
+    vi.stubGlobal("requestAnimationFrame", request);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const state = createInitialState(1000);
+    state.upgrades = { ...state.upgrades, multitasking: 1 };
+    state.gadgets.activeWorks = [
+      { productId: "mug", kind: "development", rarity: "common", completedWorkMs: 100 },
+      { productId: "tshirt", kind: "development", rarity: "common", completedWorkMs: 100 },
+    ];
+    const shop = (count: number) => shopSetup(state, false, undefined, count);
+    const renderShop = (count: number) => <SectorScene role="gadget" idle={false} shop={shop(count)} />;
+    const { container, rerender } = render(renderShop(1));
+    const root = container.querySelector<SVGSVGElement>(".gadget-scene")!;
+    expect(root.querySelectorAll("[data-assistant]")).toHaveLength(0);
+    rerender(renderShop(2));
+    expect(root.querySelectorAll("[data-assistant]")).toHaveLength(1);
+    rerender(renderShop(4));
+    expect(root.querySelectorAll("[data-assistant]")).toHaveLength(3);
+    request.mockClear();
+    state.gadgets.activeWorks[1].completedWorkMs = getGadgetWorkRequirement("tshirt", "development") / 2;
+    rerender(renderShop(1000));
+    expect(root.querySelector('[data-tray-progress="0"]')).toHaveAttribute("width", "23");
+    expect(request).not.toHaveBeenCalled();
+    const draw = bindShop(root, shop(4));
+    const heads = Array.from(root.querySelectorAll('[data-joint="head"]'));
+    expect(heads).toHaveLength(4);
+    draw(1);
+    const before = heads.map(head => head.getAttribute("transform"));
+    draw(1.6);
+    heads.forEach((head, index) => expect(head.getAttribute("transform")).not.toBe(before[index]));
+    expect(root.querySelector('[transform*="NaN"]')).toBeNull();
+    rerender(view(state, true));
+    expect(root.querySelectorAll(".athlete-at-desk")).toHaveLength(0);
+  });
+
   it("lega i dieci acquisti separatamente anche quando manca la gestione degli ordini", () => {
     document.documentElement.classList.add("reduce-motion");
     const parts = {

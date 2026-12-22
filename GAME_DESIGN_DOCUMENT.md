@@ -4723,11 +4723,15 @@ livello, fino a tre. Dal salvataggio v101 il lavoro già in corso occupa
 il primo banco. Ogni banco porta avanti un progetto o una revisione di un
 prodotto diverso, **alla velocità piena** del laboratorio: la produttività non
 si divide. La bottega animata di Collaboratori in modalità Onde affianca il
-collaudo pronto e il traguardo delle prossime 100 vendite. La fascia dei banchi
+collaudo pronto e il traguardo delle prossime 100 vendite. Con il secondo,
+terzo e quarto addetto si animano anche gli ordini, la preparazione dei
+pacchi e il ritiro. Oltre i quattro il contatore mostra la squadra completa
+e la scena mantiene le stesse postazioni. La fascia dei banchi
 indica avanzamento, tempo residuo alla velocità corrente e posti liberi.
 «Scegli lavoro» evidenzia le schede disponibili. Con tutti i banchi occupati
 si possono **accodare** progetti e revisioni, un lavoro per prodotto. Si può
-portare un lavoro in cima o toglierlo finché è in attesa. Il primo lavoro
+toccare il conteggio «in coda» accanto ai banchi per dare priorità a un lavoro
+o toglierlo finché è in attesa. Il primo lavoro
 parte sul primo banco libero quando ci sono fondi e produttività sufficienti.
 Se manca uno dei due, la coda aspetta e indica il motivo. Se nel frattempo
 torna gratis una rarità che cambia la revisione scelta, l'ordine decade.
@@ -4851,11 +4855,17 @@ dei prodotti su due colonne, una quando lo spazio è ridotto. Ogni scheda mostra
 foto, ricavi del mese, qualità e vendite per variante, ritorni gratuiti in
 arrivo, costo e durata del lavoro. I comandi sono disponibili sulla scheda.
 Su telefono si tocca la riga del prodotto per aprire i dettagli senza spendere.
-L’ordine per ricavi resta fermo fino a «Riordina». La pagina Scuola
-mostra invece, nel dettaglio delle entrate mensili e solo dopo lo sblocco del
-settore, una stima Gadget ottenuta proiettando per un mese le regole reali di
-vendita sul catalogo, sul pubblico, sui Collaboratori e sui potenziamenti
-correnti.
+L’ordine per ricavi resta fermo fino a «Riordina».
+
+Gadget, il settore in Scuola e il dettaglio delle entrate usano la stessa
+**media dei ricavi**. Al termine di ogni mese si registrano gli incassi di
+vendita accreditati ai Fondi, compresi gli eventi e i bonus attivi alla vendita.
+La media include gli ultimi tre mesi conclusi disponibili, anche quelli a
+zero, a partire dalla messa in vendita. Le spese per progetti e revisioni
+restano uscite separate. Senza mesi attendibili, ad esempio dopo aver caricato
+un vecchio salvataggio con incassi già registrati prima dei bonus, compare una
+stima sul catalogo attuale. Le vendite sono già accreditate durante il mese.
+Il riepilogo non genera un altro pagamento.
 
 Nella lista Collaboratori aggregata, la box del settore usa la **Classifica
 ricavi Gadget** del mese in corso. Le dieci famiglie sono ordinate per ricavi,

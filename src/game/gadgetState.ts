@@ -129,11 +129,13 @@ export function isValidGadgetState(value: unknown): value is GadgetState {
     const total = state.monthlyRevenue.totals[productId];
     if (!isFiniteNonNegative(total)) return false;
   }
-  const { units, recentUnits } = state.monthlyRevenue;
+  const { units, recentUnits, recentIncome } = state.monthlyRevenue;
   const validCount = (value: number) => Number.isSafeInteger(value) && value >= 0;
   if (units !== undefined && !validCount(units)) return false;
   if (recentUnits !== undefined && (!Array.isArray(recentUnits) ||
       recentUnits.length > GADGET_SALES_MONTHS || !recentUnits.every(validCount))) return false;
+  if (recentIncome !== undefined && (!Array.isArray(recentIncome) ||
+      recentIncome.length > GADGET_SALES_MONTHS || !recentIncome.every(isFiniteNonNegative))) return false;
   if (state.eventStall !== undefined && (
     !Number.isSafeInteger(state.eventStall?.month) ||
     !isFiniteNonNegative(state.eventStall?.attempts)

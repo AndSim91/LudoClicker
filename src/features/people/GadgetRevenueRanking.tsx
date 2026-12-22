@@ -14,10 +14,12 @@ function formatShare(value: number): string {
 }
 
 export function GadgetRevenueRanking({
+  income,
   monthlyRevenue,
   currentMonth,
   mastery,
 }: {
+  income?: { value: number; months: number };
   monthlyRevenue: GadgetMonthlyRevenueState;
   currentMonth: number;
   mastery: ReactNode;
@@ -45,7 +47,7 @@ export function GadgetRevenueRanking({
       <div className="gadget-ranking-heading">
         <span>
           <strong>Classifica ricavi</strong>
-          <small>Mese in corso</small>
+          <small>Mese in corso{income && ` · ${income.months ? "Media" : "Stima"} ${formatRevenue(income.value)}/mese`}</small>
         </span>
         {mastery}
       </div>

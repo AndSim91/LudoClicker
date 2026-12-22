@@ -8,7 +8,8 @@ import {
 } from "../../../game/gadgetEconomy";
 import type { GadgetProductId, GameState } from "../../../game/types";
 
-export function shopSetup(state: GameState, idle: boolean, leader?: GadgetProductId) {
+export function shopSetup(state: GameState, idle: boolean, leader?: GadgetProductId, staff?: number) {
+  const count = staff ?? state.collaborators.reduce((n, person) => n + Number(person.assignment === "gadget"), 0);
   const { activeWorks, minigame } = state.gadgets;
   const work = activeWorks.at(0),
     second = activeWorks.at(1),
@@ -20,6 +21,7 @@ export function shopSetup(state: GameState, idle: boolean, leader?: GadgetProduc
   const task = idle ? "empty" : (work?.kind ?? (minigame ? "test" : catalog.length ? "sale" : "sketch"));
   return {
     task,
+    assistants: idle ? 0 : Math.max(0, Math.min(3, count - 1)),
     product: work?.productId ?? minigame?.productId,
     speed: work?.kind === "revision" ? getGadgetRevisionSpeed(u) : getGadgetDevelopmentSpeed(u),
     catalog,

@@ -1,3 +1,4 @@
+import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
@@ -246,7 +247,7 @@ function StandardSectorCard({
         <OndeSectorBody
           state={state}
           role={role}
-          idle={assigned.length === 0}
+          staff={assigned.length}
           activity={activity}
           socialActivities={socialActivities}
           now={now}
@@ -264,6 +265,7 @@ function StandardSectorCard({
 
       {role === "gadget" ? (
         <GadgetRevenueRanking
+          income={getGadgetIncomeSummary(state)}
           monthlyRevenue={state.gadgets.monthlyRevenue}
           currentMonth={state.school.currentMonth}
           mastery={<SectorMasteryIndicator collaborators={assigned} role={role} />}

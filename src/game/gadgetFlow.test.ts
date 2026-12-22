@@ -194,7 +194,7 @@ describe("Gadget flow", () => {
     // No level, no stall.
     expect(sellGadgetsAtEvent(selling, 1_000, 2_000)).toBe(selling);
 
-    const stall = { ...selling, upgrades: { ...selling.upgrades, "gadget-event-stall": 5 } };
+    const stall = { ...selling, upgrades: { ...selling.upgrades, "gadget-event-stall": 5, "time-is-money": 4 } };
     const capacity = getGadgetMonthlyAttemptCapacity(stall);
     const sold = sellGadgetsAtEvent(stall, 1_000_000, 2_000);
     const units = commonRarity(sold, "wristband").unitsSold;
@@ -202,6 +202,8 @@ describe("Gadget flow", () => {
     expect(units).toBe(Math.floor(capacity * 0.5));
     expect(commonRarity(sold, "wristband").extraUnitsSold).toBe(units);
     expect(sold.school.euros).toBeGreaterThan(stall.school.euros);
+    expect(sold.gadgets.monthlyRevenue.totals.wristband).toBeCloseTo(sold.school.euros - stall.school.euros);
+    expect(sold.gadgets.monthlyRevenue.totals.wristband).toBeCloseTo(commonRarity(sold, "wristband").totalProfit * 1.2);
     expect(sellGadgetsAtEvent(sold, 1_000, 3_000)).toBe(sold);
 
     // Small events add up through the fractional buffer instead of rounding to zero.

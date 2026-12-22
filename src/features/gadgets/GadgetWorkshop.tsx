@@ -10,8 +10,9 @@ import type { GameState, GadgetProductId } from "../../game/types";
 import { formatWholeCurrency } from "../../shared/formatters";
 import { SectorScene } from "../people/SectorScene";
 import { shopSetup } from "../people/gadget/shopModel";
+import { GadgetQueue } from "./GadgetOverview";
 import { StaffNotice, WorkButton } from "./GadgetDetail";
-import { salesLeft, workTime, type Workshop, type WorkAction } from "./workshopModel";
+import { salesLeft, workTime, type EditQueue, type Workshop, type WorkAction } from "./workshopModel";
 
 function Milestone({ model }: { model: Workshop }) {
   const { rows, leader } = model;
@@ -90,13 +91,14 @@ export function GadgetTestButtons({ id, onStart, onSkip, inCard }: {
   );
 }
 
-export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWork, onStart, onSkip, onOpenStaff }: {
+export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWork, onStart, onSkip, onOpenStaff, onEditQueue }: {
   state: GameState;
   model: Workshop;
   outlook: boolean;
   choosing: boolean;
   onChoose: () => void;
   onWork: WorkAction;
+  onEditQueue: EditQueue;
   onStart: (id: GadgetProductId) => void;
   onSkip: (id: GadgetProductId) => void;
   onOpenStaff?: () => void;
@@ -119,7 +121,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
       <section ref={overview} className="gadget-workshop" aria-label="Riepilogo Gadget"
         data-tutorial-region="gadget-overview" data-tutorial-target="true">
         {!outlook && <SectorScene role="gadget" idle={productivity <= 0}
-          shop={shopSetup(state, productivity <= 0, leader?.id)} />}
+          shop={shopSetup(state, productivity <= 0, leader?.id, model.staff)} />}
         <div className="gadget-priority">
           {ready ? (
             <>
@@ -156,7 +158,16 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
             {minigameQueue?.length ? ` · +${minigameQueue.length}` : ""}
           </button>
         )}
-        <Benches model={model} choosing={choosing} onChoose={onChoose} />
+        <div className="gadget-bench-strip">
+          <Benches model={model} choosing={choosing} onChoose={onChoose} />
+          {model.queue.length > 0
+            ? <GadgetQueue model={model} funds={state.school.euros} onEdit={onEditQueue} />
+            : !model.free && rows.some(row => row.action?.queue) && (
+                <button className="gadget-link" type="button" aria-pressed={choosing} onClick={onChoose}>
+                  {choosing ? "Mostra tutti" : "Scegli lavoro"}
+                </button>
+              )}
+        </div>
       </div>
     </>
   );

@@ -633,7 +633,8 @@ function bookGadgetSales(
   baseRevenue: number,
   now: number,
 ): GameState {
-  const revenue = roundCurrency(baseRevenue * getFundsGainMultiplier(state.upgrades));
+  const fundsMultiplier = getFundsGainMultiplier(state.upgrades);
+  const revenue = roundCurrency(baseRevenue * fundsMultiplier);
   const soldState: GameState = {
     ...state,
     school: withFunds(state.school, roundCurrency(state.school.euros + revenue), "Vendite Gadget", { automatic: true }),
@@ -646,6 +647,7 @@ function bookGadgetSales(
       state.gadgets.products,
       gadgets.products,
       state.school.currentMonth,
+      fundsMultiplier,
     ),
   };
   // What came back from an earlier school is already unlocked: no «Nuovo progetto» for it.

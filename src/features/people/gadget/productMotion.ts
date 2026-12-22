@@ -28,7 +28,7 @@ const grips: Record<
 };
 
 export function bindProduct(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
-  const drawPose = bindDeskPose(root);
+  const drawPose = bindDeskPose(root.querySelector<SVGGElement>("#bg-person")!);
   const buyer = bindBuyer(root, el);
   const samples = new Map(
     Array.from(root.querySelectorAll<SVGElement>("[data-sample]"), (node) => [

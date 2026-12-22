@@ -1,6 +1,7 @@
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
 import { GADGET_DEFINITIONS, GADGET_PRODUCT_ORDER } from "../../content/gadgets";
+import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game/social";
 import type { CollaboratorMasteryRole, GameState } from "../../game/types";
 import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
@@ -72,16 +73,12 @@ function EventTicks({ state, now }: { state: GameState; now: number }) {
   );
 }
 
-function getMonthlyGadgetSales(state: GameState) {
+function getRevenueLeader(state: GameState) {
   const { monthlyRevenue } = state.gadgets;
-  const current = monthlyRevenue.month === state.school.currentMonth;
-  const total = current
-    ? GADGET_PRODUCT_ORDER.reduce((sum, productId) => sum + monthlyRevenue.totals[productId], 0)
-    : 0;
-  const leader = current && total > 0
-    ? [...GADGET_PRODUCT_ORDER].sort((a, b) => monthlyRevenue.totals[b] - monthlyRevenue.totals[a])[0]
-    : undefined;
-  return { total, leader: leader ? { id: leader, name: GADGET_DEFINITIONS[leader].name, revenue: monthlyRevenue.totals[leader] } : undefined };
+  if (monthlyRevenue.month !== state.school.currentMonth) return;
+  const { totals } = monthlyRevenue;
+  const id = GADGET_PRODUCT_ORDER.reduce((best, item) => totals[item] > totals[best] ? item : best);
+  if (totals[id] > 0) return { id, name: GADGET_DEFINITIONS[id].name, revenue: totals[id] };
 }
 
 /**
@@ -91,18 +88,19 @@ function getMonthlyGadgetSales(state: GameState) {
 export function OndeSectorBody({
   state,
   role,
-  idle,
+  staff,
   activity,
   socialActivities,
   now,
 }: {
   state: GameState;
   role: CollaboratorMasteryRole;
-  idle: boolean;
+  staff: number;
   activity: CollaboratorAutomationPresentation;
   socialActivities?: CollaboratorAutomationPresentation[];
   now: number;
 }) {
+  const idle = staff === 0;
   if (role === "writing") {
     return (
       <>
@@ -137,16 +135,17 @@ export function OndeSectorBody({
   }
 
   if (role === "gadget") {
-    const sales = getMonthlyGadgetSales(state);
+    const leader = getRevenueLeader(state);
+    const income = getGadgetIncomeSummary(state);
     return (
       <>
-        <SectorScene role={role} idle={idle} shop={shopSetup(state, idle, sales.leader?.id)}>
-          <span className="sector-scene-chip is-top-right">{formatCurrency(sales.total)}/mese</span>
+        <SectorScene role={role} idle={idle} shop={shopSetup(state, idle, leader?.id, staff)}>
+          <span className="sector-scene-chip is-top-right">{income.months ? "Media" : "Stima"} {formatWholeCurrency(income.value)}/mese</span>
         </SectorScene>
         <div className="sector-scene-data">
           <SceneRow row={activity} />
-          {sales.leader
-            ? <SceneFact label="Più venduto del mese" value={`${sales.leader.name} · ${formatCurrency(sales.leader.revenue)}`} />
+          {leader
+            ? <SceneFact label="Primo per ricavi del mese" value={`${leader.name} · ${formatCurrency(leader.revenue)}`} />
             : null}
         </div>
       </>

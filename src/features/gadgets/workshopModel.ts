@@ -5,6 +5,7 @@ import {
 import { GADGET_RARITIES, getNextGadgetRarity } from "../../content/gadgetRarities";
 import { getGadgetRarityChanceMultiplier, getGadgetWorkCapacity } from "../../content/upgrades";
 import { getGadgetProductivity, getGadgetWorkSpeed } from "../../game/gadgetEconomy";
+import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { getGadgetMonthlyUnits } from "../../game/gadgetRevenue";
 import { gadgetOrderCost, getGadgetWorkFor, isGadgetMinigameQueued } from "../../game/gadgetWork";
 import {
@@ -120,7 +121,8 @@ export function workshopModel(state: GameState, speed = 1) {
   });
   const leader = rows.filter(row => row.revenue > 0).sort((a, b) => b.revenue - a.revenue)[0];
   const total = rows.reduce((sum, row) => sum + row.revenue, 0);
-  return { rows, leader, total, free, benches, productivity, staff, sales, queue, earliest, mustQueue };
+  const income = getGadgetIncomeSummary(state);
+  return { rows, leader, total, income, free, benches, productivity, staff, sales, queue, earliest, mustQueue };
 }
 
 export type Workshop = ReturnType<typeof workshopModel>;

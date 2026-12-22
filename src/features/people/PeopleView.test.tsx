@@ -480,6 +480,7 @@ describe("PeopleView", () => {
             ...initial.gadgets,
             monthlyRevenue: {
               ...initial.gadgets.monthlyRevenue,
+              recentIncome: [1000, 0, 2000],
               totals: { ...initial.gadgets.monthlyRevenue.totals, mug: 4_820 },
             },
           },
@@ -491,7 +492,7 @@ describe("PeopleView", () => {
 
     const card = (name: string) => within(screen.getByRole("heading", { name }).closest("article")!);
     const gadget = card("Gadget");
-    expect(gadget.getByText("4.820,00 €/mese")).toBeVisible();
+    expect(gadget.getByText(/Media 1.000\s*€\/mese/)).toBeVisible();
     expect(gadget.getByText("Tazza · 4.820,00 €")).toBeVisible();
     expect(gadget.queryByRole("region", { name: "Classifica ricavi Gadget del mese" })).not.toBeInTheDocument();
     expect(card("Attrezzatura").getByText("Usura attrezzatura")).toBeVisible();

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef, type RefObject } from "react";
 import { useGameTimeSource } from "../../../game/GameTimeContext";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { sectorStaff } from "../sectorStaff";
@@ -7,6 +7,8 @@ import { Caruggio } from "./Caruggio";
 import { ProductSymbols } from "./Product";
 import { ShopDesk, ShopFront } from "./ShopDesk";
 import { ShopInterior } from "./ShopInterior";
+import { ShopTeam } from "./ShopTeam";
+import { set } from "./shopSvg";
 import { bindShop } from "./bindShop";
 import type { ShopSetup } from "./shopModel";
 import "./gadget.css";
@@ -32,27 +34,44 @@ type Props = ShopSetup & { active: boolean };
 function sameShop(a: Props, b: Props) {
   return (
     a.catalog.join() === b.catalog.join() &&
-    (Object.keys(a) as (keyof Props)[]).every((k) => k === "catalog" || a[k] === b[k])
+    (Object.keys(a) as (keyof Props)[]).every((k) =>
+      k === "catalog" || k === "secondProgress" || k === "thirdProgress" || a[k] === b[k])
   );
 }
 
-export const GadgetScene = memo(function GadgetScene({ active, ...setup }: Props) {
+export function GadgetScene(props: Props) {
   const root = useRef<SVGSVGElement>(null);
+  const { second, third, secondProgress, thirdProgress } = props;
+  // A change of percentage updates only the two bars, leaving the animation clock running.
+  useLayoutEffect(() => {
+    if (second) set(root.current?.querySelector('[data-tray-progress="0"]'), "width", .46 * secondProgress);
+    if (third) set(root.current?.querySelector('[data-tray-progress="1"]'), "width", .46 * thirdProgress);
+  }, [second, third, secondProgress, thirdProgress, props.task, props.trays]);
+  return <ShopDrawing root={root} setup={props} />;
+}
+
+const ShopDrawing = memo(function ShopDrawing({ root, setup: props }: {
+  root: RefObject<SVGSVGElement | null>;
+  setup: Props;
+}) {
+  const { active, ...setup } = props;
   const paused = useGameTimeSource()?.isPaused;
-  const clock = useRef({ time: 0, task: setup.task, product: setup.product });
+  const clock = useRef({ time: 0, start: 0, task: setup.task, product: setup.product });
   useLayoutEffect(() => {
     const time = clock.current;
     if (time.task !== setup.task || time.product !== setup.product) {
-      time.time = 0;
+      time.start = time.time;
       time.task = setup.task;
       time.product = setup.product;
     }
     const still = setup.task === "test" ? 1.05 : setup.task === "sale" ? 3.6 : 1.02;
+    const draw = bindShop(root.current!, setup);
     return playScene(
       active && !paused && setup.task !== "empty",
       time,
-      bindShop(root.current!, setup),
-      paused ? time.time : still,
+      seconds => draw(seconds - time.start, seconds),
+      paused ? time.time : time.start + still,
+      15,
     );
   });
   const symbols = new Set(setup.catalog);
@@ -71,6 +90,7 @@ export const GadgetScene = memo(function GadgetScene({ active, ...setup }: Props
       <Caruggio />
       <ProductSymbols catalog={[...symbols]} />
       <ShopInterior setup={setup} />
+      <ShopTeam count={setup.assistants} />
       {setup.task === "empty" ? (
         desk
       ) : (
@@ -83,4 +103,4 @@ export const GadgetScene = memo(function GadgetScene({ active, ...setup }: Props
       <ShopFront setup={setup} />
     </svg>
   );
-}, sameShop);
+}, (a, b) => sameShop(a.setup, b.setup));

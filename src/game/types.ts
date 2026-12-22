@@ -1103,6 +1103,8 @@ export interface GadgetMonthlyRevenueState {
   /** Older saves tracked money only. Never infer units from prices. */
   units?: number;
   recentUnits?: number[];
+  /** Closed months of actual deposits, including the funds bonus at the time of sale. */
+  recentIncome?: number[];
 }
 
 export interface GadgetWorkOrder {

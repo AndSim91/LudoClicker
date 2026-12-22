@@ -53,6 +53,18 @@ describe("MonthlyIncomeSummary", () => {
     expect(tooltip).not.toHaveTextContent("Vendite Gadget (stima)");
   });
 
+  it("adds the observed average once, including zero months and without multiplying the bonus again", () => {
+    const state = createInitialState(1_000);
+    state.unlocks.gadget = true;
+    state.school.activeMembers = 0;
+    state.upgrades = { ...state.upgrades, "time-is-money": 4 };
+    state.gadgets.monthlyRevenue.recentIncome = [300, 0, 600];
+    state.gadgets.monthlyRevenue.totals.mug = 12;
+    render(<MonthlyIncomeSummary state={state} />);
+    expect(screen.getByLabelText(/Entrate mensili: 300,00/)).toBeVisible();
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Vendite Gadget (media 3 mesi)");
+  });
+
   it("includes estimated Gadget sales from a version-78 hot state", () => {
     const initial = createInitialState(1_000);
     const product = initial.gadgets.products.wristband;

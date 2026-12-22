@@ -28,6 +28,7 @@ export function createInitialGadgetMonthlyRevenueState(
     month: Math.max(1, Math.floor(month)),
     totals: createProductRecord(() => 0),
     units: 0,
+    recentIncome: [],
   };
 }
 
@@ -41,6 +42,12 @@ export function resetGadgetMonthlyRevenueForMonth(
   if (gadgets.products.keychain.unlocked && previous.month + 1 === month && units !== undefined) {
     monthlyRevenue.recentUnits = [...(previous.recentUnits ?? []), units].slice(-GADGET_SALES_MONTHS);
   }
+  // Start when the shop actually opens for sales. A quiet month thereafter counts as zero.
+  if (previous.month + 1 === month && previous.recentIncome &&
+      (previous.recentIncome.length || GADGET_PRODUCT_ORDER.some(id => gadgets.products[id].accepted))) {
+    const received = roundCurrency(Object.values(previous.totals).reduce((sum, amount) => sum + amount, 0));
+    monthlyRevenue.recentIncome = [...previous.recentIncome, received].slice(-GADGET_SALES_MONTHS);
+  }
   return {
     ...gadgets,
     monthlyRevenue,
@@ -52,6 +59,7 @@ export function recordGadgetMonthlyRevenue(
   productsBefore: Record<GadgetProductId, GadgetProductState>,
   productsAfter: Record<GadgetProductId, GadgetProductState>,
   month: number,
+  fundsMultiplier = 1,
 ): GadgetState {
   const currentMonthlyRevenue = gadgets.monthlyRevenue;
   const monthlyRevenue = currentMonthlyRevenue?.month === month
@@ -60,6 +68,10 @@ export function recordGadgetMonthlyRevenue(
   let changed = monthlyRevenue !== currentMonthlyRevenue;
   const totals = { ...monthlyRevenue.totals };
   let units = getGadgetMonthlyUnits(monthlyRevenue);
+  // An old month with pre-bonus receipts is not a reliable sample.
+  const recentIncome = monthlyRevenue.recentIncome ?? (Object.values(totals).some(Boolean) ? undefined : []);
+  let base = 0;
+  let credited = 0;
 
   for (const productId of GADGET_PRODUCT_ORDER) {
     if (productsBefore[productId] === productsAfter[productId]) continue;
@@ -76,7 +88,11 @@ export function recordGadgetMonthlyRevenue(
     );
     if (delta <= 0) continue;
     changed = true;
-    totals[productId] = roundCurrency(totals[productId] + delta);
+    // Round the running total just like the single deposit, without losing cents between products.
+    base = roundCurrency(base + delta);
+    const next = roundCurrency(base * fundsMultiplier);
+    totals[productId] = roundCurrency(totals[productId] + (next - credited));
+    credited = next;
   }
 
   if (!changed) return gadgets;
@@ -85,6 +101,7 @@ export function recordGadgetMonthlyRevenue(
     monthlyRevenue: {
       ...monthlyRevenue,
       units,
+      recentIncome,
       totals,
     },
   };

@@ -1,4 +1,6 @@
-import { ArrowUpToLine, ChevronDown, ChevronRight, ListOrdered, Users, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { usePhoneBack } from "../../shared/usePhoneBack";
+import { ArrowUpToLine, ChevronRight, ListOrdered, Users, X } from "lucide-react";
 import { GADGET_DEFINITIONS } from "../../content/gadgets";
 import { formatCurrency, formatStat, formatWholeCurrency } from "../../shared/formatters";
 import { workTime, type EditQueue, type Workshop } from "./workshopModel";
@@ -16,7 +18,7 @@ export function GadgetStats({ model, onOpenStaff }: { model: Workshop; onOpenSta
         <strong><Users aria-hidden="true" />{formatStat(staff)}{onOpenStaff && <ChevronRight aria-hidden="true" />}</strong>
       </button>
       <div title={sales.months ? period : "La media si aggiorna alla fine di ogni mese di gioco"}>
-        Media mensile
+        Vendite medie
         <strong>{sales.average === undefined ? "—" : `${average.format(sales.average)} pz`}</strong>
         <small>{sales.months ? period : "In attesa di dati"}</small>
       </div>
@@ -38,29 +40,43 @@ function nextStart(model: Workshop, funds: number) {
   return [wait, money].filter(Boolean).join(" · ") || "In avvio";
 }
 
-export function GadgetQueue({ model, funds, onEdit, choosing, onChoose }: {
+export function GadgetQueue({ model, funds, onEdit }: {
   model: Workshop;
   funds: number;
   onEdit: EditQueue;
-  choosing: boolean;
-  onChoose: () => void;
 }) {
-  const { queue, free, benches } = model;
+  const { queue } = model;
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => setOpen(false);
+  usePhoneBack(open, close);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element || !open) return;
+    if (element.showModal) element.showModal();
+    else element.setAttribute("open", "");
+    return () => element.close?.();
+  }, [open]);
   const next = queue[0];
-  if (!next && free > 0) return null;
-  const available = model.rows.some(row => row.action?.queue);
+  const waiting = model.productivity <= 0 || next.cost > funds;
+  const status = nextStart(model, funds);
+  const title = GADGET_DEFINITIONS[next.productId].name + " · " + status;
   return (
-    <section className="gadget-queue" aria-label="Coda di lavoro">
-      {next ? (
-        <details>
-          <summary>
-            <ListOrdered aria-hidden="true" />
+    <>
+      <button type="button" className={`gadget-queued${waiting ? " is-waiting" : ""}`} title={title}
+        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <ListOrdered aria-hidden="true" />{queue.length} in coda<ChevronRight aria-hidden="true" />
+      </button>
+      {open && <dialog ref={dialog} className="gadget-queue" aria-label="Coda di lavoro"
+        onCancel={event => { event.preventDefault(); close(); }}
+        onClick={event => { if (event.target === event.currentTarget) close(); }}>
+        <div>
+          <header>
             <strong>Coda di lavoro · {queue.length}</strong>
-            <span>Prossimo · {GADGET_DEFINITIONS[next.productId].name}</span>
-            <span className="gadget-queue-wait">{nextStart(model, funds)}</span>
-            <ChevronDown aria-hidden="true" />
-          </summary>
-          <p>Il primo lavoro parte appena un banco è libero. Paghi all’avvio. Se mancano fondi, puoi dare precedenza a un altro lavoro.</p>
+            <button type="button" aria-label="Chiudi coda" onClick={close}><X /></button>
+          </header>
+          <strong className="gadget-queue-wait">{title}</strong>
+          <p>Paghi solo all’avvio. Il primo lavoro parte sul primo banco libero.</p>
           <ol>
             {queue.map(({ productId, kind, cost, ms }, index) => {
               const name = GADGET_DEFINITIONS[productId].name;
@@ -77,18 +93,8 @@ export function GadgetQueue({ model, funds, onEdit, choosing, onChoose }: {
               );
             })}
           </ol>
-        </details>
-      ) : (
-        <div className="gadget-queue-empty">
-          <ListOrdered aria-hidden="true" />
-          <strong>{benches.length === 1 ? "Banco occupato" : "Banchi occupati"}</strong>
-          <span>{available ? "Accoda il prossimo lavoro dal catalogo." : "Nessun altro lavoro disponibile."}
-            {benches.length < 3 && " Con Multitasking puoi usare fino a 3 banchi insieme."}</span>
         </div>
-      )}
-      {!free && available && <button className="gadget-link" type="button" aria-pressed={choosing} onClick={onChoose}>
-        {choosing ? "Tutto il catalogo" : "Scegli lavoro"}
-      </button>}
-    </section>
+      </dialog>}
+    </>
   );
 }

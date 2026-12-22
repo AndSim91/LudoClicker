@@ -1,6 +1,6 @@
 import { getFundsGainMultiplier, getNetworkSponsorIncome } from "../../content/upgrades";
 import { useId } from "react";
-import { getEstimatedMonthlyGadgetIncome } from "../../game/gadgetIncomeEstimate";
+import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { getMonthlyDepositInterest, getMonthlyMembershipIncome, getMonthlySponsorIncome } from "../../game/membershipEconomy";
 import { getBusinessMultiplier, getMonthlyNetworkRent } from "../../game/reputation";
 import { getMonthlySocialIncome } from "../../game/social";
@@ -13,6 +13,7 @@ interface MonthlyIncomePresentation {
   memberFees: number;
   socialIncome: number;
   gadgetIncome: number;
+  gadgetMonths: number;
   gadgetUnlocked: boolean;
   networkRent: number;
   depositInterest: number;
@@ -21,12 +22,13 @@ interface MonthlyIncomePresentation {
 }
 
 function selectMonthlyIncomePresentation(state: GameState): MonthlyIncomePresentation {
-  // The Gadget estimate simulates real sales and already includes the funds bonus.
+  const gadget = getGadgetIncomeSummary(state);
   const funds = getFundsGainMultiplier(state.upgrades);
   return {
     memberFees: getMonthlyMembershipIncome(state) * funds,
     socialIncome: getMonthlySocialIncome(state) * funds,
-    gadgetIncome: getEstimatedMonthlyGadgetIncome(state),
+    gadgetIncome: gadget.value,
+    gadgetMonths: gadget.months,
     gadgetUnlocked: state.unlocks.gadget,
     networkRent: getMonthlyNetworkRent(state) * getBusinessMultiplier(state) * funds,
     depositInterest: getMonthlyDepositInterest(state) * funds,
@@ -43,6 +45,7 @@ function isSameMonthlyIncomePresentation(
   return left.memberFees === right.memberFees &&
     left.socialIncome === right.socialIncome &&
     left.gadgetIncome === right.gadgetIncome &&
+    left.gadgetMonths === right.gadgetMonths &&
     left.gadgetUnlocked === right.gadgetUnlocked &&
     left.networkRent === right.networkRent &&
     left.depositInterest === right.depositInterest &&
@@ -56,6 +59,7 @@ export function MonthlyIncomeSummary({ state: stateOverride }: { state?: GameSta
     memberFees,
     socialIncome,
     gadgetIncome,
+    gadgetMonths,
     gadgetUnlocked,
     networkRent,
     depositInterest,
@@ -92,7 +96,7 @@ export function MonthlyIncomeSummary({ state: stateOverride }: { state?: GameSta
           </div>
           {gadgetUnlocked ? (
             <div>
-              <dt>Vendite Gadget (stima)</dt>
+              <dt>Vendite Gadget ({gadgetMonths ? gadgetMonths === 1 ? "ultimo mese" : `media ${gadgetMonths} mesi` : "stima"})</dt>
               <dd>{formatWholeCurrency(gadgetIncome)}</dd>
             </div>
           ) : null}

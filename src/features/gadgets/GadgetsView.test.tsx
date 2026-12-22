@@ -102,10 +102,12 @@ describe("GadgetsView desktop", () => {
     const onOpenStaff = vi.fn();
     state.gadgets.monthlyRevenue.units = 8;
     state.gadgets.monthlyRevenue.recentUnits = [6, 0, 9];
+    state.gadgets.monthlyRevenue.recentIncome = [600, 0, 900];
     state.gadgets.activeWorks = [{ productId: "keychain", kind: "development", rarity: "common", completedWorkMs: 1 }];
     const view = render(<GadgetsView state={state} onOpenStaff={onOpenStaff} {...actions} />);
     expect(screen.getByText("8 pz")).toBeVisible();
     expect(screen.getByText("5 pz")).toBeVisible();
+    expect(screen.getByText("Ricavi medi al mese")).toHaveTextContent(/500\s*€/);
     expect(screen.getByText("Ultimi 3 mesi conclusi")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Collaboratori assegnati ai Gadget · 0/ }));
     expect(onOpenStaff).toHaveBeenCalledOnce();
@@ -116,8 +118,9 @@ describe("GadgetsView desktop", () => {
     expect(actions.onStartProject).not.toHaveBeenCalled();
     const queued = { ...state, gadgets: { ...state.gadgets, workQueue: [order] } };
     view.rerender(<GadgetsView state={queued} onOpenStaff={onOpenStaff} {...actions} />);
-    expect(screen.getByText("In attesa di collaboratori")).toBeVisible();
-    fireEvent.click(screen.getByText("Coda di lavoro · 1"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "1 in coda" }));
+    expect(screen.getByRole("dialog", { name: "Coda di lavoro" })).toHaveTextContent("In attesa di collaboratori");
     fireEvent.click(screen.getByRole("button", { name: "Togli Polsino dalla coda" }));
     expect(actions.onEditQueue).toHaveBeenCalledExactlyOnceWith("wristband", "remove");
   });
