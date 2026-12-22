@@ -477,6 +477,7 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   state.automation.autoTeachingEnabled = false;
   state.moments.seen.push("council");
   state.upgrades["sis-accreditation"] = 1;
+  state.upgrades["training-office"] = 1;
   state.collaborators = ["Paola Bianchi", "Valerio Rossi"].map((displayName, i) => ({
     id: `teacher-${i}`, contactId: `teacher-contact-${i}`, displayName, joinedAt: state.createdAt + i,
     forms: ["form-1", "form-2", "course-y"], instructorForms: i ? ["form-1", "form-2"] : ["form-1", "course-y"],
@@ -515,6 +516,17 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   await page.goBack();
   await expect(panel).toHaveCount(0);
   await expect(planner).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const maxInstructor = instructor.getByRole("button", { name: /^Max/ });
+  const maxSIS = technician.getByRole("button", { name: /^Max/ });
+  await expectFit(page);
+  await maxInstructor.tap();
+  await expect(maxInstructor).toBeDisabled();
+  await maxSIS.tap();
+  await expect(maxSIS).toBeDisabled();
+  await expect(technician.getByRole("status")).toHaveText("Prenotati");
+  await expect(panel).toHaveCount(0);
+  await expectFit(page);
 });
 
 test("la giornata resta sopra la scuola e i dossier si aprono con un tocco", async ({ page }) => {

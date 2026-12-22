@@ -5,8 +5,7 @@ import type { QuickTrainingKind, QuickTrainingPreview } from "../../game/quickTe
 import { getNextSISStartMonth } from "../../game/teacherTrainingFlow";
 import type { QuickTrainingMax, QuickTrainingPreviews } from "./useQuickTrainingPreviews";
 import { formatCurrency } from "../../shared/formatters";
-
-type StartQuickTraining = (kind: QuickTrainingKind, max?: boolean) => void;
+import { TrainingMaxButton, type StartQuickTraining } from "./TrainingMaxButton";
 
 function QuickButton({
   kind,
@@ -28,9 +27,6 @@ function QuickButton({
     : preview.affordable
       ? `${course} · ${formatCurrency(preview.cost)}`
       : `Servono ${formatCurrency(preview.cost)}`;
-  const maxLabel = max.started === 0
-    ? "Max · nessun corso pagabile adesso"
-    : `Max · avvia ${max.started} ${max.started === 1 ? "corso" : "corsi"} · ${formatCurrency(max.cost)}`;
   return (
     // «Max» dentro il riquadro, a destra (Andrea, 14/10): due pulsanti fratelli, perché un pulsante dentro l'altro non è HTML valido.
     <div className={`instructor-quick-item${kind === "technician" ? " is-technician" : ""}`}>
@@ -48,17 +44,7 @@ function QuickButton({
         </span>
         <span className="instructor-quick-detail"><span className="sr-only"> · </span>{detail}</span>
       </button>
-      <button
-        type="button"
-        className="instructor-quick-max"
-        disabled={max.started === 0}
-        title={maxLabel}
-        aria-label={maxLabel}
-        onClick={() => onStart(kind, true)}
-      >
-        <strong>Max</strong>
-        <span>{max.started}</span>
-      </button>
+      <TrainingMaxButton compact kind={kind} max={max} onStart={onStart} />
     </div>
   );
 }

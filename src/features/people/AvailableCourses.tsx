@@ -9,6 +9,8 @@ import type { FormId, GameState } from "../../game/types";
 import { coursePrice, getCourseRows, type CourseRowData } from "./courseRows";
 import { getSelectedTrainingOption } from "./peoplePresentation";
 import type { CourseActions } from "./TrainingControl";
+import { TrainingMaxButton, type StartQuickTraining } from "./TrainingMaxButton";
+import type { QuickTrainingPreviews } from "./useQuickTrainingPreviews";
 import { TrainingShortcuts } from "./TrainingShortcuts";
 
 function CourseStatus({ data }: { data: CourseRowData }) {
@@ -30,7 +32,21 @@ function CourseStatus({ data }: { data: CourseRowData }) {
   );
 }
 
-function CourseRow({ data, state, technician, onStart }: {
+interface TrainingOffice {
+  previews: QuickTrainingPreviews;
+  onStart: StartQuickTraining;
+}
+
+function courseActivity({ busy, reserved, waiting }: CourseRowData) {
+  const ongoing = busy.length - reserved - waiting;
+  if (reserved && ongoing) return `${ongoing} in corso · ${reserved} pren.`;
+  if (reserved) return `${reserved} ${reserved === 1 ? "prenotato" : "prenotati"}`;
+  if (ongoing) return `${ongoing} in corso`;
+  if (waiting) return `${waiting} in attesa di spade`;
+}
+
+function CourseRow({ data, state, technician, onStart, office }: {
+  office?: TrainingOffice;
   data: CourseRowData;
   state: GameState;
   technician?: boolean;
@@ -43,35 +59,51 @@ function CourseRow({ data, state, technician, onStart }: {
   const month = getGameMonthName(getNextSISStartMonth(state.school.currentMonth)).toLowerCase();
   const paused = technician && !state.automation.autoTeachingEnabled;
   const timing = technician ? `Avvio da ${month}` : "Avvio immediato";
+  const activity = selected && office && courseActivity(data);
+  const hint = paused ? `Da ${month}. Riattiva l’insegnamento automatico per iniziare.` : timing;
   const shortfall = selected ? selected.cost - getSpendableEuros(state) : 0;
-  const price = selected && `${selected.action} · ${selected.cost === 0 ? "Gratis" : selected.costLabel}`;
+  const price = selected?.cost === 0 ? "Gratis" : selected?.costLabel;
   const blocked = isDebtBlocked(state) && shortfall > 0;
 
   return (
-    <div className={`instructor-available-row${technician ? " is-technician" : ""}`} role="group" aria-label={`Corsi ${role}`}>
+    <div className={`instructor-available-row${technician ? " is-technician" : ""}${office ? " has-max" : ""}`} role="group" aria-label={`Corsi ${role}`}>
       <div className="course-role">
         <strong>{role} <b title={`Collaboratori disponibili: ${count}`}>{count}</b></strong>
-        {(selected || reserved > 0) && <small title={paused ? "La prenotazione resta valida. Riattiva l’insegnamento automatico per iniziare." : undefined}>
-          {paused ? `Da ${month} · in pausa` : timing}
-        </small>}
+        {(selected || reserved > 0) && (
+          <small title={hint}>
+            {activity || <>
+              <span className="course-detail">{paused ? `Da ${month} · in pausa` : timing}</span>
+              <span className="course-detail-short">{paused ? "In pausa" : technician ? `Da ${month}` : "Da subito"}</span>
+            </>}
+          </small>
+        )}
       </div>
       {selected ? (
         <>
           <TrainingShortcuts options={options} selected={selected.definition.id} onSelect={setForm} />
-          <button type="button" className="course-action" title={`${selected.definition.longName} · ${price}`}
+          <button type="button" className="course-action" title={`${selected.definition.longName} · ${selected.action} · ${price}`}
             data-tutorial-region={!technician && selected.cost === 0 ? "instructor-course" : undefined}
             disabled={!onStart || shortfall > 0}
             onClick={() => onStart?.(selected.personId, selected.definition.id)}>
-            {blocked ? "Debito scaduto" : shortfall > 0 ? `Mancano ${coursePrice(shortfall)}` : price}
+            {blocked ? "Debito scaduto" : shortfall > 0 ? `Mancano ${coursePrice(shortfall)}` : (
+              <span>{selected.action}<span className="course-price-separator"> · </span><span className="course-price">{price}</span></span>
+            )}
           </button>
         </>
       ) : <CourseStatus data={data} />}
+      {office && (
+        <TrainingMaxButton
+          kind={technician ? "technician" : "instructor"}
+          max={technician ? office.previews.technicianMax : office.previews.instructorMax}
+          onStart={office.onStart}
+        />
+      )}
     </div>
   );
 }
 
-export function AvailableCourses({ state: stateOverride, onStartTraining, onBookTechnicianCourse }:
-  Pick<CourseActions, "onStartTraining" | "onBookTechnicianCourse"> & { state?: GameState }) {
+export function AvailableCourses({ state: stateOverride, onStartTraining, onBookTechnicianCourse, office }:
+  Pick<CourseActions, "onStartTraining" | "onBookTechnicianCourse"> & { state?: GameState; office?: TrainingOffice }) {
   const state = useGameStateSlices(
     ["automation", "collaboratorManagement", "collaborators", "contacts", "debt", "network", "school", "tutorial", "unlocks", "upgrades"],
     stateOverride,
@@ -83,8 +115,8 @@ export function AvailableCourses({ state: stateOverride, onStartTraining, onBook
     <section className="instructor-available-courses" aria-label="Organizza corsi">
       {rows ? (
         <>
-          <CourseRow data={rows.instructor} state={state} onStart={onStartTraining} />
-          {rows.technician && <CourseRow technician data={rows.technician} state={state} onStart={onBookTechnicianCourse} />}
+          <CourseRow data={rows.instructor} state={state} office={office} onStart={onStartTraining} />
+          {rows.technician && <CourseRow technician data={rows.technician} state={state} office={office} onStart={onBookTechnicianCourse} />}
         </>
       ) : <p>{!state.unlocks.forms ? "I corsi si aprono con le Forme."
         : state.collaboratorManagement.automaticShares

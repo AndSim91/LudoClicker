@@ -38,9 +38,9 @@
 .course-planner { padding: 0 10px; }
 .course-planner .instructor-available-courses { padding-inline: 7px; }
 .course-planner .instructor-available-row { padding-block: 7px; row-gap: 5px; }
-.course-planner .course-role strong { font-size: 15px; }
-.course-planner .course-role small { margin-top: 3px; font-size: 12px; }
-.course-planner :is(.course-action, .course-status, .training-shortcuts button, .training-shortcuts select) {
+.course-planner .course-role small { margin-top: 3px; }
+.course-planner :is(.course-max, .course-status) { min-height: 44px; }
+.course-planner :is(.course-action, .training-shortcuts button, .training-shortcuts select) {
   min-height: 44px;
   font-size: 14px;
 }

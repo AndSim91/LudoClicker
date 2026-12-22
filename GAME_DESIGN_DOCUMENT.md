@@ -2876,8 +2876,14 @@ mese può partire il corso. A parità di Forma si assegna il corso a chi è
 idoneo e ha più Maestria da Istruttore, poi più Stile. I nomi e la scelta
 individuale restano nel Centro didattico.
 
-Con il potenziamento si può passare all'Ufficio formazione e tornare alla
-scelta manuale. L'Ufficio mantiene due posti (il secondo, senza SIS,
+Con **Ufficio formazione** compare «Max» a destra di ciascuna riga.
+Indica il numero di corsi e la spesa totale. Un clic avvia i corsi
+Istruttori o prenota quelli SIS, distribuendoli sulle Forme meno coperte
+indipendentemente dalla selezione manuale. A zero il tasto è grigio e
+disabilitato. Il numero di corsi può superare quello delle persone,
+perché apprendimento e abilitazione possono procedere in parallelo.
+Si può ancora aprire l'Ufficio per affidargli la scelta di un singolo
+corso e tornare alla scelta manuale. L'Ufficio mantiene due posti (il secondo, senza SIS,
 è «Forma un Tecnico · Con la SIS, dagli Upgrade»
 tratteggiato). La colonna destra prende lo spazio che avanza tra 276 e 620 px;
 la mappa cresce di un quinto solo se a destra restano almeno 520 px (corpo

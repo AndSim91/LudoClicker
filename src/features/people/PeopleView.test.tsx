@@ -118,12 +118,19 @@ describe("PeopleView", () => {
     view.rerender(
       <PeopleView state={state({ "sis-accreditation": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(screen.getByRole("group", { name: "Corsi Tecnici SIS" })).toHaveTextContent("Tecnici SIS 1");
+    const sis = () => screen.getByRole("group", { name: "Corsi Tecnici SIS" });
+    expect(sis()).toHaveTextContent("Tecnici SIS 1");
+    expect(screen.queryByRole("button", { name: /^Max/ })).not.toBeInTheDocument();
 
     view.rerender(
       <PeopleView state={state({ "training-office": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
     expect(courses()).toHaveTextContent("Forma 2");
+    expect(screen.getAllByRole("button", { name: /^Max/ })).toHaveLength(1);
+    const directMax = within(courses()).getByRole("button", { name: /Max · avvia 1 corso Istruttori · 875/ });
+    expect(directMax).toHaveTextContent("MAX ×1");
+    fireEvent.click(directMax);
+    expect(onQuick).toHaveBeenCalledExactlyOnceWith("instructor", true);
     fireEvent.click(screen.getByRole("button", { name: "Ufficio formazione" }));
     const button = screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Corso Istruttori/ });
     fireEvent.click(button);
@@ -143,6 +150,20 @@ describe("PeopleView", () => {
     expect(screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Servono/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^Forma un Tecnico · Forma 1/ })).toBeDisabled();
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Scegli la Forma" }));
+    const max = (group: HTMLElement) => within(group).getByRole("button", { name: /^Max/ });
+    expect(max(courses())).toBeDisabled();
+    expect(max(sis())).toBeDisabled();
+    expect(max(sis())).toHaveTextContent("MAX ×0");
+    view.rerender(
+      <PeopleView state={state({ "training-office": 1, "sis-accreditation": 1 }, 500)}
+        onAssign={vi.fn()} onStartTraining={vi.fn()} onQuickTeacherTraining={onQuick} />,
+    );
+    expect(max(courses())).toBeDisabled();
+    expect(max(sis())).toHaveTextContent("500 €");
+    fireEvent.click(max(sis()));
+    expect(onQuick).toHaveBeenLastCalledWith("technician", true);
+    expect(screen.queryByRole("group", { name: "Ufficio formazione" })).not.toBeInTheDocument();
   });
 
   it("sceglie la Forma senza nomi, dà priorità alla Maestria e spende solo all'avvio", () => {
@@ -234,7 +255,8 @@ describe("PeopleView", () => {
     rerender(view(true));
     expect(courses).toHaveTextContent("Tecnici SIS 0");
     expect(sis.getByRole("status")).toHaveTextContent("Prenotato");
-    expect(sis.queryByRole("button")).not.toBeInTheDocument();
+    expect(sis.getByRole("button", { name: /^Max/ })).toBeDisabled();
+    expect(sis.queryByRole("button", { name: /Prenota ·/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ufficio formazione" })).toBeEnabled();
   });
 

@@ -405,7 +405,7 @@ function InstructorSectorCard({
   const [officeOpen, setOfficeOpen] = useState(false);
   const hasOffice = isQuickTeacherTrainingUnlocked(state.upgrades) && Boolean(onQuickTeacherTraining);
   const showOffice = hasOffice && officeOpen;
-  const quickPreviews = useQuickTrainingPreviews(state, now, showOffice);
+  const quickPreviews = useQuickTrainingPreviews(stateOverride, hasOffice, showOffice);
   const quickHighlight = showOffice
     ? { instructor: quickPreviews.instructor?.formId, technician: quickPreviews.technician?.formId }
     : undefined;
@@ -449,7 +449,11 @@ function InstructorSectorCard({
       />
     </div>
   ) : (
-    <AvailableCourses state={stateOverride} {...courseActions} />
+    <AvailableCourses
+      state={stateOverride}
+      {...courseActions}
+      office={hasOffice && onQuickTeacherTraining ? { previews: quickPreviews, onStart: onQuickTeacherTraining } : undefined}
+    />
   );
   const courseLinks = (
     <>

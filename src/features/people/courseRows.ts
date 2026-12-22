@@ -37,10 +37,13 @@ export function getCourseRows(state: GameState) {
   let waiting = 0;
 
   for (const person of rankTrainingInstructors(state)) {
-    const training = person.instructorCourse ?? person.training;
-    if (training) {
-      studying.push(training.formId);
-      if (training.status === "waitingForEquipment") waiting++;
+    // Max può avviare in parallelo il corso da allievo e l’abilitazione.
+    if (person.instructorCourse || person.training) {
+      if (person.instructorCourse) studying.push(person.instructorCourse.formId);
+      if (person.training) {
+        studying.push(person.training.formId);
+        if (person.training.status === "waitingForEquipment") waiting++;
+      }
     } else {
       const choices = getTrainingDefinitions(state, person, person);
       if (choices.available.length) available++;
