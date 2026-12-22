@@ -1185,7 +1185,7 @@ export interface GameState {
     /** Oldest first. Saves from before the ledger start with their current balance. */
     fundsHistory?: FundsMovement[];
     followers: number;
-    /** Pubblico ereditato, da escludere dai premi locali al primo sblocco dei Social. */
+    /** Follower fedeli al Network, protetti ai trasferimenti e distinti dai nuovi della scuola. */
     followersAtFoundation?: number;
     currentMonth: number;
     nextFeeAt: number;

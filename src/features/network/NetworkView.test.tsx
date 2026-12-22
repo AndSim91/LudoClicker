@@ -81,12 +81,26 @@ it("separates saved points from new ones and only includes the national bonus af
 
 it("mostra l'intervallo dei follower prima di confermare la fondazione", () => {
   const state = ready();
-  state.school.followers = 1_000;
+  state.school.followers = 4_000;
+  state.school.followersAtFoundation = 1_500;
   const onFoundSchool = vi.fn();
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
+  fireEvent.click(screen.getByRole("button", { name: /Cosa conservi/ }));
+  expect(screen.getByText("Già fedeli al Network")).toHaveTextContent("1.500");
+  expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent("1.625–1.750");
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
-  expect(screen.getByText("650–850")).toBeVisible();
+  expect(screen.getByText("1.625–1.750")).toBeVisible();
+  expect(screen.getByText(/Solo i follower acquisiti qui/)).toBeVisible();
   expect(onFoundSchool).not.toHaveBeenCalled();
+});
+
+it("mostra un totale certo se tutti i follower seguono già il Network", () => {
+  const state = ready();
+  state.school.followers = 250;
+  state.school.followersAtFoundation = 250;
+  render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
+  expect(screen.getByText(/già fedeli al Network/)).toHaveTextContent("250 follower su 250");
 });
 
 it("explains incomplete details and allows the current city without spending points", () => {

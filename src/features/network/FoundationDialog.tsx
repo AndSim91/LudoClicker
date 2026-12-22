@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
 import { formatFollowerTransferRange } from "../../content/social";
 import { GAME_CONFIG } from "../../game/config";
+import { getLocalFollowers } from "../../game/social";
 import {
   REPUTATION_UPGRADES,
   REPUTATION_UPGRADE_IDS,
@@ -86,7 +87,12 @@ export function FoundationDialog({
           {inline && <button type="button" className="network-link" onClick={onCancel}>Annulla</button>}
           <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola parte con Fama zero. Conservi la Reputazione e i suoi potenziamenti.</p>
           {state.school.followers > 0 && (
-            <p>Porterai con te <strong>{formatFollowerTransferRange(state.school.followers)}</strong> follower su {formatStat(state.school.followers)}. La perdita viene estratta alla conferma.</p>
+            <p>
+              Porterai con te <strong>{formatFollowerTransferRange(state.school)}</strong> follower su {formatStat(state.school.followers)}.{" "}
+              {getLocalFollowers(state.school) > 0
+                ? "Solo i follower acquisiti qui possono lasciarti. Alla conferma scoprirai quanti resteranno fedeli al Network."
+                : "Tutti i tuoi follower sono già fedeli al Network."}
+            </p>
           )}
         </header>
 

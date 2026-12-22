@@ -33,8 +33,11 @@ function SchoolKeeps({ state }: { state: GameState }) {
   const gadgetMasteries = Object.values(network.gadgetMastery ?? {})
     .reduce((total, rarities) => total + (rarities?.length ?? 0), 0);
   const keeps: [string, string][] = [
+    ...(state.school.followersAtFoundation && state.school.followersAtFoundation < state.school.followers
+      ? [["Già fedeli al Network", formatStat(state.school.followersAtFoundation)] as [string, string]]
+      : []),
     ...(state.school.followers > 0
-      ? [["Follower", formatFollowerTransferRange(state.school.followers)] as [string, string]]
+      ? [["Follower alla prossima apertura", formatFollowerTransferRange(state.school)] as [string, string]]
       : []),
     ...(network.superbaTournament ? [["Torneo della Superba", ""] as [string, string]] : []),
     ...(state.secretUpgradeDiscoveries.includes("project-x") ? [["Corso X", "1 €"] as [string, string]] : []),

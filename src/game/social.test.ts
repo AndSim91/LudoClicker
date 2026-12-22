@@ -7,6 +7,7 @@ import { resolveSocialContentCycles } from "./collaboratorAutomationOutcomes";
 import { exportGame, importGame } from "./save";
 import { nextRandom } from "./random";
 import {
+  getFollowerTransferRange,
   getMonthlySocialIncome,
   getSocialContentCharacters,
   getSocialDoubleFollowerChance,
@@ -91,12 +92,50 @@ describe("Social", () => {
 describe("Follower alla fondazione", () => {
   const details = { name: "Faro", city: "Trieste" };
 
-  it("estrae una sola perdita fra il 15% e il 35% e arrotonda a follower interi", () => {
-    expect(transferFollowers(0, 7)).toEqual({ retained: 0, nextSeed: 7 });
-    expect(transferFollowers(1, 36).retained).toBe(1);
-    expect(transferFollowers(100, 7)).toEqual({ retained: 85, nextSeed: nextRandom(7)[1] });
-    expect(transferFollowers(100, 36).retained).toBe(65);
-    expect(transferFollowers(1_000_000_000, 0).retained).toBe(800_000_000);
+  it("senza nuovi follower conserva il Network e non consuma il seme casuale", () => {
+    expect(transferFollowers({ followers: 0 }, 7)).toEqual({ retained: 0, nextSeed: 7 });
+    const school = { followers: 115_895, followersAtFoundation: 115_895 };
+    expect(transferFollowers(school, 7)).toEqual({ retained: 115_895, nextSeed: 7 });
+    expect(getFollowerTransferRange(school)).toEqual({ min: 115_895, max: 115_895 });
+  });
+
+  it("estrae una sola volta entro l'intervallo mostrato, anche sui vecchi salvataggi", () => {
+    const school = { followers: 100 };
+    expect(getFollowerTransferRange(school)).toEqual({ min: 19, max: 38 });
+    expect(transferFollowers(school, 7)).toEqual({ retained: 38, nextSeed: nextRandom(7)[1] });
+    expect(transferFollowers(school, 36).retained).toBe(19);
+    expect(transferFollowers({ followers: 1 }, 36).retained).toBe(0);
+  });
+
+  it("riduce la quota dei nuovi sia con la base del Network sia con il pubblico locale", () => {
+    const range = (network: number, local: number) =>
+      getFollowerTransferRange({ followersAtFoundation: network, followers: network + local });
+    expect(range(0, 2_500)).toEqual({ min: 250, max: 500 });
+    expect(range(1_500, 2_500)).toEqual({ min: 1_625, max: 1_750 });
+    expect(range(0, 100_000)).toEqual({ min: 488, max: 976 });
+    expect(range(1_500, 100_000)).toEqual({ min: 1_744, max: 1_988 });
+    expect(range(0, 1_000_000_000)).toEqual({ min: 500, max: 1_000 });
+  });
+
+  it("aggiunge al Network solo i nuovi che seguono la scuola e li protegge nei passaggi successivi", () => {
+    const base = createInitialState(1_000);
+    const ready = {
+      ...base,
+      randomSeed: 7,
+      school: { ...base.school, followersAtFoundation: 1_500, followers: 4_000 },
+      statistics: { ...base.statistics, socialFollowersGained: 4_000 },
+      tournaments: { ...base.tournaments, academyTitlesCurrentSchool: 1 },
+    };
+    const action = { type: "FOUND_SCHOOL" as const, details, now: 2_000 };
+    const next = gameReducer(ready, action);
+    expect(next.school).toMatchObject({ followers: 1_750, followersAtFoundation: 1_750, fame: 0 });
+    expect(next.messages.find(m => m.subject === "Trieste ha una scuola")?.preview)
+      .toContain("Il Network guadagna 250 follower. Alla vecchia sede restano 2.250 follower.");
+
+    const again = gameReducer({ ...next, tournaments: ready.tournaments }, { ...action, now: 3_000 });
+    expect(again.school).toMatchObject({ followers: 1_750, followersAtFoundation: 1_750, fame: 0 });
+    expect(again.randomSeed).toBe(next.randomSeed);
+    expect(again.statistics.socialFollowersGained).toBe(4_000);
   });
 
   it("trasferisce il pubblico attuale una sola volta e dà Fama solo per i nuovi arrivi", () => {
@@ -112,31 +151,30 @@ describe("Follower alla fondazione", () => {
     const action = { type: "FOUND_SCHOOL" as const, details, now: 2_000 };
     const founded = gameReducer(ready, action);
     expect(founded.network.schools[0].fame).toBe(1_500);
-    expect(founded.school).toMatchObject({ followers: 800, fame: 0 });
+    expect(founded.school).toMatchObject({ followers: 250, fame: 0 });
     expect(founded.statistics.socialFollowersGained).toBe(4_000);
     expect(getPrestigeReputationPreview(founded).famePoints).toBe(0);
-    expect(getMonthlySocialIncome(founded)).toBe(80);
-    expect(getEventAttendanceBonus(founded)).toBeCloseTo(0.02);
+    expect(getMonthlySocialIncome(founded)).toBe(25);
+    expect(getEventAttendanceBonus(founded)).toBeCloseTo(0.00625, 6);
     expect(founded.messages.find(m => m.subject === "Trieste ha una scuola")?.preview)
-      .toContain("800 follower");
+      .toContain("Alla vecchia sede restano 750 follower. Riparti con 250 follower");
 
     const restored = importGame(exportGame(founded))!;
-    expect(restored.school).toMatchObject({ followers: 800, followersAtFoundation: 800, fame: 0 });
+    expect(restored.school).toMatchObject({ followers: 250, followersAtFoundation: 250, fame: 0 });
     expect(restored.randomSeed).toBe(founded.randomSeed);
     const refused = gameReducer(restored, action);
-    expect(refused.school.followers).toBe(800);
+    expect(refused.school.followers).toBe(250);
     expect(refused.randomSeed).toBe(restored.randomSeed);
     const post = resolveSocialContentCycles(restored, 1);
     expect(post.followersGained).toBe(1);
-    expect(post.state.school).toMatchObject({ followers: 801, fame: 1 });
+    expect(post.state.school).toMatchObject({ followers: 251, fame: 1 });
     expect(post.state.statistics.socialFollowersGained).toBe(4_001);
 
     const third = gameReducer({
       ...post.state,
       tournaments: { ...post.state.tournaments, academyTitlesCurrentSchool: 1 },
     }, { ...action, now: 3_000 });
-    expect(third.school.followers).toBe(transferFollowers(801, post.state.randomSeed).retained);
-    expect(third.school.fame).toBe(0);
+    expect(third.school).toMatchObject({ followers: 250, followersAtFoundation: 250, fame: 0 });
     expect(third.statistics.socialFollowersGained).toBe(4_001);
   });
 });

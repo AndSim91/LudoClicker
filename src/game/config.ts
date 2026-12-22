@@ -147,7 +147,12 @@ export const GAME_CONFIG = {
   socialDoubleFollowerChance: 0.05,
   socialEventPromotionPerFollower: 0.000025,
   socialFollowerValues: [0.1, 0.15, 0.2, 0.3, 0.4, 0.5],
-  socialFollowerLossPercent: { min: 15, max: 35 },
+  socialFollowerTransfer: {
+    minLossPercent: 60,
+    maxLossPercent: 80,
+    networkScale: 1_500,
+    localScale: 2_500,
+  },
   equipmentRepairIntervalMs: 1_500,
   equipmentSwordRepairWork: 150,
   narrativeEventMinMembers: 10,

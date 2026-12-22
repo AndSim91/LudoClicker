@@ -33,16 +33,36 @@ export function gainFollowers(
   };
 }
 
-export function retainedFollowers(followers: number, lossPercent: number): number {
-  return followers - Math.round(followers * lossPercent / 100);
+type SocialAudience = Pick<GameState["school"], "followers" | "followersAtFoundation">;
+
+export function getLocalFollowers(school: SocialAudience): number {
+  return school.followers - (school.followersAtFoundation ?? 0);
 }
 
-export function transferFollowers(followers: number, seed: number) {
-  if (followers === 0) return { retained: 0, nextSeed: seed };
-  const { min, max } = GAME_CONFIG.socialFollowerLossPercent;
+/** I fedeli del Network restano. La quota dei nuovi che si unisce a loro
+ * cala gradualmente con entrambi i pubblici, senza salti fra fasce. */
+function retainedFollowers(school: SocialAudience, baseLossPercent: number): number {
+  const { networkScale, localScale } = GAME_CONFIG.socialFollowerTransfer;
+  const network = school.followersAtFoundation ?? 0;
+  const local = getLocalFollowers(school);
+  const share = (100 - baseLossPercent) / 100 / (1 + network / networkScale) / (1 + local / localScale);
+  return network + Math.round(local * share);
+}
+
+export function getFollowerTransferRange(school: SocialAudience) {
+  const { minLossPercent, maxLossPercent } = GAME_CONFIG.socialFollowerTransfer;
+  return {
+    min: retainedFollowers(school, maxLossPercent),
+    max: retainedFollowers(school, minLossPercent),
+  };
+}
+
+export function transferFollowers(school: SocialAudience, seed: number) {
+  if (getLocalFollowers(school) === 0) return { retained: school.followers, nextSeed: seed };
+  const { minLossPercent, maxLossPercent } = GAME_CONFIG.socialFollowerTransfer;
   const [roll, nextSeed] = nextRandom(seed);
-  const lossPercent = min + Math.floor(roll * (max - min + 1));
-  return { retained: retainedFollowers(followers, lossPercent), nextSeed };
+  const lossPercent = minLossPercent + Math.floor(roll * (maxLossPercent - minLossPercent + 1));
+  return { retained: retainedFollowers(school, lossPercent), nextSeed };
 }
 
 function boundedLevel(levels: UpgradeLevels, id: keyof UpgradeLevels, maximum: number): number {

@@ -1,6 +1,7 @@
 import { isOfficialSwordSupplierUnlocked } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
 import { addMessage } from "./stateUpdates";
+import { getLocalFollowers } from "./social";
 import { getEligibleSchoolContactsFromRoster } from "./tournamentSimulation";
 import type { CollaboratorAssignment, GameState } from "./types";
 
@@ -15,8 +16,7 @@ export function unlockSocialIfEligible(state: GameState, now: number): GameState
   }
 
   // I premi locali hanno già dato Fama. Il pubblico ereditato non riduce il bonus di sblocco.
-  const localFollowers = state.school.followers - (state.school.followersAtFoundation ?? 0);
-  const newFollowers = Math.max(0, state.school.fame - localFollowers);
+  const newFollowers = Math.max(0, state.school.fame - getLocalFollowers(state.school));
   return addMessage({
     ...state,
     school: {

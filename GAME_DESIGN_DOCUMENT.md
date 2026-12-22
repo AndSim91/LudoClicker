@@ -4380,7 +4380,7 @@ specializzazione.
 ### 17.5 Cosa rimane
 
 - Fama della scuola lasciata sulla mappa. La nuova sede parte da zero.
-- Sblocco dei Social e pubblico trasferito dopo la perdita casuale.
+- Sblocco dei Social, tutti i Follower del Network e una parte dei nuovi Follower della scuola.
 - scuole fondate;
 - Reputazione di rete;
 - archivio delle email e statistiche storiche;
@@ -4402,13 +4402,26 @@ Restano anche le scene del tutorial già completate o saltate: non tornano
 nelle scuole successive. Dopo la conferma il gioco torna alla compilazione
 delle email.
 
-Alla conferma si estrae una perdita uniforme tra il **15% e il 35%** a punti
-percentuali interi. Si arrotonda il numero di Follower persi all'intero più
-vicino. Il calcolo parte da tutto il pubblico attuale, anche prima dello
-sblocco dei Social. Il Network mostra l'intervallo prima della conferma e la
-Posta comunica il risultato. Il pubblico trasferito (`followersAtFoundation`)
-non aumenta la Fama né il traguardo Virale. Nei salvataggi precedenti la base
-ereditata vale zero.
+Chi segue il giocatore in un'altra sede diventa fedele al Network per tutta
+la carriera. I Follower presenti all'apertura (`followersAtFoundation`, **R**)
+sono protetti. Solo i nuovi Follower della scuola (**N**, pari al totale meno
+**R**) possono restare alla vecchia sede, anche prima dello sblocco dei Social.
+Se mancano nuovi Follower si conserva tutto il pubblico senza estrazioni.
+
+Alla conferma si estrae una perdita di base **P** tra il **60% e l'80%**,
+uniforme a punti percentuali interi. La quota dei nuovi che segue il Network
+si dimezza a parità di altre condizioni con 1.500 fedeli rispetto a zero,
+e si dimezza di nuovo a 2.500 nuovi rispetto alla quota iniziale.
+La crescita è continua, senza salti fra fasce.
+
+`Nuova base = R + arrotonda(N × (1 − P) / (1 + R / 1.500) / (1 + N / 2.500))`
+
+Con 1.500 fedeli e 2.500 nuovi, per esempio, il Network passa a 1.625–1.750
+Follower. Prima della conferma mostra l'intervallo e la Posta comunica il
+risultato. Tutti i Follower mantengono lo stesso valore per sponsorizzazioni,
+Eventi e Gadget. Il trasferimento lascia invariato il traguardo Virale e la
+nuova scuola parte con Fama zero. Nei salvataggi privi di base ereditata **R**
+vale zero.
 
 Un Leggendario iscritto alla scuola lasciata, scelto a caso (anche un
 Leggendario Segreto), segue il giocatore: è l'unico iscritto della nuova

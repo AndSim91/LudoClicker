@@ -5,6 +5,7 @@ import { addCareer, getSchoolGadgetsSold, getSchoolHistory, recordCareer } from 
 import { getSchoolYear } from "./calendar";
 import { getGameMonthPosition } from "./eventCooldowns";
 import { describeAchievementKey, getNewAchievementKeys } from "../content/achievements";
+import { describeFollowerTransfer } from "../content/social";
 import { getFundsGainMultiplier, getPermanentUpgradeLevels } from "../content/upgrades";
 import {
   SHORT_GOALS,
@@ -16,7 +17,7 @@ import {
   getShortGoalValue,
   isShortGoalActive,
 } from "../content/shortGoals";
-import { formatCurrency, formatList, formatStat } from "../shared/formatters";
+import { formatCurrency, formatList } from "../shared/formatters";
 import { refreshWritingCampaignCopies } from "./campaignContent";
 import { GAME_CONFIG } from "./config";
 import { scaleCurrencyGain } from "./economy";
@@ -111,7 +112,7 @@ export function foundSchool(
   const [legendaryRoll, seedAfterLegendary] = nextRandom(state.randomSeed);
   const follower = legendaryMembers[Math.floor(legendaryRoll * legendaryMembers.length)];
   const followerId = follower?.specialProfileId;
-  const audience = transferFollowers(state.school.followers, followerId ? seedAfterLegendary : state.randomSeed);
+  const audience = transferFollowers(state.school, followerId ? seedAfterLegendary : state.randomSeed);
   // The follower keeps nothing it earned: no Forms, attestati, courses or experience.
   // Only who they are (name, rarity, natural Arena/Stile) comes along.
   const carried: Contact | undefined = follower && {
@@ -265,9 +266,7 @@ export function foundSchool(
     `${state.school.name} entra nel Network` +
       (monthlyRent > 0 ? ` e ti versa ${formatRent(monthlyRent)} al mese, puntuale come una quota.` : ".") +
       ` Reputazione +${rent.points}, ${availableReputation - getSpentReputation(spending)} punti ancora da spendere.` +
-      (state.school.followers > 0
-        ? ` Nel cambio di sede perdi ${formatStat(state.school.followers - audience.retained)} follower. Riparti con ${formatStat(audience.retained)} follower e zero Fama.`
-        : "") +
+      describeFollowerTransfer(state.school, audience.retained) +
       (follower ? ` ${follower.firstName} ${follower.lastName} ha già la borsa pronta: è il primo iscritto della nuova scuola.` : ""),
     "system",
   );
