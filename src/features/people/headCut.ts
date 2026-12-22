@@ -3,6 +3,7 @@ import { FORM_MOTION } from "./athleteMotion";
 import { ATHLETE_HEAD_R, athletePose, type Arm, type Point } from "./athleteShape";
 import { IDLE_TRICK_MS } from "./instructorLesson";
 import { blend, longGrip, mix, rad, turn, type SwordPose } from "./longSwordPose";
+import { highGuardArm, oneHandGuard } from "./oneHandGuard";
 import { ease, phase, pulse } from "./sceneMotion";
 
 export const HEAD_CUT = {
@@ -93,7 +94,19 @@ function rinCut(form: 4 | 6, t: number) {
 }
 
 export function headCut(form: CutForm, t: number): SwordPose {
-  const { hand, angle, lean, travel, lift, strike, back, extent } = form === 1 ? twoHandCut(t) : rinCut(form, t);
+  const state = form === 1 ? twoHandCut(t) : rinCut(form, t);
+  const { travel, lift, strike, back } = state;
+  let { hand, angle, lean, extent } = state;
+  // La presa alta accompagna solo l'ingresso nel rin e il ritorno dopo
+  // il tocco. Al centro della sequenza rimangono i tempi del fendente 4C.
+  const guard = form === 4 ? oneHandGuard(4) : undefined;
+  const held = guard ? 1 - pulse(50, 350, 3970, 4680, t) : 0;
+  if (guard && held) {
+    hand = blend(hand, guard.hand, held);
+    angle = mix(angle, guard.angle + (t > HEAD_CUT[4].release ? 720 : 0), held);
+    lean *= 1 - held;
+    extent = mix(extent, length, held);
+  }
   const upper = lift * (1 - back), up = upper * (1 - strike), cut = strike * (1 - back);
   const joined = form === 1;
   const grip = longGrip(form, joined, hand, angle, extent, travel, lean);
@@ -101,7 +114,7 @@ export function headCut(form: CutForm, t: number): SwordPose {
     const end = wrist!;
     const out: Point = joined ? (i ? [1.1, 103.3] : [6.7, 103.6]) : [6.7, 106.1];
     const s = blend(blend(shoulder, out, cut), i ? [1.6, 102.5] : [6.1, 102.3], up);
-    const dx = end[0] - s[0], dy = end[1] - s[1], d = Math.hypot(dx, dy);
+    const dx = end[0] - s[0], dy = end[1] - s[1], d = Math.hypot(dx, dy) || 1;
     const rest = i ? 11 : joined ? FORM_MOTION[form].arm : 10;
     const radius = rest + (i ? 1.9 : joined ? 2.75 : .6) * up + cut * (i ? -.1 : joined ? 1.3 : 0);
     const clearance = radius ** 2 - d * d / 4;
@@ -109,7 +122,8 @@ export function headCut(form: CutForm, t: number): SwordPose {
     // L'inversione si legge dal gomito più basso, senza cambiare la mano.
     const dist = mix(bend, i ? 4.1 : joined ? 2.9 : form === 6 ? 5.7 : 2.7, cut);
     const mid = blend(s, end, .5 - (form === 6 ? cut * .065 : 0));
-    return [s, [mid[0] - dy * dist / d, mid[1] + dx * dist / d], end];
+    const elbow: Point = [mid[0] - dy * dist / d, mid[1] + dx * dist / d];
+    return held ? highGuardArm(0, 1, [s, elbow, end]) : [s, elbow, end];
   });
   if (!joined) {
     const gesture = form === 6 ? pulse(240, 900, 2820, 3620, t) : pulse(240, 900, 3910, 4600, t);

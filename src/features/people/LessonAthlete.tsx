@@ -12,7 +12,7 @@ import type { KataLevel } from "./instructorLesson";
 import { dualLesson } from "./dualLesson";
 import { halfLungeCSS } from "./halfLungeAnimation";
 import { isLessonCycle, lessonProgram, pickTechnique, SWORD_DRILLS, type Technique } from "./lessonTechniques";
-import { SwordExercise } from "./SwordExercise";
+import { GuardedArm, SwordExercise } from "./SwordExercise";
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
 
@@ -109,7 +109,7 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
       </div>
     );
   }
-  const attack = form === 5 || (kind === "staff" && singleStaff);
+  const attack = (form === 5 && kind !== "long") || (kind === "staff" && singleStaff);
   const { head, arms, joined, staffCenter, stance, blade } = POSES.stance(x, f, attack ? "attack" : "guard", {
     form, special: kind === "long" ? undefined : kind, singleStaff,
   });
@@ -120,6 +120,12 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
   const dual = move === "alternating" ? dualLesson(f, step === "drive") : undefined;
   const twin = { hilt, arm: arms[0], uniform, color, angle: dual?.angle ?? 0, facing: f, lesson: dual };
   const free = !joined && kind !== "dual";
+  const highGuard = form === 4 && kind === "long";
+  const face = (
+    <svg viewBox={boxView(x)} aria-hidden="true">
+      <AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} />
+    </svg>
+  );
   return (
     <div className={`iscene-form k${level}`} data-form={form} data-specialty={kind}
       data-technique={move} data-step={step} ref={actor}
@@ -136,6 +142,7 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
         {tunic ? <Uniform x={x} f={f} color={tunic} freeArm={free} /> :
           <AthleteTop x={x} facing={f} uniform={uniform} freeArm={free} />}
       </svg>
+      {highGuard && face}
       {dual ? (
         <svg viewBox={boxView(x)} aria-hidden="true"><DualArm {...twin} back={false} active /></svg>
       ) : kind === "staff" ? (
@@ -147,6 +154,10 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
           </svg>
           <Staff hilt={hilt} x={x} f={f} hand={hand} color={color} level={level} delay={restarted ? 0 : delay} joined={!!joined} move={move} />
         </div>
+      ) : form === 4 || form === 5 ? (
+        <Arm {...motion} cycle>
+          <GuardedArm x={x} f={f} form={form} uniform={uniform} color={color} hilt={hilt} />
+        </Arm>
       ) : (
         <Arm {...motion} cycle={!joined}>
           {joined && <AthleteArm arm={arms[0]} uniform={uniform} back joined part="lower" />}
@@ -154,9 +165,7 @@ function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultCol
           <DirectedLight hilt={hilt} kind="long" line={blade} color={color} twoHands={joined} />
         </Arm>
       )}
-      <svg viewBox={boxView(x)} aria-hidden="true">
-        <AthleteHead at={head} facing={f} hair={tunic ? undefined : profile?.hair} uniform={uniform} />
-      </svg>
+      {!highGuard && face}
     </div>
   );
 }

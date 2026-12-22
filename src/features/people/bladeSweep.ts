@@ -55,7 +55,10 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
       const hx = x + reach * facing;
       return { x: hx, y, angle: Math.atan2(target.tip.y - y, (target.tip.x - hx) * facing) };
     }
-    const [gx, gy, tx, ty] = athletePose(x, facing, "guard", { form, special }).blade;
+    // Per finte e schivate si porta la presa davanti al corpo, anche
+    // quando il movimento parte con la mano accanto alla guancia.
+    const pose = form === 4 && !special && target.kind !== "guard" ? "attack" : "guard";
+    const [gx, gy, tx, ty] = athletePose(x, facing, pose, { form, special }).blade;
     switch (target.kind) {
       case "guard": return { x: gx, y: gy, angle: Math.atan2(ty - gy, (tx - gx) * facing) };
       case "evade": return { x: gx - facing * 3, y: gy + 5, angle: -61 * degrees };

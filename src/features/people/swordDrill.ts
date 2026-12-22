@@ -4,7 +4,7 @@ import { POSES } from "./athletePoses";
 import type { Point } from "./athleteShape";
 import { HEAD_CUT } from "./headCut";
 import { SWORD_DRILLS, type SwordForm } from "./lessonTechniques";
-import { rad, type SwordPose } from "./longSwordPose";
+import { blend, mix, rad, type SwordPose } from "./longSwordPose";
 
 
 const round = (n: number) => +n.toFixed(3);
@@ -13,16 +13,20 @@ const place = ([x, y]: Point, degrees: number) =>
 
 // Sceglie sempre l'arco breve per le articolazioni. La lama conserva invece
 // tutti i giri del rin, anche passando due volte dalla verticale.
-function transforms(p: SwordPose, previous: number[]) {
-  const { shape, travel, lean, angle, extent } = p;
-  const [hx, hy] = shape.blade;
-  function limb(a: Point, b: Point, i: number) {
+function limbTransforms() {
+  const previous: number[] = [];
+  return (a: Point, b: Point, i: number) => {
     const dx = b[0] - a[0], dy = b[1] - a[1];
     let rotation = Math.atan2(-dx, dy) / rad;
     rotation += 360 * Math.round(((previous[i] ?? rotation) - rotation) / 360);
     previous[i] = rotation;
     return place(a, rotation) + ` scaleY(${round(Math.hypot(dx, dy) / 10)})`;
-  }
+  };
+}
+
+function transforms(p: SwordPose, limb: ReturnType<typeof limbTransforms>) {
+  const { shape, travel, lean, angle, extent } = p;
+  const [hx, hy] = shape.blade;
   function leg(side: number) {
     const { shift, lift } = p.feet(side);
     return `skewX(${round(Math.atan(shift / 22) / rad)}deg) scaleY(${round(1 - 2.5 * lift / 22)})`;
@@ -52,10 +56,10 @@ function buildDrill(form: SwordForm) {
     times.add(timing.release);
   }
   for (let t = 40; t < ms; t += 40) times.add(t);
-  const previous: number[] = [];
+  const limb = limbTransforms();
   const frames = [...times].sort((a, b) => a - b).map(t => ({
     at: round(100 * t / ms),
-    parts: transforms(form === 3 ? POSES.derivedGuard(t) : POSES.headCut(form, t), previous),
+    parts: transforms(form === 3 ? POSES.derivedGuard(t) : POSES.headCut(form, t), limb),
   }));
   type Joint = keyof typeof frames[number]["parts"];
   function rules(part: Joint) {
@@ -82,3 +86,34 @@ export function swordDrill(form: SwordForm) {
   cache.set(form, drill);
   return drill;
 }
+
+// Il giro di taglio e parata resta quello della lezione. Solo all'inizio
+// e alla fine il braccio si raccoglie nella guardia della propria Forma.
+function guardTransition(form: 4 | 5) {
+  const guard = POSES.oneHandGuard(form);
+  const active = POSES.stance(0, 1, "attack", { form, tip: form === 4 ? { x: 18, y: 76 } : undefined });
+  const [hx, hy, tx, ty] = active.blade;
+  const angle = Math.atan2(tx - hx, hy - ty) / rad;
+  const limb = limbTransforms();
+  const frames = Array.from({ length: 13 }, (_, i) => {
+    const u = i / 12;
+    const k = u * u * (3 - 2 * u);
+    const shoulder = blend(guard.arm[0], active.arms[0][0], k);
+    const elbow = blend(guard.arm[1], active.arms[0][1], k);
+    const wrist = blend(guard.hand, [hx, hy], k);
+    return {
+      at: i === 0 ? "0%,10%,92%,100%" : `${10 + i}%,${round(92 - 14 * u)}%`,
+      sleeve: limb(shoulder, elbow, 0), arm: limb(elbow, wrist, 1),
+      weapon: place(wrist, mix(guard.angle, angle, k)),
+    };
+  });
+  const name = "guard-return-" + form;
+  const css = (["sleeve", "arm", "weapon"] as const).map(part => {
+    const keys = frames.map(frame => `${frame.at}{transform:${frame[part]}}`).join("");
+    return `@keyframes ${name}-${part}{${keys}}
+      .${name} .sword-${part}{transform:${frames[0][part]};animation:${name}-${part} var(--drill) linear var(--delay) infinite}`;
+  }).join("\n");
+  return { name, css };
+}
+
+export const guardTransitions = { 4: guardTransition(4), 5: guardTransition(5) };

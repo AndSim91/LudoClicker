@@ -5930,8 +5930,12 @@ Riferimenti visivi per gli animatori del gioco
   Dalla derivata, con presa vicino alla guancia, gomito posteriore aperto
   e punta obliqua verso il basso, si può partire per qualsiasi colpo.
 - **Forma 4** — salti e rotolate. Con la spada lunga si usa una mano.
+  La guardia riprende la derivata della Forma 3 con la stessa diagonale
+  discendente e la presa alla guancia. Il braccio posteriore resta libero.
   Nel fendente con passo i due giri del rin dell'istruttore precedono il taglio.
 - **Forma 5** — aggressiva, con movimenti decisi e di forza, spesso a una mano.
+  La guardia di spada lunga è quella normale a una mano, con la lama quasi
+  orizzontale e la punta appena più alta della presa.
 - **Forma 6** — gesti rilassati, essenziali ed efficaci.
   Il fendente inverso a una mano comincia durante il secondo giro del rin,
   senza pausa. La differenza si legge dal gomito più basso, a mano invariata.

@@ -5,6 +5,7 @@ import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
 import { derivedGuard } from "./derivedGuard";
+import { oneHandGuard } from "./oneHandGuard";
 import { headCut } from "./headCut";
 import { lookAtPlayer, recoilFromBlade } from "./bladeReactions";
 import { raiseBlade } from "./raiseBlade";
@@ -85,7 +86,10 @@ function readyGuard(profile?: AthleteProfile, attacks = 0, phase: "idle" | "prep
   const wave = FORM_MOTION[profile.form].guard;
   return {
     alternate, weapon,
+    // La derivata a due mani è facoltativa. Per 4 e 5 la guardia a una
+    // mano è invece la posa di base, anche dopo un numero dispari di colpi.
     derived: weapon === "long" && profile.form === 3 && attacks % 2 === 0,
+    single: weapon === "long" && (profile.form === 4 || profile.form === 5),
     wave: weapon === "staff" ? { ...wave, ms: wave.ms * 1.12, lift: wave.lift * .8 } : wave,
   };
 }
@@ -182,6 +186,7 @@ export const POSES = {
   workAtDesk,
   stance: athletePose,
   derivedGuard,
+  oneHandGuard,
   headCut,
   bladeSweep,
   fencingStep,

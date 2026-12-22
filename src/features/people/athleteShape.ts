@@ -1,5 +1,6 @@
-import { attackWrist, FORM_MOTION, joinedHands, poseArms, type MotionForm } from "./athleteMotion";
+import { attackWrist, FORM_MOTION, GUARD_HAND, joinedHands, poseArms, type MotionForm } from "./athleteMotion";
 import { LIGHT_LENGTH, type SceneWeapon } from "./athleteEquipment";
+import { highGuardArm, oneHandGuard } from "./oneHandGuard";
 
 /**
  * The stick athlete of the game (07/10): the same figure fights the Arena
@@ -52,7 +53,7 @@ export type FigurePose = Pick<AthletePose, "head" | "arms" | "joined" | "staffCe
 export const athleteBody = (x: number, stance = 8, neck = 104) =>
   `M${x} ${neck} L${x} 128 M${x} 128 L${x - stance} 150 M${x} 128 L${x + stance + 1} 150`;
 
-/** Guard holds the blade upright, attack reaches a partner 62 units away. */
+/** Il profilo fissa la guardia. Durante il colpo prevalgono le coordinate della scena. */
 export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack", options: {
   form?: MotionForm;
   special?: "staff" | "dual";
@@ -69,14 +70,20 @@ export function athletePose(x: number, facing: 1 | -1, pose: "guard" | "attack",
   // La punta resta sul punto previsto dalla coreografia. In guardia le due
   // mani si avvicinano al busto senza distendere del tutto il gomito.
   const [offset, height] = !form ? [14, 116] : guard && (joined || options.special)
-    ? [11.5, 112] : attackWrist(form, options.special === "dual", options.targetY);
-  const hand: Point = options.hand ?? [x + offset * facing, height];
+    ? GUARD_HAND : attackWrist(form, options.special === "dual", options.targetY);
+  const ready = guard && !declare && !unarmed && !options.special && !options.hand && !options.tip
+    && (form === 4 || form === 5) ? oneHandGuard(form, x, facing) : undefined;
+  const hand: Point = options.hand ?? ready?.hand ?? [x + offset * facing, height];
   const tip: Point = options.tip ? [options.tip.x, options.tip.y]
+    : ready ? ready.tip
     : guard ? [x + (options.special === "staff" ? offset : 18) * facing, 76] : [x + 44 * facing, 90];
   const stance = form ? FORM_MOTION[form].stance : 8;
-  const arms: Arm[] = unarmed
+  const arms: Arm[] = ready ? [ready.arm] : unarmed
     ? [atShoulder([[x, 110], [x + 12 * facing, 108], [x + 14 * facing, 98]])]
     : form ? poseArms(x, facing, form, hand, tip, joined, options.special) : [[[x, 110], hand]];
+  if (form === 4 && !options.special && options.hand && !unarmed && !declare) {
+    arms[0] = highGuardArm(x, facing, arms[0]);
+  }
   if (declare) arms.push(atShoulder([[x, 110], [x - 10 * facing, 96], [x - 10 * facing, 84]]));
   const blade: AthletePose["blade"] = [...hand, ...tip];
   const staffCenter = joined && options.special === "staff" ? hand : undefined;

@@ -5,8 +5,39 @@ import { POSES } from "./athletePoses";
 import { Uniform } from "./instructorUniform";
 import type { AthleteProfile } from "./athleteMotion";
 import type { SwordForm } from "./lessonTechniques";
-import { swordDrill } from "./swordDrill";
+import { guardTransitions, swordDrill } from "./swordDrill";
+import type { AthleteUniform } from "./athleteUniform";
 import { WalkingTrousers } from "./WalkingTrousers";
+
+function ArmSegments({ uniform, back, joined, second }: {
+  uniform: AthleteUniform; back?: boolean; joined?: boolean; second?: boolean;
+}) {
+  return (
+    <>
+      <g className={second ? "sword-otherSleeve" : "sword-sleeve"}>
+        <AthleteArm arm={[[0, 0], [0, 10], [0, 20]]} part="upper" uniform={uniform} back={back} joined={joined} />
+      </g>
+      <g className={second ? "sword-otherArm" : "sword-arm"}>
+        <AthleteArm arm={[[0, -10], [0, 0], [0, 10]]} part="lower" uniform={uniform} back={back} joined={joined} />
+      </g>
+    </>
+  );
+}
+
+export function GuardedArm({ x, f, form, uniform, color, hilt }: {
+  x: number; f: 1 | -1; form: 4 | 5; uniform: AthleteUniform; color: string; hilt?: AthleteProfile["hilt"];
+}) {
+  const { name, css } = guardTransitions[form];
+  return (
+    <g className={name} transform={`translate(${x} 0) scale(${f} 1)`}>
+      <style href={name} precedence="lesson">{css}</style>
+      <ArmSegments uniform={uniform} />
+      <g className="sword-weapon">
+        <SportLight kind="long" x={0} y={0} angle={0} hilt={hilt} color={color} gripBands />
+      </g>
+    </g>
+  );
+}
 
 export function SwordExercise({ form, f, profile, tunic, color }: {
   form: SwordForm; f: 1 | -1; profile?: AthleteProfile; tunic?: string; color: string;
@@ -19,12 +50,7 @@ export function SwordExercise({ form, f, profile, tunic, color }: {
     const back = joined ? !i : !!i;
     return (
       <g key={i} className={!joined && back ? tunic ? "instructor-free-arm" : "athlete-free-arm" : undefined}>
-        <g className={i ? "sword-otherSleeve" : "sword-sleeve"}>
-          <AthleteArm arm={[[0, 0], [0, 10], [0, 20]]} part="upper" uniform={uniform} back={back} joined={joined} />
-        </g>
-        <g className={i ? "sword-otherArm" : "sword-arm"}>
-          <AthleteArm arm={[[0, -10], [0, 0], [0, 10]]} part="lower" uniform={uniform} back={back} joined={joined} />
-        </g>
+        <ArmSegments uniform={uniform} back={back} joined={joined} second={!!i} />
       </g>
     );
   });

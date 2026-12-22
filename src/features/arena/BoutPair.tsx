@@ -99,7 +99,7 @@ export function BoutPair({
     const preparing = view.prepare === side && specialty(profiles[index].branch) === "dual";
     const atRest = !view.action && !view.recovery;
     const phase = preparing ? "prepare" : atRest ? "idle" : "engaged";
-    const derived = !view.action && !tips[side] && POSES.readyGuard(profiles[index], view.attacks[side]).derived;
+    const rest = !view.action && !tips[side] ? POSES.readyGuard(profiles[index], view.attacks[side]) : undefined;
     return (
       <g className="gym-step" data-contact={locked || undefined} data-scripted={scripted || undefined}
         data-interpolated={tournament || undefined}
@@ -113,13 +113,13 @@ export function BoutPair({
             saber={sabers[side]}
             profile={profiles[index]}
             accent={POSES.recovery(view.recovery ?? 0, view.moveMs)}
-            pose={waiting || atRest || derived ? "guard" : pose.pose}
+            pose={waiting || atRest || rest?.derived || rest?.single ? "guard" : pose.pose}
             tip={tips[side]}
             sword={swords?.[side]}
             hand={hands?.[side]}
             feet={tournament ? feet?.[side] ?? POSES.fencingStep(0, 0) : undefined}
             targetY={view.action?.kind === "finish" && view.action.attacker === side ? view.action.y : undefined}
-            guard={POSES.readyGuard(profiles[index], view.attacks[side], derived ? "idle" : phase)}
+            guard={rest?.derived ? rest : POSES.readyGuard(profiles[index], view.attacks[side], phase)}
             singleStaff={view.action?.attacker === side && view.action.singleStaff}
             turns={view.turns}
             turning={canTurn(view.recovery, view.moveMs)}
