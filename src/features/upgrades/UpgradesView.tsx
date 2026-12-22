@@ -60,6 +60,7 @@ import {
 } from "../../game/social";
 import type { GameState, SecretUpgradeId, UpgradeId } from "../../game/types";
 import { formatCurrency, formatPercent, formatShortCurrency, formatStat } from "../../shared/formatters";
+import { SOCIAL_EVENT_RATE } from "../../content/social";
 import { PhoneUpgrades } from "./PhoneUpgrades";
 import { phoneUpgradePreview } from "./phoneUpgradePreview";
 import { getEmailBookingChance, getEnrollmentChance, getWritingPower } from "../../game/formulas";
@@ -217,9 +218,9 @@ function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
       },
       {
         label: "Promozione eventi",
-        value: `+${formatUpgradePercentage(getSocialEventPromotionBonus(
+        value: `+${formatPercent(getSocialEventPromotionBonus(
           state.school.followers,
-        ))} · 5% ogni 1.000 follower`,
+        ))} · ${SOCIAL_EVENT_RATE}`,
       },
       {
         label: "Valore follower",

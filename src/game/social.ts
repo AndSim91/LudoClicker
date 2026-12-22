@@ -2,6 +2,7 @@ import { getBusinessMultiplier } from "./reputation";
 import { getUpgradePrimaryEffectTotal } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
+import { nextRandom } from "./random";
 import type { GameState, UpgradeLevels } from "./types";
 
 const SOCIAL_CONTENT_CHARACTERS = [
@@ -20,14 +21,29 @@ const SOCIAL_FOLLOWER_CHANCES = [
   0.9,
   0.95,
 ] as const;
-const SOCIAL_FOLLOWER_VALUES = [
-  GAME_CONFIG.socialBaseFollowerValue,
-  0.3,
-  0.4,
-  0.6,
-  0.8,
-  1,
-] as const;
+
+/** Solo i nuovi arrivi da contenuti e tornei danno Fama, mai il pubblico di partenza. */
+export function gainFollowers(
+  { school, statistics }: Pick<GameState, "school" | "statistics">,
+  gained: number,
+) {
+  return {
+    school: { ...school, followers: school.followers + gained, fame: school.fame + gained },
+    statistics: { ...statistics, socialFollowersGained: statistics.socialFollowersGained + gained },
+  };
+}
+
+export function retainedFollowers(followers: number, lossPercent: number): number {
+  return followers - Math.round(followers * lossPercent / 100);
+}
+
+export function transferFollowers(followers: number, seed: number) {
+  if (followers === 0) return { retained: 0, nextSeed: seed };
+  const { min, max } = GAME_CONFIG.socialFollowerLossPercent;
+  const [roll, nextSeed] = nextRandom(seed);
+  const lossPercent = min + Math.floor(roll * (max - min + 1));
+  return { retained: retainedFollowers(followers, lossPercent), nextSeed };
+}
 
 function boundedLevel(levels: UpgradeLevels, id: keyof UpgradeLevels, maximum: number): number {
   return Math.min(maximum, Math.max(0, Math.floor(levels[id] ?? 0)));
@@ -56,9 +72,8 @@ export function getSocialEventPromotionBonus(followers: number): number {
 }
 
 export function getSocialFollowerValue(levels: UpgradeLevels): number {
-  return SOCIAL_FOLLOWER_VALUES[
-    boundedLevel(levels, "marketing-course", SOCIAL_FOLLOWER_VALUES.length - 1)
-  ];
+  const values = GAME_CONFIG.socialFollowerValues;
+  return values[boundedLevel(levels, "marketing-course", values.length - 1)];
 }
 
 export function getMonthlySocialIncome(state: GameState): number {

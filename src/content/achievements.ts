@@ -116,7 +116,7 @@ export const TIERED_ACHIEVEMENTS: readonly TieredAchievement[] = [
   { id: "euros", category: "Scuola", title: "Bilancio in attivo", measure: "Euro guadagnati", thresholds: [10_000, 10_000_000, 10_000_000_000], unit: "euro", value: (s) => s.statistics.eurosEarned },
   {
     id: "followers", category: "Scuola", title: "Virale", measure: "Follower in carriera",
-    description: "Somma i follower guadagnati in tutte le scuole, inclusi quelli ricevuti allo sblocco dei Social e come premio nei tornei.",
+    description: "Somma i follower guadagnati in tutte le scuole, inclusi lo sblocco dei Social e i premi dei tornei. I trasferimenti e le perdite al cambio di sede lasciano invariato il totale.",
     thresholds: [1_000, 100_000, 10_000_000], value: (s) => s.statistics.socialFollowersGained,
   },
   {

@@ -16,7 +16,7 @@ describe("MonthlyIncomeSummary", () => {
       forms: index === 0 ? (["form-1"] as FormId[]) : contact.forms,
     }));
     const memberFees = 80;
-    const socialIncome = 20;
+    const socialIncome = 10;
 
     render(
       <MonthlyIncomeSummary
@@ -49,7 +49,7 @@ describe("MonthlyIncomeSummary", () => {
     // Whole euros in the Dettaglio mensile (15/10/2026).
     expect(tooltip).not.toHaveTextContent(",00");
     expect(tooltip).toHaveTextContent("Bonus Social");
-    expect(tooltip).toHaveTextContent(/20\s*€/);
+    expect(tooltip).toHaveTextContent(/10\s*€/);
     expect(tooltip).not.toHaveTextContent("Vendite Gadget (stima)");
   });
 

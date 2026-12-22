@@ -16,6 +16,7 @@ import { simulateReptileTournament } from "./reptileSimulation";
 import { discoverCourseXFromSuperbaVictory, getReptileTournamentName, SUPERBA_COPY } from "./reptileUnlock";
 import { resolveSecretLegendaryDefeat } from "./tournamentFlow";
 import { addMessage } from "./stateUpdates";
+import { gainFollowers } from "./social";
 import type {
   GameState,
   ReptileTeam,
@@ -118,6 +119,7 @@ export function applyReptileResult(
   const winner = result.teams.find((team) => team.id === result.podiumTeamIds[0])!;
   const schoolWon = winner.home;
   const gadgetEarned = result.economy.gadgetGross * getFundsGainMultiplier(state.upgrades);
+  const { school, statistics } = gainFollowers(state, result.economy.followersGained);
   let nextState: GameState = {
     ...state,
     contacts: state.contacts.map((contact) => {
@@ -132,21 +134,16 @@ export function applyReptileResult(
           (participatingHomeIds.has(contact.id) ? 1 : 0),
       };
     }),
-    school: {
-      ...withFunds(state.school, state.school.euros + gadgetEarned, "Reptile · Vendite Gadget"),
-      followers: state.school.followers + result.economy.followersGained,
-    },
+    school: withFunds(school, school.euros + gadgetEarned, "Reptile · Vendite Gadget"),
     equipment: applyEquipmentWear(
       state.equipment,
       result.economy.swordWear,
       result.economy.usedSchoolSwords,
     ),
     statistics: {
-      ...recordIncomeBySource(state.statistics, { reptile: gadgetEarned }),
-      eurosEarned: state.statistics.eurosEarned + gadgetEarned,
-      socialFollowersGained:
-        state.statistics.socialFollowersGained + result.economy.followersGained,
-      eventsCompleted: state.statistics.eventsCompleted + 1,
+      ...recordIncomeBySource(statistics, { reptile: gadgetEarned }),
+      eurosEarned: statistics.eurosEarned + gadgetEarned,
+      eventsCompleted: statistics.eventsCompleted + 1,
     },
     tournaments: {
       ...state.tournaments,
@@ -180,7 +177,9 @@ export function applyReptileResult(
     nextState,
     now,
     `${tournamentName} completato`,
-    `${result.teamCount} squadre si sono sfidate nelle nostre arene. Resa ${result.resa}, +${result.economy.followersGained} follower, Fama ${result.economy.fameDelta >= 0 ? "+" : ""}${result.economy.fameDelta}.${result.economy.missingSwords > 0 ? ` Mancavano ${result.economy.missingSwords} spade: si è visto.` : ""}`,
+    `${result.teamCount} squadre si sono sfidate nelle nostre arene. Resa ${result.resa}, Fama del torneo ${result.economy.fameDelta >= 0 ? "+" : ""}${result.economy.fameDelta}. ` +
+      `La scuola guadagna ${result.economy.followersGained} follower e altrettanti punti Fama.` +
+      (result.economy.missingSwords > 0 ? ` Mancavano ${result.economy.missingSwords} spade: si è visto.` : ""),
     schoolWon ? "positive" : "neutral",
     "focused",
     "tournaments",

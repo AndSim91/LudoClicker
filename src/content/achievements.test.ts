@@ -111,7 +111,8 @@ describe("achievements", () => {
       earliestFoundationYear: 0,
     });
     expect(founded.player.perfectPhrases).toBeUndefined();
-    expect(founded.school.followers).toBe(0);
+    expect(founded.school.followers).toBeGreaterThanOrEqual(780);
+    expect(founded.school.followers).toBeLessThanOrEqual(1_020);
     expect(founded.statistics).toMatchObject({ socialFollowersGained: 1_200, maintenanceCompleted: 15 });
     expect(founded.achievements).toEqual(expect.arrayContaining(ready.achievements));
   });

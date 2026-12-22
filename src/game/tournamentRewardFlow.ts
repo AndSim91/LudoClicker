@@ -8,6 +8,7 @@ import { GAME_CONFIG } from "./config";
 import { makeGameId } from "./ids";
 import { getAvailableStandardLegendaryProfiles } from "./legendaryAvailability";
 import { nextRandom } from "./random";
+import { gainFollowers } from "./social";
 import { recruitCollaborator } from "./collaboratorFlow";
 import { startNextCampaign } from "./emailFlow";
 import type {
@@ -193,17 +194,13 @@ export function creditTournamentRewards(state: GameState, resolvedResult: Tourna
     (total, reward) => total + getTournamentRewardFollowers(reward),
     0,
   );
+  const { school, statistics } = gainFollowers(state, followers);
   let nextState: GameState = {
     ...state,
-    school: {
-      ...withFunds(state.school, state.school.euros + euros, `Premi · ${TOURNAMENT_DEFINITIONS[resolvedResult.level].label}`),
-      followers: state.school.followers + followers,
-      fame: state.school.fame + followers,
-    },
+    school: withFunds(school, school.euros + euros, `Premi · ${TOURNAMENT_DEFINITIONS[resolvedResult.level].label}`),
     statistics: {
-      ...recordIncomeBySource(state.statistics, { prizes: euros }),
-      eurosEarned: state.statistics.eurosEarned + euros,
-      socialFollowersGained: state.statistics.socialFollowersGained + followers,
+      ...recordIncomeBySource(statistics, { prizes: euros }),
+      eurosEarned: statistics.eurosEarned + euros,
     },
   };
 

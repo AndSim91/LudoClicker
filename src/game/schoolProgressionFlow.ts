@@ -16,7 +16,7 @@ import {
   getShortGoalValue,
   isShortGoalActive,
 } from "../content/shortGoals";
-import { formatCurrency, formatList } from "../shared/formatters";
+import { formatCurrency, formatList, formatStat } from "../shared/formatters";
 import { refreshWritingCampaignCopies } from "./campaignContent";
 import { GAME_CONFIG } from "./config";
 import { scaleCurrencyGain } from "./economy";
@@ -27,6 +27,7 @@ import { restoreCareerGadgets, syncGadgetBest } from "./gadgetReturns";
 import { FOUNDATION_MOMENT } from "./moments";
 import { canFoundSchool } from "./progression";
 import { nextRandom } from "./random";
+import { transferFollowers } from "./social";
 import {
   getBusinessMultiplier,
   NO_REPUTATION_SPENDING,
@@ -110,6 +111,7 @@ export function foundSchool(
   const [legendaryRoll, seedAfterLegendary] = nextRandom(state.randomSeed);
   const follower = legendaryMembers[Math.floor(legendaryRoll * legendaryMembers.length)];
   const followerId = follower?.specialProfileId;
+  const audience = transferFollowers(state.school.followers, followerId ? seedAfterLegendary : state.randomSeed);
   // The follower keeps nothing it earned: no Forms, attestati, courses or experience.
   // Only who they are (name, rarity, natural Arena/Stile) comes along.
   const carried: Contact | undefined = follower && {
@@ -175,10 +177,12 @@ export function foundSchool(
   const nextState: GameState = {
     ...fresh,
     createdAt: state.createdAt,
-    randomSeed: followerId ? seedAfterLegendary : state.randomSeed,
+    randomSeed: audience.nextSeed,
     contacts: [...carriedMembers, ...fresh.contacts],
     school: {
       ...fresh.school,
+      followers: audience.retained,
+      followersAtFoundation: audience.retained,
       activeMembers: carriedMembers.length,
       peakActiveMembers: carriedMembers.length,
       name: details.name.trim(),
@@ -242,8 +246,7 @@ export function foundSchool(
     // Missions start again from series 1; the baseline is the career statistics carried over.
     shortGoal: createShortGoalFromStatistics(careerStatistics, 0, now),
   };
-  // Social and Gadget, once opened, are open from day one in every later school
-  // (Andrea, 14/10): followers from 0, Gadget from the first product, Maestrie kept.
+  // Social and Gadget, once opened, are open from day one in every later school.
   const withCareerUnlocks: GameState = {
     ...nextState,
     unlocks: { ...nextState.unlocks, social: state.unlocks.social },
@@ -262,6 +265,9 @@ export function foundSchool(
     `${state.school.name} entra nel Network` +
       (monthlyRent > 0 ? ` e ti versa ${formatRent(monthlyRent)} al mese, puntuale come una quota.` : ".") +
       ` Reputazione +${rent.points}, ${availableReputation - getSpentReputation(spending)} punti ancora da spendere.` +
+      (state.school.followers > 0
+        ? ` Nel cambio di sede perdi ${formatStat(state.school.followers - audience.retained)} follower. Riparti con ${formatStat(audience.retained)} follower e zero Fama.`
+        : "") +
       (follower ? ` ${follower.firstName} ${follower.lastName} ha già la borsa pronta: è il primo iscritto della nuova scuola.` : ""),
     "system",
   );

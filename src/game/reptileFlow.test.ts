@@ -125,7 +125,7 @@ describe("Torneo Reptile", () => {
     const played = processReptile(state, STARTED_AT + MONTH * 0.11);
     expect(played.tournaments.reptile.lastTournamentMonth).toBe(JULY);
     expect(played.tournaments.reptile.latestRecap!.economy).toMatchObject({ fameBefore: 0, fameDelta: 0, fameAfter: 0 });
-    expect(played.messages.find((entry) => entry.subject === "Torneo Reptile completato")?.preview).toContain("Fama +0");
+    expect(played.messages.find((entry) => entry.subject === "Torneo Reptile completato")?.preview).toContain("Fama del torneo +0");
   });
 
   it("si sblocca soltanto vincendo Arena e Stile nello stesso Nazionale", () => {
@@ -243,6 +243,9 @@ describe("Torneo Reptile", () => {
     expect(reptile.hall).toHaveLength(1);
     expect(done.school.euros).toBe(july.school.euros + result.economy.gadgetGross);
     expect(done.school.followers).toBe(july.school.followers + result.economy.followersGained);
+    expect(result.economy.followersGained).toBeGreaterThan(0);
+    expect(done.school.fame).toBe(july.school.fame + result.economy.followersGained);
+    expect(reptile.fameXp).toBe(result.economy.fameAfter);
     expect(done.statistics.socialFollowersGained).toBe(july.statistics.socialFollowersGained + result.economy.followersGained);
     expect(done.statistics.eventsCompleted).toBe(july.statistics.eventsCompleted + 1);
     expect(result.swissRounds).toBe(5);

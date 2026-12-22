@@ -1,4 +1,6 @@
 import type { GadgetProductId, GameState, UpgradeId, UpgradeLevels } from "../game/types";
+import { GAME_CONFIG } from "../game/config";
+import { formatCurrency } from "../shared/formatters";
 
 export type UpgradeCategory =
   | "speed"
@@ -147,6 +149,7 @@ export const UPGRADE_CATEGORIES: Array<{
 ];
 
 const LEVEL_GROWTH = 1;
+const [baseFollowerValue, ...marketingValues] = GAME_CONFIG.socialFollowerValues.map(formatCurrency);
 const noFame = 0;
 export const TIME_IS_MONEY_MAX_LEVEL = 4;
 
@@ -169,7 +172,7 @@ const UPGRADE_CATALOG: UpgradeDefinition[] = [
   { id: "call-to-action", category: "writing", title: "Call to action", description: "Un pulsante grande con scritto «Prova gratis». Cliccarlo è più facile che ignorarlo.", effectLabel: "Livello 1: email nuove nel catalogo · Ogni livello: +1 punto Creatività (più prove prenotate)", effect: "creativityPoint", effectPerLevel: 1, baseCost: 300, costGrowth: LEVEL_GROWTH, levelCosts: [300, 600, 1_200, 2_400, 4_800], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 15 },
   { id: "email-layout", category: "writing", title: "Impaginazione", description: "Logo in alto, foto al centro, orari in fondo. Finalmente l'occhio sa dove guardare.", effectLabel: "Livello 1: email nuove nel catalogo · Ogni livello: +1 punto Creatività (più prove prenotate)", effect: "creativityPoint", effectPerLevel: 1, baseCost: 600, costGrowth: LEVEL_GROWTH, levelCosts: [600, 1_200, 2_400, 4_800, 9_600], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 20 },
   { id: "winning-advertising", category: "writing", title: "Pubblicità vincente", description: "L'email diventa un volantino completo, e funziona anche sui Social. I **follower** arrivano, a volte persino in coppia.", effectLabel: "Ogni livello: +1 punto Creatività · Probabilità che un contenuto Social porti un **follower**: 50% senza il nodo, poi 60% · 70% · 80% · 90% · 95% · Livello 5: il 5% dei follower arriva in coppia", effect: "creativityPoint", effectPerLevel: 1, additionalEffectsPerLevel: { socialFollowerChanceTier: 1 }, baseCost: 5_000, costGrowth: LEVEL_GROWTH, levelCosts: [5_000, 10_000, 20_000, 40_000, 80_000], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 25 },
-  { id: "marketing-course", category: "writing", title: "Corso di Marketing", description: "Qualcuno ha seguito un corso, e si vede: l'email spiega lo sport per bene. E ogni **follower** ora vale qualche centesimo in più.", effectLabel: "Ogni livello: +1 punto Creatività · Ogni **follower** rende al mese 0,20 € senza il nodo, poi 0,30 € · 0,40 € · 0,60 € · 0,80 € · 1 €", effect: "creativityPoint", effectPerLevel: 1, additionalEffectsPerLevel: { socialFollowerValueTier: 1 }, baseCost: 10_000, costGrowth: LEVEL_GROWTH, levelCosts: [10_000, 15_000, 22_500, 34_000, 51_000], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 30 },
+  { id: "marketing-course", category: "writing", title: "Corso di Marketing", description: "Qualcuno ha seguito un corso, e si vede: l'email spiega lo sport per bene. E ogni **follower** ora vale qualche centesimo in più.", effectLabel: `Ogni livello +1 punto Creatività · Ogni **follower** rende al mese ${baseFollowerValue} senza il nodo, poi ${marketingValues.join(" · ")}`, effect: "creativityPoint", effectPerLevel: 1, additionalEffectsPerLevel: { socialFollowerValueTier: 1 }, baseCost: 10_000, costGrowth: LEVEL_GROWTH, levelCosts: [10_000, 15_000, 22_500, 34_000, 51_000], maxLevel: 5, requiredFame: noFame, requiredBranchPoints: 30 },
   { id: "influencer-project", category: "writing", title: "Progetto Influencer", description: "Ring light, sorriso e un balletto che nessuno aveva chiesto. I **follower**, però, arrivano.", effectLabel: "Ogni livello: +1 **follower** sicuro per ogni contenuto Social · Livello 5: +5", effect: "socialExtraFollowers", effectPerLevel: 1, baseCost: 25_000, costGrowth: LEVEL_GROWTH, levelCosts: [25_000, 50_000, 100_000, 200_000, 400_000], maxLevel: 5, requiredFame: noFame, requiredUnlocks: ["social"], requiredBranchPoints: 35 },
   { id: "sponsor-contracts", category: "writing", title: "Contratti di sponsorizzazione", description: "Ogni contratto genera entrate mensili. I marchi compaiono sui teli da 2.000 iscritti e sulla fascia LED da 5.000.", effectLabel: "Ogni nuovo sponsor paga ogni mese in base alla **Fama** · 1 € · 2 € · 3 € · 5 € per punto di **Fama**", effect: "sponsorContracts", effectPerLevel: 1, baseCost: 10_000, costGrowth: LEVEL_GROWTH, levelCosts: [10_000, 30_000, 80_000, 200_000], maxLevel: 4, requiredFame: noFame, requiredPeakMembers: 1_000, requiredBranchPoints: 35, levelNotes: ["Sartoria Cruna dell'Ago", "F4 Basito · Solo Basilico Genovese", "Focacceria Inquartata di Strutto", "Lama di Luce, partner tecnico di LudoSport"] },
 

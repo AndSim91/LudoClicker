@@ -106,13 +106,13 @@ describe("event contact rewards", () => {
     };
 
     expect(getExpectedEventContacts(promoted, sparring)).toBeCloseTo(
-      0.33 * EVENT_CONTACT_BASE_SCALE * 1.05,
+      0.33 * EVENT_CONTACT_BASE_SCALE * 1.025,
     );
     expect(getExpectedEventContacts(expandedPromotion, sparring)).toBeCloseTo(
-      0.33 * EVENT_CONTACT_BASE_SCALE * 1.05,
+      0.33 * EVENT_CONTACT_BASE_SCALE * 1.025,
     );
     expect(getExpectedEventContacts(largeAudience, sparring)).toBeCloseTo(
-      0.33 * EVENT_CONTACT_BASE_SCALE * 1.5,
+      0.33 * EVENT_CONTACT_BASE_SCALE * 1.25,
     );
     expect(promoted.contacts).toHaveLength(initial.contacts.length);
   });
@@ -205,8 +205,8 @@ describe("event contact rewards", () => {
 
     const noFollowers = getMasterEventContactsPerMinute(withFollowers(0));
     expect(noFollowers).toBeCloseTo(3.53, 1);
-    expect(getMasterEventContactsPerMinute(withFollowers(100_000)) / noFollowers).toBeCloseTo(2.538, 2);
-    expect(getMasterEventContactsPerMinute(withFollowers(300_000)) / noFollowers).toBeCloseTo(5.615, 2);
+    expect(getMasterEventContactsPerMinute(withFollowers(100_000)) / noFollowers).toBeCloseTo(1.769, 2);
+    expect(getMasterEventContactsPerMinute(withFollowers(300_000)) / noFollowers).toBeCloseTo(3.308, 2);
   });
 
   it("applies market depletion to actual random rewards, not only expected values", () => {

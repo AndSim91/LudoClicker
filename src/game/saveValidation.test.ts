@@ -33,6 +33,8 @@ describe("save validation at extreme scale", () => {
     ["unsafe members", { activeMembers: Number.MAX_SAFE_INTEGER + 1 }],
     ["fractional followers", { followers: 1.5 }],
     ["negative followers", { followers: -1 }],
+    ["negative initial followers", { followersAtFoundation: -1 }],
+    ["initial followers above the current audience", { followers: 3, followersAtFoundation: 4 }],
     ["infinite euros", { euros: Infinity }],
   ])("rejects %s", (_label, schoolPatch) => {
     const initial = createInitialState(1_000, "", false);

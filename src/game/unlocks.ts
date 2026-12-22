@@ -14,9 +14,9 @@ export function unlockSocialIfEligible(state: GameState, now: number): GameState
     return state;
   }
 
-  // I premi dei tornei possono aver già portato follower e Fama prima dei Social.
-  // Accreditiamo solo la differenza, senza generare altra Fama.
-  const newFollowers = Math.max(0, state.school.fame - state.school.followers);
+  // I premi locali hanno già dato Fama. Il pubblico ereditato non riduce il bonus di sblocco.
+  const localFollowers = state.school.followers - (state.school.followersAtFoundation ?? 0);
+  const newFollowers = Math.max(0, state.school.fame - localFollowers);
   return addMessage({
     ...state,
     school: {

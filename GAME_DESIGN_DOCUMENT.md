@@ -259,9 +259,9 @@ sorgente di entrate ricorrenti. Non sono spendibili.
   iscrizioni e diminuiscono con gli abbandoni annuali o quando il giocatore
   annulla l'iscrizione di un allievo (non preferito).
 - **Fama della scuola:** punteggio cumulativo ottenuto da iscrizioni (+1),
-  Follower (+1 ciascuno) e ricompense esplicite (per esempio +500 per un
-  Leggendario ottenuto nelle Chronicles). Attraversa i cicli di prestigio e non
-  diminuisce quando un iscritto lascia o viene rimosso dalla scuola.
+  nuovi Follower da contenuti e tornei (+1 ciascuno) e ricompense esplicite
+  (per esempio +500 per un Leggendario ottenuto nelle Chronicles). Riparte da
+  zero a ogni fondazione e non diminuisce quando un iscritto lascia la scuola.
 - **Ultra Rari:** contatti viola che diventano Collaboratori delle Onde dopo il
   Corso Y.
 
@@ -357,7 +357,7 @@ I Contatti sono indirizzi email inventati. La partita parte con 5 contatti
 iniziali; gli altri si ottengono con gli eventi (compresi Sparring al parco e
 Volantinaggio), con gli eventi narrativi e come premi dei tornei.
 
-> **Da implementare:** il Social non genera contatti: produce solo Follower, anche se il messaggio di sblocco parla di «follower e contatti».
+I Social aumentano i Contatti ottenuti agli Eventi attraverso i Follower (§ 5.4).
 
 Nella scuola iniziale i primi nove contatti sono sempre Comuni. Il decimo
 contatto è sempre Andrea Simonazzi, il primo Leggendario della partita, la cui
@@ -496,14 +496,17 @@ ferma.
 
 ### 5.4 Follower
 
-I **Follower** misurano il pubblico raggiunto dall'automazione Social. Quando si
-sblocca Social (15 collaboratori), partono dalla Fama già raggiunta, senza
-generare nuova Fama, e diventano visibili nella barra superiore. Non sono
-spendibili. Si ottengono dai cicli di contenuti dei collaboratori Social e dai
-premi dei tornei. Ogni nuovo Follower aggiunge anche un punto Fama, aumenta
-l'affluenza agli Eventi (+0,005% per Follower) e produce una rendita mensile da
-sponsorizzazioni. I Follower non modificano direttamente le prove o le
-iscrizioni.
+I **Follower** seguono il giocatore da una scuola all'altra (§ 17.5).
+Ogni nuovo Follower guadagnato con i contenuti o nei tornei, compresi Reptile
+e Superba, dà **+1 Fama** alla scuola attuale. Il pubblico ereditato non dà Fama.
+Al primo sblocco dei Social (15 collaboratori), si aggiunge un pubblico iniziale
+pari alla Fama locale meno i Follower già guadagnati in quella scuola, senza
+assegnare di nuovo Fama. I Follower ereditati restano intatti.
+
+Con i Social attivi tutti i Follower, inclusi quelli ereditati, sono visibili
+nella barra superiore, aumentano l'affluenza agli Eventi (+0,0025% ciascuno)
+e producono una rendita mensile da sponsorizzazioni. Non sono spendibili e
+non modificano direttamente le prove o le iscrizioni.
 
 ### 5.5 Email
 
@@ -1123,8 +1126,8 @@ aumenta i costi delle spade…”) di 10%, più ricchezza e domanda, fino al 100
 
 > **Da implementare:** l'interfaccia mostra solo “Polaris EVO Basic” e il prezzo; il nome LamaDiLuce (Abridge S.r.l.) e la descrizione del prodotto non compaiono nel pannello di acquisto.
 
-La **Fama della scuola** è il punteggio cumulativo permanente ottenuto da
-iscrizioni, Follower e ricompense esplicite. Sblocca progressivamente cinque
+La **Fama della scuola** è il punteggio locale ottenuto da iscrizioni, nuovi
+Follower e ricompense esplicite. Sblocca progressivamente cinque
 tier di potenzialità: **Molto bassa**, **Bassa**, **Media**, **Alta** e
 **Altissima**. Non diminuisce quando alcuni iscritti lasciano la scuola.
 All'inizio sono visibili soltanto Volantinaggio e Kata contro le onde del mare;
@@ -1214,7 +1217,7 @@ disponibilitàBacino = 1000 / (1000 + max(0, iscrittiAttivi - 10))
 
 Le prove dimostrative non sono mai meno dei contatti estratti e le persone
 incontrate mai meno delle prove. `bonusAffluenza` somma i potenziamenti
-Carisma di pubblico e, con i Social attivi, +5% ogni 1.000 Follower; `bonusCarisma` somma
+Carisma di pubblico e, con i Social attivi, +2,5% ogni 1.000 Follower. `bonusCarisma` somma
 i potenziamenti Carisma sui contatti. La variabilità casuale è estratta tra i
 limiti propri di ogni evento (per esempio 0,35–2,5 per lo Sparring al parco).
 
@@ -1290,12 +1293,12 @@ documenti** copia inoltre nei contenuti il 5% per livello (massimo 25%) della
 quota destinata alla mail, senza rallentarla. Un contenuto richiede 50.000
 caratteri (fino a 25.000 con Sintesi dei contenuti; dimezzati il 13/10) e ha il 50% di probabilità
 base di ottenere un Follower (fino al 95% con Pubblicità vincente, che al 5°
-livello aggiunge il 5% di Follower doppio). Ogni Follower aggiunge anche 1 punto
-di Fama. Social non crea mai Contatti: ogni 1.000 Follower aumenta invece del
-5% l'affluenza agli Eventi, senza alcun limite massimo. Social non genera prove
+livello aggiunge il 5% di Follower doppio). Ogni nuovo Follower aggiunge anche
+1 punto di Fama. Ogni 1.000 Follower l'affluenza agli Eventi aumenta del 2,5%,
+senza limite massimo. Social non crea Contatti, non genera prove
 dirette, non migliora la qualità dei contatti e non accredita denaro per ciclo.
-Le sponsorizzazioni vengono riscosse con le rette mensili, a partire da 0,20 €
-per Follower (fino a 1 € con Corso di Marketing; raddoppiati il 13/10). Il completamento dei contenuti aggiorna Follower e statistiche ma
+Le sponsorizzazioni vengono riscosse con le rette mensili, a partire da 0,10 €
+per Follower (fino a 0,50 € con Corso di Marketing). Il completamento dei contenuti aggiorna Follower e statistiche ma
 non genera email interne: la posta è riservata a informazioni operative o
 narrative importanti. Le campagne manuali del vecchio sistema non esistono più.
 
@@ -4345,9 +4348,9 @@ sono testi liberi e obbligatori.
 Nel codice la nuova scuola riparte dallo stato iniziale di una partita, con
 queste eccezioni (§ 17.5). Si azzerano quindi anche: **tutti** i potenziamenti
 (compresi i cataloghi email, che tornano al livello 0), l'archivio delle email
-inviate, gli Euro (0), l'attrezzatura (6 spade), follower e iscritti attivi,
+inviate, gli Euro (0), l'attrezzatura (6 spade), gli iscritti attivi,
 **tutti** i collaboratori (non restano alla scuola precedente: spariscono),
-gli sblocchi (Potenziamenti, Collaboratori, Social, Forme, Gadget) con il
+gli sblocchi locali (Potenziamenti, Collaboratori, Forme) con il
 settore Gadget, prove ed eventi in corso, tornei ordinari, Cronache e Torneo
 Reptile, eventi narrativi, Inflazione di Luce, **Fama**, livelli dei Percorsi
 Segreti. I nuovi contatti iniziali non includono Andrea
@@ -4368,7 +4371,8 @@ specializzazione.
 
 ### 17.5 Cosa rimane
 
-- Fama della scuola;
+- Fama della scuola lasciata sulla mappa. La nuova sede parte da zero.
+- Sblocco dei Social e pubblico trasferito dopo la perdita casuale.
 - scuole fondate;
 - Reputazione di rete;
 - archivio delle email e statistiche storiche;
@@ -4389,6 +4393,14 @@ della prima vittoria in un torneo ordinario, nome del profilo e seme casuale.
 Restano anche le scene del tutorial già completate o saltate: non tornano
 nelle scuole successive. Dopo la conferma il gioco torna alla compilazione
 delle email.
+
+Alla conferma si estrae una perdita uniforme tra il **15% e il 35%** a punti
+percentuali interi. Si arrotonda il numero di Follower persi all'intero più
+vicino. Il calcolo parte da tutto il pubblico attuale, anche prima dello
+sblocco dei Social. Il Network mostra l'intervallo prima della conferma e la
+Posta comunica il risultato. Il pubblico trasferito (`followersAtFoundation`)
+non aumenta la Fama né il traguardo Virale. Nei salvataggi precedenti la base
+ereditata vale zero.
 
 Un Leggendario iscritto alla scuola lasciata, scelto a caso (anche un
 Leggendario Segreto), segue il giocatore: è l'unico iscritto della nuova
@@ -5071,7 +5083,7 @@ usura ciascuna. Niente più noleggio. Dalla resa escono tutti i risultati:
 
 - **Fama del Reptile**: `10 × resa − 500` (da −500 a +500);
 - **banchetto**: `squadre × 1.000 € × resa / 100`;
-- **follower**: `squadre × resa / 100`;
+- **follower** pari a `squadre × resa / 100` arrotondato per difetto. Ciascuno dà +1 Fama alla scuola, separata dalla Fama del torneo.
 - **coppie di casa**: `2 + (squadre / 2 − 2) × resa / 100`, entro le coppie
   formabili con iscritti che hanno la Forma 1; la resa sposta anche la scelta
   dalla sorte verso gli atleti migliori.
@@ -5398,7 +5410,7 @@ interface GameState {
   profile: { displayName: string };
   school: {
     name; city; accentColor;
-    activeMembers; peakActiveMembers; fame; euros; followers;
+    activeMembers; peakActiveMembers; fame; euros; followers; followersAtFoundation?;
     currentMonth; nextFeeAt;
   };
   player: { writingPower: number; flow?: WritingFlow; perfectPhrases?: number };
@@ -6179,6 +6191,7 @@ traguardo sbloccato (prima era visibile solo in sviluppo).
 **Virale** somma i follower di tutte le scuole. Include i contenuti Social e i
 premi dei tornei. All'apertura dei Social conta solo i nuovi follower ottenuti
 grazie alla Fama, così quelli già vinti ai tornei valgono una sola volta.
+Passaggi di scuola e perdite di Follower non modificano questo totale.
 **Spade sempre funzionanti** conta ogni spada rotta rimessa in servizio,
 anche dai collaboratori, nella pianificazione annuale o grazie a un evento.
 Ridurre la sola usura non dà punti. Per i vecchi salvataggi si conservano le
@@ -6536,10 +6549,10 @@ qualunque funzione che possa far credere di inviare davvero email.
   iscritti o spade.
 - Con il 15° collaboratore Redazione si evolve definitivamente in Social. I
   contenuti avanzano sempre, ma molto più lentamente mentre viene scritta una
-  email. Ogni contenuto richiede inizialmente 100.000 caratteri e può generare
-  Follower; Social non crea Contatti. I Follower aumentano Fama,
-  sponsorizzazioni mensili e affluenza agli Eventi, che restano la fonte
-  ripetibile di nuovi Contatti.
+  email. Ogni contenuto richiede inizialmente 50.000 caratteri e può generare
+  nuovi Follower, ciascuno dei quali vale +1 Fama. Anche i Follower ereditati
+  aumentano le sponsorizzazioni mensili e l'affluenza agli Eventi, che restano
+  la fonte ripetibile di nuovi Contatti.
 - Gli Ultra Rari diventano Collaboratori delle Onde dopo il Corso Y; i
   Leggendari dall'iscrizione.
 - I collaboratori possono scrivere email e contenuti Social, partecipare agli

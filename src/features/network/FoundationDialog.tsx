@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Flag } from "lucide-react";
+import { formatFollowerTransferRange } from "../../content/social";
 import { GAME_CONFIG } from "../../game/config";
 import {
   REPUTATION_UPGRADES,
@@ -84,6 +85,9 @@ export function FoundationDialog({
           <h2 id="foundation-title">{inline ? <><Flag size={17} aria-hidden />Prepara la nuova scuola</> : "Fonda una nuova scuola"}</h2>
           {inline && <button type="button" className="network-link" onClick={onCancel}>Annulla</button>}
           <p>{state.school.name} entra nel Network con Fama {formatStat(state.school.fame)}. La nuova scuola parte con Fama zero. Conservi la Reputazione e i suoi potenziamenti.</p>
+          {state.school.followers > 0 && (
+            <p>Porterai con te <strong>{formatFollowerTransferRange(state.school.followers)}</strong> follower su {formatStat(state.school.followers)}. La perdita viene estratta alla conferma.</p>
+          )}
         </header>
 
         <div className="foundation-body">

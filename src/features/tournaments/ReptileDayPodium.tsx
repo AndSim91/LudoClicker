@@ -18,7 +18,7 @@ export function ReptileDayRewards({ result }: { result: ReptileTournamentResult 
     <div className="reptile-payout">
       <div className="reptile-tiles">
         <div><small>Resa</small><strong>{result.resa}</strong></div>
-        <div><small>Fama</small><strong>{signed(economy.fameAfter - economy.fameBefore)}</strong></div>
+        <div><small>Fama torneo</small><strong>{signed(economy.fameAfter - economy.fameBefore)}</strong></div>
         <div><small>Follower</small><strong>+{economy.followersGained}</strong></div>
         <div><small>{known ? "Dopo l’affitto" : "Saldo di base"}</small><strong>{signed(balance)} €</strong></div>
       </div>

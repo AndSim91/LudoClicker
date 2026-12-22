@@ -11,6 +11,7 @@ import { UPGRADE_COMPLETION_TARGET, UPGRADE_PRICING } from "./upgrades";
 import { SPECIAL_COLLABORATORS } from "./specialCollaborators";
 import { TOURNAMENT_DEFINITIONS } from "./tournaments";
 import { GAME_CONFIG } from "../game/config";
+import { FOLLOWER_TRANSFER_RULE, SOCIAL_EVENT_RATE } from "./social";
 import {
   FINALE_REQUIRED_SCHOOLS,
   FINALE_REQUIRED_SECRET_LEGENDARIES,
@@ -463,8 +464,8 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     id: "social",
     group: "Crescita",
     title: "Social",
-    summary: "Contenuti, Follower, nuovi contatti e sponsorizzazioni.",
-    introduction: "Quando la squadra cresce, la [[a:Redazione]] diventa [[a:Social]]. Il lavoro continua a sostenere le email e in parallelo produce contenuti che possono generare **Follower**, **Contatti** ed entrate ricorrenti.",
+    summary: "Contenuti, Follower, affluenza agli Eventi e sponsorizzazioni.",
+    introduction: "Quando la squadra cresce, la [[a:Redazione]] diventa [[a:Social]]. Oltre a scrivere email, i collaboratori pubblicano contenuti per attirare nuovi **Follower**.",
     steps: [
       { icon: "people", label: "Collaboratori", detail: "Producono lavoro" },
       { icon: "mail", label: "Email", detail: "Riceve la quota principale" },
@@ -477,8 +478,9 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       { label: "Ciclo contenuto", value: `${GAME_CONFIG.socialBaseContentCharacters.toLocaleString("it-IT")} caratteri`, detail: "requisito base" },
     ],
     rules: [
-      "Ogni **Follower** aumenta anche la **Fama** della scuola.",
-      "I **Follower** migliorano l'affluenza agli [[Eventi]] e alimentano le sponsorizzazioni.",
+      "Ogni nuovo **Follower** dai contenuti o dai tornei dà +1 **Fama** alla scuola. Il pubblico iniziale dello sblocco deriva dalla **Fama** già ottenuta e non la aumenta di nuovo.",
+      FOLLOWER_TRANSFER_RULE,
+      `Con i Social attivi, tutti i **Follower** aumentano l'affluenza agli [[Eventi]] (+${SOCIAL_EVENT_RATE}). Le sponsorizzazioni partono da ${formatCurrency(GAME_CONFIG.socialFollowerValues[0])} al mese per follower e crescono con il Corso di Marketing.`,
       "Senza Collaboratori assegnati ai [[a:Social]], l'automazione del settore non avanza.",
     ],
     related: ["eventi-attrezzatura", "collaboratori-settori", "economia-scuola"],
@@ -551,6 +553,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     rules: [
       "Serve una vittoria al Torneo Accademico, in Arena o in Stile, con la scuola corrente.",
+      FOLLOWER_TRANSFER_RULE,
       "Sei rami: Scrittura (+1 carattere a ogni input, anche per Redazione e Social), Eventi (**Contatti** a ogni evento), Iscrizioni (probabilità dopo la prova), Business Strategy (tutte le entrate tranne le quote degli iscritti: Social, Gadget, Reptile, Rendita e sponsor del Network, interessi, premi), Formazione (corsi di atleti, Istruttori, Tecnici e agonisti), Genetica (valori di base dei nuovi atleti e Preparazione atletica).",
       `La mappa del [[Network]] conserva di ogni scuola solo nome, città e **Fama**; tiene la Sede madre e le ultime ${GAME_CONFIG.networkMapSchoolsLimit - 1}, le più vecchie restano contate.`,
       "La spesa è definitiva. I punti negli Upgrade restano per sempre; quelli nella rendita si consumano: bloccano una rendita fissa dalla scuola che lasci e la scuola successiva riparte da 0%.",

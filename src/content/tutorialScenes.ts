@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../game/config";
+import { FOLLOWER_TRANSFER_RULE } from "./social";
 import { getEquipmentRepairStatus } from "../game/equipment";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "../game/progression";
@@ -901,7 +902,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Contenuti, Follower e Sponsorizzazioni",
         body: [
           "I collaboratori [[a:Social]] producono sempre contenuti online. Quando c'è una Email da scrivere, le danno priorità senza interrompere completamente i contenuti.",
-          "Ogni contenuto può generare **Follower**. Ogni Follower aumenta anche la **Fama** della scuola e l'affluenza agli [[Eventi]], che restano il modo per ottenere nuovi **Contatti**.",
+          "Ogni nuovo **Follower** dai contenuti o dai tornei dà +1 **Fama** alla scuola. Tutti i follower aumentano l'affluenza agli [[Eventi]], dove puoi ottenere nuovi **Contatti**.",
           "I **Follower** producono inoltre una rendita costante grazie alle sponsorizzazioni che si aggiungono alle rette mensili degli iscritti.",
           "Facile, no? Forse userò un Collaboratore [[a:Social]] per farmi funzionare la stampante..."
         ],
@@ -1172,7 +1173,8 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Fondare è ricominciare",
         body: [
-          "Aprendo una nuova scuola ripartiremo da zero: **Fondi**, **Iscritti**, collaboratori, [[Upgrade]] e **Fama**.",
+          "Nella nuova scuola i **Fondi** e la **Fama** ripartono da zero. Dovrai trovare nuovi iscritti e collaboratori e riacquistare gli [[Upgrade]] locali.",
+          FOLLOWER_TRANSFER_RULE,
           `Quando fondi, ai punti di **Reputazione** non spesi aggiungi ${GAME_CONFIG.reputationAcademyTitlePoints} punti per l'Accademico e quelli della **Fama**. Se prima vinci anche il Nazionale in Arena o Stile, guadagni altri ${GAME_CONFIG.reputationNationalTitlePoints} punti una sola volta.`,
         ],
         focusRegions: ["main", "network-ready"],

@@ -1,4 +1,5 @@
 import { FORM_DEFINITIONS } from "../../content/forms";
+import { SOCIAL_EVENT_RATE } from "../../content/social";
 import { isCourseXUnlocked } from "../../content/upgrades";
 import { GAME_CONFIG } from "../../game/config";
 import { getAvailableSwords } from "../../game/equipment";
@@ -48,7 +49,7 @@ function getSectorStatistics(
           value: `+${formatPercent(getSocialEventPromotionBonus(
             state.school.followers,
           ))}`,
-          detail: "5% ogni 1.000 follower · nessun limite",
+          detail: `${SOCIAL_EVENT_RATE} · nessun limite`,
         },
         {
           label: "Sponsorizzazioni",

@@ -4,8 +4,7 @@ import { GAME_CONFIG } from "./config";
 import type { FoundedSchool, GameState } from "./types";
 
 /*
- * Reputazione di rete (6.19): the only value that travels from a school to the
- * next one. The prestige earns 2 points for the Accademico title that unlocked it,
+ * Reputazione di rete (6.19). The prestige earns 2 points for the Accademico title that unlocked it,
  * 3 for a national title, the Fama points (first at 120, each next at twice the
  * Fama), 4 for the Champion's Arena, 3 for the Reptile (or the Superba it became)
  * and 5 for the Chronicles won by the school left behind (15/10). Points are spent at the foundation, for good:

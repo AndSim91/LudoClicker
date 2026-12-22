@@ -4,6 +4,7 @@ import { getFormTrainingYear, isSummerBreak } from "./calendar";
 import { GAME_CONFIG } from "./config";
 import { nextRandom } from "./random";
 import {
+  gainFollowers,
   getSocialDoubleFollowerChance,
   getSocialFollowerChance,
 } from "./social";
@@ -156,7 +157,6 @@ export function resolveSocialContentCycles(
   }
 
   let nextSeed = state.randomSeed;
-  let followers = state.school.followers;
   let followersGained = 0;
   const followerChance = getSocialFollowerChance(state.upgrades);
   const doubleFollowerChance = getSocialDoubleFollowerChance(state.upgrades);
@@ -170,24 +170,17 @@ export function resolveSocialContentCycles(
       : followerRoll < followerChance
         ? 1
         : 0;
-    followers += gained + extraFollowers;
-    followersGained += extraFollowers;
-    followersGained += gained;
+    followersGained += gained + extraFollowers;
   }
 
+  const { school, statistics } = gainFollowers(state, followersGained);
   const nextState: GameState = {
     ...state,
     randomSeed: nextSeed,
-    school: {
-      ...state.school,
-      followers,
-      fame: state.school.fame + followersGained,
-    },
+    school,
     statistics: {
-      ...state.statistics,
-      socialContentCycles: state.statistics.socialContentCycles + cycles,
-      socialFollowersGained:
-        state.statistics.socialFollowersGained + followersGained,
+      ...statistics,
+      socialContentCycles: statistics.socialContentCycles + cycles,
     },
   };
 

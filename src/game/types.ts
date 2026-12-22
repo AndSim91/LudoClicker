@@ -1183,6 +1183,8 @@ export interface GameState {
     /** Oldest first. Saves from before the ledger start with their current balance. */
     fundsHistory?: FundsMovement[];
     followers: number;
+    /** Pubblico ereditato, da escludere dai premi locali al primo sblocco dei Social. */
+    followersAtFoundation?: number;
     currentMonth: number;
     nextFeeAt: number;
   };
@@ -1198,7 +1200,7 @@ export interface GameState {
     teamPerfectPhrases?: number;
   };
   network: {
-    /** Reputation points still to spend: the only value carried to the next school. */
+    /** Reputation points still to spend in the next school. */
     reputation: number;
     /** Permanent Reputation upgrades, 0–50 points each (src/game/reputation.ts). */
     reputationUpgrades?: ReputationUpgradeLevels;

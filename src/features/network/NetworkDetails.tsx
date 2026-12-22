@@ -1,6 +1,7 @@
 import { Check, RotateCcw, Sparkles } from "lucide-react";
 import { ACHIEVEMENT_TOTAL } from "../../content/achievements";
 import { LUDODEX_LEGENDARIES } from "../../content/ludowiki";
+import { formatFollowerTransferRange } from "../../content/social";
 import { GAME_CONFIG } from "../../game/config";
 import { hasPrestigeTitle } from "../../game/progression";
 import {
@@ -32,6 +33,9 @@ function SchoolKeeps({ state }: { state: GameState }) {
   const gadgetMasteries = Object.values(network.gadgetMastery ?? {})
     .reduce((total, rarities) => total + (rarities?.length ?? 0), 0);
   const keeps: [string, string][] = [
+    ...(state.school.followers > 0
+      ? [["Follower", formatFollowerTransferRange(state.school.followers)] as [string, string]]
+      : []),
     ...(network.superbaTournament ? [["Torneo della Superba", ""] as [string, string]] : []),
     ...(state.secretUpgradeDiscoveries.includes("project-x") ? [["Corso X", "1 €"] as [string, string]] : []),
     ["Ludodex", `${getDiscoveredLegendaryIds(state).size}/${LUDODEX_LEGENDARIES.length}`],

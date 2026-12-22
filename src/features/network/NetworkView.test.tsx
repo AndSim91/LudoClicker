@@ -79,6 +79,16 @@ it("separates saved points from new ones and only includes the national bonus af
   expect(screen.getByText("13 punti da spendere su 13")).toBeVisible();
 });
 
+it("mostra l'intervallo dei follower prima di confermare la fondazione", () => {
+  const state = ready();
+  state.school.followers = 1_000;
+  const onFoundSchool = vi.fn();
+  render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
+  fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
+  expect(screen.getByText("650–850")).toBeVisible();
+  expect(onFoundSchool).not.toHaveBeenCalled();
+});
+
 it("explains incomplete details and allows the current city without spending points", () => {
   const state = ready();
   const onFoundSchool = vi.fn();

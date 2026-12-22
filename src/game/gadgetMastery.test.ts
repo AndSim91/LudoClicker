@@ -103,7 +103,7 @@ describe("Maestria dei gadget", () => {
     expect(next.gadgets.products.wristband.unlocked).toBe(false);
     expect(next.unlocks.social).toBe(false);
 
-    // Social too, with the followers back to 0.
+    // Social remains open with the audience retained at foundation.
     const social = foundSchool(
       {
         ...ready,
@@ -115,7 +115,9 @@ describe("Maestria dei gadget", () => {
       2_000,
     );
     expect(social.unlocks.social).toBe(true);
-    expect(social.school.followers).toBe(0);
+    expect(social.school.followers).toBeGreaterThanOrEqual(26_000);
+    expect(social.school.followers).toBeLessThanOrEqual(34_000);
+    expect(social.school.fame).toBe(0);
   });
 
   it("skips the collaudo of a mastered rarity: development is paid and waited, quality is 100", () => {

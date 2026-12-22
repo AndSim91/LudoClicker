@@ -481,6 +481,9 @@ export function isValidGameState(value: unknown): value is GameState {
     isNonNegativeSafeInteger(state.school?.peakActiveMembers) &&
     isNonNegativeSafeInteger(state.school?.fame) &&
     isNonNegativeSafeInteger(state.school?.followers) &&
+    (state.school.followersAtFoundation === undefined ||
+      (isNonNegativeSafeInteger(state.school.followersAtFoundation) &&
+        state.school.followersAtFoundation <= state.school.followers)) &&
     typeof state.equipment?.totalSwords === "number" &&
     typeof state.equipment?.availableSwords === "number" &&
     typeof state.equipment?.damagedSwords === "number" &&

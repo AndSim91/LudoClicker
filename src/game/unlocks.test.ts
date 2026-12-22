@@ -10,6 +10,8 @@ import {
 } from "./unlocks";
 import type { GameState } from "./types";
 import { recruitCollaborator } from "./collaboratorFlow";
+import { foundSchool } from "./schoolProgressionFlow";
+import { gainFollowers } from "./social";
 
 describe("game unlock rules", () => {
   it("opens Social with the 15th collaborator, label included", () => {
@@ -42,6 +44,28 @@ describe("game unlock rules", () => {
       school: { ...unlocked.school, followers: 57 },
     };
     expect(unlockSocialIfEligible(withMoreFollowers, 3_000)).toBe(withMoreFollowers);
+  });
+
+  it("separa i follower ereditati dai premi locali anche se i Social sono ancora chiusi", () => {
+    const base = createInitialState(1_000);
+    const next = foundSchool({
+      ...base,
+      randomSeed: 0,
+      school: { ...base.school, fame: 100, followers: 100 },
+      statistics: { ...base.statistics, socialFollowersGained: 100 },
+      tournaments: { ...base.tournaments, academyTitlesCurrentSchool: 1 },
+    }, { name: "Faro", city: "Trieste" }, 2_000);
+    expect(next.unlocks.social).toBe(false);
+    expect(next.school).toMatchObject({ followers: 80, fame: 0 });
+    const eligible = {
+      ...next,
+      school: { ...next.school, fame: 40 },
+      collaborators: Array.from({ length: 15 }, (_, i) => ({ id: String(i) })) as GameState["collaborators"],
+    };
+    const unlocked = unlockSocialIfEligible({ ...eligible, ...gainFollowers(eligible, 7) }, 3_000);
+    expect(unlocked.school).toMatchObject({ followers: 127, fame: 47 });
+    expect(unlocked.statistics.socialFollowersGained).toBe(147);
+    expect(unlockSocialIfEligible(unlocked, 4_000)).toBe(unlocked);
   });
 
   it("opens Social when the 15th collaborator is recruited", () => {
