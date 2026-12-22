@@ -25,6 +25,19 @@ describe("Rami della scheda Istruttori", () => {
     expect(screen.getByTitle("Corso X · da fare")).toBeInTheDocument();
   });
 
+  it("disegna Corso X tra F1 e F2 anche nella scheda Istruttori", () => {
+    const { container } = render(
+      <FormCoverageMap
+        trunkAbove={<span>Arena Tecnica</span>}
+        counts={new Map()}
+        activity={new Map()}
+        showTechnicians
+      />,
+    );
+    const labels = container.querySelectorAll(".form-path-trunk .form-cover-label");
+    expect(Array.from(labels, label => label.textContent)).toEqual(["F1", "CX", "F2", "CY"]);
+  });
+
   it("affianca a ogni arma la sua sigla e illumina solo i tratti insegnabili", () => {
     const qualified = { instructors: 2, technicians: 1, studyingInstructors: 0, studyingTechnicians: 0 };
     const { container } = render(

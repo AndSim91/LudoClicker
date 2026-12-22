@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 import { getFormLogo } from "../../content/formLogos";
-import { BRANCH_FORM_IDS, FORM_BRANCHES, FORM_DEFINITIONS, getFormDefinition } from "../../content/forms";
+import { BRANCH_FORM_IDS, FORM_BRANCHES, FORM_DEFINITIONS, getFormDefinition, getVisibleForms } from "../../content/forms";
 import { isCourseXUnlocked } from "../../content/upgrades";
 import { useGameSelector } from "../../game/GameStateContext";
 import type { FormBranch, FormId, TrainingCourseId } from "../../game/types";
@@ -17,6 +17,8 @@ const BRANCH_MARKS: Record<FormBranch, { letter: string; className: string }> = 
   "Doppia spada corta": { letter: "D", className: "is-double" },
 };
 
+// Anche la scheda Istruttori disegna le Forme nell'ordine degli allievi.
+const TRUNK: FormId[] = ["form-1", "course-x", "form-2", "course-y"];
 const TAIL: FormId[] = ["form-6", "form-7"];
 
 const formName = (formId: FormId) => getFormDefinition(formId)?.longName ?? formId;
@@ -32,9 +34,9 @@ function FormPathSkeleton({
   node,
   isActive,
   instructorCard,
-  path = "student",
+  planning = false,
 }: {
-  path?: "student" | "coverage" | "planning";
+  planning?: boolean;
   className?: string;
   ariaLabel: string;
   title?: string;
@@ -43,8 +45,7 @@ function FormPathSkeleton({
   instructorCard?: { above: ReactNode; below: ReactNode };
 }) {
   const courseX = useGameSelector(state => isCourseXUnlocked(state.upgrades), undefined, Object.is, () => true);
-  const trunk: FormId[] = ["form-1", "form-2", "course-y"];
-  if (courseX && path !== "planning") trunk.splice(path === "student" ? 1 : 2, 0, "course-x");
+  const trunk = getVisibleForms(TRUNK, courseX && !planning);
   return (
     <div className={`form-path-map${className ? ` ${className}` : ""}`} aria-label={ariaLabel} title={title}>
       {instructorCard ? (
@@ -118,7 +119,7 @@ export const FormPathMap = memo(function FormPathMap({
   const learnedNames = FORM_BRANCHES.flatMap((branch) => BRANCH_FORM_IDS[branch])
     .concat(TAIL)
     .filter((formId) => learned.has(formId));
-  const trunkLearned = (["form-1", "course-x", "form-2", "course-y"] as FormId[]).filter((formId) => learned.has(formId));
+  const trunkLearned = TRUNK.filter((formId) => learned.has(formId));
   const names = [...trunkLearned, ...learnedNames].map(formName);
 
   return (
@@ -233,7 +234,7 @@ export function FormCoverageMap({
   return (
     <FormPathSkeleton
       className="is-coverage"
-      path={onSelect ? "planning" : "coverage"}
+      planning={!!onSelect}
       ariaLabel={coveredNames.length > 0 ? `Forme insegnabili: ${coveredNames.join(", ")}` : "Forme insegnabili: nessuna"}
       node={node}
       isActive={instructorCard ? covered : (formId) => counts.has(formId)}
