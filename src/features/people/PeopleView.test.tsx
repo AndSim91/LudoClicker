@@ -109,27 +109,31 @@ describe("PeopleView", () => {
     expect(screen.getByTitle("Forma 1 · 1 Istruttore")).toHaveTextContent("1");
     // Forma 1 già abilitata, ma può «Impara e abilita» la Forma 2: conta come corso disponibile.
     const courses = () => screen.getByRole("group", { name: "Corsi Istruttori" });
-    expect(courses()).toHaveTextContent("1 Corso Istruttori");
-    expect(courses()).not.toHaveTextContent("Tecnici");
+    expect(courses()).toHaveTextContent("Istruttori 1");
+    expect(screen.queryByRole("group", { name: "Corsi Tecnici SIS" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ufficio formazione" })).not.toBeInTheDocument();
     expect(within(courses()).getByRole("button", { name: /Impara e abilita/ })).toBeEnabled();
 
     // Con la SIS conta anche chi può prenotare il Corso Tecnici della Forma 1.
     view.rerender(
       <PeopleView state={state({ "sis-accreditation": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(courses()).toHaveTextContent("1 Corso Tecnici");
+    expect(screen.getByRole("group", { name: "Corsi Tecnici SIS" })).toHaveTextContent("Tecnici SIS 1");
 
     view.rerender(
       <PeopleView state={state({ "training-office": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
+    expect(courses()).toHaveTextContent("Forma 2");
+    fireEvent.click(screen.getByRole("button", { name: "Ufficio formazione" }));
     const button = screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Corso Istruttori/ });
     fireEvent.click(button);
     expect(onQuick).toHaveBeenCalledWith("instructor");
-    expect(screen.queryByRole("button", { name: /^Apri il Centro didattico/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Scegli Corso Istruttori · 1" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Max · avvia 1 corso/ }));
+    expect(onQuick).toHaveBeenLastCalledWith("instructor", true);
+    fireEvent.click(screen.getByRole("button", { name: "Scegli la Forma" }));
     expect(courses()).toHaveTextContent("Forma 2");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Torna all’Ufficio formazione" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ufficio formazione" }));
     expect(screen.getByRole("group", { name: "Ufficio formazione" })).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Forma un Tecnico/ })).not.toBeInTheDocument();
 
@@ -141,7 +145,7 @@ describe("PeopleView", () => {
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();
   });
 
-  it("sceglie istruttore e Forma dalla scheda e spende solo all'avvio", () => {
+  it("sceglie la Forma senza nomi, dà priorità alla Maestria e spende solo all'avvio", () => {
     const initial = createInitialState(1_000, "", false);
     const collaborators: Collaborator[] = ["Paola", "Valerio", "Marta", "Luca"].map((displayName, index) => ({
       id: displayName,
@@ -154,6 +158,7 @@ describe("PeopleView", () => {
       rarity: "ultra-rare",
     }));
     collaborators[0].forms.push("course-y");
+    collaborators[1].mastery = { instructor: 400, events: 0, equipment: 0, writing: 0 };
     collaborators[2].instructorCourse = { formId: "form-1", startedAt: 1_000, completesAt: 50_000 };
     const onStartTraining = vi.fn();
     const school = (euros: number) => (
@@ -173,22 +178,64 @@ describe("PeopleView", () => {
     );
     const view = render(school(200));
     const panel = within(screen.getByRole("group", { name: "Corsi Istruttori" }));
-    const selector = panel.getByRole("combobox", { name: "Scegli istruttore" });
-    expect(within(selector).getAllByRole("option")).toHaveLength(2);
+    const region = screen.getByRole("region", { name: "Organizza corsi" });
+    expect(region).toHaveTextContent("Istruttori 2");
+    expect(region).not.toHaveTextContent(/Paola|Valerio|Marta|Luca/);
     fireEvent.change(panel.getByRole("combobox", { name: "Altre Forme" }), { target: { value: "form-3-double" } });
     expect(panel.getByRole("button", { name: "Forma 3 Doppie Spade Corte", pressed: true })).toBeVisible();
-    fireEvent.change(selector, { target: { value: "Valerio" } });
-    expect(panel.queryByRole("combobox", { name: "Altre Forme" })).not.toBeInTheDocument();
     fireEvent.click(panel.getByRole("button", { name: "Forma 1" }));
     expect(panel.getByRole("button", { name: /Abilita.*125/ })).toBeEnabled();
     fireEvent.click(panel.getByRole("button", { name: "Forma 2" }));
-    expect(panel.getByRole("button", { name: /Servono 625/ })).toBeDisabled();
+    expect(panel.getByRole("button", { name: /Mancano 425/ })).toBeDisabled();
     expect(onStartTraining).not.toHaveBeenCalled();
     view.rerender(school(1_000));
     expect(panel.getByRole("button", { name: "Forma 2", pressed: true })).toBeVisible();
     fireEvent.click(panel.getByRole("button", { name: /Abilita.*625/ }));
     expect(onStartTraining).toHaveBeenCalledExactlyOnceWith("Valerio", "form-2");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("prenota la SIS anche con la riga Istruttori occupata ed esclude le prenotazioni già fatte", () => {
+    const initial = createInitialState(1_000, "", false);
+    const book = vi.fn();
+    const view = (booked: boolean) => (
+      <PeopleView
+        state={{
+          ...initial,
+          upgrades: { ...initial.upgrades, "sis-accreditation": 1, "training-office": 1 },
+          school: { ...initial.school, euros: 2_500 },
+          unlocks: { ...initial.unlocks, forms: true, collaborators: true },
+          collaboratorManagement: {
+            ...initial.collaboratorManagement, aggregateViewUnlocked: true,
+            targets: { ...initial.collaboratorManagement.targets, instructor: 1 },
+          },
+          collaborators: [{
+            id: "teacher", contactId: initial.contacts[0].id, displayName: "Giulia", joinedAt: 1_000,
+            assignment: "instructor", rarity: "ultra-rare", forms: ["form-1", "form-2", "course-y"],
+            instructorForms: ["form-1", "form-2"],
+            instructorCourse: { formId: "course-y", startedAt: 1_000, completesAt: 50_000 },
+            technicianCourseReservation: booked ? { formId: "form-2", bookedAt: 1_000, eligibleMonth: 7 } : undefined,
+          }],
+        }}
+        onAssign={vi.fn()} onStartTraining={vi.fn()} onBookTechnicianCourse={book} onQuickTeacherTraining={vi.fn()}
+      />
+    );
+    const { rerender } = render(view(false));
+    const courses = screen.getByRole("region", { name: "Organizza corsi" });
+    const sis = within(screen.getByRole("group", { name: "Corsi Tecnici SIS" }));
+    expect(courses).not.toHaveTextContent("Giulia");
+    expect(courses).toHaveTextContent("Istruttori 0");
+    expect(courses).toHaveTextContent("In corso");
+    expect(courses).toHaveTextContent("Tecnici SIS 1");
+    fireEvent.click(sis.getByRole("button", { name: "Forma 2" }));
+    expect(book).not.toHaveBeenCalled();
+    fireEvent.click(sis.getByRole("button", { name: /Prenota.*2.500/ }));
+    expect(book).toHaveBeenCalledExactlyOnceWith("teacher", "form-2");
+    rerender(view(true));
+    expect(courses).toHaveTextContent("Tecnici SIS 0");
+    expect(sis.getByRole("status")).toHaveTextContent("Prenotato");
+    expect(sis.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ufficio formazione" })).toBeEnabled();
   });
 
   it("shows a crowded Centro didattico 8 instructors at a time", () => {
@@ -220,7 +267,7 @@ describe("PeopleView", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Gestisci Istruttori" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro didattico" }));
     const dialog = screen.getByRole("dialog", { name: "Istruttori" });
     const rows = () => within(dialog).getAllByRole("button", { name: /Apri dettagli di/ });
     expect(rows()).toHaveLength(8);
@@ -830,7 +877,7 @@ describe("PeopleView", () => {
       .toEqual(["Apri dettagli di Zeta Redazione", "Apri dettagli di Alpha Redazione"]);
 
     fireEvent.click(within(writingDialog).getByRole("button", { name: "Chiudi pannello Redazione" }));
-    fireEvent.click(screen.getByRole("button", { name: "Gestisci Istruttori" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro didattico" }));
     const instructorDialog = screen.getByRole("dialog", { name: "Istruttori" });
     const trainingSort = within(instructorDialog).getByRole("button", {
       name: "Ordina collaboratori per Formazione Istruttore",
@@ -938,7 +985,7 @@ describe("PeopleView", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Gestisci Istruttori" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro didattico" }));
     const instructorDialog = screen.getByRole("dialog", { name: "Istruttori" });
     fireEvent.click(within(instructorDialog).getByRole("button", { name: /^Filtri/ }));
     const legendaryChip = within(instructorDialog).getByRole("button", { name: "Leggendario" });
@@ -1025,7 +1072,7 @@ describe("PeopleView", () => {
     expect(screen.getByRole("progressbar", {
       name: "Preparazione atletica continuativa",
     })).toHaveAttribute("aria-valuetext", "Attività in pausa");
-    const courseAction = screen.getByRole("button", { name: "Apri il Centro didattico" });
+    const courseAction = screen.getByRole("button", { name: "Centro didattico" });
     expect(courseAction).toBeVisible();
     fireEvent.click(courseAction);
     expect(screen.getByRole("dialog", { name: "Istruttori" })).toBeVisible();
@@ -1333,7 +1380,7 @@ describe("PeopleView", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Gestisci Istruttori" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro didattico" }));
     const teachingCenter = screen.getByRole("dialog", { name: "Istruttori" });
     expect(within(teachingCenter).getByRole("button", {
       name: "Ordina collaboratori per Formazione Istruttore",

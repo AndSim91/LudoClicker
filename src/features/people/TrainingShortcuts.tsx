@@ -23,7 +23,6 @@ export function TrainingShortcuts({ options, selected, onSelect }: {
       {visible.map(({ definition, costLabel }) => {
         const { id, longName, shortName } = definition;
         const logo = <img src={getFormLogo(id).assetPath} alt="" />;
-        if (options.length === 1) return <strong key={id}>{logo}{longName}</strong>;
         return (
           <button type="button" key={id} aria-pressed={id === selected} className={definition.branch ? "has-branch" : undefined}
             aria-label={longName} title={`${longName} · ${costLabel}`} onClick={() => onSelect(id)}>

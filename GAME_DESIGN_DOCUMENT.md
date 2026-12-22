@@ -2569,7 +2569,7 @@ le entrate ricorrenti.
 | Manuale operativo | +10% esperienza Maestria per livello; massimo +50% | 500 / 1.000 / 2.000 / 4.000 / 8.000 € |
 | Tutoraggio | +20% di esperienza per livello con almeno un collega di grado superiore nello stesso settore, fino al +100% | 2.500 / 5.000 / 10.000 / 20.000 / 40.000 € |
 | Procedure standard | +5% velocità automazioni generiche per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
-| Ufficio formazione | nel Centro didattico i pulsanti «Forma un Istruttore» e «Forma un Tecnico» (questo solo con la SIS) | 15.000 € |
+| Ufficio formazione | nella scheda Istruttori i pulsanti «Forma un Istruttore» e «Forma un Tecnico» (questo solo con la SIS) | 15.000 € |
 | Modulo di iscrizione | +5% entrate dalle quote per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
 | Scuola di eccellenza | +2% di produttività per ogni altro collega di grado Leggenda nello stesso settore, fino al +20% | 25.000 € |
 | A.N.D.E.R. | +10% a tutte le entrate ricorrenti per livello; massimo +50% | 10.000 / 25.000 / 50.000 / 100.000 / 200.000 € |
@@ -2837,7 +2837,7 @@ Agonisti quando c'è: Istruttori e Tecnici («+1» chi studia), poi le barre
 Allievi, Corso Istruttori e Corso Tecnici (tratteggiate in attesa o
 prenotate); in cima le righe con un corso, sotto le altre in grigio. A destra
 Riepilogo (Forme insegnabili, allievi in corso, staff in formazione,
-Preparazione atletica) e Ufficio formazione; i loghi delle Forme, ovunque compaiano,
+Preparazione atletica) e scelta dei corsi. I loghi delle Forme, ovunque compaiano,
 sono in scala di grigi e al posto della corona hanno un puntino verde (Istruttore)
 o un anello glicine (Tecnico). Le schede dei settori hanno l'icona semplice
 nell'intestazione. Le barre dei corsi sono da 4 px nel colore del ruolo su grigio.
@@ -2858,9 +2858,20 @@ larghe quanto il tratto. Prima dello sblocco ognuna delle due non si vede, ma
 il suo posto resta. Arena Tecnica ha
 l'emblema su **fondo rosso** (`arena-tecnica.png`), il Corso Agonisti su fondo
 azzurro con la stella. A destra la scena della **Lezione degli Istruttori**
-con sopra le pastiglie (Forme insegnabili, in arrivo, allievi, in formazione)
-e sotto l'Ufficio formazione, che tiene sempre due posti (il
-secondo, senza SIS, è «Forma un Tecnico · Con la SIS, dagli Upgrade»
+con sotto la scelta dei corsi.
+
+**Due righe** dopo il Consiglio, anche in Scuola → Corsi sul telefono.
+La riga Istruttori e, dal primo livello della SIS, la riga Tecnici SIS
+mostrano quante persone sono disponibili, contando ognuna una volta per
+ruolo. Si sceglie una Forma senza spendere. Il pulsante indica l'azione
+e il prezzo, oppure quanto manca. Per i Tecnici si vede anche da quale
+mese può partire il corso. A parità di Forma si assegna il corso a chi è
+idoneo e ha più Maestria da Istruttore, poi più Stile. I nomi e la scelta
+individuale restano nel Centro didattico.
+
+Con il potenziamento si può passare all'Ufficio formazione e tornare alla
+scelta manuale. L'Ufficio mantiene due posti (il secondo, senza SIS,
+è «Forma un Tecnico · Con la SIS, dagli Upgrade»
 tratteggiato). La colonna destra prende lo spazio che avanza tra 276 e 620 px;
 la mappa cresce di un quinto solo se a destra restano almeno 520 px (corpo
 della scheda da 1280 px in su); da 520 px in su i due posti dell'Ufficio
@@ -2915,9 +2926,9 @@ scia) con una pausa in guardia tra l'uno e l'altro (13/10). Ferma fuori schermo 
 «Riduci animazioni».
 
 In Outlook il corpo è alto 340 px e la tabella scorre dentro con
-l'intestazione ferma, con righe vuote quando sono poche. Il piede è uno solo:
-Maestria media · Corsi Istruttori disponibili · Gestisci. La scritta «Centro
-didattico» sopra «Istruttori» non c'è più. Sotto i 1100 px la scheda va in
+l'intestazione ferma, con righe vuote quando sono poche. Il piede mostra
+la Maestria media, l'accesso all'Ufficio formazione quando sbloccato e il
+Centro didattico. Sotto i 1100 px la scheda va in
 colonna e prende l'altezza del contenuto.
 
 > **Da implementare:** la barra del titolo mostra comunque contatori espliciti di risorse (Contatti, Iscritti, Follower, Fondi in Euro, Spade, Fama, mese corrente e pausa), quindi il requisito “nessuna barra di risorse o moneta” non è rispettato alla lettera.

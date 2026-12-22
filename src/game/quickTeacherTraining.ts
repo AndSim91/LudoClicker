@@ -109,7 +109,7 @@ export function previewQuickTeacherTraining(
 }
 
 /** Instructors who can take a course, best first: Maestria da Istruttore, then Stile. */
-function rankTrainingInstructors(state: GameState): Collaborator[] {
+export function rankTrainingInstructors(state: GameState): Collaborator[] {
   const leaving = getInstructorPendingReleaseIds(state);
   const instructors = state.collaborators.filter(
     (collaborator) => collaborator.assignment === "instructor" && !leaving.has(collaborator.id),

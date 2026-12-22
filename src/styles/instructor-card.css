@@ -382,145 +382,165 @@
 
 .instructor-quick-slot strong { font-weight: 600; }
 
-/* Corsi manuali: la scelta della Forma precede sempre il pulsante di spesa. */
+/* Corsi del Consiglio. La scelta della Forma precede sempre la spesa. */
 .instructor-available-courses {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  padding: 8px 10px;
+  container: course-rows / inline-size;
+  flex: none;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   color: var(--ink-muted);
   background: color-mix(in srgb, var(--accent-ink) 7%, var(--surface));
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: left;
 }
 
 .instructor-available-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.instructor-available-row > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.instructor-available-row b {
-  color: var(--role-instructor);
-  font: 600 20px/1 var(--font-display, system-ui);
-  font-variant-numeric: tabular-nums;
-}
-
-.instructor-available-row > :is(strong, select) {
-  overflow: hidden;
-  color: var(--ink);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.instructor-available-courses select,
-.training-shortcuts button {
-  min-width: 0;
-  padding: 3px 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 13px;
-  cursor: pointer;
+  --course-color: var(--role-instructor);
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) 165px;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 52px;
+  padding: 7px 0;
+  line-height: 1.15;
 }
 
 .instructor-available-row.is-technician {
-  padding-top: 4px;
+  --course-color: var(--role-technician);
   border-top: 1px solid var(--line);
 }
 
-.instructor-available-row.is-technician b { color: var(--role-technician); }
-
-.instructor-available-go {
+.course-role { align-self: center; }
+.course-role strong {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding: 0;
-  color: var(--accent-ink);
-  background: transparent;
+  gap: 6px;
+  color: var(--course-color);
+  font-size: 15px;
   font-weight: 600;
 }
 
-.instructor-available-go svg { width: 13px; height: 13px; }
-.instructor-available-go:hover:enabled { text-decoration: underline; }
-.instructor-available-go:disabled { color: var(--ink-soft); }
-
-.instructor-available-courses .training-control {
-  grid-template-columns: minmax(0, 1fr) 170px;
-  align-items: stretch;
-  gap: 6px;
+.course-role b {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--course-color) 10%, transparent);
+  font-weight: 600;
 }
 
+.course-role small { display: block; margin-top: 3px; font-size: 13px; }
 .training-shortcuts {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-  height: 100%;
+  gap: 6px;
+  min-height: 38px;
 }
 
-.training-shortcuts :is(button, strong) {
+.training-shortcuts :is(button, select) {
+  min-width: 0;
+  padding: 2px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.training-shortcuts button {
+  container: shortcut / inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  color: var(--ink);
-  font-weight: 600;
+  gap: 4px;
   line-height: 1.1;
-  container: shortcut / inline-size;
 }
 
-.training-shortcuts strong { justify-content: flex-start; }
-.training-shortcuts img { width: 23px; height: 23px; border-radius: 50%; background: white; }
+.training-shortcuts img, .course-empty img { width: 22px; height: 22px; border-radius: 50%; background: white; }
 .training-shortcuts .shortcut-short { display: none; }
+.training-shortcuts button[aria-pressed="true"] {
+  border-color: var(--course-color);
+  color: var(--course-color);
+  background: color-mix(in srgb, var(--course-color) 12%, var(--surface));
+}
 
-@container shortcut (width < 138px) {
+.training-shortcuts button[aria-pressed="true"]::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+@container shortcut (width < 190px) {
   .has-branch .shortcut-long { display: none; }
   .has-branch .shortcut-short { display: inline; }
 }
 
-@container shortcut (width < 76px) {
+@container shortcut (width < 86px) {
   .training-shortcuts .shortcut-long { display: none; }
   .training-shortcuts .shortcut-short { display: inline; }
 }
 
-@container shortcut (width < 52px) {
+@container shortcut (width < 65px) {
   .training-shortcuts button img { display: none; }
 }
 
-.training-shortcuts button[aria-pressed="true"] {
-  border-color: var(--role-instructor);
-  color: var(--role-instructor);
-  background: color-mix(in srgb, var(--role-instructor) 12%, var(--surface));
+.course-action, .course-status {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--surface);
+  background: color-mix(in srgb, var(--course-color) 86%, var(--surface));
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
 }
 
-.instructor-available-courses :is(select, button):enabled:hover { border-color: var(--accent-ink); }
+.course-empty { display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+.course-empty.is-unavailable { grid-column: 2 / -1; }
+.course-status { background: var(--surface); color: var(--course-color); }
+.course-action:disabled {
+  background: color-mix(in srgb, var(--ink-muted) 16%, var(--surface));
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.course-action:hover:enabled { background: var(--course-color); }
+.training-shortcuts :is(select, button):hover { border-color: var(--accent-ink); }
 .instructor-available-courses :is(select, button):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
-@container instructor-side (width < 440px) {
-  .instructor-available-courses { padding: 6px; gap: 4px; }
-  .instructor-available-courses .training-control { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .instructor-available-courses .training-control > .training-start-button { min-height: 30px; padding: 3px; }
-  .training-shortcuts { min-height: 30px; }
+@container course-rows (width < 510px) {
+  .instructor-available-row {
+    grid-template-columns: minmax(98px, 1fr) minmax(112px, 1.25fr);
+    gap: 3px 6px;
+    min-height: 66px;
+    padding: 3px 0;
+  }
+
+  .course-role strong { font-size: 13px; }
+  .course-role small { margin: 0; font-size: 11px; }
+  .course-action, .course-status { grid-area: 1 / 2; font-size: 12px; }
+  .course-empty.is-unavailable { grid-row: 1 / 3; }
+  .instructor-available-row:has(.is-unavailable) .course-role { grid-row: 1 / 3; }
+  .training-shortcuts, .course-empty { grid-area: 2 / 1 / 3 / -1; min-height: 27px; }
+  .training-shortcuts :is(button, select) { font-size: 13px; }
+  .training-shortcuts img { width: 19px; height: 19px; }
 }
 
-/* ---------- Piede: Maestria · Corsi Istruttori disponibili · Gestisci ---------- */
+@container instructor-side (width < 300px) {
+  .instructor-available-courses { padding-inline: 6px; }
+}
+
 .instructor-sector-foot {
   gap: 16px;
   padding-left: 17px;

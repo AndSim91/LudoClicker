@@ -26,18 +26,17 @@ export interface QuickTrainingPreviews {
 }
 
 /** Ufficio formazione: cosa farebbero i due pulsanti adesso (Forma e costo). */
-export function useQuickTrainingPreviews(state: GameState, now: number): QuickTrainingPreviews {
+export function useQuickTrainingPreviews(state: GameState, now: number, visible: boolean): QuickTrainingPreviews {
   return useMemo(() => {
-    const enabled = isQuickTeacherTrainingUnlocked(state.upgrades);
+    const enabled = visible && isQuickTeacherTrainingUnlocked(state.upgrades);
     const technicianEnabled = enabled && isSISTechnicianCourseUnlocked(state.upgrades);
     return {
       enabled,
       technicianEnabled,
       instructor: enabled ? previewQuickTeacherTraining(state, "instructor", now) : undefined,
       technician: technicianEnabled ? previewQuickTeacherTraining(state, "technician", now) : undefined,
-      // ponytail: simula tutti i corsi a ogni render; se pesa con molti Istruttori, ricalcolare solo all'hover.
       instructorMax: enabled ? startAllQuickTeacherTrainings(state, "instructor", now) : NO_MAX,
       technicianMax: technicianEnabled ? startAllQuickTeacherTrainings(state, "technician", now) : NO_MAX,
     };
-  }, [state, now]);
+  }, [state, now, visible]);
 }

@@ -479,7 +479,7 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   state.upgrades["sis-accreditation"] = 1;
   state.collaborators = ["Paola Bianchi", "Valerio Rossi"].map((displayName, i) => ({
     id: `teacher-${i}`, contactId: `teacher-contact-${i}`, displayName, joinedAt: state.createdAt + i,
-    forms: ["form-1", "form-2"], instructorForms: i ? ["form-1", "form-2"] : ["form-1"],
+    forms: ["form-1", "form-2", "course-y"], instructorForms: i ? ["form-1", "form-2"] : ["form-1", "course-y"],
     assignment: "instructor", rarity: "ultra-rare", formBranchPreferences: [],
     mastery: { writing: 0, events: 0, equipment: 0, instructor: 0 },
   }));
@@ -489,24 +489,25 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   await button(page, "Corsi").tap();
   await expect(page.locator(".instructor-sector-card > .iscene:first-child")).toBeInViewport({ ratio: 1 });
   const planner = page.getByRole("region", { name: "Organizza corsi" });
-  const [first, second] = state.collaborators.map(person => planner.getByRole("group", { name: person.displayName }));
-  await first.getByRole("button", { name: /Abilita/ }).tap();
-  await expect(first.getByRole("progressbar")).toBeVisible();
-  await button(page, "Tecnici SIS").tap();
-  const picker = second.getByRole("button", { name: /Formazione per/ });
-  await picker.tap();
-  await expect(second.getByRole("listbox")).toBeInViewport({ ratio: 1 });
-  await page.goBack();
-  await expect(second.getByRole("listbox")).toBeHidden();
-  await picker.tap();
-  await second.getByRole("option", { name: /Forma 2/ }).tap();
-  await second.getByRole("button", { name: /Prenota SIS/ }).tap();
-  await expect(second.getByRole("status")).toHaveAccessibleName(/prenotato: Forma 2/);
+  const instructor = planner.getByRole("group", { name: "Corsi Istruttori" });
+  const technician = planner.getByRole("group", { name: "Corsi Tecnici SIS" });
+  await expect(planner).not.toContainText(/Paola|Valerio/);
+  await instructor.getByRole("button", { name: "Forma 2" }).tap();
+  await technician.getByRole("button", { name: "Forma 2" }).tap();
+  await instructor.getByRole("button", { name: /Abilita.*625/ }).tap();
+  await technician.getByRole("button", { name: /Prenota.*2.500/ }).tap();
+  await expect(technician).toContainText("Tecnici SIS 1");
+  await expect(planner).not.toContainText(/Paola|Valerio/);
   const panel = page.locator(".collaborator-sector-panel");
   await expect(panel).toHaveCount(0);
   await expectFit(page);
   await button(page, "Centro didattico").tap();
   await expect(panel.getByRole("status", { name: /prenotato: Forma 2/ })).toBeVisible();
+  await expect(panel.locator(".is-instructor-training").getByRole("progressbar")).toBeVisible();
+  await panel.locator(".is-technician-training").getByRole("button", { name: /Formazione per/ }).tap();
+  await expect(panel.getByRole("listbox")).toBeInViewport({ ratio: 1 });
+  await page.goBack();
+  await expect(panel.getByRole("listbox")).toBeHidden();
   for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
     await expect.poll(() => panel.locator(".sector-panel-content").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);

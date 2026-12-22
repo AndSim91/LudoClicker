@@ -2,6 +2,9 @@ import {
   getAvailableForms,
   getFormDefinition,
   getFormTrainingCount,
+  getInstructorFormCost,
+  getInstructorQualificationCost,
+  getStudentFormCost,
   hasOwnInstructorCourse,
   needsCourseXRecovery,
   type FormDefinition,
@@ -15,6 +18,8 @@ import {
 } from "../../content/upgrades";
 import { getFormTrainingYear, isSummerBreak } from "../../game/calendar";
 import { countTeacherCoverage, type QuickTrainingKind } from "../../game/quickTeacherTraining";
+import { selectAvailableInstructor } from "../../game/selectors";
+import { getQualifyingCourseCost } from "../../game/tutorialScholarship";
 import type { Collaborator, FormId, FormTrainingStartMode, GameState } from "../../game/types";
 import { countQualifiedInstructors } from "./instructorGroupPresentation";
 import type { TrainingOption } from "./TrainingOptionPicker";
@@ -154,4 +159,26 @@ export function getTechnicianCourseDefinitions(
       ? [definition]
       : [];
   });
+}
+
+/** Stessa offerta nella scheda e nel Centro didattico, anche quando insegna un collega. */
+export function getTrainingOffer(
+  state: GameState,
+  personId: string,
+  collaborator: Collaborator | undefined,
+  definition: FormDefinition,
+  qualification: boolean,
+  mode: FormTrainingStartMode,
+) {
+  const { cost, id } = definition;
+  if (qualification) {
+    return { action: "Abilita", cost: getQualifyingCourseCost(state, getInstructorQualificationCost(cost), id) };
+  }
+  if (!isSummerBreak(state.school.currentMonth) && selectAvailableInstructor(state, id, personId)) {
+    return { action: "Impara", cost: getStudentFormCost(cost) };
+  }
+  if (mode === "standard" && collaborator?.assignment === "instructor" && hasOwnInstructorCourse(id)) {
+    return { action: "Impara e abilita", cost: getQualifyingCourseCost(state, getInstructorFormCost(cost), id) };
+  }
+  return { action: "Impara", cost };
 }

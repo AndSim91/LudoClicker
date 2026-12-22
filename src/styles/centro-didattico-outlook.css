@@ -163,9 +163,7 @@
   background: var(--surface);
 }
 
-:root[data-theme="light"] .instructor-available-row b {
-  font-size: 18px;
-}
+:root[data-theme="light"] .course-action:enabled { background: var(--course-color); }
 
 /* ---------- SIS ---------- */
 :root[data-theme="light"] .technician-course-control,

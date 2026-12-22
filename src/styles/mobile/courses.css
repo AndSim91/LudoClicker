@@ -35,93 +35,31 @@
 }
 .phone-courses .instructor-auto-teaching-toggle strong { font-size: 15px; font-weight: 500; }
 
-.course-planner { --course-accent: var(--role-instructor); color: var(--ink); }
-.course-planner.is-technician { --course-accent: var(--role-technician); }
-.course-planner > h3, .course-planner > p { margin: 0; padding: 10px 12px; font-size: 15px; }
-.course-planner > h3 { color: var(--course-accent); }
-.course-switch { display: grid; grid-template-columns: 1fr 1fr; }
-.course-planner .course-switch button, .course-planner .course-centre {
-  min-height: 46px;
-  font: 600 16px var(--phone-display);
-  color: var(--ink-muted);
+.course-planner { padding: 0 10px; }
+.course-planner .instructor-available-courses { padding-inline: 7px; }
+.course-planner .instructor-available-row { padding-block: 7px; row-gap: 5px; }
+.course-planner .course-role strong { font-size: 15px; }
+.course-planner .course-role small { margin-top: 3px; font-size: 12px; }
+.course-planner :is(.course-action, .course-status, .training-shortcuts button, .training-shortcuts select) {
+  min-height: 44px;
+  font-size: 14px;
+}
+.course-planner .course-links { display: flex; justify-content: space-between; gap: 6px; }
+.course-planner .course-links button {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  font-size: 14px;
   background: transparent;
-  border: 0;
-  border-radius: 0;
 }
-.course-switch b { font-size: 14px; margin-inline-start: 4px; font-weight: 500; }
-.course-available { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; font-size: 15px; }
-.course-available input { width: 18px; height: 18px; accent-color: var(--course-accent); }
-.course-planner .course-switch [aria-pressed=true] {
-  color: var(--course-accent);
-  background: color-mix(in srgb, var(--course-accent) 9%, transparent);
-  box-shadow: inset 0 -3px var(--course-accent);
-}
-.course-planner .course-start-month { font-size: 14px; color: var(--ink-muted); }
-.course-planner .course-centre {
-  display: flex;
-  width: 100%;
-  padding: 0 12px;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--accent-ink);
-  border-block: 1px solid var(--line);
-}
-.course-navigation { display: flex; align-items: center; padding: 6px 10px; gap: 6px; border-top: 1px solid var(--line); }
-.course-navigation input { min-width: 0; width: 100%; padding: 8px; font-size: 16px; height: 44px; }
-.course-navigation button { flex: 0 0 44px; height: 44px; }
-.course-navigation button:first-of-type svg { transform: rotate(180deg); }
-.course-navigation :is(input, button) {
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-  color: var(--ink);
-}
-.course-navigation button:disabled { opacity: .5; }
-.course-navigation span { font-variant-numeric: tabular-nums; }
-.course-person { border-top: 1px solid var(--line); padding: 9px 10px 11px; }
-.course-person-name { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 16px; overflow-wrap: anywhere; }
-.course-person-name .person-avatar { flex: 0 0 32px; width: 32px; height: 32px; }
-.course-person > span { font-size: 14px; color: var(--ink-muted); }
-.course-person > :is(.training-control, .training-progress, .training-future, .training-locked) { margin: 0; width: 100%; min-width: 0; }
-.course-person .training-control.training-compact {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 8px;
-}
-.course-person .training-compact :is(.training-form-label, .training-option-picker-label, .training-option-summary) { display: none; }
-.course-person .training-form-choice { align-self: center; }
-.course-person .training-compact :is(.training-option-copy strong, .training-form-preview strong) { font-size: 15px; }
-.course-person .training-option-copy :is(b, .training-option-divider),
-.course-person .training-price-divider { display: none; }
-.course-person .training-price { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
-.course-person .training-compact :is(.training-form-preview strong, .training-option-copy strong, .training-option-copy small),
-.training-option-menu .training-option-copy :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
-.course-person .training-compact.training-control > .training-start-button {
-  background: var(--course-accent);
-  border: 0;
-  color: var(--surface);
-  min-height: 48px;
-  padding: 6px;
-  font-size: 15px;
-  line-height: 1.2;
-  text-wrap: balance;
-  display: block;
-  white-space: normal;
-}
-.course-person .training-compact.training-control > .training-start-button:disabled {
-  color: var(--ink-muted);
-  background: var(--surface-muted);
-  box-shadow: inset 0 0 0 1px var(--line);
-  opacity: 1;
-}
-.course-person .training-compact :is(.training-form-preview, .training-option-field) { min-height: 48px; }
-.course-planner .instructor-quick-training { margin: 9px 10px; }
+
+.course-planner .sector-manage-button { margin-left: auto; }
+.course-planner .instructor-quick-training { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 .course-planner .instructor-quick-training button { min-height: 52px; justify-content: center; }
 .course-planner .instructor-quick-training .instructor-quick-item > button:first-child { padding-right: 60px; }
 .course-planner .instructor-quick-training .instructor-quick-max { width: 44px; min-height: 44px; }
-.course-planner .instructor-quick-training button:enabled :is(.instructor-quick-main, strong, span) { color: var(--course-accent); }
 .course-planner .instructor-quick-training :is(.instructor-quick-main, .instructor-quick-detail) { white-space: normal; font-size: 14px; }
+.training-option-menu .training-option-copy :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
 
 /* The desktop six-column technician row otherwise overflows even in portrait. */
 .collaborator-sector-panel.is-instructor .sector-roster-row.is-instructor {
@@ -149,14 +87,6 @@
 .training-option-menu .training-option-row { min-height: 52px; padding-block: 9px; }
 .training-option-menu :is(.training-option-copy strong, .training-option-cost) { font-size: 15px; }
 .training-option-menu :is(.training-option-copy small, .training-option-group-title) { font-size: 14px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .course-switch button { transition: color .16s, background-color .16s, box-shadow .16s; }
-  :root:not(.reduce-motion) .course-person > :is(.training-control, .training-progress, .training-future) {
-    animation: course-enter .16s ease-out;
-  }
-  @keyframes course-enter { from { opacity: .4; } }
-}
 
 @media (max-height: 480px) {
   .phone-courses > .iscene { height: 92px; }

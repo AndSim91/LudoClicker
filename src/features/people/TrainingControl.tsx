@@ -2,14 +2,9 @@ import { useMemo, useState } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import {
   getFormDefinition,
-  getInstructorFormCost,
-  getInstructorQualificationCost,
-  getStudentFormCost,
   getTechnicianCourseCost,
   getTrainingCourseTitle,
-  hasOwnInstructorCourse,
   isAgonistCourse,
-  type FormDefinition,
   type FormStudent,
 } from "../../content/forms";
 import {
@@ -30,7 +25,6 @@ import { getSpendableEuros } from "../../game/debt";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
 import {
-  selectAvailableInstructor,
   selectInstructorCapacity,
   selectInstructorTeachingCount,
 } from "../../game/selectors";
@@ -46,10 +40,9 @@ import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
 import { TrainingFormPreview } from "./PersonPresentation";
 import { getSelectedTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
-import { TrainingShortcuts } from "./TrainingShortcuts";
 import { TrainingProgress } from "./TrainingProgress";
-import { getTechnicianCourseDefinitions, getTrainingDefinitions, rankTeacherCourses } from "./trainingOptions";
-import { getQualifyingCourseCost, isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
+import { getTechnicianCourseDefinitions, getTrainingDefinitions, getTrainingOffer, rankTeacherCourses } from "./trainingOptions";
+import { isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
 
 type InstructorTeachingEntry = {
   id: string;
@@ -100,39 +93,6 @@ function useInstructorTeachingEntries(state: GameState, instructorId: string) {
     ).filter((entry) => courseXUnlocked || entry.training.formId !== "course-x"),
     [state.contacts, state.collaborators, instructorId, courseXUnlocked],
   );
-}
-
-function getDisplayedTrainingCost(
-  state: GameState,
-  personId: string,
-  collaborator: Collaborator | undefined,
-  definition: FormDefinition,
-  qualification: boolean,
-  mode: FormTrainingStartMode,
-): number {
-  if (qualification) {
-    return getQualifyingCourseCost(
-      state,
-      getInstructorQualificationCost(definition.cost),
-      definition.id,
-    );
-  }
-  const availableInstructor = !isSummerBreak(state.school.currentMonth)
-    ? selectAvailableInstructor(state, definition.id, personId)
-    : undefined;
-  if (availableInstructor) return getStudentFormCost(definition.cost);
-  if (
-    mode === "standard" &&
-    collaborator?.assignment === "instructor" &&
-    hasOwnInstructorCourse(definition.id)
-  ) {
-    return getQualifyingCourseCost(
-      state,
-      getInstructorFormCost(definition.cost),
-      definition.id,
-    );
-  }
-  return definition.cost;
 }
 
 function InstructorTeachingSummary({
@@ -434,11 +394,9 @@ export function InstructorQualificationTraining({
   state,
   onStartTraining,
   collaboratorsById,
-  variant = "compact",
 }: CourseActions & {
   collaborator: Collaborator;
   state?: GameState;
-  variant?: "compact" | "shortcuts";
 }) {
   return (
     <TrainingControl
@@ -448,7 +406,7 @@ export function InstructorQualificationTraining({
       state={state}
       collaboratorsById={collaboratorsById}
       onStartTraining={onStartTraining}
-      variant={variant}
+      variant="compact"
       course={collaborator.instructorCourse}
     />
   );
@@ -613,7 +571,7 @@ export function TrainingControl({
     formId: FormId,
     mode?: FormTrainingStartMode,
   ) => void;
-  variant?: "default" | "compact" | "assignment" | "roster" | "shortcuts";
+  variant?: "default" | "compact" | "assignment" | "roster";
   trainingMode?: FormTrainingStartMode;
   /** The course to show; by default the course as allievo, then the Corso Istruttori. */
   course?: FormTraining;
@@ -700,13 +658,13 @@ export function TrainingControl({
     );
   }
 
-  const needsSelection = variant === "shortcuts" || qualificationDefinitions.length > 0 ||
+  const needsSelection = qualificationDefinitions.length > 0 ||
     (student.forms.includes("course-y") && available.length > 1);
   const options = available.map((definition) => {
     const qualification = qualificationDefinitions.some(
       (candidate) => candidate.id === definition.id,
     );
-    const cost = getDisplayedTrainingCost(
+    const { cost } = getTrainingOffer(
       state,
       personId,
       collaborator,
@@ -721,6 +679,7 @@ export function TrainingControl({
       definition,
       qualification,
       scholarship,
+      cost,
       costLabel: formatCurrency(cost),
       contextLabel: scholarship
         ? "Borsa di studio"
@@ -741,16 +700,7 @@ export function TrainingControl({
     : trainingOptions[0];
   const selected = selectedOption?.definition;
   const selectedIsQualification = Boolean(selectedOption?.qualification);
-  const selectedCost = selected
-    ? getDisplayedTrainingCost(
-        state,
-        personId,
-        collaborator,
-        selected,
-        selectedIsQualification,
-        trainingMode,
-      )
-    : 0;
+  const selectedCost = selectedOption?.cost ?? 0;
   const lacksFunds = getSpendableEuros(state) < selectedCost;
   const actionLabel = !selected
     ? "Seleziona una Forma"
@@ -769,9 +719,7 @@ export function TrainingControl({
   return (
     <div className={`training-control${variantClass}${needsSelection ? " has-options" : ""}`}>
       <div className="training-form-choice">
-        {variant === "shortcuts" && selected ? (
-          <TrainingShortcuts options={trainingOptions} selected={selected.id} onSelect={setSelectedFormId} />
-        ) : needsSelection ? (
+        {needsSelection ? (
           <TrainingOptionPicker
             displayName={displayName}
             label={qualificationDefinitions.length > 0
