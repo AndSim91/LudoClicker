@@ -24,7 +24,7 @@ function courseRow(count: number, courses: Map<FormId, Course>, busy: TrainingCo
 export type CourseRowData = ReturnType<typeof courseRow>;
 
 /** Conta le persone una volta per ruolo. Ogni Forma va al primo idoneo per Maestria e Stile. */
-export function getCourseRows(state: GameState) {
+export function getCourseRows(state: GameState, automatic: boolean) {
   const instructors = new Map<FormId, Course>();
   const technicians = new Map<FormId, Course>();
   const studying: TrainingCourseId[] = [];
@@ -44,7 +44,7 @@ export function getCourseRows(state: GameState) {
         studying.push(person.training.formId);
         if (person.training.status === "waitingForEquipment") waiting++;
       }
-    } else {
+    } else if (!automatic) {
       const choices = getTrainingDefinitions(state, person, person);
       if (choices.available.length) available++;
       for (const definition of choices.available) {
@@ -64,6 +64,7 @@ export function getCourseRows(state: GameState) {
       if (person.technicianCourseReservation) reserved++;
       continue;
     }
+    if (automatic) continue;
     const forms = getTechnicianCourseDefinitions(person, courseX);
     if (forms.length) bookable++;
     for (const definition of forms) {

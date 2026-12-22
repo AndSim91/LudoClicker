@@ -15,16 +15,9 @@ export interface QuickTrainingMax {
   cost: number;
 }
 
-const NO_MAX: QuickTrainingMax = { started: 0, cost: 0 };
-
-export interface QuickTrainingPreviews {
-  enabled: boolean;
-  technicianEnabled: boolean;
-  instructor?: QuickTrainingPreview;
-  technician?: QuickTrainingPreview;
-  /** «Max» di ogni pulsante: quanti corsi partirebbero adesso, con i Fondi veri, e quanto costano. */
-  instructorMax: QuickTrainingMax;
-  technicianMax: QuickTrainingMax;
+export interface QuickTrainingPlan {
+  next?: QuickTrainingPreview;
+  max: QuickTrainingMax;
 }
 
 // La simulazione dipende dalle risorse e dai corsi, non dal tempo di animazione della scheda.
@@ -41,23 +34,18 @@ function sameCourseInputs(a: GameState, b: GameState) {
     COURSE_INPUTS.every((key) => a[key] === b[key]);
 }
 
-function previewMax(state: GameState, kind: QuickTrainingKind): QuickTrainingMax {
+function previewCourses(state: GameState, kind: QuickTrainingKind): QuickTrainingPlan {
+  const next = previewQuickTeacherTraining(state, kind, state.lastSavedAt);
   // Conserva solo il riepilogo, senza tenere in memoria la partita simulata.
+  if (!next?.affordable) return { next, max: { started: 0, cost: 0 } };
   const { started, cost } = startAllQuickTeacherTrainings(state, kind, state.lastSavedAt);
-  return { started, cost };
+  return { next, max: { started, cost } };
 }
 
-export function useQuickTrainingPreviews(override: GameState | undefined, enabled: boolean, officeOpen: boolean): QuickTrainingPreviews {
+export function useQuickTrainingPreviews(override: GameState | undefined, enabled: boolean) {
   const state = useGameSelector(selectState, override, sameCourseInputs);
-  return useMemo(() => {
-    const technicianEnabled = enabled && isSISTechnicianCourseUnlocked(state.upgrades);
-    return {
-      enabled,
-      technicianEnabled,
-      instructor: enabled && officeOpen ? previewQuickTeacherTraining(state, "instructor", state.lastSavedAt) : undefined,
-      technician: technicianEnabled && officeOpen ? previewQuickTeacherTraining(state, "technician", state.lastSavedAt) : undefined,
-      instructorMax: enabled ? previewMax(state, "instructor") : NO_MAX,
-      technicianMax: technicianEnabled ? previewMax(state, "technician") : NO_MAX,
-    };
-  }, [state, enabled, officeOpen]);
+  return useMemo(() => enabled ? {
+    instructor: previewCourses(state, "instructor"),
+    technician: isSISTechnicianCourseUnlocked(state.upgrades) ? previewCourses(state, "technician") : undefined,
+  } : undefined, [state, enabled]);
 }

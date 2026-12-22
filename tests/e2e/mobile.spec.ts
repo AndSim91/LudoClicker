@@ -477,7 +477,6 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   state.automation.autoTeachingEnabled = false;
   state.moments.seen.push("council");
   state.upgrades["sis-accreditation"] = 1;
-  state.upgrades["training-office"] = 1;
   state.collaborators = ["Paola Bianchi", "Valerio Rossi"].map((displayName, i) => ({
     id: `teacher-${i}`, contactId: `teacher-contact-${i}`, displayName, joinedAt: state.createdAt + i,
     forms: ["form-1", "form-2", "course-y"], instructorForms: i ? ["form-1", "form-2"] : ["form-1", "course-y"],
@@ -522,6 +521,38 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   if (!left || !right) throw new Error("Mancano le colonne dei corsi");
   expect(left.y).toBe(right.y);
   expect(left.x + left.width).toBeLessThan(right.x);
+  await expect(planner.getByRole("button", { name: /^Max/ })).toHaveCount(0);
+});
+
+test("da Corsi l’Ufficio aggiorna la proposta dopo ogni tocco e Max completa i due ruoli", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.unlocks.collaborators = true;
+  state.collaboratorManagement.aggregateViewUnlocked = true;
+  state.collaboratorManagement.targets.instructor = 4;
+  state.automation.autoTeachingEnabled = false;
+  state.moments.seen.push("council");
+  state.upgrades["sis-accreditation"] = 1;
+  state.upgrades["training-office"] = 1;
+  state.collaborators = Array.from({ length: 4 }, (_, i) => ({
+    id: `teacher-${i}`, contactId: `teacher-contact-${i}`, displayName: `Persona ${i}`, joinedAt: state.createdAt + i,
+    forms: ["form-1", "form-2"], instructorForms: i < 2 ? [] : ["form-1", "form-2"],
+    assignment: "instructor", rarity: "ultra-rare", lastFormTrainingYear: 0, formTrainingYearCount: 1,
+    formBranchPreferences: [], mastery: { writing: 0, events: 0, equipment: 0, instructor: 0 },
+  }));
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Corsi").tap();
+  const planner = page.getByRole("region", { name: "Organizza corsi" });
+  const instructor = planner.getByRole("group", { name: "Corsi Istruttori" });
+  const technician = planner.getByRole("group", { name: "Corsi Tecnici SIS" });
+  const panel = page.locator(".collaborator-sector-panel");
+  await expect(button(page, "Ufficio formazione")).toHaveCount(0);
+  await expect(planner.getByRole("group", { name: "Scegli la Forma" })).toHaveCount(0);
+  await expect(planner).not.toContainText("Persona");
+  await instructor.getByRole("button", { name: /Abilita F1.*125/ }).tap();
+  await expect(instructor.getByRole("button", { name: /Abilita F2.*625/ })).toBeEnabled();
+  await technician.getByRole("button", { name: /Prenota F1.*500/ }).tap();
+  await expect(technician.getByRole("button", { name: /Prenota F2.*2.500/ })).toBeEnabled();
   const maxInstructor = instructor.getByRole("button", { name: /^Max/ });
   const maxSIS = technician.getByRole("button", { name: /^Max/ });
   await expectFit(page);
@@ -529,7 +560,7 @@ test("da Corsi avvia la formazione e prenota la SIS senza aprire il Centro didat
   await expect(maxInstructor).toBeDisabled();
   await maxSIS.tap();
   await expect(maxSIS).toBeDisabled();
-  await expect(technician.getByRole("status")).toHaveText("Prenotati");
+  await expect(technician.getByRole("status")).toHaveText("2 prenotati");
   await expect(panel).toHaveCount(0);
   await expectFit(page);
 });

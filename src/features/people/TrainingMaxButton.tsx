@@ -4,11 +4,10 @@ import type { QuickTrainingMax } from "./useQuickTrainingPreviews";
 
 export type StartQuickTraining = (kind: QuickTrainingKind, max?: boolean) => void;
 
-export function TrainingMaxButton({ kind, max, onStart, compact }: {
+export function TrainingMaxButton({ kind, max, onStart }: {
   kind: QuickTrainingKind;
   max: QuickTrainingMax;
   onStart: StartQuickTraining;
-  compact?: boolean;
 }) {
   const { started, cost } = max;
   const technician = kind === "technician";
@@ -20,18 +19,14 @@ export function TrainingMaxButton({ kind, max, onStart, compact }: {
   return (
     <button
       type="button"
-      className={compact ? "instructor-quick-max" : "course-max"}
+      className="course-max"
       disabled={!started}
       aria-label={label}
       title={started ? `${label}. L’Ufficio formazione sceglie le Forme meno coperte.` : label}
       onClick={() => onStart(kind, true)}
     >
-      {compact ? <><strong>Max</strong><span>{started}</span></> : (
-        <>
-          <strong>MAX ×{started}</strong>
-          <span>{price}</span>
-        </>
-      )}
+      <strong>MAX ×{started}</strong>
+      {started > 0 && <span className="course-price">{price}</span>}
     </button>
   );
 }

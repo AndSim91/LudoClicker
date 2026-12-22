@@ -116,6 +116,32 @@ describe("Ufficio formazione", () => {
     expect(previewQuickTeacherTraining(base, "instructor", 5_000)?.affordable).toBe(true);
   });
 
+  it("mostra lo stesso ripiego economico che il clic avvia quando la prima scelta costa troppo", () => {
+    const base = school([instructor(1, ["form-1"], ["form-1"]), instructor(2, ["form-1"], [])], [100, 100]);
+    expect(previewQuickTeacherTraining(base, "instructor", 5_000)?.formId).toBe("form-2");
+    const state = { ...base, school: { ...base.school, euros: 125 } };
+    expect(previewQuickTeacherTraining(state, "instructor", 5_000)).toEqual({
+      formId: "form-1", action: "Abilita", cost: 125, affordable: true,
+    });
+    const after = startQuickTeacherTraining(state, "instructor", 5_000);
+    expect(after.school.euros).toBe(0);
+    expect(after.collaborators[1].instructorCourse?.formId).toBe("form-1");
+  });
+
+  it("distingue il corso da allievo dall’abilitazione se un collega può insegnare la Forma", () => {
+    const state = school([
+      instructor(1, ["form-1"], ["form-1"]),
+      instructor(2, ["form-1", "form-2"], ["form-1", "form-2"]),
+    ], [100, 100]);
+    state.collaborators[1].lastFormTrainingYear = 0;
+    state.collaborators[1].formTrainingYearCount = 1;
+    const next = previewQuickTeacherTraining(state, "instructor", 5_000);
+    expect(next).toMatchObject({ formId: "form-2", action: "Impara", affordable: true });
+    const after = startQuickTeacherTraining(state, "instructor", 5_000);
+    expect(after.collaborators[0].training?.trainingTrack).toBe("athlete");
+    expect(next?.cost).toBeCloseTo(state.school.euros - after.school.euros);
+  });
+
   it("counts courses running and SIS courses booked in the coverage", () => {
     const running = { ...instructor(1, ["form-1"], ["form-1"]), training: { formId: "form-2" as const, startedAt: 0, completesAt: 9 } };
     const booked = { ...instructor(2, known, ["form-1", "form-2"]), technicianCourseReservation: { formId: "form-2" as const, bookedAt: 0, eligibleMonth: 7 } };

@@ -85,10 +85,11 @@ export interface QuickTrainingPreview {
   formId: FormId;
   cost: number;
   affordable: boolean;
+  action: "Abilita" | "Impara" | "Prenota";
 }
 
-// Fondi finti per l'anteprima: così si vede la Forma scelta (e il suo costo) anche quando mancano i soldi.
-const PREVIEW_FUNDS = 1e15;
+// Solo per mostrare il prezzo a pulsante disabilitato. Mantiene la precisione dei centesimi.
+const PREVIEW_FUNDS = 1e9;
 
 /** Cosa farebbe il prossimo clic: Forma e costo. Undefined se nessuno può aprire una Forma. */
 export function previewQuickTeacherTraining(
@@ -97,15 +98,22 @@ export function previewQuickTeacherTraining(
   now: number,
 ): QuickTrainingPreview | undefined {
   // Anche spade in abbondanza: senza, il corso resterebbe «in attesa di spade» e non mostrerebbe il costo.
-  const rich: GameState = {
+  const ready: GameState = {
     ...state,
-    school: { ...state.school, euros: PREVIEW_FUNDS },
     equipment: { ...state.equipment, totalSwords: state.equipment.totalSwords + 1_000, availableSwords: state.equipment.availableSwords + 1_000 },
   };
-  const picked = pickQuickTeacherTraining(rich, kind, now);
+  // Il clic può ripiegare su un corso meno costoso. Mostra proprio quello.
+  const actual = pickQuickTeacherTraining(ready, kind, now);
+  const affordable = Boolean(actual.formId);
+  const picked = affordable ? actual : pickQuickTeacherTraining({
+    ...ready, debt: undefined, school: { ...state.school, euros: PREVIEW_FUNDS },
+  }, kind, now);
   if (!picked.formId) return undefined;
-  const cost = Math.round((PREVIEW_FUNDS - picked.state.school.euros) * 100) / 100;
-  return { formId: picked.formId, cost, affordable: state.school.euros >= cost };
+  const funds = affordable ? state.school.euros : PREVIEW_FUNDS;
+  const cost = Math.round((funds - picked.state.school.euros) * 100) / 100;
+  const training = picked.state.collaborators.find((person) => person.id === picked.personId)?.training;
+  const learnsOnly = training?.formId === picked.formId && training.trainingTrack === "athlete";
+  return { formId: picked.formId, cost, affordable, action: kind === "technician" ? "Prenota" : learnsOnly ? "Impara" : "Abilita" };
 }
 
 /** Instructors who can take a course, best first: Maestria da Istruttore, then Stile. */
@@ -172,7 +180,7 @@ function pickQuickTeacherTraining(
   state: GameState,
   kind: QuickTrainingKind,
   now: number,
-): { state: GameState; formId?: FormId } {
+): { state: GameState; formId?: FormId; personId?: string } {
   const none = { state };
   if (!state.unlocks.forms || !isQuickTeacherTrainingUnlocked(state.upgrades)) return none;
   if (kind === "technician" && !isSISTechnicianCourseUnlocked(state.upgrades)) return none;
@@ -184,12 +192,11 @@ function pickQuickTeacherTraining(
     .map((formId) => ({ formId, count: coverage.get(formId) ?? 0 }))
     .sort((a, b) => a.count - b.count); // stabile: a parità resta l'ordine di Andrea
 
-  // ponytail: prova forma × persona finché un corso parte. L'anteprima lo rifà a ogni render con fondi finti, quindi si ferma quasi sempre al primo candidato; se diventa lento con migliaia di Istruttori, memorizzare per stato.
   for (const { formId } of forms) {
     for (const collaborator of ranked) {
       if (covers(collaborator, formId, kind) || !canReach(collaborator, formId, kind, courseXUnlocked)) continue;
       const next = startTeacherCourse(state, collaborator.id, formId, kind, now);
-      if (next !== state) return { state: next, formId };
+      if (next !== state) return { state: next, formId, personId: collaborator.id };
     }
   }
   return none;

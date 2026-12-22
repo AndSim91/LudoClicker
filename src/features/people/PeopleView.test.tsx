@@ -75,7 +75,7 @@ describe("PeopleView", () => {
     expect(onToggleAutomaticTeaching).toHaveBeenCalledWith(false);
   });
 
-  it("shows the Ufficio formazione shortcuts with Form and cost, and Istruttori/Tecnici per Form", () => {
+  it("sostituisce la scelta della Forma con la proposta e Max solo dopo lo sblocco dell’Ufficio", () => {
     const initial = createInitialState(1_000, "", false);
     const instructor: Collaborator = {
       id: "office-instructor",
@@ -104,7 +104,7 @@ describe("PeopleView", () => {
     const view = render(
       <PeopleView state={state({})} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(screen.queryByRole("button", { name: /^Forma un Istruttore/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Scegli la Forma" })).toBeVisible();
     // Modalità Onde: Copertura didattica sulla mappa (C5), i numeri a sinistra del logo.
     expect(screen.getByTitle("Forma 1 · 1 Istruttore")).toHaveTextContent("1");
     // Forma 1 già abilitata, ma può «Impara e abilita» la Forma 2: conta come corso disponibile.
@@ -125,32 +125,25 @@ describe("PeopleView", () => {
     view.rerender(
       <PeopleView state={state({ "training-office": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(courses()).toHaveTextContent("Forma 2");
+    expect(screen.queryByRole("button", { name: "Ufficio formazione" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Scegli la Forma" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Corsi Tecnici SIS" })).not.toBeInTheDocument();
+    expect(courses()).not.toHaveTextContent(instructor.displayName);
     expect(screen.getAllByRole("button", { name: /^Max/ })).toHaveLength(1);
     const directMax = within(courses()).getByRole("button", { name: /Max · avvia 1 corso Istruttori · 875/ });
     expect(directMax).toHaveTextContent("MAX ×1");
     fireEvent.click(directMax);
     expect(onQuick).toHaveBeenCalledExactlyOnceWith("instructor", true);
-    fireEvent.click(screen.getByRole("button", { name: "Ufficio formazione" }));
-    const button = screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Corso Istruttori/ });
-    fireEvent.click(button);
-    expect(onQuick).toHaveBeenCalledWith("instructor");
-    fireEvent.click(screen.getByRole("button", { name: /^Max · avvia 1 corso/ }));
-    expect(onQuick).toHaveBeenLastCalledWith("instructor", true);
-    fireEvent.click(screen.getByRole("button", { name: "Scegli la Forma" }));
-    expect(courses()).toHaveTextContent("Forma 2");
+    fireEvent.click(within(courses()).getByRole("button", { name: /Abilita F2.*875/ }));
+    expect(onQuick).toHaveBeenLastCalledWith("instructor");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Ufficio formazione" }));
-    expect(screen.getByRole("group", { name: "Ufficio formazione" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: /^Forma un Tecnico/ })).not.toBeInTheDocument();
 
     view.rerender(
       <PeopleView state={state({ "training-office": 1, "sis-accreditation": 1 }, 0)} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Servono/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /^Forma un Tecnico · Forma 1/ })).toBeDisabled();
+    expect(within(courses()).getByRole("button", { name: /Abilita F2.*875/ })).toBeDisabled();
+    expect(within(sis()).getByRole("button", { name: /Prenota F1.*500/ })).toBeDisabled();
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Scegli la Forma" }));
     const max = (group: HTMLElement) => within(group).getByRole("button", { name: /^Max/ });
     expect(max(courses())).toBeDisabled();
     expect(max(sis())).toBeDisabled();
@@ -161,6 +154,8 @@ describe("PeopleView", () => {
     );
     expect(max(courses())).toBeDisabled();
     expect(max(sis())).toHaveTextContent("500 €");
+    fireEvent.click(within(sis()).getByRole("button", { name: /Prenota F1.*500/ }));
+    expect(onQuick).toHaveBeenLastCalledWith("technician");
     fireEvent.click(max(sis()));
     expect(onQuick).toHaveBeenLastCalledWith("technician", true);
     expect(screen.queryByRole("group", { name: "Ufficio formazione" })).not.toBeInTheDocument();
@@ -223,7 +218,7 @@ describe("PeopleView", () => {
       <PeopleView
         state={{
           ...initial,
-          upgrades: { ...initial.upgrades, "sis-accreditation": 1, "training-office": 1 },
+          upgrades: { ...initial.upgrades, "sis-accreditation": 1 },
           school: { ...initial.school, euros: 2_500 },
           unlocks: { ...initial.unlocks, forms: true, collaborators: true },
           collaboratorManagement: {
@@ -255,9 +250,9 @@ describe("PeopleView", () => {
     rerender(view(true));
     expect(courses).toHaveTextContent("Tecnici SIS 0");
     expect(sis.getByRole("status")).toHaveTextContent("Prenotato");
-    expect(sis.getByRole("button", { name: /^Max/ })).toBeDisabled();
+    expect(sis.queryByRole("button", { name: /^Max/ })).not.toBeInTheDocument();
     expect(sis.queryByRole("button", { name: /Prenota ·/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ufficio formazione" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Ufficio formazione" })).not.toBeInTheDocument();
   });
 
   it("shows a crowded Centro didattico 8 instructors at a time", () => {

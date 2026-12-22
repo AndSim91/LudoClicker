@@ -41,8 +41,8 @@
 .course-planner :is(.course-max, .course-status, .course-action, .training-shortcuts button, .training-shortcuts select) {
   min-height: 44px;
 }
-.course-planner .course-links { display: flex; justify-content: space-between; gap: 6px; }
-.course-planner .course-links button {
+.course-planner .sector-manage-button {
+  margin-left: auto;
   min-height: 44px;
   padding: 0;
   border: none;
@@ -50,12 +50,6 @@
   background: transparent;
 }
 
-.course-planner .sector-manage-button { margin-left: auto; }
-.course-planner .instructor-quick-training { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
-.course-planner .instructor-quick-training button { min-height: 52px; justify-content: center; }
-.course-planner .instructor-quick-training .instructor-quick-item > button:first-child { padding-right: 60px; }
-.course-planner .instructor-quick-training .instructor-quick-max { width: 44px; min-height: 44px; }
-.course-planner .instructor-quick-training :is(.instructor-quick-main, .instructor-quick-detail) { white-space: normal; font-size: 14px; }
 .training-option-menu .training-option-copy :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
 
 /* The desktop six-column technician row otherwise overflows even in portrait. */

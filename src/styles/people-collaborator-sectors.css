@@ -648,166 +648,9 @@
   border-top: 1px solid var(--line);
 }
 
-/* Ufficio formazione: due scorciatoie sulla Forma più scoperta, con Forma e costo. */
-.instructor-quick-training {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* «Max» dentro ogni pulsante, a destra (Andrea, 14/10): piccolo, con i colori del suo pulsante. */
-.instructor-quick-item {
-  --quick-accent: var(--role-instructor);
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex: 1 1 190px;
-}
-
-.instructor-quick-item.is-technician {
-  --quick-accent: var(--role-technician);
-}
-
-.instructor-quick-training .instructor-quick-item > button:first-child {
-  min-width: 0;
-  flex: 1 1 auto;
-  padding-right: 48px;
-}
-
-.instructor-quick-training .instructor-quick-max {
-  /* È anche lui un «button» dell'Ufficio: riprende il colore del riquadro, non il verde di base. */
-  --quick-accent: inherit;
-  position: absolute;
-  top: 50%;
-  right: 7px;
-  display: flex;
-  width: 34px;
-  min-width: 0;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: 3px 0;
-  border: 1px solid color-mix(in srgb, var(--quick-accent) 55%, transparent);
-  border-radius: 5px;
-  color: color-mix(in srgb, var(--quick-accent) 60%, var(--ink));
-  background: color-mix(in srgb, var(--quick-accent) 10%, var(--surface));
-  line-height: 1.05;
-  transform: translateY(-50%);
-}
-
-.instructor-quick-max strong {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.instructor-quick-max span {
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.instructor-quick-training .instructor-quick-max:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--quick-accent) 20%, var(--surface));
-}
-
-.instructor-quick-training .instructor-quick-max:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--quick-accent) 45%, transparent);
-  outline-offset: 2px;
-}
-
-.instructor-quick-training .instructor-quick-max:disabled {
-  border-style: dashed;
-  color: var(--ink-muted);
-  background: var(--surface-muted);
-}
-
-/* Con i pulsanti dell'Ufficio la colonna è più piena: Maestria e link su una riga sola. */
-.instructor-coverage:has(.instructor-quick-training) {
-  gap: 10px;
-  /* Con 15 Forme la striscia va su due righe: meglio scorrere che tagliare il link. */
-  overflow-y: auto;
-}
-
-.instructor-coverage:has(.instructor-quick-training) .instructor-coverage-actions {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding-top: 10px;
-}
-
 /* Con i conteggi e i pulsanti la striscia non deve più restringersi sotto il contenuto. */
 .instructor-coverage:has(.form-logo-count) .instructor-coverage-forms {
   flex: 0 0 auto;
-}
-
-.instructor-quick-training button {
-  --quick-accent: var(--role-instructor);
-  display: flex;
-  min-width: 0;
-  flex: 1 1 190px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 7px 12px;
-  border: 1px solid color-mix(in srgb, var(--quick-accent) 55%, transparent);
-  border-radius: 6px;
-  color: color-mix(in srgb, var(--quick-accent) 60%, var(--ink));
-  background: color-mix(in srgb, var(--quick-accent) 10%, var(--surface));
-  text-align: left;
-}
-
-.instructor-quick-training button.is-technician {
-  --quick-accent: var(--role-technician);
-  --sis-accent: #6a5396;
-}
-
-.instructor-quick-training button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--quick-accent) 20%, var(--surface));
-}
-
-.instructor-quick-training button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--quick-accent) 45%, transparent);
-  outline-offset: 2px;
-}
-
-.instructor-quick-training button:disabled {
-  border-style: dashed;
-  color: var(--ink-muted);
-  background: var(--surface-muted);
-  cursor: not-allowed;
-}
-
-.instructor-quick-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.instructor-quick-detail {
-  color: var(--ink-muted);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.instructor-quick-training svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-}
-
-.instructor-quick-training .technician-course-badge {
-  min-width: 28px;
-  min-height: 18px;
-  padding: 1px 5px;
-  font-size: 10px;
 }
 
 /* Copertura didattica: Istruttori · Tecnici sotto ogni Forma. */
@@ -853,38 +696,6 @@
 
 @keyframes quick-next-pulse {
   50% { box-shadow: 0 0 0 6px transparent; }
-}
-
-.instructor-courses-link {
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  padding: 2px 0;
-  color: var(--blue-700);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: left;
-}
-
-.instructor-courses-link:hover:not(:disabled) {
-  color: var(--accent-ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.instructor-courses-link:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--blue-600) 35%, transparent);
-  outline-offset: 2px;
-}
-
-.instructor-courses-link svg {
-  width: 13px;
-  height: 13px;
-  flex: 0 0 auto;
 }
 
 .sector-form-strip {
@@ -1555,11 +1366,6 @@
   font-weight: 600;
 }
 
-.instructor-courses-link:disabled {
-  color: var(--ink-soft);
-  cursor: default;
-}
-
 .sector-roster-sort-button,
 .sector-roster-stat-sort button {
   display: inline-flex;
@@ -1912,12 +1718,6 @@
     justify-content: space-between;
     gap: 12px;
     padding-top: 10px;
-  }
-
-  .instructor-courses-link {
-    min-width: 0;
-    justify-content: flex-end;
-    text-align: right;
   }
 
   .instructor-activity-lane > h4 {

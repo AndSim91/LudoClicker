@@ -2569,7 +2569,7 @@ le entrate ricorrenti.
 | Manuale operativo | +10% esperienza Maestria per livello; massimo +50% | 500 / 1.000 / 2.000 / 4.000 / 8.000 € |
 | Tutoraggio | +20% di esperienza per livello con almeno un collega di grado superiore nello stesso settore, fino al +100% | 2.500 / 5.000 / 10.000 / 20.000 / 40.000 € |
 | Procedure standard | +5% velocità automazioni generiche per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
-| Ufficio formazione | nella scheda Istruttori i pulsanti «Forma un Istruttore» e «Forma un Tecnico» (questo solo con la SIS) | 15.000 € |
+| Ufficio formazione | nella scheda Istruttori propone il prossimo corso e sblocca «Max» per ogni ruolo disponibile | 15.000 € |
 | Modulo di iscrizione | +5% entrate dalle quote per livello; massimo +25% | 5.000 / 10.000 / 20.000 / 40.000 / 80.000 € |
 | Scuola di eccellenza | +2% di produttività per ogni altro collega di grado Leggenda nello stesso settore, fino al +20% | 25.000 € |
 | A.N.D.E.R. | +10% a tutte le entrate ricorrenti per livello; massimo +50% | 10.000 / 25.000 / 50.000 / 100.000 / 200.000 € |
@@ -2598,12 +2598,11 @@ paga. Il tesoriere dorme meglio.») si calcolano a fine mese sui Fondi di quel
 momento, entrano nelle entrate mensili e compaiono nel loro dettaglio come
 «Conto deposito».
 
-**Ufficio formazione** (`quickTeacherTraining.ts`). Un clic su «Forma un
-Istruttore» avvia un Corso Istruttori sulla Forma che ha meno Istruttori;
-«Forma un Tecnico» prenota un Corso Tecnici SIS sulla Forma che ha meno
-Tecnici. Nel conto entrano anche chi è già in corso o ha prenotato, così due
-clic di fila non finiscono sulla stessa Forma. A parità: Forma 1, Forma 2,
-Corso X, Corso Y, Forma 3 Lunga, Staffa, Doppia, Forma 4 Lunga, Staffa, Doppia,
+**Ufficio formazione** (`quickTeacherTraining.ts`). Propone la Forma
+con meno Istruttori o, per il Corso Tecnici SIS, con meno Tecnici.
+Il conteggio include i corsi in corso e le prenotazioni. A ogni clic si
+ricalcola la proposta per ciascun ruolo. A parità di copertura si segue
+l'ordine Forma 1, Forma 2, Corso Y, Forma 3 Lunga, Staffa, Doppia, Forma 4 Lunga, Staffa, Doppia,
 Forma 5 Lunga, Staffa, Doppia, Forma 6, Forma 7. Il corso va all'Istruttore
 assegnato che può aprire quella Forma (la sa già, o è la prossima del suo
 percorso; per il Tecnico deve esserne Istruttore), con la Maestria da
@@ -2611,13 +2610,15 @@ Istruttore più alta e, a parità, lo Stile più alto. Valgono tutte le regole d
 pulsante del Centro didattico (costi, spade, corsi annuali, rami, Corso X da
 recuperare, pausa estiva): se nessuno può, non succede nulla.
 
-Concept scelto da Andrea: **B2**. Ogni pulsante dice già cosa farà: «Forma un
-Istruttore · Forma 4 Staffa» con sotto «Corso Istruttori · 15.000 €» (per il
-Tecnico «Corso Tecnici SIS da settembre · …»), senza il nome di chi lo farà.
-L'anteprima (`previewQuickTeacherTraining`) prova lo stesso clic con fondi e
-spade in abbondanza, così mostra Forma e costo anche quando mancano; se i fondi
-non bastano il pulsante è spento con «Servono …», se nessuno può aprire una
-Forma con «Nessuno può aprire una Forma nuova». Sempre nella Copertura
+Il pulsante indica l'azione, la sigla della Forma e il prezzo,
+per esempio «Abilita F3L» o «Prenota F2». «Impara» indica un corso da
+atleta senza abilitazione. L'anteprima (`previewQuickTeacherTraining`)
+usa i Fondi disponibili. Se il primo corso costa troppo, propone il primo
+corso accessibile nello stesso ordine. Quando mancano le spade mostra il
+costo del corso anche se il pagamento è rinviato. Se i Fondi non bastano
+per nessun corso, la prima proposta rimane visibile in grigio.
+
+Sempre nella Copertura
 didattica, anche senza il potenziamento, sotto ogni Forma ci sono gli Istruttori
 (verde) e, con la SIS, i Tecnici (glicine, con lo 0 in arancio), contando anche chi ha
 il corso di quella Forma in corso o il Corso Tecnici SIS prenotato
@@ -2848,7 +2849,7 @@ Preparazione atletica) e scelta dei corsi. I loghi delle Forme, ovunque compaian
 sono in scala di grigi e al posto della corona hanno un puntino verde (Istruttore)
 o un anello glicine (Tecnico). Le schede dei settori hanno l'icona semplice
 nell'intestazione. Le barre dei corsi sono da 4 px nel colore del ruolo su grigio.
-L'Ufficio formazione ha due righe bianche con i colori dei rispettivi corsi.
+Le colonne Istruttori e Tecnici hanno fondo bianco e usano i colori dei rispettivi corsi.
 Nel pannello Istruttori le colonne di formazione non hanno
 fondi colorati e «Prenota SIS» è un pulsante bianco.
 
@@ -2869,28 +2870,27 @@ con sotto la scelta dei corsi.
 
 **Corsi su due colonne** dopo il Consiglio, anche in Scuola → Corsi sul telefono.
 Gli Istruttori occupano tutta la larghezza finché il primo livello della SIS
-sblocca la colonna dei Tecnici a destra. Ogni colonna mostra quante persone
-sono disponibili, contando ognuna una volta per ruolo.
-Si sceglie una Forma senza spendere. Il pulsante indica l'azione
-e il prezzo, oppure quanto manca. Per i Tecnici si vede anche da quale
-mese può partire il corso. A parità di Forma si assegna il corso a chi è
-idoneo e ha più Maestria da Istruttore, poi più Stile. I nomi e la scelta
-individuale restano nel Centro didattico.
+sblocca la colonna dei Tecnici a destra.
 
-Solo con **Ufficio formazione** compare «Max» accanto al tasto del corso singolo.
-Indica il numero di corsi e la spesa totale. Un clic avvia i corsi
-Istruttori o prenota quelli SIS, distribuendoli sulle Forme meno coperte
-indipendentemente dalla selezione manuale. A zero il tasto è grigio e
-disabilitato. Il numero di corsi può superare quello delle persone,
-perché apprendimento e abilitazione possono procedere in parallelo.
-Si può ancora aprire l'Ufficio per affidargli la scelta di un singolo
-corso e tornare alla scelta manuale. L'Ufficio mantiene due posti (il secondo, senza SIS,
-è «Forma un Tecnico · Con la SIS, dagli Upgrade»
-tratteggiato). La colonna destra prende lo spazio che avanza tra 276 e 620 px;
-la mappa cresce di un quinto solo se a destra restano almeno 520 px (corpo
-della scheda da 1280 px in su); da 520 px in su i due posti dell'Ufficio
-formazione stanno affiancati e la scena è alta circa 150 px, sotto tornano uno
-sopra l'altro e la scena scende a circa 100 px.
+Prima dell'**Ufficio formazione** ogni colonna mostra le persone disponibili,
+contate una volta per ruolo. La scelta della Forma è gratuita. Il pulsante
+indica l'azione e il prezzo, oppure quanto manca. Per i Tecnici si vede
+anche da quale mese può partire il corso. Il corso va a chi è idoneo e ha
+più Maestria da Istruttore, poi più Stile.
+
+Con l'**Ufficio formazione** la proposta del sistema prende il posto della
+scelta manuale. Un clic avvia il corso indicato o prenota il corso SIS.
+Accanto alla proposta, «Max» indica quanti corsi il sistema può avviare o
+prenotare per quel ruolo e la spesa complessiva. Un clic li conferma tutti,
+ricalcolando la copertura dopo ogni iscrizione. A zero il tasto è grigio e
+disabilitato. Il numero di corsi può superare quello delle persone, perché
+apprendimento e abilitazione possono procedere in parallelo.
+I nomi e la scelta individuale restano nel Centro didattico.
+
+Le due colonne restano affiancate anche su telefono. La scena usa lo spazio
+libero sopra i corsi. Sul desktop il riquadro a destra è largo tra 276 e 620 px.
+La mappa cresce di un quinto solo se a destra restano almeno 520 px
+(corpo della scheda da 1280 px in su).
 
 **Lezione degli Istruttori** (13/10, `InstructorScene.tsx`,
 `instructorLesson.ts`, `instructor-scene.css`), solo in Onde. La lezione usa lo stesso
@@ -2941,8 +2941,7 @@ scia) con una pausa in guardia tra l'uno e l'altro (13/10). Ferma fuori schermo 
 
 In Outlook il corpo è alto 340 px e la tabella scorre dentro con
 l'intestazione ferma, con righe vuote quando sono poche. Il piede mostra
-la Maestria media, l'accesso all'Ufficio formazione quando sbloccato e il
-Centro didattico. Sotto i 1100 px la scheda va in
+la Maestria media e il collegamento al Centro didattico. Sotto i 1100 px la scheda va in
 colonna e prende l'altezza del contenuto.
 
 > **Da implementare:** la barra del titolo mostra comunque contatori espliciti di risorse (Contatti, Iscritti, Follower, Fondi in Euro, Spade, Fama, mese corrente e pausa), quindi il requisito “nessuna barra di risorse o moneta” non è rispettato alla lettera.

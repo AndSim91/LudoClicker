@@ -52,7 +52,6 @@ import { InstructorScene } from "./InstructorScene";
 import { AvailableCourses } from "./AvailableCourses";
 import { OndeSectorBody } from "./OndeSectorBody";
 import type { CourseActions } from "./TrainingControl";
-import { QuickTeacherTraining } from "./QuickTeacherTraining";
 import { useQuickTrainingPreviews } from "./useQuickTrainingPreviews";
 import { SectorMasteryIndicator } from "./SectorMasteryIndicator";
 import { GadgetRevenueRanking } from "./GadgetRevenueRanking";
@@ -401,13 +400,12 @@ function InstructorSectorCard({
   const formCoverage = useMemo(() => getFormCoverageCounts(instructors), [instructors]);
   const studyingOnlyForms = [...formCoverage.values()].filter((count) =>
     count.instructors === 0 && count.studyingInstructors > 0).length;
-  const [officeOpen, setOfficeOpen] = useState(false);
-  const hasOffice = isQuickTeacherTrainingUnlocked(state.upgrades) && Boolean(onQuickTeacherTraining);
-  const showOffice = hasOffice && officeOpen;
-  const quickPreviews = useQuickTrainingPreviews(stateOverride, hasOffice, showOffice);
-  const quickHighlight = showOffice
-    ? { instructor: quickPreviews.instructor?.formId, technician: quickPreviews.technician?.formId }
-    : undefined;
+  const quickPreviews = useQuickTrainingPreviews(stateOverride,
+    isQuickTeacherTrainingUnlocked(state.upgrades) && Boolean(onQuickTeacherTraining));
+  const quickHighlight = quickPreviews && {
+    instructor: quickPreviews.instructor.next?.formId,
+    technician: quickPreviews.technician?.next?.formId,
+  };
   const prepUnlocked = isAthleticPreparationUnlocked(state.upgrades);
   const activity = useMemo(
     () => getFormActivity(entries, instructors, now),
@@ -427,33 +425,17 @@ function InstructorSectorCard({
   const preparationInstructorCount = selectAthleticPreparationInstructorIds(state).size;
   const summerBreak = isSummerBreak(state.school.currentMonth);
 
-  const courses = showOffice && onQuickTeacherTraining ? (
-    <div className="instructor-office">
-      <span className="instructor-side-label">Ufficio formazione</span>
-      <QuickTeacherTraining
-        previews={quickPreviews}
-        currentMonth={state.school.currentMonth}
-        onStart={onQuickTeacherTraining}
-      />
-    </div>
-  ) : (
+  const courses = (
     <AvailableCourses
       state={stateOverride}
       {...courseActions}
-      office={hasOffice && onQuickTeacherTraining ? { previews: quickPreviews, onStart: onQuickTeacherTraining } : undefined}
+      office={quickPreviews && onQuickTeacherTraining ? { ...quickPreviews, onStart: onQuickTeacherTraining } : undefined}
     />
   );
-  const courseLinks = (
-    <>
-      {hasOffice && (
-        <button type="button" className="instructor-courses-link" onClick={() => setOfficeOpen(!officeOpen)}>
-          {showOffice ? "Scegli la Forma" : "Ufficio formazione"}
-        </button>
-      )}
-      <button type="button" className="sector-manage-button is-primary" onClick={onOpen}>
-        Centro didattico <Icon name="arrowRight" />
-      </button>
-    </>
+  const courseLink = (
+    <button type="button" className="sector-manage-button is-primary" onClick={onOpen}>
+      Centro didattico <Icon name="arrowRight" />
+    </button>
   );
 
   const lesson = (
@@ -508,7 +490,7 @@ function InstructorSectorCard({
       {phoneCourses && (
         <div className="course-planner">
           {courses}
-          <div className="course-links">{courseLinks}</div>
+          {courseLink}
         </div>
       )}
 
@@ -574,7 +556,7 @@ function InstructorSectorCard({
 
       <footer className="sector-card-foot instructor-sector-foot">
         <SectorMasteryIndicator collaborators={instructors} role="instructor" />
-        {!phoneCourses && courseLinks}
+        {!phoneCourses && courseLink}
       </footer>
     </article>
   );

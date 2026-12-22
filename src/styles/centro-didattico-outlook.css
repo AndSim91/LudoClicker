@@ -93,70 +93,7 @@
   animation: none;
 }
 
-/* ---------- Ufficio formazione: due righe bianche uguali ---------- */
-:root[data-theme="light"] .instructor-quick-training {
-  flex-direction: column;
-  gap: 6px;
-}
-
-:root[data-theme="light"] .instructor-quick-training button,
-:root[data-theme="light"] .instructor-quick-training button.is-technician {
-  width: 100%;
-  flex: none;
-  padding: 7px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-:root[data-theme="light"] .instructor-quick-training button:hover:not(:disabled) {
-  background: var(--surface-muted);
-}
-
-:root[data-theme="light"] .instructor-quick-training button:focus-visible {
-  outline: 2px solid var(--focus);
-}
-
-:root[data-theme="light"] .instructor-quick-training button:disabled {
-  border-style: solid;
-  color: var(--ink-muted);
-  background: var(--surface-muted);
-}
-
-:root[data-theme="light"] .instructor-quick-main {
-  font-weight: 600;
-}
-
-:root[data-theme="light"] .instructor-quick-training button:not(:disabled) .instructor-quick-main svg {
-  color: var(--quick-accent);
-}
-
-:root[data-theme="light"] .instructor-quick-item {
-  width: 100%;
-  flex: none;
-}
-
-:root[data-theme="light"] .instructor-quick-training .instructor-quick-max {
-  width: 34px;
-  padding: 3px 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-:root[data-theme="light"] .instructor-quick-training .instructor-quick-max:hover:not(:disabled) {
-  background: var(--surface-muted);
-}
-
-:root[data-theme="light"] .instructor-quick-training .instructor-quick-max:disabled {
-  border-style: solid;
-  color: var(--ink-muted);
-  background: var(--surface-muted);
-}
-
-/* Corsi manuali, con lo stesso sfondo delle righe dell'Ufficio. */
+/* Corsi nella scheda Istruttori */
 :root[data-theme="light"] .instructor-available-row {
   border-radius: 4px;
   color: var(--ink);
@@ -178,8 +115,7 @@
 }
 
 :root[data-theme="light"] .technician-course-badge,
-:root[data-theme="light"] .technician-course-reservation .technician-course-badge,
-:root[data-theme="light"] .instructor-quick-training .technician-course-badge {
+:root[data-theme="light"] .technician-course-reservation .technician-course-badge {
   min-width: 0;
   min-height: 0;
   padding: 1px 5px;

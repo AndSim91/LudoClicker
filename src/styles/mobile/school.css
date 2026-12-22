@@ -54,7 +54,7 @@
 .collaborator-sector-panel .sector-panel-summary > span { min-width: 0; padding-inline: 5px; overflow-wrap: anywhere; }
 .collaborator-sector-panel .sector-panel-mastery-summary { gap: 3px; }
 .sector-panel-summary small { white-space: normal; }
-.people-view :is(.sector-manage-button, .instructor-courses-link, .sector-card-head button),
+.people-view :is(.sector-manage-button, .sector-card-head button),
 .collaborator-sector-panel button { min-height: 42px; }
 .people-view :is(.sector-card-head, .instructor-sector-head) button { min-width: 44px; }
 
