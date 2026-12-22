@@ -68,7 +68,12 @@ function perList<T extends object, R>(compute: (list: T) => R): (list: T) => R {
 }
 
 const countEnrolledFormSeven = perList((contacts: GameState["contacts"]) =>
-  contacts.filter((contact) => contact.status === "enrolled" && hasFormSeven(contact.forms)).length);
+  contacts.reduce((total, contact) =>
+    contact.status === "enrolled" && hasFormSeven(contact.forms) ? total + 1 : total, 0));
+const hasReturningLegendary = perList((contacts: GameState["contacts"]) =>
+  contacts.some((contact) => contact.secretLegendaryId &&
+    contact.source !== "tournament" &&
+    (SECRET_LEGENDARIES[contact.secretLegendaryId] as SecretLegendaryProfile).recruitment !== "never"));
 const countGroupedFormSeven = perList((groups: NonNullable<GameState["memberGroups"]>) =>
   groups.reduce((total, group) => total + (hasFormSeven(group.forms) ? group.count : 0), 0));
 const NO_GROUPS: NonNullable<GameState["memberGroups"]> = [];
@@ -182,9 +187,7 @@ export const SECRET_ACHIEVEMENTS: readonly SecretAchievement[] = [
   },
   {
     id: "back-to-the-gym", title: "Ritorno in palestra", description: "Un [[r:Leggendario]] Segreto già reclutato è ricomparso tra i **Contatti** di una nuova scuola.",
-    condition: (s) => s.contacts.some((contact) => contact.secretLegendaryId &&
-      contact.source !== "tournament" &&
-      (SECRET_LEGENDARIES[contact.secretLegendaryId] as SecretLegendaryProfile).recruitment !== "never"),
+    condition: (s) => hasReturningLegendary(s.contacts),
   },
   {
     id: "rocket-start", title: "Partenza a razzo", description: "Una nuova scuola fondata entro il secondo anno scolastico.",

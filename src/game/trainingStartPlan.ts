@@ -76,11 +76,14 @@ export interface TrainingStartPlan {
   commit(): GameState;
 }
 
+type PickInstructor = (formId: FormId, studentId: string) => Collaborator | undefined;
+
 export type TrainingStartPlanFactory = (
   state: GameState,
   now: number,
   // Il flusso aggiorna questa stessa mappa dopo ogni assegnazione accettata.
   teachingCounts: Map<string, number>,
+  pickInstructor: PickInstructor,
 ) => TrainingStartPlan;
 
 function getAgonistCourseCost(state: GameState): number {
@@ -89,10 +92,9 @@ function getAgonistCourseCost(state: GameState): number {
 }
 
 class BatchedTrainingStartPlan implements TrainingStartPlan {
-  private readonly contactsById: Map<string, Contact>;
+  private readonly contactUpdates = new Map<string, Contact>();
   private readonly collaboratorsById: Map<string, Collaborator>;
   private readonly collaboratorContactIds: Set<string>;
-  private readonly changedContactIds = new Set<string>();
   private readonly changedCollaboratorIds = new Set<string>();
   private readonly pendingReleaseIds: ReadonlySet<string>;
   private readonly capacity: number;
@@ -112,8 +114,8 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     private readonly state: GameState,
     private readonly now: number,
     private readonly teachingCounts: Map<string, number>,
+    private readonly pickInstructor?: PickInstructor,
   ) {
-    this.contactsById = new Map(getContactsById(state.contacts));
     this.collaboratorsById = new Map(
       state.collaborators.map((collaborator) => [collaborator.id, collaborator]),
     );
@@ -140,9 +142,13 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     return isDebtBlocked(this.state) ? 0 : this.school.euros;
   }
 
+  // Il piano vede subito le nuove lezioni senza copiare l'indice dell'intera scuola.
+  private getContact(id: string): Contact | undefined {
+    return this.contactUpdates.get(id) ?? getContactsById(this.state.contacts).get(id);
+  }
+
   private updateContact(contact: Contact): void {
-    this.contactsById.set(contact.id, contact);
-    this.changedContactIds.add(contact.id);
+    this.contactUpdates.set(contact.id, contact);
     this.changed = true;
   }
 
@@ -160,7 +166,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
   }
 
   restartWaitingTraining(personId: string): TrainingStartResult | undefined {
-    const contact = this.contactsById.get(personId);
+    const contact = this.getContact(personId);
     const collaborator = this.collaboratorsById.get(personId);
     const person = collaborator ?? contact;
     const waiting = person?.training;
@@ -216,7 +222,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       return restarted;
     }
 
-    const currentContact = this.contactsById.get(personId);
+    const currentContact = this.getContact(personId);
     const currentCollaborator = this.collaboratorsById.get(personId);
     if (currentCollaborator) {
       this.updateCollaborator({ ...currentCollaborator, training: waiting });
@@ -229,9 +235,12 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
 
   private selectAvailableInstructor(
     formId: FormId,
-    studentId?: string,
+    studentId: string,
   ): Collaborator | undefined {
     if (formId === "course-x" && !this.courseXUnlocked) return undefined;
+    // Le ripartenze dopo l'attesa dell'attrezzatura possono liberare posti,
+    // quindi solo l'assegnazione automatica usa la graduatoria precalcolata.
+    if (this.pickInstructor) return this.pickInstructor(formId, studentId);
     let candidateIds = this.instructorIdsByForm.get(formId);
     if (!candidateIds) {
       // Everything here holds for the whole plan; only loads change course by course.
@@ -274,14 +283,14 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     ) return undefined;
 
     const collaborator = this.collaboratorsById.get(personId);
-    const possibleMember = this.contactsById.get(personId);
+    const possibleMember = this.getContact(personId);
     const member = possibleMember?.status === "enrolled" &&
         !this.collaboratorContactIds.has(possibleMember.id)
       ? possibleMember
       : undefined;
     const student = collaborator ?? member;
     const collaboratorContact = collaborator
-      ? this.contactsById.get(collaborator.contactId)
+      ? this.getContact(collaborator.contactId)
       : undefined;
     const athleteContact = collaboratorContact?.status === "enrolled"
       ? collaboratorContact
@@ -394,7 +403,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     );
     if (isSummerBreak(this.state.school.currentMonth) && !canQualify) return undefined;
 
-    const possibleMember = this.contactsById.get(personId);
+    const possibleMember = this.getContact(personId);
     const member = possibleMember?.status === "enrolled" &&
         !this.collaboratorContactIds.has(possibleMember.id)
       ? possibleMember
@@ -547,12 +556,8 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
 
   commit(): GameState {
     if (!this.changed) return this.state;
-    const contacts = this.changedContactIds.size > 0
-      ? this.state.contacts.map((contact) =>
-          this.changedContactIds.has(contact.id)
-            ? this.contactsById.get(contact.id) ?? contact
-            : contact
-        )
+    const contacts = this.contactUpdates.size > 0
+      ? this.state.contacts.map((contact) => this.contactUpdates.get(contact.id) ?? contact)
       : this.state.contacts;
     const collaborators = this.changedCollaboratorIds.size > 0
       ? this.state.collaborators.map((collaborator) =>
@@ -580,6 +585,7 @@ export function createTrainingStartPlan(
   teachingCounts: Map<string, number> = new Map(
     getInstructorTeachingCounts(state.contacts, state.collaborators),
   ),
+  pickInstructor?: PickInstructor,
 ): TrainingStartPlan {
-  return new BatchedTrainingStartPlan(state, now, teachingCounts);
+  return new BatchedTrainingStartPlan(state, now, teachingCounts, pickInstructor);
 }

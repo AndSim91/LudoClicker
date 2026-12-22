@@ -35,7 +35,6 @@ import { getTrainingRate } from "./trainingShares";
 import { mapPersonTrainings } from "./trainingSlots";
 import type {
   Collaborator,
-  Contact,
   FormId,
   FormTraining,
   FormTrainingPhase,
@@ -71,26 +70,35 @@ export function getTrainingPhase(training: FormTraining): FormTrainingPhase {
   return "athlete";
 }
 
+// I bonus della scuola sono comuni a tutte le lezioni dello stesso stato.
+// Il tempo effettivo dipende ancora dalle attività di allievo e docente.
+const courseSpeedCache = new WeakMap<GameState, Record<FormTrainingTrack, number>>();
+
+function getCourseSpeeds(state: GameState): Record<FormTrainingTrack, number> {
+  const cached = courseSpeedCache.get(state);
+  if (cached) return cached;
+  const base = (1 + getPagoSportAllCourseSpeedBonus(state.upgrades) +
+    getNetworkCourseSpeedBonus(state.upgrades)) * getReputationMultiplier(state, "training");
+  const instructor = isSummerBreak(state.school.currentMonth) ? base + 1 : base;
+  const technicianBonus = getPagoSportTechnicianSpeedBonus(state.upgrades) +
+    getSISTechnicianCourseSpeedBonus(state.upgrades);
+  const speeds = {
+    athlete: base,
+    agonist: base,
+    instructor,
+    "combined-instructor": instructor,
+    technician: instructor + technicianBonus,
+  };
+  courseSpeedCache.set(state, speeds);
+  return speeds;
+}
+
 export function getTrainingDurationMultiplier(
   state: GameState,
   personId: string,
   training: FormTraining,
 ): number {
-  const track = getTrainingTrack(training);
-  let speed = 1 + getPagoSportAllCourseSpeedBonus(state.upgrades) +
-    getNetworkCourseSpeedBonus(state.upgrades);
-  // Reputation (Formazione) speeds up every course: athletes, agonists, Instructors, Technicians.
-  speed *= getReputationMultiplier(state, "training");
-  if (
-    isSummerBreak(state.school.currentMonth) &&
-    (track === "combined-instructor" || track === "instructor" || track === "technician")
-  ) {
-    speed += 1;
-  }
-  if (track === "technician") {
-    speed += getPagoSportTechnicianSpeedBonus(state.upgrades) +
-      getSISTechnicianCourseSpeedBonus(state.upgrades);
-  }
+  const speed = getCourseSpeeds(state)[getTrainingTrack(training)];
 
   // e-Learning Istruttore phase: 200% instead of 300%. The flag lands right after the
   // start, so the next tick's refresh rescales the course (15/10/2026).
@@ -164,16 +172,15 @@ function refreshCourse(
   return refreshed;
 }
 
-function refreshPersonTraining<Person extends Contact | Collaborator>(
+function refreshCollaboratorTraining(
   state: GameState,
-  person: Person,
+  person: Collaborator,
   now: number,
-): Person {
+): Collaborator {
   const originalTraining = person.training;
   // Old saves: an Istruttore's plain course is the combined «Impara e abilita».
   const withTrack = originalTraining &&
     !originalTraining.trainingTrack &&
-    "assignment" in person &&
     person.assignment === "instructor" &&
     hasOwnInstructorCourse(originalTraining.formId)
     ? {
@@ -198,11 +205,13 @@ export function refreshTrainingDurations(state: GameState, now: number): GameSta
   const contactUpdates = new Map<string, GameState["contacts"][number]>();
   const collaboratorUpdates = new Map<string, GameState["collaborators"][number]>();
   for (const contact of contactsInTraining) {
-    const refreshed = refreshPersonTraining(state, contact, now);
-    if (refreshed !== contact) contactUpdates.set(contact.id, refreshed);
+    // Gli iscritti hanno un solo corso. Gli altri due sono riservati allo staff.
+    if (!contact.training) continue;
+    const training = refreshCourse(state, contact.id, contact.training, now);
+    if (training !== contact.training) contactUpdates.set(contact.id, { ...contact, training });
   }
   for (const collaborator of collaboratorsInTraining) {
-    const refreshed = refreshPersonTraining(state, collaborator, now);
+    const refreshed = refreshCollaboratorTraining(state, collaborator, now);
     if (refreshed !== collaborator) collaboratorUpdates.set(collaborator.id, refreshed);
   }
   if (contactUpdates.size === 0 && collaboratorUpdates.size === 0) return state;

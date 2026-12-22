@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import { createInitialState } from "./initialState";
 import { processAutomaticTeaching } from "./automationFlow";
+import { createAutomaticInstructorSlots } from "./automaticInstructorSlots";
+import { GAME_CONFIG } from "./config";
 import { gameReducer } from "./engine";
-import { selectAvailableInstructor } from "./selectors";
+import { compareInstructorTeachingPriority, selectAvailableInstructor } from "./selectors";
 import { createTrainingStartPlan } from "./trainingStartPlan";
 import type { Collaborator, Contact, FormId, GameState } from "./types";
 
@@ -65,6 +67,61 @@ function teachingState(): GameState {
 }
 
 describe("automatic teaching rules", () => {
+  it("matches a fresh instructor scan across Forms, shared places and self-exclusion", () => {
+    const teachers = [
+      instructor("first", "rare", ["form-1"]),
+      instructor("second", "common", ["form-1", "form-2"]),
+      instructor("third", "rare", ["form-1", "form-2"]),
+      instructor("full", "legendary", ["form-3-staff"]),
+      instructor("leaving", "legendary", ["form-1"]),
+    ];
+    const loads = new Map([["second", 1], ["full", 3]]);
+    const pending = new Set(["leaving"]);
+    const slots = createAutomaticInstructorSlots(teachers, pending, loads, 3, true);
+    expect(slots.freePlaces).toBe(8);
+    expect(slots.hasQualified("form-3-staff", "student")).toBe(true);
+    expect(slots.pick("form-3-staff", "student")).toBeUndefined();
+    const requests: [FormId | undefined, string][] = [
+      ["form-1", "first"], ["form-1", "student"], ["form-2", "second"],
+      [undefined, "student"], ["form-1", "student"], ["form-2", "student"],
+      [undefined, "student"], ["form-1", "student"], [undefined, "student"],
+    ];
+    for (const [form, student] of requests) {
+      const expected = teachers.filter((teacher) =>
+        !pending.has(teacher.id) && teacher.id !== student &&
+        (loads.get(teacher.id) ?? 0) < 3 && (!form || teacher.instructorForms.includes(form))
+      ).sort((a, b) => compareInstructorTeachingPriority(a, b, loads))[0];
+      const selected = slots.pick(form, student);
+      expect(selected).toBe(expected);
+      if (selected) loads.set(selected.id, (loads.get(selected.id) ?? 0) + 1);
+    }
+  });
+
+  it("reserves the only place for the first tied favorite in a large school", () => {
+    const initial = teachingState();
+    const size = GAME_CONFIG.materialEnrolledMembersLimit;
+    const contacts = Array.from({ length: size }, (_, index): Contact => ({
+      ...initial.contacts[0], id: `member-${index}`, status: "enrolled", forms: [],
+      rarity: "common", favorite: index >= size - 2,
+    }));
+    const state: GameState = {
+      ...initial,
+      school: { ...initial.school, activeMembers: size * 2 },
+      contacts,
+      memberGroups: [{ rarity: "common", source: "event", forms: [], count: size }],
+      collaborators: [instructor("teacher", "legendary", ["form-1"])],
+      equipment: { ...initial.equipment, availableSwords: 0, totalSwords: 0 },
+    };
+    const keep = (s: GameState) => s;
+    const started = processAutomaticTeaching(state, 2_000, keep, keep, createTrainingStartPlan);
+    expect(started.contacts.filter((c) => c.training).map((c) => c.id)).toEqual([`member-${size - 2}`]);
+    expect(started.contacts[size - 2].training).toMatchObject({
+      status: "waitingForEquipment", requestedInstructorId: "teacher",
+    });
+    expect(started.memberGroups?.[0].count).toBe(size - 1);
+    expect(processAutomaticTeaching(started, 3_000, keep, keep, createTrainingStartPlan)).toBe(started);
+  });
+
   it("persists the automatic teaching toggle through the reducer", () => {
     const initialState = teachingState();
 

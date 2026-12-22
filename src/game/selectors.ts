@@ -173,13 +173,24 @@ export function compareInstructorTeachingPriority(
   teachingCounts: ReadonlyMap<string, number>,
   courseXUnlocked = true,
 ): number {
+  return compareInstructorSlots(
+    left, right, teachingCounts.get(left.id) ?? 0, teachingCounts.get(right.id) ?? 0, courseXUnlocked,
+  );
+}
+
+export function compareInstructorSlots(
+  left: Collaborator,
+  right: Collaborator,
+  leftLoad: number,
+  rightLoad: number,
+  courseXUnlocked: boolean,
+): number {
   const leftRank = getInstructorRank(left);
   const rightRank = getInstructorRank(right);
   return (courseXUnlocked
       ? leftRank.formsWithCourseX - rightRank.formsWithCourseX
       : leftRank.formsWithoutCourseX - rightRank.formsWithoutCourseX) ||
-    (teachingCounts.get(left.id) ?? 0) -
-      (teachingCounts.get(right.id) ?? 0) ||
+    leftLoad - rightLoad ||
     rightRank.productivity - leftRank.productivity ||
     left.joinedAt - right.joinedAt ||
     left.id.localeCompare(right.id);

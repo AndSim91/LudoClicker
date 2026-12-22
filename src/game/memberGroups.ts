@@ -6,7 +6,9 @@ import { advanceRandomSeed, RARITY_BASE_RANGE, rollAthleteBaseStats } from "./at
 import { getFormTrainingYear, getSchoolYear } from "./calendar";
 import { isAgonistCourseUnlocked } from "../content/upgrades";
 import { GAME_CONFIG } from "./config";
+import { drainByPriority } from "./drainByPriority";
 import { makeGameId } from "./ids";
+import { getContactsById } from "./runtimeIndexes";
 import { nextRandom } from "./random";
 import type { Contact, GameState, MemberGroup } from "./types";
 
@@ -100,18 +102,25 @@ function groupKey(group: Omit<MemberGroup, "count">): string {
   ].join("|");
 }
 
-function mergeGroups(groups: Iterable<MemberGroup>, currentMonth: number): MemberGroup[] {
+type GroupableContact = Contact & { rarity: MemberGroup["rarity"] };
+
+function mergeGroups(
+  groups: Iterable<MemberGroup>,
+  currentMonth: number,
+  added: readonly GroupableContact[] = [],
+): MemberGroup[] {
   const merged = new Map<string, MemberGroup>();
-  for (const group of groups) {
-    if (group.count <= 0) continue;
-    const fields = toGroupFields(
-      { ...group, enrolledMonth: group.recentEnrolledMonth },
-      currentMonth,
-    );
+  function add(fields: Omit<MemberGroup, "count">, count: number) {
     const key = groupKey(fields);
     const existing = merged.get(key);
-    merged.set(key, { ...fields, count: (existing?.count ?? 0) + group.count });
+    if (existing) existing.count += count;
+    else merged.set(key, { ...fields, count });
   }
+  for (const group of groups) {
+    if (group.count <= 0) continue;
+    add(toGroupFields({ ...group, enrolledMonth: group.recentEnrolledMonth }, currentMonth), group.count);
+  }
+  for (const contact of added) add(toGroupFields(contact, currentMonth), 1);
   return [...merged.values()];
 }
 
@@ -120,7 +129,7 @@ const GROUPING_RARITY_ORDER: Record<MemberGroup["rarity"], number> = { common: 0
 
 /** A natural talent: natural Arena + Stile near the best roll of the rarity. */
 function isNaturalTalent(
-  contact: Contact & { rarity: MemberGroup["rarity"] },
+  contact: GroupableContact,
   geneticsMultiplier: number,
   baseBonus: number,
 ): boolean {
@@ -133,7 +142,7 @@ function isGroupable(
   keep: ReadonlySet<string>,
   geneticsMultiplier: number,
   baseBonus: number,
-): contact is Contact & { rarity: MemberGroup["rarity"] } {
+): contact is GroupableContact {
   return contact.status === "enrolled" &&
     contact.rarity !== "legendary" &&
     !contact.specialProfileId &&
@@ -143,7 +152,7 @@ function isGroupable(
     !contact.training &&
     !contact.tournamentExperience &&
     !keep.has(contact.id) &&
-    !isNaturalTalent(contact as Contact & { rarity: MemberGroup["rarity"] }, geneticsMultiplier, baseBonus);
+    !isNaturalTalent(contact as GroupableContact, geneticsMultiplier, baseBonus);
 }
 
 /**
@@ -188,24 +197,33 @@ export function groupExcessMembers(state: GameState): GameState {
   const keep = getContactsToKeep(state);
   const geneticsMultiplier = getAthleteGeneticsMultiplier(state);
   const baseBonus = getAthleteBaseBonus(state);
-  const candidates = state.contacts
-    .filter((contact) => isGroupable(contact, keep, geneticsMultiplier, baseBonus))
-    .sort((left, right) =>
-      GROUPING_RARITY_ORDER[left.rarity] - GROUPING_RARITY_ORDER[right.rarity] ||
-      getGroupingStrength(left) - getGroupingStrength(right))
-    .slice(0, excess);
+  const candidates: { contact: GroupableContact; strength: number; index: number }[] = [];
+  for (const contact of state.contacts) {
+    if (!isGroupable(contact, keep, geneticsMultiplier, baseBonus)) continue;
+    candidates.push({ contact, strength: getGroupingStrength(contact), index: candidates.length });
+  }
   if (candidates.length === 0) return state;
 
-  const grouped = new Set(candidates.map((contact) => contact.id));
-  const currentMonth = state.school.currentMonth;
-  const added = candidates.map((contact): MemberGroup => ({
-    ...toGroupFields(contact as Contact & { rarity: MemberGroup["rarity"] }, currentMonth),
-    count: 1,
-  }));
+  type Candidate = (typeof candidates)[number];
+  const compare = (left: Candidate, right: Candidate) =>
+    GROUPING_RARITY_ORDER[left.contact.rarity] - GROUPING_RARITY_ORDER[right.contact.rarity] ||
+    left.strength - right.strength || left.index - right.index;
+  // Di solito servono solo 251 schede. Per le importazioni di massa conviene
+  // invece ordinare tutta la lista una sola volta.
+  const ordered = excess * 2 >= candidates.length
+    ? candidates.sort(compare)
+    : drainByPriority(candidates, compare);
+  const added: GroupableContact[] = [];
+  const grouped = new Set<string>();
+  for (const { contact } of ordered) {
+    added.push(contact);
+    grouped.add(contact.id);
+    if (added.length === excess) break;
+  }
   return {
     ...state,
     contacts: state.contacts.filter((contact) => !grouped.has(contact.id)),
-    memberGroups: mergeGroups([...(state.memberGroups ?? []), ...added], currentMonth),
+    memberGroups: mergeGroups(state.memberGroups ?? [], state.school.currentMonth, added),
   };
 }
 
@@ -222,21 +240,24 @@ export function materializeGroupedMembers(
   const indexes = groups.map((_, index) => index)
     .filter((index) => accept(groups[index]))
     .sort((left, right) => order(groups[left], groups[right]));
-  const ids = new Set(state.contacts.map((contact) => contact.id));
+  if (indexes.length === 0) return state;
+  const existing = getContactsById(state.contacts);
   const created: Contact[] = [];
   let seed = state.randomSeed;
+  let suffix = state.contacts.length;
   const geneticsMultiplier = getAthleteGeneticsMultiplier(state);
+  const baseBonus = getAthleteBaseBonus(state);
   for (const index of indexes) {
-    while (groups[index].count > 0 && created.length < amount) {
-      const group = groups[index];
-      const profile = getGroupMemberProfile(group, state.school.currentMonth);
+    const group = groups[index];
+    const profile = getGroupMemberProfile(group, state.school.currentMonth);
+    let remaining = group.count;
+    while (remaining > 0 && created.length < amount) {
       const { firstName, lastName, email } = createRandomProspect(seed);
-      const stats = rollAthleteBaseStats(advanceRandomSeed(seed, 3), group.rarity, undefined, geneticsMultiplier, getAthleteBaseBonus(state));
+      const stats = rollAthleteBaseStats(advanceRandomSeed(seed, 3), group.rarity, undefined, geneticsMultiplier, baseBonus);
       seed = stats.nextSeed;
-      let suffix = state.contacts.length + created.length;
-      while (ids.has(makeGameId("member", now, suffix))) suffix += 1;
-      const id = makeGameId("member", now, suffix);
-      ids.add(id);
+      // Il suffisso cresce anche in caso di collisione con una scheda già presente.
+      let id = makeGameId("member", now, suffix++);
+      while (existing.has(id)) id = makeGameId("member", now, suffix++);
       created.push({
         id,
         firstName,
@@ -262,8 +283,9 @@ export function materializeGroupedMembers(
           ? { lastAgonistCourseYear: group.lastAgonistCourseYear }
           : {}),
       });
-      groups[index] = { ...group, count: group.count - 1 };
+      remaining -= 1;
     }
+    if (remaining !== group.count) groups[index] = { ...group, count: remaining };
     if (created.length >= amount) break;
   }
   if (created.length === 0) return state;

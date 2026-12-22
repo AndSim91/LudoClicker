@@ -1,3 +1,4 @@
+import { drainByPriority } from "./drainByPriority";
 import { isSecretLegendaryId } from "./legendaryAvailability";
 import type {
   PersonRarity,
@@ -55,4 +56,20 @@ export function compareAutomaticTeachingStudentPriority(
     left.formPriority - right.formPriority ||
     left.acquiredAt - right.acquiredAt ||
     left.originalOrder - right.originalOrder;
+}
+
+/** Un'unica coda per le due fasi. Calcoliamo la priorità una volta sola per
+ * candidato e ordiniamo solo i posti che la scuola riesce ad assegnare. */
+export function* inTeachingOrder<T>(
+  students: readonly T[],
+  eligible: (student: T) => boolean,
+  priorityOf: (student: T, index: number) => AutomaticTeachingStudentPriority,
+): Generator<T> {
+  const heap: { student: T; priority: AutomaticTeachingStudentPriority }[] = [];
+  students.forEach((student, index) => {
+    if (eligible(student)) heap.push({ student, priority: priorityOf(student, index) });
+  });
+  const ordered = drainByPriority(heap, (left, right) =>
+    compareAutomaticTeachingStudentPriority(left.priority, right.priority));
+  for (const item of ordered) yield item.student;
 }

@@ -17,6 +17,16 @@ import {
 const details = { name: "Ordine del Faro", city: "Trieste", motto: "", specialization: "redazione" as const };
 
 describe("achievements", () => {
+  it("checks returning secret legends again when the contact list changes", () => {
+    const initial = createInitialState(1_000);
+    const returning = { ...initial.contacts[0], secretLegendaryId: "marco-palena" as const };
+    const condition = SECRET_ACHIEVEMENTS.find((item) => item.id === "back-to-the-gym")!.condition;
+    const opponent: GameState = { ...initial, contacts: [{ ...returning, source: "tournament" }] };
+    expect(condition(opponent)).toBe(false);
+    expect(condition({ ...opponent, contacts: [{ ...returning, source: "event" }] })).toBe(true);
+    expect(condition(opponent)).toBe(false);
+  });
+
   it("has 30 tiered achievements and 10 secrets with unique ids", () => {
     expect(TIERED_ACHIEVEMENTS).toHaveLength(30);
     expect(SECRET_ACHIEVEMENTS).toHaveLength(10);

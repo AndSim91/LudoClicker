@@ -4,6 +4,7 @@ import { getFormTrainingYear } from "./calendar";
 import { GAME_CONFIG } from "./config";
 import { createInitialState, gameReducer } from "./engine";
 import { getCurrentSchoolContactCount } from "./historyArchive";
+import { makeGameId } from "./ids";
 import {
   countEnrolledContacts,
   departGroupedMembers,
@@ -31,6 +32,39 @@ function memberCount(state: GameState): number {
 }
 
 describe("member groups", () => {
+  it("keeps the original order at the grouping boundary and merges equal profiles", () => {
+    const initial = createInitialState(NOW, "Andrea", false);
+    const excess = 251;
+    const contacts = Array.from({ length: LIMIT + excess }, (_, index): Contact => ({
+      ...initial.contacts[0], id: `tied-${index}`, status: "enrolled", rarity: "common",
+      source: "event", forms: [], arenaBase: 1, styleBase: 1, enrolledMonth: undefined,
+      formBranchPreferences: [], favorite: false,
+    }));
+    const group: MemberGroup = { rarity: "common", source: "event", forms: [], count: 10 };
+    const grouped = groupExcessMembers({ ...initial, contacts, memberGroups: [group] });
+    expect(grouped.contacts).toHaveLength(LIMIT);
+    expect(grouped.contacts[0]).toBe(contacts[excess]);
+    expect(grouped.memberGroups).toEqual([{ ...group, count: 10 + excess }]);
+    expect(group.count).toBe(10);
+  });
+
+  it("skips existing ids when materializing several groups at the same instant", () => {
+    const initial = createInitialState(NOW, "Andrea", false);
+    const id = (suffix: number) => makeGameId("member", NOW, suffix);
+    const contacts = [2, 4].map((suffix) => ({ ...initial.contacts[0], id: id(suffix) }));
+    const state: GameState = {
+      ...initial, contacts,
+      memberGroups: [
+        { rarity: "common", source: "event", forms: [], count: 1 },
+        { rarity: "rare", source: "event", forms: [], count: 4 },
+      ],
+    };
+    const next = materializeGroupedMembers(state, 3, NOW);
+    expect(next.contacts.map((c) => c.id)).toEqual([2, 4, 3, 5, 6].map(id));
+    expect(next.memberGroups).toEqual([{ ...state.memberGroups![1], count: 2 }]);
+    expect(state.memberGroups![1].count).toBe(4);
+  });
+
   it("keeps the strongest members as people and the counters consistent", () => {
     const state = withMembers(LIMIT + 500);
 
