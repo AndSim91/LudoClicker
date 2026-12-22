@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { isLessonCycle } from "./lessonTechniques";
 import { fillLesson, sampleLesson, type LessonSchool } from "./mixedLesson";
 
 function start(school: LessonSchool | undefined, count: number) {
@@ -32,10 +33,10 @@ export function useMixedLesson(
     const root = scene.current;
     if (!enabled || !root) return;
     let timer: number;
-    let joint: Element | null = null;
+    let seat: Element | null = null;
     const finish = (event: Event) => {
-      if (event.target !== joint) return;
-      joint?.removeEventListener("animationiteration", finish);
+      if (!isLessonCycle(event)) return;
+      seat?.removeEventListener("animationiteration", finish);
       const index = turn.current++ % count;
       const { school, group } = latest.current;
       if (school) {
@@ -54,16 +55,15 @@ export function useMixedLesson(
       // Il ciclo più lungo dura 5,6 s. Restiamo entro un minuto anche
       // aspettando il recupero della tecnica già iniziata.
       timer = window.setTimeout(() => {
-        const seat = root.querySelector(`[data-lesson-seat="${turn.current % count}"]`);
-        joint = seat?.querySelector('.iscene-arm, .hl-joint, .dual-arm[data-hand="near"]') ?? null;
-        if (joint) joint.addEventListener("animationiteration", finish);
+        seat = root.querySelector(`[data-lesson-seat="${turn.current % count}"]`);
+        if (seat) seat.addEventListener("animationiteration", finish);
         else schedule();
       }, 30_000 + Math.random() * 24_000);
     };
     schedule();
     return () => {
       window.clearTimeout(timer);
-      joint?.removeEventListener("animationiteration", finish);
+      seat?.removeEventListener("animationiteration", finish);
     };
   }, [enabled, count, scene]);
   return { count, pupils: group.pupils };

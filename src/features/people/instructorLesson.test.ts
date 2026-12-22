@@ -1,3 +1,4 @@
+import { lessonProgram, pickTechnique } from "./lessonTechniques";
 import { POSES } from "./athletePoses";
 import { FORM_MOTION } from "./athleteMotion";
 import { LIGHT_LENGTH } from "./athleteEquipment";
@@ -9,7 +10,6 @@ import {
   getSceneWeaponShares,
   rollSceneStudents,
   pickIdleTrick,
-  pickStaffMove,
   planInstructorScene,
 } from "./instructorLesson";
 
@@ -100,9 +100,10 @@ describe("Lezione degli Istruttori", () => {
   });
 
   it("never picks the same staff move twice in a row", () => {
-    expect(pickStaffMove("otto", () => 0)).toBe("mulino");
-    expect(pickStaffMove("mulino", () => 0.99)).toBe("spazzata");
-    expect(pickStaffMove(undefined, () => 0)).toBe("otto");
+    const { moves } = lessonProgram(3, "staff");
+    expect(pickTechnique(moves, "otto", () => 0)).toBe("mulino");
+    expect(pickTechnique(moves, "mulino", () => 0.99)).toBe("spazzata");
+    expect(pickTechnique(moves, undefined, () => 0)).toBe("otto");
   });
 
   it("picks the sword tricks at random, never the same twice in a row (Andrea, 13/10)", () => {

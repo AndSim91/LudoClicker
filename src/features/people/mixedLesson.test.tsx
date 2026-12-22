@@ -77,9 +77,9 @@ it("cambia soltanto il posto previsto a fine esercizio e usa la scuola aggiornat
 });
 
 it.each([
-  ["form-2", ".hl-joint"],
+  ["form-2", ".hl-joint[data-lesson-cycle]"],
   ["form-4-double", '.dual-arm[data-hand="near"]'],
-  ["form-3-staff", ".iscene-arm"],
+  ["form-3-staff", ".iscene-staff"],
 ] as const)("per %s aspetta il ciclo del gesto e rispetta la riduzione del movimento", (form, selector) => {
   vi.useFakeTimers();
   const students = [pupil("a", form), pupil("b")];
@@ -94,6 +94,8 @@ it.each([
   document.documentElement.classList.remove("reduce-motion");
   view.rerender(lesson(students, 1));
   act(() => vi.advanceTimersByTime(54_000));
+  const part = first.querySelector(":is(.hl-joint,.dual-wrist,.iscene-arm):not([data-lesson-cycle])")!;
+  fireEvent.animationIteration(part);
   if (joint.firstElementChild) fireEvent.animationIteration(joint.firstElementChild);
   expect(current()).toBe(first);
   fireEvent.animationIteration(joint);

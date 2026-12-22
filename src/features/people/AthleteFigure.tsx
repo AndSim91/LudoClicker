@@ -1,9 +1,10 @@
-import { memo, type CSSProperties, type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { defaultSceneHair } from "../../content/athleteLooks";
 import { ATHLETE_INK, type Arm, type FigurePose, type Point } from "./athleteShape";
 import { subtunicColor, type AthleteUniform } from "./athleteUniform";
 import type { FighterBody } from "./fighterBodies";
 import { LudoLogo, Trousers, Uniform } from "./instructorUniform";
+import { dualTransforms } from "./dualLesson";
 import { SportLight } from "./AthleteLights";
 import { AthleteHair, AthleteHead } from "./AthleteHair";
 import type { AthleteProfile } from "./athleteMotion";
@@ -89,21 +90,20 @@ export function AthleteArm({ arm, uniform, back = false, joined = false, part = 
 }
 
 /** Ogni mano porta sempre la sua luce. Una rientra mentre l'altra avanza. */
-export function DualArm({ arm, uniform, back, active, color, hilt, angle, facing }: {
+export function DualArm({ arm, uniform, back, active, color, hilt, angle, facing, lesson }: {
   arm: Arm; uniform: AthleteUniform; back: boolean; active: boolean; color: string; hilt?: AthleteProfile["hilt"]; angle: number; facing: number;
+  lesson?: { arm: string; wrist: string };
 }) {
   const [sx, sy] = arm[0];
   const [hx, hy] = arm[2]!;
-  const folded = `translateX(${-10 * facing}px) rotate(${70 * facing}deg)`;
-  const raised = `rotate(${angle}deg)`;
-  const lowered = `rotate(${-112 * facing}deg)`;
+  const { folded, lowered, raised } = dualTransforms(facing, angle);
   return (
-    <g className="dual-arm" data-active={active} data-hand={back ? "far" : "near"}
+    <g className="dual-arm" data-lesson-cycle={lesson && !back ? "" : undefined} data-active={active} data-hand={back ? "far" : "near"}
       style={{ transformOrigin: `${sx}px ${sy}px`, transform: active ? "none" : folded,
-        "--folded-arm": folded, "--raised-wrist": raised, "--lowered-wrist": lowered } as CSSProperties}>
+        animationName: lesson?.arm }}>
       <AthleteArm arm={arm} uniform={uniform} back={back} />
       <g transform={`translate(${hx} ${hy})`}>
-        <g className="dual-wrist" style={{ transform: active ? raised : lowered }}>
+        <g className="dual-wrist" style={{ transform: active ? raised : lowered, animationName: lesson?.wrist }}>
           <SportLight kind="dual" x={0} y={0} angle={0} color={color} hilt={hilt} />
         </g>
       </g>

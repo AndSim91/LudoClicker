@@ -97,20 +97,10 @@
 .iscene-arm.k3 { animation-name: iscene-k3; }
 .iscene-form .dual-arm {
   --phase: var(--delay);
-  animation: lesson-arm var(--drill) ease-in-out var(--phase) infinite;
+  animation: var(--drill) ease-in-out var(--phase) infinite;
 }
 .iscene-form .dual-arm[data-hand="far"] { --phase: calc(var(--delay) - var(--drill) / 2); }
-.iscene-form .dual-wrist { animation: lesson-wrist var(--drill) ease-in-out var(--phase) infinite; }
-@keyframes lesson-arm {
-  0%, 4%, 50%, 100% { transform: var(--folded-arm); }
-  20%, 35% { transform: none; }
-}
-@keyframes lesson-wrist {
-  0%, 4%, 50%, 100% { transform: var(--lowered-wrist); }
-  21% { transform: rotate(calc(-16deg * var(--f))); }
-  32%, 35% { transform: var(--raised-wrist); }
-}
-
+.iscene-form .dual-wrist { animation: var(--drill) ease-in-out var(--phase) infinite; }
 @keyframes iscene-k1 {
   0%, 18% { transform: rotate(0deg); }
   34% { transform: rotate(calc(var(--dir) * -38deg)); }
@@ -288,22 +278,21 @@
 
 /* Stesso ciclo delle braccia per le tre specialità. Per la terza Forma
    il baricentro resta fermo. Il ritardo è quello di ogni singolo allievo. */
-.iscene-form[data-form="5"],
-.iscene-form[data-form="7"] {
+.iscene-form[data-step="drive"] {
   transform-origin: 50% 90%;
   animation: lesson-drive var(--drill) infinite;
 }
-.iscene-form[data-form="4"] {
+.iscene-form[data-step="air"] {
   transform-origin: 50% 62%;
   animation: lesson-air var(--drill) linear infinite;
 }
-.iscene-form[data-form="4"] :is(.lesson-legs, .athlete-tuck) {
+.iscene-form[data-step="air"] :is(.lesson-legs, .athlete-tuck) {
   animation: lesson-fold var(--drill) linear var(--delay) infinite;
 }
-.iscene-form[data-form="4"] .sport-glow {
+.iscene-form[data-step="air"] .sport-glow {
   animation: lesson-light var(--drill) linear var(--delay) infinite;
 }
-.iscene-form[data-form="4"] .athlete-tuck {
+.iscene-form[data-step="air"] .athlete-tuck {
   --standing: 0;
   --folded: 1;
 }

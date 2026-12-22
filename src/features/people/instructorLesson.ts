@@ -195,14 +195,6 @@ export const nextRoundDelayMs = (random: () => number = Math.random) => 60_000 +
 export const ROUND_STOP_MS = 1_800;
 export const ROUND_BACK_MS = 3_000;
 
-/** Staff moves (concepts V1 Otto, V3 Mulino, V4 Spazzata e cavatappi), picked at random at every loop. */
-export const STAFF_MOVES = ["otto", "mulino", "spazzata"] as const;
-export type StaffMove = (typeof STAFF_MOVES)[number];
-export function pickStaffMove(current: StaffMove | undefined, random: () => number = Math.random): StaffMove {
-  const options = STAFF_MOVES.filter((move) => move !== current);
-  return options[Math.floor(random() * options.length)] ?? STAFF_MOVES[0];
-}
-
 /**
  * Istruttore a riposo (Andrea, 13/10): without courses he practises sword tricks on his
  * own, one at a time at random (concepts A rin di polso, B otto, D lancio e presa,
