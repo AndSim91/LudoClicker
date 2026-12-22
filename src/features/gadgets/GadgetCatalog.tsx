@@ -7,9 +7,12 @@ import { GADGET_RARITIES, getGadgetRarityClassName } from "../../content/gadgetR
 import { getGadgetAudience } from "../../game/gadgetEconomy";
 import type { GameState, GadgetProductId, GadgetProductState } from "../../game/types";
 import { formatStat, formatWholeCurrency } from "../../shared/formatters";
+import { usePhone } from "../../shared/usePhone";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { GadgetProductArtwork } from "./GadgetArtwork";
 import { GadgetDetail, type PracticeAction } from "./GadgetDetail";
+import { GadgetProductCard } from "./GadgetProductCard";
+import { GadgetTestButtons } from "./GadgetWorkshop";
 import { salesLeft, type WorkAction, type Workshop } from "./workshopModel";
 
 const numbers = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
@@ -46,7 +49,7 @@ function useNewProducts(state: GameState) {
   return updates;
 }
 
-export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork, onPractice, onOpenStaff }: {
+export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork, onPractice, onOpenStaff, onStart, onSkip }: {
   state: GameState;
   model: Workshop;
   choosing: boolean;
@@ -55,23 +58,27 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
   onWork: WorkAction;
   onPractice: PracticeAction;
   onOpenStaff?: () => void;
+  onStart: (id: GadgetProductId) => void;
+  onSkip: (id: GadgetProductId) => void;
 }) {
   const catalog = useRef<HTMLElement>(null);
   const position = useRef(0);
   const [selected, setSelected] = useState<GadgetProductId>();
   const [order, setOrder] = useState<GadgetProductId[]>();
-  const [wide, setWide] = useState(false);
+  const phone = usePhone();
+  const [widePhone, setWidePhone] = useState(false);
+  const wide = phone && widePhone;
   const updates = useNewProducts(state);
   useLayoutEffect(() => {
-    if (!catalog.current || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= 780));
+    if (!phone || !catalog.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidePhone(entry.contentRect.width >= 780));
     observer.observe(catalog.current);
     return () => observer.disconnect();
-  }, []);
+  }, [phone]);
   const sortByRevenue = () => setOrder([...model.rows].sort((a, b) => b.revenue - a.revenue).map(row => row.id));
   const rank = (id: GadgetProductId) => order?.includes(id) ? order.indexOf(id) : model.rows.length;
   const rows = order ? [...model.rows].sort((a, b) => rank(a.id) - rank(b.id)) : model.rows;
-  const current = rows.find(row => row.id === selected);
+  const current = phone && rows.find(row => row.id === selected);
   const choices = rows.filter(row => row.action && !row.action.blocked);
   const detail = current && (
     <GadgetDetail key={current.id} row={current} mastery={state.network.gadgetMastery?.[current.id]}
@@ -104,7 +111,7 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
   return (
     <section className={`gadget-catalog${wide && current ? " is-split" : ""}${wide ? " is-wide" : ""}`}
       ref={catalog} aria-label="Catalogo Gadget" data-tutorial-region="gadget-catalog" data-tutorial-target="true">
-      <div className="gadget-index">
+      <div className={phone ? "gadget-index" : "gadget-cards"}>
         <div className="gadget-sort">
           <h2>Catalogo</h2>
           <select aria-label="Ordina catalogo" value={order ? "revenue" : "unlock"}
@@ -113,23 +120,34 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
             <option value="revenue">Ricavi del mese</option>
           </select>
           {order && <button className="gadget-link" type="button" onClick={sortByRevenue}>Riordina</button>}
-          <span>Questo mese</span>
+          {phone && <span>Questo mese</span>}
         </div>
         {choosing && <p className="gadget-choices" role="status">{choices.length
-          ? "Scegli un prodotto evidenziato per vedere costi e durata."
-          : "Nessun lavoro avviabile ora. Apri un prodotto per i dettagli."}</p>}
+          ? phone ? "Scegli un prodotto evidenziato per vedere costi e durata." : "Puoi avviare i lavori sulle schede evidenziate."
+          : phone ? "Nessun lavoro avviabile ora. Apri un prodotto per i dettagli." : "Nessun lavoro avviabile ora."}</p>}
         {rows.map(row => {
           const { id, product, rarity, revenue, incoming, action, status } = row;
+          const actionable = choosing && choices.includes(row);
+          const artwork = <Thumbnail id={id} product={product} locked={!!incoming} />;
+          if (!phone) {
+            const test = state.gadgets.minigame;
+            return (
+              <GadgetProductCard key={id} row={row} artwork={artwork} mastery={state.network.gadgetMastery?.[id]}
+                choice={actionable} update={updates[id]} stopped={model.productivity <= 0}
+                onWork={onWork} onPractice={onPractice}
+                testButtons={test?.status === "ready" && test.productId === id
+                  ? <GadgetTestButtons inCard id={id} onStart={onStart} onSkip={onSkip} /> : null} />
+            );
+          }
           const name = GADGET_DEFINITIONS[id].name;
           const open = selected === id;
           const hint = product.prototypeCompleted ? undefined : status ?? "Progetto disponibile";
-          const actionable = choosing && choices.includes(row);
           return (
             <article key={id} className={`gadget-row ${getGadgetRarityClassName(rarity)}${open ? " is-selected" : ""}${
               incoming ? " is-incoming" : ""}${actionable ? " is-choice" : ""}${updates[id] ? " is-new" : ""}`}>
               <button type="button" className="gadget-row-toggle" disabled={!!incoming} aria-expanded={open}
                 aria-controls={open ? `detail-${id}` : undefined} onClick={() => select(open ? undefined : id)}>
-                <Thumbnail id={id} product={product} locked={!!incoming} />
+                {artwork}
                 <span className="gadget-identity">
                   <strong>{name}</strong>
                   {incoming ? <span>Sbloccato tra {salesLeft(incoming.remaining)} di {GADGET_DEFINITIONS[incoming.previousId].name}</span> :

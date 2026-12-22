@@ -91,6 +91,7 @@ export function GadgetsView({
           onStart={onStartMinigame} onSkip={onSkipMinigame} />
         <GadgetCatalog state={state} model={model} outlook={outlook} choosing={choosing}
           playing={!!practice || !!minigame && minigame.status !== "ready"}
+          onStart={onStartMinigame} onSkip={onSkipMinigame}
           onWork={startWork} onPractice={startPractice} onOpenStaff={onOpenStaff} />
       </div>
 

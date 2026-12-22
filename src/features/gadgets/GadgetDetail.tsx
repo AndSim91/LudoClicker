@@ -32,13 +32,16 @@ export function WorkButton({ row, onWork }: { row: GadgetRow; onWork: WorkAction
   );
 }
 
-function Variants({ row, mastery, onPractice }: {
+export function Variants({ row, mastery, onPractice, card = false }: {
   row: GadgetRow; mastery?: readonly GadgetRarity[]; onPractice: PracticeAction;
+  card?: boolean;
 }) {
   const variants = getUnlockedGadgetRarities(row.product);
   return (
     <table className="gadget-variants" aria-label="Rarità sbloccate">
-      <thead><tr><th>Variante</th><th>Qualità</th><th>Vendute</th><th>Ricavi totali</th></tr></thead>
+      <thead className={card ? "sr-only" : undefined}>
+        <tr><th>Variante</th><th>Qualità</th><th>Vendute</th><th>Ricavi totali</th></tr>
+      </thead>
       <tbody>
         {variants.map(rarity => {
           const variant = row.product.rarities[rarity];
@@ -48,26 +51,48 @@ function Variants({ row, mastery, onPractice }: {
               <th scope="row">{label}</th>
               <td>
                 <div className="gadget-grade">
-                  {variant.quality}%
+                  <span>{card && <small aria-hidden="true">Qualità</small>}{variant.quality}%</span>
                   {mastery?.includes(rarity) ? (
                     <button type="button" aria-label={`Maestria ${label} · Rigioca per allenarti`}
                       onClick={() => onPractice(row.id, rarity)}>
-                      <Icon name="play" /><span>Maestria<small>Rigioca per allenarti</small></span>
+                      <Icon name="play" /><span>Maestria{!card && <small>Rigioca per allenarti</small>}</span>
                     </button>
                   ) : <ProgressBar label={`Qualità ${label}`} value={variant.quality} />}
                 </div>
               </td>
-              <td>{formatStat(variant.unitsSold)}</td>
-              <td>{earnings(variant.totalProfit)}</td>
+              <td>{card && <small aria-hidden="true">Venduti</small>}{formatStat(variant.unitsSold)}</td>
+              <td>{card && <small aria-hidden="true">Guadagnato</small>}{earnings(variant.totalProfit)}</td>
             </tr>
           );
         })}
       </tbody>
-      {variants.length > 1 && <tfoot>
+      {!card && variants.length > 1 && <tfoot>
         <tr><th colSpan={2}>Totale</th><td>{formatStat(getGadgetFamilyUnitsSold(row.product))}</td>
           <td>{earnings(getGadgetFamilyProfit(row.product))}</td></tr>
       </tfoot>}
     </table>
+  );
+}
+
+export function RarityInfo({ row, card = false }: { row: GadgetRow; card?: boolean }) {
+  const { action, returning, id } = row;
+  const next = action?.next;
+  return (
+    <>
+      {returning && (
+        <p className="gadget-return">
+          Tra {salesLeft(returning.remaining)} torna gratis {GADGET_DEFINITIONS[id].name} · {GADGET_RARITIES[returning.rarity].label}.
+        </p>
+      )}
+      {next && (
+        <div className={`gadget-chance ${getGadgetRarityClassName(next)}`}>
+          <strong>
+            <Icon name="spark" />{!card && "Occasione "}{GADGET_RARITIES[next].label} <b>{formatPercent(action.chance)}</b>
+          </strong>
+          <span>{card ? "Serve almeno il" : "Se capita, serve almeno il"} {GADGET_RARITY_UNLOCK_SCORE_THRESHOLD}% al collaudo.</span>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -91,10 +116,9 @@ export function GadgetDetail({ row, mastery, outlook, stopped, onWork, onPractic
   onPractice: PracticeAction;
   onOpenStaff?: () => void;
 }) {
-  const { product, id, action, rarity, returning, status } = row;
+  const { product, id, action, rarity, status } = row;
   const definition = GADGET_DEFINITIONS[id];
   const sold = getGadgetFamilyUnitsSold(product);
-  const next = action?.next;
   return (
     <section className={`gadget-detail ${getGadgetRarityClassName(rarity)}`} id={`detail-${id}`}
       aria-label={`Dettaglio ${definition.name}`}>
@@ -116,17 +140,7 @@ export function GadgetDetail({ row, mastery, outlook, stopped, onWork, onPractic
       {status && <strong className="gadget-status">{status}</strong>}
       {product.accepted && product.rarities[rarity].quality === 0 &&
         <p className="gadget-caution">Variante non vendibile con qualità zero.</p>}
-      {returning && (
-        <p className="gadget-return">
-          Tra {salesLeft(returning.remaining)} torna gratis {definition.name} · {GADGET_RARITIES[returning.rarity].label}.
-        </p>
-      )}
-      {next && (
-        <div className={`gadget-chance ${getGadgetRarityClassName(next)}`}>
-          <strong><Icon name="spark" />Occasione {GADGET_RARITIES[next].label} <b>{formatPercent(action.chance)}</b></strong>
-          <span>Se capita, serve almeno il {GADGET_RARITY_UNLOCK_SCORE_THRESHOLD}% al collaudo.</span>
-        </div>
-      )}
+      <RarityInfo row={row} />
       {action?.kind === "revision" && product.accepted && product.rarities[rarity].quality > 0 &&
         <p>La vendita continua durante la revisione.</p>}
       {stopped && action && <StaffNotice onOpenStaff={onOpenStaff} />}

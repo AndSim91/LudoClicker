@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/initialState";
 import type { GadgetProductState, GadgetRarityState, GameState } from "../../game/types";
+import { PHONE_QUERY } from "../../shared/usePhone";
 import { GadgetProductArtwork } from "./GadgetArtwork";
 import { GadgetsView } from "./GadgetsView";
 
@@ -92,7 +93,54 @@ function openPolsino() {
   fireEvent.click(screen.getByRole("button", { name: /Polsino/ }));
 }
 
-describe("GadgetsView", () => {
+describe("GadgetsView desktop", () => {
+  it("shows all variants and the price on each card and starts work only on request", () => {
+    const state = unlockedState();
+    state.gadgets.products.keychain.unlocked = true;
+    state.gadgets.products.wristband = withCommonRarity(state.gadgets.products.wristband,
+      { quality: 75, unitsSold: 123, totalProfit: 1845 },
+      { projectPurchased: true, prototypeCompleted: true, accepted: true });
+    state.gadgets.monthlyRevenue.totals.wristband = 90;
+    const actions = handlers();
+    render(<GadgetsView state={state} {...actions} />);
+    const card = screen.getByRole("article", { name: "Polsino" });
+    const product = within(card);
+    expect(product.getByText("75%")).toBeVisible();
+    expect(product.getByText("123")).toBeVisible();
+    expect(product.getByText(/90\s*€/)).toBeVisible();
+    expect(product.getByRole("progressbar", { name: /Possibilità di salto a Raro/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Scegli lavoro" }));
+    expect(card).toHaveClass("is-choice");
+    fireEvent.change(screen.getByLabelText("Ordina catalogo"), { target: { value: "revenue" } });
+    expect(screen.getAllByRole("article")[0]).toBe(card);
+    expect(actions.onStartRevision).not.toHaveBeenCalled();
+    fireEvent.click(product.getByRole("button", { name: /Migliora qualità · 500/ }));
+    expect(actions.onStartRevision).toHaveBeenCalledExactlyOnceWith("wristband");
+  });
+
+  it("keeps the quick test and only offers the ready test on its own card", () => {
+    const state = runningMinigameState();
+    state.gadgets.minigame!.status = "ready";
+    state.gadgets.products.keychain.unlocked = true;
+    state.school.euros = 0;
+    const actions = handlers();
+    render(<GadgetsView state={state} {...actions} />);
+    expect(screen.getByRole("button", { name: "Avvia collaudo" })).toBeVisible();
+    const keychain = within(screen.getByRole("article", { name: "Portachiavi" }));
+    expect(keychain.getByRole("button", { name: /Avvia progetto/ })).toBeDisabled();
+    expect(keychain.queryByRole("button", { name: "Collauda" })).toBeNull();
+    const product = within(screen.getByRole("article", { name: "Polsino" }));
+    expect(product.getByRole("button", { name: /Salta/ })).toHaveAccessibleDescription(/50%/);
+    fireEvent.click(product.getByRole("button", { name: "Collauda" }));
+    expect(actions.onStartMinigame).toHaveBeenCalledExactlyOnceWith("wristband");
+  });
+});
+
+describe("GadgetsView mobile", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+  });
+
   it("rerenders only the product card whose compact data changed", () => {
     const state = unlockedState();
     const actions = handlers();
@@ -204,6 +252,7 @@ describe("GadgetsView", () => {
     fireEvent.click(screen.getByRole("button", { name: /Maestria Comune · Rigioca per allenarti/ }));
     expect(screen.getByText("Prova libera · Comune")).toBeVisible();
     expect(onPracticeRunningChange).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole("button", { name: "Pausa collaudo" }));
     fireEvent.click(screen.getByRole("button", { name: "Abbandona il tentativo" }));
     expect(screen.getByText(/solo per il gusto di farla/)).toBeVisible();
     expect(onPracticeRunningChange).toHaveBeenLastCalledWith(false);

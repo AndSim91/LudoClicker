@@ -73,6 +73,23 @@ function Benches({ model, choosing, onChoose }: {
   );
 }
 
+export function GadgetTestButtons({ id, onStart, onSkip, inCard }: {
+  id: GadgetProductId;
+  onStart: (id: GadgetProductId) => void;
+  onSkip: (id: GadgetProductId) => void;
+  inCard?: boolean;
+}) {
+  return (
+    <div className="gadget-test-buttons">
+      <button type="button" className="gadget-command primary" onClick={() => onStart(id)}>
+        <Icon name="play" />{inCard ? "Collauda" : "Avvia collaudo"}
+      </button>
+      <button type="button" className="gadget-command" aria-describedby="gadget-skip-note"
+        onClick={() => onSkip(id)}>Salta · {SKIPPED_GADGET_COLLAUDO_SCORE}%</button>
+    </div>
+  );
+}
+
 export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWork, onStart, onSkip, onOpenStaff }: {
   state: GameState;
   model: Workshop;
@@ -112,13 +129,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
                 <b>{GADGET_DEFINITIONS[ready].name}</b>
                 {!!minigameQueue?.length && <small>{minigameQueue.length} in coda</small>}
               </h2>
-              <div className="gadget-test-buttons">
-                <button type="button" className="gadget-command primary" onClick={() => onStart(ready)}>
-                  <Icon name="play" />Avvia collaudo
-                </button>
-                <button type="button" className="gadget-command" aria-describedby="gadget-skip-note"
-                  onClick={() => onSkip(ready)}>Salta · {SKIPPED_GADGET_COLLAUDO_SCORE}%</button>
-              </div>
+              <GadgetTestButtons id={ready} onStart={onStart} onSkip={onSkip} />
               <small id="gadget-skip-note">{minigame?.kind === "revision"
                 ? "Se salti, tieni la qualità migliore. Nuove varianti al 50%."
                 : "Se salti, il prodotto va in vendita al 50% di qualità."}</small>

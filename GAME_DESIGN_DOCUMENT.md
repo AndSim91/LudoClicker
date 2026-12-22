@@ -4825,11 +4825,12 @@ Il moltiplicatore cresce del 50% per livello: ×1 per Comune, ×1,50 per Raro,
 redditività base resta quindi quella definita per ciascun prodotto; costi e
 tempi di revisione mantengono invece gli scatti del 25%.
 I guadagni vengono accreditati continuamente e le vendite passate non vengono
-rivalutate quando la qualità aumenta. Nell'interfaccia ogni famiglia occupa una riga con
-foto, rarità più alta, qualità e ricavi del mese. L’ordine per ricavi resta
-fermo fino a «Riordina». Aprendo la riga, a lato o sotto su telefono, si
-vedono i totali per variante, i ritorni gratuiti in arrivo, il costo e la
-durata del lavoro. L’apertura non comporta spese. La pagina Scuola
+rivalutate quando la qualità aumenta. Su desktop il catalogo dispone le schede
+dei prodotti su due colonne, una quando lo spazio è ridotto. Ogni scheda mostra
+foto, ricavi del mese, qualità e vendite per variante, ritorni gratuiti in
+arrivo, costo e durata del lavoro. I comandi sono disponibili sulla scheda.
+Su telefono si tocca la riga del prodotto per aprire i dettagli senza spendere.
+L’ordine per ricavi resta fermo fino a «Riordina». La pagina Scuola
 mostra invece, nel dettaglio delle entrate mensili e solo dopo lo sblocco del
 settore, una stima Gadget ottenuta proiettando per un mese le regole reali di
 vendita sul catalogo, sul pubblico, sui Collaboratori e sui potenziamenti

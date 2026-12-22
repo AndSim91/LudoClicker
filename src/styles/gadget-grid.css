@@ -1,0 +1,148 @@
+/* La larghezza disponibile cambia anche aprendo la barra laterale della scuola. */
+.gadget-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.gadget-cards > :is(.gadget-sort, .gadget-choices, .gadget-audience) { grid-column: 1 / -1; }
+.gadget-cards .gadget-sort { padding: 0; border: 0; }
+.gadget-cards .gadget-choices { padding: 0; }
+.gadget-cards .gadget-audience { padding-inline: 0; }
+.gadget-cards .gadget-audience summary { padding-top: 0; }
+
+.gadget-product-card {
+  display: grid;
+  grid-template-columns: 8px 148px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 16px;
+  align-items: start;
+  min-height: 178px;
+  padding: 18px 18px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
+}
+.gadget-product-card.is-incoming { background: var(--surface-muted); border-style: dashed; }
+.gadget-product-card.is-new { border-color: var(--gold); }
+.gadget-product-card.is-choice { border-color: var(--accent-ink); background: var(--blue-050); }
+.gadget-product-card.is-choice .gadget-cost .gadget-command { color: white; background: var(--blue-600); border-color: transparent; }
+.gadget-product-card.is-choice .gadget-cost .gadget-command:hover { border-color: currentColor; }
+
+.gadget-product-rail {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  place-self: stretch center;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+.gadget-product-rail.is-solid { background: var(--gadget-rarity-color); }
+.gadget-product-rail.is-rarity-progress {
+  position: relative;
+  background: color-mix(in srgb, var(--gadget-rarity-color) 25%, var(--line));
+}
+.gadget-product-rail.is-rarity-progress::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--next-rarity);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.gadget-product-rail > span {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--next-rarity);
+  border-radius: inherit;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--next-rarity) 42%, transparent);
+}
+
+.gadget-product-visual { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 10px; }
+.gadget-product-card:not(:has(.gadget-product-data, .gadget-product-status > span)) .gadget-product-visual { grid-row: 1 / -1; }
+.gadget-product-visual .gadget-product-artwork {
+  width: 126px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--blue-050);
+}
+.gadget-product-visual .gadget-product-ribbon { font-size: 13px; }
+.gadget-product-visual .gadget-chance strong { flex-wrap: wrap; gap: 4px; font-size: 12px; }
+.gadget-product-visual .gadget-chance b { margin: 0; }
+.gadget-product-visual :is(.gadget-chance span, .gadget-return) { font-size: 11px; }
+
+.gadget-product-heading { grid-column: 3; }
+.gadget-product-heading .gadget-month { float: right; margin-left: 8px; }
+.gadget-product-heading .gadget-month strong { font-size: 15px; color: var(--ink); }
+.gadget-product-label {
+  color: var(--gadget-rarity-color);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.gadget-product-heading h3 {
+  margin: 3px 0 7px;
+  font: 600 20px/1.1 var(--font-display, "Segoe UI", sans-serif);
+}
+.gadget-product-heading p { color: var(--ink-muted); font-size: 12.5px; line-height: 1.45; }
+.gadget-product-data { grid-column: 3; margin-top: 14px; }
+.gadget-product-data .gadget-variants { border-top: 1px solid var(--line); }
+.gadget-product-data .gadget-variants tbody td:nth-child(2) { width: 36%; }
+.gadget-product-data tbody tr:last-child {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gadget-rarity-color) 7%, transparent), transparent 72%);
+}
+.gadget-product-data .gadget-variants :is(th,td) {
+  height: 54px;
+  padding: 6px 6px 6px 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gadget-product-data .gadget-variants tbody th { font-size: 11px; }
+.gadget-product-data .gadget-variants td:last-child { padding-right: 0; }
+.gadget-product-data small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.gadget-product-data .gadget-grade { gap: 7px; justify-content: flex-start; }
+.gadget-product-data .gadget-grade .progress-bar { width: min(45%, 76px); }
+.gadget-product-data .gadget-grade button {
+  min-height: 23px;
+  padding: 3px 5px;
+  transform: rotate(-3deg);
+  border-color: var(--gadget-rarity-color);
+  background: color-mix(in srgb, var(--gadget-rarity-color) 10%, transparent);
+  color: color-mix(in srgb, var(--gadget-rarity-color) 55%, var(--ink));
+  font-size: 10px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.gadget-product-data .gadget-grade button:is(:hover, :focus-visible) { transform: none; background: var(--selected); }
+.gadget-product-data .gadget-product-total { margin-top: 6px; color: var(--ink-muted); text-align: right; font-size: 11px; }
+.gadget-product-status, .gadget-product-actions { grid-row: 3; align-self: end; margin-top: 12px; }
+.gadget-product-status { grid-column: 2; display: flex; align-items: center; min-height: 36px; }
+.gadget-product-actions { grid-column: 3; display: grid; gap: 6px; }
+.gadget-product-actions:empty, .gadget-product-status:empty { display: none; }
+.gadget-product-actions .gadget-cost .gadget-command { flex: 0 1 auto; }
+.gadget-product-card.is-incoming .gadget-product-status { grid-column: 2 / -1; }
+.gadget-status-label { display: flex; gap: 7px; align-items: center; font-size: 11px; font-weight: 600; color: var(--accent-ink); }
+.gadget-status-label::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.gadget-status-label.is-selling { color: var(--success); }
+.gadget-status-label.is-ready { color: var(--gold); }
+.gadget-status-label.is-warning { color: var(--warning); }
+
+@container bottega (max-width: 1100px) {
+  .gadget-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@container bottega (max-width: 1200px) {
+  .gadget-product-card { grid-template-columns: 8px 126px minmax(0, 1fr); column-gap: 12px; padding: 14px; }
+}

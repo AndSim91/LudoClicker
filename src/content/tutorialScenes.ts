@@ -984,7 +984,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Dal progetto alle borse di studio",
         body: [
-          "Apri un prodotto per vedere costi e durata. Acquista il progetto, attendi lo sviluppo e affronta il collaudo. La vendita parte subito dopo.",
+          "Ogni scheda mostra costi e durata. Sul telefono, tocca il prodotto per aprirla. Acquista il progetto, attendi lo sviluppo e affronta il collaudo. La vendita parte subito dopo.",
           "Una qualità più alta aumenta la possibilità di vendita ed anche il guadagno per unità venduta.",
           "Ogni revisione può offrire una nuova rarità. Controlla la percentuale prima di spendere. Se capita l’occasione, basta il **50%** al collaudo!",
         ],
