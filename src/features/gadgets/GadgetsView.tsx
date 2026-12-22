@@ -77,15 +77,15 @@ export function GadgetsView({
 
   return (
     <main className="overview-view gadget-view">
+      <header className="gadget-heading">
+        <Icon name="gift" />
+        <div>
+          <h1>Gadget</h1>
+          <p>Progetta i prodotti della scuola e affidane la vendita ai Collaboratori.</p>
+        </div>
+        <div className="gadget-month">Ricavi del mese<strong>{formatWholeCurrency(model.total)}</strong></div>
+      </header>
       <div className="gadget-shop">
-        <header className="gadget-heading">
-          <Icon name="gift" />
-          <div>
-            <h1>Gadget</h1>
-            <p>Progetta i prodotti della scuola e affidane la vendita ai Collaboratori.</p>
-          </div>
-          <div>Ricavi del mese<strong>{formatWholeCurrency(model.total)}</strong></div>
-        </header>
         <GadgetWorkshop state={state} model={model} outlook={outlook} choosing={choosing}
           onChoose={() => setChoosing(!choosing)} onWork={startWork} onOpenStaff={onOpenStaff}
           onStart={onStartMinigame} onSkip={onSkipMinigame} />

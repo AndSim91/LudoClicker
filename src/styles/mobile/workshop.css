@@ -1,3 +1,14 @@
+.gadget-view .gadget-shop { margin-top: 10px; }
+.gadget-view .gadget-month strong { font-size: 18px; }
+.gadget-view .gadget-dock { top: -8px; }
+/* Lascia spazio al comando di collaudo quando compare durante lo scorrimento. */
+.gadget-view:has(.gadget-test-buttons) { scroll-padding-bottom: 58px; }
+.gadget-view:has(.gadget-benches > :nth-child(3)) { scroll-padding-top: 144px; }
+@media (max-height: 740px) {
+  .gadget-view:has(.gadget-benches > :nth-child(3)) { scroll-padding-top: 8px; }
+  .gadget-dock:has(.gadget-benches > :nth-child(3)) { position: static; }
+}
+
 .gadget-minigame-overlay .gadget-minigame-shell > header { padding: 8px 12px; gap: 6px; }
 .gadget-minigame-shell .gadget-minigame-stats { gap: 8px; font-variant-numeric: tabular-nums; }
 .gadget-minigame-shell .gadget-rhythm-lane { border-left: 1px solid #9df3ec44; }
