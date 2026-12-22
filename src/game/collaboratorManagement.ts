@@ -89,16 +89,20 @@ export function getCollaboratorAssignmentCounts(
 
 function getInstructorCoverage(
   collaborators: GameState["collaborators"],
-  excludedId?: string,
-  courseXUnlocked = true,
+  courseXUnlocked: boolean,
+  mode: "all" | "shared",
 ): Set<string> {
-  return new Set(
-    collaborators.flatMap((collaborator) =>
-      collaborator.id !== excludedId && collaborator.assignment === "instructor"
-        ? getVisibleForms(collaborator.instructorForms, courseXUnlocked)
-        : []
-    ),
-  );
+  const first = new Map<string, string>();
+  const covered = new Set<string>();
+  for (const instructor of collaborators) {
+    if (instructor.assignment !== "instructor") continue;
+    for (const form of getVisibleForms(instructor.instructorForms, courseXUnlocked)) {
+      const owner = first.get(form);
+      if (mode === "all" || (owner !== undefined && owner !== instructor.id)) covered.add(form);
+      else first.set(form, instructor.id);
+    }
+  }
+  return covered;
 }
 
 function compareInstructorSuitability(
@@ -151,7 +155,7 @@ function compareRoleSuitability(
     return compareInstructorSuitability(
       left,
       right,
-      getInstructorCoverage(collaborators, undefined, courseXUnlocked),
+      getInstructorCoverage(collaborators, courseXUnlocked, "all"),
       courseXUnlocked,
     );
   }
@@ -176,24 +180,16 @@ function selectLeastEffectiveCollaborator(
       (!eligibleIds || eligibleIds.has(collaborator.id)),
   );
   if (role === "instructor") {
-    return candidates.sort((left, right) => {
-      const leftScore = getInstructorSuitabilityScore(
-        left,
-        getInstructorCoverage(collaborators, left.id, courseXUnlocked),
-        courseXUnlocked,
-      );
-      const rightScore = getInstructorSuitabilityScore(
-        right,
-        getInstructorCoverage(collaborators, right.id, courseXUnlocked),
-        courseXUnlocked,
-      );
-      for (let index = 0; index < leftScore.length; index += 1) {
-        if (leftScore[index] !== rightScore[index]) {
-          return leftScore[index] - rightScore[index];
-        }
+    // Tra le abilitazioni del candidato restano coperte solo quelle condivise.
+    // La copertura va aggiornata dopo ogni uscita, non a ogni confronto.
+    const shared = getInstructorCoverage(collaborators, courseXUnlocked, "shared");
+    let least: Collaborator | undefined;
+    for (const candidate of candidates) {
+      if (!least || compareInstructorSuitability(candidate, least, shared, courseXUnlocked) > 0) {
+        least = candidate;
       }
-      return right.joinedAt - left.joinedAt || right.id.localeCompare(left.id);
-    })[0];
+    }
+    return least;
   }
   return candidates.sort((left, right) =>
     compareRoleSuitability(right, left, role, collaborators, courseXUnlocked)
@@ -210,26 +206,21 @@ export function getInstructorPendingReleaseIds(
   const instructorTarget = sanitizeTarget(
     state.collaboratorManagement.targets.instructor,
   );
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const pendingIds = new Set<string>();
-  let collaborators = state.collaborators;
-  let assignedCount = collaborators.filter(
+  let instructors = state.collaborators.filter(
     (collaborator) => collaborator.assignment === "instructor",
-  ).length;
-  while (assignedCount > instructorTarget) {
+  );
+  if (instructors.length <= instructorTarget) return pendingIds;
+  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
+  while (instructors.length > instructorTarget) {
     const removable = selectLeastEffectiveCollaborator(
-      collaborators,
+      instructors,
       "instructor",
       courseXUnlocked,
     );
     if (!removable) break;
     pendingIds.add(removable.id);
-    collaborators = collaborators.map((collaborator) =>
-      collaborator.id === removable.id
-        ? { ...collaborator, assignment: null }
-        : collaborator
-    );
-    assignedCount -= 1;
+    instructors = instructors.filter((instructor) => instructor.id !== removable.id);
   }
 
   return pendingIds;

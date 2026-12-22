@@ -3,6 +3,7 @@ import { createInitialCollaboratorMastery } from "../content/mastery";
 import {
   decrementCollaboratorAssignment,
   getCollaboratorAssignmentCounts,
+  getInstructorPendingReleaseIds,
   incrementCollaboratorAssignment,
   reconcileCollaboratorManagement,
 } from "./collaboratorManagement";
@@ -29,6 +30,24 @@ function collaborator(
 }
 
 describe("collaborator aggregate management", () => {
+  it("rivaluta le abilitazioni condivise dopo ogni uscita e rispetta gli spareggi", () => {
+    const initial = createInitialState(1_000);
+    const teacher = (index: number, form: "form-1" | "form-2"): Collaborator => ({
+      ...collaborator(index, "instructor"), joinedAt: 1000, forms: [form], instructorForms: [form],
+    });
+    const state: GameState = {
+      ...initial,
+      collaborators: [teacher(1, "form-1"), teacher(2, "form-1"), teacher(3, "form-2"), teacher(4, "form-2")],
+      collaboratorManagement: {
+        ...initial.collaboratorManagement, aggregateViewUnlocked: true,
+        targets: { ...initial.collaboratorManagement.targets, instructor: 2 },
+      },
+    };
+    // Dopo il 4, il 3 è l'unico rimasto in grado di insegnare Forma 2.
+    expect([...getInstructorPendingReleaseIds(state)]).toEqual(["collaborator-4", "collaborator-2"]);
+    expect(state.collaborators.every(person => person.assignment === "instructor")).toBe(true);
+  });
+
   it("unlocks permanently when the eighth collaborator joins", () => {
     const initial = createInitialState(1_000);
     const unlocked = reconcileCollaboratorManagement({

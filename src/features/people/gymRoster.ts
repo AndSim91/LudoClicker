@@ -20,13 +20,48 @@ type GymCollaborator = Student & Pick<Collaborator, "contactId">;
 type Enrolment = Member & Pick<Contact, "status"> & Student;
 type Rank = ReturnType<typeof athleteRank>;
 
+function sameCourse(a: Student, b: Student) {
+  return a.forms === b.forms && a.training?.formId === b.training?.formId &&
+    a.formBranchPreferences === b.formBranchPreferences;
+}
+
+// La rubrica cambia anche per messaggi e appuntamenti. Solo gli iscritti
+// contribuiscono alle file, nello stesso ordine in cui compaiono qui.
+export function sameGymContacts(a: readonly Enrolment[], b: readonly Enrolment[]) {
+  if (a === b) return true;
+  let j = 0;
+  for (const member of a) {
+    if (member.status !== "enrolled") continue;
+    while (j < b.length && b[j].status !== "enrolled") j++;
+    const next = b[j++];
+    if (member === next) continue;
+    if (!next || member.id !== next.id || member.rarity !== next.rarity ||
+      member.secretLegendaryId !== next.secretLegendaryId || member.specialProfileId !== next.specialProfileId ||
+      member.gender !== next.gender || member.firstName !== next.firstName || member.favorite !== next.favorite ||
+      member.appearance !== next.appearance || !sameCourse(member, next)) return false;
+  }
+  for (; j < b.length; j++) if (b[j].status === "enrolled") return false;
+  return true;
+}
+
 // La maestria avanza a ogni tick, ma solo il percorso tecnico modifica il profilo in palestra.
 export function sameGymCollaborators(a: readonly GymCollaborator[], b: readonly GymCollaborator[]) {
   return a === b || (a.length === b.length && a.every((student, i) => {
     const next = b[i];
-    return student === next || (student.contactId === next.contactId && student.forms === next.forms &&
-      student.training?.formId === next.training?.formId && student.formBranchPreferences === next.formBranchPreferences);
+    return student === next || (student.contactId === next.contactId && sameCourse(student, next));
   }));
+}
+
+export function sameGymPair(a: GymPair, b: GymPair) {
+  return a === b || a.every((fighter, i) => {
+    const next = b[i];
+    if (fighter === next) return true;
+    if (fighter.id !== next.id || !sameSpectatorLook(fighter, next) || fighter.saber !== next.saber ||
+      fighter.hilt !== next.hilt || fighter.branch !== next.branch || fighter.form !== next.form) return false;
+    const forms = fighter.repertoire, other = next.repertoire;
+    return forms === other || (!!forms && !!other && forms.length === other.length &&
+      forms.every((form, j) => form === other[j]));
+  });
 }
 
 interface Entry {
@@ -50,30 +85,38 @@ function athlete(entry: Entry, offset: number, owned?: readonly string[]): GymAt
   return memberProfile(member, entry.student, "practice", owned);
 }
 
-// Ogni posto ha una fila disgiunta. Il primo giro dà visibilità alle rarità
-// presenti nel grado. Poi entrano gli altri iscritti, senza espandere i gruppi.
-function rotation({ seats, entries, counts, count }: Pool, owned?: readonly string[]): GymSeat[] {
-  if (!seats) return [];
+// Per ogni rarità i centri degli intervalli sono già in ordine. Scorriamo
+// l'elenco una volta per rarità, senza ripartire dal primo iscritto a ogni posto.
+function reserveOpening({ seats, entries, counts }: Pool) {
   const picks = getGymSaberRarities(counts, seats);
-  const taken: GymRarityCounts = {};
-  const first = picks.map((rarity) => {
-    // Centri di intervalli uguali, così anche gli ultimi iscritti e i gruppi
-    // contribuiscono alla varietà delle armi a parità di grado e rarità.
-    const n = picks.filter((pick) => pick === rarity).length;
-    const i = taken[rarity] ?? 0;
-    taken[rarity] = i + 1;
-    let index = Math.floor((i + .5) * counts[rarity]! / n) - i;
-    const entry = entries.find((item) => {
-      if (item.rarity !== rarity) return false;
-      if (index < item.count) return true;
-      index -= item.count;
-      return false;
-    })!;
-    // Riserva subito l'identità, ma costruisci il profilo solo se il posto
-    // viene mostrato. Il pubblico mantiene i suoi profili fra due ricambi.
-    entry.count--;
-    return { entry, offset: entry.count };
+  const slots = new Map<GymRarity, number[]>();
+  picks.forEach((rarity, index) => {
+    const row = slots.get(rarity);
+    if (row) row.push(index);
+    else slots.set(rarity, [index]);
   });
+  const first = new Array<{ entry: Entry; offset: number }>(seats);
+  for (const [rarity, row] of slots) {
+    let end = 0, i = 0;
+    for (const entry of entries) {
+      if (entry.rarity !== rarity) continue;
+      end += entry.count;
+      while (i < row.length && Math.floor((i + .5) * counts[rarity]! / row.length) < end) {
+        // Riserviamo gli ultimi del gruppo, lasciando intatte le file dei ricambi.
+        entry.count--;
+        first[row[i++]] = { entry, offset: entry.count };
+      }
+      if (i === row.length) break;
+    }
+  }
+  return first;
+}
+
+// Ogni posto ha una fila disgiunta. I profili vengono costruiti solo quando servono.
+function rotation(bucket: Pool, owned?: readonly string[]): GymSeat[] {
+  const { seats, entries, count } = bucket;
+  if (!seats) return [];
+  const first = reserveOpening(bucket);
   return first.map(({ entry: firstEntry, offset }, slot) => {
     let person: GymAthlete | undefined;
     const initial = () => person ??= athlete(firstEntry, offset, owned);

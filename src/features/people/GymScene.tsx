@@ -13,7 +13,7 @@ import { GymMatchCourt } from "./GymMatchCourt";
 import { GymActor } from "./GymPair";
 import { gymHonours } from "./gymHonours";
 import { firstReptileVictory } from "../../game/superbaHistory";
-import { gymRoster, sameGymCollaborators, type GymPair } from "./gymRoster";
+import { gymRoster, sameGymCollaborators, sameGymContacts, type GymPair } from "./gymRoster";
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
@@ -27,6 +27,7 @@ import { canSpar, type RackHold } from "./gymSparring";
 import type { GymBox } from "./gymBox";
 
 const BLUE_SABER = GYM_SABER_COLORS.common;
+const gymContacts = (state: GameState) => state.contacts;
 
 // The five blades on the rack: yellow, green, red and two blue, as asked by the school.
 const RACK_SABERS = [
@@ -153,7 +154,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
-  const contacts = useGameSelector((state) => state.contacts, stateOverride);
+  const contacts = useGameSelector(gymContacts, stateOverride, sameGymContacts);
   const owned = useGameSelector((state) => state.appearancePurchases, stateOverride);
   const collaborators = useGameSelector((state) => state.collaborators, stateOverride, sameGymCollaborators);
   const groups = useGameSelector((state) => state.memberGroups, stateOverride);
@@ -174,7 +175,8 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const next = GYM_STAGES[stage + 1];
   const rack = useRackSwaps(stage >= 1 && fighterCount >= 2, fighterCount, layout);
   const spectators = useMemo(() => seats.slice(fighterCount), [seats, fighterCount]);
-  const profiles = seats.slice(0, fighterCount).map((seat, i) => seat(rack.turns[Math.floor(i / 2)] ?? 0));
+  const profiles = useMemo(() => seats.slice(0, fighterCount)
+    .map((seat, i) => seat(rack.turns[Math.floor(i / 2)] ?? 0)), [seats, fighterCount, rack.turns]);
   const pairProfiles = (pair: number): GymPair => [profiles[2 * pair], profiles[2 * pair + 1]];
   function nextPair(pair: number): GymPair {
     const turn = (rack.turns[pair] ?? 0) + 1;

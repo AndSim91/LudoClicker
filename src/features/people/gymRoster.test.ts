@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FormId, MemberGroup } from "../../game/types";
 import { trainingBlade } from "./athleteEquipment";
-import { gymRoster, sameGymCollaborators } from "./gymRoster";
+import { gymRoster, sameGymCollaborators, sameGymContacts, sameGymPair, type GymPair } from "./gymRoster";
 import { memberProfile } from "./memberProfile";
 import { lessonRoster } from "./lessonRoster";
 import { createInitialState } from "../../game/initialState";
@@ -16,6 +16,38 @@ function group(count: number, ...forms: FormId[]): MemberGroup {
 }
 
 describe("gym roster", () => {
+  it("ignora i contatti fuori dalla palestra e segue ingressi, ordine, dotazione e corsi", () => {
+    const a = member("a", "form-1"), b = member("b", "form-2");
+    const outside = { ...member("c"), status: "departed" as const };
+    const updated = { ...a, tournamentExperience: 3 };
+    expect(sameGymContacts([a, b], [outside, updated, b])).toBe(true);
+    expect(sameGymContacts([outside, updated, b], [a, b])).toBe(true);
+    expect(sameGymContacts([a, b], [b, a])).toBe(false);
+    expect(sameGymContacts([a, b], [a])).toBe(false);
+    expect(sameGymContacts([a], [a, b])).toBe(false);
+    expect(sameGymContacts([a], [{ ...a, favorite: true }])).toBe(false);
+    expect(sameGymContacts([a], [{ ...a, appearance: { hair: "curl" } }])).toBe(false);
+    expect(sameGymContacts([a], [{ ...a, forms: ["form-2"] }])).toBe(false);
+    expect(sameGymContacts([a], [{ ...a, training: { formId: "course-x", startedAt: 0, completesAt: 2 } }])).toBe(false);
+  });
+
+  it("aggiorna la coppia se cambia anche solo la seconda tecnica disponibile o l'elsa", () => {
+    const [a, b] = gymRoster([], [], [group(50, "form-1", "form-2", "form-3-long")], 2);
+    const pair: GymPair = [{ ...a(0), repertoire: [3, 2, 1] }, b(0)];
+    expect(sameGymPair(pair, [{ ...pair[0], repertoire: [3, 2, 1] }, { ...pair[1] }])).toBe(true);
+    expect(sameGymPair(pair, [{ ...pair[0], repertoire: [3, 1] }, pair[1]])).toBe(false);
+    expect(sameGymPair(pair, [pair[0], { ...pair[1], hilt: "abisso" }])).toBe(false);
+    expect(sameGymPair(pair, [pair[1], pair[0]])).toBe(false);
+  });
+
+  it("mantiene le identità e i ricambi campionando più posti nella stessa fila", () => {
+    const contacts = [member("a"), { ...member("r"), rarity: "rare" as const }, member("b")];
+    const seats = gymRoster(contacts, [], [group(8)], 5);
+    expect(seats.map(seat => seat(0).id)).toEqual(["r", "b", "group-0-7", "group-0-6", "group-0-5"]);
+    expect(seats.map(seat => seat(1).id)).toEqual(["a", "group-0-0", "group-0-1", "group-0-2", "group-0-3"]);
+    expect(seats[0](2).id).toBe("group-0-4");
+  });
+
   it("ignora la maestria ma aggiorna i posti quando cambia il percorso di un collaboratore", () => {
     const student = { contactId: "a", forms: ["form-1" as const], mastery: 1 };
     const next = { ...student, mastery: 2 };

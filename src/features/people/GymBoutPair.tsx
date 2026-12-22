@@ -1,4 +1,4 @@
-import { useContext, useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
+import { memo, useContext, useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
 import { BoutPair } from "../arena/BoutPair";
 import { TournamentBout } from "../arena/TournamentBout";
 import { boutProfiles } from "../arena/boutGeometry";
@@ -7,7 +7,7 @@ import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutVie
 import { GymLayer } from "./GymLayers";
 import { GymActor } from "./GymPair";
 import { specialty } from "./athleteMotion";
-import type { GymPair } from "./gymRoster";
+import { sameGymPair, type GymPair } from "./gymRoster";
 import { POSES } from "./athletePoses";
 import { GYM_DISARM_CHANCE } from "./gymMatch";
 import { CENTRAL_PACE, SIDE_PACE, canSpar, nextIdleMs, planBout, rollsBout, type RackHold } from "./gymSparring";
@@ -30,7 +30,7 @@ function sideBout() {
  * The point goes out with the «OH!» (onPoint), the only written call: no
  * technique names in the Scuola (14/10).
  */
-export function GymBoutPair({
+export const GymBoutPair = memo(function GymBoutPair({
   leftX,
   rightX,
   profiles,
@@ -131,4 +131,6 @@ export function GymBoutPair({
       </g>
     </GymLayer>
   );
-}
+}, (a, b) => a.leftX === b.leftX && a.rightX === b.rightX && a.index === b.index &&
+  a.onPoint === b.onPoint && a.hold === b.hold && a.away?.[0] === b.away?.[0] &&
+  a.away?.[1] === b.away?.[1] && sameGymPair(a.profiles, b.profiles));

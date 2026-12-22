@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { memo, useId, type CSSProperties } from "react";
 import { GymLayer } from "./GymLayers";
 import type { GymCard } from "./gymMatch";
 import { JudgeFigure } from "./JudgeFigure";
@@ -18,7 +18,7 @@ const CARD_FILL = { white: "#f5f3ee", yellow: "#ffd166" };
  * stands and raises the white or the yellow card. Both wear blue. A
  * card exists only while it is raised. The figure comes from judgeShape.ts.
  */
-function GymJudge({
+const GymJudge = memo(function GymJudge({
   x,
   kind,
   pose,
@@ -69,7 +69,7 @@ function GymJudge({
       ) : null}
     </GymLayer>
   );
-}
+});
 
 export function GymReferees({
   card,
