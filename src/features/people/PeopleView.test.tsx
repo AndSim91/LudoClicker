@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import * as athleteStats from "../../game/athleteStats";
 import { getFormTrainingYear } from "../../game/calendar";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
@@ -1758,6 +1759,44 @@ describe("PeopleView", () => {
     rows = roster.querySelectorAll(".member-row:not(.people-head)");
     expect(rows[0]).toHaveTextContent("Punteggio Nascosto");
     expect(arenaSort.closest('[role="columnheader"]')).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("riusa i punteggi per ordinare gli iscritti e aggiorna solo chi ottiene un titolo", () => {
+    const initial = withMasterEye(createInitialState(1_000));
+    const contacts = ["Ada", "Bruno"].map((firstName, i) => ({
+      ...initial.contacts[i],
+      firstName,
+      status: "enrolled" as const,
+      forms: ["form-1", "course-y"] as FormId[],
+      arenaBase: 100, styleBase: 100, tournamentExperience: 0,
+    }));
+    const teacher: Collaborator = {
+      id: "teacher", contactId: contacts[0].id, displayName: "Ada", joinedAt: 1_000,
+      assignment: "instructor", rarity: "rare", forms: contacts[0].forms, instructorForms: [],
+    };
+    const roster = (person: Collaborator) => (
+      <PeopleView page="members" state={{ ...initial, contacts, collaborators: [person] }}
+        onAssign={vi.fn()} onStartTraining={vi.fn()} />
+    );
+    const scores = vi.spyOn(athleteStats, "getContactPreparation");
+    const view = render(roster(teacher));
+    const first = () => view.container.querySelector(".member-table-rows .member-row");
+    expect(scores).toHaveBeenCalledTimes(2);
+    scores.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Ordina per Arena" }));
+    view.rerender(roster({ ...teacher }));
+    expect(first()).toHaveTextContent("Ada");
+    expect(scores).not.toHaveBeenCalled();
+
+    const qualified: Collaborator = { ...teacher, instructorForms: ["form-1"] };
+    view.rerender(roster(qualified));
+    expect(first()).toHaveTextContent("Bruno");
+    expect(scores).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Ordina per Stile" }));
+    expect(first()).toHaveTextContent("Ada");
+    view.rerender(roster({ ...qualified, technicianForms: ["form-1"] }));
+    expect(first()).toHaveTextContent("Bruno");
+    expect(scores).toHaveBeenCalledTimes(2);
   });
 
   it("shows secret Legendaries as the highest official rarity without a name badge", () => {

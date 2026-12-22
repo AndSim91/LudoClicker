@@ -11,7 +11,7 @@ import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { Icon } from "../../components/common/Icon";
 import { FilterChip, FilterGroup, ListFilterBar, type ActiveListFilter } from "../../components/common/ListFilterBar";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
-import { FORM_DEFINITIONS } from "../../content/forms";
+import { FORM_DEFINITIONS, getVisibleForms } from "../../content/forms";
 import { getFormLogo } from "../../content/formLogos";
 import { getFormTrainingYear } from "../../game/calendar";
 import { COURSE_IMMUNITY_MEMBER_LIMIT, getAthleteImmunityStatus } from "../../game/athleteImmunity";
@@ -47,6 +47,7 @@ import {
   formatFormPath,
   getMemberPermanence,
   type MemberPermanence,
+  type MemberPresentation,
 } from "./peoplePresentation";
 import { MemberPermanenceLabel } from "./MemberPermanenceLabel";
 import {
@@ -69,6 +70,7 @@ import { usePersistentTableSort } from "../../shared/usePersistentTableSort";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 import {
+  compareMemberText,
   getMemberNextFormLabel,
   getMemberStudent,
   sortMembers,
@@ -144,27 +146,16 @@ function withSelected(options: string[], selected: readonly string[]): string[] 
 }
 
 function sortedOptions(values: ReadonlySet<string>): string[] {
-  return [...values].sort((left, right) =>
-    left.localeCompare(right, "it", { numeric: true, sensitivity: "base" })
-  );
+  return [...values].sort(compareMemberText);
 }
 
-interface MemberPresentation {
-  contact: Contact;
-  student: Contact | Collaborator;
-  path: string;
-  searchableText: string;
-  status: string;
-  permanence?: MemberPermanence;
-  nextForm: string;
-  preparation?: ReturnType<typeof getContactPreparation>;
-}
+const NO_NEXT_FORM = "Nessuna Forma disponibile";
 
 function getDisplayedMemberStatus(
   contact: Contact,
   context: MemberSortContext,
   socialUnlocked: boolean,
-): { status: string; permanence?: MemberPermanence } {
+): MemberPermanence {
   const collaborator = context.collaboratorsByContactId.get(contact.id);
   if (collaborator) {
     // 14/10/2026: above «Entusiasta», with the assignment in the tooltip.
@@ -172,27 +163,18 @@ function getDisplayedMemberStatus(
       ? `Incarico: ${getCollaboratorAssignmentLabel(collaborator.assignment, socialUnlocked)}`
       : "Ancora senza incarico";
     return {
-      status: COLLABORATOR_PERMANENCE_LABEL,
-      permanence: {
-        level: COLLABORATOR_PERMANENCE_LEVEL,
-        label: COLLABORATOR_PERMANENCE_LABEL,
-        detail: PROTECTED_RENEWAL.collaborator,
-        profile,
-      },
+      departureRisk: 0,
+      level: COLLABORATOR_PERMANENCE_LEVEL,
+      label: COLLABORATOR_PERMANENCE_LABEL,
+      detail: PROTECTED_RENEWAL.collaborator,
+      profile,
     };
   }
-  const student = getMemberStudent(contact, context);
-  const immunity = getAthleteImmunityStatus(
-    context.immunityContext,
-    contact,
-    student,
-    false,
-  );
-  const permanence = getMemberPermanence(
-    student.forms, contact.rarity, immunity, context.departureRiskReduction,
+  const immunity = getAthleteImmunityStatus(context.immunityContext, contact);
+  return getMemberPermanence(
+    contact.forms, contact.rarity, immunity, context.departureRiskReduction,
     (context.immunityContext.activeMembers ?? 0) < COURSE_IMMUNITY_MEMBER_LIMIT,
   );
-  return { status: permanence.label, permanence };
 }
 
 type MemberPresentationCache = WeakMap<Contact, MemberPresentation>;
@@ -208,18 +190,24 @@ function createMemberPresentationReader(
     // The student is the collaborator when there is one: a new collaborator
     // object (mastery, training, assignment) rebuilds only that row.
     if (cached?.student === student) return cached;
-    const hasVisibleStats = hasUnlockedOfficialStats(student.forms, context.statsTier);
+    const name = cached?.name ?? `${contact.firstName} ${contact.lastName}`;
+    const visibleForms = context.courseXUnlocked ? student.forms : getVisibleForms(student.forms, false);
+    // La Maestria cambia spesso, ma a parità di contatto, Forme e titoli i punteggi restano identici.
+    const titles = "instructorForms" in student ? student : undefined;
+    const previous = cached && "instructorForms" in cached.student ? cached.student : undefined;
+    const sameScores = cached && cached.student.forms === student.forms &&
+      previous?.instructorForms === titles?.instructorForms && previous?.technicianForms === titles?.technicianForms;
     const presentation: MemberPresentation = {
       contact,
       student,
-      path: formatFormPath(student.forms, context.courseXUnlocked),
-      searchableText: `${contact.firstName} ${contact.lastName} ${contact.email}`
-        .toLocaleLowerCase("it-IT"),
-      ...getDisplayedMemberStatus(contact, context, socialUnlocked),
-      nextForm: getMemberNextFormLabel(contact, context) ??
-        "Nessuna Forma disponibile",
-      preparation: hasVisibleStats
-        ? getContactPreparation(contact, student.forms, context.courseXUnlocked, "instructorForms" in student ? student : undefined, context.formBonusMultiplier)
+      name,
+      path: formatFormPath(visibleForms),
+      visibleFormCount: visibleForms.length,
+      searchableText: cached?.searchableText ?? `${name} ${contact.email}`.toLocaleLowerCase("it-IT"),
+      permanence: getDisplayedMemberStatus(contact, context, socialUnlocked),
+      nextForm: getMemberNextFormLabel(contact, context),
+      preparation: sameScores ? cached.preparation : hasUnlockedOfficialStats(student.forms, context.statsTier)
+        ? getContactPreparation(contact, student.forms, context.courseXUnlocked, titles, context.formBonusMultiplier)
         : undefined,
     };
     cache.set(contact, presentation);
@@ -340,6 +328,7 @@ export function MemberList({
       : undefined;
   const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
+  const formBonusMultiplier = getFormBonusMultiplier({ network: state.network });
   // Only the 500-Iscritti threshold matters here, so the list does not rebuild at every enrollment.
   const courseOnly = state.school.activeMembers >= COURSE_IMMUNITY_MEMBER_LIMIT;
   const agonistCourseGrantsStats = isAgonistCourseUnlocked(state.upgrades);
@@ -363,12 +352,12 @@ export function MemberList({
       departureRiskReduction: getDepartureRiskReduction(state.upgrades),
       courseXUnlocked,
       statsTier: getOfficialStatsVisibilityTier(state.upgrades),
-      formBonusMultiplier: getFormBonusMultiplier({ network: state.network }),
+      formBonusMultiplier,
       collaboratorsByContactId,
     }),
     [
       collaboratorsByContactId,
-      state.network,
+      formBonusMultiplier,
       currentMonth,
       annualTrainingLimit,
       state.upgrades,
@@ -381,7 +370,7 @@ export function MemberList({
   const presentationCache = useMemo<MemberPresentationCache>(
     () => new WeakMap(),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are the cache key
-    [currentMonth, annualTrainingLimit, state.upgrades, courseXUnlocked, immunityContext, state.unlocks.social, state.network],
+    [currentMonth, annualTrainingLimit, state.upgrades, courseXUnlocked, immunityContext, state.unlocks.social, formBonusMultiplier],
   );
   const getMemberPresentation = useMemo(
     () => createMemberPresentationReader(sortContext, state.unlocks.social, presentationCache),
@@ -397,8 +386,8 @@ export function MemberList({
     const learnedForms = new Set<string>();
     let hasSecretLegendary = false;
     for (const presentation of memberPresentations) {
-      statuses.add(presentation.status);
-      nextForms.add(presentation.nextForm);
+      statuses.add(presentation.permanence.label);
+      nextForms.add(presentation.nextForm ?? NO_NEXT_FORM);
       for (const formId of presentation.student.forms) learnedForms.add(formId);
       if (presentation.contact.secretLegendaryId) hasSecretLegendary = true;
     }
@@ -414,7 +403,7 @@ export function MemberList({
     const normalizedSearch = deferredSearch.trim().toLocaleLowerCase("it-IT");
     const minimumArena = filters.arenaMin === "" ? undefined : Number(filters.arenaMin);
     const minimumStyle = filters.styleMin === "" ? undefined : Number(filters.styleMin);
-    const filtered: Contact[] = [];
+    const filtered: MemberPresentation[] = [];
     for (const presentation of memberPresentations) {
       const { contact } = presentation;
       if (normalizedSearch && !presentation.searchableText.includes(normalizedSearch)) continue;
@@ -429,15 +418,15 @@ export function MemberList({
         const style = presentation.preparation?.style ?? null;
         if (style === null || style < minimumStyle) continue;
       }
-      if (filters.statuses.length > 0 && !filters.statuses.includes(presentation.status)) continue;
-      if (filters.nextForms.length > 0 && !filters.nextForms.includes(presentation.nextForm)) continue;
-      filtered.push(contact);
+      if (filters.statuses.length > 0 && !filters.statuses.includes(presentation.permanence.label)) continue;
+      if (filters.nextForms.length > 0 && !filters.nextForms.includes(presentation.nextForm ?? NO_NEXT_FORM)) continue;
+      filtered.push(presentation);
     }
     return filtered;
   }, [deferredSearch, filters, memberPresentations]);
   const sortedMembers = useMemo(
-    () => sortMembers(filteredMembers, sort, sortContext),
-    [filteredMembers, sort, sortContext],
+    () => sortMembers(filteredMembers, sort),
+    [filteredMembers, sort],
   );
   const pageCount = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
   const page = Math.min(requestedPage, pageCount - 1);
@@ -670,10 +659,10 @@ export function MemberList({
         <span className="member-actions-header" aria-hidden="true" />
       </div>
       <div className={view === "cards" ? "member-card-grid" : "member-table-rows"}>
-      {visibleMembers.map((contact) => {
-        const presentation = getMemberPresentation(contact);
+      {visibleMembers.map((presentation) => {
+        const { contact } = presentation;
         // School-wide protections affect the explanation, not the individual mood or its filters.
-        const permanence = schoolProtection && presentation.permanence && presentation.permanence.level > 0
+        const permanence = schoolProtection && presentation.permanence.level > 0
           ? { ...presentation.permanence, detail: schoolProtection }
           : presentation.permanence;
         const collaborator = collaboratorsByContactId.get(contact.id);
@@ -741,7 +730,7 @@ export function MemberList({
               pathMap={!outlook}
               collaborator={collaborator}
               path={presentation.path}
-              status={presentation.status}
+              status={permanence.label}
               permanence={permanence}
               preparation={preparation}
               hiddenStatsHint={getHiddenStatsHint(sortContext.statsTier)}
@@ -817,9 +806,7 @@ export function MemberList({
             <span className="member-status" data-label="Umore">
               {/* Every row here is an active member: only other states are worth a word. */}
               {contact.status === "enrolled" ? null : <span>{CONTACT_STATUS_LABELS[contact.status]}</span>}
-              {permanence
-                ? <MemberPermanenceLabel permanence={permanence} />
-                : <small>{presentation.status}</small>}
+              <MemberPermanenceLabel permanence={permanence} />
             </span>
             <div className="member-training-cell" data-label="Prossimo passo">
               {training}

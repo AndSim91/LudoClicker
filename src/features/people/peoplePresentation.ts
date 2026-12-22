@@ -2,11 +2,11 @@ import { getFormDefinition, getVisibleForms, type FormDefinition } from "../../c
 import { COURSE_IMMUNITY_MEMBER_LIMIT, getYearlyRiskReduction, type AthleteImmunityReason, type AthleteImmunityStatus } from "../../game/athleteImmunity";
 import { GAME_CONFIG } from "../../game/config";
 import { getMemberAnnualDepartureChance } from "../../game/formulas";
-import type { FormId, PersonRarity } from "../../game/types";
+import type { Collaborator, Contact, FormId, PersonRarity } from "../../game/types";
 import type { TrainingOption } from "./TrainingOptionPicker";
 
 export function formatFormPath(forms: FormId[], courseXUnlocked = true): string {
-  const visibleForms = getVisibleForms(forms, courseXUnlocked);
+  const visibleForms = courseXUnlocked ? forms : getVisibleForms(forms, false);
   if (visibleForms.length === 0) return "Da iniziare · Forma 1";
   const latest = getFormDefinition(visibleForms.at(-1)!);
   return latest?.longName ?? visibleForms.at(-1)!;
@@ -22,10 +22,24 @@ export const COLLABORATOR_PERMANENCE_LEVEL = -1;
 export const COLLABORATOR_PERMANENCE_LABEL = "Collaboratore delle Onde";
 
 export interface MemberPermanence {
+  departureRisk: number;
   level: number;
   label: string;
   detail: string;
   profile?: string;
+}
+
+/** Un'unica riga per i filtri, l'ordinamento e le due viste degli iscritti. */
+export interface MemberPresentation {
+  contact: Contact;
+  student: Contact | Collaborator;
+  name: string;
+  path: string;
+  visibleFormCount: number;
+  searchableText: string;
+  permanence: MemberPermanence;
+  nextForm: string | null;
+  preparation?: { arena: number; style: number };
 }
 
 export function getPermanenceLevel(chance: number) {
@@ -79,7 +93,7 @@ export function getMemberPermanence(
   courseGuaranteesRenewal = false,
 ): MemberPermanence {
   if (immunity.annualRollout) {
-    return { level: 0, label: PERMANENCE_LABELS[0], detail: PROTECTED_RENEWAL[immunity.reasons[0]] };
+    return { departureRisk: 0, level: 0, label: PERMANENCE_LABELS[0], detail: PROTECTED_RENEWAL[immunity.reasons[0]] };
   }
   const chance = getMemberAnnualDepartureChance(
     forms,
@@ -91,7 +105,7 @@ export function getMemberPermanence(
   const detail = chance === 0
     ? "Con la Forma e la rarità attuali, il rinnovo di giugno è garantito."
     : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, chatRiskReduction > 0, courseGuaranteesRenewal)}`;
-  return { level, label, detail };
+  return { departureRisk: chance, level, label, detail };
 }
 
 export function getTrainingStageLabel({ id, branch }: FormDefinition): string {

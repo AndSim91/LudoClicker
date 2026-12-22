@@ -1,20 +1,7 @@
-import {
-  getAvailableForms,
-  getTrainingCourseTitle,
-  getVisibleForms,
-} from "../../content/forms";
-import {
-  getContactPreparation,
-  hasUnlockedOfficialStats,
-} from "../../game/athleteStats";
-import { getMemberAnnualDepartureChance } from "../../game/formulas";
-import {
-  getAthleteImmunityStatus,
-  getYearlyRiskReduction,
-  type AthleteImmunityContext,
-} from "../../game/athleteImmunity";
+import { getAvailableForms, getTrainingCourseTitle } from "../../content/forms";
+import type { AthleteImmunityContext } from "../../game/athleteImmunity";
 import type { Collaborator, Contact } from "../../game/types";
-import { formatFormPath } from "./peoplePresentation";
+import type { MemberPresentation } from "./peoplePresentation";
 
 export type MemberSortKey =
   | "name"
@@ -49,22 +36,11 @@ export interface MemberSortContext {
   collaboratorsByContactId: ReadonlyMap<string, Collaborator>;
 }
 
-function compareText(left: string, right: string): number {
-  return left.localeCompare(right, "it", { numeric: true, sensitivity: "base" });
-}
+// Configurare il confronto locale una volta evita di farlo a ogni coppia di iscritti.
+export const compareMemberText = new Intl.Collator("it", { numeric: true, sensitivity: "base" }).compare;
 
 export function getMemberStudent(contact: Contact, context: MemberSortContext) {
   return context.collaboratorsByContactId.get(contact.id) ?? contact;
-}
-
-export function getMemberVisibleScore(
-  contact: Contact,
-  key: "arena" | "style",
-  context: MemberSortContext,
-): number | null {
-  const forms = getMemberStudent(contact, context).forms;
-  if (!hasUnlockedOfficialStats(forms, context.statsTier)) return null;
-  return getContactPreparation(contact, forms, context.courseXUnlocked, context.collaboratorsByContactId.get(contact.id), context.formBonusMultiplier)[key];
 }
 
 export function getMemberNextFormLabel(
@@ -112,24 +88,6 @@ function getMemberRarityRank(contact: Contact): number {
   return contact.secretLegendaryId ? 4 : RARITY_RANK[contact.rarity];
 }
 
-function getDisplayedRisk(contact: Contact, context: MemberSortContext): number {
-  const student = getMemberStudent(contact, context);
-  const immunity = getAthleteImmunityStatus(
-    context.immunityContext,
-    contact,
-    student,
-    context.collaboratorsByContactId.has(contact.id),
-  );
-  if (immunity.annualRollout) {
-    return 0;
-  }
-  return getMemberAnnualDepartureChance(
-    student.forms,
-    contact.rarity,
-    getYearlyRiskReduction(immunity, context.departureRiskReduction),
-  );
-}
-
 function compareNullable<T>(
   left: T | null,
   right: T | null,
@@ -143,141 +101,34 @@ function compareNullable<T>(
   return direction === "ascending" ? comparison : -comparison;
 }
 
-interface MemberSortProjection {
-  numericValue: number | null;
-  textValue: string | null;
-  secondaryTextValue: string | null;
-}
+const compareScores = (a: number, b: number) => a - b;
 
-interface MemberSortEntry extends MemberSortProjection {
-  member: Contact;
-  index: number;
-}
-
-const memberSortProjectionCaches = new WeakMap<
-  MemberSortContext,
-  Map<MemberSortKey, WeakMap<Contact, MemberSortProjection>>
->();
-
-function createMemberSortProjection(
-  member: Contact,
-  sort: MemberSort,
-  context: MemberSortContext,
-): MemberSortProjection {
-  let numericValue: number | null = null;
-  let textValue: string | null = null;
-  let secondaryTextValue: string | null = null;
-  switch (sort.key) {
-    case "name":
-      textValue = `${member.firstName} ${member.lastName}`;
-      break;
-    case "rarity":
-      numericValue = getMemberRarityRank(member);
-      break;
-    case "path":
-      {
-        const forms = getMemberStudent(member, context).forms;
-        numericValue = getVisibleForms(forms, context.courseXUnlocked).length;
-        secondaryTextValue = formatFormPath(forms, context.courseXUnlocked);
-      }
-      break;
-    case "arena":
-    case "style":
-      numericValue = getMemberVisibleScore(member, sort.key, context);
-      break;
-    case "status":
-      numericValue = getDisplayedRisk(member, context);
-      break;
-    case "next-form":
-      textValue = getMemberNextFormLabel(member, context);
-      break;
-  }
-  return {
-    numericValue,
-    textValue,
-    secondaryTextValue,
-  };
-}
-
-function getMemberSortProjection(
-  member: Contact,
-  sort: MemberSort,
-  context: MemberSortContext,
-): MemberSortProjection {
-  let cachesByKey = memberSortProjectionCaches.get(context);
-  if (!cachesByKey) {
-    cachesByKey = new Map();
-    memberSortProjectionCaches.set(context, cachesByKey);
-  }
-  let cache = cachesByKey.get(sort.key);
-  if (!cache) {
-    cache = new WeakMap();
-    cachesByKey.set(sort.key, cache);
-  }
-  const cached = cache.get(member);
-  if (cached) return cached;
-  const projection = createMemberSortProjection(member, sort, context);
-  cache.set(member, projection);
-  return projection;
-}
-
-function compareMemberSortEntries(
-  left: MemberSortEntry,
-  right: MemberSortEntry,
-  sort: MemberSort,
-): number {
-  let comparison = 0;
-  switch (sort.key) {
-    case "name":
-      comparison = compareText(left.textValue ?? "", right.textValue ?? "");
-      break;
-    case "rarity":
-      comparison = (left.numericValue ?? 0) - (right.numericValue ?? 0);
-      break;
-    case "path":
-      comparison =
-        (left.numericValue ?? 0) - (right.numericValue ?? 0) ||
-        compareText(
-          left.secondaryTextValue ?? "",
-          right.secondaryTextValue ?? "",
-        );
-      break;
-    case "arena":
-    case "style":
-      return compareNullable(
-        left.numericValue,
-        right.numericValue,
-        (leftScore, rightScore) => leftScore - rightScore,
-        sort.direction,
-      );
-    case "status":
-      comparison = (left.numericValue ?? 0) - (right.numericValue ?? 0);
-      break;
-    case "next-form":
-      return compareNullable(
-        left.textValue,
-        right.textValue,
-        compareText,
-        sort.direction,
-      );
-  }
-  return sort.direction === "ascending" ? comparison : -comparison;
-}
-
+/** Ordina una copia delle righe già calcolate. A parità resta l'ordine della rubrica. */
 export function sortMembers(
-  members: Contact[],
+  members: MemberPresentation[],
   sort: MemberSort | null,
-  context: MemberSortContext,
-): Contact[] {
+): MemberPresentation[] {
   if (!sort) return members;
-  return members
-    .map((member, index) => ({
-      member,
-      index,
-      ...getMemberSortProjection(member, sort, context),
-    }))
-    .sort((left, right) =>
-      compareMemberSortEntries(left, right, sort) || left.index - right.index
-    )
-    .map(({ member }) => member);
+  const { key, direction } = sort;
+  const sign = direction === "ascending" ? 1 : -1;
+  const rows = members.slice();
+  switch (key) {
+    case "name":
+      return rows.sort((a, b) => sign * compareMemberText(a.name, b.name));
+    case "rarity":
+      return rows.sort((a, b) => sign * (getMemberRarityRank(a.contact) - getMemberRarityRank(b.contact)));
+    case "path":
+      return rows.sort((a, b) => sign * (
+        a.visibleFormCount - b.visibleFormCount || compareMemberText(a.path, b.path)
+      ));
+    case "arena":
+    case "style":
+      return rows.sort((a, b) => compareNullable(
+        a.preparation?.[key] ?? null, b.preparation?.[key] ?? null, compareScores, direction,
+      ));
+    case "status":
+      return rows.sort((a, b) => sign * (a.permanence.departureRisk - b.permanence.departureRisk));
+    case "next-form":
+      return rows.sort((a, b) => compareNullable(a.nextForm, b.nextForm, compareMemberText, direction));
+  }
 }
