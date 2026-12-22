@@ -26,40 +26,58 @@ export function isAthleticPreparationTarget(
     (course === year || (isSummerBreak(currentMonth) && course === year - 1));
 }
 
-const preparationTargetCache = new WeakMap<readonly Contact[], { month: number; has: boolean }>();
+const preparationTargetCache = new WeakMap<readonly Contact[], { month: number; indices: number[] }>();
 
-/** Whether anyone can be prepared now; one pass per contacts list and month (20/10/2026). */
-export function hasAthleticPreparationTarget(
-  contacts: readonly Pick<Contact, "status" | "lastAgonistCourseYear">[],
+/** Contiamo le sole schede allenabili. Lo stesso elenco serve per assegnare i punti. */
+export function getAthleticPreparationTargets(
+  contacts: readonly Contact[],
   currentMonth: number,
-): boolean {
-  const cached = preparationTargetCache.get(contacts as readonly Contact[]);
-  if (cached?.month === currentMonth) return cached.has;
-  const has = contacts.some((contact) => isAthleticPreparationTarget(contact, currentMonth));
-  preparationTargetCache.set(contacts as readonly Contact[], { month: currentMonth, has });
-  return has;
+): readonly number[] {
+  const cached = preparationTargetCache.get(contacts);
+  if (cached?.month === currentMonth) return cached.indices;
+  const indices: number[] = [];
+  for (let i = 0; i < contacts.length; i++) {
+    if (isAthleticPreparationTarget(contacts[i], currentMonth)) indices.push(i);
+  }
+  preparationTargetCache.set(contacts, { month: currentMonth, indices });
+  return indices;
 }
 
+/** Un numero indica lezioni successive. Per le lezioni simultanee ogni voce
+ * contiene i punti prodotti da un singolo istruttore per il suo allievo. */
 export function improveRandomAthletes(
   state: GameState,
-  improvementCount: number,
+  lessons: number | readonly number[],
 ): { state: GameState; improvements: number } {
-  const enrolledIndices: number[] = [];
+  const targets = getAthleticPreparationTargets(state.contacts, state.school.currentMonth);
+  const sequential = typeof lessons === "number";
+  const count = sequential ? lessons : Math.min(lessons.length, targets.length);
+  if (count <= 0 || targets.length === 0) return { state, improvements: 0 };
+
+  const enrolledIndices = [...targets];
   const favoriteIndices: number[] = [];
   const enrolledPositionById = new Map<string, number>();
   const favoritePositionById = new Map<string, number>();
-  for (let index = 0; index < state.contacts.length; index += 1) {
+  for (const index of targets) {
     const contact = state.contacts[index];
-    if (!isAthleticPreparationTarget(contact, state.school.currentMonth)) continue;
-    enrolledPositionById.set(contact.id, enrolledIndices.length);
-    enrolledIndices.push(index);
+    enrolledPositionById.set(contact.id, enrolledPositionById.size);
     if (contact.favorite === true) {
       favoritePositionById.set(contact.id, favoriteIndices.length);
       favoriteIndices.push(index);
     }
   }
-  if (improvementCount <= 0 || enrolledIndices.length === 0) {
-    return { state, improvements: 0 };
+
+  // Scambiamo con l'ultimo elemento per evitare di scorrere tutta la scuola
+  // ogni volta che un atleta riceve il suo istruttore.
+  function removeAssigned(indices: number[], positions: Map<string, number>, id: string) {
+    const position = positions.get(id);
+    if (position === undefined) return;
+    const last = indices.pop()!;
+    positions.delete(id);
+    if (position < indices.length) {
+      indices[position] = last;
+      positions.set(state.contacts[last].id, position);
+    }
   }
 
   const contacts = [...state.contacts];
@@ -68,11 +86,10 @@ export function improveRandomAthletes(
   let lastImprovedAthleteId: string | undefined;
   let previousAthleteId = state.automation.lastImprovedAthleteId;
   let improvements = 0;
-  for (let index = 0; index < improvementCount; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const [favoriteRoll, seedAfterFavorite] = nextRandom(nextSeed);
     const [athleteRoll, seedAfterAthlete] = nextRandom(seedAfterFavorite);
-    const [statRoll, seedAfterStat] = nextRandom(seedAfterAthlete);
-    nextSeed = seedAfterStat;
+    nextSeed = seedAfterAthlete;
     const storedPreviousEnrolledPosition = previousAthleteId
       ? enrolledPositionById.get(previousAthleteId)
       : undefined;
@@ -105,21 +122,24 @@ export function improveRandomAthletes(
     const contactIndex = candidateIndices[candidatePosition];
     const contact = contacts[contactIndex];
     const stats = getContactBaseStats(contact);
-    contacts[contactIndex] = statRoll < 0.5
-      ? {
-          ...contact,
-          arenaBase: stats.arena + 1,
-          styleBase: stats.style,
-        }
-      : {
-          ...contact,
-          arenaBase: stats.arena,
-          styleBase: stats.style + 1,
-        };
+    const points = sequential ? 1 : lessons[index];
+    let arena = stats.arena;
+    let style = stats.style;
+    for (let point = 0; point < points; point++) {
+      const [statRoll, seed] = nextRandom(nextSeed);
+      nextSeed = seed;
+      if (statRoll < 0.5) arena++;
+      else style++;
+    }
+    contacts[contactIndex] = { ...contact, arenaBase: arena, styleBase: style };
+    if (!sequential && index + 1 < count) {
+      removeAssigned(enrolledIndices, enrolledPositionById, contact.id);
+      removeAssigned(favoriteIndices, favoritePositionById, contact.id);
+    }
     lastImprovedAthlete = `${contact.firstName} ${contact.lastName}`;
     lastImprovedAthleteId = contact.id;
     previousAthleteId = contact.id;
-    improvements += 1;
+    improvements += points;
   }
 
   return {

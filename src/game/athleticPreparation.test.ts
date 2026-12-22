@@ -6,9 +6,11 @@ import {
 } from "../content/forms";
 import { createInitialState } from "./initialState";
 import { gameReducer } from "./engine";
+import { processInstructorAthleticPreparation } from "./automationFlow";
 import { improveRandomAthletes } from "./collaboratorAutomationOutcomes";
 import { isPrimarySectorIdle } from "./collaboratorActivity";
 import { selectAthleticPreparationInstructorIds } from "./selectors";
+import { getAthleticPreparationShare } from "./trainingShares";
 import type { Collaborator, GameState } from "./types";
 
 function instructor(
@@ -61,6 +63,81 @@ function preparationState(upgradeLevel: number): GameState {
 }
 
 describe("instructor athletic preparation", () => {
+  it("uses only the most productive free instructor for a single eligible athlete", () => {
+    const initial = preparationState(5);
+    const expert = {
+      ...instructor("expert"),
+      mastery: { ...createInitialCollaboratorMastery(), instructor: 3_600 },
+    };
+    const others = Array.from({ length: 190 }, (_, i) => instructor(`free-${i}`));
+    const state = {
+      ...initial,
+      collaborators: [...others, expert],
+      memberGroups: [{ rarity: "common" as const, source: "event" as const, forms: [], count: 260 }],
+    };
+    expect([...selectAthleticPreparationInstructorIds(state)]).toEqual(["expert"]);
+    expect(isPrimarySectorIdle(state, others[0])).toBe(true);
+    expect(getAthleticPreparationShare(state, others[0].id)).toBe(0);
+    expect(getAthleticPreparationShare(state, expert.id)).toBe(1);
+    const alone = processInstructorAthleticPreparation({ ...state, collaborators: [expert] }, 1_000);
+    const together = processInstructorAthleticPreparation(state, 1_000);
+    expect(together.automation).toEqual(alone.automation);
+    expect(together.contacts).toEqual(alone.contacts);
+    expect(together.randomSeed).toBe(alone.randomSeed);
+  });
+
+  it("assigns simultaneous lessons to distinct athletes, including favorites", () => {
+    const initial = preparationState(5);
+    const contacts = Array.from({ length: 8 }, (_, i) => ({
+      ...initial.contacts[0], id: `athlete-${i}`, favorite: i < 3,
+    }));
+    const state = {
+      ...initial,
+      contacts,
+      collaborators: Array.from({ length: 15 }, (_, i) => instructor(`teacher-${i}`)),
+      // Accelerate the simulation to exactly one point per teacher in one second.
+      network: { ...initial.network, reputationUpgrades: { genetics: 1_190 } },
+      automation: { ...initial.automation, lastImprovedAthleteId: contacts[0].id },
+    };
+    expect(selectAthleticPreparationInstructorIds(state).size).toBe(contacts.length);
+    const result = processInstructorAthleticPreparation(state, 1_000);
+    for (const contact of result.contacts) {
+      expect(contact.arenaBase! + contact.styleBase!).toBe(21);
+    }
+    expect(result.automation.lessonBuffer).toBeCloseTo(initial.automation.lessonBuffer);
+    expect(processInstructorAthleticPreparation(state, 1_000)).toEqual(result);
+  });
+
+  it("keeps all points from one instructor together, without assigning another to the same athlete", () => {
+    const initial = preparationState(5);
+    const contacts = ["a", "b", "c"].map((id) => ({ ...initial.contacts[0], id, favorite: true }));
+    const result = improveRandomAthletes({ ...initial, contacts }, [3, 2]);
+    expect(result.improvements).toBe(5);
+    expect(result.state.contacts.map((c) => c.arenaBase! + c.styleBase!).sort()).toEqual([20, 22, 23]);
+  });
+
+  it("releases the place on reassignment and when summer eligibility expires", () => {
+    const initial = preparationState(5);
+    const august = {
+      ...initial,
+      school: { ...initial.school, currentMonth: 8 },
+      collaborators: [instructor("first"), instructor("second")],
+    };
+    expect(getAthleticPreparationShare(august, "first")).toBe(1);
+    expect(getAthleticPreparationShare(august, "second")).toBe(0);
+    const moving: GameState = {
+      ...august,
+      collaboratorManagement: {
+        ...august.collaboratorManagement, automaticPendingMoves: { first: "writing" },
+      },
+    };
+    expect(getAthleticPreparationShare(moving, "first")).toBe(0);
+    expect(getAthleticPreparationShare(moving, "second")).toBe(1);
+    const september = { ...moving, school: { ...moving.school, currentMonth: 9 } };
+    expect(getAthleticPreparationShare(september, "second")).toBe(0);
+    expect(processInstructorAthleticPreparation(september, 1_000).automation.lessonBuffer).toBe(0);
+  });
+
   it("is locked until its upgrade and then improves one random base stat", () => {
     const locked = gameReducer(preparationState(0), { type: "TICK", now: 2_000 });
     expect(locked.contacts[0].arenaBase).toBe(10);

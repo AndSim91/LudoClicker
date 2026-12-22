@@ -8,13 +8,19 @@ import type {
   InboxMessage,
   ScheduledTrial,
 } from "./types";
-import { getCollaboratorProductivity, getVisibleForms, hasTeachingQualification } from "../content/forms";
+import {
+  getCollaboratorProductivity,
+  getInstructorAthleticPreparationProductivity,
+  getVisibleForms,
+  hasTeachingQualification,
+} from "../content/forms";
 import {
   isAthleticPreparationUnlocked,
   isCourseXUnlocked,
 } from "../content/upgrades";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
-import { hasAthleticPreparationTarget } from "./collaboratorAutomationOutcomes";
+import { getAthleticPreparationTargets } from "./collaboratorAutomationOutcomes";
+import { drainByPriority } from "./drainByPriority";
 import { getMessageThreadKey } from "./messages";
 import { getMonthlyOperationalIncome } from "./membershipEconomy";
 import { isGameAreaUnlocked } from "./progression";
@@ -101,26 +107,42 @@ export function selectInstructorTeachingCount(state: GameState, instructorId: st
   return getInstructorTeachingCounts(state.contacts, state.collaborators).get(instructorId) ?? 0;
 }
 
-export function selectAthleticPreparationInstructorIds(state: GameState): Set<string> {
-  const activeInstructorIds = new Set<string>();
-  if (
-    !isAthleticPreparationUnlocked(state.upgrades) ||
-    // 15/10/2026: only while someone can be prepared, otherwise the Istruttore kept
-    // weight 2 in his capacity for an idle activity and his own courses ran at a third.
-    !hasAthleticPreparationTarget(state.contacts, state.school.currentMonth)
-  ) return activeInstructorIds;
+const preparationInstructorCache = new WeakMap<GameState, ReadonlySet<string>>();
 
+export function selectAthleticPreparationInstructorIds(state: GameState): ReadonlySet<string> {
+  const cached = preparationInstructorCache.get(state);
+  if (cached) return cached;
+  const ids = new Set<string>();
+  preparationInstructorCache.set(state, ids);
+  if (!isAthleticPreparationUnlocked(state.upgrades)) return ids;
+
+  // Un solo posto per atleta idoneo. Gli istruttori in eccesso restano liberi
+  // anche per il calcolo dei corsi paralleli e delle attività di Reptile.
+  const places = getAthleticPreparationTargets(state.contacts, state.school.currentMonth).length;
+  if (!places) return ids;
   const teachingCounts = getInstructorTeachingCounts(state.contacts, state.collaborators);
   const pendingReleaseIds = getInstructorPendingReleaseIds(state);
-  // 13/10/2026: also while following courses; the capacity is split (trainingShares.ts).
-  for (const collaborator of state.collaborators) {
-    if (
-      collaborator.assignment === "instructor" &&
-      !pendingReleaseIds.has(collaborator.id) &&
-      (teachingCounts.get(collaborator.id) ?? 0) === 0
-    ) activeInstructorIds.add(collaborator.id);
+  const available = state.collaborators.filter((collaborator) =>
+    collaborator.assignment === "instructor" &&
+    !pendingReleaseIds.has(collaborator.id) &&
+    (teachingCounts.get(collaborator.id) ?? 0) === 0
+  );
+  if (available.length <= places) {
+    for (const instructor of available) ids.add(instructor.id);
+    return ids;
   }
-  return activeInstructorIds;
+
+  const ranked = available.map((instructor, index) => ({
+    id: instructor.id,
+    productivity: getInstructorAthleticPreparationProductivity(instructor),
+    index,
+  }));
+  for (const instructor of drainByPriority(ranked, (a, b) =>
+    b.productivity - a.productivity || a.index - b.index)) {
+    ids.add(instructor.id);
+    if (ids.size === places) break;
+  }
+  return ids;
 }
 
 export function canInstructorTeachForm(

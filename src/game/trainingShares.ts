@@ -20,6 +20,8 @@ export const ACTIVITY_WEIGHTS = {
 } as const;
 
 interface CapacityIndex {
+  month: number;
+  management: GameState["collaboratorManagement"];
   totalWeights: ReadonlyMap<string, number>;
   preparationIds: ReadonlySet<string>;
 }
@@ -59,7 +61,12 @@ function buildCapacityIndex(state: GameState): CapacityIndex {
   for (const id of preparationIds) {
     if (!classTeacherIds.has(id)) add(id, ACTIVITY_WEIGHTS.athleticPreparation);
   }
-  return { totalWeights, preparationIds };
+  return {
+    month: state.school.currentMonth,
+    management: state.collaboratorManagement,
+    totalWeights,
+    preparationIds,
+  };
 }
 
 /** Kept per contacts × collaborators × upgrades: every course start asks for it. */
@@ -75,7 +82,10 @@ function getCapacityIndex(state: GameState): CapacityIndex {
     byCollaborators.set(state.collaborators, byUpgrades);
   }
   let index = byUpgrades.get(state.upgrades);
-  if (!index) {
+  // A settembre scade l'idoneità e un cambio di incarico può liberare un
+  // istruttore anche quando gli elenchi di atleti e collaboratori non cambiano.
+  if (!index || index.month !== state.school.currentMonth ||
+    index.management !== state.collaboratorManagement) {
     index = buildCapacityIndex(state);
     byUpgrades.set(state.upgrades, index);
   }

@@ -24,7 +24,7 @@ import { getExcellenceBonus, getWorkProductivity } from "./sectorMastery";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import {
   improveRandomAthletes,
-  hasAthleticPreparationTarget,
+  getAthleticPreparationTargets,
   resolveSocialContentCycles,
 } from "./collaboratorAutomationOutcomes";
 import { GAME_CONFIG } from "./config";
@@ -508,18 +508,6 @@ export function processAutomaticEquipmentRepair(state: GameState): GameState {
   };
 }
 
-/**
- * Ultima priorità degli Istruttori. Viene eseguita dopo l'assegnazione
- * automatica di Forme e Corso Agonisti, così un collaboratore contribuisce
- * soltanto se non sta insegnando e non è in formazione personale.
- */
-function getAvailableAthleticPreparationInstructors(state: GameState) {
-  const activeInstructorIds = selectAthleticPreparationInstructorIds(state);
-  return state.collaborators.filter(
-    (collaborator) => activeInstructorIds.has(collaborator.id),
-  );
-}
-
 export function hasActiveInstructorAthleticPreparation(state: GameState): boolean {
   return selectAthleticPreparationInstructorIds(state).size > 0;
 }
@@ -529,8 +517,8 @@ export function processInstructorAthleticPreparation(
   elapsedMs: number,
 ): GameState {
   const safeElapsedMs = Math.min(1_000, Math.max(0, elapsedMs));
-  const hasEligibleAthletes = hasAthleticPreparationTarget(state.contacts, state.school.currentMonth);
-  if (!hasEligibleAthletes) {
+  const targets = getAthleticPreparationTargets(state.contacts, state.school.currentMonth);
+  if (targets.length === 0) {
     return state.automation.lessonBuffer === 0
       ? state
       : {
@@ -544,44 +532,35 @@ export function processInstructorAthleticPreparation(
     ? GAME_CONFIG.lessonImprovementSummerIntervalMs
     : GAME_CONFIG.lessonImprovementIntervalMs;
 
-  const availableInstructors = getAvailableAthleticPreparationInstructors(state);
-  if (availableInstructors.length === 0) return state;
-
-  const productivity = availableInstructors.reduce(
-    (total, collaborator) =>
-      total + getInstructorAthleticPreparationProductivity(collaborator) *
-        (1 + getExcellenceBonus(state, collaborator)) *
-        getAthleticPreparationShare(state, collaborator.id),
-    0,
-  );
+  const instructors = selectAthleticPreparationInstructorIds(state);
+  if (!instructors.size) return state;
   const automationMultiplier =
     1 + getUpgradeEffectTotal(state.upgrades, "automationMultiplier");
   const preparationMultiplier =
     (1 + getUpgradeEffectTotal(state.upgrades, "athleticPreparationPower")) *
     getReputationMultiplier(state, "genetics");
-  const total = state.automation.lessonBuffer +
-    (safeElapsedMs / intervalMs) *
-      productivity *
-      automationMultiplier *
-      preparationMultiplier;
-  const requestedImprovements = Math.floor(total);
-  if (requestedImprovements <= 0) {
-    return {
-      ...state,
-      automation: {
-        ...state.automation,
-        lessonBuffer: total,
-      },
-    };
+  const rate = (safeElapsedMs / intervalMs) * automationMultiplier * preparationMultiplier;
+  // Conserviamo la frazione di punto dei salvataggi esistenti. Ogni istruttore
+  // che conclude una lezione assegna i suoi punti a un atleta distinto.
+  let buffer = state.automation.lessonBuffer;
+  const lessons: number[] = [];
+  for (const instructor of state.collaborators) {
+    if (!instructors.has(instructor.id)) continue;
+    const productivity = getInstructorAthleticPreparationProductivity(instructor) *
+      (1 + getExcellenceBonus(state, instructor)) *
+      getAthleticPreparationShare(state, instructor.id);
+    buffer += rate * productivity;
+    const points = Math.floor(buffer);
+    if (points > 0) {
+      lessons.push(points);
+      buffer -= points;
+    }
   }
 
-  const improved = improveRandomAthletes(state, requestedImprovements);
+  const next = lessons.length ? improveRandomAthletes(state, lessons).state : state;
   return {
-    ...improved.state,
-    automation: {
-      ...improved.state.automation,
-      lessonBuffer: total - improved.improvements,
-    },
+    ...next,
+    automation: { ...next.automation, lessonBuffer: buffer },
   };
 }
 
