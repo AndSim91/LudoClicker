@@ -33,8 +33,6 @@ export function getEmailBookingChance(
     0,
     1,
   );
-  // Reputation raises the base chance (+10% a point); the upgrades of the school
-  // still close the gap to the maximum.
   const baseChance = Math.min(
     maximumChance[rarity],
     PERSON_RARITIES[rarity].baseTrialBookingChance,
@@ -137,7 +135,7 @@ function reduceDepartureChance(chance: number, riskReduction: number): number {
 export function getMemberAnnualDepartureChance(
   forms: FormId[],
   rarity: PersonRarity = "common",
-  /** Chat di Gruppo and the course of the year: share of the risk taken away. */
+  /** Quota di rischio eliminata da Chat di Gruppo, Network e corso dell'anno. */
   riskReduction = 0,
 ): number {
   if (rarity === "legendary") return 0;

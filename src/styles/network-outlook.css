@@ -240,6 +240,19 @@
   text-align: right;
 }
 
+:root[data-theme="light"] .network-dial-renewal {
+  grid-template-areas: "name level" "pct pct" "bar bar";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:root[data-theme="light"] .network-dial-renewal .network-dial-desc {
+  display: none;
+}
+
+:root[data-theme="light"] .network-dial-renewal > small {
+  text-align: left;
+}
+
 :root[data-theme="light"] .network-dial-bar {
   display: block;
   overflow: hidden;

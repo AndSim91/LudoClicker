@@ -1,4 +1,5 @@
-import { getUpgradeEffectTotal } from "../content/upgrades";
+import { getDepartureRiskReduction, getUpgradeEffectTotal } from "../content/upgrades";
+import { formatPercent } from "../shared/formatters";
 import { getCareer, isHomeWinner } from "./career";
 import { GAME_CONFIG } from "./config";
 import type { FoundedSchool, GameState } from "./types";
@@ -8,8 +9,7 @@ import type { FoundedSchool, GameState } from "./types";
  * 3 for a national title, the Fama points (first at 120, each next at twice the
  * Fama), 4 for the Champion's Arena, 3 for the Reptile (or the Superba it became)
  * and 5 for the Chronicles won by the school left behind (15/10). Points are spent at the foundation, for good:
- * - six permanent upgrades, +20% of their base value per point (Scrittura: +1
- *   character per input instead, 14/10), up to 50 points;
+ * - six permanent upgrades, each with its own effect, up to 50 points;
  * - the network rent, which is consumed: each point locks 10% of the rent value
  *   of the school being left (members × base fee × 10%) as a fixed monthly
  *   rent. The points do not stay as levels, so the next school starts from 0%.
@@ -30,7 +30,7 @@ export type ReputationUpgradeLevels = Partial<Record<ReputationUpgradeId, number
 export const REPUTATION_UPGRADES: Record<ReputationUpgradeId, { label: string; description: string }> = {
   writing: { label: "Scrittura", description: "+1 carattere a ogni input, anche per Redazione e Social" },
   events: { label: "Eventi", description: "contatti trovati a ogni evento" },
-  enrollment: { label: "Iscrizioni", description: "probabilità base di iscrizione dopo la prova" },
+  enrollment: { label: "Iscrizioni e Rinnovi", description: "probabilità base dopo la prova e rischio di mancato rinnovo a giugno" },
   // 15/10/2026 (Andrea): «Business Strategy», +25% a punto su ogni entrata che non sia la quota degli iscritti.
   // The id stays socialGadgets so the saves keep their points.
   socialGadgets: { label: "Business Strategy", description: "tutte le entrate tranne le quote degli iscritti" },
@@ -45,16 +45,18 @@ export interface ReputationSpending {
 
 export const NO_REPUTATION_SPENDING: ReputationSpending = { upgrades: {}, rent: 0 };
 
-/** Value of one point: +20%, Formazione and Genetica +10%, Business Strategy +25% (15/10). */
 export function getReputationStep(id: ReputationUpgradeId): number {
   return GAME_CONFIG.reputationStepByUpgrade[id] ?? GAME_CONFIG.reputationStep;
 }
 
 /** What `level` points give, as the Network page and the foundation show it. */
 export function formatReputationEffect(id: ReputationUpgradeId, level: number): string {
-  return id === "writing"
-    ? `+${level} ${level === 1 ? "carattere" : "caratteri"}`
-    : `+${Math.round(level * getReputationStep(id) * 100)}%`;
+  if (id === "writing") return `+${level} ${level === 1 ? "carattere" : "caratteri"}`;
+  const bonus = `+${Math.round(level * getReputationStep(id) * 100)}%`;
+  if (id === "enrollment") {
+    return `${bonus} base dopo la prova · −${formatPercent(level * GAME_CONFIG.reputationRenewalStep)} rischio di mancato rinnovo`;
+  }
+  return bonus;
 }
 
 export function getReputationLevel(
@@ -70,6 +72,15 @@ export function getReputationMultiplier(
 ): number {
   return 1 + getReputationLevel(state, id) * getReputationStep(id);
 }
+
+/** I livelli si sommano tra loro. Il Network protegge solo la quota di rischio rimasta dopo la Chat. */
+export function getRenewalProtection(state: Pick<GameState, "network" | "upgrades">) {
+  const chat = getDepartureRiskReduction(state.upgrades);
+  const network = getReputationLevel(state, "enrollment") * GAME_CONFIG.reputationRenewalStep;
+  return { chat, network, combined: chat + (1 - chat) * network };
+}
+
+export type RenewalProtection = ReturnType<typeof getRenewalProtection>;
 
 /**
  * Business Strategy: multiplies every euro the school earns except the members' fees

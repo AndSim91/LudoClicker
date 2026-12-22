@@ -145,7 +145,8 @@ function PermanentUpgrades({ state, preview }: DetailProps) {
           return (
             <div key={id}>
               <dt>{label}{level > 0 && <small>Livello {level} · {formatReputationEffect(id, level)}</small>}</dt>
-              <dd>{id === "writing" ? description : `${formatReputationEffect(id, 1)} ${description}`}</dd>
+              <dd>{id === "enrollment" ? `${formatReputationEffect(id, 1)} per punto`
+                : id === "writing" ? description : `${formatReputationEffect(id, 1)} ${description}`}</dd>
             </div>
           );
         })}
@@ -166,7 +167,7 @@ function OutlookUpgrades({ state }: { state: GameState }) {
         {REPUTATION_UPGRADE_IDS.map((id) => {
           const level = getReputationLevel(state, id);
           return (
-            <div key={id} className="network-dial" title={`${REPUTATION_UPGRADES[id].description} · ${formatReputationEffect(id, 1)} per punto`}>
+            <div key={id} className={id === "enrollment" ? "network-dial network-dial-renewal" : "network-dial"} title={`${REPUTATION_UPGRADES[id].description} · ${formatReputationEffect(id, 1)} per punto`}>
               <span>{REPUTATION_UPGRADES[id].label}</span>
               <small>{formatReputationEffect(id, level)}</small>
               <em className="network-dial-desc">{REPUTATION_UPGRADES[id].description}</em>

@@ -45,7 +45,6 @@ import {
   type AutomaticTeachingStudentPriority,
 } from "./automaticTeachingPriority";
 import { getTeachingPriorityDepartureChance } from "./formulas";
-import { getDepartureRiskReduction } from "../content/upgrades";
 import { getAthleticPreparationShare } from "./trainingShares";
 import { createAutomaticInstructorSlots } from "./automaticInstructorSlots";
 import {
@@ -74,7 +73,7 @@ import type {
   GameState,
   InboxMessage,
 } from "./types";
-import { getReputationMultiplier } from "./reputation";
+import { getRenewalProtection, getReputationMultiplier } from "./reputation";
 
 export interface AutomationFlowDependencies {
   addMessage: (
@@ -755,7 +754,7 @@ export function processAutomaticTeaching(
   const automaticFormPriority = new Map(
     automaticFormOrder.map((formId, index) => [formId, index]),
   );
-  const departureRiskReduction = getDepartureRiskReduction(state.upgrades);
+  const departureRiskReduction = getRenewalProtection(state).combined;
   // Forms with a Tecnico able to hold a Corso Istruttori (assigned as Istruttore).
   const technicianForms = new Set(state.collaborators.flatMap((collaborator) =>
     collaborator.assignment === "instructor" ? collaborator.technicianForms ?? [] : []

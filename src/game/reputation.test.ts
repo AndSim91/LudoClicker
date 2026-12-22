@@ -12,11 +12,15 @@ import {
   getPrestigeReputationPreview,
   getAthleteBaseBonus,
   getFormBonusMultiplier,
+  getRenewalProtection,
   getReputationMultiplier,
 } from "./reputation";
+import { getYearlyRiskReduction } from "./athleteImmunity";
+import { collectFees } from "./membershipFlow";
+import { getGroupedMemberCount } from "./memberGroups";
 import { getAthleteTournamentStats, rollAthleteBaseStats } from "./athleteStats";
 import { getEventContactMultiplier } from "./eventRewards";
-import { getEmailBookingChance, getEnrollmentChance, getWritingPower } from "./formulas";
+import { getEmailBookingChance, getEnrollmentChance, getMemberAnnualDepartureChance, getWritingPower } from "./formulas";
 import { completeShortGoal, foundSchool } from "./schoolProgressionFlow";
 import { getTrainingDurationMultiplier } from "./teacherTrainingFlow";
 import { getMonthlySocialIncome } from "./social";
@@ -189,7 +193,43 @@ it("keeps the Sede madre and the latest schools on the map", () => {
   expect(schools.at(-1)?.name).toBe("60");
 });
 
-it("raises the base values by 20% a point (Formazione and Genetica 10%), probabilities up to their maximum", () => {
+it("keeps all 50 enrollment levels useful and combines renewal bonuses on the remaining risk", () => {
+  const initial = createInitialState(1_000, "Tester");
+  expect(getRenewalProtection(initial).combined).toBe(0);
+  for (let enrollment = 1; enrollment <= 50; enrollment++) {
+    const state = { ...initial, network: { ...initial.network, reputationUpgrades: { enrollment } } };
+    expect(getEnrollmentChance(state, "legendary")).toBeCloseTo(Math.min(0.35, 0.15 * (1 + 0.15 * enrollment)));
+    expect(getRenewalProtection(state).combined).toBeCloseTo(enrollment * 0.005);
+  }
+  const boosted = {
+    upgrades: { ...initial.upgrades, "group-chat": 5 },
+    network: { ...initial.network, reputationUpgrades: { enrollment: 20 } },
+  };
+  expect(getRenewalProtection(boosted)).toEqual({ chat: 0.5, network: 0.1, combined: 0.55 });
+  const max = getRenewalProtection({ ...boosted, network: { ...boosted.network, reputationUpgrades: { enrollment: 50 } } });
+  expect(max.combined).toBe(0.625);
+  const reduction = getYearlyRiskReduction({ courseRiskReduction: 0.5 }, max.combined);
+  expect(getMemberAnnualDepartureChance(["form-1"], "common", reduction)).toBe(0.15);
+});
+
+it("applies the same Network protection to individual and grouped members at the end of June", () => {
+  const initial = createInitialState(1_000, "Tester", false);
+  const june: GameState = {
+    ...initial,
+    randomSeed: 5,
+    school: { ...initial.school, currentMonth: 18, activeMembers: 10, nextFeeAt: 2_000 },
+    contacts: [{ ...initial.contacts[0], status: "enrolled", rarity: "common", enrolledMonth: 9, forms: [] }],
+    memberGroups: [{ rarity: "common", source: "event", forms: [], count: 9 }],
+  };
+  // The first two rolls (0.690 and 0.773) lie between the two risks, 67.5% and 90%.
+  const before = collectFees(june, 2_000, 1);
+  const after = collectFees({ ...june, network: { ...june.network, reputationUpgrades: { enrollment: 50 } } }, 2_000, 1);
+  expect(before.contacts[0].status).toBe("departed");
+  expect(after.contacts[0].status).toBe("enrolled");
+  expect(getGroupedMemberCount(after)).toBeGreaterThan(getGroupedMemberCount(before));
+});
+
+it("raises each base value by its branch rate, probabilities up to their maximum", () => {
   const initial = createInitialState(1_000, "Tester");
   const boosted = (levels: GameState["network"]["reputationUpgrades"]): GameState => ({
     ...initial,
@@ -201,8 +241,8 @@ it("raises the base values by 20% a point (Formazione and Genetica 10%), probabi
   expect(getWritingPower(levelled)).toBe(getWritingPower(initial) + 5);
   // Eventi: more contacts at every event.
   expect(getEventContactMultiplier(levelled)).toBeCloseTo(getEventContactMultiplier(initial) * 2);
-  // Iscrizioni: 62.5% enrollment base × 1.4 = 87.5%; the booking chance has no branch any more.
-  expect(getEnrollmentChance(levelled, "common")).toBeCloseTo(0.875);
+  // Two levels increase the enrollment base by 30%, without affecting trial bookings.
+  expect(getEnrollmentChance(levelled, "common")).toBeCloseTo(0.8125);
   expect(getEmailBookingChance(levelled, "common")).toBeCloseTo(getEmailBookingChance(initial, "common"));
   expect(getEnrollmentChance(boosted({ enrollment: 50 }), "common")).toBeCloseTo(1);
 

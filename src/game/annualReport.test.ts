@@ -206,6 +206,15 @@ describe("annual report", () => {
     expect(loyalty).toBe(`${state.statistics.membersDeparted} andati via, ${state.school.activeMembers} rimasti`);
   });
 
+  it("reports the permanent renewal bonus separately from the actual number of departures", () => {
+    const state = createInitialState(0);
+    const report = buildAnnualReport({
+      ...state,
+      network: { ...state.network, reputationUpgrades: { enrollment: 20 } },
+    }, 0);
+    expect(report.grades.find(row => row.subject === "loyalty")?.text).toContain("Network −10% sul rischio di mancato rinnovo");
+  });
+
   it("from 500 Iscritti a course of the year lowers the departures instead of cancelling them", () => {
     const run = (members: number) => {
       let state = addAdminMembers(createInitialState(0), members);

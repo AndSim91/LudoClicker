@@ -163,10 +163,10 @@ export const GAME_CONFIG = {
   // Prestige (decisione del 07/10): one Accademico title (Arena or Style)
   // opens the foundation of a new school. A national title opens it too.
   prestigeAcademyTitles: 1,
-  // Reputazione di rete (src/game/reputation.ts): +20% of the base value per point.
+  // Reputazione di rete. Le Iscrizioni riducono anche il rischio residuo di mancato rinnovo.
   reputationStep: 0.2,
-  // 15/10 (Andrea): Formazione and Genetica +10% per point, the others stay at reputationStep.
-  reputationStepByUpgrade: { training: 0.1, genetics: 0.1, socialGadgets: 0.25 } as Partial<Record<string, number>>,
+  reputationStepByUpgrade: { enrollment: 0.15, training: 0.1, genetics: 0.1, socialGadgets: 0.25 } as Partial<Record<string, number>>,
+  reputationRenewalStep: 0.005,
   // The Accademico title that unlocks the prestige (13/10: 2 points like the tournaments, was 1).
   reputationAcademyTitlePoints: 2,
   // A national title (Arena or Style) of the school left behind (15/10: 3, was 2).

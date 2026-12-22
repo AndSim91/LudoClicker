@@ -1,13 +1,14 @@
 import { SPECIAL_COLLABORATORS } from "../content/specialCollaborators";
 import { getSecretLegendaryProfile } from "../content/secretLegendaries";
 import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
-import { formatCurrency } from "../shared/formatters";
+import { formatCurrency, formatPercent } from "../shared/formatters";
 import { getCalendarMonth, getGameMonthName, getSchoolYear } from "./calendar";
 import { getCareer } from "./career";
 import { isDebtBlocked } from "./debt";
 import { getEffectiveDamagedSwords } from "./equipment";
 import { getSourceSummaries } from "./historyArchive";
 import { getEverEnrolledLegendaryIds } from "./moments";
+import { getRenewalProtection } from "./reputation";
 import type {
   AnnualGrade,
   AnnualGradeRow,
@@ -408,11 +409,13 @@ export function describeAnnualSubjects(
     return now !== undefined && then !== undefined && then > 0 ? ` (${text(now, then)})` : "";
   };
   const schoolOnly = data.tournaments.some((entry) => entry.result.level === "school");
+  const networkProtection = getRenewalProtection(state).network;
   return {
     enrollment: `${nf(data.now.activeMembers)} ${data.now.activeMembers === 1 ? "Iscritto" : "Iscritti"}, ${nf(data.enrolled)} ${data.enrolled === 1 ? "arrivato" : "arrivati"} nell'anno` +
       versus("enrollment", (now, then) => `${percentChange(now, then)} sull'anno scorso`),
     loyalty: `${nf(data.departed)} ${data.departed === 1 ? "andato" : "andati"} via, ${nf(data.now.activeMembers)} ${data.now.activeMembers === 1 ? "rimasto" : "rimasti"}` +
-      versus("loyalty", (_now, then) => `l'anno scorso è rimasto il ${Math.round(then * 100)}%`),
+      versus("loyalty", (_now, then) => `l'anno scorso è rimasto il ${Math.round(then * 100)}%`) +
+      (networkProtection ? ` · Network −${formatPercent(networkProtection)} sul rischio di mancato rinnovo` : ""),
     teaching: state.unlocks.forms ? `${nf(data.forms)} ${data.forms === 1 ? "Forma insegnata" : "Forme insegnate"} nell'anno` : "Le Forme non sono ancora aperte",
     tournaments: best
       ? `${TOURNAMENT_DEFINITIONS[best.result.level].label}: ${best.place}° posto${data.tournaments.length > 1 ? `, ${data.tournaments.length} tornei disputati` : ""}`

@@ -12,7 +12,8 @@ import { getSchoolYear, isSchoolYearDepartureMonth } from "./calendar";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency, scaleCurrencyGain } from "./economy";
 import { getMemberAnnualDepartureChance } from "./formulas";
-import { getDepartureRiskReduction, isAgonistCourseUnlocked } from "../content/upgrades";
+import { isAgonistCourseUnlocked } from "../content/upgrades";
+import { getRenewalProtection } from "./reputation";
 import { departGroupedMembers } from "./memberGroups";
 import { makeGameId } from "./ids";
 import {
@@ -221,7 +222,7 @@ function processMemberDepartures(
     activeMembers: state.school.activeMembers,
     agonistCourseGrantsStats: isAgonistCourseUnlocked(state.upgrades),
   };
-  const riskReduction = getDepartureRiskReduction(state.upgrades);
+  const riskReduction = getRenewalProtection(state).combined;
   const reductionById = new Map<string, number>();
   const eligibleMembers = state.contacts.filter((contact) => {
     if (contact.status !== "enrolled") return false;

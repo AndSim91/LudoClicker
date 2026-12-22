@@ -11,12 +11,13 @@ import { UPGRADE_COMPLETION_TARGET, UPGRADE_PRICING } from "./upgrades";
 import { SPECIAL_COLLABORATORS } from "./specialCollaborators";
 import { TOURNAMENT_DEFINITIONS } from "./tournaments";
 import { GAME_CONFIG } from "../game/config";
+import { getReputationStep } from "../game/reputation";
 import { FOLLOWER_TRANSFER_RULE, SOCIAL_EVENT_RATE } from "./social";
 import {
   FINALE_REQUIRED_SCHOOLS,
   FINALE_REQUIRED_SECRET_LEGENDARIES,
 } from "../game/finale";
-import { formatCurrency } from "../shared/formatters";
+import { formatCurrency, formatPercent } from "../shared/formatters";
 import type { SpecialCollaboratorId } from "../game/types";
 
 export interface LudodexLegendary {
@@ -549,13 +550,14 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     numbers: [
       { label: "Titoli all'Accademico", value: `${GAME_CONFIG.prestigeAcademyTitles}`, detail: "in Arena o in Stile, con la scuola corrente" },
       { label: "Reputazione", value: `+${GAME_CONFIG.reputationAcademyTitlePoints} per l'Accademico`, detail: `Un punto a ${GAME_CONFIG.reputationFameFirstPoint} di Fama, poi la soglia raddoppia a ogni punto. Ogni torneo vinto aggiunge il proprio bonus una sola volta.` },
-      { label: "Potenziamenti", value: `+${Math.round(GAME_CONFIG.reputationStep * 100)}% a punto`, detail: `Formazione e Genetica +10%, Business Strategy +25%, Scrittura +1 carattere; fino a ${GAME_CONFIG.reputationUpgradeMaxLevel} punti ciascuno, mai azzerati` },
+      { label: "Potenziamenti", value: `Fino a ${GAME_CONFIG.reputationUpgradeMaxLevel} punti per ramo`, detail: `Ogni punto è permanente. Eventi +${formatPercent(getReputationStep("events"))}, Formazione e Genetica +10%, Business Strategy +25%, Scrittura +1 carattere.` },
+      { label: "Iscrizioni e Rinnovi", value: `+${formatPercent(getReputationStep("enrollment"))} alla probabilità base di iscrizione per punto`, detail: `Ogni punto riduce anche dello ${formatPercent(GAME_CONFIG.reputationRenewalStep)} il rischio di mancato rinnovo che resta dopo Chat di Gruppo e corsi. Il beneficio continua anche quando si raggiunge la probabilità massima di iscrizione per rarità.` },
       { label: "Rendita", value: `${Math.round(GAME_CONFIG.networkRentPointShare * 100)}% a punto`, detail: "del valore di rendita della scuola lasciata (iscritti × 40 € × 10%)" },
     ],
     rules: [
       "Serve una vittoria al Torneo Accademico, in Arena o in Stile, con la scuola corrente.",
       FOLLOWER_TRANSFER_RULE,
-      "Sei rami: Scrittura (+1 carattere a ogni input, anche per Redazione e Social), Eventi (**Contatti** a ogni evento), Iscrizioni (probabilità dopo la prova), Business Strategy (tutte le entrate tranne le quote degli iscritti: Social, Gadget, Reptile, Rendita e sponsor del Network, interessi, premi), Formazione (corsi di atleti, Istruttori, Tecnici e agonisti), Genetica (valori di base dei nuovi atleti e Preparazione atletica).",
+      "I sei rami sono Scrittura (+1 carattere a ogni input, anche per Redazione e Social), Eventi (**Contatti** a ogni evento), Iscrizioni e Rinnovi (prove e rinnovi di giugno), Business Strategy (tutte le entrate tranne le quote degli iscritti, inclusi Social, Gadget, Reptile, Rendita e sponsor del Network, interessi e premi), Formazione (corsi di atleti, Istruttori, Tecnici e agonisti) e Genetica (valori di base dei nuovi atleti e Preparazione atletica).",
       `La mappa del [[Network]] conserva di ogni scuola solo nome, città e **Fama**; tiene la Sede madre e le ultime ${GAME_CONFIG.networkMapSchoolsLimit - 1}, le più vecchie restano contate.`,
       "La spesa è definitiva. I punti negli Upgrade restano per sempre; quelli nella rendita si consumano: bloccano una rendita fissa dalla scuola che lasci e la scuola successiva riparte da 0%.",
       "La rendita non ha tetto: è dove spendere la **Reputazione** quando gli Upgrade sono al massimo.",

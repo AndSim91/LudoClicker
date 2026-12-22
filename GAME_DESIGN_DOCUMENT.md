@@ -647,24 +647,24 @@ compare solo quando sono sbloccate.
 
 **Spesa.** I punti si spendono alla fondazione, nella finestra «Fonda una nuova
 scuola» della pagina Network (§ 17.3); la spesa è definitiva e i punti non spesi
-restano per la fondazione successiva. Ogni punto vale **+20% del valore base**
-(`reputationStep = 0,2`, decisione del 04/10), tranne Scrittura che dal 14/10
-vale **+1 carattere a ogni input**, Formazione e Genetica che dal 15/10 valgono
-**+10%** e Business Strategy che dal 15/10 vale **+25%** (`reputationStepByUpgrade`);
-i potenziamenti della scuola si applicano sopra.
+restano per la fondazione successiva. Ogni ramo ha un effetto per punto.
+Eventi vale **+20%**, Formazione e Genetica **+10%**, Business Strategy **+25%**.
+Scrittura aggiunge **1 carattere a ogni input**. Iscrizioni e Rinnovi aumenta
+del **15%** la probabilità base di iscrizione e riduce dello **0,5%** il rischio
+residuo di mancato rinnovo a giugno. I livelli dello stesso ramo si sommano.
 
 | Potenziamento  | Valore base aumentato                                                                  |
 | -------------- | -------------------------------------------------------------------------------------- |
 | Scrittura      | +1 carattere a ogni input per punto, per il giocatore e per Redazione e Social (`getWritingPower`; dal 14/10, prima «Email/Social» +20%, salvataggio v116) |
 | Eventi         | contatti trovati a ogni evento (`getEventContactMultiplier`)                            |
-| Iscrizioni     | probabilità base di iscrizione dopo la prova, fino al massimo della rarità              |
+| Iscrizioni e Rinnovi | +15% alla probabilità base dopo la prova fino al massimo della rarità. Ogni punto riduce anche dello 0,5% il rischio residuo di mancato rinnovo, fino al 25% al livello 50. I punti già spesi restano in `enrollment`. |
 | Business Strategy | dal 15/10 (prima «Social e Gadget», id `socialGadgets`): tutte le entrate tranne le quote degli iscritti, +25% a punto (`getBusinessMultiplier`) — follower, gadget (anche al Reptile), Rendita e Sponsor del Network, interessi del Conto deposito, premi dei tornei e dei Leggendari Segreti, Missioni delle Onde, contributi di Eventi e Imprevisti. Il bonus di iscrizione dopo la prova resta fuori |
 | Formazione     | velocità di tutti i corsi: atleti, agonisti, Istruttori e Tecnici; dal 14/10 anche su quanto Forme e titoli di insegnamento aggiungono ad Arena e Stile (`getFormBonusMultiplier`); dal 15/10 +10% a punto per entrambi (Forma 1 con un punto: +11% invece di +10%) |
 | Genetica       | valori di base di Arena e Stile dei nuovi atleti (non dei Leggendari) e miglioramenti della Preparazione atletica |
 | Rendita        | si consuma: vedi sotto                                                                  |
 
-I sei potenziamenti permanenti arrivano a 50 punti ciascuno (+1000%,
-`reputationUpgradeMaxLevel`) e non si azzerano mai
+I sei potenziamenti permanenti arrivano a 50 punti ciascuno
+(`reputationUpgradeMaxLevel`) e non si azzerano mai
 (`network.reputationUpgrades`). Genetica vale per gli atleti che arrivano dopo
 la spesa: i cinque contatti iniziali di una scuola nascono senza.
 
@@ -936,11 +936,12 @@ miglioramentoIscrizione = clamp(
   + produttivitàIstruttori × 0,10 × (1 + efficaciaIstruttori),
   0, 1
 )
+baseConReputazione = min(iscrizioneMassima, iscrizioneBase × (1 + 0,15 × livelloIscrizioni))
 probabilitàIscrizioneDopoProva = clamp(
-  iscrizioneBase
-  + (iscrizioneMassima − iscrizioneBase) × miglioramentoIscrizione
+  baseConReputazione
+  + (iscrizioneMassima − baseConReputazione) × miglioramentoIscrizione
   + 3% × tentativiPrecedenti (solo Leggendari),
-  iscrizioneBase,
+  baseConReputazione,
   iscrizioneMassima
 )
 
@@ -961,7 +962,8 @@ Il Pity aumenta di 1 a ogni prova di un Leggendario non conclusa con
 un'iscrizione (anche se annullata per mancanza di spade) e si azzera quando si
 iscrive un Leggendario.
 
-> **Da implementare:** i fattori moltiplicativi della formula originaria (moltiplicatore di scrittura e di reputazione, bonus prestigio, qualità della lezione, stato dell'attrezzatura) non entrano nelle probabilità di prenotazione e iscrizione.
+La Reputazione modifica la probabilità base di iscrizione dopo la prova.
+La probabilità di prenotazione dipende ancora dalla rarità e dalla Creatività.
 
 I valori di prenotazione e iscrizione dipendono dalla rarità (tabella qui sopra,
 definita in `rarities.ts`). La prima email e la quinta dopo quattro email perse
@@ -2162,7 +2164,10 @@ curva ordinaria fino alla Forma 6; a Forma 7 si applicano valori specifici per
 rarità. I Leggendari hanno sempre probabilità 0%. Normalmente un Ultra Raro è
 già collaboratore dal Corso Y ed è quindi escluso da questo controllo.
 **Chat di Gruppo** (Accoglienza, § 10.4) toglie il 10% del rischio per livello,
-fino a metà.
+fino a metà. **Iscrizioni e Rinnovi** moltiplica il rischio rimasto dopo Chat
+e corsi per `1 − 0,005 × livelloIscrizioni`. Con Chat al livello 5 e Network al
+livello 50 rimane il 37,5% del rischio iniziale prima di eventuali corsi.
+Le immunità restano valide. La pagella indica il bonus del Network nella voce Fidelizzazione.
 
 | Forma più alta        | Comuni | Rari | Ultra Rari | Leggendari |
 | --------------------- | -----: | ---: | ---------: | ---------: |
@@ -3223,12 +3228,12 @@ frasi da gestionale dei settori. I pulsanti dei settori dicono «Gestisci».
 
 La colonna **Umore** (14/10/2026, concept C3 «Frase pulita» della Voce delle Onde)
 mostra per ogni iscritto un pallino colorato e uno stato d'animo calcolato sul
-rischio di abbandono di fine anno, già scontato da corso e Chat di Gruppo:
+rischio di abbandono di fine anno, già scontato da corso, Chat di Gruppo e Network:
 **Entusiasta** (al sicuro quest'anno), **Affezionato** (sotto il 10%), **Felice**
 (10–30%), **Indifferente** (30–50%), **Infelice** (50–70%), **Ostile** (dal 70%).
 Al passaggio del mouse (o al focus) un fumetto dice il perché: il motivo della
 protezione, oppure Forma, rarità e protezioni attive (corso dell'anno, Arena
-Tecnica, Corso Agonisti, Chat di Gruppo). Nessuna percentuale a schermo. Sopra
+Tecnica, Corso Agonisti, Chat di Gruppo, Reputazione del Network). Nessuna percentuale a schermo. Sopra
 «Entusiasta» c'è **Collaboratore delle Onde**, per i Collaboratori (e quindi i
 Leggendari), con il pallino cerchiato e l'incarico nel fumetto.
 
@@ -3944,7 +3949,7 @@ v102; i salvataggi che li hanno già superati li segnano come fatti):
     conclude la scena alla nascita del Consiglio.
 15. **L'Ordine ti ha notato** (`network-introduction`): al primo titolo
     nazionale, solo nella prima scuola. Fa aprire il Network; mappa, fondare è
-    ricominciare (Reputazione da tornei e Fama), sei potenziamenti a +20% o la
+    ricominciare (Reputazione da tornei e Fama), sei potenziamenti permanenti o la
     rendita, cosa resta per sempre, «Nessuna fretta» sul pulsante di fondazione.
 16. **La scuola organizza un torneo** (`reptile-introduction`): allo sblocco del
     Reptile; se lo stesso Nazionale apre anche il Network parte subito dopo quella.

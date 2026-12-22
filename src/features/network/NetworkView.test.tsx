@@ -170,6 +170,16 @@ it("founds a new school from one page: name and city, old points white and fixed
   expect(onFoundationOpenChange).toHaveBeenLastCalledWith(false);
 });
 
+it("previews both enrollment and renewal effects on points already invested", () => {
+  const base = ready();
+  const state = { ...base, network: { ...base.network, reputationUpgrades: { enrollment: 20 } } };
+  render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
+  fireEvent.click(screen.getByRole("button", { name: "Aggiungi un punto a Iscrizioni e Rinnovi" }));
+  expect(screen.getByText(/^\+300% base dopo la prova · −10% rischio/, { selector: ".foundation-was" })).toBeVisible();
+  expect(screen.getByText(/^\+315% base dopo la prova · −10,5% rischio/, { selector: ".foundation-now" })).toBeVisible();
+});
+
 it("draws the schools left on the map and collapses the older ones", () => {
   const initial = ready();
   const schools = [{ name: "Ordine delle Onde", city: "Genova", fame: 900 }, { name: "Lame del Faro", city: "Trieste" }];

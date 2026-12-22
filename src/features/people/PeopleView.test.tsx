@@ -3090,6 +3090,26 @@ describe("PeopleView", () => {
     expect(screen.queryByText(/Seguito quest'anno/)).not.toBeInTheDocument();
   });
 
+  it("updates the renewal outlook when Network protection changes for the same member", () => {
+    const initial = createInitialState(1_000);
+    const state: GameState = {
+      ...initial,
+      school: { ...initial.school, activeMembers: 500, currentMonth: 21 },
+      contacts: [{ ...initial.contacts[0], status: "enrolled", enrolledMonth: 9, rarity: "common", forms: [] }],
+    };
+    const view = (enrollment: number) => (
+      <PeopleView state={{ ...state, network: { ...state.network, reputationUpgrades: { enrollment } } }}
+        onAssign={() => undefined} onStartTraining={() => undefined} />
+    );
+    const { rerender } = render(view(0));
+    expect(getMoods()).toEqual(["Ostile"]);
+    rerender(view(50));
+    expect(getMoods()).toEqual(["Infelice"]);
+    const tip = document.querySelector(".member-permanence-tip");
+    expect(tip).toHaveTextContent("La Reputazione del Network riduce il rischio");
+    expect(tip).not.toHaveTextContent("Chat di Gruppo");
+  });
+
   it("explains partial course protection, the group chat and the Mediator without changing the mood", () => {
     const initial = createInitialState(1_000);
     const state: GameState = {

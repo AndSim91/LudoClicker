@@ -118,7 +118,12 @@ export function FoundationDialog({
             const extra = added[id] ?? 0;
             return (
               <div key={id} className="foundation-row">
-                <span>{REPUTATION_UPGRADES[id].label}<small>{REPUTATION_UPGRADES[id].description} · <Change from={formatReputationEffect(id, level)} to={formatReputationEffect(id, level + extra)} changed={extra > 0} /></small></span>
+                <span>{REPUTATION_UPGRADES[id].label}
+                  <small>
+                    {id !== "enrollment" && `${REPUTATION_UPGRADES[id].description} · `}
+                    <Change from={formatReputationEffect(id, level)} to={formatReputationEffect(id, level + extra)} changed={extra > 0} />
+                  </small>
+                </span>
                 <Stepper label={REPUTATION_UPGRADES[id].label} base={level} added={extra} onDown={() => change(id, -1)} onUp={() => change(id, 1)} canUp={canAdd(id)} />
               </div>
             );

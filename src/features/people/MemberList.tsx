@@ -3,7 +3,7 @@ import { getMemberFavorites } from "../../game/memberPreferences";
 import { AppearanceEditor } from "./AppearanceEditor";
 import { FavoriteControls, FavoriteLimitNotice, FavoriteStar } from "./MemberFavorites";
 import { MemberPortrait } from "./MemberPortrait";
-import { getFormBonusMultiplier } from "../../game/reputation";
+import { getFormBonusMultiplier, getRenewalProtection } from "../../game/reputation";
 import { usePhone } from "../../shared/usePhone";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
@@ -21,7 +21,6 @@ import {
   getInstructorBranchCapacityBonus,
   isAgonistCourseUnlocked,
   isCourseXUnlocked,
-  getDepartureRiskReduction,
   getOfficialStatsVisibilityTier,
 } from "../../content/upgrades";
 import { useGameStateSlices } from "../../game/GameStateContext";
@@ -172,7 +171,7 @@ function getDisplayedMemberStatus(
   }
   const immunity = getAthleteImmunityStatus(context.immunityContext, contact);
   return getMemberPermanence(
-    contact.forms, contact.rarity, immunity, context.departureRiskReduction,
+    contact.forms, contact.rarity, immunity, context.renewalProtection,
     (context.immunityContext.activeMembers ?? 0) < COURSE_IMMUNITY_MEMBER_LIMIT,
   );
 }
@@ -329,6 +328,9 @@ export function MemberList({
   const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const formBonusMultiplier = getFormBonusMultiplier({ network: state.network });
+  // Gli altri progressi del Network non cambiano l'umore degli iscritti.
+  const { chat, network, combined } = getRenewalProtection(state);
+  const renewalProtection = useMemo(() => ({ chat, network, combined }), [chat, network, combined]);
   // Only the 500-Iscritti threshold matters here, so the list does not rebuild at every enrollment.
   const courseOnly = state.school.activeMembers >= COURSE_IMMUNITY_MEMBER_LIMIT;
   const agonistCourseGrantsStats = isAgonistCourseUnlocked(state.upgrades);
@@ -349,7 +351,7 @@ export function MemberList({
       ),
       unrestrictedFormBranches: areAllFormBranchesUnlocked(state.upgrades),
       immunityContext,
-      departureRiskReduction: getDepartureRiskReduction(state.upgrades),
+      renewalProtection,
       courseXUnlocked,
       statsTier: getOfficialStatsVisibilityTier(state.upgrades),
       formBonusMultiplier,
@@ -358,6 +360,7 @@ export function MemberList({
     [
       collaboratorsByContactId,
       formBonusMultiplier,
+      renewalProtection,
       currentMonth,
       annualTrainingLimit,
       state.upgrades,
@@ -370,7 +373,7 @@ export function MemberList({
   const presentationCache = useMemo<MemberPresentationCache>(
     () => new WeakMap(),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are the cache key
-    [currentMonth, annualTrainingLimit, state.upgrades, courseXUnlocked, immunityContext, state.unlocks.social, formBonusMultiplier],
+    [currentMonth, annualTrainingLimit, state.upgrades, courseXUnlocked, immunityContext, state.unlocks.social, formBonusMultiplier, renewalProtection],
   );
   const getMemberPresentation = useMemo(
     () => createMemberPresentationReader(sortContext, state.unlocks.social, presentationCache),

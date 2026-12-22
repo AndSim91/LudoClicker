@@ -2,7 +2,9 @@ import { getFormDefinition, getVisibleForms, type FormDefinition } from "../../c
 import { COURSE_IMMUNITY_MEMBER_LIMIT, getYearlyRiskReduction, type AthleteImmunityReason, type AthleteImmunityStatus } from "../../game/athleteImmunity";
 import { GAME_CONFIG } from "../../game/config";
 import { getMemberAnnualDepartureChance } from "../../game/formulas";
+import type { RenewalProtection } from "../../game/reputation";
 import type { Collaborator, Contact, FormId, PersonRarity } from "../../game/types";
+import { formatList } from "../../shared/formatters";
 import type { TrainingOption } from "./TrainingOptionPicker";
 
 export function formatFormPath(forms: FormId[], courseXUnlocked = true): string {
@@ -74,22 +76,27 @@ function getCourseDetail(courseRiskReduction: number): string | null {
   return null;
 }
 
-function getRenewalHelp(courseRiskReduction: number, hasChat: boolean, courseGuaranteesRenewal: boolean): string {
-  if (courseGuaranteesRenewal) {
-    return `Avvia un corso per questo allievo entro giugno. Sotto i ${COURSE_IMMUNITY_MEMBER_LIMIT} iscritti, il corso garantisce il rinnovo.`;
-  }
+function getRenewalHelp(courseRiskReduction: number, protection: RenewalProtection | undefined, courseGuaranteesRenewal: boolean): string {
   const course = getCourseDetail(courseRiskReduction);
-  if (course && hasChat) return `${course} e la Chat di Gruppo riducono il rischio di abbandono.`;
-  if (course) return `${course} riduce il rischio di abbandono.`;
-  if (hasChat) return "La Chat di Gruppo riduce il rischio di abbandono. Un corso lo ridurrebbe ancora.";
-  return "Iniziare un corso riduce il rischio di abbandono.";
+  const sources: string[] = [];
+  if (course) sources.push(course);
+  if (protection?.chat) sources.push(sources.length ? "la Chat di Gruppo" : "La Chat di Gruppo");
+  if (protection?.network) sources.push(sources.length ? "la Reputazione del Network" : "La Reputazione del Network");
+  const help = sources.length
+    ? `${formatList(sources)} ${sources.length === 1 ? "riduce" : "riducono"} il rischio di abbandono.`
+    : "";
+  if (courseGuaranteesRenewal) {
+    return `${help ? help + " " : ""}Avvia un corso per questo allievo entro giugno. Sotto i ${COURSE_IMMUNITY_MEMBER_LIMIT} iscritti, il corso garantisce il rinnovo.`;
+  }
+  if (course) return help;
+  return help ? `${help} Un corso lo ridurrebbe ancora.` : "Iniziare un corso riduce il rischio di abbandono.";
 }
 
 export function getMemberPermanence(
   forms: FormId[],
   rarity: PersonRarity,
   immunity: Pick<AthleteImmunityStatus, "annualRollout" | "reasons" | "courseRiskReduction">,
-  chatRiskReduction = 0,
+  protection?: RenewalProtection,
   courseGuaranteesRenewal = false,
 ): MemberPermanence {
   if (immunity.annualRollout) {
@@ -98,13 +105,13 @@ export function getMemberPermanence(
   const chance = getMemberAnnualDepartureChance(
     forms,
     rarity,
-    getYearlyRiskReduction(immunity, chatRiskReduction),
+    getYearlyRiskReduction(immunity, protection?.combined),
   );
   const level = getPermanenceLevel(chance);
   const label = PERMANENCE_LABELS[level];
   const detail = chance === 0
     ? "Con la Forma e la rarità attuali, il rinnovo di giugno è garantito."
-    : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, chatRiskReduction > 0, courseGuaranteesRenewal)}`;
+    : `${RENEWAL_OUTLOOK[label]} ${getRenewalHelp(immunity.courseRiskReduction, protection, courseGuaranteesRenewal)}`;
   return { departureRisk: chance, level, label, detail };
 }
 

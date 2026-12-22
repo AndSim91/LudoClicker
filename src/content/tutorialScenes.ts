@@ -1,10 +1,11 @@
 import { GAME_CONFIG } from "../game/config";
+import { getReputationStep } from "../game/reputation";
 import { FOLLOWER_TRANSFER_RULE } from "./social";
 import { getEquipmentRepairStatus } from "../game/equipment";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "../game/progression";
 import { isOfficialSwordSupplierUnlocked, isSISTechnicianCourseUnlocked } from "./upgrades";
-import { formatCurrency } from "../shared/formatters";
+import { formatCurrency, formatPercent } from "../shared/formatters";
 import { ACADEMY_GOAL_TUTORIAL_SCENE_ID, FIRST_EVENT_TUTORIAL_SCENE_ID, hasCompletedTutorialSparring, isTutorialSceneFinished } from "../game/tutorialProgress";
 import { getRunningAcquisitionEvents } from "../game/runtimeIndexes";
 import { selectContactsAwaitingEmail } from "../game/selectors";
@@ -1186,8 +1187,9 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Dove spendere la Reputazione",
         body: [
-          `La Reputazione può essere spesa durante la fondazione di una nuova sede in sei rami di potenziamento permanenti: ogni punto vale +${Math.round(GAME_CONFIG.reputationStep * 100)}%.`,
-          "Oppure in una rendita fissa: la scuola che lasci continuerà a mandarti soldi ogni mese.",
+          "Quando fondi una sede puoi distribuire la Reputazione fra sei rami di potenziamenti permanenti.",
+          `Ogni punto in Iscrizioni e Rinnovi aumenta del ${formatPercent(getReputationStep("enrollment"))} la probabilità base di iscrizione dopo la prova e riduce dello ${formatPercent(GAME_CONFIG.reputationRenewalStep)} il rischio residuo di mancato rinnovo a giugno.`,
+          "Puoi anche scegliere una rendita fissa. La scuola che lasci continuerà a mandarti soldi ogni mese.",
         ],
         focusRegions: ["main", "network-upgrades"],
         cardPlacement: "right",

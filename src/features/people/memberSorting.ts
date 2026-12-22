@@ -1,5 +1,6 @@
 import { getAvailableForms, getTrainingCourseTitle } from "../../content/forms";
 import type { AthleteImmunityContext } from "../../game/athleteImmunity";
+import type { RenewalProtection } from "../../game/reputation";
 import type { Collaborator, Contact } from "../../game/types";
 import type { MemberPresentation } from "./peoplePresentation";
 
@@ -26,8 +27,7 @@ export interface MemberSortContext {
   instructorBranchCapacity: number;
   unrestrictedFormBranches: boolean;
   immunityContext: AthleteImmunityContext;
-  /** Chat di Gruppo. */
-  departureRiskReduction?: number;
+  renewalProtection?: RenewalProtection;
   courseXUnlocked: boolean;
   /** Occhio del Maestro level: when Arena and Style are visible. */
   statsTier: number;
