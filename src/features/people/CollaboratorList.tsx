@@ -110,6 +110,13 @@ export function CollaboratorList({
   const gridMode = state.collaborators.length >= GRID_FROM;
   const outlook = useOutlookTheme();
   const cardMode = gridMode && !outlook;
+  const lineupMode = !gridMode && !outlook;
+  const tableClass = [
+    "collaborator-table",
+    gridMode && "is-grid",
+    cardMode && "is-arena",
+    lineupMode && "is-lineup",
+  ].filter(Boolean).join(" ");
   const roles = (Object.keys(COLLABORATOR_ASSIGNMENT_LABELS) as Exclude<CollaboratorAssignment, null>[])
     .filter((role) => isCollaboratorAssignmentAvailable(role, state.unlocks));
   const sortedCollaborators = useMemo(
@@ -147,13 +154,13 @@ export function CollaboratorList({
           </span>
         </div>
       ) : (
-        <div className={`collaborator-table${gridMode ? " is-grid" : ""}${cardMode ? " is-arena" : ""}`}>
+        <div className={tableClass}>
           {gridMode ? null : (
             <div className="collaborator-table-head">
               <span>Collaboratore</span>
               <span>Assegnazione attuale</span>
               <span>Attività</span>
-              <span>Arena / Stile</span>
+              {!lineupMode && <span>Arena / Stile</span>}
               <span>Assegnazione</span>
               <span>Azioni</span>
             </div>
@@ -172,7 +179,7 @@ export function CollaboratorList({
             const masteryProgress = collaborator.assignment
               ? getCollaboratorMasteryProgress(mastery[collaborator.assignment])
               : undefined;
-            const hasVisibleStats = hasUnlockedOfficialStats(collaborator.forms, statsTier);
+            const hasVisibleStats = !lineupMode && hasUnlockedOfficialStats(collaborator.forms, statsTier);
             const officialStats = contact && hasVisibleStats
               ? getContactPreparation(contact, collaborator.forms, isCourseXUnlocked(state.upgrades), collaborator, getFormBonusMultiplier(state))
               : undefined;
@@ -195,7 +202,7 @@ export function CollaboratorList({
                 />
               </span>
             );
-            const stats = (
+            const stats = !lineupMode && (
               <div className={cardMode ? "collaborator-card-stats" : "collaborator-official-stats"} data-label="Arena / Stile">
                 {(["arena", "style"] as const).map((stat) => (
                   <span key={stat}>
@@ -211,7 +218,7 @@ export function CollaboratorList({
             );
             const avatar = (
               <CollaboratorAvatar collaborator={collaborator} contact={contact}
-                owned={state.appearancePurchases} fullLength={cardMode} />
+                owned={state.appearancePurchases} fullLength={!outlook} />
             );
 
             return (
@@ -222,14 +229,14 @@ export function CollaboratorList({
                 key={collaborator.id}
               >
                 <div className={cardMode ? "collaborator-card-profile" : "collaborator-identity"} data-label="Collaboratore">
-                  {cardMode ? <div className="collaborator-arena">{avatar}{stats}</div> : avatar}
+                  {outlook ? avatar : <div className="collaborator-arena">{avatar}{stats}</div>}
                   <div className={cardMode ? "collaborator-card-name" : "collaborator-copy"}>
                     <PersonName
                       displayName={collaborator.displayName}
                       rarity={collaborator.rarity}
                       secretLegendary={Boolean(contact?.secretLegendaryId)}
                     />
-                    {contact && !cardMode ? (
+                    {contact && outlook ? (
                       <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>
                         {contact.email}
                       </span>
@@ -294,7 +301,7 @@ export function CollaboratorList({
                   )}
                 </div>
 
-                {!cardMode && stats}
+                {outlook && stats}
 
                 <div className="collaborator-assignment" data-label="Assegnazione">
                   {cardMode ? null : <span>Assegnazione</span>}

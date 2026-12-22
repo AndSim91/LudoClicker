@@ -2010,7 +2010,9 @@ describe("PeopleView", () => {
     expect(screen.getByText("Andrea Simonazzi")).toHaveClass("rarity-legendary");
     expect(screen.queryByText("VIP")).not.toBeInTheDocument();
     const collaboratorRegion = screen.getByRole("region", { name: "Collaboratori delle Onde" });
-    expect(collaboratorRegion.querySelector('.person-avatar [data-hair="wave"]')).toBeInTheDocument();
+    expect(collaboratorRegion.querySelector(".collaborator-arena .athlete-figure")).toHaveAttribute("data-hair", "wave");
+    expect(collaboratorRegion.querySelector(".person-avatar")).toBeNull();
+    expect(collaboratorRegion).not.toHaveTextContent(initial.contacts[0].email);
     // Modalità Onde: the collaborator carries the whole Forms map, a notch under what they teach.
     const formOneNode = within(collaboratorRegion).getAllByTitle(/^Forma 1/)[0];
     const courseXNode = within(collaboratorRegion).getAllByTitle(/^Corso X/)[0];
@@ -2018,15 +2020,14 @@ describe("PeopleView", () => {
     expect(formOneNode).not.toHaveTextContent("♛");
     expect(courseXNode).not.toHaveClass("is-instructor");
     expect(within(collaboratorRegion).queryByText("Collaboratore VIP")).not.toBeInTheDocument();
-    const officialStats = collaboratorRegion.querySelector(".collaborator-official-stats");
-    expect(officialStats).toHaveTextContent("Arena");
-    expect(officialStats).toHaveTextContent("Stile");
-    expect(officialStats?.querySelectorAll(":scope > span")).toHaveLength(2);
+    expect(collaboratorRegion).not.toHaveTextContent("Arena / Stile");
+    expect(collaboratorRegion.querySelector('[data-label="Arena / Stile"]')).toBeNull();
     expect(screen.queryByText("Tutorial")).not.toBeInTheDocument();
     expect(screen.queryByText(/Livello Leggendario/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Potere VIP ×2/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Dettagli di Andrea Simonazzi" }));
     expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).not.toHaveTextContent("VIP");
+    expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).toHaveTextContent(initial.contacts[0].email);
     expect(document.querySelector('.collaborator-detail-identity [data-hair="wave"]')).toBeInTheDocument();
     expect(screen.getByText("1 attestato · 0 qualifiche da Tecnico")).toBeVisible();
     rerender(<PeopleView state={{
@@ -2268,6 +2269,7 @@ describe("PeopleView", () => {
       <PeopleView state={{ ...initial, collaborators: staff(4), unlocks }} {...props} />,
     );
     expect(container.querySelector(".collaborator-table.is-grid")).toBeNull();
+    expect(container.querySelectorAll(".collaborator-identity .athlete-figure")).toHaveLength(4);
 
     rerender(<PeopleView state={{ ...initial, collaborators: staff(5), unlocks }} {...props} />);
     const grid = container.querySelector(".collaborator-table.is-grid")!;
@@ -2276,6 +2278,7 @@ describe("PeopleView", () => {
     expect([...grid.querySelectorAll(".collaborator-row .rarity-name")].map((name) => name.textContent))
       .toEqual(["Collaboratore 0", "Collaboratore 2", "Collaboratore 4", "Collaboratore 1", "Collaboratore 3"]);
     expect(grid.querySelectorAll(".collaborator-arena .athlete-figure")).toHaveLength(5);
+    expect(grid.querySelectorAll(".collaborator-card-stats")).toHaveLength(5);
     expect(grid.querySelector(".rarity-address")).toBeNull();
     expect(grid).not.toHaveTextContent(initial.contacts[0].email);
     const [free, instructor] = within(grid as HTMLElement).getAllByRole("article");

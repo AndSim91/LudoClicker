@@ -1,6 +1,87 @@
-/* Le figurine compaiono solo nella griglia in modalità Onde. */
-.collaborator-list:has(> .is-arena) { container: collaborator-list / inline-size; }
+.collaborator-list:has(> .is-arena, > .is-lineup) { container: collaborator-list / inline-size; }
 
+/* Onde: fino a quattro collaboratori, lo spazio di Arena / Stile va al profilo. */
+.collaborator-table.is-lineup {
+  --collaborator-grid:
+    minmax(386px, 2.13fr)
+    minmax(130px, .75fr)
+    minmax(0, 1.4fr)
+    minmax(185px, .9fr)
+    82px;
+}
+
+.is-lineup .collaborator-table-head {
+  padding-inline: 16px;
+  column-gap: 16px;
+}
+
+.is-lineup .collaborator-identity {
+  align-items: center;
+  gap: 8px;
+}
+
+/* La scena occupa anche i margini interni della riga, lasciando libera la
+   striscia di stato a sinistra. Il profilo conserva i suoi 120 px. */
+.is-lineup .collaborator-arena {
+  flex: 0 1 230px;
+  height: 148px;
+  margin: -20px 0 -20px -24px;
+  border-radius: 0;
+  background-size: cover;
+  mask-image: linear-gradient(to right, black 80%, transparent);
+}
+
+.is-lineup .collaborator-copy {
+  flex: 1 0 210px;
+  align-items: center;
+  max-width: 250px;
+  gap: 8px;
+}
+
+.is-lineup .collaborator-copy > strong {
+  font: 600 19px/1.1 var(--font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Con La mia giornata aperta può restare poco spazio anche su desktop. */
+@media (width > 1180px) {
+  @container collaborator-list (width < 1350px) {
+    .is-lineup .collaborator-activity > .collaborator-activity-title {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+    }
+
+    .is-lineup .collaborator-activity-title > strong {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @container collaborator-list (width < 1020px) {
+    .collaborator-table.is-lineup {
+      --collaborator-grid: minmax(340px, 2.13fr) minmax(106px, .75fr) minmax(0, 1.4fr) minmax(144px, .9fr) 76px;
+    }
+
+    .is-lineup :is(.collaborator-table-head, .collaborator-row) { padding-inline: 8px; column-gap: 4px; }
+    .is-lineup :is(.collaborator-table-head, .collaborator-row) > * { padding-inline: 4px; }
+    .is-lineup .collaborator-arena { margin-left: -8px; }
+    .is-lineup .collaborator-copy { flex-basis: 166px; }
+    .is-lineup .collaborator-copy > strong { font-size: 16px; }
+    .is-lineup .form-path-map { --form-node: 14px; }
+    .is-lineup :is(.form-path-segment, .form-path-lane) { gap: 2px; }
+  }
+}
+
+@media (max-width: 1180px) {
+  .is-lineup .collaborator-row-actions { flex-direction: column; align-items: flex-start; }
+}
+
+/* Dal quinto collaboratore il profilo diventa una figurina. */
 .collaborator-table.is-grid.is-arena { --grid-columns: 4; }
 
 @container collaborator-list (width < 1040px) {
