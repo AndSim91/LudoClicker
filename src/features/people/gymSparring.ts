@@ -4,7 +4,7 @@
  * Math.random on purpose: nothing here touches the game state or its seeded RNG.
  */
 
-import { motionReduced } from "../../shared/motion";
+import { ambientMotionStopped } from "../../shared/motion";
 
 export type Random = () => number;
 
@@ -84,5 +84,5 @@ export function exchangeSteps(exchange: GymExchange): [number, number] {
 
 export function canSpar(): boolean {
   // The gym is drawn only in Modalità Onde: no bouts behind the Outlook camouflage.
-  return !document.hidden && document.documentElement.dataset.theme === "dark" && !motionReduced();
+  return !document.hidden && document.documentElement.dataset.theme === "dark" && !ambientMotionStopped();
 }

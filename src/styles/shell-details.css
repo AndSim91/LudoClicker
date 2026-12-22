@@ -14,6 +14,30 @@
   font-weight: 400;
 }
 
+.status-bar .fps-counter {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.status-bar .fps-counter + b {
+  margin-left: 0;
+}
+
+.status-bar:has(.fps-counter) {
+  gap: clamp(12px, 7vw - 56px, 70px);
+  white-space: nowrap;
+}
+
+.status-bar:has(.fps-counter) > :is(span, b) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .empty-composer {
   align-content: center;
   justify-items: center;

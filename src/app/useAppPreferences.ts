@@ -26,6 +26,15 @@ export function useAppPreferences() {
     () => localStorage.getItem(STORAGE_KEYS.reduceMotion) === "true",
   );
   const [darkMode, setDarkMode] = useState(readInitialDarkMode);
+  const [adaptiveGraphics, setAdaptiveGraphics] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.adaptiveGraphics) !== "false",
+  );
+  const [showFps, setShowFps] = useState(() => localStorage.getItem(STORAGE_KEYS.showFps) === "true");
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.adaptiveGraphics, String(adaptiveGraphics));
+    localStorage.setItem(STORAGE_KEYS.showFps, String(showFps));
+  }, [adaptiveGraphics, showFps]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.reduceMotion, String(reduceMotion));
@@ -40,6 +49,10 @@ export function useAppPreferences() {
   }, [darkMode]);
 
   return {
+    adaptiveGraphics,
+    setAdaptiveGraphics,
+    showFps,
+    setShowFps,
     reduceMotion,
     setReduceMotion,
     darkMode,

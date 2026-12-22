@@ -88,6 +88,7 @@ import { clearIncidentsAttempt, readIncidentsAttempt } from "../features/tournam
 import { getReptileSectorForRole } from "../game/reptileSectors";
 import { currentSuperbaEdition, getReptileArchive } from "../game/superbaHistory";
 import { getTickStepMs, useAppPreferences } from "./useAppPreferences";
+import { GraphicsMonitor } from "./GraphicsMonitor";
 import { isAdminMode } from "./adminMode";
 import { getMaxGameSpeed } from "../content/upgrades";
 import { getPlayerGameSpeed } from "../game/upgradeFlow";
@@ -196,7 +197,10 @@ export function App() {
 }
 
 function GameSession({ initialState, onReset }: { initialState?: GameState; onReset: () => void }) {
-  const { reduceMotion, setReduceMotion, darkMode, setDarkMode } = useAppPreferences();
+  const {
+    reduceMotion, setReduceMotion, darkMode, setDarkMode,
+    adaptiveGraphics, setAdaptiveGraphics, showFps, setShowFps,
+  } = useAppPreferences();
   const {
     state,
     dispatch,
@@ -1062,6 +1066,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onDarkModeChange={setDarkMode}
               reduceMotion={reduceMotion}
               onReduceMotionChange={setReduceMotion}
+              adaptiveGraphics={adaptiveGraphics}
+              onAdaptiveGraphicsChange={setAdaptiveGraphics}
+              showFps={showFps}
+              onShowFpsChange={setShowFps}
               onAnnualPlanningChange={setAnnualPlanning}
               onPracticeRunningChange={setPracticePaused}
             />
@@ -1083,6 +1091,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           <span>Tutti i messaggi sono aggiornati.</span>
           <span>Profilo: {state.profile.displayName}</span>
           <span>Connesso localmente</span>
+          <GraphicsMonitor adaptive={adaptiveGraphics} showFps={showFps} />
           <b>
             {state.school.name} · v{APP_VERSION}
           </b>

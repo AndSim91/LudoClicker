@@ -19,3 +19,4 @@ import "./styles/list-filter-bar.css";
 import "./styles/keywords.css";
 import "./styles/mobile/index.css";
 import "./styles/collaborator-cards.css";
+import "./styles/adaptive-graphics.css";

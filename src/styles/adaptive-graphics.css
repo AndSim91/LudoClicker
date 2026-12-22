@@ -1,0 +1,37 @@
+/* Effetti decorativi. Manteniamo il movimento dei duelli e gli indicatori di gioco. */
+:root[data-effects] :is(
+  .gym-bulb, .gym-emission, .gym-glint, .gym-motes, .gym-sweep, .gym-lantern-beam,
+  .gym-signal, .gym-projection, .gym-rack-lights, .gym-onlooker, .sport-glow,
+  .fd-beam, .fd-flash, .fd-stars circle, .fd-rune-ring,
+  .tide-water, .tide-orb, .tide-spark, .tide-reflection,
+  .genoa-beam, .genoa-flash, .genoa-stars, .genoa-lift, .genoa-ferry, .genoa-bob,
+  .genoa-wake, .genoa-ripple, .genoa-wave, .jukebox-trigger svg,
+  .instructor-preparation-loop.is-indeterminate > span
+),
+:root[data-effects] .event-cancel-button .event-action-fill > span::before,
+:root[data-effects] .appointment-pip-live::after,
+:root[data-effects] .progress-bar-linear.is-indeterminate > span::before {
+  animation: none !important;
+}
+
+:root[data-effects] :is(.gym-firework, .genoa-meteor, .genoa-spray) {
+  display: none;
+}
+
+:root[data-effects] :is(
+  .sport-glow, .sport-glow > path, .gym-clash path, .fd-judge, .celestial-emblem, .clash-award
+) {
+  filter: none !important;
+}
+
+/* La palestra può finire lo scambio già in corso. Le lezioni restano in posa. */
+:root[data-effects="minimal"] :is(
+  .gym-breath, .gym-fighter, .gym-led-scroll, .iscene *, .sector-scene-art *,
+  .title-balance strong.is-rising
+) {
+  animation: none !important;
+}
+
+:root[data-effects="minimal"] .iscene .iscene-step.is-b {
+  opacity: 0;
+}

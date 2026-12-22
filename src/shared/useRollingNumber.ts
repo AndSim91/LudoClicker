@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motionReduced } from "./motion";
+import { ambientMotionStopped } from "./motion";
 
 const ROLL_MS = 700;
 const POP_COOLDOWN_MS = 2_500;
@@ -26,7 +26,7 @@ export function useRollingNumber(value: number): { shown: number; pops: number }
       shownRef.current = next;
       setShown(next);
     };
-    if (motionReduced() || typeof requestAnimationFrame !== "function") {
+    if (ambientMotionStopped() || typeof requestAnimationFrame !== "function") {
       apply(value);
       return;
     }

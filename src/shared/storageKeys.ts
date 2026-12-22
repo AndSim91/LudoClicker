@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
   theme: `${PREFIX}theme`,
   composerFont: `${PREFIX}composer-font`,
   reduceMotion: `${PREFIX}reduce-motion`,
+  adaptiveGraphics: `${PREFIX}adaptive-graphics`,
+  showFps: `${PREFIX}show-fps`,
   tableSortPrefix: `${PREFIX}table-sort.v1`,
   listFiltersPrefix: `${PREFIX}list-filters.v1`,
   phoneMemberView: `${PREFIX}phone-member-view`,

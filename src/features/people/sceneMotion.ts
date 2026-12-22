@@ -1,4 +1,4 @@
-import { motionReduced } from "../../shared/motion";
+import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
 
 export function phase(a: number, b: number, t: number) {
   return Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -21,8 +21,9 @@ export function playScene(
 ) {
   let frame = 0,
     previous = 0;
+  let interval = minFrameMs;
   const tick = (now: number) => {
-    if (now - previous >= minFrameMs) {
+    if (now - previous >= interval) {
       if (previous) progress.time += Math.min(0.1, (now - previous) / 1000);
       draw(progress.time);
       previous = now;
@@ -32,21 +33,18 @@ export function playScene(
   const sync = () => {
     cancelAnimationFrame(frame);
     previous = 0;
-    if (!active || motionReduced()) draw(still);
+    if (!active || ambientMotionStopped()) draw(still);
     else {
+      interval = document.documentElement.dataset.effects === "light" ? Math.max(50, minFrameMs) : minFrameMs;
       draw(progress.time);
       frame = requestAnimationFrame(tick);
     }
   };
   sync();
   if (!active) return;
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  reduced?.addEventListener?.("change", sync);
-  const observer = new MutationObserver(sync);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  const unwatch = watchSceneMotion(sync);
   return () => {
     cancelAnimationFrame(frame);
-    observer.disconnect();
-    reduced?.removeEventListener?.("change", sync);
+    unwatch();
   };
 }

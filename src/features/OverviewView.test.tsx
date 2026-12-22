@@ -25,6 +25,10 @@ describe("OverviewView settings", () => {
     onDarkModeChange: vi.fn(),
     reduceMotion: false,
     onReduceMotionChange: vi.fn(),
+    adaptiveGraphics: true,
+    onAdaptiveGraphicsChange: vi.fn(),
+    showFps: false,
+    onShowFpsChange: vi.fn(),
   };
 
   it("opens a confirmation dialog before resetting", () => {

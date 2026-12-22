@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type PointerEvent } from "react";
-import { motionReduced } from "../../shared/motion";
+import { ambientMotionStopped } from "../../shared/motion";
 
 type Point = { x: number; y: number };
 type Draft = { id: string; progress: number; length: number; inputs: number };
@@ -66,7 +66,7 @@ export function usePhoneWriting(draft: Draft | null, onWrite: () => void) {
       const valid = !moved(event);
       cancel(event);
       if (!valid) return;
-      if (!motionReduced()) pending.current = { ...draft, x: event.clientX, y: event.clientY };
+      if (!ambientMotionStopped()) pending.current = { ...draft, x: event.clientX, y: event.clientY };
       onWrite();
     },
   };

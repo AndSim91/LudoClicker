@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useRef } from "react";
-import { motionReduced } from "../../../shared/motion";
+import { motionReduced, watchSceneMotion } from "../../../shared/motion";
 import { GymInView } from "../gymBoutRenderer";
 import { watchSvgSize } from "../watchSvgSize";
 import { createEffects, lightSource } from "./templeEffects";
@@ -9,7 +9,6 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   let frame = 0;
   let generation = 0;
   let effects: ReturnType<typeof createEffects> | undefined;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function stop() {
     generation++;
@@ -28,7 +27,7 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   }
   function resize() {
     stop();
-    if (motionReduced()) return;
+    if (motionReduced() || document.documentElement.dataset.effects) return;
     const rect = front.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const version = generation;
@@ -55,13 +54,10 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", resize);
   const unwatch = watchSvgSize(front, resize);
-  motion.addEventListener("change", resize);
-  const preference = new MutationObserver(resize);
-  preference.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  const unwatchMotion = watchSceneMotion(resize);
   return () => {
     unwatch();
-    preference.disconnect();
-    motion.removeEventListener("change", resize);
+    unwatchMotion();
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", resize);
     stop();

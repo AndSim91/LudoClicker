@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
+import { ambientMotionStopped } from "../../shared/motion";
 import {
   diffFeedback,
   takeFeedbackSnapshot,
@@ -57,7 +58,7 @@ export function GameFeedbackLayer({ state: stateOverride }: { state?: GameState 
     const next = takeFeedbackSnapshot(slices);
     const events = diffFeedback(snapshotRef.current, next);
     snapshotRef.current = next;
-    if (events.length === 0) return;
+    if (events.length === 0 || ambientMotionStopped()) return;
 
     const placed = events.flatMap((event, index) => {
       const anchor = document.querySelector(ANCHORS[event.kind]);

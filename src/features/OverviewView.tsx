@@ -36,6 +36,10 @@ interface OverviewViewProps {
   onDarkModeChange: (enabled: boolean) => void;
   reduceMotion: boolean;
   onReduceMotionChange: (enabled: boolean) => void;
+  adaptiveGraphics: boolean;
+  onAdaptiveGraphicsChange: (enabled: boolean) => void;
+  showFps: boolean;
+  onShowFpsChange: (enabled: boolean) => void;
   /** Pianificazione delle Onde a fine anno: shown once it is unlocked (no spoilers). */
   onAnnualPlanningChange?: (enabled: boolean) => void;
   onPracticeRunningChange?: (running: boolean) => void;
@@ -55,6 +59,10 @@ export function OverviewView({
   onDarkModeChange,
   reduceMotion,
   onReduceMotionChange,
+  adaptiveGraphics,
+  onAdaptiveGraphicsChange,
+  showFps,
+  onShowFpsChange,
   onAnnualPlanningChange,
   onPracticeRunningChange,
 }: OverviewViewProps) {
@@ -109,6 +117,14 @@ export function OverviewView({
               <h2 id="settings-appearance-title">Aspetto</h2>
               <label className="settings-toggle-row"><span><strong>Tema scuro · Modalità Onde</strong><small>La veste di gioco dell'Ordine delle Onde.<span className="keyboard-hint"> Premi F9 per passare subito alla vista chiara da ufficio e tornare indietro.</span></small></span><input type="checkbox" checked={darkMode} onChange={(event) => onDarkModeChange(event.target.checked)} /></label>
               <label className="settings-toggle-row"><span><strong>Riduci animazioni</strong><small>Disattiva transizioni, barre animate e cursore lampeggiante.</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => onReduceMotionChange(event.target.checked)} /></label>
+              <label className="settings-toggle-row">
+                <span><strong>Qualità grafica automatica</strong><small>Alleggerisce gli effetti sotto i 30 FPS e li ripristina quando il gioco torna fluido.</small></span>
+                <input type="checkbox" checked={adaptiveGraphics} onChange={(event) => onAdaptiveGraphicsChange(event.target.checked)} />
+              </label>
+              <label className="settings-toggle-row">
+                <span><strong>Mostra FPS</strong><small>Mostra i fotogrammi al secondo stimati e segnala quando gli effetti sono ridotti.</small></span>
+                <input type="checkbox" checked={showFps} onChange={(event) => onShowFpsChange(event.target.checked)} />
+              </label>
               <OutlookMusicSetting />
             </section>
 

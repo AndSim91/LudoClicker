@@ -1,7 +1,7 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
-import { motionReduced } from "../../shared/motion";
+import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
 import { AthleteHead } from "./AthleteFigure";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
@@ -227,7 +227,8 @@ export const InstructorScene = memo(function InstructorScene({
 }) {
   const [ref, size, onScreen] = useSceneBox();
   const width = (size.width / size.height) * SCENE_HEIGHT;
-  const active = onScreen && !motionReduced();
+  const still = useSyncExternalStore(watchSceneMotion, ambientMotionStopped);
+  const active = onScreen && !still;
   const attending = hasInstructors ? studentsInCourses : 0;
   const mixed = useMixedLesson(
     school, school ? getSceneStudentCount(attending, activeMembers, false) : 0,
