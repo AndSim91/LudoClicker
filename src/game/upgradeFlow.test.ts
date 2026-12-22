@@ -288,24 +288,42 @@ describe("Compra tutto", () => {
 });
 
 describe("Il tempo è denaro", () => {
-  it("opens one level per school founded (1–5) and keeps the chosen speed within the level", () => {
+  it("counts the active school for both the third level and Compra tutto", () => {
     const initial = createInitialState(1_000);
-    const withSchools = (state: GameState, schoolCount: number): GameState =>
-      ({ ...state, network: { ...state.network, schoolCount } });
-    const oneSchool = withSchools({ ...initial, school: { ...initial.school, euros: 10_000_000 } }, 1);
-    expect(setGameSpeed(oneSchool, 3)).toBe(oneSchool);
+    const state = {
+      ...initial,
+      school: { ...initial.school, city: "Milano", euros: 500_000 },
+      network: { ...initial.network, schoolCount: 2 },
+      upgrades: { ...initial.upgrades, "time-is-money": 2 },
+    };
+    const before = { ...state, network: { ...state.network, schoolCount: 1 } };
+    expect(buyUpgrade(before, "time-is-money")).toBe(before);
+    expect(getBuyAllPreview(before).levels["time-is-money"]).toBe(2);
+    expect(getBuyAllPreview(state).levels["time-is-money"]).toBe(3);
+    const bought = buyUpgrade(state, "time-is-money");
+    expect(bought.school.euros).toBe(0);
+    expect(getMaxGameSpeed(bought.upgrades)).toBe(4);
+    expect(buyAllAffordableUpgrades(state).upgrades).toEqual(bought.upgrades);
+  });
 
-    const levelOne = buyUpgrade(oneSchool, "time-is-money");
+  it("opens the first two levels at the first foundation, then one per new school", () => {
+    const initial = createInitialState(1_000);
+    const oneSchool = { ...initial, school: { ...initial.school, euros: 10_000_000 } };
+    expect(setGameSpeed(oneSchool, 3)).toBe(oneSchool);
+    expect(buyUpgrade(oneSchool, "time-is-money")).toBe(oneSchool);
+
+    const twoSchools = { ...oneSchool, network: { ...oneSchool.network, schoolCount: 1 } };
+    const levelOne = buyUpgrade(twoSchools, "time-is-money");
     expect(levelOne.upgrades["time-is-money"]).toBe(1);
     expect(levelOne.school.euros).toBe(9_975_000);
-    expect(buyUpgrade(levelOne, "time-is-money")).toBe(levelOne);
     expect(getPlayerGameSpeed(setGameSpeed(levelOne, 3))).toBe(2);
 
     let state = levelOne;
-    for (const [schools, cost] of [[2, 150_000], [3, 500_000], [4, 1_000_000], [5, 2_000_000]]) {
-      const before = withSchools(state, schools);
+    for (const [schoolCount, cost] of [[1, 150_000], [2, 500_000], [3, 1_000_000], [4, 2_000_000]]) {
+      const before = { ...state, network: { ...state.network, schoolCount } };
       state = buyUpgrade(before, "time-is-money");
       expect(before.school.euros - state.school.euros).toBe(cost);
+      expect(buyUpgrade(state, "time-is-money")).toBe(state);
     }
     expect(state.upgrades["time-is-money"]).toBe(5);
     // Level 5 gives Fondi, not a 6× speed.
@@ -313,7 +331,7 @@ describe("Il tempo è denaro", () => {
     expect(getPlayerGameSpeed(setGameSpeed(state, 9))).toBe(5);
     expect(getFundsGainMultiplier(state.upgrades)).toBe(1.1);
     expect(getFundsGainMultiplier(levelOne.upgrades)).toBe(1);
-    // A new school starts with no levels: the saved speed counts as 1× until the node is bought again.
+    // A saved speed cannot override the levels actually owned.
     expect(getPlayerGameSpeed({ ...setGameSpeed(state, 3), upgrades: initial.upgrades })).toBe(1);
   });
 

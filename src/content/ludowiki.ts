@@ -276,7 +276,8 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       { label: "Livello 5", value: "+10%", detail: "Aumentano i **Fondi** guadagnati. La velocità massima resta 5×" },
     ],
     rules: [
-      "Ogni livello richiede una fondazione in più. «Compra tutto» dà la precedenza a questo potenziamento appena hai abbastanza fondi.",
+      "Con due sedi puoi comprare i primi due livelli. Da lì ogni nuova sede apre un altro livello, fino al quinto. Nel totale conta anche la scuola attiva.",
+      "«Compra tutto» dà la precedenza a questo potenziamento appena hai abbastanza fondi.",
       "La velocità agisce sulle attività automatiche. La scrittura manuale e i minigiochi mantengono il loro ritmo.",
       "Nelle scuole successive conservi i livelli acquistati e la velocità scelta.",
     ],

@@ -35,9 +35,11 @@ it("tracks stars and secrets and only reveals the last opponent when ready", () 
   expect(screen.getByRole("button", { name: /Costellazione 1\/25/ })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Costellazione/ }));
   expect(career().getByText("1/25")).toBeVisible();
-  expect(screen.getByText(/Coordinamento multi-sede e Il tempo è denaro/)).toBeVisible();
+  expect(career().getByText(/Coordinamento multi-sede e Il tempo è denaro \(fino al livello 2\)/)).toBeVisible();
   expect(screen.getByText(/Lucca Comics & Games/)).toBeVisible();
   expect(screen.queryByText(/Cthulhu/)).toBeNull();
+  rerender(view({ ...state, network: { ...state.network, schoolCount: 2 } }));
+  expect(career().getByText(/Il tempo è denaro \(fino al livello 4\) e Lettere di raccomandazione/)).toBeVisible();
   rerender(view({ ...state, network: { ...state.network, schoolCount: 8 } }));
   expect(screen.getByText(/Gran Consiglio/)).toBeVisible();
   expect(career().getByText("21/25")).toBeVisible();

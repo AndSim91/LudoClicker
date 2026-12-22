@@ -25,6 +25,7 @@ import {
   isUpgradeCategoryVisible,
   isUpgradeHidden,
   isUpgradeVisible,
+  networkSchoolLabel,
 } from "./upgradeStatus";
 import { Icon, type IconName } from "../../components/common/Icon";
 import {
@@ -270,7 +271,7 @@ function getCategorySummary(state: GameState, category: UpgradeCategory) {
     case "secrets":
       return "Segui gli indizi per rivelare i percorsi";
     case "network":
-      return `${formatNumber(state.network.schoolCount)} ${state.network.schoolCount === 1 ? "scuola fondata" : "scuole fondate"}`;
+      return networkSchoolLabel(state.network.schoolCount);
     case "social":
       return "";
   }

@@ -18,8 +18,8 @@ const networkUpgrades = UPGRADE_DEFINITIONS.filter((upgrade) => upgrade.category
 
 function nextUpgrades(schools: number) {
   const titles = networkUpgrades.flatMap((upgrade) => {
-    const level = upgrade.levelNetworkSchools?.indexOf(schools + 1) ?? -1;
-    if (level > 0) return [`${upgrade.title} (livello ${level + 1})`];
+    const level = upgrade.levelNetworkSchools?.lastIndexOf(schools + 1) ?? -1;
+    if (level > 0) return [`${upgrade.title} (fino al livello ${level + 1})`];
     return upgrade.requiredNetworkSchools === schools + 1 ? [upgrade.title] : [];
   });
   return titles.length ? `Dopo la prossima fondazione potrai acquistare ${titles.join(" e ")}.` : null;

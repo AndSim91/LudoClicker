@@ -8,6 +8,7 @@ import {
 import { GADGET_DEFINITIONS } from "../../content/gadgets";
 import type { GameState, SecretUpgradeId } from "../../game/types";
 import { getSocialUnlockRequirementLabel } from "../../game/unlocks";
+import { formatStat } from "../../shared/formatters";
 
 /* What the Upgrade page shows of a node: open, locked (a «?») or completed, and why. */
 
@@ -15,6 +16,11 @@ export type UpgradeStatus = "locked" | "available" | "completed";
 
 export function getCategoryTitle(category: UpgradeCategory): string {
   return UPGRADE_CATEGORIES.find((entry) => entry.id === category)?.title ?? "";
+}
+
+/** The Network map includes the active school alongside the previous ones. */
+export function networkSchoolLabel(foundations: number): string {
+  return foundations === 0 ? "1 scuola fondata" : `${formatStat(foundations + 1)} scuole fondate`;
 }
 
 export interface UpgradeRequirementRow {
@@ -56,14 +62,10 @@ export function getUpgradeRequirementRows(state: GameState, definition: UpgradeD
     else if (unlock === "forms") rows.push({ short: "Servono le Forme", full: "Centro didattico aperto (Forme)", met });
     else rows.push({ short: "Funzione da sbloccare", full: "Funzione del gioco sbloccata", met });
   }
-  const networkSchools = getRequiredNetworkSchools(definition, state.upgrades[definition.id] ?? 0);
-  if (networkSchools !== undefined) {
-    const one = networkSchools === 1;
-    rows.push({
-      short: one ? "Fonda un'altra scuola" : `${networkSchools} scuole fondate`,
-      full: one ? "Un'altra scuola fondata" : `${networkSchools} scuole fondate`,
-      met: state.network.schoolCount >= networkSchools,
-    });
+  const foundations = getRequiredNetworkSchools(definition, state.upgrades[definition.id] ?? 0);
+  if (foundations !== undefined) {
+    const label = networkSchoolLabel(foundations);
+    rows.push({ short: label, full: label, met: state.network.schoolCount >= foundations });
   }
   if (definition.requiredGadgetProduct !== undefined) {
     const name = GADGET_DEFINITIONS[definition.requiredGadgetProduct].name;
@@ -129,7 +131,7 @@ export function getUpgradeStatus(state: GameState, definition: UpgradeDefinition
  */
 export function isUpgradeHidden(state: GameState, definition: UpgradeDefinition): boolean {
   // A node already bought stays visible even when its next level is still locked
-  // (e.g. «Il tempo è denaro» 3× waiting for the fifth school).
+  // (e.g. «Il tempo è denaro» 3× waiting for the third school).
   return definition.category !== "secrets" &&
     (state.upgrades[definition.id] ?? 0) === 0 &&
     getUpgradeStatus(state, definition) === "locked";

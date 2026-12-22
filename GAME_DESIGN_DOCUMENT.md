@@ -2742,18 +2742,19 @@ affidata alle scene di tutorial (sezione 13).
 
 ### 10.13 Network delle Onde
 
-Un ramo che si apre con le **scuole fondate**, non con i punti: la corsia
-compare dalla prima fondazione e ogni nodo bloccato dice quante scuole servono
-(«🔒 5 scuole fondate»). I prezzi non salgono con le scuole fondate; la corsia
-non mostra «punti nel ramo». Decisione del 05/10: dare al giocatore una strada
-visibile fino alla 20ª scuola.
+La corsia compare dopo la prima fondazione, quando il Network ha due sedi.
+Il riepilogo e i requisiti contano tutte le **scuole fondate**, inclusa quella
+attiva, come la mappa. Il salvataggio registra in `network.schoolCount` solo le
+scuole precedenti. Le soglie in tabella usano questo stesso conteggio delle
+fondazioni. I prezzi restano fissi e la corsia non mostra punti nel ramo.
 
 **Il tempo è denaro** (decisione del 06/10). Descrizione: «Abbiamo scoperto che
 il tempo scorre più velocemente quando ci si diverte, quindi abbiamo deciso che
-ci stiamo divertendo moltissimo.» Un nodo può chiedere scuole diverse per
-livello (`levelNetworkSchools`): qui 1, 2, 3, 4 e 5 per i livelli da 1 a 5
-(decisione del 15/10, prima 1, 3, 5 e 8). I livelli da 1 a 4 danno 2×, 3×, 4× e
-5×; il livello 5 non accelera ma dà **+10% a tutti i Fondi guadagnati**
+ci stiamo divertendo moltissimo.» Con due sedi si possono acquistare in ordine
+i primi due livelli. Le sedi 3, 4 e 5 aprono i rispettivi livelli. Le soglie
+in `levelNetworkSchools` sono quindi 1, 1, 2, 3 e 4 fondazioni.
+I livelli da 1 a 4 danno 2×, 3×, 4× e 5×.
+Il livello 5 mantiene la velocità massima e dà **+10% a tutti i Fondi guadagnati**
 (`getFundsGainMultiplier`): entrate mensili (rette, Social, Rete delle Onde,
 Sponsor, interessi), Gadget (anche al Reptile), premi dei tornei e dei Leggendari
 Segreti sconfitti, bonus d'iscrizione, obiettivi brevi ed Eventi e Imprevisti
@@ -2774,10 +2775,10 @@ selettore del pannello Admin (fino a 100×) ha la precedenza fino al ricaricamen
 La corsia del Network ha dieci nodi: una corsia con più di nove nodi usa una
 colonna per nodo.
 
-| Scuole | Potenziamento | Effetto | Costi per livello |
+| Fondazioni | Potenziamento | Effetto | Costi per livello |
 | ---: | --- | --- | --- |
 | 1 | Coordinamento multi-sede | +10% velocità automazioni generiche per livello; massimo +50% | 25.000 / 50.000 / 100.000 / 200.000 / 400.000 € |
-| 1 · 2 · 3 · 4 · 5 | Il tempo è denaro | velocità del gioco a scelta: L1 fino a 2× (1 scuola fondata), L2 3× (2), L3 4× (3), L4 5× (4); L5 +10% a tutti i Fondi guadagnati (5) | 25.000 / 150.000 / 500.000 / 1.000.000 / 2.000.000 € |
+| 1 · 1 · 2 · 3 · 4 | Il tempo è denaro | L1 fino a 2× e L2 fino a 3× con 2 sedi, L3 fino a 4× con 3 sedi, L4 fino a 5× con 4 sedi, L5 +10% a tutti i Fondi guadagnati con 5 sedi | 25.000 / 150.000 / 500.000 / 1.000.000 / 2.000.000 € |
 | 2 | Scambio di Istruttori | +10% velocità di tutti i corsi per livello; massimo +50% | 20.000 / 40.000 / 80.000 / 160.000 / 320.000 € |
 | 3 | Lettere di raccomandazione | +1 punto Reputazione alla prossima fondazione per livello | 50.000 / 150.000 / 450.000 € |
 | 4 | Circuito del Network | +1% contatti dagli eventi per ogni scuola del Network, per livello | 100.000 / 200.000 / 400.000 / 800.000 / 1.600.000 € |

@@ -139,7 +139,7 @@ describe("UpgradesView", () => {
       upgrades: { ...initial.upgrades, "time-is-money": 2, "multi-site-coordination": 1 },
     };
     const { container } = render(<UpgradesView state={state} onBuyUpgrade={() => undefined} />);
-    // Level 3 waits for the fifth school: the node bought so far stays visible, sealed.
+    // The seal marks permanence even when the next level is available.
     const speed = screen.getByRole("button", { name: /^Apri dettagli Il tempo è denaro: .*fisso per sempre$/ });
     expect(speed.querySelector(".upgrade-node-permanent")).not.toBeNull();
     // An ordinary upgrade never gets the seal.
@@ -149,6 +149,31 @@ describe("UpgradesView", () => {
 
     fireEvent.click(speed);
     expect(screen.getByRole("dialog")).toHaveTextContent("Upgrade fisso. Una volta comprato resta per sempre");
+  });
+
+  it("counts Genova, Bra and the active school in Milano towards level 3", () => {
+    const initial = createInitialState(1_000);
+    const state = {
+      ...initial,
+      network: { ...initial.network, schoolCount: 2, schools: [
+        { name: "Sede madre", city: "Genova" }, { name: "Seconda sede", city: "Bra" },
+      ] },
+      school: { ...initial.school, city: "Milano", euros: 500_000 },
+      upgrades: { ...initial.upgrades, "time-is-money": 2 },
+    };
+    const buy = vi.fn();
+    const { rerender } = render(<UpgradesView state={state} onBuyUpgrade={buy} />);
+    const lane = within(screen.getByRole("region", { name: "Network delle Onde" }));
+    fireEvent.click(lane.getByRole("button", { name: /^Apri dettagli Il tempo è denaro/ }));
+    const dialog = within(screen.getByRole("dialog"));
+    const purchase = dialog.getByRole("button", { name: "Compra · 500.000 €" });
+    expect(purchase).toBeEnabled();
+    expect(dialog.getByText("3 scuole fondate")).toHaveClass("is-met");
+    expect(lane.getByText("3 scuole fondate", { selector: "p" })).toBeVisible();
+    fireEvent.click(purchase);
+    expect(buy).toHaveBeenCalledWith("time-is-money");
+    rerender(<UpgradesView state={{ ...state, upgrades: { ...state.upgrades, "time-is-money": 3 } }} onBuyUpgrade={buy} />);
+    expect(lane.getByRole("button", { name: /Il tempo è denaro: .*bloccato, 4 scuole fondate/ })).toBeVisible();
   });
 
   it("renders eight public branches, the secret row and the merged Teaching row", () => {

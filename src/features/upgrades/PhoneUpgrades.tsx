@@ -17,7 +17,7 @@ import { PhoneBranchPanel } from "./PhoneBranchPanel";
 import { phoneUpgradePreview } from "./phoneUpgradePreview";
 import {
   getCategoryTitle, getUpgradeLockReason, getUpgradeStatus,
-  isUpgradeCategoryVisible, isUpgradeHidden, isUpgradeVisible,
+  isUpgradeCategoryVisible, isUpgradeHidden, isUpgradeVisible, networkSchoolLabel,
 } from "./upgradeStatus";
 import { useUpgradeSpark } from "./useUpgradeSpark";
 
@@ -120,7 +120,7 @@ function UpgradeBranches(props: Actions) {
           aria-controls={`upgrade-branch-${c.id}`} onClick={() => setBranch(expanded ? null : c.id)}>
           <span className="phone-upgrade-icon"><BranchIcon /></span>
           <span><strong>{c.title}</strong>
-            <small>{c.id === "secrets" ? "Indizi" : c.id === "network" ? "Scuole fondate · " + state.network.schoolCount
+            <small>{c.id === "secrets" ? "Indizi" : c.id === "network" ? networkSchoolLabel(state.network.schoolCount)
               : `${points} ${points === 1 ? "punto" : "punti"} nel ramo`}</small>
             {nearest && <small>{nearest}</small>}
           </span>
