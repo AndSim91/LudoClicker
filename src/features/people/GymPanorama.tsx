@@ -1,6 +1,8 @@
-import { lazy, memo, Suspense, useCallback, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, memo, Suspense, useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
-import type { GymAthlete } from "./gymRoster";
+import type { GymAthlete, GymSeat } from "./gymRoster";
+import { useGymAudience } from "./useGymAudience";
+import { GymWaiting } from "./GymWaiting";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { GymInView } from "./gymBoutRenderer";
 import { AcademyFront, AcademyWalls } from "./GymAcademy";
@@ -55,11 +57,12 @@ interface Venue {
   layout: GymLayout;
   sponsorContracts: number;
   formLogos: string[];
-  audience: GymAthlete[];
 }
 
+const NO_STANDS: GymAthlete[] = [];
+
 // A card or a new pairing changes the foreground only.
-const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorContracts, formLogos, audience }: Venue) {
+const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorContracts, formLogos, audience }: Venue & { audience: GymAthlete[] }) {
   const { frame, venue, threshold } = layout;
   const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
   const hall = venue === "hall";
@@ -98,7 +101,9 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
   );
 });
 
-export function GymPanorama({ children, rockyShore, ...venue }: Venue & { children: ReactNode; rockyShore?: ReactNode }) {
+export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venue & {
+  children: ReactNode; rockyShore?: ReactNode; spectators: GymSeat[];
+}) {
   const { frame: view, threshold } = venue.layout;
   const hall = venue.layout.venue === "hall";
   const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
@@ -106,12 +111,14 @@ export function GymPanorama({ children, rockyShore, ...venue }: Venue & { childr
   const observe = useCallback((art: HTMLDivElement | null) => observeGymArt(art, setInView), []);
   const [visit, setVisit] = useState<Visit | null>(null);
   const active = visit?.layout === venue.layout ? visit : null;
+  const root = useRef<HTMLDivElement>(null);
+  const audience = useGymAudience(spectators, hall, inView && !active, root);
   const exit = useCallback(() => {
     setVisit(null);
     requestAnimationFrame(() => active?.origin.focus({ preventScroll: true }));
   }, [active]);
   return (
-    <div className="gym-view" role="region" aria-label="Panorama della palestra">
+    <div ref={root} className="gym-view" role="region" aria-label="Panorama della palestra">
       <div className="gym-pan" ref={ref} inert={!!active}>
         <div
           data-multiple-judges={venue.layout.judgeXs.length > 1 || undefined}
@@ -126,7 +133,8 @@ export function GymPanorama({ children, rockyShore, ...venue }: Venue & { childr
         >
           <div className="gym-art" ref={observe} data-distant={!inView || undefined}>
             <GymInView value={inView}>
-              <Scenery {...venue} />
+              <Scenery {...venue} audience={hall ? audience : NO_STANDS} />
+              {!hall && audience.length > 0 && <GymWaiting profiles={audience} threshold={threshold} />}
               {children}
             </GymInView>
           </div>

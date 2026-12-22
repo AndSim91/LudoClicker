@@ -17,7 +17,6 @@ import { gymRoster, sameGymCollaborators, type GymPair } from "./gymRoster";
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
-import { GymWaiting } from "./GymWaiting";
 import { GymPanorama } from "./GymPanorama";
 import { Vedetta } from "./gymView/vedetta/Vedetta";
 import { GymLayer } from "./GymLayers";
@@ -174,7 +173,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
   const rack = useRackSwaps(stage >= 1 && fighterCount >= 2, fighterCount, layout);
-  const audience = useMemo(() => seats.slice(fighterCount).map((seat) => seat(0)), [seats, fighterCount]);
+  const spectators = useMemo(() => seats.slice(fighterCount), [seats, fighterCount]);
   const profiles = seats.slice(0, fighterCount).map((seat, i) => seat(rack.turns[Math.floor(i / 2)] ?? 0));
   const pairProfiles = (pair: number): GymPair => [profiles[2 * pair], profiles[2 * pair + 1]];
   function nextPair(pair: number): GymPair {
@@ -186,8 +185,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   return (
     <figure className="gym-scene">
       <GymPanorama rockyShore={showVedetta && <Vedetta onPet={onPetVedetta} />}
-        formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} audience={audience} sponsorContracts={sponsorContracts}>
-        {waiting && <GymWaiting profiles={audience} threshold={layout.threshold} />}
+        formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} spectators={spectators} sponsorContracts={sponsorContracts}>
         {/* Walkers come before the pairs: in the back lane they pass behind them (concept V2). */}
         {rack.walks.map((walk) => walk.pair * 2 + 1 < fighterCount && (
           <GymRackSwap

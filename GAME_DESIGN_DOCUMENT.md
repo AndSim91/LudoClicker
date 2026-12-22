@@ -3389,6 +3389,14 @@ Un'unica pagina, in quest'ordine:
   una coppia alla volta per rastrelliera. Da 1.000 iscritti le coppie a
   sinistra usano la rastrelliera di sinistra, le altre quella di destra.
 
+  Il pubblico conserva posto e aspetto durante iscrizioni, promozioni e
+  cambi di coppia. Ogni 30–60 secondi di palestra visibile può entrare
+  un solo sostituto dalle file aggiornate. A bordo campo si alternano i
+  due lati, aspettando che la persona di turno finisca il movimento.
+  Sulle tribune cambia un solo profilo nella fila ripetuta nei settori.
+  Il gruppo si ricompone per intero solo quando cambia il numero di posti.
+  Il ricambio si ferma fuori campo e con «Riduci animazioni».
+
   Fino a 1.999 iscritti solo l'incontro centrale usa la coreografia delle
   finali (`boutChoreography.ts`). Da 2.000 ogni arena ha il proprio incontro
   con arbitri e cartellini indipendenti. Dopo alcuni scambi arriva un taglio,

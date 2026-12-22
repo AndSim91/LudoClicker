@@ -69,21 +69,24 @@ function rotation({ seats, entries, counts, count }: Pool, owned?: readonly stri
       index -= item.count;
       return false;
     })!;
-    const person = athlete(entry, entry.count - 1, owned);
+    // Riserva subito l'identità, ma costruisci il profilo solo se il posto
+    // viene mostrato. Il pubblico mantiene i suoi profili fra due ricambi.
     entry.count--;
-    return person;
+    return { entry, offset: entry.count };
   });
-  return first.map((person, slot) => {
+  return first.map(({ entry: firstEntry, offset }, slot) => {
+    let person: GymAthlete | undefined;
+    const initial = () => person ??= athlete(firstEntry, offset, owned);
     const size = 1 + Math.floor((count - 1 - slot) / seats);
     return (turn) => {
       const round = turn % size;
-      if (round === 0) return person;
+      if (round === 0) return initial();
       let index = slot + seats * (round - 1);
       for (const entry of entries) {
         if (index < entry.count) return athlete(entry, index, owned);
         index -= entry.count;
       }
-      return person;
+      return initial();
     };
   });
 }

@@ -157,7 +157,7 @@ describe("GymScene", () => {
     }
   });
 
-  it("updates the uniforms of fighters and spectators and the blades they hold as the school advances", () => {
+  it("aggiorna i duellanti senza rimescolare il pubblico e veste i nuovi spettatori secondo il grado attuale", () => {
     const initial = createInitialState(1_000);
     const school = (count: number, advanced: boolean) => <GymScene state={{
       ...initial,
@@ -172,7 +172,7 @@ describe("GymScene", () => {
     expect(gym.querySelectorAll('.gym-waiting [data-uniform="initiate"]')).toHaveLength(14);
     expect(gym.querySelectorAll('.gym-pair .is-long[color="#6fb6ff"]')).toHaveLength(6);
     view.rerender(school(250, true));
-    expect(gym.querySelectorAll('.gym-waiting [data-uniform="academic"]')).toHaveLength(14);
+    expect(gym.querySelectorAll('.gym-waiting [data-uniform="initiate"]')).toHaveLength(14);
     expect(gym.querySelectorAll('.gym-actor[data-form="3"] .is-staff')).toHaveLength(6);
     view.rerender(school(5_000, false));
     const lights = gym.querySelectorAll(".gym-cheer .sport-light");
@@ -191,7 +191,12 @@ describe("GymScene", () => {
       serialize.mockRestore();
     }
     view.rerender(school(5_000, true));
-    const updated = strip.querySelector("image")!;
+    expect(strip.querySelector("image")).toBe(image);
+    // Cambiando capienza si apre una nuova fila con i profili aggiornati.
+    view.rerender(school(250, true));
+    expect(gym.querySelectorAll('.gym-waiting [data-uniform="academic"]')).toHaveLength(14);
+    view.rerender(school(5_000, true));
+    const updated = gym.querySelector("#gym-audience image")!;
     expect(updated).not.toBe(image);
     expect(updated.getAttribute("href")).not.toBe(original);
     expect(decodeURIComponent(updated.getAttribute("href")!)).toContain('data-staff-hands="2"');
