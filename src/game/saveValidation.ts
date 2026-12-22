@@ -6,6 +6,7 @@ import { validMusicIds, validMusicSession } from "./musicSession";
 import { TEAM_SIZE, SEAL_SIZE, validTimings } from "./cthulhuRitual";
 import { COLLABORATOR_MASTERY_ROLES } from "../content/mastery";
 import { isUniqueFormIdList } from "../content/forms";
+import { TIME_IS_MONEY_MAX_LEVEL } from "../content/upgrades";
 import {
   GAME_CONFIG,
   INITIAL_SAVE_COMPATIBILITY_VERSION,
@@ -571,6 +572,8 @@ export function isValidGameState(value: unknown): value is GameState {
     hasValidCollaboratorManagement(state) &&
     hasValidLegendaryAssignments(state) &&
     (state.upgrades?.jukebox === 0 || state.upgrades?.jukebox === 1) &&
+    isNonNegativeSafeInteger(state.upgrades["time-is-money"]) &&
+    state.upgrades["time-is-money"] <= TIME_IS_MONEY_MAX_LEVEL &&
     validMusicIds(state.music?.purchased) && validMusicIds(state.music?.favorites) &&
     validAppearancePurchases(state.appearancePurchases) &&
     (state.music?.session === undefined || validMusicSession(state.music.session)) &&

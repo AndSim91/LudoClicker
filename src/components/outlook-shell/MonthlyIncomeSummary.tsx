@@ -21,8 +21,7 @@ interface MonthlyIncomePresentation {
 }
 
 function selectMonthlyIncomePresentation(state: GameState): MonthlyIncomePresentation {
-  // «Il tempo è denaro» 5 (+10% on the Fondi earned), as in the real monthly income (15/10/2026).
-  // The Gadget estimate plays the real sales, so it already has it.
+  // The Gadget estimate simulates real sales and already includes the funds bonus.
   const funds = getFundsGainMultiplier(state.upgrades);
   return {
     memberFees: getMonthlyMembershipIncome(state) * funds,

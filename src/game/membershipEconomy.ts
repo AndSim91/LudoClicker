@@ -72,7 +72,7 @@ export function getMonthlyIncomeBySource(state: GameState): Partial<Record<Incom
 }
 
 export function getMonthlyOperationalIncome(state: GameState): number {
-  // «Il tempo è denaro» 5 adds 10% to everything; Business Strategy is inside the parts.
+  // Business Strategy is already included in the individual sources.
   return (getMonthlyMembershipIncome(state) + getMonthlyNetworkIncome(state) +
     getMonthlySocialIncome(state) + getMonthlySponsorIncome(state) + getMonthlyDepositInterest(state)) *
     getFundsGainMultiplier(state.upgrades);

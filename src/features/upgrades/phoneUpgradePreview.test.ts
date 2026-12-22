@@ -4,6 +4,13 @@ import { createInitialState } from "../../game/initialState";
 import { phoneUpgradePreview } from "./phoneUpgradePreview";
 
 describe("Anteprima mobile degli Upgrade", () => {
+  it("mostra velocità massima e bonus cumulativo sui guadagni del prossimo livello", () => {
+    const initial = createInitialState(1000);
+    const state = { ...initial, upgrades: { ...initial.upgrades, "time-is-money": 2 } };
+    expect(phoneUpgradePreview(state, getUpgradeDefinition("time-is-money")!))
+      .toBe("Fino a 4× · +15% sui guadagni");
+  });
+
   it("mostra l'effetto sul contatto comune, senza modificare la partita", () => {
     const state = createInitialState(1000);
     expect(phoneUpgradePreview(state, getUpgradeDefinition("spell-check")!))

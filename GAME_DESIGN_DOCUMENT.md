@@ -2364,7 +2364,7 @@ del 15/10). Ogni livello firma uno sponsor. Il marchio compare sui teli da
 firma lo sponsor paga ogni mese in base alla **Fama** della scuola. Sartoria Cruna dell'Ago 1 €, F4 Basito 2 €,
 Focacceria Inquartata di Strutto 3 € e, per ultimo e più prestigioso, Lama di
 Luce 5 € per punto di Fama (`getSponsorIncome`). Le entrate passano per
-`getMonthlyOperationalIncome` (con il +10% di «Il tempo è denaro» 5, senza
+`getMonthlyOperationalIncome` (con il +5% per livello di «Il tempo è denaro», senza
 Business Strategy), il riepilogo mensile le mostra come «Sponsor della
 palestra» e il Report annuale come fonte «sponsor». Gli sponsor cambieranno anche
 altre schermate, una alla volta.
@@ -2750,15 +2750,22 @@ fondazioni. I prezzi restano fissi e la corsia non mostra punti nel ramo.
 
 **Il tempo è denaro** (decisione del 06/10). Descrizione: «Abbiamo scoperto che
 il tempo scorre più velocemente quando ci si diverte, quindi abbiamo deciso che
-ci stiamo divertendo moltissimo.» Con due sedi si possono acquistare in ordine
-i primi due livelli. Le sedi 3, 4 e 5 aprono i rispettivi livelli. Le soglie
-in `levelNetworkSchools` sono quindi 1, 1, 2, 3 e 4 fondazioni.
-I livelli da 1 a 4 danno 2×, 3×, 4× e 5×.
-Il livello 5 mantiene la velocità massima e dà **+10% a tutti i Fondi guadagnati**
-(`getFundsGainMultiplier`): entrate mensili (rette, Social, Rete delle Onde,
-Sponsor, interessi), Gadget (anche al Reptile), premi dei tornei e dei Leggendari
-Segreti sconfitti, bonus d'iscrizione, obiettivi brevi ed Eventi e Imprevisti
-positivi. Non tocca i rimborsi (eventi annullati, Reptile) né il pannello Admin.
+ci stiamo divertendo moltissimo.» Con 2, 3, 4 e 5 sedi, inclusa quella attiva,
+si possono acquistare rispettivamente i livelli 1, 2, 3 e 4. Le soglie in
+`levelNetworkSchools` sono quindi 1, 2, 3 e 4 fondazioni.
+Ogni livello sblocca una velocità in più (2×, 3×, 4× e 5×) e aggiunge **+5% ai
+Fondi guadagnati**, fino a **+20%** anche giocando a 1×.
+Il bonus (`getFundsGainMultiplier`) si applica alle entrate mensili (rette,
+Social, Network delle Onde, sponsor e interessi), ai Gadget (anche al Reptile),
+ai premi dei tornei e dei Leggendari Segreti sconfitti, ai bonus d'iscrizione,
+agli obiettivi brevi e agli Eventi e Imprevisti positivi. Restano esclusi i
+rimborsi e il pannello Admin.
+
+La migrazione alla versione 122 conserva i livelli già acquistati da 1 a 4,
+anche se in precedenza si potevano comprare con meno sedi. Chi aveva il quinto
+passa al quarto e riceve una sola volta 2.000.000 € nella scuola attiva.
+Il rimborso compare nello storico dei Fondi e resta escluso dai guadagni.
+
 La velocità si sceglie con il pulsante «avanti veloce» accanto alla pausa,
 visibile solo con il nodo comprato. Con il solo 2× il pulsante alterna 1× e 2×;
 dal 3× in su (concept S2 «Tendina», scelto il 15/10) il pulsante mostra la
@@ -2778,7 +2785,7 @@ colonna per nodo.
 | Fondazioni | Potenziamento | Effetto | Costi per livello |
 | ---: | --- | --- | --- |
 | 1 | Coordinamento multi-sede | +10% velocità automazioni generiche per livello; massimo +50% | 25.000 / 50.000 / 100.000 / 200.000 / 400.000 € |
-| 1 · 1 · 2 · 3 · 4 | Il tempo è denaro | L1 fino a 2× e L2 fino a 3× con 2 sedi, L3 fino a 4× con 3 sedi, L4 fino a 5× con 4 sedi, L5 +10% a tutti i Fondi guadagnati con 5 sedi | 25.000 / 150.000 / 500.000 / 1.000.000 / 2.000.000 € |
+| 1 · 2 · 3 · 4 | Il tempo è denaro | L1 fino a 2× e +5% ai Fondi, L2 fino a 3× e +10%, L3 fino a 4× e +15%, L4 fino a 5× e +20% | 25.000 / 150.000 / 500.000 / 1.000.000 € |
 | 2 | Scambio di Istruttori | +10% velocità di tutti i corsi per livello; massimo +50% | 20.000 / 40.000 / 80.000 / 160.000 / 320.000 € |
 | 3 | Lettere di raccomandazione | +1 punto Reputazione alla prossima fondazione per livello | 50.000 / 150.000 / 450.000 € |
 | 4 | Circuito del Network | +1% contatti dagli eventi per ogni scuola del Network, per livello | 100.000 / 200.000 / 400.000 / 800.000 / 1.600.000 € |
@@ -4466,11 +4473,10 @@ Multitasking (Gadget) e Eventi nel Multiverso (Carisma).
 
 Ogni scuola lasciata entra nel **Network delle Onde**. Versa una rendita
 mensile fissa solo se alla fondazione si spendono punti Reputazione nella
-rendita (§ 5.7): ogni punto vale `iscritti × 40 € × 10% × 10%`. La rendita non
-è toccata da moltiplicatori (unica eccezione, dal 15/10: il +10% sui Fondi del
-livello 5 di «Il tempo è denaro», § 10.13) e si somma alle entrate mensili
-(`getMonthlyOperationalIncome`); il riepilogo delle entrate la mostra come
-«Network delle Onde».
+rendita (§ 5.7). Ogni punto vale `iscritti × 40 € × 10% × 10%`. Anche la rendita
+beneficia del +5% per livello di «Il tempo è denaro» (§ 10.13) e si somma alle
+entrate mensili (`getMonthlyOperationalIncome`). Il riepilogo delle entrate
+la mostra come «Network delle Onde».
 
 ### 17.7 L'Ordine completo a R'lyeh
 

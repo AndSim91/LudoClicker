@@ -81,6 +81,7 @@ import { migrateLightInflationFoundationState } from "./saveMigrations/lightInfl
 import { migrateGadgetAutoSaleState } from "./saveMigrations/gadgetAutoSale";
 import { migrateCthulhuState, migrateFinaleState } from "./saveMigrations/finale";
 import { migrateLeanHistoryState } from "./saveMigrations/leanHistory";
+import { migrateTimeIsMoneyState } from "./saveMigrations/timeIsMoney";
 import type { MigratableState, SaveMigrationStage } from "./saveMigrations/types";
 import type { GameState } from "./types";
 
@@ -172,6 +173,7 @@ const SAVE_MIGRATION_STAGES: SaveMigrationStage[] = [
     upgrades: { ...state.upgrades, jukebox: 0 },
     music: { purchased: [], favorites: [] },
   },
+  migrateTimeIsMoneyState,
 ];
 
 function canCompactHistory(state: MigratableState): boolean {

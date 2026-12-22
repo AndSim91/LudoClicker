@@ -5,6 +5,7 @@ import {
   UPGRADE_DEFINITIONS,
   areAllFormBranchesUnlocked,
   createInitialUpgradeLevels,
+  getFundsGainMultiplier,
   getMaxGameSpeed,
   getRequiredNetworkSchools,
   getUpgradeDefinition,
@@ -438,16 +439,21 @@ describe("prerequisites and secret paths", () => {
 });
 
 describe("Il tempo è denaro", () => {
-  it("allows 2× and 3× at the first foundation, up to 5× at four sites and +10% Fondi at five", () => {
+  it("opens one level per foundation at fixed prices", () => {
     const node = getUpgradeDefinition("time-is-money")!;
     expect(node.category).toBe("network");
-    expect([0, 1, 2, 3, 4].map((level) => getRequiredNetworkSchools(node, level))).toEqual([1, 1, 2, 3, 4]);
-    expect([0, 1, 2, 3, 4].map((level) => getUpgradeCost(node, level, createInitialUpgradeLevels()))).toEqual([
-      25_000, 150_000, 500_000, 1_000_000, 2_000_000,
+    expect(node.maxLevel).toBe(4);
+    expect([0, 1, 2, 3].map((level) => getRequiredNetworkSchools(node, level))).toEqual([1, 2, 3, 4]);
+    expect([0, 1, 2, 3].map((level) => getUpgradeCost(node, level, createInitialUpgradeLevels()))).toEqual([
+      25_000, 150_000, 500_000, 1_000_000,
     ]);
-    expect(getMaxGameSpeed(createInitialUpgradeLevels())).toBe(1);
-    expect(getMaxGameSpeed({ ...createInitialUpgradeLevels(), "time-is-money": 1 })).toBe(2);
-    expect(getMaxGameSpeed({ ...createInitialUpgradeLevels(), "time-is-money": 2 })).toBe(3);
-    expect(getMaxGameSpeed({ ...createInitialUpgradeLevels(), "time-is-money": 4 })).toBe(5);
+  });
+
+  it.each([
+    [0, 1, 1], [1, 2, 1.05], [2, 3, 1.1], [3, 4, 1.15], [4, 5, 1.2], [5, 5, 1.2],
+  ])("caps speed and the additive funds bonus at level %i", (level, speed, multiplier) => {
+    const levels = levelsWith({ "time-is-money": level });
+    expect(getMaxGameSpeed(levels)).toBe(speed);
+    expect(getFundsGainMultiplier(levels)).toBeCloseTo(multiplier);
   });
 });

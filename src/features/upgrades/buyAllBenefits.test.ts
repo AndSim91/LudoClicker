@@ -32,10 +32,11 @@ describe("Compra tutto benefits", () => {
     ]);
   });
 
-  it("respects unlocks and caps when the last level gives a different benefit", () => {
-    const before = { ...initial, "time-is-money": 4, "promiscuous-instructor": 5, "instructor-versatility": 4 };
-    const after = { ...initial, "time-is-money": 5, "promiscuous-instructor": 6, "instructor-versatility": 5 };
+  it("combines speed and the additional funds bonus with other unlocks", () => {
+    const before = { ...initial, "time-is-money": 2, "promiscuous-instructor": 5, "instructor-versatility": 4 };
+    const after = { ...initial, "time-is-money": 4, "promiscuous-instructor": 6, "instructor-versatility": 5 };
     expect(getBuyAllBenefits(before, after, 5)).toEqual([
+      { label: "Velocità di gioco", value: "fino a ×5" },
       { label: "Fondi guadagnati", value: "+10%" },
       { label: "Rami dopo il Corso Y", value: "Tutti" },
       { label: "Corsi annui per persona", value: "+1" },
@@ -44,7 +45,7 @@ describe("Compra tutto benefits", () => {
 
   it("describes every buyable level without using its title as the benefit", () => {
     for (const definition of UPGRADE_DEFINITIONS) {
-      if (definition.hidden || (definition.category === "secrets" && !isPermanentUpgrade(definition.id))) continue;
+      if (definition.hidden || definition.optional || (definition.category === "secrets" && !isPermanentUpgrade(definition.id))) continue;
       for (let level = 1; level <= definition.maxLevel; level++) {
         const before = { ...initial, [definition.id]: level - 1 };
         const after = { ...initial, [definition.id]: level };

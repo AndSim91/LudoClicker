@@ -131,7 +131,7 @@ export function getUpgradeStatus(state: GameState, definition: UpgradeDefinition
  */
 export function isUpgradeHidden(state: GameState, definition: UpgradeDefinition): boolean {
   // A node already bought stays visible even when its next level is still locked
-  // (e.g. «Il tempo è denaro» 3× waiting for the third school).
+  // (e.g. «Il tempo è denaro» 3× waiting for the fourth school).
   return definition.category !== "secrets" &&
     (state.upgrades[definition.id] ?? 0) === 0 &&
     getUpgradeStatus(state, definition) === "locked";

@@ -16,10 +16,14 @@ const milestones = ACQUISITION_EVENTS.flatMap((event) =>
 
 const networkUpgrades = UPGRADE_DEFINITIONS.filter((upgrade) => upgrade.category === "network" && !upgrade.hidden);
 
-function nextUpgrades(schools: number) {
+function nextUpgrades(schools: number, levels: GameState["upgrades"]) {
   const titles = networkUpgrades.flatMap((upgrade) => {
-    const level = upgrade.levelNetworkSchools?.lastIndexOf(schools + 1) ?? -1;
-    if (level > 0) return [`${upgrade.title} (fino al livello ${level + 1})`];
+    if (upgrade.levelNetworkSchools) {
+      const level = upgrade.levelNetworkSchools.indexOf(schools + 1) + 1;
+      // Older saves can already own the level that this foundation would open.
+      if (level <= levels[upgrade.id]) return [];
+      return [level === 1 ? upgrade.title : `${upgrade.title} (livello ${level})`];
+    }
     return upgrade.requiredNetworkSchools === schools + 1 ? [upgrade.title] : [];
   });
   return titles.length ? `Dopo la prossima fondazione potrai acquistare ${titles.join(" e ")}.` : null;
@@ -53,7 +57,7 @@ export function CareerProgress({ state, onOpenCthulhu, showSymbol }: { state: Ga
   const progress = getFinaleRequirements(state);
   const won = Boolean(state.finale?.cthulhu?.wins);
   const event = nextMilestone(progress.schools);
-  const upgrades = nextUpgrades(progress.schools);
+  const upgrades = nextUpgrades(progress.schools, state.upgrades);
   const goals = [
     ["Stelle dell’Ordine", progress.stars, CONSTELLATION_SIZE],
     ["Segreti scoperti", progress.secretLegendaries, FINALE_REQUIRED_SECRET_LEGENDARIES],

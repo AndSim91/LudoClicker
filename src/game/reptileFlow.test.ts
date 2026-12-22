@@ -377,10 +377,10 @@ describe("Torneo Reptile", () => {
 
   it("conserva nel riepilogo quanto è entrato davvero al banchetto, inclusi gli upgrade", () => {
     const july = fillAndReachJuly(createOrganizedState());
-    july.upgrades["time-is-money"] = 5;
+    july.upgrades = { ...july.upgrades, "time-is-money": 4 };
     const done = holdReptileTournamentIfDue(july, STARTED_AT);
     const { gadgetEarned, gadgetGross } = done.tournaments.reptile.latestRecap!.economy;
-    expect(gadgetEarned).toBeCloseTo(gadgetGross * 1.1);
+    expect(gadgetEarned).toBeCloseTo(gadgetGross * 1.2);
     expect(done.school.euros - july.school.euros).toBeCloseTo(gadgetEarned!);
   });
 

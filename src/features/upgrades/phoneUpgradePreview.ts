@@ -1,4 +1,4 @@
-import { getUpgradeEffectTotal, type UpgradeDefinition } from "../../content/upgrades";
+import { getMaxGameSpeed, getUpgradeEffectTotal, type UpgradeDefinition } from "../../content/upgrades";
 import { getEmailBookingChance, getEnrollmentChance, getWritingPower } from "../../game/formulas";
 import type { GameState, UpgradeId, UpgradeLevels } from "../../game/types";
 import { getFlowCap, getPerfectPhraseChance } from "../../game/writingRhythm";
@@ -24,6 +24,8 @@ export function phoneUpgradePreview(state: GameState, item: UpgradeDefinition) {
   };
 
   switch (item.effect) {
+    case "gameSpeedLevel":
+      return `Fino a ${getMaxGameSpeed(upgrades)}× · +${formatPercent(getUpgradeEffectTotal(upgrades, "fundsGainBonus"))} sui guadagni`;
     case "writingPower":
       return `${digits.format(getWritingPower(state))} → ${digits.format(getWritingPower(next))} caratteri per tocco`;
     case "creativityPoint":

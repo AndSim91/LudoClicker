@@ -134,6 +134,7 @@ function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
   addPercentage("Esperienza con un collega di grado superiore", "tutoringExperienceBonus");
   addPercentage("Produttività per collega di grado Leggenda", "productivityPerLegend");
   addPercentage("Entrate", "incomeMultiplier");
+  addPercentage("Fondi guadagnati", "fundsGainBonus");
   addPercentage("Quote mensili", "membershipIncomeMultiplier");
   addPercentage("Costi corsi Istruttori/Tecnici", "courseCostReduction", "−");
   addPercentage("Usura", "equipmentWearReduction", "−");

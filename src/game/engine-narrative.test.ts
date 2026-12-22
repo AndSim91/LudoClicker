@@ -406,8 +406,8 @@ describe("game engine: narrative", () => {
     expect(founded.tournaments.ordinaryVictoryAchieved).toBe(true);
     // Founding alone gives no bonus: only the Reputation spent does.
     expect(founded.player.writingPower).toBeCloseTo(1);
-    // Only the fee of the Leggendario who followed.
-    expect(selectIncomePerMonth(founded)).toBe(40);
+    // The permanent level 2 still adds 10% to the single member's fee.
+    expect(selectIncomePerMonth(founded)).toBe(44);
     expect(getPrestigeRequirements(founded)).toEqual({ academyTitles: 1, currentAcademyTitles: 0 });
 
     const postPrestigeEvent = {
