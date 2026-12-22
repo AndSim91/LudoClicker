@@ -108,18 +108,16 @@ describe("PeopleView", () => {
     // Modalità Onde: Copertura didattica sulla mappa (C5), i numeri a sinistra del logo.
     expect(screen.getByTitle("Forma 1 · 1 Istruttore")).toHaveTextContent("1");
     // Forma 1 già abilitata, ma può «Impara e abilita» la Forma 2: conta come corso disponibile.
-    // Senza Ufficio formazione: il contatore dei corsi al suo posto, e niente link nel piede.
-    expect(screen.getByRole("button", { name: "Apri il Centro didattico · 1 Corsi Istruttori disponibili" }))
-      .toHaveTextContent("1Corsi Istruttori disponibili");
-    expect(screen.queryByRole("button", { name: "Apri 1 Corsi Istruttori disponibili" })).not.toBeInTheDocument();
+    const courses = () => screen.getByRole("group", { name: "Corsi Istruttori" });
+    expect(courses()).toHaveTextContent("1 Corso Istruttori");
+    expect(courses()).not.toHaveTextContent("Tecnici");
+    expect(within(courses()).getByRole("button", { name: /Impara e abilita/ })).toBeEnabled();
 
     // Con la SIS conta anche chi può prenotare il Corso Tecnici della Forma 1.
     view.rerender(
       <PeopleView state={state({ "sis-accreditation": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
     );
-    expect(screen.getByRole("button", {
-      name: "Apri il Centro didattico · 1 Corsi Istruttori disponibili · 1 Corsi Tecnici disponibili",
-    })).toBeEnabled();
+    expect(courses()).toHaveTextContent("1 Corso Tecnici");
 
     view.rerender(
       <PeopleView state={state({ "training-office": 1 })} onAssign={() => undefined} onStartTraining={() => undefined} onQuickTeacherTraining={onQuick} />,
@@ -128,8 +126,11 @@ describe("PeopleView", () => {
     fireEvent.click(button);
     expect(onQuick).toHaveBeenCalledWith("instructor");
     expect(screen.queryByRole("button", { name: /^Apri il Centro didattico/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Apri 1 Corsi Istruttori disponibili" }))
-      .toHaveTextContent("Corsi Istruttori disponibili · 1");
+    fireEvent.click(screen.getByRole("button", { name: "Scegli Corso Istruttori · 1" }));
+    expect(courses()).toHaveTextContent("Forma 2");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Torna all’Ufficio formazione" }));
+    expect(screen.getByRole("group", { name: "Ufficio formazione" })).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Forma un Tecnico/ })).not.toBeInTheDocument();
 
     view.rerender(
@@ -138,6 +139,56 @@ describe("PeopleView", () => {
     expect(screen.getByRole("button", { name: /^Forma un Istruttore · Forma 2.*Servono/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^Forma un Tecnico · Forma 1/ })).toBeDisabled();
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();
+  });
+
+  it("sceglie istruttore e Forma dalla scheda e spende solo all'avvio", () => {
+    const initial = createInitialState(1_000, "", false);
+    const collaborators: Collaborator[] = ["Paola", "Valerio", "Marta", "Luca"].map((displayName, index) => ({
+      id: displayName,
+      contactId: initial.contacts[index].id,
+      displayName,
+      joinedAt: 1_000,
+      forms: ["form-1", "form-2"],
+      instructorForms: [],
+      assignment: "instructor",
+      rarity: "ultra-rare",
+    }));
+    collaborators[0].forms.push("course-y");
+    collaborators[2].instructorCourse = { formId: "form-1", startedAt: 1_000, completesAt: 50_000 };
+    const onStartTraining = vi.fn();
+    const school = (euros: number) => (
+      <PeopleView
+        state={{
+          ...initial, collaborators,
+          school: { ...initial.school, euros },
+          unlocks: { ...initial.unlocks, collaborators: true, forms: true },
+          collaboratorManagement: {
+            ...initial.collaboratorManagement, aggregateViewUnlocked: true,
+            automaticPendingMoves: { Luca: "events" },
+          },
+        }}
+        onAssign={() => undefined}
+        onStartTraining={onStartTraining}
+      />
+    );
+    const view = render(school(200));
+    const panel = within(screen.getByRole("group", { name: "Corsi Istruttori" }));
+    const selector = panel.getByRole("combobox", { name: "Scegli istruttore" });
+    expect(within(selector).getAllByRole("option")).toHaveLength(2);
+    fireEvent.change(panel.getByRole("combobox", { name: "Altre Forme" }), { target: { value: "form-3-double" } });
+    expect(panel.getByRole("button", { name: "Forma 3 Doppie Spade Corte", pressed: true })).toBeVisible();
+    fireEvent.change(selector, { target: { value: "Valerio" } });
+    expect(panel.queryByRole("combobox", { name: "Altre Forme" })).not.toBeInTheDocument();
+    fireEvent.click(panel.getByRole("button", { name: "Forma 1" }));
+    expect(panel.getByRole("button", { name: /Abilita.*125/ })).toBeEnabled();
+    fireEvent.click(panel.getByRole("button", { name: "Forma 2" }));
+    expect(panel.getByRole("button", { name: /Servono 625/ })).toBeDisabled();
+    expect(onStartTraining).not.toHaveBeenCalled();
+    view.rerender(school(1_000));
+    expect(panel.getByRole("button", { name: "Forma 2", pressed: true })).toBeVisible();
+    fireEvent.click(panel.getByRole("button", { name: /Abilita.*625/ }));
+    expect(onStartTraining).toHaveBeenCalledExactlyOnceWith("Valerio", "form-2");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows a crowded Centro didattico 8 instructors at a time", () => {
@@ -974,9 +1025,7 @@ describe("PeopleView", () => {
     expect(screen.getByRole("progressbar", {
       name: "Preparazione atletica continuativa",
     })).toHaveAttribute("aria-valuetext", "Attività in pausa");
-    const courseAction = screen.getByRole("button", {
-      name: "Apri il Centro didattico · 1 Corsi Istruttori disponibili",
-    });
+    const courseAction = screen.getByRole("button", { name: "Apri il Centro didattico" });
     expect(courseAction).toBeVisible();
     fireEvent.click(courseAction);
     expect(screen.getByRole("dialog", { name: "Istruttori" })).toBeVisible();

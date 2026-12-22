@@ -6,23 +6,17 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import type { QuickTrainingKind } from "../../game/quickTeacherTraining";
 import { getContactsById } from "../../game/runtimeIndexes";
 import { getNextSISStartMonth } from "../../game/teacherTrainingFlow";
-import type { Collaborator, FormId, GameState } from "../../game/types";
+import type { Collaborator, GameState } from "../../game/types";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
 import { QuickTeacherTraining } from "./QuickTeacherTraining";
-import { InstructorQualificationTraining, InstructorTechnicianTraining } from "./TrainingControl";
+import { InstructorQualificationTraining, InstructorTechnicianTraining, type CourseActions } from "./TrainingControl";
 import type { QuickTrainingPreviews } from "./useQuickTrainingPreviews";
-
-export interface PhoneCourseActions {
-  collaboratorsById: Map<string, Collaborator>;
-  onStartTraining: (personId: string, formId: FormId) => void;
-  onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
-}
 
 const PAGE_SIZE = 4;
 
 export function PhoneCoursePlanner({
   state: stateOverride, instructors, candidates, leaving, previews, onQuickTeacherTraining, onOpenCentre, ...actions
-}: PhoneCourseActions & {
+}: CourseActions & {
   state?: GameState;
   instructors: Collaborator[];
   candidates: Record<QuickTrainingKind, Collaborator[]>;

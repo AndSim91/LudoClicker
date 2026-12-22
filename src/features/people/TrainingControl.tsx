@@ -26,6 +26,7 @@ import {
   isSummerBreak,
 } from "../../game/calendar";
 import { GAME_CONFIG } from "../../game/config";
+import { getSpendableEuros } from "../../game/debt";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
 import {
@@ -45,6 +46,7 @@ import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
 import { TrainingFormPreview } from "./PersonPresentation";
 import { getSelectedTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
+import { TrainingShortcuts } from "./TrainingShortcuts";
 import { TrainingProgress } from "./TrainingProgress";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions, rankTeacherCourses } from "./trainingOptions";
 import { getQualifyingCourseCost, isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
@@ -421,16 +423,22 @@ export function TechnicianCourseControl({
   );
 }
 
+export interface CourseActions {
+  onStartTraining: (personId: string, formId: FormId) => void;
+  onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
+  collaboratorsById: Map<string, Collaborator>;
+}
+
 export function InstructorQualificationTraining({
   collaborator,
   state,
   onStartTraining,
   collaboratorsById,
-}: {
+  variant = "compact",
+}: CourseActions & {
   collaborator: Collaborator;
   state?: GameState;
-  onStartTraining: (personId: string, formId: FormId) => void;
-  collaboratorsById: Map<string, Collaborator>;
+  variant?: "compact" | "shortcuts";
 }) {
   return (
     <TrainingControl
@@ -440,7 +448,7 @@ export function InstructorQualificationTraining({
       state={state}
       collaboratorsById={collaboratorsById}
       onStartTraining={onStartTraining}
-      variant="compact"
+      variant={variant}
       course={collaborator.instructorCourse}
     />
   );
@@ -452,12 +460,9 @@ export function InstructorTechnicianTraining({
   onStartTraining,
   onBookTechnicianCourse,
   collaboratorsById,
-}: {
+}: CourseActions & {
   collaborator: Collaborator;
   state?: GameState;
-  onStartTraining: (personId: string, formId: FormId) => void;
-  onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
-  collaboratorsById: Map<string, Collaborator>;
 }) {
   if (collaborator.technicianCourse) {
     return (
@@ -608,7 +613,7 @@ export function TrainingControl({
     formId: FormId,
     mode?: FormTrainingStartMode,
   ) => void;
-  variant?: "default" | "compact" | "assignment" | "roster";
+  variant?: "default" | "compact" | "assignment" | "roster" | "shortcuts";
   trainingMode?: FormTrainingStartMode;
   /** The course to show; by default the course as allievo, then the Corso Istruttori. */
   course?: FormTraining;
@@ -617,7 +622,7 @@ export function TrainingControl({
   const shownTraining = course ?? student.training ??
     ("instructorCourse" in student ? (student as Collaborator).instructorCourse : undefined);
   const state = useGameStateSlices(
-    ["collaborators", "contacts", "school", "unlocks", "upgrades"],
+    ["collaboratorManagement", "collaborators", "contacts", "debt", "school", "tutorial", "unlocks", "upgrades"],
     stateOverride,
   );
   const [selectedFormId, setSelectedFormId] = useState<FormId | "">("");
@@ -695,7 +700,7 @@ export function TrainingControl({
     );
   }
 
-  const needsSelection = qualificationDefinitions.length > 0 ||
+  const needsSelection = variant === "shortcuts" || qualificationDefinitions.length > 0 ||
     (student.forms.includes("course-y") && available.length > 1);
   const options = available.map((definition) => {
     const qualification = qualificationDefinitions.some(
@@ -746,9 +751,10 @@ export function TrainingControl({
         trainingMode,
       )
     : 0;
+  const lacksFunds = getSpendableEuros(state) < selectedCost;
   const actionLabel = !selected
     ? "Seleziona una Forma"
-    : state.school.euros < selectedCost
+    : lacksFunds
       ? `Servono ${formatCurrency(selectedCost)}`
       : selectedOption?.scholarship
         ? pricedAction(selectedIsQualification ? "Abilita" : "Impara e abilita", "Gratis")
@@ -763,7 +769,9 @@ export function TrainingControl({
   return (
     <div className={`training-control${variantClass}${needsSelection ? " has-options" : ""}`}>
       <div className="training-form-choice">
-        {needsSelection ? (
+        {variant === "shortcuts" && selected ? (
+          <TrainingShortcuts options={trainingOptions} selected={selected.id} onSelect={setSelectedFormId} />
+        ) : needsSelection ? (
           <TrainingOptionPicker
             displayName={displayName}
             label={qualificationDefinitions.length > 0
@@ -782,7 +790,7 @@ export function TrainingControl({
         type="button"
         className="training-start-button"
         data-tutorial-region={selectedOption?.scholarship ? "instructor-course" : undefined}
-        disabled={!selected || state.school.euros < selectedCost}
+        disabled={!selected || lacksFunds}
         onClick={() => {
           if (!selected) return;
           if (trainingMode === "student-only") {

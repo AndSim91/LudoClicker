@@ -156,25 +156,15 @@
   background: var(--surface-muted);
 }
 
-/* Contatore dei corsi prima dell'Ufficio: riquadro bianco come le sue righe. */
+/* Corsi manuali, con lo stesso sfondo delle righe dell'Ufficio. */
 :root[data-theme="light"] .instructor-available-courses {
   border-radius: 4px;
   color: var(--ink);
   background: var(--surface);
 }
 
-:root[data-theme="light"] .instructor-available-courses:hover:not(:disabled) {
-  background: var(--surface-muted);
-}
-
 :root[data-theme="light"] .instructor-available-row b {
   font-size: 18px;
-}
-
-:root[data-theme="light"] .instructor-available-courses:disabled,
-:root[data-theme="light"] .instructor-available-courses:disabled b {
-  color: var(--ink-muted);
-  background: var(--surface-muted);
 }
 
 /* ---------- SIS ---------- */
