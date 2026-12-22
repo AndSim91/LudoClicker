@@ -264,19 +264,15 @@ export function startFormTraining(
     (!courseXUnlocked && formId === "course-x") ||
     (courseXUnlocked && needsCourseXRecovery(candidateForms) && formId !== "course-x")
   ) return state;
-  const studentOnly = mode === "student-only";
+  const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
+  const instructorSelf = collaborator?.assignment === "instructor";
+  const canQualify = !studentOnly && instructorSelf;
   const qualificationOnly = Boolean(
-    !studentOnly &&
-    collaborator?.assignment === "instructor" &&
+    canQualify &&
     collaborator.forms.includes(formId) &&
-    hasOwnInstructorCourse(formId) &&
     !collaborator.instructorForms.includes(formId),
   );
-  const canTrainAsInstructorInSummer = Boolean(
-    !studentOnly &&
-    collaborator?.assignment === "instructor" && hasOwnInstructorCourse(formId),
-  );
-  if (isSummerBreak(state.school.currentMonth) && !canTrainAsInstructorInSummer) return state;
+  if (isSummerBreak(state.school.currentMonth) && !canQualify) return state;
   const member = state.contacts.find((candidate) =>
     candidate.id === personId &&
     candidate.status === "enrolled" &&
@@ -319,17 +315,13 @@ export function startFormTraining(
       ),
     };
   }
-  const instructorSelf = collaborator?.assignment === "instructor";
   // Durante l'anno didattico anche un Istruttore resta un possibile allievo:
   // un collega qualificato gli insegna prima la Forma come atleta. In estate
   // rimane invece disponibile il percorso combinato personale gia previsto.
   const instructor = !instructorSelf || !isSummerBreak(state.school.currentMonth)
     ? selectAvailableInstructor(state, formId, personId)
     : undefined;
-  const instructorTrack = Boolean(
-    !studentOnly &&
-    instructorSelf && !instructor && hasOwnInstructorCourse(formId),
-  );
+  const instructorTrack = canQualify && !instructor;
   const scholarship = instructorTrack && isTutorialInstructorScholarship(state);
   const trainingCost = instructorTrack
     ? getQualifyingCourseCost(

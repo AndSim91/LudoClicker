@@ -172,12 +172,12 @@ export function getStudentFormCost(cost: number): number {
 export function getMissingInstructorForms(collaborator: Collaborator): FormId[] {
   const certified = new Set(collaborator.instructorForms);
   const missing = collaborator.forms.filter((formId) =>
-    isInstructorForm(formId) && !certified.has(formId),
+    hasOwnInstructorCourse(formId) && !certified.has(formId),
   );
   const trainingFormId = collaborator.training?.formId;
   if (
     trainingFormId &&
-    isInstructorForm(trainingFormId) &&
+    hasOwnInstructorCourse(trainingFormId) &&
     !collaborator.instructorForms.includes(trainingFormId) &&
     !collaborator.training?.includesInstructorCertification &&
     !missing.includes(trainingFormId)

@@ -10,6 +10,7 @@ import { resolveBladeChoice } from "../athleteAppearance";
 import { releaseSwords } from "../equipment";
 import { getEnrolledLegendaryContacts } from "../runtimeIndexes";
 import type { Contact } from "../types";
+import { normalizeCourseXTraining } from "./teacherTraining";
 import type { MigratableState } from "./types";
 
 const LEGACY_SYSTEM_SENDER = "Sistema Oggetto: Nuovi Iscritti";
@@ -90,7 +91,8 @@ function normalizeLegendaryAssignments(state: MigratableState): MigratableState 
   });
 
   // Corso X titles follow Forma 1 + Forma 2 (decision of 13/10), old saves included.
-  const collaborators = state.collaborators?.map(syncCourseXTitles).map((collaborator) => {
+  const collaborators = state.collaborators?.map((saved) => {
+    const collaborator = normalizeCourseXTraining(syncCourseXTitles(saved));
     const canonicalContact = collaborator.specialProfileId
       ? canonicalContactByProfile.get(collaborator.specialProfileId)
       : undefined;

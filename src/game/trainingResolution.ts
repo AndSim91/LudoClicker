@@ -5,6 +5,7 @@ import {
   getFormDefinition,
   getInstructorQualificationDuration,
   getTechnicianCourseDuration,
+  hasOwnInstructorCourse,
   isAgonistCourse,
 } from "../content/forms";
 import {
@@ -296,32 +297,26 @@ function resolveInstructorOrTechnicianPhase(
 ): boolean {
   const phase = getTrainingPhase(training);
   if (phase !== "instructor" && phase !== "technician") return false;
-  const definition = isAgonistCourse(training.formId)
-    ? undefined
-    : getFormDefinition(training.formId);
+  const definition = hasOwnInstructorCourse(training.formId)
+    ? getFormDefinition(training.formId)
+    : undefined;
   const slot = getTrainingSlot(training);
-  if (!collaborator || !definition || isAgonistCourse(training.formId)) {
+  if (!collaborator || !definition) {
     replacePersonTraining(context, personId, undefined, slot);
     transitionTeachingLoad(context, training, undefined);
     return true;
   }
 
-  // Corso X has no title of its own: the Tecnico of Corso X qualifies on Forma 1
-  // and Forma 2 together, and the Corso X title follows (courseXTitles.ts).
-  // Old saves may still hold a Corso X course of another kind: it grants nothing.
-  const grantedForms: FormId[] = training.formId !== "course-x"
-    ? [training.formId]
-    : phase === "instructor" && training.technicianId ? ["form-1", "form-2"] : [];
   // e-Learning qualification marks the Form; a manual course, a refresher or
   // the Corso Tecnici clears it.
   const eLearningQualification = phase === "instructor" &&
     Boolean(training.eLearning && !training.refresher);
   const otherELearningForms = (collaborator.eLearningInstructorForms ?? [])
-    .filter((formId) => !grantedForms.includes(formId));
+    .filter((formId) => formId !== definition.id);
   const eLearningInstructorForms = eLearningQualification
-    ? [...otherELearningForms, ...grantedForms]
+    ? [...otherELearningForms, definition.id]
     : otherELearningForms;
-  const addTo = (forms: FormId[]) => [...new Set([...forms, ...grantedForms])];
+  const addTo = (forms: FormId[]) => forms.includes(definition.id) ? forms : [...forms, definition.id];
   const updated: Collaborator = syncCourseXTitles(setPersonTraining(phase === "instructor"
     ? {
         ...collaborator,
@@ -342,13 +337,9 @@ function resolveInstructorOrTechnicianPhase(
       ? `${collaborator.displayName}, Tecnico di ${definition.longName}`
       : training.refresher
         ? `${collaborator.displayName} aggiornato su ${definition.longName}`
-        : training.formId === "course-x"
-          ? `${collaborator.displayName} insegna Forma 1 e Forma 2`
-          : `${collaborator.displayName} insegna ${definition.longName}`,
+        : `${collaborator.displayName} insegna ${definition.longName}`,
     phase === "technician"
       ? "Corso finito. Adesso sa anche perché si fa così."
-      : training.formId === "course-x"
-        ? "Due attestati con un corso solo. Corso X, a quel punto, viene da sé."
       : training.refresher
         ? "Il Tecnico ha corretto due o tre cose imparate in video. Da oggi è un Istruttore a tutti gli effetti."
         : eLearningQualification
@@ -491,7 +482,7 @@ function resolveTrainingSlot(
       };
   // Corso X gives no instructor title of its own: learning it alone stops at the Form.
   const combinedInstructorCourse = getTrainingTrack(training) === "combined-instructor" &&
-    training.formId !== "course-x";
+    hasOwnInstructorCourse(training.formId);
   const instructorPhase = combinedInstructorCourse && collaborator
     ? scheduleTraining(
         context.state,

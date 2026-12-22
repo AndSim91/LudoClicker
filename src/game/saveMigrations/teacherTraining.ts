@@ -1,4 +1,30 @@
+import { COURSE_X_TITLE_REQUIREMENTS } from "../courseXTitles";
+import { mapPersonTrainings } from "../trainingSlots";
 import type { MigratableState } from "./types";
+
+type SavedCollaborator = NonNullable<MigratableState["collaborators"]>[number];
+
+/** Conserva i tempi già maturati sul vecchio corso interno, senza assegnare due attestati. */
+export function normalizeCourseXTraining(person: SavedCollaborator): SavedCollaborator {
+  if (person.instructorCourse?.formId !== "course-x" && person.training?.formId !== "course-x") return person;
+  return mapPersonTrainings(person, (training, slot) => {
+    if (training.formId !== "course-x" || slot === "technicianCourse") return training;
+    if (slot === "instructorCourse" && training.technicianId) {
+      const missing = COURSE_X_TITLE_REQUIREMENTS.find((id) =>
+        person.forms.includes(id) && !person.instructorForms.includes(id)
+      );
+      return missing ? { ...training, formId: missing } : undefined;
+    }
+    if (slot !== "training" || training.trainingPhase === "instructor") return undefined;
+    // Anche in attesa di spade, il Corso X è sempre e solo da allievo.
+    return {
+      ...training,
+      trainingTrack: "athlete",
+      trainingPhase: "athlete",
+      includesInstructorCertification: undefined,
+    };
+  });
+}
 
 function migrateTraining<Training extends {
   formId: string;

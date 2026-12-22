@@ -10,8 +10,10 @@ import {
   getTechnicianCourseCost,
   getTechnicianCourseDuration,
 } from "../content/forms";
+import { recruitCollaborator } from "./collaboratorFlow";
 import { gameReducer } from "./engine";
 import { createInitialState } from "./initialState";
+import { addMessage } from "./stateUpdates";
 import {
   bookTechnicianCourse,
   getTrainingDurationMultiplier,
@@ -19,7 +21,7 @@ import {
   processPriorityInstructorQualifications,
   processTechnicianCourseReservations,
 } from "./teacherTrainingFlow";
-import { startFormTraining } from "./trainingFlow";
+import { resolveFormTraining, startFormTraining } from "./trainingFlow";
 import type { Collaborator, FormId, GameState } from "./types";
 
 function instructor(
@@ -656,25 +658,40 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     expect((training?.completesAt ?? 0) - 4_000).toBeCloseTo(normalDuration / 2, -1);
   });
 
-  it("has the Tecnico of Corso X teach Forma 1 and Forma 2 in one course", () => {
+  it("abilita separatamente a Forma 1 e Forma 2 e solo allora assegna il titolo di Corso X", () => {
     const initial = createInitialState(1_000, "", false);
     const known: FormId[] = ["form-1", "course-x", "form-2"];
     const technician = instructor(initial, "technician", 1_000, known, known, known);
     const trainee = instructor(initial, "trainee", 2_000, known, []);
-    const started = processAutomaticInstructorQualifications({
+    const ready: GameState = {
       ...initial,
       contacts: [],
       school: { ...initial.school, currentMonth: 9, euros: 100_000 },
       collaborators: [technician, trainee],
-      upgrades: { ...initial.upgrades, "project-x": 1 },
-    }, 4_000);
+      upgrades: { ...initial.upgrades, "project-x": 1, "sis-accreditation": 1 },
+    };
+    const finish = (state: GameState) => {
+      const course = state.collaborators[1].instructorCourse!;
+      course.examWaived = true;
+      return resolveFormTraining(state, trainee.id, course.completesAt, { addMessage, recruitCollaborator });
+    };
 
-    expect(started.collaborators[1].instructorCourse).toMatchObject({
-      formId: "course-x",
+    const first = processPriorityInstructorQualifications(ready, 4_000);
+    expect(first.collaborators[1].instructorCourse).toMatchObject({
+      formId: "form-1",
       technicianId: technician.id,
       trainingPhase: "instructor",
     });
-    // No SIS Tecnici course on Corso X: its title comes from Forma 1 + Forma 2.
-    expect(bookTechnicianCourse(started, technician.id, "course-x", 5_000)).toBe(started);
+    const afterFirst = finish(first);
+    expect(afterFirst.collaborators[1].instructorForms).toEqual(["form-1"]);
+
+    const second = processAutomaticInstructorQualifications(afterFirst, 100_000);
+    expect(second.collaborators[1].instructorCourse?.formId).toBe("form-2");
+    const qualified = finish(second);
+    expect(qualified.collaborators[1].instructorForms).toEqual(["form-1", "form-2", "course-x"]);
+    expect(qualified.school.euros).toBe(ready.school.euros -
+      getInternalInstructorQualificationCost(50) - getInternalInstructorQualificationCost(250));
+    expect(processAutomaticInstructorQualifications(qualified, 200_000)).toBe(qualified);
+    expect(bookTechnicianCourse(qualified, trainee.id, "course-x", 200_000)).toBe(qualified);
   });
 });

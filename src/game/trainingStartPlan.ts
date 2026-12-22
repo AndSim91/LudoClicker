@@ -396,22 +396,15 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       )
     ) return undefined;
 
-    const studentOnly = mode === "student-only";
+    const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
+    const instructorSelf = collaborator?.assignment === "instructor";
+    const canQualify = !studentOnly && instructorSelf;
     const qualificationOnly = Boolean(
-      !studentOnly &&
-      collaborator?.assignment === "instructor" &&
+      canQualify &&
       collaborator.forms.includes(formId) &&
-      hasOwnInstructorCourse(formId) &&
       !collaborator.instructorForms.includes(formId),
     );
-    const canTrainAsInstructorInSummer = Boolean(
-      !studentOnly &&
-      collaborator?.assignment === "instructor" && hasOwnInstructorCourse(formId),
-    );
-    if (
-      isSummerBreak(this.state.school.currentMonth) &&
-      !canTrainAsInstructorInSummer
-    ) return undefined;
+    if (isSummerBreak(this.state.school.currentMonth) && !canQualify) return undefined;
 
     const possibleMember = this.contactsById.get(personId);
     const member = possibleMember?.status === "enrolled" &&
@@ -450,14 +443,10 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       return { training };
     }
 
-    const instructorSelf = collaborator?.assignment === "instructor";
     const instructor = !instructorSelf || !isSummerBreak(this.state.school.currentMonth)
       ? this.selectAvailableInstructor(formId, personId)
       : undefined;
-    const instructorTrack = Boolean(
-      !studentOnly &&
-      instructorSelf && !instructor && hasOwnInstructorCourse(formId),
-    );
+    const instructorTrack = canQualify && !instructor;
     const scholarship = instructorTrack && this.scholarshipAvailable;
     const trainingCost = instructorTrack
       ? getQualifyingCourseCost(

@@ -57,12 +57,13 @@ describe("instructor group presentation", () => {
   it("counts the instructor courses still available across the assigned group", () => {
     const first = instructor("uno", ["form-1"]);
     first.forms = ["form-1", "course-x", "form-2"];
-    const second = instructor("due", ["form-1", "course-x"]);
+    const second = instructor("due", ["form-1"]);
     second.forms = ["form-1", "course-x", "form-2", "course-y"];
+    const learning = instructor("tre", ["form-1"]);
+    learning.training = { formId: "course-x", startedAt: 1_000, completesAt: 3_000, trainingTrack: "athlete" };
 
-    expect(getAvailableInstructorCourseCount([first, second])).toBe(4);
-    expect(getAvailableInstructorCourses([first, second])).toEqual([
-      { instructor: first, formId: "course-x" },
+    expect(getAvailableInstructorCourseCount([first, second, learning])).toBe(3);
+    expect(getAvailableInstructorCourses([first, second, learning])).toEqual([
       { instructor: first, formId: "form-2" },
       { instructor: second, formId: "form-2" },
       { instructor: second, formId: "course-y" },

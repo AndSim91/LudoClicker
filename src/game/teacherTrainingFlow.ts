@@ -5,6 +5,7 @@ import {
   getFormDefinition,
   getInstructorQualificationDuration,
   getInternalInstructorQualificationCost,
+  hasOwnInstructorCourse,
   needsCourseXRecovery,
   getTechnicianCourseCost,
   getTechnicianCourseDuration,
@@ -22,7 +23,6 @@ import {
   isCourseXUnlocked,
 } from "../content/upgrades";
 import { isSummerBreak } from "./calendar";
-import { hasBothCourseXTitles } from "./courseXTitles";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
@@ -176,7 +176,7 @@ function refreshPersonTraining<Person extends Contact | Collaborator>(
     !originalTraining.trainingTrack &&
     "assignment" in person &&
     person.assignment === "instructor" &&
-    !isAgonistCourse(originalTraining.formId)
+    hasOwnInstructorCourse(originalTraining.formId)
     ? {
         ...person,
         training: {
@@ -412,7 +412,7 @@ function processInstructorQualifications(
       activeTechnicianIds.has(collaborator.id)
     ) continue;
     for (const formId of collaborator.technicianForms ?? []) {
-      availableTechnicianForms.add(formId);
+      if (hasOwnInstructorCourse(formId)) availableTechnicianForms.add(formId);
     }
   }
   if (availableTechnicianForms.size === 0) return state;
@@ -422,31 +422,23 @@ function processInstructorQualifications(
     if (
       collaborator.assignment !== "instructor" ||
       pendingReleaseIds.has(collaborator.id) ||
-      collaborator.instructorCourse
+      collaborator.instructorCourse ||
+      (courseXUnlocked && needsCourseXRecovery(collaborator.forms))
     ) return [];
     const eLearningForms = collaborator.eLearningInstructorForms ?? [];
     return collaborator.forms.flatMap((formId) => {
       // 15/10/2026: the Corso di aggiornamento of e-Learning Istruttori comes first,
       // then the Corso Istruttori for whoever knows the Form only as an athlete.
-      // Corso X: the Tecnico teaches Forma 1 and Forma 2 together, to whoever
-      // knows both and still misses one of the two titles.
-      const courseX = formId === "course-x";
-      const refresher = !courseX && eLearningForms.includes(formId);
-      const qualified = courseX
-        ? !collaborator.forms.includes("form-2") || hasBothCourseXTitles(collaborator.instructorForms)
-        : collaborator.instructorForms.includes(formId);
-      return (!courseXUnlocked && courseX) ||
-        (courseXUnlocked && needsCourseXRecovery(collaborator.forms)) ||
-        (qualified && !refresher) ||
-        !availableTechnicianForms.has(formId)
-        ? []
-        : [{
-            collaboratorId: collaborator.id,
-            formId,
-            refresher,
-            rank: getFormProgressionRank(formId),
-            joinedAt: collaborator.joinedAt,
-          }];
+      if (!availableTechnicianForms.has(formId)) return [];
+      const refresher = eLearningForms.includes(formId);
+      if (collaborator.instructorForms.includes(formId) && !refresher) return [];
+      return [{
+        collaboratorId: collaborator.id,
+        formId,
+        refresher,
+        rank: getFormProgressionRank(formId),
+        joinedAt: collaborator.joinedAt,
+      }];
     });
   });
   if (qualificationCandidates.length === 0) return state;
@@ -459,8 +451,6 @@ function processInstructorQualifications(
     demand: demandByForm.get(candidate.formId) ?? 0,
   })).sort((left, right) =>
     Number(right.refresher) - Number(left.refresher) ||
-    // Two titles in one course beat Forma 1 or Forma 2 alone.
-    Number(right.formId === "course-x") - Number(left.formId === "course-x") ||
     left.rank - right.rank ||
     right.demand - left.demand ||
     left.joinedAt - right.joinedAt ||

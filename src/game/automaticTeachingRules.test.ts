@@ -445,8 +445,18 @@ describe("automatic teaching rules", () => {
     const createPlan = vi.fn(createTrainingStartPlan);
     const keep = (current: GameState) => current;
 
-    processAutomaticTeaching(state, 2_000, keep, keep, createPlan);
+    const started = processAutomaticTeaching(state, 2_000, keep, keep, createPlan);
     expect(createPlan).toHaveBeenCalledTimes(1);
+    expect(started.collaborators[0].training).toMatchObject({ formId: "course-x", trainingTrack: "athlete" });
+    expect(started.collaborators[0].instructorCourse).toBeUndefined();
+
+    const waiting = gameReducer({
+      ...state,
+      equipment: { ...state.equipment, availableSwords: 0, damagedSwords: state.equipment.totalSwords },
+    }, { type: "TICK", now: 2_000 });
+    expect(waiting.collaborators[0].training).toMatchObject({
+      formId: "course-x", status: "waitingForEquipment", trainingTrack: "athlete",
+    });
   });
 
   it("reuses a known idle result across mastery-only updates and invalidates on equipment", () => {

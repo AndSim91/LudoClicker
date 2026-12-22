@@ -2022,14 +2022,12 @@ operativo. Il percorso è disponibile per ogni formazione che assegna un badge,
 incluso Corso Y, ma esclude il Corso Agonisti e il Corso X. Il Corso Tecnico
 richiede il primo livello di **Tu conosci la SIS?**.
 
-**Corso X (decisione del 13/10/2026).** Corso X non ha un corso Istruttori né
-un corso Tecnici suoi: chi è Istruttore sia di Forma 1 sia di Forma 2 è anche
-Istruttore di Corso X, chi è Tecnico di entrambe è anche Tecnico di Corso X
-(`src/game/courseXTitles.ts`, riallineato anche al caricamento dei salvataggi).
-Il Tecnico di Corso X non forma Istruttori di Corso X: con un solo corso
-interno (costo e durata del Corso X) rende un Istruttore abilitato a Forma 1 e
-Forma 2 insieme, e il titolo di Corso X arriva da sé. Chi impara Corso X da
-solo, senza un Istruttore disponibile, prende solo la Forma. Corso X resta
+**Corso X.** Si frequenta soltanto come allievi, anche quando si ricopre
+l'incarico di Istruttore. L'abilitazione a insegnarlo si ottiene automaticamente
+quando si possiedono entrambi gli attestati di Istruttore di Forma 1 e Forma 2.
+Anche nella formazione interna il Tecnico abilita a una Forma per volta,
+con il costo e la durata di quella Forma. Chi è Tecnico di entrambe diventa
+anche Tecnico di Corso X (`src/game/courseXTitles.ts`). Corso X resta
 fuori da e-Learning, Ufficio formazione, Corso Tecnici SIS e Pianificazione.
 Conta, una volta sbloccato, come ogni altra Forma per i bonus di Arena e Stile
 (+10%) e per i titoli (+1%, § 9.7.2).
