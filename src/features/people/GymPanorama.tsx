@@ -1,4 +1,6 @@
-import { lazy, memo, Suspense, useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, memo, Suspense, useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { graphics, sceneQuality } from "../../shared/graphicsQuality";
+import { motionReduced, watchSceneMotion } from "../../shared/motion";
 import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
 import type { GymAthlete, GymSeat } from "./gymRoster";
 import { useGymAudience } from "./useGymAudience";
@@ -62,14 +64,24 @@ interface Venue {
 
 const NO_STANDS: GymAthlete[] = [];
 
+// Prova i sei fasci in una sola chiamata grafica al primo calo. I vettori
+// restano visibili finché la scheda video non ha prodotto un'immagine valida.
+function acceleratedLights() {
+  return typeof WebGL2RenderingContext !== "undefined" && !motionReduced() && sceneQuality() === graphics.balanced;
+}
+
+function HallLights({ forced }: { forced: boolean }) {
+  const active = useSyncExternalStore(watchSceneMotion, acceleratedLights, () => false);
+  return forced || active ? <Suspense fallback={null}><TempleLayer /></Suspense> : null;
+}
+
 // A card or a new pairing changes the foreground only.
 const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorContracts, formLogos, audience }: Venue & { audience: GymAthlete[] }) {
   const { frame, venue, threshold } = layout;
   const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
   const hall = venue === "hall";
-  // Solo i fari sperimentali richiedono un parametro. Non si salva nella partita.
-  const webgl = hall && threshold >= 10_000 && typeof window !== "undefined"
-    && new URLSearchParams(window.location.search).get("tempio") === "webgl2";
+  const mode = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tempio") : null;
+  const webgl = hall && threshold >= 5_000 && mode !== "svg";
   return (
     <>
       <svg className="gym-backdrop gym-walls" viewBox={viewBox} aria-hidden="true">
@@ -78,20 +90,16 @@ const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorCo
           {venue === "room" && <RoomBackdrop stage={stage} group={layout.pairSpots.length > 1} />}
           {venue === "academy" && <AcademyWalls layout={layout} />}
           {hall && <GymHall layout={layout} formLogos={formLogos} seats={audience.length} contracts={sponsorContracts} />}
-          {webgl && <HallDisplay contracts={sponsorContracts} />}
+          {webgl && mode === "webgl2" && <HallDisplay contracts={sponsorContracts} />}
         </g>
       </svg>
-      {webgl && (
-        <Suspense fallback={null}>
-          <TempleLayer />
-        </Suspense>
-      )}
+      {webgl && <HallLights forced={mode === "webgl2"} />}
       {venue === "room" && <GymLights pendant={stage < 2} />}
       <svg className="gym-backdrop gym-front" viewBox={viewBox} aria-hidden="true">
         <g id="gym-interior">
           {venue === "room" && <RoomFront layout={layout} stage={stage} judges={threshold >= 250} />}
           {venue === "academy" && <AcademyFront layout={layout} formLogos={formLogos} contracts={sponsorContracts} />}
-          {hall && <GymHallEffects threshold={threshold} contracts={sponsorContracts} showDisplay={!webgl} />}
+          {hall && <GymHallEffects threshold={threshold} contracts={sponsorContracts} showDisplay={!webgl || mode !== "webgl2"} />}
           {(threshold >= 250 || won.size > 0) && (
             <GymTrophies won={won} medalLogo={medalLogo} x={hall ? -355 : venue === "academy" ? (threshold >= 1_000 ? -136 : -118) : -170}
               y={hall ? 67 : 12} scale={venue === "academy" ? .86 : 1} />
@@ -112,6 +120,8 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
   const observe = useCallback((art: HTMLDivElement | null) => observeGymArt(art, setInView), []);
   const [visit, setVisit] = useState<Visit | null>(null);
   const active = visit?.layout === venue.layout ? visit : null;
+  const [covered, setCovered] = useState(false);
+  const visible = inView && !(active && covered);
   const root = useRef<HTMLDivElement>(null);
   const audience = useGymAudience(spectators, hall, inView && !active, root);
   const exit = useCallback(() => {
@@ -133,9 +143,11 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
             "--vb-h": view.h,
           } as CSSProperties}
         >
-          <div className="gym-art" ref={observe} data-distant={!inView || undefined}>
-            <GymInView value={inView}>
+          <div className="gym-art" ref={observe} data-distant={!visible || undefined}>
+            <GymInView value={visible}>
               <Scenery {...venue} audience={hall ? audience : NO_STANDS} />
+            </GymInView>
+            <GymInView value={inView}>
               {!hall && audience.length > 0 && <GymWaiting profiles={audience} threshold={threshold} />}
               {children}
             </GymInView>
@@ -143,7 +155,7 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
           <GymWindows layout={venue.layout} visit={setVisit} />
         </div>
       </div>
-      {active && <GymHarborZoom visit={active} rockyShore={rockyShore} onExit={exit} />}
+      {active && <GymHarborZoom visit={active} rockyShore={rockyShore} onExit={exit} onCovered={setCovered} />}
     </div>
   );
 }

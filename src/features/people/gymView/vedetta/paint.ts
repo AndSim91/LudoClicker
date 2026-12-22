@@ -1,11 +1,12 @@
-import { ease } from "../../sceneMotion";
+import { backgroundLayer, ease } from "../../sceneMotion";
+import { sceneQuality } from "../../../../shared/graphicsQuality";
 import { createBrush, ink, type Brush } from "./brush";
 import { vedettaPose, scale, type Pose } from "./pose";
 import { rock } from "./route";
 import { face, tail } from "./face";
 import { leg, frontal, hands } from "./limbs";
 const { sin, cos } = Math;
-function coast({ c, light, dot, done }: Brush, t: number) {
+function coast({ c, light, dot, done }: Brush, t: number, particles: number) {
   c.save();
   c.globalCompositeOperation = "screen";
   const gold = 0.25 + 0.04 * sin(t * 4.44) + 0.05 * cos(t * 1.72);
@@ -23,7 +24,7 @@ function coast({ c, light, dot, done }: Brush, t: number) {
     [276, 757, 2.4, 10, 9],
   ]) {
     const u = ((t + delay) % 3.9) / 3.9;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < Math.round(n * particles); i++) {
       const k = u * 4.1 - 0.017 * i;
       if (k < 0 || k > 1) continue;
       c.globalAlpha = 0.85 * sin(k * Math.PI);
@@ -85,8 +86,39 @@ function shadow({ c, done, dot }: Brush, { x, y, paws, hold, air }: Pose) {
 }
 
 export const shore = { x: 0, y: 540, width: 360, height: 270 };
+
+// Solo acqua e bagliori cambiano risoluzione. La figura e l'area cliccabile
+// conservano sempre le stesse coordinate, anche durante il cambio di qualità.
+function bindCoast(c: CanvasRenderingContext2D) {
+  const layer = document.createElement("canvas");
+  const ctx = layer.getContext("2d");
+  if (!ctx) return () => {};
+  const brush = createBrush(ctx);
+  let scale = -1;
+  const update = (t: number) => {
+    ctx.clearRect(shore.x, shore.y, shore.width, shore.height);
+    coast(brush, t, sceneQuality().particles);
+  };
+  let draw = backgroundLayer(update);
+  return (t: number) => {
+    const density = sceneQuality().scale;
+    if (!density) return;
+    if (density !== scale) {
+      scale = density;
+      layer.width = Math.round(c.canvas.width * scale);
+      layer.height = Math.round(c.canvas.height * scale);
+      const ratio = layer.width / shore.width;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, -shore.y * ratio);
+      draw = backgroundLayer(update);
+    }
+    draw(t);
+    c.drawImage(layer, shore.x, shore.y, shore.width, shore.height);
+  };
+}
+
 export function bindVedetta(c: CanvasRenderingContext2D, mark: HTMLImageElement) {
   const brush = createBrush(c);
+  const water = bindCoast(c);
   const { local, done, cluster } = brush;
   const resolution = c.canvas.width / shore.width;
   c.setTransform(resolution, 0, 0, resolution, 0, -shore.y * resolution);
@@ -96,9 +128,9 @@ export function bindVedetta(c: CanvasRenderingContext2D, mark: HTMLImageElement)
     const pose = vedettaPose(seconds);
     const { x, y, t, paws, turnDepth, hold, side, medal } = pose;
     c.clearRect(shore.x, shore.y, shore.width, shore.height);
-    coast(brush, t);
+    water(t);
     local(x, y, 0, scale);
-    shadow(brush, pose);
+    if (sceneQuality().particles) shadow(brush, pose);
     if (medal.layer === "ground") medallion(brush, mark, medal);
     tail(brush, pose);
 

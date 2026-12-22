@@ -5,6 +5,7 @@
  */
 
 import { ambientMotionStopped } from "../../shared/motion";
+import { sceneQuality } from "../../shared/graphicsQuality";
 
 export type Random = () => number;
 
@@ -83,9 +84,8 @@ export function exchangeSteps(exchange: GymExchange): [number, number] {
 }
 
 export function canSpar(pairIndex?: number): boolean {
-  const { theme, effects } = document.documentElement.dataset;
-  // Solo la coppia centrale può aprire nuovi scambi in modalità essenziale.
-  // Pubblico e rastrelliere chiamano senza indice e attendono il ripristino.
-  return !document.hidden && theme === "dark" && !ambientMotionStopped()
-    && (effects !== "essential" || pairIndex === 0);
+  if (document.hidden || document.documentElement.dataset.theme !== "dark" || ambientMotionStopped()) return false;
+  const { backgroundFps, courts } = sceneQuality();
+  // Gli scambi in corso arrivano alla fine. Pubblico e rastrelliere seguono il fondale.
+  return pairIndex === undefined ? backgroundFps > 0 : pairIndex < courts;
 }

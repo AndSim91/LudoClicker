@@ -44,7 +44,7 @@ export function createGalleryRaster() {
     });
   }
 
-  async function render(source: HTMLImageElement, current: () => boolean, replacing: boolean) {
+  async function render(source: HTMLImageElement, current: () => boolean, background: boolean) {
     const { naturalWidth: width, naturalHeight: height } = source;
     if (canSample) {
       let bitmap: ImageBitmap | undefined;
@@ -53,7 +53,7 @@ export function createGalleryRaster() {
         // le copie su un canvas della pagina prima di trasferirle al worker.
         bitmap = await sample(source, width, height);
         if (!current()) return null;
-        if (!replacing || !canEncode) return nativePng(bitmap, width, height);
+        if (!background || !canEncode) return nativePng(bitmap, width, height);
         if (!worker) {
           worker = new Worker(new URL("./galleryWorker.ts", import.meta.url), { type: "module" });
           worker.onmessage = ({ data }: MessageEvent<Blob | null>) => finish?.(data);

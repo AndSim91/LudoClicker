@@ -118,7 +118,7 @@ export function OverviewView({
               <label className="settings-toggle-row"><span><strong>Tema scuro · Modalità Onde</strong><small>La veste di gioco dell'Ordine delle Onde.<span className="keyboard-hint"> Premi F9 per passare subito alla vista chiara da ufficio e tornare indietro.</span></small></span><input type="checkbox" checked={darkMode} onChange={(event) => onDarkModeChange(event.target.checked)} /></label>
               <label className="settings-toggle-row"><span><strong>Riduci animazioni</strong><small>Disattiva transizioni, barre animate e cursore lampeggiante.</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => onReduceMotionChange(event.target.checked)} /></label>
               <label className="settings-toggle-row">
-                <span><strong>Qualità grafica automatica</strong><small>Adatta gli effetti su cinque livelli per ogni schermata, sotto i 30 FPS o in caso di scatti ripetuti.</small></span>
+                <span><strong>Qualità grafica automatica</strong><small>Regola gli effetti su cinque livelli per ogni schermata. Punta a 60 FPS e mantiene i dettagli anche a 30 FPS stabili.</small></span>
                 <input type="checkbox" checked={adaptiveGraphics} onChange={(event) => onAdaptiveGraphicsChange(event.target.checked)} />
               </label>
               <label className="settings-toggle-row">

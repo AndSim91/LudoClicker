@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef } from "react";
 import { watchFrameRate } from "./frameRate";
-import { createGraphicsProfile, type EffectsLevel } from "./graphicsProfile";
+import type { EffectsLevel } from "../shared/graphicsQuality";
+import { createGraphicsProfile } from "./graphicsProfile";
 
 const label: Record<EffectsLevel, string> = {
   full: "Completa",

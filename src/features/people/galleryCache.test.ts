@@ -32,9 +32,19 @@ function gallery() {
 }
 
 afterEach(() => {
+  delete document.documentElement.dataset.effects;
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
+});
+
+it("affida al worker anche la prima immagine quando il livello è ridotto", async () => {
+  document.documentElement.dataset.effects = "light";
+  const { cached, dispose } = gallery();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(raster.render.mock.calls[0][2]).toBe(true);
+  expect(cached()).toBe("blob:1");
+  dispose();
 });
 
 it("mantiene la tribuna fino allo scambio e compone una sola volta l'ultimo pubblico", async () => {

@@ -55,10 +55,11 @@ function transform({ x, y, sx, sy }: { x: number; y: number; sx: number; sy: num
   return `translate(${x} ${y}) scale(${sx} ${sy})`;
 }
 
-export function GymHarborZoom({ visit, rockyShore, onExit }: {
+export function GymHarborZoom({ visit, rockyShore, onExit, onCovered }: {
   visit: Visit;
   rockyShore?: ReactNode;
   onExit: () => void;
+  onCovered: (covered: boolean) => void;
 }) {
   const { layout, opening, origin, gaze } = visit;
   const back = useRef<HTMLButtonElement>(null);
@@ -110,6 +111,7 @@ export function GymHarborZoom({ visit, rockyShore, onExit }: {
       const step = motionReduced() ? 1 : dt / (returning ? 1850 : camera.ms);
       progress = returning ? Math.max(0, progress - step) : Math.min(1, progress + step);
       draw();
+      if (progress === 1 && !returning) onCovered(true);
       if (returning && progress === 0) onExit();
       else if (progress !== 1 || returning) request = requestAnimationFrame(tick);
     }
@@ -117,6 +119,7 @@ export function GymHarborZoom({ visit, rockyShore, onExit }: {
     leave.current = () => {
       if (returning) return;
       returning = true;
+      onCovered(false);
       cancelAnimationFrame(request);
       last = performance.now();
       tick(last);
@@ -133,12 +136,13 @@ export function GymHarborZoom({ visit, rockyShore, onExit }: {
     document.addEventListener("keydown", escape);
     return () => {
       observer?.disconnect();
+      onCovered(false);
       document.removeEventListener("keydown", escape);
       cancelAnimationFrame(request);
       view.style.height = "";
       pan.style.transform = "";
     };
-  }, [layout, opening, origin, gaze, onExit]);
+  }, [layout, opening, origin, gaze, onExit, onCovered]);
 
   return (
     <div className="gym-harbor-zoom" role="region" aria-label="Genova di notte">

@@ -4,12 +4,23 @@
   .fd-flash, .fd-stars circle, .tide-spark, .tide-reflection,
   .genoa-flash, .genoa-stars, .genoa-wake, .genoa-ripple, .jukebox-trigger svg
 ) {
-  animation: none !important;
+  animation-play-state: paused !important;
 }
 
-:root[data-effects] :is(.gym-firework, .genoa-meteor, .genoa-spray) {
+:root[data-effects] :is(.gym-firework > use:last-child, .genoa-meteor, .genoa-spray, #of-dust circle:nth-child(even), #bg-dust circle:nth-child(even)),
+:root[data-effects]:not([data-effects="balanced"]) :is(.gym-firework, #of-dust circle:not(:nth-child(7n)), #bg-dust circle:not(:nth-child(7n))),
+:root:is([data-effects="essential"], [data-effects="minimal"]) :is(
+  .gym-motes, #of-dust, #bg-dust, #of-smoke, #of-chips, #of-polish, .fd-stars, .genoa-stars
+) {
   display: none;
 }
+
+/* La dissolvenza riguarda i soli aloni, senza alterare lama, presa e punti di contatto. */
+.sport-glow > path:first-child {
+  transition: opacity 160ms ease;
+}
+:root[data-effects="light"] .sport-glow > path:first-child { opacity: .12; }
+:root:is([data-effects="essential"], [data-effects="minimal"]) .sport-glow > path:first-child { opacity: 0; }
 
 :root[data-effects] :is(
   .sport-glow, .sport-glow > path, .gym-clash path, .fd-judge, .celestial-emblem, .clash-award
@@ -18,6 +29,8 @@
 }
 
 /* Ridotta: ferma i fondali, lasciando in movimento gli atleti e le attività. */
+:root[data-effects="balanced"] .gym-pair:is([data-court="2"], [data-court="3"]) *,
+:root[data-effects]:not([data-effects="balanced"]) .gym-pair[data-court]:not([data-court="0"]) *,
 :root[data-effects]:not([data-effects="balanced"]) :is(
   .gym-bulb, .gym-sweep, .gym-lantern-beam, .gym-signal, .gym-projection, .gym-onlooker,
   .fd-beam, .fd-rune-ring, .tide-water, .tide-orb, .genoa-beam, .genoa-lift,
@@ -27,7 +40,24 @@
   .event-cancel-button .event-action-fill > span, .progress-bar-linear.is-indeterminate > span
 )::before,
 :root[data-effects]:not([data-effects="balanced"]) .appointment-pip-live::after {
-  animation: none !important;
+  animation-play-state: paused !important;
+}
+
+:root[data-effects]:not([data-effects="balanced"]) :is(.annual-layer, .gadget-minigame-overlay),
+:root[data-effects]:not([data-effects="balanced"]) .chronicles-clash::backdrop {
+  backdrop-filter: none;
+}
+
+:root[data-effects]:not([data-effects="balanced"]) :is(
+  .look-preview > svg, .fd-judge-phone, .fd-title, .fd-ring, .clash-figure, .abyss-emblem, .seal-performer
+) {
+  filter: none !important;
+}
+
+/* La stella al contatto rimane sempre visibile. */
+:root[data-effects="balanced"] .fd-sparks path:last-child,
+:root[data-effects]:not([data-effects="balanced"]) .fd-sparks {
+  display: none;
 }
 
 /* Essenziale: niente oscillazioni in guardia, allievi in seconda fila in posa. */
@@ -36,14 +66,15 @@
   .iscene .is-back-row *,
   .title-balance strong.is-rising
 ) {
-  animation: none !important;
+  animation-play-state: paused !important;
 }
 
 /* Minima: posa fissa nelle scene decorative, senza interrompere i duelli dei tornei. */
 :root[data-effects="minimal"] :is(.gym-stage .gym-fighter, .iscene *, .sector-scene-art *) {
-  animation: none !important;
+  animation-play-state: paused !important;
 }
 
-:root[data-effects="minimal"] .iscene .iscene-step.is-b {
-  opacity: 0;
+:root.reduce-motion .sport-glow > path:first-child { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sport-glow > path:first-child { transition: none; }
 }

@@ -1,5 +1,6 @@
 import { createGalleryRaster } from "./galleryRaster";
 import { watchSvgSize } from "./watchSvgSize";
+import { sceneQuality } from "../../shared/graphicsQuality";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -107,7 +108,8 @@ async function snapshotImage(
   source.src = sourceUrl(group, frame, drawing.definitions);
   await source.decode();
   if (!current()) return;
-  const png = await raster.render(source, current, replacing);
+  // Con poco margine affidiamo al worker anche la prima composizione degli spalti.
+  const png = await raster.render(source, current, replacing || sceneQuality().scale < 1);
   if (!png || !current()) return;
   const url = URL.createObjectURL(png);
   try {
@@ -182,6 +184,9 @@ export function cacheStaticSvg(group: SVGGElement | null, drawing: StaticDrawing
   });
   const observer = new MutationObserver(schedule);
   for (const source of drawing.definitions) observer.observe(source, { childList: true });
+  if (!drawing.definitions.length) {
+    observer.observe(group, { childList: true, subtree: true, attributes: true, attributeFilter: ["fill", "d", "transform"] });
+  }
   return () => {
     disposed = true;
     unwatch();

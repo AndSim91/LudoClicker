@@ -106,7 +106,7 @@ export const GymBoutPair = memo(function GymBoutPair({
   if (!inView) return null;
   if ("idle" in view) {
     return (
-      <div className="gym-pair">
+      <div className="gym-pair" data-court={index}>
         {away[0] ? null : <GymActor x={leftX} facing={1} saber={profiles[0].saber} profile={profiles[0]} delay={index * 1.3} guard={POSES.readyGuard(profiles[0], view.idle.a)} />}
         {away[1] ? null : <GymActor x={rightX} facing={-1} saber={profiles[1].saber} profile={profiles[1]} delay={index * 1.3 + 1.7} guard={POSES.readyGuard(profiles[1], view.idle.b)} />}
       </div>

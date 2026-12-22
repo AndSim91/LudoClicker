@@ -45,7 +45,7 @@ function link(gl: WebGL2RenderingContext) {
 
 // Copia una volta i tracciati e il gradiente vettoriali alla densità
 // dello schermo, includendo un margine trasparente per i bordi.
-export async function lightSource(front: SVGSVGElement) {
+export async function lightSource(front: SVGSVGElement, pixelRatio: number) {
   const cone = front.querySelector<SVGGElement>(".gym-cone")!;
   const bounds = cone.getBBox();
   const shape = cone.cloneNode(true) as SVGGElement;
@@ -53,7 +53,7 @@ export async function lightSource(front: SVGSVGElement) {
   const svg = document.createElementNS(front.namespaceURI, "svg");
   const box = [bounds.x - 1, bounds.y - 1, bounds.width + 2, bounds.height + 2];
   svg.setAttribute("viewBox", box.join(" "));
-  const density = front.getScreenCTM()!.a * devicePixelRatio;
+  const density = front.getScreenCTM()!.a * pixelRatio;
   const scale = Math.ceil(2 * density);
   svg.setAttribute("width", String(box[2] * scale));
   svg.setAttribute("height", String(box[3] * scale));

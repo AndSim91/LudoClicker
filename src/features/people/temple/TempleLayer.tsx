@@ -1,5 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from "react";
 import { motionReduced, watchSceneMotion } from "../../../shared/motion";
+import { sceneQuality } from "../../../shared/graphicsQuality";
 import { GymInView } from "../gymBoutRenderer";
 import { watchSvgSize } from "../watchSvgSize";
 import { createEffects, lightSource } from "./templeEffects";
@@ -8,6 +9,8 @@ import "./temple.css";
 function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   let frame = 0;
   let generation = 0;
+  let previous = -Infinity;
+  let interval = 0;
   let effects: ReturnType<typeof createEffects> | undefined;
 
   function stop() {
@@ -17,9 +20,12 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
     effects?.dispose();
     effects = undefined;
   }
-  function draw() {
+  function draw(now: number) {
     try {
-      effects!.draw();
+      if (now - previous >= interval - 0.75) {
+        effects!.draw();
+        previous = now;
+      }
       frame = requestAnimationFrame(draw);
     } catch {
       stop();
@@ -27,16 +33,21 @@ function lightLayer(canvas: HTMLCanvasElement, front: SVGSVGElement) {
   }
   function resize() {
     stop();
-    if (motionReduced() || document.documentElement.dataset.effects) return;
+    const quality = sceneQuality();
+    if (motionReduced() || !quality.backgroundFps) return;
+    interval = 1000 / quality.sceneFps;
+    previous = -Infinity;
     const rect = front.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const version = generation;
-    void lightSource(front).then(sources => {
+    const density = devicePixelRatio * quality.scale;
+    void lightSource(front, density).then(sources => {
       if (version !== generation) return;
-      const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false });
+      const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false,
+        failIfMajorPerformanceCaveat: new URLSearchParams(window.location.search).get("tempio") !== "webgl2" });
       if (!gl || gl.isContextLost()) return;
-      canvas.width = Math.round(rect.width * devicePixelRatio);
-      canvas.height = Math.round(rect.height * devicePixelRatio);
+      canvas.width = Math.round(rect.width * density);
+      canvas.height = Math.round(rect.height * density);
       if (gl.drawingBufferWidth !== canvas.width || gl.drawingBufferHeight !== canvas.height) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
       effects = createEffects(gl, front);

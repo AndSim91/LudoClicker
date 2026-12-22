@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ambientMotionStopped, motionReduced } from "../shared/motion";
-import { playScene } from "../features/people/sceneMotion";
+import { backgroundLayer, particleLayer, playScene } from "../features/people/sceneMotion";
 import { canSpar } from "../features/people/gymSparring";
 import { GraphicsMonitor } from "./GraphicsMonitor";
 
@@ -32,90 +32,120 @@ function frameClock() {
     callbacks.forEach(run => run(now));
   }
   function seconds(count: number, fps: number) {
-    for (let second = 0; second < count; second++) {
-      const start = time;
-      for (let i = 1; i <= fps; i++) frame(start + i * 1_000 / fps);
-    }
+    const start = time;
+    for (let i = 1; i <= count * fps; i++) frame(start + i * 1_000 / fps);
   }
   return { frame, seconds, pending };
 }
 
-it("ignora cali isolati e ripristina un livello alla volta solo con fluidità stabile", () => {
+it("scende rapidamente sotto carico e recupera un livello per volta a 60 FPS", () => {
   const clock = frameClock();
   const { container } = render(<GraphicsMonitor adaptive showFps />);
   clock.frame(0);
-  clock.seconds(2, 20);
-  clock.seconds(1, 30);
-  clock.seconds(2, 29);
+  clock.seconds(0.5, 24);
+  clock.seconds(1, 60);
   expect(root.dataset.effects).toBeUndefined();
-  clock.seconds(1, 29);
-  expect(container).toHaveTextContent("29 FPS · Bilanciata");
-  expect(root.dataset.effects).toBe("balanced");
-  clock.seconds(3, 25);
+  clock.seconds(1, 24);
+  expect(container).toHaveTextContent("24 FPS · Bilanciata");
+  clock.seconds(1, 24);
   expect(root.dataset.effects).toBe("light");
-  clock.seconds(3, 25);
-  expect(root.dataset.effects).toBe("essential");
-  clock.seconds(3, 25);
+  clock.seconds(0.5, 16);
   expect(root.dataset.effects).toBe("minimal");
   expect(ambientMotionStopped()).toBe(true);
   expect(motionReduced()).toBe(false);
-  clock.seconds(9, 60);
-  clock.seconds(1, 29);
-  clock.seconds(9, 45);
-  expect(root.dataset.effects).toBe("minimal");
-  clock.seconds(1, 45);
-  expect(root.dataset.effects).toBe("essential");
-  clock.seconds(10, 60);
-  expect(root.dataset.effects).toBe("light");
-  clock.seconds(10, 60);
-  expect(root.dataset.effects).toBe("balanced");
-  clock.seconds(10, 60);
-  expect(root.dataset.effects).toBeUndefined();
+  for (const level of ["essential", "light", "balanced", undefined]) {
+    clock.seconds(1, 60);
+    expect(root.dataset.effects).toBe(level);
+  }
   expect(container.textContent).toBe("60 FPS · Completa");
 });
 
-it("riprova sempre dopo 10 secondi stabili anche con ricadute consecutive", () => {
+it("accetta 30 FPS regolari e recupera qualità senza aspettare dieci secondi", () => {
   const clock = frameClock();
   render(<GraphicsMonitor adaptive showFps={false} />);
   clock.frame(0);
-  for (const fps of [55, 55, 44, 30, 60]) {
-    clock.seconds(3, 25);
-    clock.seconds(9, fps);
-    expect(root.dataset.effects).toBe("balanced");
-    clock.seconds(1, fps);
-    expect(root.dataset.effects).toBeUndefined();
-  }
+  clock.seconds(6, 30);
+  expect(root.dataset.effects).toBeUndefined();
+  clock.seconds(1, 24);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1.5, 30);
+  expect(root.dataset.effects).toBeUndefined();
 });
 
-it("riconosce gli scatti ripetuti anche con media alta, ignorando un singolo blocco", () => {
+it.each([30, 42, 54])("ripristina i dettagli se alleggerire non migliora i %i FPS", fps => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.seconds(1, 60);
+  clock.seconds(fps >= 50 ? 1.5 : 1, fps);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, fps);
+  for (let i = 0; i < 16; i++) {
+    expect(root.dataset.effects).toBeUndefined();
+    clock.seconds(0.5, fps);
+  }
+  clock.seconds(0.5, 12);
+  expect(root.dataset.effects).toBe("light");
+});
+
+it("evita di oscillare se il tentativo di risalita causa subito un nuovo calo", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.seconds(1, 24);
+  clock.seconds(1, 60);
+  expect(root.dataset.effects).toBeUndefined();
+  clock.seconds(1, 24);
+  clock.seconds(3, 60);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, 60);
+  expect(root.dataset.effects).toBeUndefined();
+});
+
+it("ignora un singolo blocco e riconosce scatti regolari anche se la media supera 60 FPS", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.frame(400);
+  clock.seconds(2, 60);
+  expect(root.dataset.effects).toBeUndefined();
+  for (const start of [2400, 2900]) {
+    clock.frame(start + 35);
+    clock.frame(start + 70);
+    for (let i = 1; i <= 43; i++) clock.frame(start + 70 + i * 10);
+  }
+  expect(root.dataset.effects).toBe("balanced");
+});
+
+it("riconosce una cadenza irregolare a 30 FPS e può uscire dal minimo anche sotto i 60", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.seconds(1, 60);
+  for (let i = 0; i < 16; i++) {
+    clock.frame(1000 + (i * 2 + 0.75) * 1000 / 30);
+    clock.frame(1000 + (i * 2 + 2) * 1000 / 30);
+  }
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, 16);
+  expect(root.dataset.effects).toBe("minimal");
+  clock.seconds(1.5, 30);
+  expect(root.dataset.effects).toBe("essential");
+});
+
+it("mostra anche un solo aggiornamento al secondo senza scalare alla cieca", () => {
   const clock = frameClock();
   const { container } = render(<GraphicsMonitor adaptive showFps />);
   clock.frame(0);
-  for (let second = 0; second < 6; second++) {
-    const start = second * 1_000;
-    if (second >= 3) {
-      clock.frame(start + 60);
-      clock.frame(start + 120);
-    }
-    clock.frame(start + 180);
-    for (let n = 1; n <= 50; n++) clock.frame(start + 180 + n * 820 / 50);
-    if (second < 5) expect(root.dataset.effects).toBeUndefined();
-  }
-  expect(container).toHaveTextContent("53 FPS · Bilanciata");
-});
-
-it("sotto i 18 FPS interviene di due livelli e recupera anche su uno schermo a 30 FPS", () => {
-  const clock = frameClock();
-  render(<GraphicsMonitor adaptive showFps={false} />);
-  clock.frame(0);
-  clock.seconds(2, 17);
+  clock.seconds(1, 60);
+  clock.seconds(6, 1);
+  expect(container).toHaveTextContent("1 FPS · Completa");
+  clock.seconds(0.5, 12);
   expect(root.dataset.effects).toBe("light");
-  clock.seconds(2, 12);
-  expect(root.dataset.effects).toBe("minimal");
-  clock.seconds(9, 30);
-  expect(root.dataset.effects).toBe("minimal");
-  clock.seconds(1, 30);
-  expect(root.dataset.effects).toBe("essential");
+  clock.seconds(4, 1);
+  expect(container).toHaveTextContent("1 FPS · Ridotta");
+  clock.seconds(1, 60);
+  expect(container).toHaveTextContent("60 FPS · Bilanciata");
 });
 
 it("ricorda il livello della singola vista senza trasferire i campioni tra pagine", () => {
@@ -123,7 +153,7 @@ it("ricorda il livello della singola vista senza trasferire i campioni tra pagin
   const page = (scene: string, adaptive = true) => <GraphicsMonitor adaptive={adaptive} showFps scene={scene} />;
   const { rerender } = render(page("school"));
   clock.frame(0);
-  clock.seconds(5, 25);
+  clock.seconds(1.5, 24);
   expect(root.dataset.effects).toBe("balanced");
   rerender(page("mail"));
   expect(root.dataset.effects).toBeUndefined();
@@ -132,7 +162,7 @@ it("ricorda il livello della singola vista senza trasferire i campioni tra pagin
   rerender(page("school"));
   expect(root.dataset.effects).toBe("balanced");
   clock.frame(15_200);
-  clock.seconds(1, 25);
+  clock.seconds(0.5, 24);
   expect(root.dataset.effects).toBe("balanced");
   expect(clock.pending.size).toBe(1);
   rerender(page("settings", false));
@@ -142,8 +172,14 @@ it("ricorda il livello della singola vista senza trasferire i campioni tra pagin
 
 it("conserva il duello principale in modalità essenziale e rispetta la scelta manuale", () => {
   root.dataset.theme = "dark";
+  expect(canSpar(3)).toBe(true);
+  root.dataset.effects = "balanced";
+  expect(canSpar(1)).toBe(true);
+  expect(canSpar(2)).toBe(false);
   root.dataset.effects = "light";
-  expect(canSpar(2)).toBe(true);
+  expect(canSpar(0)).toBe(true);
+  expect(canSpar(1)).toBe(false);
+  expect(canSpar()).toBe(false);
   root.dataset.effects = "essential";
   expect(canSpar(0)).toBe(true);
   expect(canSpar(1)).toBe(false);
@@ -160,17 +196,17 @@ it("scarta la finestra in corso quando la scheda viene nascosta e cancella il ci
   const clock = frameClock();
   const { unmount } = render(<GraphicsMonitor adaptive showFps={false} />);
   clock.frame(0);
-  clock.seconds(1, 12);
+  clock.seconds(0.5, 24);
   hidden.mockReturnValue(true);
   document.dispatchEvent(new Event("visibilitychange"));
   expect(clock.pending.size).toBe(0);
   hidden.mockReturnValue(false);
   document.dispatchEvent(new Event("visibilitychange"));
   clock.frame(100_000);
-  clock.seconds(1, 12);
+  clock.seconds(0.5, 24);
   expect(root.dataset.effects).toBeUndefined();
-  clock.seconds(1, 12);
-  expect(root.dataset.effects).toBe("light");
+  clock.seconds(0.5, 24);
+  expect(root.dataset.effects).toBe("balanced");
   unmount();
   document.dispatchEvent(new Event("visibilitychange"));
   expect(clock.pending.size).toBe(0);
@@ -182,9 +218,9 @@ it("mantiene il contatore indipendente dalla qualità e rispetta la riduzione ma
   root.classList.add("reduce-motion");
   const { container, rerender } = render(<GraphicsMonitor adaptive showFps={false} />);
   clock.frame(0);
-  clock.seconds(3, 20);
-  rerender(<GraphicsMonitor adaptive showFps />);
   clock.seconds(1, 20);
+  rerender(<GraphicsMonitor adaptive showFps />);
+  clock.seconds(0.5, 20);
   expect(container.textContent).toBe("20 FPS · Bilanciata");
   rerender(<GraphicsMonitor adaptive={false} showFps />);
   expect(root.dataset.effects).toBeUndefined();
@@ -231,11 +267,43 @@ it("limita i disegni di una scena attiva, la ferma e la riprende dallo stesso pu
   expect(progress.time).toBe(0.05);
   root.dataset.effects = "minimal";
   await Promise.resolve();
-  expect(draw).toHaveBeenLastCalledWith(7);
+  expect(draw).toHaveBeenLastCalledWith(0.05);
   expect(clock.pending.size).toBe(0);
   delete root.dataset.effects;
   await Promise.resolve();
   expect(draw).toHaveBeenLastCalledWith(0.05);
   expect(clock.pending.size).toBe(1);
+  root.classList.add("reduce-motion");
+  await Promise.resolve();
+  expect(draw).toHaveBeenLastCalledWith(7);
+  expect(clock.pending.size).toBe(0);
   stop?.();
+});
+
+it("conserva la fase del fondale mentre cambia qualità", () => {
+  const draw = vi.fn();
+  const scenery = backgroundLayer(draw);
+  let now = 0;
+  scenery(0);
+  for (const [level, count] of [["full", 30], ["balanced", 15], ["light", 0], ["essential", 0], ["balanced", 15]] as const) {
+    if (level !== "full") root.dataset.effects = level;
+    draw.mockClear();
+    for (let i = 1; i <= 60; i++) scenery(now + i / 60);
+    expect(draw).toHaveBeenCalledTimes(count);
+    now++;
+  }
+  expect(draw.mock.lastCall?.[0]).toBeCloseTo(3);
+});
+
+it("riduce anche il lavoro per le particelle anziché limitarsi a nasconderle", () => {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.innerHTML = "<circle/>".repeat(20);
+  const paint = particleLayer(svg.querySelectorAll("circle"));
+  for (const [level, count] of [["balanced", 10], ["light", 3], ["essential", 0], ["full", 20]] as const) {
+    root.dataset.effects = level;
+    const draw = vi.fn();
+    paint(draw);
+    expect(draw).toHaveBeenCalledTimes(count);
+    expect([...svg.children].filter(n => !(n as SVGElement).style.display)).toHaveLength(count);
+  }
 });

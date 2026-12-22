@@ -1,4 +1,5 @@
-import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
+import { motionReduced, watchSceneMotion } from "../../shared/motion";
+import { sceneQuality } from "../../shared/graphicsQuality";
 
 export function phase(a: number, b: number, t: number) {
   return Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -11,43 +12,95 @@ export function ease(a: number, b: number, t: number) {
 
 export const pulse = (a: number, b: number, c: number, d: number, t: number) => ease(a, b, t) * (1 - ease(c, d, t));
 
-/* Un solo orologio per scena. Il fermo immagine non modifica il punto di ripresa. */
+/** Il fondale condivide l'orologio dell'azione, ma conserva la sua fase quando viene fermato. */
+export function backgroundLayer(draw: (seconds: number) => void) {
+  let previous: number | undefined;
+  let time = 0;
+  let lastDraw = 0;
+  return (now: number) => {
+    const fps = sceneQuality().backgroundFps;
+    if (previous === undefined || now < previous) {
+      time = now;
+    } else {
+      const elapsed = now - previous;
+      previous = now;
+      if (!fps) return;
+      time += elapsed;
+      if (time - lastDraw < 1 / fps - 0.001) return;
+    }
+    previous = now;
+    lastDraw = time;
+    draw(time);
+  };
+}
+
+/** Aggiorna il numero di particelle solo al cambio di livello. */
+export function particleLayer(nodes: NodeListOf<SVGElement>) {
+  let count = nodes.length;
+  return (paint: (node: SVGElement, index: number) => void) => {
+    const next = Math.round(nodes.length * sceneQuality().particles);
+    if (next !== count) {
+      for (let i = Math.min(next, count); i < Math.max(next, count); i++) {
+        nodes[i].style.display = i < next ? "" : "none";
+      }
+      count = next;
+    }
+    for (let i = 0; i < count; i++) paint(nodes[i], i);
+  };
+}
+
+/** Un solo orologio per scena. Cambiare qualità non riavvia l'azione. */
 export function playScene(
   active: boolean,
   progress: { time: number },
   draw: (seconds: number) => void,
   still: number,
-  minFrameMs = 32,
+  minFrameMs = 0,
 ) {
-  let frame = 0,
-    previous = 0;
-  let interval = minFrameMs;
+  if (!active) {
+    draw(still);
+    return;
+  }
+  let frame = 0;
+  let previous: number | undefined;
+  let next = 0;
+  let interval = 0;
+  let initialized = false;
+  let reduced = false;
   const tick = (now: number) => {
-    if (now - previous >= interval) {
-      if (previous) progress.time += Math.min(0.1, (now - previous) / 1000);
+    if (now + 0.75 >= next) {
+      if (previous !== undefined) progress.time += Math.min(0.1, (now - previous) / 1000);
       draw(progress.time);
       previous = now;
+      // Conserva il resto tra due frame, anche su schermi a 90, 120 o 144 Hz.
+      next = (next && now - next < interval ? next : now) + interval;
     }
     frame = requestAnimationFrame(tick);
   };
   const sync = () => {
-    cancelAnimationFrame(frame);
-    previous = 0;
-    if (!active || ambientMotionStopped()) draw(still);
-    else {
-      // Solo i disegni di contorno: circa 30, 20 o 12 aggiornamenti al secondo.
-      const { effects } = document.documentElement.dataset;
-      const limit = effects === "essential" ? 80 : effects === "light" ? 50 : effects === "balanced" ? 32 : 0;
-      interval = Math.max(limit, minFrameMs);
-      draw(progress.time);
+    const manual = motionReduced();
+    const fps = sceneQuality().sceneFps;
+    const period = !manual && !document.hidden && fps ? Math.max(minFrameMs, 1000 / fps) : 0;
+    if (initialized && interval === period && manual === reduced) return;
+    if (!initialized || reduced !== manual) draw(manual || (!fps && !progress.time) ? still : progress.time);
+    initialized = true;
+    reduced = manual;
+    if (!period) {
+      cancelAnimationFrame(frame);
+      previous = undefined;
+    } else if (!interval) {
       frame = requestAnimationFrame(tick);
     }
+    interval = period;
+    // Il nuovo passo parte dal prossimo disegno, senza recuperare scadenze del livello precedente.
+    next = 0;
   };
   sync();
-  if (!active) return;
   const unwatch = watchSceneMotion(sync);
+  document.addEventListener("visibilitychange", sync);
   return () => {
     cancelAnimationFrame(frame);
+    document.removeEventListener("visibilitychange", sync);
     unwatch();
   };
 }

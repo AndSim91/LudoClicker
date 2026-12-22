@@ -1,6 +1,6 @@
 import { setSvgAttribute as set } from "../svgAttribute";
 import { bindDeskPose } from "../applyTypingPose";
-import { ease, phase, pulse as bell } from "../sceneMotion";
+import { backgroundLayer, ease, particleLayer, phase, pulse as bell } from "../sceneMotion";
 import type { WorkshopSetup } from "./workshopModel";
 import { workshopGesture } from "./workshopGesture";
 
@@ -56,12 +56,12 @@ export function bindWorkshop(root: SVGSVGElement, setup: WorkshopSetup) {
     Array.from(root.querySelectorAll<SVGElement>("[id]"), (node) => [node.id, node]),
   );
   const el = (id: string) => parts.get("of-" + id);
-  const room = bindRoom(root, el);
+  const room = backgroundLayer(bindRoom(root, el));
   if (setup.task === "empty") return room;
   const actor = bindDeskPose(root);
-  const sparks = root.querySelectorAll<SVGElement>("#of-chips path");
-  const wisps = root.querySelectorAll<SVGElement>("#of-smoke path");
-  const polish = root.querySelectorAll<SVGElement>("#of-polish use");
+  const sparks = particleLayer(root.querySelectorAll("#of-chips path"));
+  const wisps = particleLayer(root.querySelectorAll("#of-smoke path"));
+  const polish = particleLayer(root.querySelectorAll("#of-polish use"));
   const stick = root.querySelector<SVGGElement>("#of-handpiece .sport-glow");
   const lamp = el("solder"),
     flash = el("radiance"),
@@ -134,7 +134,7 @@ export function bindWorkshop(root: SVGSVGElement, setup: WorkshopSetup) {
     }
     alpha(lamp, spark > 0 ? 1 - spark : 0);
     if (spark > 0)
-      sparks.forEach((n, j) => {
+      sparks((n, j) => {
         const a = -0.2 - (j % 11) * 0.271 + (j % 3) * 0.07,
           v = 30 + (j % 7) * 7.5;
         const d = spark * 1.52;
@@ -153,7 +153,7 @@ export function bindWorkshop(root: SVGSVGElement, setup: WorkshopSetup) {
             r2(9 * sin(a) * (1 - spark)),
         );
       });
-    wisps.forEach((n, i) => {
+    wisps((n, i) => {
       const p = (t * 1.25 + i * 0.3) % 1,
         x = 664 + 8 * sin(10 * p + i),
         y = 199 - 73 * p;
@@ -163,7 +163,7 @@ export function bindWorkshop(root: SVGSVGElement, setup: WorkshopSetup) {
         0.39 * sin(PI * p) * (bell(0.1, 0.2, 0.24, 0.39, u) + bell(0.55, 0.63, 0.684, 0.76, u)),
       );
     });
-    polish.forEach((n, i) => {
+    polish((n, i) => {
       const p = phase(
         0,
         0.18,

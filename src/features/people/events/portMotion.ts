@@ -1,7 +1,7 @@
 import { setSvgAttribute } from "../svgAttribute";
 import { bindPromenade } from "../../harbor/promenadeMotion";
 import type { ShowFrame } from "../DemoBout";
-import { ease, pulse } from "../sceneMotion";
+import { backgroundLayer, ease, pulse } from "../sceneMotion";
 import { bindVisitor, PORT_CYCLE } from "./visitorMotion";
 
 export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
@@ -14,9 +14,8 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
   const drawHarbor = bindPromenade(parts);
   const lamps = parts.get("pa-glow")?.querySelectorAll("use");
 
-  return (time: number) => {
-    const t = time % PORT_CYCLE;
-    const w = (2 * Math.PI * t) / PORT_CYCLE;
+  const scenery = backgroundLayer(time => {
+    const w = (2 * Math.PI * (time % PORT_CYCLE)) / PORT_CYCLE;
     drawHarbor(time, w);
     move("leaves", `translate(0 ${2 * Math.sin(5 * w)})`);
 
@@ -25,6 +24,11 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
     lamps?.forEach((lamp, i) =>
       lamp.setAttribute("opacity", String(0.82 + 0.16 * Math.sin(6 * w + i * 0.46))),
     );
+  });
+  return (time: number) => {
+    scenery(time);
+    const t = time % PORT_CYCLE;
+    const w = (2 * Math.PI * t) / PORT_CYCLE;
     move(
       "host",
       `translate(321 224) scale(1.52) rotate(${1.4 * Math.sin(5 * w)}) translate(0 -150)`,

@@ -4,6 +4,7 @@ import { bindProduct } from "./productMotion";
 import { bindRoom } from "./roomMotion";
 import { bindShopTeam } from "./teamMotion";
 import { set } from "./shopSvg";
+import { backgroundLayer } from "../sceneMotion";
 
 export const SALE_CYCLE = 7.6;
 
@@ -24,7 +25,7 @@ function shopFrame(t: number, setup: ShopSetup) {
 export function bindShop(root: SVGSVGElement, setup: ShopSetup) {
   const parts = new Map(Array.from(root.querySelectorAll<SVGElement>("[id]"), (node) => [node.id, node]));
   const el = (id: string) => parts.get("bg-" + id);
-  const team = bindShopTeam(root);
+  const team = backgroundLayer(bindShopTeam(root));
   const room = bindRoom(root, el, setup);
   const product = setup.task === "empty" ? null : bindProduct(root, el, setup);
   const pairItem = el("pair")?.querySelector("use");

@@ -1,5 +1,5 @@
 import type { GadgetProductId } from "../../../game/types";
-import { ease, pulse as bell } from "../sceneMotion";
+import { backgroundLayer, ease, pulse as bell } from "../sceneMotion";
 import type { ShopSetup } from "./shopModel";
 import { type FindPart, clip, move, xy, rot, sc, alpha, set } from "./shopSvg";
 
@@ -22,7 +22,7 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     glint: node.nextElementSibling,
   }));
   const selling = setup.task === "sale";
-  return (t: number, v: number, product?: GadgetProductId) => {
+  const background = backgroundLayer(t => {
     const w = (t * tau) / 10;
     move(el("boat"), xy(111 + ((t * 7) % 90), 211 + sin(7 * w)));
     alpha(el("beacon"), 0.37 + 0.53 * pow(sin(w * 4), 6));
@@ -41,13 +41,18 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
       move(star, xy(395 + 117 * j, 258) + rot(16 * sin(4 * t)) + sc(0.54 + 0.24 * sin(t * 4 + j * 2))),
     );
     move(el("best"), xy(0, -1.7 * sin(t * 3)));
+    move(el("windowShine"), xy(306 + 470 * ((t * 0.165) % 1), 66));
+    rows.forEach((n, j) => set(n, "width", 23 + 14 * (0.5 + 0.5 * sin(j * 9 + Math.floor(t * 2)))));
+  });
+  return (t: number, v: number, product?: GadgetProductId) => {
+    background(t);
+    const w = (t * tau) / 10;
     goods.forEach(({ node, id, hanging, glint }, j) => {
       move(node, rot(hanging ? sin(t * 2.7 + j) * 2.4 : sin(t * 1.1 + j) * 0.5, 0, -38));
       const f = clip((v - 0.46) / 0.18);
       if (id === product) move(glint, xy(28 * f, -26 * f) + sc(1.6 * sin(f * PI)) + rot(f * 80));
       alpha(glint, id === product ? sin(f * PI) : 0);
     });
-    move(el("windowShine"), xy(306 + 470 * ((t * 0.165) % 1), 66));
     if (setup.design) {
       const printing = !product ? 0 : bell(0.01, 0.07, 0.45, 0.56, v),
         h = !product ? 0 : ease(0.03, 0.46, v),
@@ -59,7 +64,6 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
       set(el("mask"), "height", 55 * h);
       set(el("machine"), "width", 35 * h);
     }
-    rows.forEach((n, j) => set(n, "width", 23 + 14 * (0.5 + 0.5 * sin(j * 9 + Math.floor(t * 2)))));
     const ding = !selling ? 0 : bell(0.6, 0.68, 0.78, 0.85, v);
     move(el("alert"), xy(1139, 58) + sc(0.7 + ding * 0.63) + rot(10 * ding * sin(w * 28)) + xy(-1139, -58));
     alpha(el("alert"), 0.24 + ding * 0.76);
