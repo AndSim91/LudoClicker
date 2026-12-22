@@ -226,6 +226,9 @@ describe("App profile and navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Posta" }));
     const folderPane = screen.getByText("Cartelle").closest("aside");
     expect(folderPane).not.toBeNull();
+    const workspace = folderPane!.closest(".workspace");
+    expect(workspace).toHaveAttribute("data-mail-bar");
+    expect(workspace).toHaveAttribute("data-folder-pane");
     const folders = within(folderPane!);
 
     fireEvent.click(folders.getByRole("button", { name: /Posta inviata/ }));
@@ -245,6 +248,8 @@ describe("App profile and navigation", () => {
 
     fireEvent.click(folders.getByRole("button", { name: /Iscritti/ }));
     expect(await screen.findByRole("heading", { name: "Scuola" })).toBeVisible();
+    expect(workspace).not.toHaveAttribute("data-mail-bar");
+    expect(workspace).not.toHaveAttribute("data-folder-pane");
   });
 
   it("opens the development-only email catalog editor", async () => {

@@ -333,6 +333,7 @@ describe("PeopleView", () => {
       />,
     );
     expect(screen.queryByRole("checkbox", { name: "Assegnazione automatica" })).toBeNull();
+    expect(noCouncil.container.querySelector("[data-assignment-panel]")).toBeNull();
     noCouncil.unmount();
     const { rerender } = render(
       <PeopleView
@@ -345,6 +346,7 @@ describe("PeopleView", () => {
     );
     const toggle = screen.getByRole("checkbox", { name: "Assegnazione automatica" });
     expect(toggle).not.toBeChecked();
+    expect(toggle.closest(".people-section")).toHaveAttribute("data-assignment-panel");
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledWith(true);
 

@@ -825,6 +825,10 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     [dispatch],
   );
 
+  // La griglia dipende dalla vista, senza interrogare le scene animate della Scuola.
+  const mailOpen = activeView === "mail";
+  const showMessageList = mailOpen && (!compactMail || listingMail);
+  const showFolderPane = showMessageList && !phone;
   const needsName = !state.profile.displayName.trim();
   const game = needsName ? null : (
     <GameStateStoreProvider value={gameStateStore}>
@@ -872,11 +876,15 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           equipmentOpen={equipmentOpen || Boolean(tutorial.activeStep?.opensEquipment)}
           onEquipmentOpenChange={setEquipmentOpen}
         />
-        <div className={`${activeView === "mail" ? "workspace" : "workspace overview-workspace"}${dayPanelShown ? " has-day-panel" : ""}`}>
+        <div
+          className={`workspace${mailOpen ? "" : " overview-workspace"}${dayPanelShown ? " has-day-panel" : ""}`}
+          data-mail-bar={mailOpen || undefined}
+          data-folder-pane={showFolderPane || undefined}
+        >
           <StableAppRail view={activeView} onChange={changeView}
             highlight={tutorialTargets?.find(target => target.endsWith("-navigation"))} />
           <Suspense fallback={phone ? <div className="phone-loading" role="status">Caricamento…</div> : null}>
-          {activeView === "mail" ? (
+          {mailOpen ? (
             <>
               {phone ? (
                 <PhoneMailBar
@@ -897,9 +905,9 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
                   visibleInboxMessages.some((message) => message.unread)
                 }
               />}
-              {(!compactMail || listingMail) && (
+              {showMessageList && (
                 <>
-                  {!phone && <StableFolderPane
+                  {showFolderPane && <StableFolderPane
                     folder={mailFolder}
                     onSelectFolder={selectFolder}
                     onOpenContacts={openContacts}

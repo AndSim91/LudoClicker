@@ -81,9 +81,11 @@ it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", 
   ].entries()) {
     fireEvent.doubleClick(windows[index]);
     expect(container.querySelector(".gym-harbor-zoom .genoa-ferry")).toBeInTheDocument();
+    expect(container.querySelector(".gym-view")).toHaveAttribute("data-visiting");
     expect(container.querySelector(".gym-pair")).toBe(pair);
     leave();
     expect(screen.queryByText("Torna in palestra")).toBeNull();
+    expect(container.querySelector(".gym-view")).not.toHaveAttribute("data-visiting");
     expect(container.querySelector(".gym-pair")).toBe(pair);
   }
 });

@@ -109,6 +109,8 @@ export function PeopleView({
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
   const current = page === "training" && !showAggregateCollaborators ? "gym" : page;
+  const showAssignmentPanel = current !== "training" && (showAggregateCollaborators || automatic)
+    && !!onToggleAutomaticAssignment && !!onChangeAutomaticShare;
   const enrolled = members.length + getGroupedMemberCount(state);
   const total = enrolled.toLocaleString("it-IT");
   const nextStage = GYM_STAGES[getGymStageIndex(enrolled) + 1];
@@ -164,6 +166,7 @@ export function PeopleView({
         <section
           className="people-section"
           ref={staff}
+          data-assignment-panel={showAssignmentPanel || undefined}
           data-tutorial-region="collaborator-section"
           data-tutorial-target="true"
         >
@@ -180,8 +183,7 @@ export function PeopleView({
               </button>
             ) : null}
           </div>
-          {onToggleAutomaticAssignment && onChangeAutomaticShare &&
-          (showAggregateCollaborators || state.collaboratorManagement.automaticShares) ? (
+          {showAssignmentPanel ? (
             <AutomaticAssignmentControl
               state={stateOverride}
               onToggle={onToggleAutomaticAssignment}

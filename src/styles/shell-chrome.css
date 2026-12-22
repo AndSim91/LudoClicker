@@ -674,11 +674,11 @@
 }
 
 /* Mail only: the Outlook command bar sits inside the page, beside the rail. */
-.workspace:has(> .command-bar) {
+.workspace[data-mail-bar] {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-.workspace:has(> .command-bar) > .app-rail {
+.workspace[data-mail-bar] > .app-rail {
   grid-row: 1 / -1;
 }
 

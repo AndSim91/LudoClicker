@@ -32,18 +32,18 @@
 }
 
 @media (min-width: 761px) {
-  :root[data-theme="dark"] .people-view .people-section:has(> .automatic-assignment) {
+  :root[data-theme="dark"] .people-view .people-section[data-assignment-panel] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     /* Le barre di impegno misurano lo spazio della sezione (le regole @container). */
     container-type: inline-size;
   }
 
-  :root[data-theme="dark"] .people-view .people-section:has(> .automatic-assignment) > * {
+  :root[data-theme="dark"] .people-view .people-section[data-assignment-panel] > * {
     grid-column: 1 / -1;
   }
 
-  :root[data-theme="dark"] .people-view .people-section:has(> .automatic-assignment) > .people-section-heading {
+  :root[data-theme="dark"] .people-view .people-section[data-assignment-panel] > .people-section-heading {
     grid-column: 1;
     grid-row: 1;
   }

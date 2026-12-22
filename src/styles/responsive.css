@@ -59,11 +59,11 @@
 
 /* La bozza e la lista si alternano quando le quattro colonne non entrano. */
 @media (max-width: 1007px) {
-  .workspace:has(> .command-bar) {
+  .workspace[data-mail-bar] {
     grid-template-columns: var(--app-rail-width) minmax(0, 1fr);
   }
 
-  .workspace:has(> .folder-pane) {
+  .workspace[data-folder-pane] {
     grid-template-rows: auto auto minmax(0, 1fr);
   }
 

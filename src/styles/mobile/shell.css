@@ -13,7 +13,7 @@ body .application-shell {
 .status-bar, .profile-mode-hint, .keyboard-hint { display: none; }
 .application-shell > .workspace,
 .application-shell > .workspace.has-day-panel,
-.application-shell > .workspace:has(> .command-bar) { grid-template-columns: minmax(0, 1fr); }
+.application-shell > .workspace[data-mail-bar] { grid-template-columns: minmax(0, 1fr); }
 .application-shell .workspace > .command-bar { grid-column: 1; }
 .application-shell .workspace > .day-panel { width: min(390px, 100%); z-index: 16; }
 .day-panel .day-panel-close { width: 44px; height: 44px; }

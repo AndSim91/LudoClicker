@@ -860,7 +860,7 @@
 }
 
 .gym-pan-hint { display: none; }
-.gym-view:has(.gym-pan[data-scroll]:not([inert])) + figcaption .gym-pan-hint {
+.gym-view[data-scroll]:not([data-visiting]) + figcaption .gym-pan-hint {
   display: inline-flex;
   align-items: center;
   margin-left: auto;
@@ -868,7 +868,7 @@
   color: #a4d5e0;
   font-size: 12px;
 }
-.gym-view:has(.gym-pan[data-scroll]:not([inert])) + figcaption span { flex-basis: 100%; }
+.gym-view[data-scroll]:not([data-visiting]) + figcaption span { flex-basis: 100%; }
 
 .gym-bulb { transform-origin: 50% 0; animation: gym-bulb 5s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: no-preference) {

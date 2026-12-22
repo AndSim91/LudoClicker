@@ -27,7 +27,8 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
     width = viewport.clientWidth;
     stageWidth = viewport.scrollWidth;
     const overflow = viewport.scrollWidth - viewport.clientWidth;
-    viewport.toggleAttribute("data-scroll", overflow > 1);
+    // La didascalia è accanto a gym-view. Evita di cercare lo scorrimento dentro i duelli.
+    viewport.parentElement?.toggleAttribute("data-scroll", overflow > 1);
     // Su un telefono stretto inquadra un incontro intero, con i suoi due giudici.
     const scale = viewport.scrollWidth / layout.frame.w;
     const shift = (layout.pairSpots[0] + PAIR_GAP / 2 - 320) * scale;
@@ -118,7 +119,8 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
     requestAnimationFrame(() => active?.origin.focus({ preventScroll: true }));
   }, [active]);
   return (
-    <div ref={root} className="gym-view" role="region" aria-label="Panorama della palestra">
+    <div ref={root} className="gym-view" data-visiting={!!active || undefined}
+      role="region" aria-label="Panorama della palestra">
       <div className="gym-pan" ref={ref} inert={!!active}>
         <div
           data-multiple-judges={venue.layout.judgeXs.length > 1 || undefined}
