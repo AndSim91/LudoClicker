@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { createFinaleGame } from "../../game/testing/finale";
 import type { GameState } from "../../game/types";
+import { formatStat } from "../../shared/formatters";
 import { NetworkView } from "./NetworkView";
 
 afterEach(() => cleanup());
@@ -85,20 +86,20 @@ it("separates saved points from new ones and only includes the national bonus af
 });
 
 it.each([
-  [2_500, "1.700–1.714"],
-  [4_000, "2.000"],
-])("mostra la previsione e il minimo garantito con %i follower prima della conferma", (followers, expected) => {
+  [1_300, 300, "630–657"],
+  [4_000, 1_500, "2.325"],
+])("mostra la previsione e il minimo garantito con %i follower e %i fedeli", (followers, loyal, expected) => {
   const state = ready();
   state.school.followers = followers;
-  state.school.followersAtFoundation = 1_500;
+  state.school.followersAtFoundation = loyal;
   const onFoundSchool = vi.fn();
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
   fireEvent.click(screen.getByRole("button", { name: /Cosa conservi/ }));
-  expect(screen.getByText("Già fedeli al Network")).toHaveTextContent("1.500");
+  expect(screen.getByText("Già fedeli al Network")).toHaveTextContent(formatStat(loyal));
   expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent(expected);
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
   expect(screen.getByText(expected)).toBeVisible();
-  expect(screen.getByText(/almeno il 20% di quelli acquisiti in questa scuola/)).toBeVisible();
+  expect(screen.getByText(/almeno il 33% di quelli acquisiti in questa scuola/)).toBeVisible();
   expect(onFoundSchool).not.toHaveBeenCalled();
 });
 

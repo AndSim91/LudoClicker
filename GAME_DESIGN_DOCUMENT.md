@@ -4421,19 +4421,18 @@ sono protetti. Solo i nuovi Follower della scuola (**N**, pari al totale meno
 Se mancano nuovi Follower si conserva tutto il pubblico senza estrazioni.
 
 Alla conferma si estrae una perdita di base **P** tra il **40% e il 60%**,
-uniforme a punti percentuali interi. La quota dei nuovi che segue il Network
-si dimezza a parità di altre condizioni con 1.500 fedeli rispetto a zero,
-e si dimezza di nuovo a 2.500 nuovi rispetto alla quota iniziale.
-Il Network conserva sempre **almeno il 20% dei nuovi Follower**. Si arrotonda
-per eccesso solo il minimo garantito. Con 6 nuovi Follower, ad esempio,
-ne seguono il giocatore almeno 2.
+uniforme a punti percentuali interi. Prima di applicare il minimo, il gioco
+riduce la quota di nuovi Follower che segue il Network in base al numero di
+fedeli e di nuovi arrivi. Il Network conserva sempre **almeno il 33% dei nuovi
+Follower**. Si arrotonda per eccesso solo il minimo garantito. Con 7 nuovi
+Follower, ad esempio, almeno 3 seguono il giocatore.
 
 `Quota calcolata = arrotonda(N × (1 − P) / (1 + R / 1.500) / (1 + N / 2.500))`
 
-`Nuova base = R + max(Quota calcolata, arrotonda per eccesso(N × 20%))`
+`Nuova base = R + max(Quota calcolata, arrotonda per eccesso(N × 33%))`
 
-Con 1.500 fedeli e 2.500 nuovi, il minimo garantito di 500 supera l'intera
-fascia calcolata di 250–375. La nuova scuola parte quindi con 2.000 Follower.
+Con 1.500 fedeli e 2.500 nuovi, il minimo garantito di 825 supera l'intera
+fascia calcolata di 250–375. La nuova scuola parte quindi con 2.325 Follower.
 Prima della conferma il Network mostra l'intervallo o il totale certo. La Posta comunica il
 risultato. Tutti i Follower mantengono lo stesso valore per sponsorizzazioni,
 Eventi e Gadget. Il trasferimento lascia invariato il traguardo Virale e la

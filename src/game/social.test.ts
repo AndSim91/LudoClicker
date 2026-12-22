@@ -106,22 +106,23 @@ describe("Follower alla fondazione", () => {
     expect(transferFollowers(school, 36).retained).toBe(38);
   });
 
-  it("riduce la quota dei nuovi con entrambi i pubblici fino al 20% garantito", () => {
+  it("riduce la quota dei nuovi con entrambi i pubblici fino al 33% garantito", () => {
     const range = (network: number, local: number) =>
       getFollowerTransferRange({ followersAtFoundation: network, followers: network + local });
-    expect(range(0, 2_500)).toEqual({ min: 500, max: 750 });
-    expect(range(1_500, 1_000)).toEqual({ min: 1_700, max: 1_714 });
-    expect(range(1_500, 2_500)).toEqual({ min: 2_000, max: 2_000 });
-    expect(range(0, 100_000)).toEqual({ min: 20_000, max: 20_000 });
-    expect(range(1_500, 100_000)).toEqual({ min: 21_500, max: 21_500 });
-    expect(range(0, 1_000_000_000)).toEqual({ min: 200_000_000, max: 200_000_000 });
+    expect(range(0, 1_000)).toEqual({ min: 330, max: 429 });
+    expect(range(300, 1_000)).toEqual({ min: 630, max: 657 });
+    expect(range(0, 2_500)).toEqual({ min: 825, max: 825 });
+    expect(range(1_500, 2_500)).toEqual({ min: 2_325, max: 2_325 });
+    expect(range(0, 100_000)).toEqual({ min: 33_000, max: 33_000 });
+    expect(range(1_500, 100_000)).toEqual({ min: 34_500, max: 34_500 });
+    expect(range(0, 1_000_000_000)).toEqual({ min: 330_000_000, max: 330_000_000 });
   });
 
   it("arrotonda per eccesso il minimo sui soli nuovi follower", () => {
     expect(transferFollowers({ followers: 1 }, 36).retained).toBe(1);
-    const school = { followersAtFoundation: 10_000, followers: 10_006 };
-    expect(getFollowerTransferRange(school)).toEqual({ min: 10_002, max: 10_002 });
-    expect(transferFollowers(school, 36).retained).toBe(10_002);
+    const school = { followersAtFoundation: 10_000, followers: 10_007 };
+    expect(getFollowerTransferRange(school)).toEqual({ min: 10_003, max: 10_003 });
+    expect(transferFollowers(school, 36).retained).toBe(10_003);
   });
 
   it("aggiunge al Network solo i nuovi che seguono la scuola e li protegge nei passaggi successivi", () => {
@@ -135,12 +136,12 @@ describe("Follower alla fondazione", () => {
     };
     const action = { type: "FOUND_SCHOOL" as const, details, now: 2_000 };
     const next = gameReducer(ready, action);
-    expect(next.school).toMatchObject({ followers: 2_000, followersAtFoundation: 2_000, fame: 0 });
+    expect(next.school).toMatchObject({ followers: 2_325, followersAtFoundation: 2_325, fame: 0 });
     expect(next.messages.find(m => m.subject === "Trieste ha una scuola")?.preview)
-      .toContain("Il Network guadagna 500 follower. Alla vecchia sede restano 2.000 follower.");
+      .toContain("Il Network guadagna 825 follower. Alla vecchia sede restano 1.675 follower.");
 
     const again = gameReducer({ ...next, tournaments: ready.tournaments }, { ...action, now: 3_000 });
-    expect(again.school).toMatchObject({ followers: 2_000, followersAtFoundation: 2_000, fame: 0 });
+    expect(again.school).toMatchObject({ followers: 2_325, followersAtFoundation: 2_325, fame: 0 });
     expect(again.randomSeed).toBe(next.randomSeed);
     expect(again.statistics.socialFollowersGained).toBe(4_000);
   });

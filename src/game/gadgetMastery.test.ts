@@ -115,7 +115,7 @@ describe("Maestria dei gadget", () => {
       2_000,
     );
     expect(social.unlocks.social).toBe(true);
-    expect(social.school.followers).toBe(8_000);
+    expect(social.school.followers).toBe(13_200);
     expect(social.school.fame).toBe(0);
   });
 
