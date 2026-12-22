@@ -123,14 +123,18 @@ export function previewQuickTeacherTraining(
 // Il prossimo corso e i due pulsanti Max condividono la stessa graduatoria.
 const rankings = new WeakMap<GameState, readonly Collaborator[]>();
 
+export function getTrainingInstructors(state: GameState): readonly Collaborator[] {
+  const leaving = getInstructorPendingReleaseIds(state);
+  return state.collaborators.filter(
+    (collaborator) => collaborator.assignment === "instructor" && !leaving.has(collaborator.id),
+  );
+}
+
 /** Instructors who can take a course, best first: Maestria da Istruttore, then Stile. */
 export function rankTrainingInstructors(state: GameState): readonly Collaborator[] {
   const cached = rankings.get(state);
   if (cached) return cached;
-  const leaving = getInstructorPendingReleaseIds(state);
-  const instructors = state.collaborators.filter(
-    (collaborator) => collaborator.assignment === "instructor" && !leaving.has(collaborator.id),
-  );
+  const instructors = getTrainingInstructors(state);
   const contacts = getContactsById(state.contacts);
   const courseX = isCourseXUnlocked(state.upgrades);
   const formBonus = getFormBonusMultiplier(state);

@@ -41,8 +41,8 @@ export function GenoaHarbor({ animated = true, lights = true, water = true, boun
       className={`genoa-harbor ${className}`} data-animated={animated} {...props}>
       <image href={panorama} width={HARBOR.width} height={HARBOR.height} />
       <LanternaMark />
-      {lights === "stars" ? <HarborStars left={bounds?.left} /> : lights && <HarborLights />}
-      {(!bounds || bounds.left <= 136 + 48) && <BigoLift />}
+      {lights === "stars" ? <HarborStars bounds={bounds} /> : lights && <HarborLights bounds={bounds} />}
+      {(!bounds || (bounds.left <= 136 + 48 && bounds.bottom >= 403)) && <BigoLift />}
       {underwater}
       {water && <HarborWater rockyShore={rockyShore} waves={water !== "quay"} bounds={bounds} />}
       {children}

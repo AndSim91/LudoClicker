@@ -199,47 +199,51 @@ function selectTrialNotifications(state: GameState, gameNow: number): DayNotific
     const isSpecialTrial = contact?.rarity === "legendary" ||
       Boolean(contact?.secretLegendaryId) ||
       Boolean(trial.secretLegendaryId);
-    const notification: DayNotification = {
-      id: `trial-${trial.id}`,
-      kind: "trial",
-      phase,
-      title: "Lezione di prova",
-      // The timing column already says where the trial stands (Fase 8).
-      detail: cancelled ? "Annullata: nessuna spada libera da prestare." : "",
-      timestamp,
-      startsAt: trial.startsAt,
-      expiresAt,
-      expiryDurationMs,
-      tutorialTarget: trial.tutorialSceneId === "first-event",
-      pips: [{
-        state: getDayPipState(phase),
-        startsAt: trial.startsAt,
-        waitMs: isTutorialAndrea(state, contact) ? GAME_CONFIG.tutorialAndreaTrialWaitMs : undefined,
-      }],
-      person: contact
-        ? {
-            displayName: `${contact.firstName} ${contact.lastName}`,
-            rarity: contact.rarity,
-            secretLegendary: Boolean(contact.secretLegendaryId),
-          }
-        : undefined,
-    };
-
-    if (isSpecialTrial) {
-      if (contact) notification.trialPortrait = { contact, owned: state.appearancePurchases };
-      specialTrialNotifications.push(notification);
-      continue;
-    }
     // No free sword: one red «Prove annullate» card, apart from the ordinary trials (07/10).
-    if (cancelled) {
+    if (cancelled && !isSpecialTrial) {
       cancelledCount += 1;
       cancelledFirst = Math.min(cancelledFirst, terminalTimestamp);
       cancelledExpiresAt = Math.max(cancelledExpiresAt, expiresAt ?? 0);
       continue;
     }
 
+    const pip: DayPip = {
+      state: getDayPipState(phase),
+      startsAt: trial.startsAt,
+      waitMs: isTutorialAndrea(state, contact) ? GAME_CONFIG.tutorialAndreaTrialWaitMs : undefined,
+    };
+    // Per le prove già raggruppate bastano i conteggi e gli anelli.
+    if (isSpecialTrial || (!groupOrdinaryTrialsByDefault && trialCount < DAY_TRIAL_NOTIFICATION_LIMIT)) {
+      const notification: DayNotification = {
+        id: `trial-${trial.id}`,
+        kind: "trial",
+        phase,
+        title: "Lezione di prova",
+        detail: cancelled ? "Annullata: nessuna spada libera da prestare." : "",
+        timestamp,
+        startsAt: trial.startsAt,
+        expiresAt,
+        expiryDurationMs,
+        tutorialTarget: trial.tutorialSceneId === "first-event",
+        pips: [pip],
+        person: contact
+          ? {
+              displayName: `${contact.firstName} ${contact.lastName}`,
+              rarity: contact.rarity,
+              secretLegendary: Boolean(contact.secretLegendaryId),
+            }
+          : undefined,
+      };
+      if (isSpecialTrial) {
+        if (contact) notification.trialPortrait = { contact, owned: state.appearancePurchases };
+        specialTrialNotifications.push(notification);
+        continue;
+      }
+      ordinaryTrialNotifications.push(notification);
+    }
+
     trialCount += 1;
-    ordinaryPips.push(...notification.pips!);
+    ordinaryPips.push(pip);
     earliestTimestamp = Math.min(earliestTimestamp, timestamp);
     tutorialTarget ||= trial.tutorialSceneId === "first-event";
 
@@ -262,13 +266,6 @@ function selectTrialNotifications(state: GameState, gameNow: number): DayNotific
       default:
         break;
     }
-
-    if (groupOrdinaryTrialsByDefault) continue;
-    if (trialCount > DAY_TRIAL_NOTIFICATION_LIMIT) {
-      ordinaryTrialNotifications.length = 0;
-      continue;
-    }
-    ordinaryTrialNotifications.push(notification);
   }
 
   const cancelledNotifications: DayNotification[] = cancelledCount === 0 ? [] : [{
@@ -386,10 +383,10 @@ export function selectDayNotifications(
     notifications.push(update);
   }
 
-  for (const contact of getDirectEnrollmentContacts(state.contacts, state.scheduledTrials)) {
+  const since = gameNow - GAME_CONFIG.dayDirectEnrollmentVisibilityMs;
+  for (const contact of getDirectEnrollmentContacts(state.contacts, state.scheduledTrials, since)) {
     if (contact.acquiredAt > gameNow) continue;
     const expiresAt = contact.acquiredAt + GAME_CONFIG.dayDirectEnrollmentVisibilityMs;
-    if (gameNow >= expiresAt) break;
     notifications.push({
       id: `direct-enrollment-${contact.id}`,
       kind: "direct-enrollment",
@@ -520,7 +517,11 @@ export function getRenewalCrossedCells(departed: number, before: number): Set<nu
 /** Mancato rinnovo (R13, 07/10): one card per yearly rollout, whatever its number of records. */
 function selectRenewalNotifications(records: GameState["narrative"]["history"]): DayNotification[] {
   const byRollout = new Map<number, GameState["narrative"]["history"]>();
-  for (const record of records) byRollout.set(record.occurredAt, [...(byRollout.get(record.occurredAt) ?? []), record]);
+  for (const record of records) {
+    const rollout = byRollout.get(record.occurredAt);
+    if (rollout) rollout.push(record);
+    else byRollout.set(record.occurredAt, [record]);
+  }
   return [...byRollout.entries()].map(([occurredAt, rollout]) => {
     const [first] = rollout;
     const names = rollout.flatMap((record) => record.person ? [record.person.displayName] : []);
@@ -611,14 +612,16 @@ function groupCrowdedNotifications(notifications: DayNotification[]): DayNotific
     if (notification.kind === "trial" || notification.kind === "trial-summary") continue;
     if (notification.kind === "tournament" || isSpecialDayPerson(notification)) continue;
     const key = getDayNotificationGroupKey(notification);
-    groups.set(key, [...(groups.get(key) ?? []), notification]);
+    const members = groups.get(key);
+    if (members) members.push(notification);
+    else groups.set(key, [notification]);
   }
   const grouped = new Set<DayNotification>();
   const summaries: DayNotification[] = [];
   for (const [key, members] of groups) {
     if (members.length <= DAY_NOTIFICATION_GROUP_LIMIT) continue;
     members.forEach((member) => grouped.add(member));
-    const sorted = [...members].sort((left, right) => left.timestamp - right.timestamp);
+    const sorted = members.sort((left, right) => left.timestamp - right.timestamp);
     const [first] = sorted;
     const names = sorted.flatMap((member) => member.person ? [member.person.displayName] : []);
     const shown = names.slice(-DAY_GROUP_NAME_LIMIT).reverse();

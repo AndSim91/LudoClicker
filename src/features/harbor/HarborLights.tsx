@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { HARBOR } from "./harborGeometry";
+import { HARBOR, type WindowBounds } from "./harborGeometry";
 
 const beams = "M0 -6L-714 -55V124L0 6Z";
 const flare = "M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12Z";
@@ -22,14 +22,16 @@ function Glow({ id }: { id: string }) {
   );
 }
 
-export function HarborStars({ left = 0 }: { left?: number }) {
+export function HarborStars({ bounds }: { bounds?: WindowBounds }) {
   const glow = useId();
+  const { left = 0, bottom = HARBOR.height } = bounds ?? {};
   return (
     <>
       <defs><Glow id={glow} /></defs>
       {stars.map((d, i) => <path key={i} className="genoa-stars" style={{ animationDelay: `${-.63 * i}s` }}
         d={d} stroke={i % 3 ? "#aadfff" : "#ffd795"} strokeWidth={i % 2 ? 1.65 : 1} />)}
-      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => x + 23 >= left && (
+      {/* Scartiamo solo gli aloni interamente fuori dal vetro. L'indice conserva la fase del luccichio. */}
+      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => x + 23 >= left && y - 23 <= bottom && (
         <g key={x} className="genoa-stars" transform={`translate(${x} ${y}) scale(.46)`} style={{ animationDelay: `${-.83 * i}s` }}>
           <circle r="23" fill={`url(#${glow})`} opacity=".55" /><path d={flare} fill="#fff5c8" />
         </g>
@@ -55,11 +57,11 @@ export function HarborSkyExtension({ className }: { className: string }) {
   );
 }
 
-export function HarborLights() {
+export function HarborLights({ bounds }: { bounds?: WindowBounds }) {
   const beam = useId(), glow = useId();
   return (
     <>
-      <HarborStars />
+      <HarborStars bounds={bounds} />
       <defs>
         <linearGradient id={beam}>
           <stop stopColor="#b5ecff" stopOpacity="0" /><stop offset=".65" stopColor="#fff4cc" stopOpacity=".23" />

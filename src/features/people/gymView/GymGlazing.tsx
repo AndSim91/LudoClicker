@@ -44,23 +44,27 @@ export function GymGlazing({ opening, children, bars }: {
 // Come nella cupola, la seconda inquadratura avvicina la Lanterna alla luna.
 export function GymSkylight({ full }: { full: boolean }) {
   const opening = skylight(full);
+  const scale = opening.w / HARBOR.width;
+  const bottom = 10 + opening.h / scale;
+  const edge = 975;
+  const shore = frameHarbor(741, 0, 393, { left: edge, bottom });
   const id = useId();
   return (
     <g className="gym-skylight" transform={`translate(${opening.x} ${opening.y})`}>
       <GymGlazing opening={opening}>
-        <g transform={`scale(${opening.w / HARBOR.width}) translate(0 -10)`}>
+        <g transform={`scale(${scale}) translate(0 -10)`}>
           <defs>
             <linearGradient id={id}>
               <stop stopColor="black" /><stop offset=".39" stopColor="white" />
               <stop offset=".82" stopColor="white" /><stop offset="1" stopColor="black" />
             </linearGradient>
-            <mask id={id + "-edge"} maskUnits="userSpaceOnUse" x="975" y="0" width="160" height="144">
-              <rect x="975" width="160" height="144" fill={`url(#${id})`} />
+            <mask id={id + "-edge"} maskUnits="userSpaceOnUse" x={edge} y="0" width="160" height="144">
+              <rect x={edge} width="160" height="144" fill={`url(#${id})`} />
             </mask>
           </defs>
-          <GenoaHarbor width={HARBOR.width} height={HARBOR.height} lights="stars" water={false} />
+          <GenoaHarbor width={HARBOR.width} height={HARBOR.height} bounds={{ left: 0, bottom }} lights="stars" water={false} />
           <g mask={`url(#${id}-edge)`}>
-            <GenoaHarbor {...frameHarbor(741, 0, 393).frame} water={false} />
+            <GenoaHarbor {...shore.frame} bounds={shore.bounds} water={false} />
           </g>
         </g>
       </GymGlazing>

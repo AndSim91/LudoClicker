@@ -331,6 +331,39 @@ describe("DayPanel", () => {
     expect(screen.queryByText("Atleta 1")).not.toBeInTheDocument();
   });
 
+  it("prepara i nomi delle prove raggruppate solo all'apertura, con il tempo aggiornato", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(15_000);
+    const state = stateWithScheduledTrials(100);
+    state.school.activeMembers = DAY_TRIAL_GROUPING_UNLOCK_MEMBERS;
+    const readName = vi.fn(() => "Allievo");
+    Object.defineProperty(state.contacts[0], "firstName", { get: readName });
+    const { container } = render(<DayPanel state={state} />);
+
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(readName).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Mostra prove" }));
+    const first = container.querySelector(".day-trial-rows li");
+    expect(first).toHaveTextContent("Allievo 1");
+    expect(first).toHaveTextContent("Inizia tra 00:03");
+  });
+
+  it("mantiene la riga della prova corretta quando esce dall'elenco un omonimo", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(15_000);
+    const state = stateWithScheduledTrials(4);
+    state.contacts[1].lastName = state.contacts[0].lastName;
+    const { container, rerender } = render(<DayPanel state={state} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mostra prove" }));
+    const rows = () => container.querySelectorAll(".day-trial-rows li");
+    const second = rows()[1];
+    rerender(<DayPanel state={{ ...state, scheduledTrials: state.scheduledTrials.slice(1) }} />);
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]).toBe(second);
+  });
+
   it("keeps 100 simultaneous trials condensed and updates their countdown once per second", () => {
     vi.useFakeTimers();
     vi.setSystemTime(15_000);

@@ -5,6 +5,22 @@ import { frameHarbor } from "./harborGeometry";
 
 afterEach(cleanup);
 
+it("salta solo le animazioni fuori dal vetro mantenendo le fasi delle stelle e i transiti", () => {
+  const { container } = render(<>
+    <GenoaHarbor water={false} />
+    <GenoaHarbor water={false} bounds={{ left: 0, bottom: 125 }} />
+  </>);
+  const [whole, roof] = container.querySelectorAll(".genoa-harbor");
+  expect(whole.querySelector(".genoa-lift")).toBeInTheDocument();
+  expect(roof.querySelector(".genoa-lift")).toBeNull();
+  const stars = (scene: Element) => [...scene.querySelectorAll("g.genoa-stars")]
+    .map((star) => [star.getAttribute("transform"), star.getAttribute("style")]);
+  // La stella a quota 129 ha ancora parte dell'alone dentro il vetro.
+  expect(stars(roof)).toEqual(stars(whole).filter((_, i) => [3, 4, 5, 7].includes(i)));
+  expect(roof.querySelectorAll(".genoa-meteor")).toHaveLength(2);
+  expect(roof.querySelector(".genoa-beam")).toBeInTheDocument();
+});
+
 it("mantiene fasi e transiti attraverso le finestre, comprese le creste al limite del vetro", () => {
   const { bounds } = frameHarbor(570, -56, 570, { left: 757, bottom: 228 });
   const { container } = render(<>

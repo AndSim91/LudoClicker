@@ -126,7 +126,11 @@ describe("runtime indexes", () => {
       status: "completed",
     }];
 
+    // Il tempo può tornare indietro quando il cursore tiene ferma una scheda.
+    expect(getDirectEnrollmentContacts(contacts, trials, 1_000)).toEqual([contacts[2]]);
     const directEnrollments = getDirectEnrollmentContacts(contacts, trials);
+    expect(getDirectEnrollmentContacts(contacts, trials, 1_002)).toEqual([]);
+    expect(getDirectEnrollmentContacts(contacts, trials, 1_001)).toEqual([contacts[2]]);
 
     expect(getDirectEnrollmentContacts(contacts, trials)).toBe(directEnrollments);
     expect(directEnrollments.map((contact) => contact.id)).toEqual([

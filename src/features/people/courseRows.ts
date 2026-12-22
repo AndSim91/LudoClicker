@@ -1,6 +1,6 @@
 import { getTechnicianCourseCost } from "../../content/forms";
 import { applyQualifyingCourseDiscount, isSISTechnicianCourseUnlocked } from "../../content/upgrades";
-import { QUICK_TRAINING_FORM_ORDER, rankTrainingInstructors } from "../../game/quickTeacherTraining";
+import { getTrainingInstructors, QUICK_TRAINING_FORM_ORDER, rankTrainingInstructors } from "../../game/quickTeacherTraining";
 import type { FormId, GameState, TrainingCourseId } from "../../game/types";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
 import type { TrainingOption } from "./TrainingOptionPicker";
@@ -35,7 +35,9 @@ export function getCourseRows(state: GameState, automatic: boolean) {
   let reserved = 0;
   let waiting = 0;
 
-  for (const person of rankTrainingInstructors(state)) {
+  // In automatico l'ufficio ha già scelto i candidati. Qui servono solo i totali.
+  const candidates = automatic ? getTrainingInstructors(state) : rankTrainingInstructors(state);
+  for (const person of candidates) {
     // Max può avviare in parallelo il corso da allievo e l’abilitazione.
     if (person.instructorCourse || person.training) {
       if (person.instructorCourse) studying.push(person.instructorCourse.formId);

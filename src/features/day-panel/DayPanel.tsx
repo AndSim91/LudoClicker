@@ -1,7 +1,7 @@
 import { GAME_CONFIG } from "../../game/config";
-import { useState, type CSSProperties } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import { useGameStateSlices } from "../../game/GameStateContext";
-import { useGameTime, useGameTimeSource } from "../../game/GameTimeContext";
+import { useGameTimeSource, useWallTime } from "../../game/GameTimeContext";
 import { getContactsById } from "../../game/runtimeIndexes";
 import type { GameState } from "../../game/types";
 import { getPresentedRarityLabel, getRarityClassName } from "../../shared/rarityPresentation";
@@ -137,7 +137,7 @@ export function DayNotificationEntry({
   onPause,
   onResume,
   onWatchFinal,
-  trialRows,
+  getTrialRows,
 }: {
   notification: DayNotification;
   now: number;
@@ -146,7 +146,7 @@ export function DayNotificationEntry({
   onResume: () => void;
   onWatchFinal?: (resultId: string) => void;
   /** Riepilogo prove: le singole prove, mostrate solo se il giocatore apre il riepilogo. */
-  trialRows?: { name: string; timing: string }[];
+  getTrialRows?: () => TrialSummaryRow[];
 }) {
   const [trialsExpanded, setTrialsExpanded] = useState(false);
   const timing = getTiming(notification, now);
@@ -294,7 +294,7 @@ export function DayNotificationEntry({
               Guarda la finale
             </button>
           ) : null}
-          {notification.kind === "trial-summary" && trialRows && trialRows.length > 0 ? (
+          {notification.kind === "trial-summary" && getTrialRows ? (
             <>
               <button
                 type="button"
@@ -307,11 +307,8 @@ export function DayNotificationEntry({
               </button>
               {trialsExpanded ? (
                 <ul className="day-trial-rows">
-                  {trialRows.map((row) => (
-                    <li key={row.name}>
-                      <span>{row.name}</span>
-                      <span>{row.timing}</span>
-                    </li>
+                  {getTrialRows().map((row) => (
+                    <TrialRow key={row.id} name={row.name} timing={row.timing} />
                   ))}
                 </ul>
               ) : null}
@@ -338,12 +335,20 @@ export function DayNotificationEntry({
   );
 }
 
-function getTrialSummaryRows(
-  state: GameState,
-  now: number,
-): { name: string; timing: string }[] {
+interface TrialSummaryRow {
+  id: string;
+  name: string;
+  timing: string;
+}
+
+// Nelle scuole grandi la maggior parte delle prove ha già un esito stabile.
+const TrialRow = memo(function TrialRow({ name, timing }: Pick<TrialSummaryRow, "name" | "timing">) {
+  return <li><span>{name}</span><span>{timing}</span></li>;
+});
+
+function getTrialSummaryRows(state: GameState, now: number): TrialSummaryRow[] {
   const contactsById = getContactsById(state.contacts);
-  return [...state.scheduledTrials]
+  return state.scheduledTrials
     .filter((trial) => {
       // Solo le prove ordinarie del riepilogo: le prove di Leggendari
       // hanno una scheda loro, e le annullate una scheda a parte.
@@ -362,7 +367,7 @@ function getTrialSummaryRows(
         : now < trial.startsAt
           ? `Inizia tra ${formatCountdown(trial.startsAt - now)}`
           : "In palestra";
-      return { name, timing };
+      return { id: trial.id, name, timing };
     });
 }
 
@@ -397,13 +402,13 @@ function DayNotificationTimeline({
   const hasSmoothProgress = referenceNotifications.some(
     (notification) => notification.expiresAt !== undefined,
   );
-  const gameNow = useGameTime(
-    referenceNotifications.length > 0,
-    hasSmoothProgress
-      ? GAME_CONFIG.progressUpdateIntervalMs
-      : DAY_COUNTDOWN_UPDATE_INTERVAL_MS,
+  // Schede e conto alla rovescia devono usare lo stesso istante, anche a 5×.
+  const interval = hasSmoothProgress ? GAME_CONFIG.progressUpdateIntervalMs : DAY_COUNTDOWN_UPDATE_INTERVAL_MS;
+  const wallNow = useWallTime(
+    referenceNotifications.length > 0 && !timeSource?.isPaused,
+    Math.max(interval, timeSource?.updateIntervalMs ?? 0),
   );
-  const now = timeSource ? gameNow : gameNow || referenceGameNow;
+  const now = timeSource ? referenceGameNow : wallNow || fallbackNow;
   const liveNotifications = now === referenceGameNow
     ? referenceNotifications
     : selectDayNotifications(state, now, phoneUpdates);
@@ -449,7 +454,7 @@ function DayNotificationTimeline({
             onPause={() => setPausedNotification({ id: notification.id, now })}
             onResume={() => setPausedNotification(null)}
             onWatchFinal={onWatchFinal}
-            trialRows={notification.kind === "trial-summary" ? getTrialSummaryRows(state, now) : undefined}
+            getTrialRows={notification.kind === "trial-summary" ? () => getTrialSummaryRows(state, now) : undefined}
           />
         ))
       )}

@@ -38,7 +38,7 @@ const dayTrialsCache = new WeakMap<
 >();
 const directEnrollmentContactsCache = new WeakMap<
   Contact[],
-  WeakMap<ScheduledTrial[], Contact[]>
+  WeakMap<ScheduledTrial[], { since: number; entries: Contact[] }>
 >();
 const runningEventsCache = new WeakMap<AcquisitionEvent[], AcquisitionEvent[]>();
 const busyEventCollaboratorIdsCache = new WeakMap<AcquisitionEvent[], ReadonlySet<string>>();
@@ -228,6 +228,7 @@ export function getDayTrials(
 export function getDirectEnrollmentContacts(
   contacts: Contact[],
   trials: ScheduledTrial[],
+  since = Number.NEGATIVE_INFINITY,
 ): Contact[] {
   let byTrials = directEnrollmentContactsCache.get(contacts);
   if (!byTrials) {
@@ -235,15 +236,20 @@ export function getDirectEnrollmentContacts(
     directEnrollmentContactsCache.set(contacts, byTrials);
   }
   const cached = byTrials.get(trials);
-  if (cached) return cached;
+  // Le schede in pausa possono richiedere un istante precedente a quello corrente.
+  if (cached && cached.since <= since) {
+    const { entries } = cached;
+    if (!entries.length || entries[entries.length - 1].acquiredAt > since) return entries;
+    return entries.filter((contact) => contact.acquiredAt > since);
+  }
 
   const trialContactIds = new Set(trials.map((trial) => trial.contactId));
   const directEnrollments = contacts
-    .filter((contact) => contact.status === "enrolled" && !trialContactIds.has(contact.id))
+    .filter((contact) => contact.acquiredAt > since && contact.status === "enrolled" && !trialContactIds.has(contact.id))
     .sort((left, right) =>
       right.acquiredAt - left.acquiredAt || left.id.localeCompare(right.id)
     );
-  byTrials.set(trials, directEnrollments);
+  byTrials.set(trials, { since, entries: directEnrollments });
   return directEnrollments;
 }
 

@@ -1,9 +1,11 @@
 import { useId } from "react";
 import { GenoaHarbor } from "../harbor/GenoaHarbor";
 import { frameHarbor } from "../harbor/harborGeometry";
+import { DOME } from "./gymView/gymWindows";
 
 // La cupola è molto larga. Avviciniamo la luna e teniamo la torre intera sotto l'arco.
 const shore = frameHarbor(324, -152, 260);
+const sky = frameHarbor(-185, -166, 1064, { left: DOME.x, bottom: DOME.y + DOME.h });
 
 const bursts = [
   [72, -111, 21, "#ffb953", -1.1],
@@ -111,7 +113,7 @@ export function GymNight() {
       </defs>
       <rect x="-240" y="-154" width="1120" height="110" fill="#061a34" />
       <g mask="url(#gym-clouds)">
-        <GenoaHarbor {...frameHarbor(-185, -166, 1064).frame} lights="stars" water={false} />
+        <GenoaHarbor {...sky.frame} bounds={sky.bounds} lights="stars" water={false} />
       </g>
       <g mask="url(#gym-shore)">
         <GenoaHarbor {...shore.frame} lights={false} water={false} />
