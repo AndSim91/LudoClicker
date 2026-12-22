@@ -1,13 +1,18 @@
 import type { SceneWeapon } from "./athleteEquipment";
 import type { MotionForm } from "./athleteMotion";
 
-// Repertorio della lezione. Le pose restano in POSES, i tempi in DRILL_MS.
+export const SWORD_DRILLS = {
+  1: "head-cut", 3: "derived-guard", 4: "rin-cut", 6: "inverse-rin-cut",
+} as const;
+export type SwordForm = keyof typeof SWORD_DRILLS;
+
+// Repertorio della lezione. Le pose restano in POSES.
 // Una voce è un gesto completo, dal primo movimento al ritorno in guardia.
 type Moves<T extends string> = readonly [T, ...T[]];
 interface Lesson {
   step: "still" | "air" | "drive";
   weapons: {
-    long: Moves<"cut" | "cut-parry" | "half-lunge">;
+    long: Moves<"cut" | "cut-parry" | "half-lunge" | typeof SWORD_DRILLS[SwordForm]>;
     dual?: Moves<"alternating">;
     staff?: Moves<"otto" | "mulino" | "spazzata">;
   };
@@ -21,12 +26,12 @@ const branches = {
 } as const;
 
 const lessons: Record<MotionForm, Lesson> = {
-  1: { step: "still", weapons: { long: ["cut"] } },
+  1: { step: "still", weapons: { long: [SWORD_DRILLS[1], "cut"] } },
   2: { step: "still", weapons: { long: ["half-lunge"] } },
-  3: { step: "still", weapons: branches },
-  4: { step: "air", weapons: branches },
+  3: { step: "still", weapons: { ...branches, long: [SWORD_DRILLS[3], "cut-parry"] } },
+  4: { step: "air", weapons: { ...branches, long: [SWORD_DRILLS[4], "cut-parry"] } },
   5: { step: "drive", weapons: branches },
-  6: { step: "still", weapons: { long: branches.long } },
+  6: { step: "still", weapons: { long: [SWORD_DRILLS[6], "cut-parry"] } },
   7: { step: "drive", weapons: { long: branches.long } },
 };
 
@@ -36,9 +41,10 @@ export function lessonProgram(form: MotionForm, weapon: SceneWeapon) {
   return moves ? { step, weapon, moves } : { step, weapon: "long" as const, moves: weapons.long };
 }
 
-// Un solo sorteggio al recupero. Nessun aggiornamento per un gesto che si ripete.
+// Con due esercizi la classe parte insieme e li alterna a ogni recupero.
 export function pickTechnique(moves: Moves<Technique>, current?: Technique, random = Math.random): Technique {
   if (moves.length === 1) return moves[0];
+  if (moves.length === 2) return current === moves[0] ? moves[1] : moves[0];
   const options = moves.filter(move => move !== current);
   return options[Math.floor(random() * options.length)] ?? moves[0];
 }

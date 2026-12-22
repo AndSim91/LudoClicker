@@ -1,6 +1,7 @@
 import { useContext, useEffect, useEffectEvent, useState, type CSSProperties, type RefObject } from "react";
 import { BoutPair } from "../arena/BoutPair";
 import { TournamentBout } from "../arena/TournamentBout";
+import { boutProfiles } from "../arena/boutGeometry";
 import { GymInView, InterpolateGymBouts } from "./gymBoutRenderer";
 import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
@@ -50,10 +51,12 @@ export function GymBoutPair({
 }) {
 
   const inView = useContext(GymInView);
-  const Pair = useContext(InterpolateGymBouts) ? TournamentBout : BoutPair;
+  const interpolate = useContext(InterpolateGymBouts);
   const [view, setView] = useState<BoutView | { idle: BoutView["attacks"] }>(() => ({ idle: startBoutView().attacks }));
   const usesDual = useEffectEvent((side: BoutSide) => specialty(profiles[side === "a" ? 0 : 1].branch) === "dual");
   const match = !index || !!onPoint;
+  const planMatch = useEffectEvent((stage: { left: number; right: number }) =>
+    planCutBout(stage, Math.random, GYM_DISARM_CHANCE, profiles));
   const award = useEffectEvent((side: BoutSide) => onPoint?.(side));
 
   useEffect(() => {
@@ -70,15 +73,16 @@ export function GymBoutPair({
         return;
       }
       if (rack) rack.busy = true;
-      const bout = match ? planCutBout(stage, Math.random, GYM_DISARM_CHANCE) : sideBout();
+      const bout = match ? planMatch(stage) : sideBout();
       // Monta la coppia prima del primo passo, anche se il primo evento è a t=0.
       setView(current);
       const first = bout.events.find((event) => event.type === "move")?.action?.attacker;
       const lead = first && current.attacks[first] && usesDual(first) ? 300 : 0;
       if (lead) later(0, () => setView({ ...current, prepare: first, moveMs: lead }));
+      const start = performance.now() + lead;
       for (const event of bout.events) {
         later(lead + event.t, () => {
-          current = applyBoutEvent(current, event);
+          current = applyBoutEvent(current, event.type === "move" ? { ...event, startedAt: start + event.t } : event);
           setView(current);
           if (event.type === "point") award(event.side);
         });
@@ -109,6 +113,14 @@ export function GymBoutPair({
     );
   }
   // Room for the footwork, the «OH!» above the heads and the sword flying behind.
+  const finish = view.action ?? view.origin?.action;
+  // Interpola soltanto il movimento che parte dalla derivata o vi rientra.
+  const rest = boutProfiles(profiles, view.action ? view.origin?.techniques : view.techniques);
+  const derived = rest.some((profile, i) => {
+    const side = i ? "b" : "a";
+    return POSES.readyGuard(profile, view.attacks[side] - Number(view.action?.attacker === side)).derived;
+  });
+  const Pair = interpolate || derived || (finish?.kind === "finish" && finish.headCut) ? TournamentBout : BoutPair;
   const box = { x: leftX - 100, y: 40, w: rightX - leftX + 200, h: 120 };
   return (
     <GymLayer box={box} className="gym-bout">

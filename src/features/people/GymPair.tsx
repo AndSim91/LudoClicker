@@ -6,6 +6,8 @@ import { POSES } from "./athletePoses";
 import type { Point } from "./athleteShape";
 import { AthleteSilhouette } from "./Athlete";
 import { AthleteFigure } from "./AthleteFigure";
+import { LongSwordFigure } from "./LongSwordFigure";
+import type { SwordPose } from "./longSwordPose";
 import { NOVICE, specialty, type Acrobatics, type AthleteProfile } from "./athleteMotion";
 import { AthleteLight } from "./AthleteLights";
 import type { FighterBody } from "./fighterBodies";
@@ -25,6 +27,7 @@ export function Fighter({
   pose,
   delay = 0,
   tip: blade,
+  sword,
   hand,
   feet,
   targetY,
@@ -46,6 +49,7 @@ export function Fighter({
   delay?: number;
   /** Blade tip mid-cut (the Arena final); overrides the pose. */
   tip?: { x: number; y: number; projected?: boolean };
+  sword?: SwordPose;
   hand?: Point;
   feet?: ReturnType<typeof POSES.fencingStep>;
   targetY?: number;
@@ -66,6 +70,15 @@ export function Fighter({
   const offset = `${-delay}s`;
   const special = specialty(profile?.branch);
   const stancePose = pose ?? (guard.weapon && !blade ? "guard" : "attack");
+  const derived = guard.derived && stancePose === "guard" && !blade;
+  if (profile && (sword || derived) && !body && !unarmed && !declare) {
+    return (
+      <g className="gym-fighter has-uniform" data-form={profile.form} data-guard={derived ? "derived" : undefined}
+        style={{ "--actor-x": x, "--facing": facing, "--idle-delay": offset } as CSSProperties}>
+        <LongSwordFigure pose={sword ?? POSES.derivedGuard()} profile={profile} color={saber} x={x} facing={facing} />
+      </g>
+    );
+  }
   const shape = body ? POSES.result(body, x, facing, special) : POSES.stance(x, facing, stancePose, {
     form: profile?.form, special, tip: blade, hand, targetY, unarmed, declare, singleStaff,
   });
@@ -127,6 +140,18 @@ export function GymActor({
   const special = specialty(profile.branch);
   const shape = POSES.stance(x, facing, pose, { form: profile.form, special });
   const motion = profile.form === 4 ? accent : undefined;
+  if (guard.derived && pose === "guard") {
+    return (
+      <div className="gym-actor" data-form={profile.form} data-guard="derived"
+        style={{ ...guardStyle(guard), "--step": step, "--actor-x": x, "--facing": facing, "--idle-delay": offset } as CSSProperties}>
+        <div className="gym-breath" style={{ "--pivot-x": x, animationDelay: offset } as CSSProperties}>
+          <GymLayer box={{ x: x - 48, y: 76, w: 96, h: 86 }} className="gym-body">
+            <LongSwordFigure pose={POSES.derivedGuard()} profile={profile} color={saber} x={x} facing={facing} />
+          </GymLayer>
+        </div>
+      </div>
+    );
+  }
   const [hand, handY, tipX, tipY] = shape.blade;
   const tip = { x: tipX, y: tipY };
   const geometry: Array<[number, number]> = [

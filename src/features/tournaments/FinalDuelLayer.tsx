@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from "react";
 import { TOURNAMENT_DEFINITIONS } from "../../content/tournaments";
 import { getStyleJudgeCount } from "../../game/styleJudging";
 import { useGameSelector } from "../../game/GameStateContext";
@@ -40,12 +40,13 @@ function finalistKit(athlete: TournamentParticipant, contacts?: ReadonlyMap<stri
  * The fight plays on its own clock (max 30 s). It keeps running under the
  * Outlook report, so flipping back to Onde finds it where it got to.
  */
-function usePlayback(script: DuelScript, sheets: DuelSheets) {
+function usePlayback(script: DuelScript, sheets: DuelSheets, profiles?: PairProfiles) {
   const [view, dispatch] = useReducer(applyEvent, sheets, (initial) => startView(initial));
   const [animate] = useState(() => !motionReduced());
+  const prepare = useEffectEvent(() => buildTimeline(script, sheets, Math.random, profiles));
   useEffect(() => {
     if (!animate) return undefined;
-    const { events } = buildTimeline(script, sheets, Math.random);
+    const { events } = prepare();
     return playBout(events, dispatch);
   }, [animate, script, sheets]);
   return animate ? view : undefined;
@@ -85,7 +86,7 @@ export function FinalDuelLayer({
     [match],
   );
   const ended = useMemo(() => endView(script, sheets), [script, sheets]);
-  const live = usePlayback(script, sheets);
+  const live = usePlayback(script, sheets, equipment?.profiles);
   // Outlook is the light camouflage: there the final is a plain report (F9 can flip it mid-final).
   const outlook = useOutlookTheme();
 

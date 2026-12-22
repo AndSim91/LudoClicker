@@ -1,0 +1,84 @@
+import { HILT_FRONT, LIGHT_LENGTH } from "./athleteEquipment";
+import { FORM_MOTION } from "./athleteMotion";
+import { POSES } from "./athletePoses";
+import type { Point } from "./athleteShape";
+import { HEAD_CUT } from "./headCut";
+import { SWORD_DRILLS, type SwordForm } from "./lessonTechniques";
+import { rad, type SwordPose } from "./longSwordPose";
+
+
+const round = (n: number) => +n.toFixed(3);
+const place = ([x, y]: Point, degrees: number) =>
+  `translate(${round(x)}px,${round(y)}px) rotate(${round(degrees)}deg)`;
+
+// Sceglie sempre l'arco breve per le articolazioni. La lama conserva invece
+// tutti i giri del rin, anche passando due volte dalla verticale.
+function transforms(p: SwordPose, previous: number[]) {
+  const { shape, travel, lean, angle, extent } = p;
+  const [hx, hy] = shape.blade;
+  function limb(a: Point, b: Point, i: number) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    let rotation = Math.atan2(-dx, dy) / rad;
+    rotation += 360 * Math.round(((previous[i] ?? rotation) - rotation) / 360);
+    previous[i] = rotation;
+    return place(a, rotation) + ` scaleY(${round(Math.hypot(dx, dy) / 10)})`;
+  }
+  function leg(side: number) {
+    const { shift, lift } = p.feet(side);
+    return `skewX(${round(Math.atan(shift / 22) / rad)}deg) scaleY(${round(1 - 2.5 * lift / 22)})`;
+  }
+  const [first, second] = shape.arms;
+  return {
+    step: `translateX(${round(travel)}px)`,
+    front: leg(1), rear: leg(-1),
+    torso: `rotate(${round(lean)}deg)`,
+    head: place(shape.head, shape.headMotion!.tilt) + " translateY(-96px)",
+    sleeve: limb(first[0], first[1], 0), arm: limb(first[1], first[2]!, 1),
+    otherSleeve: limb(second[0], second[1], 2), otherArm: limb(second[1], second[2]!, 3),
+    weapon: place([hx, hy], angle - lean),
+    glow: `scaleY(${round((extent - HILT_FRONT.long) / (LIGHT_LENGTH.long - HILT_FRONT.long))})`,
+  };
+}
+
+// Una sola serie di fotogrammi per Forma, condivisa da istruttore e allievi.
+// Lo stop e il rilascio sono campioni esatti, anche a frequenze video basse.
+function buildDrill(form: SwordForm) {
+  const timing = form === 3 ? FORM_MOTION[3].guard : HEAD_CUT[form];
+  const { ms } = timing;
+  const name = SWORD_DRILLS[form];
+  const times = new Set([0, ms]);
+  if ("stop" in timing) {
+    times.add(timing.stop);
+    times.add(timing.release);
+  }
+  for (let t = 40; t < ms; t += 40) times.add(t);
+  const previous: number[] = [];
+  const frames = [...times].sort((a, b) => a - b).map(t => ({
+    at: round(100 * t / ms),
+    parts: transforms(form === 3 ? POSES.derivedGuard(t) : POSES.headCut(form, t), previous),
+  }));
+  type Joint = keyof typeof frames[number]["parts"];
+  function rules(part: Joint) {
+    const selector = part === "front" ? ".sword-legs > g:first-child" : part === "rear" ? ".sword-legs > g:last-child"
+      : part === "glow" ? ".sport-glow" : ".sword-" + part;
+    const keys = frames.filter(({ parts }, i) => parts[part] !== frames[i - 1]?.parts[part] ||
+      parts[part] !== frames[i + 1]?.parts[part]);
+    const initial = frames[0].parts[part];
+    const target = `.iscene-form[data-technique="${name}"] ${selector}`;
+    if (keys.length <= 2) return `${target}{transform:${initial}}`;
+    const motion = keys.map(({ at, parts }) => `${at}%{transform:${parts[part]}}`).join("");
+    return `@keyframes ${name}-${part}{${motion}}
+      ${target}{transform:${initial};animation:${name}-${part} ${ms}ms linear var(--delay) infinite}`;
+  }
+  const css = (Object.keys(frames[0].parts) as Joint[]).map(rules).join("\n");
+  return { name, ms, css };
+}
+
+const cache = new Map<SwordForm, ReturnType<typeof buildDrill>>();
+export function swordDrill(form: SwordForm) {
+  const cached = cache.get(form);
+  if (cached) return cached;
+  const drill = buildDrill(form);
+  cache.set(form, drill);
+  return drill;
+}

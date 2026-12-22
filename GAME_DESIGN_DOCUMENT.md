@@ -5921,12 +5921,20 @@ Iniziato e si muove ancora in Forma 1.
 Riferimenti visivi per gli animatori del gioco
 
 - **Forma 1** — due mani insieme durante gli scambi, come nel kendo.
+  Nel fendente con passo le braccia salgono e la spada si ferma orizzontale
+  alla sommità della testa, con le mani alla quota della punta.
   Un braccio si libera per la dichiarazione del punto.
 - **Forma 2** — gesti fluidi ispirati alla sciabola.
 - **Forma 3** — stabile ed equilibrata, con una postura raccolta.
+  Con la spada lunga si alternano guardia normale e guardia derivata.
+  Dalla derivata, con presa vicino alla guancia, gomito posteriore aperto
+  e punta obliqua verso il basso, si può partire per qualsiasi colpo.
 - **Forma 4** — salti e rotolate. Con la spada lunga si usa una mano.
+  Nel fendente con passo i due giri del rin dell'istruttore precedono il taglio.
 - **Forma 5** — aggressiva, con movimenti decisi e di forza, spesso a una mano.
 - **Forma 6** — gesti rilassati, essenziali ed efficaci.
+  Il fendente inverso a una mano comincia durante il secondo giro del rin,
+  senza pausa. La differenza si legge dal gomito più basso, a mano invariata.
 - **Forma 7** — ritmo brusco e movimenti impetuosi.
 
 Le Forme 3, 4 e 5 conservano il proprio carattere in tutti e tre i rami

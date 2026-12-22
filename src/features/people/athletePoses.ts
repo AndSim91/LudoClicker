@@ -4,6 +4,8 @@ import { specialty } from "./athleteEquipment";
 import { typeAtDesk, workAtDesk } from "./typingPose";
 import { halfLunge } from "./halfLunge";
 import { bladeSweep } from "./bladeSweep";
+import { derivedGuard } from "./derivedGuard";
+import { headCut } from "./headCut";
 import { lookAtPlayer, recoilFromBlade } from "./bladeReactions";
 import { raiseBlade } from "./raiseBlade";
 import { walkForward } from "./walkForward";
@@ -83,6 +85,7 @@ function readyGuard(profile?: AthleteProfile, attacks = 0, phase: "idle" | "prep
   const wave = FORM_MOTION[profile.form].guard;
   return {
     alternate, weapon,
+    derived: weapon === "long" && profile.form === 3 && attacks % 2 === 0,
     wave: weapon === "staff" ? { ...wave, ms: wave.ms * 1.12, lift: wave.lift * .8 } : wave,
   };
 }
@@ -178,6 +181,8 @@ export const POSES = {
   typeAtDesk,
   workAtDesk,
   stance: athletePose,
+  derivedGuard,
+  headCut,
   bladeSweep,
   fencingStep,
   halfLunge,

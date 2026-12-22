@@ -21,8 +21,12 @@ it("sceglie solo le specialità disponibili senza sorteggi per le sequenze unich
   for (const form of [3, 4, 5] as const) {
     expect(lessonProgram(form, "dual").moves).toEqual(["alternating"]);
     expect(lessonProgram(form, "staff").moves).toEqual(["otto", "mulino", "spazzata"]);
-    expect(lessonProgram(form, "long").moves).toEqual(["cut-parry"]);
   }
+  expect(lessonProgram(1, "long").moves).toEqual(["head-cut", "cut"]);
+  expect(lessonProgram(3, "long").moves).toEqual(["derived-guard", "cut-parry"]);
+  expect(lessonProgram(4, "long").moves).toEqual(["rin-cut", "cut-parry"]);
+  expect(lessonProgram(5, "long").moves).toEqual(["cut-parry"]);
+  expect(lessonProgram(6, "long").moves).toEqual(["inverse-rin-cut", "cut-parry"]);
 });
 
 it("mantiene tutte le articolazioni con posizioni già risolte e tempi di spinta e recupero", () => {

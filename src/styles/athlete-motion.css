@@ -22,7 +22,7 @@
   transform-origin: 50% 0;
   transform: scaleX(calc(1 + var(--spread) * var(--stride)));
 }
-.gym-pair .athlete-torso {
+.gym-pair .athlete-torso:not(:where(.long-sword-figure *)) {
   transform-origin: calc(var(--actor-x) * 1px) 128px;
   transform: rotate(calc(var(--lean) * var(--stride) * var(--facing)));
 }
@@ -33,6 +33,11 @@
 .gym-pair .athlete-twin-arm {
   transform-origin: -5.5px 107px;
   transform: rotate(calc(var(--swing) * var(--stride) * .68));
+}
+
+.gym-pair .long-sword-figure .athlete-step {
+  transform: none;
+  transition: none;
 }
 
 /* Durante gli scambi il respiro sposterebbe la figura rispetto alla scintilla. */

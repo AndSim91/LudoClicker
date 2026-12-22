@@ -2,12 +2,18 @@ import { pickTechniqueForm } from "../../game/athleteStats";
 import { attackWrist, specialty, type AthleteProfile, type PairProfiles } from "../people/athleteMotion";
 import type { BoutPosition, BoutSide, BoutStage, BoutTechniques, DroppedSaber } from "./boutChoreography";
 import { LIGHT_LENGTH } from "../people/athleteEquipment";
+import { POSES } from "../people/athletePoses";
+import { HEAD_CUT, type CutForm } from "../people/headCut";
+import type { SwordPose } from "../people/longSwordPose";
+import type { Point as Hand } from "../people/athleteShape";
 
 type Point = { x: number; y: number };
 interface Layout {
   profiles: PairProfiles;
   steps: [number, number];
   tips: Partial<Record<BoutSide, Point>>;
+  hands?: Partial<Record<BoutSide, Hand>>;
+  swords?: Partial<Record<BoutSide, SwordPose>>;
   contact?: Point;
 }
 
@@ -81,6 +87,30 @@ export function dropLayout(stage: BoutStage, pair: PairProfiles, drop: DroppedSa
   return { x: x + steps[i], y: arm.y, bx, by, dx: drop.dx, floor: 149 - arm.y, spin };
 }
 
+/** Il passo del concept resta sotto il bacino. La distanza in più fra i
+ * duellanti viene coperta prima della discesa, mai allungando la lama. */
+export function placeHeadCut(layout: Layout, stage: BoutStage, side: BoutSide, form: CutForm,
+  targetX: number, progress: number, rest = 0, returning = false) {
+  const { stop, release, ms, reach } = HEAD_CUT[form];
+  const time = returning ? release + progress * (ms - release) : progress * stop;
+  const pose = POSES.headCut(form, time);
+  const index = side === "a" ? 0 : 1;
+  const dir = index ? -1 : 1, base = index ? stage.right : stage.left;
+  const p = returning ? 1 - progress : Math.min(1, progress / .68);
+  const distance = (targetX - base - rest) * dir - reach;
+  const stride = p * p * (3 - 2 * p);
+  const walk = POSES.fencingStep(distance, stride);
+  const planted = pose.feet;
+  pose.feet = side => {
+    const foot = planted(side), step = walk(side);
+    return { ...foot, shift: foot.shift + step.shift, lift: Math.max(foot.lift, step.lift) };
+  };
+  layout.steps[index] = rest + dir * (distance * stride + pose.travel);
+  (layout.swords ??= {})[side] = pose;
+  (layout.hands ??= {})[side] = [base + dir * (pose.hand[0] - pose.travel), pose.hand[1]];
+  layout.tips[side] = { x: base + dir * (pose.tip[0] - pose.travel), y: pose.tip[1] };
+}
+
 export function boutLayout(stage: BoutStage, pair: PairProfiles, view: BoutPosition): Layout {
   const profiles = boutProfiles(pair, view.techniques);
   const { action, steps, poses } = view;
@@ -97,6 +127,11 @@ export function boutLayout(stage: BoutStage, pair: PairProfiles, view: BoutPosit
     return { profiles, ...layout };
   }
 
+  if (action.headCut) {
+    const layout: Layout = { profiles, steps: [...steps], tips: {} };
+    placeHeadCut(layout, stage, side, action.headCut, action.x, poses[side].sweep ?? 0);
+    return layout;
+  }
   const index = side === "a" ? 0 : 1;
   const dir = side === "a" ? 1 : -1;
   const base = side === "a" ? stage.left : stage.right;

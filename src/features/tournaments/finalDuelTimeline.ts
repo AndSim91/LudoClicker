@@ -1,4 +1,5 @@
 import type { StyleSheet } from "../../game/types";
+import type { PairProfiles } from "../people/athleteMotion";
 import {
   addExchanges,
   applyBoutEvent,
@@ -7,6 +8,7 @@ import {
   decisiveMs,
   disarm,
   planWeaponMoves,
+  planFinish,
   type AddBoutEvent,
   type BoutEffect,
   type BoutEvent,
@@ -163,6 +165,7 @@ export function buildTimeline(
   script: DuelScript,
   sheets: DuelSheets,
   roll: () => number,
+  profiles?: PairProfiles,
 ): { events: DuelEvent[]; durationMs: number } {
   const events: DuelEvent[] = [];
   const add = (t: number, event: DistributiveOmit<DuelEvent, "t">) => events.push({ t: Math.round(t), ...event } as DuelEvent);
@@ -175,7 +178,8 @@ export function buildTimeline(
 
   add(800, { type: "engage" });
   let t = INTRO_MS;
-  script.assaults.forEach((assault) => {
+  script.assaults.forEach((planned) => {
+    const assault = planFinish(planned, profiles, roll);
     const disarming = assault.moment?.name === "Disarmo";
     const cutMs = decisiveMs(assault, disarming);
     const at = addExchanges(addBout, t, perAssault - cutMs, roll);

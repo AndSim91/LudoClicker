@@ -86,7 +86,7 @@ export function BoutPair({
   profiles?: PairProfiles;
   progress?: number;
 }) {
-  const { profiles, steps, tips, hands, feet, trails, contact } = boutFrame(stage, pair, view, progress);
+  const { profiles, steps, tips, hands, swords, feet, trails, contact } = boutFrame(stage, pair, view, progress);
   const tournament = progress !== undefined;
   const locked = view.effects.some((e) => e.kind === "clash") || (view.action && view.poses[view.action.attacker].sweep === 1);
   const fighter = (side: BoutSide) => {
@@ -99,6 +99,7 @@ export function BoutPair({
     const preparing = view.prepare === side && specialty(profiles[index].branch) === "dual";
     const atRest = !view.action && !view.recovery;
     const phase = preparing ? "prepare" : atRest ? "idle" : "engaged";
+    const derived = !view.action && !tips[side] && POSES.readyGuard(profiles[index], view.attacks[side]).derived;
     return (
       <g className="gym-step" data-contact={locked || undefined} data-scripted={scripted || undefined}
         data-interpolated={tournament || undefined}
@@ -112,12 +113,13 @@ export function BoutPair({
             saber={sabers[side]}
             profile={profiles[index]}
             accent={POSES.recovery(view.recovery ?? 0, view.moveMs)}
-            pose={waiting || atRest ? "guard" : pose.pose}
+            pose={waiting || atRest || derived ? "guard" : pose.pose}
             tip={tips[side]}
+            sword={swords?.[side]}
             hand={hands?.[side]}
             feet={tournament ? feet?.[side] ?? POSES.fencingStep(0, 0) : undefined}
             targetY={view.action?.kind === "finish" && view.action.attacker === side ? view.action.y : undefined}
-            guard={POSES.readyGuard(profiles[index], view.attacks[side], phase)}
+            guard={POSES.readyGuard(profiles[index], view.attacks[side], derived ? "idle" : phase)}
             singleStaff={view.action?.attacker === side && view.action.singleStaff}
             turns={view.turns}
             turning={canTurn(view.recovery, view.moveMs)}

@@ -1,5 +1,7 @@
 import type { FighterBody } from "../people/fighterBodies";
-import { singleStaffAttack, type MotionForm } from "../people/athleteMotion";
+import { pickTechniqueForm } from "../../game/athleteStats";
+import { singleStaffAttack, specialty, type MotionForm, type PairProfiles } from "../people/athleteMotion";
+import { HEAD_CUT, HEAD_Y, type CutForm } from "../people/headCut";
 import { exchangeSteps, type GymExchange } from "../people/gymSparring";
 
 /**
@@ -31,11 +33,13 @@ export const STRIKES = [
 
 // Taglio orizzontale scelto dalla scena, fuori dal sorteggio degli altri duelli.
 export const LATERAL_CUT = { name: "Laterale al fianco", from: -118, y: 121, lateral: true } as const;
-export type BoutStrike = (typeof STRIKES)[number] | typeof LATERAL_CUT;
+export type BoutStrike = (typeof STRIKES)[number] | typeof LATERAL_CUT
+  | { name: "Fendente alla testa"; from: -96; y: number; headCut: CutForm };
 
 export interface BoutAssault {
   winner: BoutSide;
   strike: BoutStrike;
+  attackRoll?: number;
   /** A COM or SAPD is the decisive cut of an assault won by whoever performs it. */
   moment?: BoutMoment;
 }
@@ -82,7 +86,7 @@ export interface BoutTechniques {
 type Action = BoutTechniques & { singleStaff?: boolean } & (
   | { kind: "cross"; height: number }
   | { kind: "feint" }
-  | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean }
+  | { kind: "finish"; from: number; x: number; y: number; lateral?: boolean; headCut?: CutForm }
 );
 
 export type BoutEvent = { t: number } & (
@@ -108,7 +112,7 @@ export function planWeaponMoves(events: readonly { type: string; action?: Action
     rest = action ? undefined : event;
     if (!action) continue;
     if (action.kind !== "feint") action.singleStaff = singleStaffAttack(roll);
-    if (!action.motionForm) action.attackRoll = roll();
+    if (!action.motionForm) action.attackRoll ??= roll();
     if (action.kind === "cross") action.parryRoll = roll();
   }
 }
@@ -230,9 +234,22 @@ export const DISARM_MS = BIND_MS + FLY_MS - 160 + DISARM_CUT_MS;
 // The blade winds round the other's and flicks up.
 const BIND_ANGLES = [-12, 18, 42, 28, 2, -26, -55, -78];
 
+/** Il fendente è un taglio in più per la lunga. Si usa la stessa estrazione
+ * della Forma fino al recupero, anche quando il taglio resta quello previsto. */
+export function planFinish(assault: BoutAssault, profiles: PairProfiles | undefined, roll: () => number): BoutAssault {
+  if (!profiles || assault.moment) return assault;
+  const profile = profiles[assault.winner === "a" ? 0 : 1];
+  if (specialty(profile.branch) || roll() >= 1 / (STRIKES.length + 1)) return assault;
+  const attackRoll = roll();
+  const form = profile.repertoire?.length ? pickTechniqueForm(profile.repertoire, attackRoll) : profile.form;
+  if (form !== 1 && form !== 4 && form !== 6) return { ...assault, attackRoll };
+  return { ...assault, attackRoll, strike: { name: "Fendente alla testa", from: -96, y: HEAD_Y, headCut: form } };
+}
+
 /** How long the decisive move of an assault takes. */
 export const decisiveMs = (assault: BoutAssault, disarming: boolean) =>
-  disarming ? DISARM_MS : assault.moment ? 560 : 340;
+  disarming ? DISARM_MS : assault.moment ? 560 :
+    "headCut" in assault.strike ? HEAD_CUT[assault.strike.headCut].stop / 2 : 340;
 
 /** The cut that scores: the blade sweeps onto the other's body, a flash, then «OH!». */
 export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: number, assault: BoutAssault, dropDx?: number) {
@@ -242,12 +259,14 @@ export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: nu
   const strike = assault.moment ? { ...assault.strike, from: -150 } : assault.strike;
   const defShift = 4 * dir;
   const defX = (defender === "a" ? stage.left : stage.right) + defShift;
-  const contact = { x: defX - 5 * dir, y: strike.y };
+  const headCut = "headCut" in strike ? strike.headCut : undefined;
+  const contact = { x: defX - (headCut ? 1.6 : 5) * dir, y: strike.y };
   const base = attacker === "a" ? stage.left : stage.right;
 
   if (assault.moment) add(at, { type: "effect", effect: { kind: "tech", x: base, y: 60, moment: assault.moment } });
   add(at, { type: "move", ms, steps: attacker === "a" ? [0, defShift] : [defShift, 0],
-    action: { kind: "finish", attacker, motionForm: assault.moment?.motionForm, from: strike.from, lateral: "lateral" in strike, ...contact } });
+    action: { kind: "finish", attacker, motionForm: assault.moment?.motionForm, attackRoll: assault.attackRoll,
+      from: strike.from, lateral: "lateral" in strike, headCut, ...contact } });
   const frames = assault.moment ? 10 : 7;
   for (let frame = 0; frame <= frames; frame += 1) {
     add(at + (ms * frame) / frames, { type: "pose", side: attacker, pose: { pose: "attack", sweep: frame / frames } });
@@ -313,6 +332,7 @@ export function planCutBout(
   stage: BoutStage,
   roll: () => number,
   disarmChance: number,
+  profiles?: PairProfiles,
 ): { events: BoutEvent[]; durationMs: number; winner: BoutSide; disarmed: boolean } {
   const events: BoutEvent[] = [];
   const add: AddBoutEvent = (t, event) => events.push({ t: Math.round(t), ...event } as BoutEvent);
@@ -321,7 +341,7 @@ export function planCutBout(
   const strike = STRIKES[Math.min(STRIKES.length - 1, Math.floor(roll() * STRIKES.length))];
   const assault: BoutAssault = disarmed
     ? { winner, strike, moment: { kind: "SAPD", name: "Disarmo" } }
-    : { winner, strike };
+    : planFinish({ winner, strike }, profiles, roll);
   const at = addExchanges(add, 0, Math.round(between(roll, 1_200, 2_600)), roll);
   if (disarmed) disarm(add, stage, at, assault);
   else decisive(add, stage, at, decisiveMs(assault, false), assault);

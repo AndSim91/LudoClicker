@@ -95,6 +95,8 @@
 }
 
 .iscene-arm.k3 { animation-name: iscene-k3; }
+.sword-torso { transform-origin: 0 127px; }
+.sword-legs > g { transform-origin: 0 128px; }
 .iscene-form .dual-arm {
   --phase: var(--delay);
   animation: var(--drill) ease-in-out var(--phase) infinite;

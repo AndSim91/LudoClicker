@@ -20,7 +20,7 @@ const degrees = Math.PI / 180;
 
 export type BladeTarget =
   | { kind: "cut" | "parry"; tip: { x: number; y: number }; from?: number; targetY?: number; lateral?: boolean }
-  | { kind: "feint" | "evade" | "guard" };
+  | { kind: "feint" | "evade" | "lower" | "guard" };
 
 type Grip = { x: number; y: number; angle: number };
 
@@ -59,6 +59,7 @@ export function bladeSweep(x: number, facing: 1 | -1, profile: AthleteProfile,
     switch (target.kind) {
       case "guard": return { x: gx, y: gy, angle: Math.atan2(ty - gy, (tx - gx) * facing) };
       case "evade": return { x: gx - facing * 3, y: gy + 5, angle: -61 * degrees };
+      case "lower": return { x: gx - facing * 3, y: gy + 5, angle: 36 * degrees };
       case "feint": return { x: gx + facing * 3, y: gy - 4, angle: -47 * degrees };
     }
   }

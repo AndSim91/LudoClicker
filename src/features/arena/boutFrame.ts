@@ -1,15 +1,14 @@
 import { POSES } from "../people/athletePoses";
+import { ease } from "../people/sceneMotion";
 import { HILT_FRONT, LIGHT_LENGTH, specialty } from "../people/athleteEquipment";
 import type { BladeTarget } from "../people/bladeSweep";
 import type { PairProfiles } from "../people/athleteMotion";
-import type { Point } from "../people/athleteShape";
 import type { BoutPosition, BoutSide, BoutStage, BoutView } from "./boutChoreography";
-import { boutLayout } from "./boutGeometry";
+import { boutLayout, placeHeadCut } from "./boutGeometry";
 
 type Layout = ReturnType<typeof boutLayout>;
 type Frame = Layout & {
   feet?: Partial<Record<BoutSide, ReturnType<typeof POSES.fencingStep>>>;
-  hands?: Partial<Record<BoutSide, Point>>;
   trails?: Partial<Record<BoutSide, string>>;
 };
 
@@ -48,7 +47,7 @@ function target({ action }: BoutPosition, layout: Layout, side: BoutSide): Blade
   if (action.kind === "feint") return { kind: attack ? "feint" : "guard" };
   if (action.kind === "finish") return attack
     ? { kind: "cut", from: action.from, targetY: action.y, tip: layout.tips[side]!, lateral: action.lateral }
-    : { kind: "evade" };
+    : { kind: action.headCut ? "lower" : "evade" };
   return { kind: attack ? "cut" : "parry", tip: layout.tips[side]! };
 }
 
@@ -69,16 +68,25 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
     frame.steps[index] = start.steps[index] + distance * stride;
     (frame.feet ??= {})[side] = POSES.fencingStep(distance, stride);
     if (poses[side].declare || poses[side].unarmed) continue;
+    const base = index ? stage.right : stage.left, dir = index ? -1 : 1;
+    const from = start.profiles[index], to = end.profiles[index];
+    const before = view.attacks[side] - Number(action?.attacker === side);
+    const leaving = !origin.action && POSES.readyGuard(from, before).derived;
+    const entering = !action && POSES.readyGuard(to, view.attacks[side]).derived;
+    const finish = action ?? origin.action;
+    if (finish?.kind === "finish" && finish.attacker === side && finish.headCut) {
+      placeHeadCut(frame, stage, side, finish.headCut, finish.x, p, (action ? start : end).steps[index], !action);
+      if (leaving || entering) connectGuard(frame, side, index, base, dir, leaving ? p : 1 - p, .12);
+      continue;
+    }
     const a = target(origin, start, side);
     const b = target(view, end, side);
-    const from = start.profiles[index], to = end.profiles[index];
     if (a.kind === "guard" && b.kind === "guard" && from.form === to.form) continue;
-    const sweep = (time: number) => POSES.bladeSweep(
-      index ? stage.right : stage.left, index ? -1 : 1, to, a, b, time, from.form,
-    );
+    const sweep = (time: number) => POSES.bladeSweep(base, dir, to, a, b, time, from.form);
     const { hand, tip } = sweep(p);
     (frame.hands ??= {})[side] = hand;
     frame.tips[side] = tip;
+    if ((leaving || entering) && connectGuard(frame, side, index, base, dir, leaving ? p : 1 - p, .42)) continue;
     if (b.kind === "cut" && p < 1) {
       const previous = Math.max(0, p - 36 / view.moveMs);
       const prev = sweep(previous).tip;
@@ -91,4 +99,19 @@ export function boutFrame(stage: BoutStage, profiles: PairProfiles, view: BoutVi
     }
   }
   return frame;
+}
+
+// Raccorda la presa alta solo nel tratto vicino alla guardia. Al contatto
+// punta, incrocio e scintilla restano quelli del colpo o della parata.
+function connectGuard(frame: Frame, side: BoutSide, index: number, x: number, dir: number, p: number, end: number) {
+  if (p >= end) return false;
+  const [hx, hy] = frame.hands![side]!, tip = frame.tips[side]!;
+  const pose = POSES.derivedGuard(0, {
+    hand: [(hx - x) * dir, hy], tip: [(tip.x - x) * dir, tip.y],
+    weight: ease(0, end, p), form: frame.profiles[index].form,
+  });
+  (frame.swords ??= {})[side] = pose;
+  frame.hands![side] = [x + dir * pose.hand[0], pose.hand[1]];
+  frame.tips[side] = { x: x + dir * pose.tip[0], y: pose.tip[1] };
+  return true;
 }

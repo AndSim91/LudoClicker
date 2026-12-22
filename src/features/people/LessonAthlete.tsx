@@ -11,7 +11,8 @@ import { specialty, type SceneWeapon } from "./athleteEquipment";
 import type { KataLevel } from "./instructorLesson";
 import { dualLesson } from "./dualLesson";
 import { halfLungeCSS } from "./halfLungeAnimation";
-import { isLessonCycle, lessonProgram, pickTechnique, type Technique } from "./lessonTechniques";
+import { isLessonCycle, lessonProgram, pickTechnique, SWORD_DRILLS, type Technique } from "./lessonTechniques";
+import { SwordExercise } from "./SwordExercise";
 
 const boxView = (x: number) => `${x - 50} 60 100 100`;
 
@@ -63,7 +64,7 @@ export function LessonAthlete(props: LessonProps) {
   return <Sequence key={`${form}-${program.weapon}`} {...props} program={program} />;
 }
 
-function Sequence({ x, f, level, delay, profile, color: defaultColor, tunic, program }: LessonProps & {
+function Sequence({ x, f, level, delay: initialDelay, profile, color: defaultColor, tunic, program }: LessonProps & {
   program: ReturnType<typeof lessonProgram>;
 }) {
   const color = tunic ? defaultColor : profile?.saber ?? defaultColor;
@@ -89,6 +90,15 @@ function Sequence({ x, f, level, delay, profile, color: defaultColor, tunic, pro
     element.addEventListener("animationiteration", finish);
     return () => element.removeEventListener("animationiteration", finish);
   }, [moves]);
+  const delay = kind === "long" && restarted ? 0 : initialDelay;
+  if ((form === 1 || form === 3 || form === 4 || form === 6) && move === SWORD_DRILLS[form]) {
+    return (
+      <div className={`iscene-form k${level}`} data-form={form} data-specialty="long" data-technique={move} ref={actor}
+        style={{ "--delay": `${delay}s` } as CSSProperties}>
+        <SwordExercise form={form} f={f} profile={profile} color={color} tunic={tunic} />
+      </div>
+    );
+  }
   if (move === "half-lunge") {
     return (
       <div className="iscene-form k2" data-form={form} data-specialty="long" data-technique={move} ref={actor}>

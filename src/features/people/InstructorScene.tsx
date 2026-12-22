@@ -6,7 +6,7 @@ import { AthleteHead } from "./AthleteFigure";
 import { POSES } from "./athletePoses";
 import type { AthleteProfile } from "./athleteMotion";
 import { BladeScale, SportLight } from "./AthleteLights";
-import { trainingBlade } from "./athleteEquipment";
+import { specialty, trainingBlade } from "./athleteEquipment";
 import { demonstration, highestLesson, type LessonSchool } from "./mixedLesson";
 import { useMixedLesson } from "./useMixedLesson";
 import type { LessonProfile } from "./lessonRoster";
@@ -57,8 +57,9 @@ const boxView = (x: number) => `${x - 50} 60 100 100`;
 
 type PupilProfile = AthleteProfile & Partial<Pick<LessonProfile, "id" | "rarity">>;
 
-const Pupil = memo(function Pupil({ student, level, profile, index }: { student: SceneStudent; index: number; level: KataLevel; profile?: PupilProfile }) {
-  const scale = student.back ? .86 : 1;
+const Pupil = memo(function Pupil({ student, level, profile, index, scale }: {
+  student: SceneStudent; level: KataLevel; profile?: PupilProfile; index: number; scale: number;
+}) {
   const color = trainingBlade(
     profile?.uniform ?? "novice",
     profile?.rarity ?? student.rarity,
@@ -322,8 +323,17 @@ export const InstructorScene = memo(function InstructorScene({
     if (!form) return plan.level;
     return form === 1 || form === 2 ? form : 3;
   };
+  // Se la lama sale sopra la testa servono 110 unità dai piedi all'alone.
+  // Tutti gli allievi della stessa fila mantengono le stesse proporzioni.
+  const raised = plan.students.some(({ back }, i) => {
+    const profile = profiles?.[i];
+    const form = profile?.form ?? plan.level;
+    return back && (form === 1 || form === 4 || form === 6) && !specialty(profile?.branch);
+  });
+  const rearScale = raised ? Math.min(.86, size.height * (77 / SCENE_HEIGHT) / (110 * scale)) : .86;
   const pupils = (back: boolean) => plan.students.map((student, i) => student.back === back
-    ? <Pupil key={profiles?.[i]?.id ?? i} index={i} student={student} level={lessonLevel(profiles?.[i])} profile={profiles?.[i]} />
+    ? <Pupil key={profiles?.[i]?.id ?? i} index={i} student={student} level={lessonLevel(profiles?.[i])}
+        profile={profiles?.[i]} scale={back ? rearScale : 1} />
     : null);
   return (
     <div

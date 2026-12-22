@@ -5,7 +5,7 @@ import { BoutPair } from "./BoutPair";
  * Servizio continuano a seguire la cronologia della gara. */
 export function TournamentBout(props: Omit<ComponentProps<typeof BoutPair>, "progress">) {
   const { moveMs, origin } = props.view;
-  const [frame, setFrame] = useState({ origin, progress: 1 });
+  const [frame, setFrame] = useState({ origin, progress: origin ? 0 : 1 });
   useEffect(() => {
     if (!origin || !moveMs) return;
     const start = origin.startedAt ?? performance.now();

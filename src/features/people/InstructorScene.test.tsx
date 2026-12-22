@@ -96,7 +96,7 @@ describe("InstructorScene", () => {
   it("in Forma 1 allievi e istruttore muovono insieme le due mani", () => {
     const { container } = render(<InstructorScene {...props} studentsInCourses={2}
       weaponShares={{ long: 0, staff: 5, dual: 5 }} profiles={[NOVICE, NOVICE]} />);
-    expect(container.querySelectorAll('.iscene-arm.k1[data-joined="true"] .athlete-hand')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-technique="head-cut"] .athlete-hand')).toHaveLength(6);
     expect(container.querySelector(".iscene-staff, .athlete-free-arm")).toBeNull();
   });
 
@@ -104,7 +104,7 @@ describe("InstructorScene", () => {
     const profile = athleteProfile(["form-3-long"], "a", "form-4-long");
     const { container } = render(<InstructorScene {...props} studentsInCourses={1}
       weaponShares={{ long: 0, staff: 0, dual: 5 }} profiles={[profile]} />);
-    expect(container.querySelector(".iscene-arm.is-back, .iscene-arm[data-joined]")).toBeNull();
+    expect(container.querySelectorAll('[data-technique="rin-cut"]')).toHaveLength(2);
     expect(container.querySelectorAll(".athlete-free-arm")).toHaveLength(1);
   });
 
@@ -128,7 +128,7 @@ describe("InstructorScene", () => {
     expect(container.querySelectorAll(".iscene-box")).toHaveLength(9);
     expect(container.querySelectorAll(".is-back-row")).toHaveLength(4);
     expect(container.querySelectorAll(".iscene-staff").length).toBeGreaterThan(0);
-    expect(container.querySelector(".iscene-arm.k3")).not.toBeNull();
+    expect(container.querySelector(".iscene-form.k3 [data-lesson-cycle]")).not.toBeNull();
     expect(container.querySelector('path[fill="var(--role-instructor)"]')).not.toBeNull();
   });
 
