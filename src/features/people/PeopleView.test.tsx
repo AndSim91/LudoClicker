@@ -1934,6 +1934,14 @@ describe("PeopleView", () => {
 
     fireEvent.click(within(roster).getByRole("button", { name: /Preferiti/ }));
     expect(within(roster).getByText("Nessun iscritto corrisponde ai filtri.")).toBeVisible();
+    fireEvent.click(within(roster).getByRole("button", { name: /^Filtri/ }));
+    expect(roster.querySelector(".list-filter-count")).toHaveTextContent("0 di 3 iscritti");
+    fireEvent.click(within(roster).getByRole("button", { name: /^Filtri/ }));
+    expect(within(roster).getByRole("button", { name: /^CY/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(roster).getByRole("button", { name: /^Filtri/ }));
+    fireEvent.click(within(roster).getByRole("button", { name: /Preferiti/ }));
+    expect(within(roster).getByText("Bruno Raro")).toBeVisible();
+    expect(within(roster).queryByText("Carla Base")).not.toBeInTheDocument();
   });
 
   it("uses one shared progress clock for multiple simultaneous trainings", () => {

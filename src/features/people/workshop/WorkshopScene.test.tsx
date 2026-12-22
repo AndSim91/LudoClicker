@@ -101,6 +101,35 @@ describe("Officina delle Onde", () => {
     expect(activity(state).progress).toBeCloseTo(58);
     expect(workshopSetup(state, false, activity(state).progress).phase).toBe("solder");
   });
+  it("aggiorna la riserva senza ricreare gli alloggiamenti del banco", () => {
+    document.documentElement.classList.add("reduce-motion");
+    const setup = workshopSetup(school(), false);
+    const scene = (cells: number) => (
+      <SectorScene role="equipment" idle={false} workshop={{ ...setup, task: "prepare", cells }} />
+    );
+    const { container, rerender } = render(scene(2));
+    const slots = container.querySelector("#of-cells");
+    expect(slots?.querySelectorAll(".workshop-cell")).toHaveLength(2);
+    rerender(scene(5));
+    expect(container.querySelector("#of-cells")).toBe(slots);
+    expect(slots?.querySelectorAll(".workshop-cell")).toHaveLength(5);
+  });
+  it("riusa il ritaglio della rastrelliera senza misurare la scena quando cambiano le spade", () => {
+    const setup = workshopSetup(school(), true);
+    const scene = (stock: number) => (
+      <SectorScene role="equipment" idle workshop={{ ...setup, stock }} />
+    );
+    const { container, rerender } = render(scene(2));
+    const cached = () => container.querySelector("#of-stock")?.previousElementSibling;
+    const first = cached()!;
+    expect(first).toHaveAttribute("data-cached", "svg");
+    rerender(scene(5));
+    expect(first.isConnected).toBe(false);
+    expect(cached()).toHaveAttribute("width", first.getAttribute("width"));
+    expect(decodeURIComponent(cached()!.getAttribute("href")!).match(/class="sport-light /g)).toHaveLength(5);
+    rerender(scene(0));
+    expect(cached()?.hasAttribute("data-cached")).toBeFalsy();
+  });
   it("cambia gesto con la barra della spada rotta anche a movimento ridotto", () => {
     const state = school();
     state.equipment.damagedSwords = 1;

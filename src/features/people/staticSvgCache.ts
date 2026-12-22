@@ -79,8 +79,14 @@ export function cacheVector(group: SVGGElement | null, definitions?: Element[], 
   const box = group.getBBox();
   if (!box.width || !box.height) return;
   // getBBox esclude spessore dei tratti e aloni delle luci.
-  const x = Math.floor(box.x) - pad, y = Math.floor(box.y) - pad;
-  const w = Math.ceil(box.width) + 2 * pad + 1, h = Math.ceil(box.height) + 2 * pad + 1;
+  return cacheVectorInFrame(group, {
+    x: Math.floor(box.x) - pad, y: Math.floor(box.y) - pad,
+    width: Math.ceil(box.width) + 2 * pad + 1, height: Math.ceil(box.height) + 2 * pad + 1,
+  }, definitions);
+}
+
+export function cacheVectorInFrame(group: SVGGElement, bounds: Bounds, definitions?: Element[]) {
+  const { x, y, width: w, height: h } = bounds;
   const frame = { x, y, w, h, width: w, height: h };
   const image = imageAt(frame, sourceUrl(group, frame, definitions));
   image.setAttribute("visibility", "hidden");

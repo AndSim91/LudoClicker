@@ -2,7 +2,7 @@ import { memo } from "react";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { frameHarbor } from "../../harbor/harborGeometry";
 import { SportLight } from "../AthleteLights";
-import { cacheVector } from "../staticSvgCache";
+import { cacheVectorInFrame } from "../staticSvgCache";
 import type { WorkshopSetup } from "./workshopModel";
 
 // Posizione sul palco, dimensioni e origine del ritaglio in arredi.webp (scala 2x).
@@ -55,9 +55,10 @@ const rack = [
   { kind: "staff", x: 388, y: 141, color: "#31b8e4" },
 ] as const;
 
-// La luce sfuma oltre la lama. Manteniamo il filtro anche nel disegno autonomo.
+// Il ritaglio comprende i cinque posti e gli aloni anche con la staffa.
+// La quantità cambia spesso, misurare il gruppo forzerebbe il layout a ogni consegna.
 function cacheRack(group: SVGGElement | null) {
-  return cacheVector(group, undefined, 32);
+  if (group) return cacheVectorInFrame(group, { x: 220, y: 0, width: 220, height: 280 });
 }
 
 const SwordRack = memo(function SwordRack({ stock, supplier }: Pick<WorkshopSetup, "stock" | "supplier">) {
@@ -70,7 +71,7 @@ const SwordRack = memo(function SwordRack({ stock, supplier }: Pick<WorkshopSetu
           <Part name="cartons" />
         </>
       )}
-      <g id="of-stock" key={stock} ref={cacheRack} strokeLinecap="round" strokeLinejoin="round">
+      <g id="of-stock" key={stock} ref={stock ? cacheRack : undefined} strokeLinecap="round" strokeLinejoin="round">
         <style>{"#of-stock .sport-glow { filter: drop-shadow(0 0 2px currentColor) }"}</style>
         {rack.slice(0, stock).map(({ x, y, color, kind }) => (
           <g key={x} transform={`translate(${x} ${y}) scale(2.84)`}>

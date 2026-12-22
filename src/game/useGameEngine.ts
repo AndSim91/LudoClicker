@@ -179,7 +179,8 @@ export function useGameEngine({
   }, [gameSpeed, isPaused]);
 
   const hasProfile = Boolean(state.profile.displayName.trim());
-  const background = gameSpeed > 1 && state.school.activeMembers >= 1_000;
+  // Anche a 1× una scuola grande può occupare più fotogrammi con un solo passo.
+  const background = state.school.activeMembers >= 1_000;
 
   useEffect(() => {
     if (isPaused || !hasProfile) return;

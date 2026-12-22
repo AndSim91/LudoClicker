@@ -379,11 +379,15 @@ export function MemberList({
     () => createMemberPresentationReader(sortContext, state.unlocks.social, presentationCache),
     [sortContext, state.unlocks.social, presentationCache],
   );
+  // Solo il pannello Filtri aperto richiede le opzioni di tutta la scuola
+  // anche quando nella tabella compaiono soltanto i preferiti.
+  const candidates = filters.favorites && !filters.open ? favorites : members;
   const memberPresentations = useMemo(
-    () => members.map(getMemberPresentation),
-    [getMemberPresentation, members],
+    () => candidates.map(getMemberPresentation),
+    [getMemberPresentation, candidates],
   );
   const filterOptions = useMemo(() => {
+    if (!filters.open) return { rarities: [], forms: [], statuses: [], nextForms: [] };
     const statuses = new Set<string>();
     const nextForms = new Set<string>();
     const learnedForms = new Set<string>();
@@ -401,7 +405,7 @@ export function MemberList({
       statuses: sortedOptions(statuses),
       nextForms: sortedOptions(nextForms),
     };
-  }, [memberPresentations]);
+  }, [filters.open, memberPresentations]);
   const filteredMembers = useMemo(() => {
     const normalizedSearch = deferredSearch.trim().toLocaleLowerCase("it-IT");
     const minimumArena = filters.arenaMin === "" ? undefined : Number(filters.arenaMin);

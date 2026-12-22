@@ -23,7 +23,7 @@ export function SchoolPanel({ as: Tag, className, children }: {
   className: string;
   children: ReactNode;
 }) {
-  const [ref, nearby] = useOnScreen("140px 0px");
+  const [ref, nearby] = useOnScreen(140);
   const [focused, setFocused] = useState(false);
   return (
     <Tag className={className} ref={ref} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>

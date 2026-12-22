@@ -9,6 +9,7 @@ import { BladeScale, SportLight } from "./AthleteLights";
 import { specialty, trainingBlade } from "./athleteEquipment";
 import { demonstration, highestLesson, type LessonSchool } from "./mixedLesson";
 import { useMixedLesson } from "./useMixedLesson";
+import { useOnScreen } from "./useOnScreen";
 import type { LessonProfile } from "./lessonRoster";
 import { LessonBackdrop } from "./LessonBackdrop";
 import { LessonAthlete } from "./LessonAthlete";
@@ -170,9 +171,8 @@ function Practicer({ tunic, moving }: { tunic: string; moving: boolean }) {
 
 /** The panel's size (to draw the scene in its own units) and whether it is on screen. */
 function useSceneBox() {
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, onScreen] = useOnScreen(100);
   const [size, setSize] = useState({ width: 560, height: 150 });
-  const [onScreen, setOnScreen] = useState(true);
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
@@ -183,15 +183,8 @@ function useSceneBox() {
     measure();
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     resize?.observe(element);
-    const visible = typeof IntersectionObserver === "undefined"
-      ? undefined
-      : new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
-    visible?.observe(element);
-    return () => {
-      resize?.disconnect();
-      visible?.disconnect();
-    };
-  }, []);
+    return () => resize?.disconnect();
+  }, [ref]);
   return [ref, size, onScreen] as const;
 }
 

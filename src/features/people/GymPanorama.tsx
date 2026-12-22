@@ -4,6 +4,7 @@ import { motionReduced, watchSceneMotion } from "../../shared/motion";
 import { GymHarborZoom, GymWindows, type Visit } from "./gymView/GymLookout";
 import type { GymAthlete, GymSeat } from "./gymRoster";
 import { useGymAudience } from "./useGymAudience";
+import { useOnScreen } from "./useOnScreen";
 import { GymWaiting } from "./GymWaiting";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { GymInView } from "./gymBoutRenderer";
@@ -38,18 +39,6 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
   });
   observer.observe(viewport);
   if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
-  return () => observer.disconnect();
-}
-
-// Anticipa il rientro durante lo scorrimento. I controlli delle finestre
-// restano raggiungibili da tastiera e i duelli conservano il proprio tempo.
-function observeGymArt(art: HTMLDivElement | null, onChange: (visible: boolean) => void) {
-  const root = art?.closest(".people-view");
-  if (!art || !root || typeof IntersectionObserver === "undefined") return;
-  const observer = new IntersectionObserver(([entry]) => {
-    onChange(entry.isIntersecting);
-  }, { root, rootMargin: "200px 0px" });
-  observer.observe(art);
   return () => observer.disconnect();
 }
 
@@ -116,8 +105,7 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
   const { frame: view, threshold } = venue.layout;
   const hall = venue.layout.venue === "hall";
   const ref = useCallback((element: HTMLDivElement | null) => centreCourt(element, venue.layout), [venue.layout]);
-  const [inView, setInView] = useState(true);
-  const observe = useCallback((art: HTMLDivElement | null) => observeGymArt(art, setInView), []);
+  const [observe, inView, keepBouts] = useOnScreen(200, 900);
   const [visit, setVisit] = useState<Visit | null>(null);
   const active = visit?.layout === venue.layout ? visit : null;
   const [covered, setCovered] = useState(false);
@@ -147,7 +135,7 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
             <GymInView value={visible}>
               <Scenery {...venue} audience={hall ? audience : NO_STANDS} />
             </GymInView>
-            <GymInView value={inView}>
+            <GymInView value={keepBouts}>
               {!hall && audience.length > 0 && <GymWaiting profiles={audience} threshold={threshold} />}
               {children}
             </GymInView>

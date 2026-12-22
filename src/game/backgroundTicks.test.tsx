@@ -32,7 +32,7 @@ function acceleratedGame() {
   return { result, worker: TestWorker.current };
 }
 
-describe("Aggiornamenti accelerati", () => {
+describe("Aggiornamenti in background", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000);
@@ -41,6 +41,23 @@ describe("Aggiornamenti accelerati", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it("a 1× calcola in background anche il cambio mese di una scuola grande", () => {
+    const initialState = createInitialState(1_000, "Scuola");
+    initialState.school.activeMembers = 14_573;
+    initialState.school.nextFeeAt = 2_000;
+    const { result } = renderHook(() => useGameEngine({ initialState }));
+    act(() => result.current.togglePause());
+    vi.stubGlobal("Worker", TestWorker);
+    act(() => result.current.togglePause());
+    const month = result.current.state.school.currentMonth;
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(result.current.gameSpeed).toBe(1);
+    expect(TestWorker.current.postMessage).toHaveBeenCalledOnce();
+    expect(result.current.state.school.currentMonth).toBe(month);
+    act(() => TestWorker.current.completeFirstTick());
+    expect(result.current.state.school.currentMonth).toBe(month + 1);
   });
 
   it("applica un solo passo anche se la risposta tarda", () => {

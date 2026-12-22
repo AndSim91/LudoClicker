@@ -38,13 +38,12 @@
   border-radius: var(--radius-md);
 }
 
+/* Conserva il disegno vicino al bordo. L'orologio della scena si ferma
+   comunque fuori campo, e il browser può saltare le scene più lontane. */
 .sector-scene-art {
   position: absolute;
   inset: 0;
-}
-
-.sector-scene.is-offscreen .sector-scene-art {
-  content-visibility: hidden;
+  content-visibility: auto;
 }
 
 .sector-scene:is(.is-idle, .is-offscreen) .genoa-harbor *,

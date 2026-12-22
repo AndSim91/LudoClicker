@@ -28,7 +28,7 @@ export function SectorScene({
   shop?: ShopSetup;
   children?: ReactNode;
 }) {
-  const [ref, onScreen] = useOnScreen();
+  const [ref, onScreen] = useOnScreen(90);
   return (
     <div
       ref={ref}

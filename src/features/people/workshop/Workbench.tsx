@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { vectorWithDefs } from "../staticSvgCache";
 import { SportLight } from "../AthleteLights";
 import type { WorkshopSetup } from "./workshopModel";
 import { Part } from "./WorkshopArt";
@@ -82,13 +81,13 @@ function Sword() {
   );
 }
 
-const batteries = vectorWithDefs("of-copper", "of-chrome");
-
+// Le cinque sedi restano fisse. Cambia solo il riempimento, senza misurare
+// di nuovo tutto il disegno durante lo scorrimento.
 const Stock = memo(function Stock({ cells }: { cells: number }) {
   return (
     <>
       <Part name="storage" />
-      <g id="of-cells" key={cells} ref={batteries}>
+      <g id="of-cells">
         {[0, 1, 2, 3, 4].map((i) => (
           <g key={i} transform={`translate(${650 + 26 * i} 0)`}>
             <rect x="-11" y="167" width="23" height="17" rx="3" fill="#0a1828" />
