@@ -148,8 +148,8 @@ export const GAME_CONFIG = {
   socialEventPromotionPerFollower: 0.000025,
   socialFollowerValues: [0.1, 0.15, 0.2, 0.3, 0.4, 0.5],
   socialFollowerTransfer: {
-    minLossPercent: 60,
-    maxLossPercent: 80,
+    minLossPercent: 40,
+    maxLossPercent: 60,
     networkScale: 1_500,
     localScale: 2_500,
   },

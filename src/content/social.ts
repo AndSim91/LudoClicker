@@ -6,7 +6,7 @@ import { formatPercent, formatStat } from "../shared/formatters";
 const { minLossPercent, maxLossPercent } = GAME_CONFIG.socialFollowerTransfer;
 
 export const FOLLOWER_TRANSFER_RULE =
-  `Chi ti segue in una nuova sede resta fedele al Network. Puoi perdere solo i follower acquisiti nella scuola attuale. La perdita di base è casuale, dal ${minLossPercent}% all’${maxLossPercent}%. Cresce sia con i nuovi follower sia con quelli già fedeli.`;
+  `Chi ti segue in una nuova sede resta fedele al Network. Puoi perdere solo i follower acquisiti nella scuola attuale. La perdita di base è casuale, dal ${minLossPercent}% al ${maxLossPercent}%. Cresce sia con i nuovi follower sia con quelli già fedeli.`;
 export const SOCIAL_EVENT_RATE = `${formatPercent(getSocialEventPromotionBonus(1_000))} ogni 1.000 follower`;
 
 /** La conferma è l'unico momento in cui si estrae la perdita effettiva. */

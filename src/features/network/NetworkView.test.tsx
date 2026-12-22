@@ -87,9 +87,9 @@ it("mostra l'intervallo dei follower prima di confermare la fondazione", () => {
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} />);
   fireEvent.click(screen.getByRole("button", { name: /Cosa conservi/ }));
   expect(screen.getByText("Già fedeli al Network")).toHaveTextContent("1.500");
-  expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent("1.625–1.750");
+  expect(screen.getByText("Follower alla prossima apertura")).toHaveTextContent("1.750–1.875");
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
-  expect(screen.getByText("1.625–1.750")).toBeVisible();
+  expect(screen.getByText("1.750–1.875")).toBeVisible();
   expect(screen.getByText(/Solo i follower acquisiti qui/)).toBeVisible();
   expect(onFoundSchool).not.toHaveBeenCalled();
 });

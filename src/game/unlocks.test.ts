@@ -56,14 +56,14 @@ describe("game unlock rules", () => {
       tournaments: { ...base.tournaments, academyTitlesCurrentSchool: 1 },
     }, { name: "Faro", city: "Trieste" }, 2_000);
     expect(next.unlocks.social).toBe(false);
-    expect(next.school).toMatchObject({ followers: 34, followersAtFoundation: 34, fame: 0 });
+    expect(next.school).toMatchObject({ followers: 53, followersAtFoundation: 53, fame: 0 });
     const eligible = {
       ...next,
       school: { ...next.school, fame: 40 },
       collaborators: Array.from({ length: 15 }, (_, i) => ({ id: String(i) })) as GameState["collaborators"],
     };
     const unlocked = unlockSocialIfEligible({ ...eligible, ...gainFollowers(eligible, 7) }, 3_000);
-    expect(unlocked.school).toMatchObject({ followers: 81, followersAtFoundation: 34, fame: 47 });
+    expect(unlocked.school).toMatchObject({ followers: 100, followersAtFoundation: 53, fame: 47 });
     expect(unlocked.statistics.socialFollowersGained).toBe(147);
     expect(unlockSocialIfEligible(unlocked, 4_000)).toBe(unlocked);
   });
