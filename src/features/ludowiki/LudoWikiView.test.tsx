@@ -30,6 +30,26 @@ function createAndreaContact(now: number): Contact {
 }
 
 describe("LudoWikiView", () => {
+  it("permette di provare armi, Forme e sequenze anche senza iscritti, senza toccare la partita", () => {
+    const state = createInitialState(1_000, "Duelli");
+    const before = structuredClone(state);
+    render(<LudoWikiView state={state} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Duelli" }));
+    const left = within(screen.getByRole("region", { name: "Atleta A" }));
+    fireEvent.change(left.getByLabelText("Tecnica decisiva"), { target: { value: "Fendente alla testa · F1" } });
+    fireEvent.click(left.getByRole("button", { name: "Aggiungi tecnica" }));
+    fireEvent.change(left.getByLabelText("Tecnica decisiva 2"), { target: { value: "Disarmo" } });
+    fireEvent.change(left.getByLabelText("Arma"), { target: { value: "Staffa" } });
+    expect(left.getByLabelText("Tecnica decisiva")).toHaveValue("");
+    expect(left.getByLabelText("Tecnica decisiva 2")).toHaveValue("Disarmo");
+    expect(left.getByRole("button", { name: "Forma 4 Staffa" })).toBeDisabled();
+    fireEvent.click(left.getByRole("button", { name: "Prova sequenza" }));
+    fireEvent.click(screen.getByRole("button", { name: "0,25×" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pausa duello" }));
+    expect(screen.getByRole("button", { name: "Riprendi duello" })).toBeVisible();
+    expect(state).toEqual(before);
+  });
+
   it("starts with a fully locked Ludodex and never exposes locked names through search", () => {
     const state = createInitialState(1_000, "Verifica UI");
     render(<LudoWikiView state={state} />);

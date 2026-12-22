@@ -3540,7 +3540,7 @@ Presentate come report di campagna:
 La LudoWiki compare nella barra laterale con il primo traguardo (§ 26); nelle
 build di sviluppo è sempre visibile.
 
-Le quattro aree sono Ludodex, Traguardi (§ 26), Scene (§ 25.1) e Manuale di gioco.
+Le cinque aree sono Ludodex, Traguardi (§ 26), Scene (§ 25.1), Duelli e Manuale di gioco.
 
 - Il **Ludodex** distingue i Leggendari incontrati dai dossier completi.
   «Incontrati» include tutti i nomi visibili. «Completi» mostra solo i dossier
@@ -3563,6 +3563,14 @@ Le quattro aree sono Ludodex, Traguardi (§ 26), Scene (§ 25.1) e Manuale di gi
   #013 e Maggi #019 compresi; i Chronicles (#026–#032) nell'ordine delle
   sfide, da Girelli a Ferrario. Il numero non dipende dalla posizione nella
   lista; un nuovo Leggendario prende il primo numero libero in fondo.
+- In **Duelli** si possono provare due atleti di esempio o gli iscritti alla
+  scuola. Per ciascuno si scelgono arma, Forme portate e fino a tre tecniche
+  decisive, anche casuali. «Prova sequenza» le mostra tutte in ordine.
+  Nel duello completo ciascuno segna un primo punto, poi il sorteggio decide
+  chi segna fino a tre. Ogni atleta ripete la sua sequenza sui propri punti.
+  L'arena usa gli stessi movimenti delle finali. Pausa, velocità (0,25×–2×)
+  e replica riguardano solo la prova. Le scelte e i risultati non entrano
+  nella partita e si azzerano uscendo dalla scheda.
 - Il **Manuale di gioco** raccoglie le spiegazioni dei tutorial. La ricerca
   considera anche il testo dei capitoli, senza distinguere maiuscole e accenti.
   «Pausa e velocità» spiega quando si sblocca il comando nella barra in alto.

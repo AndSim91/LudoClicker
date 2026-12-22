@@ -21,6 +21,7 @@ import { AchievementsSection } from "./AchievementsSection";
 import { RarityOverview } from "./RarityOverview";
 import { searchManual } from "./manualSearch";
 import { ScenesSection } from "./ScenesSection";
+import { DuelsSection } from "./duels/DuelsSection";
 import { ContactPortrait, LegendaryPortrait } from "../people/ContactPortrait";
 import { describeMoment, type MomentContent } from "../moments/momentContent";
 import type { GameState, SpecialCollaboratorId } from "../../game/types";
@@ -34,7 +35,7 @@ import {
 } from "./ludodexPresentation";
 import { KeywordText } from "../../components/common/KeywordText";
 
-export type LudoWikiSection = "ludodex" | "achievements" | "scenes" | "manual";
+export type LudoWikiSection = "ludodex" | "achievements" | "scenes" | "duels" | "manual";
 type LudodexFilter = "all" | "met" | "discovered";
 type LudodexState = Pick<GameState, "contacts" | "collaborators" | "appearancePurchases" | "legendaryCollaborators" | "network">;
 
@@ -525,12 +526,13 @@ export function LudoWikiView({
     <main className="overview-view ludowiki-view">
       <header>
         <Icon name="ludowiki" />
-        <div><h1>LudoWiki</h1><p>Enciclopedia del gioco, Ludodex dei Leggendari e bacheca dei traguardi della tua partita.</p></div>
+        <div><h1>LudoWiki</h1><p>Consulta il manuale e il Ludodex, rivedi le scene e i traguardi o prova un duello.</p></div>
       </header>
       <div className="ludowiki-tabs" role="tablist" aria-label="Sezioni LudoWiki">
         <button type="button" role="tab" aria-selected={section === "ludodex"} className={section === "ludodex" ? "is-active" : ""} onClick={() => setSection("ludodex")}>Ludodex</button>
         <button type="button" role="tab" aria-selected={section === "achievements"} className={section === "achievements" ? "is-active" : ""} onClick={() => setSection("achievements")}>Traguardi</button>
         <button type="button" role="tab" aria-selected={section === "scenes"} className={section === "scenes" ? "is-active" : ""} onClick={() => setSection("scenes")}>Scene</button>
+        <button type="button" role="tab" aria-selected={section === "duels"} className={section === "duels" ? "is-active" : ""} onClick={() => setSection("duels")}>Duelli</button>
         <button type="button" role="tab" aria-selected={section === "manual"} className={section === "manual" ? "is-active" : ""} onClick={() => setSection("manual")}>Manuale di gioco</button>
       </div>
       <div className="ludowiki-content" role="tabpanel">
@@ -540,7 +542,9 @@ export function LudoWikiView({
             ? <AchievementsSection state={state} />
             : section === "scenes"
               ? <ScenesSection state={state} onReplay={onReplayMoment} />
-              : <ManualSection state={stateOverride} />}
+              : section === "duels"
+                ? <DuelsSection state={stateOverride} />
+                : <ManualSection state={stateOverride} />}
       </div>
     </main>
   );

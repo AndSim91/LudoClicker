@@ -234,6 +234,12 @@ export const DISARM_MS = BIND_MS + FLY_MS - 160 + DISARM_CUT_MS;
 // The blade winds round the other's and flicks up.
 const BIND_ANGLES = [-12, 18, 42, 28, 2, -26, -55, -78];
 
+export function headStrike(form: MotionForm): BoutStrike | undefined {
+  if (form === 1 || form === 4 || form === 6) {
+    return { name: "Fendente alla testa", from: -96, y: HEAD_Y, headCut: form };
+  }
+}
+
 /** Il fendente è un taglio in più per la lunga. Si usa la stessa estrazione
  * della Forma fino al recupero, anche quando il taglio resta quello previsto. */
 export function planFinish(assault: BoutAssault, profiles: PairProfiles | undefined, roll: () => number): BoutAssault {
@@ -242,8 +248,7 @@ export function planFinish(assault: BoutAssault, profiles: PairProfiles | undefi
   if (specialty(profile.branch) || roll() >= 1 / (STRIKES.length + 1)) return assault;
   const attackRoll = roll();
   const form = profile.repertoire?.length ? pickTechniqueForm(profile.repertoire, attackRoll) : profile.form;
-  if (form !== 1 && form !== 4 && form !== 6) return { ...assault, attackRoll };
-  return { ...assault, attackRoll, strike: { name: "Fendente alla testa", from: -96, y: HEAD_Y, headCut: form } };
+  return { ...assault, attackRoll, strike: headStrike(form) ?? assault.strike };
 }
 
 /** How long the decisive move of an assault takes. */
@@ -265,7 +270,7 @@ export function decisive(add: AddBoutEvent, stage: BoutStage, at: number, ms: nu
 
   if (assault.moment) add(at, { type: "effect", effect: { kind: "tech", x: base, y: 60, moment: assault.moment } });
   add(at, { type: "move", ms, steps: attacker === "a" ? [0, defShift] : [defShift, 0],
-    action: { kind: "finish", attacker, motionForm: assault.moment?.motionForm, attackRoll: assault.attackRoll,
+    action: { kind: "finish", attacker, motionForm: assault.moment?.motionForm ?? headCut, attackRoll: assault.attackRoll,
       from: strike.from, lateral: "lateral" in strike, headCut, ...contact } });
   const frames = assault.moment ? 10 : 7;
   for (let frame = 0; frame <= frames; frame += 1) {
@@ -322,7 +327,7 @@ export function disarm(add: AddBoutEvent, stage: BoutStage, at: number, assault:
 }
 
 /** Recovering after the decisive move: back on guard, or the sword picked up. */
-const AFTERMATH_MS = { cut: 1_700, disarm: 2_050 };
+export const AFTERMATH_MS = { cut: 1_700, disarm: 2_050 };
 
 /**
  * A bout of the gym: a few exchanges, then a cut that scores (or, now and then,
