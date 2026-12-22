@@ -8,6 +8,13 @@ import { FormLogoStrip } from "./PersonPresentation";
 afterEach(cleanup);
 
 describe("Rami della scheda Istruttori", () => {
+  it("mostra l'attestato derivato senza segnare Corso X come appreso da allievo", () => {
+    render(<FormPathMap forms={["form-1", "form-2"]} instructorForms={["form-1", "form-2", "course-x"]} />);
+    const title = screen.getByTitle("Corso X · Attestato da istruttore · Titolo da Forma 1 e Forma 2");
+    expect(title).toHaveClass("is-instructor");
+    expect(title).not.toHaveClass("is-learned");
+  });
+
   it("mostra lo sblocco del Corso X anche se le Forme della persona non cambiano", () => {
     const state = createInitialState(1_000);
     const map = <FormPathMap forms={["form-1"]} />;
@@ -55,6 +62,8 @@ describe("Rami della scheda Istruttori", () => {
     expect(screen.getByTitle("Spada Lunga")).toHaveTextContent("L");
     expect(container.querySelector(".form-path-fork")).toBeNull();
     expect(screen.getByRole("button", { pressed: true })).toHaveAttribute("title", "Forma 3 Spada Lunga · 0 Istruttori");
+    expect(screen.queryByTitle(/^Corso X/)).toBeNull();
+    expect(screen.getAllByRole("button")[1]).toHaveAttribute("title", "Forma 2 · 0 Istruttori");
   });
 });
 

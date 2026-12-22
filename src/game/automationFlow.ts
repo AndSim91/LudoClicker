@@ -6,7 +6,7 @@ import {
   getFormDefinition,
   getFormTrainingCount,
   getStudentFormCost,
-  isInstructorForm,
+  hasTeachingQualification,
   needsCourseXRecovery,
 } from "../content/forms";
 import {
@@ -674,33 +674,17 @@ function materializeMembersForCourses(state: GameState, now: number): GameState 
   );
 }
 
-/**
- * Every automatic start below needs an Istruttore with a free place, except the
- * Corso X recovery of an Istruttore, who can study it on his own. Without either
- * the full pass ends with the same state: skip it (half of the engine time in big
- * schools, most ticks have no free place).
- */
+/** Senza un Istruttore libero nessuna lezione automatica può partire. */
 function canStartAnyAutomaticCourse(
   state: GameState,
   pendingReleaseIds: ReadonlySet<string>,
 ): boolean {
   const capacity = selectInstructorCapacity(state);
   const loads = getInstructorTeachingCounts(state.contacts, state.collaborators);
-  for (const collaborator of state.collaborators) {
-    if (
-      collaborator.assignment === "instructor" &&
-      (loads.get(collaborator.id) ?? 0) < capacity
-    ) return true;
-  }
-  if (!isCourseXUnlocked(state.upgrades)) return false;
-  const trainingYear = getFormTrainingYear(state.school.currentMonth);
-  const annualLimit = getAnnualFormTrainingLimit(state.upgrades);
   return state.collaborators.some((collaborator) =>
     collaborator.assignment === "instructor" &&
-    !collaborator.training &&
     !pendingReleaseIds.has(collaborator.id) &&
-    getFormTrainingCount(collaborator, trainingYear) < annualLimit &&
-    needsCourseXRecovery(collaborator.forms)
+    (loads.get(collaborator.id) ?? 0) < capacity
   );
 }
 
@@ -717,11 +701,7 @@ export function processAutomaticTeaching(
   if (!state.unlocks.forms || isSummerBreak(state.school.currentMonth)) return state;
   if (isAutomaticTeachingKnownIdle(state)) return state;
   const pendingReleaseIds = getInstructorPendingReleaseIds(state);
-  const hasAutomaticInstructor = state.collaborators.some((collaborator) =>
-    collaborator.assignment === "instructor" &&
-    !pendingReleaseIds.has(collaborator.id)
-  );
-  if (!hasAutomaticInstructor || !canStartAnyAutomaticCourse(state, pendingReleaseIds)) {
+  if (!canStartAnyAutomaticCourse(state, pendingReleaseIds)) {
     rememberAutomaticTeachingNoOp(state);
     return state;
   }
@@ -778,8 +758,8 @@ export function processAutomaticTeaching(
       instructor.assignment !== "instructor" ||
       pendingReleaseIds.has(instructor.id)
     ) continue;
-    for (const formId of instructor.forms) {
-      if (isInstructorForm(formId) && !instructor.instructorForms.includes(formId)) continue;
+    for (const formId of instructor.instructorForms) {
+      if (!hasTeachingQualification(instructor, formId)) continue;
       const instructors = instructorsByForm.get(formId);
       if (instructors) instructors.push(instructor);
       else instructorsByForm.set(formId, [instructor]);
@@ -992,12 +972,7 @@ export function processAutomaticTeaching(
   // Corso Agonisti; without learnable Forme it is open from September.
   const calendarMonth = getCalendarMonth(state.school.currentMonth);
   const formsComeFirst = calendarMonth >= 9 || calendarMonth < 4;
-  const needsCourseXCourse = (student: (typeof students)[number]) =>
-    courseXUnlocked &&
-    needsCourseXRecovery(student.forms) &&
-    !("acquiredAt" in student) &&
-    student.assignment === "instructor";
-  // Pass 1 can act only on who must recover Corso X or has a qualified Forma with a
+  // Pass 1 can act only on who has a qualified Forma with a
   // free Istruttore and the funds for it. During the pass loads only grow and funds
   // only shrink, so who cannot start at the beginning cannot start later either:
   // leaving them out changes nothing but the work (14/10/2026).
@@ -1018,19 +993,17 @@ export function processAutomaticTeaching(
       }
     }
     return (student: (typeof students)[number]) =>
-      needsCourseXCourse(student) || (
-        automaticFormCandidatesOf(student).some((formId) => free.has(formId)) &&
-        qualifiedFormCandidatesOf(student).some((formId) => {
-          const definition = getFormDefinition(formId);
-          const entry = free.get(formId);
-          return Boolean(
-            definition &&
-            entry &&
-            (entry.count > 1 || entry.firstId !== student.id) &&
-            euros >= getStudentFormCost(definition.cost)
-          );
-        })
-      );
+      automaticFormCandidatesOf(student).some((formId) => free.has(formId)) &&
+      qualifiedFormCandidatesOf(student).some((formId) => {
+        const definition = getFormDefinition(formId);
+        const entry = free.get(formId);
+        return Boolean(
+          definition &&
+          entry &&
+          (entry.count > 1 || entry.firstId !== student.id) &&
+          euros >= getStudentFormCost(definition.cost)
+        );
+      });
   };
   // Loads only grow during the pass: per Forma, the instructors before `firstFree`
   // are full for good, so the search starts there (same instructor as a full scan).
@@ -1066,9 +1039,6 @@ export function processAutomaticTeaching(
     if (candidate) {
       const started = trainingPlan.startFormTraining(student.id, candidate);
       return started ? rememberStartedTraining(student.id, started) : false;
-    }
-    if (needsCourseXCourse(student)) {
-      return rememberStartedTraining(student.id, trainingPlan.startFormTraining(student.id, "course-x"));
     }
     return false;
   };

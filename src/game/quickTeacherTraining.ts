@@ -1,5 +1,5 @@
 import { getCollaboratorMasteryLevel } from "../content/mastery";
-import { getFormDefinition } from "../content/forms";
+import { getFormDefinition, hasFormPrerequisites, hasOwnInstructorCourse } from "../content/forms";
 import { isCourseXUnlocked, isQuickTeacherTrainingUnlocked, isSISTechnicianCourseUnlocked } from "../content/upgrades";
 import { getAthleteTournamentStats } from "./athleteStats";
 import { getFormBonusMultiplier } from "./reputation";
@@ -51,7 +51,7 @@ export function countTeacherCoverage(
 }
 
 /** Può aprire quella Forma: la sa già, oppure è la prossima del suo percorso. */
-function canReach(collaborator: Collaborator, formId: FormId, kind: QuickTrainingKind, courseXUnlocked: boolean): boolean {
+function canReach(collaborator: Collaborator, formId: FormId, kind: QuickTrainingKind): boolean {
   if (kind === "technician") {
     return collaborator.instructorForms.includes(formId) && !collaborator.technicianCourseReservation;
   }
@@ -59,11 +59,8 @@ function canReach(collaborator: Collaborator, formId: FormId, kind: QuickTrainin
   if (collaborator.forms.includes(formId)) return !collaborator.instructorCourse;
   if (collaborator.training) return false;
   const definition = getFormDefinition(formId);
-  if (!definition) return false;
-  if (definition.anyPrerequisite) return definition.anyPrerequisite.some((id) => collaborator.forms.includes(id));
-  // Senza Corso X la Forma 2 segue direttamente la Forma 1.
-  const prerequisite = definition.prerequisite === "course-x" && !courseXUnlocked ? "form-1" : definition.prerequisite;
-  return !prerequisite || collaborator.forms.includes(prerequisite);
+  // L'Ufficio formazione segue sempre il percorso docenti, anche con X sbloccato.
+  return Boolean(definition && hasFormPrerequisites(collaborator.forms, definition, false));
 }
 
 /**
@@ -169,11 +166,10 @@ export function getTeacherCourseCandidates(
 ): Collaborator[] {
   if (!state.unlocks.forms) return [];
   if (kind === "technician" && !isSISTechnicianCourseUnlocked(state.upgrades)) return [];
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   // Corso X has no course of its own: its titles come from Forma 1 + Forma 2.
-  if (formId === "course-x") return [];
+  if (!hasOwnInstructorCourse(formId)) return [];
   return rankTrainingInstructors(state).filter((collaborator) =>
-    !covers(collaborator, formId, kind) && canReach(collaborator, formId, kind, courseXUnlocked));
+    !covers(collaborator, formId, kind) && canReach(collaborator, formId, kind));
 }
 
 function pickQuickTeacherTraining(
@@ -185,16 +181,15 @@ function pickQuickTeacherTraining(
   if (!state.unlocks.forms || !isQuickTeacherTrainingUnlocked(state.upgrades)) return none;
   if (kind === "technician" && !isSISTechnicianCourseUnlocked(state.upgrades)) return none;
   const ranked = rankTrainingInstructors(state);
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const coverage = countTeacherCoverage(ranked, kind);
   const forms = QUICK_TRAINING_FORM_ORDER
-    .filter((formId) => formId !== "course-x") // titles from Forma 1 + 2
+    .filter(hasOwnInstructorCourse)
     .map((formId) => ({ formId, count: coverage.get(formId) ?? 0 }))
     .sort((a, b) => a.count - b.count); // stabile: a parità resta l'ordine di Andrea
 
   for (const { formId } of forms) {
     for (const collaborator of ranked) {
-      if (covers(collaborator, formId, kind) || !canReach(collaborator, formId, kind, courseXUnlocked)) continue;
+      if (covers(collaborator, formId, kind) || !canReach(collaborator, formId, kind)) continue;
       const next = startTeacherCourse(state, collaborator.id, formId, kind, now);
       if (next !== state) return { state: next, formId, personId: collaborator.id };
     }

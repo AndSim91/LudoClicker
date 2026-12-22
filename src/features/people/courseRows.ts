@@ -1,5 +1,5 @@
 import { getTechnicianCourseCost } from "../../content/forms";
-import { applyQualifyingCourseDiscount, isCourseXUnlocked, isSISTechnicianCourseUnlocked } from "../../content/upgrades";
+import { applyQualifyingCourseDiscount, isSISTechnicianCourseUnlocked } from "../../content/upgrades";
 import { QUICK_TRAINING_FORM_ORDER, rankTrainingInstructors } from "../../game/quickTeacherTraining";
 import type { FormId, GameState, TrainingCourseId } from "../../game/types";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
@@ -30,7 +30,6 @@ export function getCourseRows(state: GameState, automatic: boolean) {
   const studying: TrainingCourseId[] = [];
   const sis: TrainingCourseId[] = [];
   const sisUnlocked = isSISTechnicianCourseUnlocked(state.upgrades);
-  const courseX = isCourseXUnlocked(state.upgrades);
   let available = 0;
   let bookable = 0;
   let reserved = 0;
@@ -64,7 +63,7 @@ export function getCourseRows(state: GameState, automatic: boolean) {
       if (person.technicianCourseReservation) reserved++;
       continue;
     }
-    const forms = getTechnicianCourseDefinitions(person, courseX);
+    const forms = getTechnicianCourseDefinitions(person);
     if (forms.length) bookable++;
     for (const definition of automatic ? [] : forms) {
       if (technicians.has(definition.id)) continue;

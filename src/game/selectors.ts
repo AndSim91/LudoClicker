@@ -8,8 +8,7 @@ import type {
   InboxMessage,
   ScheduledTrial,
 } from "./types";
-import { getVisibleForms, isInstructorForm } from "../content/forms";
-import { getCollaboratorProductivity } from "../content/forms";
+import { getCollaboratorProductivity, getVisibleForms, hasTeachingQualification } from "../content/forms";
 import {
   isAthleticPreparationUnlocked,
   isCourseXUnlocked,
@@ -135,8 +134,7 @@ export function canInstructorTeachForm(
     (formId !== "course-x" || isCourseXUnlocked(state.upgrades)) &&
     instructor.assignment === "instructor" &&
     !getInstructorPendingReleaseIds(state).has(instructor.id) &&
-    instructor.forms.includes(formId) &&
-    (!isInstructorForm(formId) || instructor.instructorForms.includes(formId)),
+    hasTeachingQualification(instructor, formId),
   );
 }
 
@@ -217,7 +215,6 @@ export function selectAvailableInstructor(
   const { busyInstructorIds, pendingReleaseIds, teachingCounts, courseXUnlocked } =
     getInstructorAvailability(state);
   if (formId === "course-x" && !courseXUnlocked) return undefined;
-  const needsQualification = isInstructorForm(formId);
   let best: Collaborator | undefined;
   for (const collaborator of state.collaborators) {
     if (
@@ -225,8 +222,7 @@ export function selectAvailableInstructor(
       collaborator.assignment !== "instructor" ||
       pendingReleaseIds.has(collaborator.id) ||
       busyInstructorIds.has(collaborator.id) ||
-      !collaborator.forms.includes(formId) ||
-      (needsQualification && !collaborator.instructorForms.includes(formId))
+      !hasTeachingQualification(collaborator, formId)
     ) continue;
     if (
       !best ||

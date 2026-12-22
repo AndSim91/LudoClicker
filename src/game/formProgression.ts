@@ -1,5 +1,5 @@
-import { BRANCH_FORM_IDS, FORM_BRANCHES } from "../content/forms";
-import type { FormBranch, FormId } from "./types";
+import { BRANCH_FORM_IDS, followsCourseXPath, FORM_BRANCHES } from "../content/forms";
+import type { CollaboratorAssignment, FormBranch, FormId } from "./types";
 
 export function getFormProgressionRank(formId: FormId): number {
   if (formId === "form-1") return 0;
@@ -25,7 +25,7 @@ const candidatesCache = new WeakMap<readonly FormId[], {
 type CandidateStudent = {
   forms: FormId[];
   formBranchPreferences?: FormBranch[];
-  assignment?: string | null;
+  assignment?: CollaboratorAssignment;
 };
 
 /**
@@ -42,7 +42,8 @@ export function getAutomaticFormCandidates(
   const branchCapacity = !unrestrictedFormBranches && student.assignment === "instructor"
     ? instructorBranchCapacity
     : 1;
-  const flags = (courseXUnlocked ? 1 : 0) + (unrestrictedFormBranches ? 2 : 0) +
+  const includesCourseX = followsCourseXPath(courseXUnlocked, student.assignment);
+  const flags = (includesCourseX ? 1 : 0) + (unrestrictedFormBranches ? 2 : 0) +
     (branchCapacity > 1 ? branchCapacity * 4 : 0);
   const cached = candidatesCache.get(student.forms);
   if (cached?.flags === flags && cached.preferences === student.formBranchPreferences) {
@@ -50,7 +51,7 @@ export function getAutomaticFormCandidates(
   }
   const candidates = computeAutomaticFormCandidates(
     student,
-    courseXUnlocked,
+    includesCourseX,
     unrestrictedFormBranches,
     branchCapacity,
   );
@@ -64,11 +65,11 @@ export function getAutomaticFormCandidates(
 
 function computeAutomaticFormCandidates(
   student: CandidateStudent,
-  courseXUnlocked: boolean,
+  includesCourseX: boolean,
   unrestrictedFormBranches: boolean,
   branchCapacity: number,
 ): FormId[] {
-  const core: FormId[] = courseXUnlocked
+  const core: FormId[] = includesCourseX
     ? ["form-1", "course-x", "form-2", "course-y"]
     : ["form-1", "form-2", "course-y"];
   const nextCore = core.find((formId) => !student.forms.includes(formId));

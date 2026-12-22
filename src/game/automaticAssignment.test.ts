@@ -235,6 +235,14 @@ describe("Istruttori in e-Learning", () => {
     expect(getELearningForms(3)).toEqual(["form-1", "form-2", "course-y"]);
   });
 
+  it("avvia Forma 2 in e-Learning anche se l'Istruttore non ha studiato Corso X", () => {
+    const state = withInstructor({ forms: ["form-1"], instructorForms: ["form-1"] },
+      1_000, 2, teacher(1, ["form-1", "form-2"]));
+    state.upgrades["project-x"] = 1;
+    const started = startELearningInstructorCourses(state, 5_000);
+    expect(started.collaborators[1].training).toMatchObject({ formId: "form-2", eLearning: true });
+  });
+
   it("leaves the first course to the player when the instructor is alone", () => {
     const state = withInstructor({}, 1_000, 1, collaborator(1, "writing"));
     expect(startELearningInstructorCourses(state, 2_000)).toBe(state);

@@ -4,6 +4,7 @@ import type {
   FormId,
   FormBranch,
   FormTraining,
+  FormTrainingStartMode,
   PersonRarity,
   TrainingCourseId,
 } from "../game/types";
@@ -14,6 +15,7 @@ export type { FormBranch } from "../game/types";
 
 export interface FormStudent {
   forms: FormId[];
+  assignment?: CollaboratorAssignment;
   rarity: PersonRarity;
   formBranchPreferences?: FormBranch[];
   training?: FormTraining;
@@ -105,6 +107,15 @@ export function needsCourseXRecovery(forms: readonly FormId[]): boolean {
   );
 }
 
+/** La stessa persona può studiare da allievo o seguire il percorso Istruttori. */
+export function followsCourseXPath(
+  unlocked: boolean,
+  assignment: CollaboratorAssignment | undefined,
+  mode: FormTrainingStartMode = "standard",
+): boolean {
+  return unlocked && (mode === "student-only" || assignment !== "instructor");
+}
+
 export const AGONIST_COURSE_ID = "agonist-course" as const;
 
 export function isAgonistCourse(id: TrainingCourseId): id is typeof AGONIST_COURSE_ID {
@@ -133,6 +144,12 @@ export function isInstructorForm(formId: TrainingCourseId): formId is FormId {
  */
 export function hasOwnInstructorCourse(formId: TrainingCourseId): formId is FormId {
   return isInstructorForm(formId) && formId !== "course-x";
+}
+
+/** Il titolo derivato permette di insegnare X anche senza il corso da allievo. */
+export function hasTeachingQualification(teacher: Collaborator, formId: FormId): boolean {
+  return teacher.instructorForms.includes(formId) &&
+    (formId === "course-x" || teacher.forms.includes(formId));
 }
 
 export function getInstructorFormCost(cost: number): number {
@@ -201,6 +218,18 @@ export function getChosenFormBranch(forms: FormId[]): FormBranch | undefined {
   )?.[0];
 }
 
+export function hasFormPrerequisites(
+  forms: readonly FormId[],
+  definition: FormDefinition,
+  includesCourseX: boolean,
+): boolean {
+  const prerequisite = definition.id === "form-2" && !includesCourseX
+    ? "form-1"
+    : definition.prerequisite;
+  return (!prerequisite || forms.includes(prerequisite)) &&
+    (!definition.anyPrerequisite || definition.anyPrerequisite.some((id) => forms.includes(id)));
+}
+
 export function canTrainForm(
   student: FormStudent,
   definition: FormDefinition,
@@ -209,11 +238,13 @@ export function canTrainForm(
   restrictToPreferences = true,
   annualTrainingLimit = 1,
   courseXUnlocked = true,
+  mode: FormTrainingStartMode = "standard",
 ) {
   if (student.forms.includes(definition.id) || student.training) return false;
-  if (!courseXUnlocked && definition.id === "course-x") return false;
+  const includesCourseX = followsCourseXPath(courseXUnlocked, student.assignment, mode);
+  if (!includesCourseX && definition.id === "course-x") return false;
   if (
-    courseXUnlocked &&
+    includesCourseX &&
     needsCourseXRecovery(student.forms) &&
     definition.id !== "course-x"
   ) return false;
@@ -221,14 +252,7 @@ export function canTrainForm(
     typeof currentYear === "number" &&
     getFormTrainingCount(student, currentYear) >= annualTrainingLimit
   ) return false;
-  const prerequisite = definition.id === "form-2" && !courseXUnlocked
-    ? "form-1"
-    : definition.prerequisite;
-  if (prerequisite && !student.forms.includes(prerequisite)) return false;
-  if (
-    definition.anyPrerequisite &&
-    !definition.anyPrerequisite.some((formId) => student.forms.includes(formId))
-  ) return false;
+  if (!hasFormPrerequisites(student.forms, definition, includesCourseX)) return false;
   if (definition.branch) {
     if (
       restrictToPreferences &&
@@ -255,6 +279,7 @@ export function getAvailableForms(
   restrictToPreferences?: boolean,
   annualTrainingLimit?: number,
   courseXUnlocked = true,
+  mode: FormTrainingStartMode = "standard",
 ) {
   return FORM_DEFINITIONS.filter((definition) =>
     canTrainForm(
@@ -265,6 +290,7 @@ export function getAvailableForms(
       restrictToPreferences,
       annualTrainingLimit,
       courseXUnlocked,
+      mode,
     )
   );
 }

@@ -266,7 +266,7 @@ export function TechnicianCourseControl({
   const reservation = collaborator.technicianCourseReservation;
   const sisUnlocked = isSISTechnicianCourseUnlocked(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
-  const definitions = getTechnicianCourseDefinitions(collaborator, courseXUnlocked);
+  const definitions = getTechnicianCourseDefinitions(collaborator);
   const variantClass = variant === "compact" ? " training-compact" : "";
 
   if (collaborator.technicianCourse) return null;

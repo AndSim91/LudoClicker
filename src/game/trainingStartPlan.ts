@@ -12,7 +12,7 @@ import {
   getStudentFormCost,
   isAgonistCourse,
   hasOwnInstructorCourse,
-  isInstructorForm,
+  hasTeachingQualification,
   needsCourseXRecovery,
 } from "../content/forms";
 import {
@@ -235,13 +235,11 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     let candidateIds = this.instructorIdsByForm.get(formId);
     if (!candidateIds) {
       // Everything here holds for the whole plan; only loads change course by course.
-      const needsQualification = isInstructorForm(formId);
       candidateIds = this.state.collaborators
         .filter((collaborator) =>
           collaborator.assignment === "instructor" &&
           !this.pendingReleaseIds.has(collaborator.id) &&
-          collaborator.forms.includes(formId) &&
-          (!needsQualification || collaborator.instructorForms.includes(formId)))
+          hasTeachingQualification(collaborator, formId))
         .map((collaborator) => collaborator.id);
       this.instructorIdsByForm.set(formId, candidateIds);
     }
@@ -386,16 +384,6 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     if (collaborator && this.pendingReleaseIds.has(collaborator.id)) {
       return undefined;
     }
-    const candidateForms = collaborator?.forms ?? this.contactsById.get(personId)?.forms ?? [];
-    if (
-      (!this.courseXUnlocked && formId === "course-x") ||
-      (
-        this.courseXUnlocked &&
-        needsCourseXRecovery(candidateForms) &&
-        formId !== "course-x"
-      )
-    ) return undefined;
-
     const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
     const instructorSelf = collaborator?.assignment === "instructor";
     const canQualify = !studentOnly && instructorSelf;
@@ -485,6 +473,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         !this.unrestrictedFormBranches && collaborator?.assignment !== "instructor",
         this.annualTrainingLimit,
         this.courseXUnlocked,
+        mode,
       ) ||
       !initialBranchCompatible ||
       this.spendable() < trainingCost

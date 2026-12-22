@@ -418,7 +418,7 @@ describe("automatic teaching rules", () => {
       .toBe(full.id);
   });
 
-  it("still lets a full Istruttore recover Corso X on his own", () => {
+  it("non impone il recupero di Corso X a un Istruttore, che può sceglierlo da allievo", () => {
     const initial = teachingState();
     const recovering = {
       ...instructor("recovering", "legendary", ["form-1"]),
@@ -445,15 +445,19 @@ describe("automatic teaching rules", () => {
     const createPlan = vi.fn(createTrainingStartPlan);
     const keep = (current: GameState) => current;
 
-    const started = processAutomaticTeaching(state, 2_000, keep, keep, createPlan);
-    expect(createPlan).toHaveBeenCalledTimes(1);
+    expect(processAutomaticTeaching(state, 2_000, keep, keep, createPlan)).toBe(state);
+    expect(createPlan).not.toHaveBeenCalled();
+    const action = {
+      type: "START_FORM_TRAINING", personId: recovering.id, formId: "course-x", mode: "student-only", now: 2_000,
+    } as const;
+    const started = gameReducer(state, action);
     expect(started.collaborators[0].training).toMatchObject({ formId: "course-x", trainingTrack: "athlete" });
     expect(started.collaborators[0].instructorCourse).toBeUndefined();
 
     const waiting = gameReducer({
       ...state,
       equipment: { ...state.equipment, availableSwords: 0, damagedSwords: state.equipment.totalSwords },
-    }, { type: "TICK", now: 2_000 });
+    }, action);
     expect(waiting.collaborators[0].training).toMatchObject({
       formId: "course-x", status: "waitingForEquipment", trainingTrack: "athlete",
     });

@@ -1706,13 +1706,14 @@ Regole:
 
 - ogni iscritto può conoscere più Forme;
 - prima del Percorso Segreto Corso X la progressione lineare è **Forma 1 → Forma 2**;
-- dopo il suo acquisto Corso X diventa obbligatorio e la progressione è **Forma 1 →
-  Corso X → Forma 2**;
+- dopo il suo acquisto il percorso da allievo è **Forma 1 → Corso X → Forma 2**.
+  Per Istruttori e Tecnici resta **Forma 1 → Forma 2**, anche se la persona
+  non ha frequentato Corso X da allievo;
 - i dati di Corso X già presenti in un salvataggio restano conservati ma
   invisibili fino allo sblocco;
-- dopo lo sblocco, iscritti e collaboratori che possiedono Forma 2 o una Forma
-  successiva senza Corso X devono recuperarlo prima di iniziare qualsiasi altra
-  Forma, Arena Tecnica, Corso Agonisti, Corso Istruttori o Corso Tecnico;
+- dopo lo sblocco, chi ha già Forma 2 o una Forma successiva senza Corso X
+  deve recuperarlo per proseguire da allievo, anche per Arena Tecnica e Corso
+  Agonisti. Il recupero non blocca le abilitazioni e i corsi Tecnici;
 - il recupero rispetta costo, spade, slot annuali e condizioni didattiche
   ordinarie; se una formazione è già attiva, attende la sua conclusione;
 - le statistiche ufficiali Arena e Stile si vedono con **Occhio del Maestro**
@@ -1800,8 +1801,8 @@ Regole:
 - nessun Collaboratore può figurare contemporaneamente come docente e allievo
   della stessa formazione; i percorsi erogati direttamente dal sistema non
   assegnano un `instructorId` umano;
-- un Istruttore può insegnare soltanto le Forme già completate e qualificate;
-  ogni Forma, inclusi Corso X e Corso Y, richiede la relativa qualifica;
+- per insegnare una Forma occorre averla appresa e averne ottenuto la qualifica.
+  Per Corso X basta il titolo derivato dagli attestati di Forma 1 e Forma 2;
 - chi conosce già una Forma completa un Corso Istruttori pari al **300% della
   durata base della Forma** (**200%** se avviato dall'e-Learning; Andrea,
   15/10/2026: il Corso Istruttori si fa tutto l'anno, il Corso Tecnici solo
@@ -1925,10 +1926,10 @@ Regole:
 - dopo il Corso Y l'automazione cerca di insegnare Forma 3 in ogni ramo
   disponibile, poi Forma 4 in ogni ramo e poi Forma 5; Forma 6 e Forma 7
   vengono dopo le Forme dei rami ancora apprendibili;
-- quando il Percorso Segreto Corso X è stato scoperto e acquistato, Corso X
-  precede ogni formazione successiva a
-  Forma 1: chi ha completato Forma 1 ma non Corso X può ricevere soltanto Corso
-  X finché non lo completa;
+- con Corso X attivo, l'automazione assegna agli allievi Corso X dopo Forma 1.
+  Chi è assegnato agli Istruttori passa direttamente a Forma 2, anche quando
+  impara da un collega. L'automazione non impegna un posto annuale per
+  recuperare Corso X nel percorso Istruttori;
 - l'ordine operativo degli Istruttori è: riprendere le formazioni in attesa,
   tenere un Corso Istruttori interno se qualificati come Tecnici, avviare un
   Corso Tecnico SIS già prenotato e idoneo, assegnare tutte le Forme automatiche,
@@ -2613,8 +2614,8 @@ Forma 5 Lunga, Staffa, Doppia, Forma 6, Forma 7. Il corso va all'Istruttore
 assegnato che può aprire quella Forma (la sa già, o è la prossima del suo
 percorso; per il Tecnico deve esserne Istruttore), con la Maestria da
 Istruttore più alta e, a parità, lo Stile più alto. Valgono tutte le regole del
-pulsante del Centro didattico (costi, spade, corsi annuali, rami, Corso X da
-recuperare, pausa estiva): se nessuno può, non succede nulla.
+pulsante del Centro didattico (costi, spade, corsi annuali, rami e pausa
+estiva). Se nessuno è idoneo, il pulsante non avvia corsi.
 
 Il pulsante indica l'azione, la sigla della Forma e il prezzo,
 per esempio «Abilita F3L» o «Prenota F2». «Impara» indica un corso da
@@ -5633,10 +5634,8 @@ le notifiche sono scritte direttamente nei moduli di gioco.
   una scheda, quindi gli iscritti senza scheda non crescono;
 - un recupero lungo si ferma dopo ~12 ms reali e prosegue al tick successivo
   (`timeBudgetMs` del `TICK`), così la pagina continua a disegnarsi;
-- l'insegnamento automatico salta il suo giro quando nessun Istruttore ha un
-  posto libero e nessun Istruttore deve recuperare il Corso X da solo
-  (`canStartAnyAutomaticCourse`): stesso risultato tick per tick, metà del
-  motore in meno da fare nella maggior parte dei tick;
+- l'insegnamento automatico salta il suo giro quando nessun Istruttore
+  disponibile ha un posto libero (`canStartAnyAutomaticCourse`);
 - salvataggio automatico ogni minuto in un Web Worker: la fotografia preparata
   viene scritta anche se nel frattempo la partita è andata avanti (resta
   «da salvare» per il giro dopo); la scarta solo un salvataggio sincrono

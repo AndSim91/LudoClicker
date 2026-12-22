@@ -658,11 +658,34 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     expect((training?.completesAt ?? 0) - 4_000).toBeCloseTo(normalDuration / 2, -1);
   });
 
+  it("prenota e avvia il corso Tecnici di Forma 2 senza aver frequentato Corso X", () => {
+    const initial = createInitialState(1_000, "", false);
+    const candidate = instructor(initial, "candidate", 1_000,
+      ["form-1", "form-2"], ["form-1", "form-2", "course-x"], ["form-1"]);
+    const ready = {
+      ...initial,
+      school: { ...initial.school, currentMonth: 9, euros: 5_000 },
+      collaborators: [candidate],
+      upgrades: { ...initial.upgrades, "project-x": 1, "sis-accreditation": 1 },
+    };
+    const booked = bookTechnicianCourse(ready, candidate.id, "form-2", 2_000);
+    expect(booked.collaborators[0].technicianCourseReservation?.formId).toBe("form-2");
+    const summer = processTechnicianCourseReservations({
+      ...booked, school: { ...booked.school, currentMonth: 19 },
+    }, 3_000);
+    const course = summer.collaborators[0].technicianCourse;
+    expect(course?.formId).toBe("form-2");
+    const finished = resolveFormTraining({ ...summer, randomSeed: 1 }, candidate.id,
+      course!.completesAt, { addMessage, recruitCollaborator });
+    expect(finished.collaborators[0].technicianForms).toEqual(["form-1", "form-2", "course-x"]);
+    expect(finished.collaborators[0].forms).toEqual(["form-1", "form-2"]);
+  });
+
   it("abilita separatamente a Forma 1 e Forma 2 e solo allora assegna il titolo di Corso X", () => {
     const initial = createInitialState(1_000, "", false);
     const known: FormId[] = ["form-1", "course-x", "form-2"];
     const technician = instructor(initial, "technician", 1_000, known, known, known);
-    const trainee = instructor(initial, "trainee", 2_000, known, []);
+    const trainee = instructor(initial, "trainee", 2_000, ["form-1", "form-2"], []);
     const ready: GameState = {
       ...initial,
       contacts: [],

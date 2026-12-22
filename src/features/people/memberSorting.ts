@@ -95,6 +95,7 @@ export function getMemberNextFormLabel(
     !context.unrestrictedFormBranches && collaborator?.assignment !== "instructor",
     context.annualTrainingLimit,
     context.courseXUnlocked,
+    "student-only",
   )[0];
   if (!nextForm) return null;
   return nextForm.longName;

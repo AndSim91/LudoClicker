@@ -6,7 +6,6 @@ import {
   getInstructorQualificationDuration,
   getInternalInstructorQualificationCost,
   hasOwnInstructorCourse,
-  needsCourseXRecovery,
   getTechnicianCourseCost,
   getTechnicianCourseDuration,
   isAgonistCourse,
@@ -234,13 +233,11 @@ export function bookTechnicianCourse(
         getTechnicianCourseCost(definition.cost),
       )
     : Infinity;
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const pendingReleaseIds = getInstructorPendingReleaseIds(state);
   if (
     !collaborator ||
     !definition ||
-    formId === "course-x" || // Tecnico di Corso X = Tecnico di Forma 1 e 2 (courseXTitles.ts)
-    (courseXUnlocked && needsCourseXRecovery(collaborator?.forms ?? [])) ||
+    !hasOwnInstructorCourse(formId) ||
     !isSISTechnicianCourseUnlocked(state.upgrades) ||
     collaborator.assignment !== "instructor" ||
     pendingReleaseIds.has(collaborator.id) ||
@@ -299,8 +296,7 @@ export function processTechnicianCourseReservations(
     if (
       !collaborator ||
       !reservation ||
-      (!isCourseXUnlocked(nextState.upgrades) && reservation.formId === "course-x") ||
-      (isCourseXUnlocked(nextState.upgrades) && needsCourseXRecovery(collaborator.forms)) ||
+      !hasOwnInstructorCourse(reservation.formId) ||
       collaborator.technicianCourse ||
       collaborator.assignment !== "instructor" ||
       pendingReleaseIds.has(collaborator.id) ||
@@ -422,8 +418,7 @@ function processInstructorQualifications(
     if (
       collaborator.assignment !== "instructor" ||
       pendingReleaseIds.has(collaborator.id) ||
-      collaborator.instructorCourse ||
-      (courseXUnlocked && needsCourseXRecovery(collaborator.forms))
+      collaborator.instructorCourse
     ) return [];
     const eLearningForms = collaborator.eLearningInstructorForms ?? [];
     return collaborator.forms.flatMap((formId) => {

@@ -257,13 +257,6 @@ export function startFormTraining(
     collaborator &&
     getInstructorPendingReleaseIds(state).has(collaborator.id)
   ) return state;
-  const candidateForms = collaborator?.forms ?? state.contacts.find(
-    (candidate) => candidate.id === personId,
-  )?.forms ?? [];
-  if (
-    (!courseXUnlocked && formId === "course-x") ||
-    (courseXUnlocked && needsCourseXRecovery(candidateForms) && formId !== "course-x")
-  ) return state;
   const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
   const instructorSelf = collaborator?.assignment === "instructor";
   const canQualify = !studentOnly && instructorSelf;
@@ -361,6 +354,7 @@ export function startFormTraining(
       !unrestrictedFormBranches && collaborator?.assignment !== "instructor",
       annualTrainingLimit,
       courseXUnlocked,
+      mode,
     ) ||
     !initialBranchCompatible ||
     getSpendableEuros(state) < trainingCost

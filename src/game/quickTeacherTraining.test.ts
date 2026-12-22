@@ -4,6 +4,7 @@ import { gameReducer } from "./engine";
 import { createInitialState } from "./initialState";
 import {
   countTeacherCoverage,
+  getTeacherCourseCandidates,
   previewQuickTeacherTraining,
   startAllQuickTeacherTrainings,
   startQuickTeacherTraining,
@@ -104,6 +105,17 @@ describe("Ufficio formazione", () => {
   it("lets someone with only Forma 1 learn Forma 2 when Corso X is locked", () => {
     const state = school([instructor(1, ["form-1"], ["form-1"])], [100]);
     expect(startQuickTeacherTraining(state, "instructor", 5_000).collaborators[0].training?.formId).toBe("form-2");
+  });
+
+  it("propone e avvia Forma 2 dopo Forma 1 anche con Corso X attivo", () => {
+    const teacher = instructor(1, ["form-1"], ["form-1"]);
+    const state = school([teacher], [100], { "project-x": 1 });
+    expect(getTeacherCourseCandidates(state, "form-2", "instructor")).toEqual([teacher]);
+    expect(previewQuickTeacherTraining(state, "instructor", 5_000)).toMatchObject({
+      formId: "form-2", action: "Abilita", cost: 875,
+    });
+    expect(startQuickTeacherTraining(state, "instructor", 5_000).collaborators[0].training)
+      .toMatchObject({ formId: "form-2", trainingTrack: "combined-instructor" });
   });
 
   it("previews Form and full cost, even without swords or funds", () => {

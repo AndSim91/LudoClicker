@@ -72,6 +72,40 @@ function colleagueTrainingState(teacherIsTechnician: boolean): {
 }
 
 describe("Instructor colleague training", () => {
+  it("al secondo anno manda a Forma 2 l'Istruttore e a Corso X l'allievo con la stessa Forma 1", () => {
+    const { state, teacher, trainee } = colleagueTrainingState(true);
+    const first: FormId[] = ["form-1"];
+    const member = createInitialState(1_000).contacts[0];
+    const ready: GameState = {
+      ...state,
+      upgrades: { ...state.upgrades, "project-x": 1, "promiscuous-instructor": 1 },
+      contacts: [{ ...member, status: "enrolled", forms: first }],
+      collaborators: [
+        { ...teacher, forms: ["form-1", "form-2"] },
+        { ...trainee, forms: first, instructorForms: first },
+      ],
+    };
+    const asStudent = gameReducer(ready, {
+      type: "START_FORM_TRAINING", personId: trainee.id, formId: "form-2", mode: "student-only", now: 2_000,
+    });
+    expect(asStudent.collaborators[1].training).toBeUndefined();
+    expect(asStudent.school.euros).toBe(ready.school.euros);
+    const started = gameReducer(ready, { type: "TICK", now: 2_000 });
+    expect(started.contacts[0].training).toMatchObject({
+      instructorId: teacher.id, formId: "course-x", trainingTrack: "athlete",
+    });
+    const lesson = started.collaborators[1].training;
+    expect(lesson).toMatchObject({ instructorId: teacher.id, formId: "form-2" });
+    lesson!.examWaived = true;
+    const qualifying = gameReducer(started, {
+      type: "TICK", now: lesson!.completesAt,
+    });
+    expect(qualifying.collaborators[1].forms).toEqual(["form-1", "form-2"]);
+    expect(qualifying.collaborators[1].instructorCourse).toMatchObject({
+      formId: "form-2", technicianId: teacher.id,
+    });
+  });
+
   it("lets an assigned Instructor learn a Form automatically from a qualified colleague", () => {
     const { state, teacher, trainee } = colleagueTrainingState(false);
 

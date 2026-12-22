@@ -22,9 +22,8 @@ const TAIL: FormId[] = ["form-6", "form-7"];
 const formName = (formId: FormId) => getFormDefinition(formId)?.longName ?? formId;
 
 /**
- * The skeleton of the curriculum: the trunk (F1, Corso X if unlocked, F2,
- * Corso Y), one lane per weapon with Forms 3–5, then F6 and F7. Each caller
- * decides how a single Form is drawn.
+ * Corso X is a step for students, a derived title in coverage and never
+ * a selectable qualification in the annual plan.
  */
 function FormPathSkeleton({
   className = "",
@@ -33,7 +32,9 @@ function FormPathSkeleton({
   node,
   isActive,
   instructorCard,
+  path = "student",
 }: {
+  path?: "student" | "coverage" | "planning";
   className?: string;
   ariaLabel: string;
   title?: string;
@@ -42,9 +43,8 @@ function FormPathSkeleton({
   instructorCard?: { above: ReactNode; below: ReactNode };
 }) {
   const courseX = useGameSelector(state => isCourseXUnlocked(state.upgrades), undefined, Object.is, () => true);
-  const trunk: FormId[] = courseX
-    ? ["form-1", "course-x", "form-2", "course-y"]
-    : ["form-1", "form-2", "course-y"];
+  const trunk: FormId[] = ["form-1", "form-2", "course-y"];
+  if (courseX && path !== "planning") trunk.splice(path === "student" ? 1 : 2, 0, "course-x");
   return (
     <div className={`form-path-map${className ? ` ${className}` : ""}`} aria-label={ariaLabel} title={title}>
       {instructorCard ? (
@@ -95,20 +95,21 @@ export const FormPathMap = memo(function FormPathMap({
 }) {
   const learned = new Set(forms);
   const node = (formId: FormId) => {
-    const lit = learned.has(formId);
     const technician = technicianForms.includes(formId);
     const instructor = instructorForms.includes(formId);
+    const derived = formId === "course-x" && instructor && !learned.has(formId);
+    const showTitle = learned.has(formId) || derived;
     const eLearning = instructor && !technician && eLearningForms.includes(formId);
     return (
       <span
         key={formId}
-        className={`form-path-node${lit ? " is-learned" : ""}${formId === "course-y" ? " is-course-y" : ""}${
-          lit && technician ? " is-technician" : lit && instructor ? " is-instructor" : ""}${lit && eLearning ? " is-elearning" : ""}`}
-        title={`${formName(formId)}${lit ? "" : " · da fare"}${technician
+        className={`form-path-node${learned.has(formId) ? " is-learned" : ""}${formId === "course-y" ? " is-course-y" : ""}${
+          showTitle && technician ? " is-technician" : showTitle && instructor ? " is-instructor" : ""}${showTitle && eLearning ? " is-elearning" : ""}`}
+        title={`${formName(formId)}${showTitle ? "" : " · da fare"}${technician
           ? " · Qualifica da Tecnico"
           : eLearning
             ? " · Attestato da istruttore (e-Learning) · in attesa di un Tecnico"
-            : instructor ? " · Attestato da istruttore" : ""}`}
+            : instructor ? " · Attestato da istruttore" : ""}${derived ? " · Titolo da Forma 1 e Forma 2" : ""}`}
       >
         <img src={getFormLogo(formId).assetPath} alt="" />
       </span>
@@ -226,11 +227,13 @@ export function FormCoverageMap({
       </Node>
     );
   };
-  const coveredNames = FORM_DEFINITIONS.map(({ id }) => id).filter(covered).map(formName);
+  const coveredNames = FORM_DEFINITIONS.map(({ id }) => id)
+    .filter((id) => covered(id) && (!onSelect || id !== "course-x")).map(formName);
 
   return (
     <FormPathSkeleton
       className="is-coverage"
+      path={onSelect ? "planning" : "coverage"}
       ariaLabel={coveredNames.length > 0 ? `Forme insegnabili: ${coveredNames.join(", ")}` : "Forme insegnabili: nessuna"}
       node={node}
       isActive={instructorCard ? covered : (formId) => counts.has(formId)}

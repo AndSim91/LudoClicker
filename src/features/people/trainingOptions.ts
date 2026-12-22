@@ -6,7 +6,6 @@ import {
   getInstructorQualificationCost,
   getStudentFormCost,
   hasOwnInstructorCourse,
-  needsCourseXRecovery,
   type FormDefinition,
   type FormStudent,
 } from "../../content/forms";
@@ -90,7 +89,6 @@ export function getTrainingDefinitions(
   const trainingYear = getFormTrainingYear(state.school.currentMonth);
   const annualTrainingLimit = getAnnualFormTrainingLimit(state.upgrades);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
-  const recoveryPending = courseXUnlocked && needsCourseXRecovery(student.forms);
   const annualTrainingAvailable = getFormTrainingCount(student, trainingYear) < annualTrainingLimit;
   const isInstructor = trainingMode === "standard" && collaborator?.assignment === "instructor";
   const summerBreak = isSummerBreak(state.school.currentMonth);
@@ -101,8 +99,6 @@ export function getTrainingDefinitions(
     ? collaborator.forms.flatMap((formId) => {
         const definition = getFormDefinition(formId);
         return definition && hasOwnInstructorCourse(formId) &&
-            (courseXUnlocked || formId !== "course-x") &&
-            !recoveryPending &&
             !collaborator.instructorForms.includes(formId)
           ? [definition]
           : [];
@@ -126,6 +122,7 @@ export function getTrainingDefinitions(
         !unrestrictedFormBranches && collaborator?.assignment !== "instructor",
         annualTrainingLimit,
         courseXUnlocked,
+        trainingMode,
       ).filter((definition) =>
         unrestrictedFormBranches ||
         !definition.branch ||
@@ -144,11 +141,7 @@ export function getTrainingDefinitions(
  * Forme per cui un Istruttore può fare il Corso Tecnici SIS: abilitato da
  * Istruttore, non ancora Tecnico. Usata dal controllo SIS e dal contatore della card.
  */
-export function getTechnicianCourseDefinitions(
-  collaborator: Collaborator,
-  courseXUnlocked: boolean,
-): FormDefinition[] {
-  if (courseXUnlocked && needsCourseXRecovery(collaborator.forms)) return [];
+export function getTechnicianCourseDefinitions(collaborator: Collaborator): FormDefinition[] {
   return collaborator.forms.flatMap((formId) => {
     const definition = getFormDefinition(formId);
     // Never Corso X: its Tecnico title comes from Forma 1 + Forma 2 (courseXTitles.ts).
