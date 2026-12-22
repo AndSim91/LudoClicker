@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../../game/config";
 import { describe, expect, it } from "vitest";
 
 import { createInitialState } from "../../game/engine";
+import { petVedetta } from "../../game/vedetta";
 import {
   LIGHT_INFLATION_CAUSES,
   LIGHT_INFLATION_EVENT_VISIBILITY_MS,
@@ -176,6 +177,19 @@ describe("selectDayNotifications", () => {
     expect(getDayPipFill({ state: "waiting", startsAt: 110_000 }, 100_000)).toBeCloseTo(2 / 3);
     expect(getDayPipFill({ state: "waiting", startsAt: 110_000 }, 50_000)).toBe(0);
     expect(getDayPipFill({ state: "waiting", startsAt: 110_000 }, 120_000)).toBe(1);
+  });
+
+  it.each([0, 1])("riempie l'anello di Andrea dal tocco su Vedetta fino alla prova, scuole precedenti %i", (schoolCount) => {
+    const state = createInitialState(1000);
+    state.school.currentMonth = 8;
+    state.network.schoolCount = schoolCount;
+    const booked = petVedetta(state, 2000);
+    const entry = selectDayNotifications(booked, 2000).find((row) => row.person?.displayName === "Andrea Simonazzi");
+    expect(entry?.phase).toBe("scheduled");
+    const pip = entry!.pips![0];
+    expect(getDayPipFill(pip, 2000)).toBe(0);
+    expect(getDayPipFill(pip, (2000 + pip.startsAt) / 2)).toBeCloseTo(.5);
+    expect(getDayPipFill(pip, pip.startsAt)).toBe(1);
   });
 
   it("caps the pips at eight, keeping each state's share and the trials about to start", () => {

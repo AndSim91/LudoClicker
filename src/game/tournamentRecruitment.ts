@@ -4,7 +4,7 @@ import { releaseSwords } from "./equipment";
 import { getGroupedMemberCount } from "./memberGroups";
 import type { Contact, GameState } from "./types";
 
-/** Once the tournament takes over, only its own trial (if any) can still resolve. */
+/** Un reclutamento diretto sostituisce la bozza, la risposta o la prova ordinaria dello stesso atleta. */
 export function closeOrdinaryRecruitment(state: GameState, contact: Contact, now: number): GameState {
   const pending = state.pendingEmailOutcomes.filter((entry) => entry.contactId === contact.id);
   const drafts = state.emails.filter((email) => email.contactId === contact.id &&

@@ -9,6 +9,7 @@ import {
   getDirectEnrollmentContacts,
 } from "../../game/runtimeIndexes";
 import { selectDayTrials } from "../../game/selectors";
+import { isTutorialAndrea } from "../../game/trialBooking";
 import type {
   Contact,
   GameState,
@@ -97,6 +98,7 @@ export type DayPipState = "waiting" | "live" | "enrolled" | "lost";
 export interface DayPip {
   state: DayPipState;
   startsAt: number;
+  waitMs?: number;
 }
 
 const DAY_PIP_ORDER: readonly DayPipState[] = ["enrolled", "lost", "live", "waiting"];
@@ -127,8 +129,7 @@ export function capDayPips(pips: readonly DayPip[], limit = DAY_PROGRESS_PIP_LIM
 /** How far a waiting trial is towards its start, 0–1. */
 export function getDayPipFill(pip: DayPip, now: number): number {
   if (pip.state !== "waiting") return 1;
-  // ponytail: the wait is a fixed GAME_CONFIG span, so the booking time is derived; store it on the trial if waits ever vary.
-  const waitMs = GAME_CONFIG.trialWaitMaxMs;
+  const waitMs = pip.waitMs ?? GAME_CONFIG.trialWaitMaxMs;
   return Math.min(1, Math.max(0, 1 - (pip.startsAt - now) / waitMs));
 }
 
@@ -210,7 +211,11 @@ function selectTrialNotifications(state: GameState, gameNow: number): DayNotific
       expiresAt,
       expiryDurationMs,
       tutorialTarget: trial.tutorialSceneId === "first-event",
-      pips: [{ state: getDayPipState(phase), startsAt: trial.startsAt }],
+      pips: [{
+        state: getDayPipState(phase),
+        startsAt: trial.startsAt,
+        waitMs: isTutorialAndrea(state, contact) ? GAME_CONFIG.tutorialAndreaTrialWaitMs : undefined,
+      }],
       person: contact
         ? {
             displayName: `${contact.firstName} ${contact.lastName}`,

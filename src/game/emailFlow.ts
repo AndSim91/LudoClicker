@@ -4,12 +4,12 @@ import {
   getEmailPresentationMix,
 } from "../content/emailPresentation";
 import { getEmailBuildLength } from "../content/emailBuild";
-import { getTrialDurationMs, getUpgradeEffectTotal } from "../content/upgrades";
+import { getUpgradeEffectTotal } from "../content/upgrades";
 import { getEmailBookingChance } from "./formulas";
 import { GAME_CONFIG } from "./config";
 import { createCampaign } from "./campaignContent";
 import { getNextEmailContact } from "./contactEmailPriority";
-import { ANDREA_SIMONAZZI_ID, materializePooledContact } from "./contacts";
+import { materializePooledContact } from "./contacts";
 import { makeGameId } from "./ids";
 import { indexById, replaceById } from "./replaceById";
 import { nextRandom, randomBetween } from "./random";
@@ -20,18 +20,8 @@ import {
   isTutorialSceneFinished,
   isTutorialScenePending,
 } from "./tutorialProgress";
-import type {
-  GameState,
-  PendingEmailOutcome,
-  ScheduledTrial,
-} from "./types";
-
-/** Andrea Simonazzi in the initial school: his first iter is a tutorial and runs in seconds. */
-function isTutorialAndrea(state: GameState, contactId: string): boolean {
-  return state.network.schoolCount === 0 &&
-    state.contacts.find((contact) => contact.id === contactId)?.specialProfileId ===
-      ANDREA_SIMONAZZI_ID;
-}
+import { bookTrial, isTutorialAndrea } from "./trialBooking";
+import type { GameState, PendingEmailOutcome } from "./types";
 
 export { getNextEmailContact };
 
@@ -110,17 +100,17 @@ export function finalizeEmail(state: GameState, emailId: string, now: number): G
     if (status === "lost") emailLossStreak += 1;
   }
   const protectedBooking = emailLossStreak >= GAME_CONFIG.conversionGuaranteeFailures;
-  const contactRarity = state.contacts[indexById(state.contacts, email.contactId)]?.rarity ?? "common";
+  const recipient = state.contacts[indexById(state.contacts, email.contactId)];
   const result =
     guaranteedTutorialBooking || protectedBooking ||
-      bookingRoll < getEmailBookingChance(state, contactRarity)
+      bookingRoll < getEmailBookingChance(state, recipient?.rarity ?? "common")
       ? "trialBooked"
       : "lost";
   const outcome: PendingEmailOutcome = {
     id: makeGameId("outcome", now, state.statistics.emailsSent),
     emailId: email.id,
     contactId: email.contactId,
-    resolvesAt: now + (isTutorialAndrea(state, email.contactId)
+    resolvesAt: now + (isTutorialAndrea(state, recipient)
       ? GAME_CONFIG.tutorialAndreaOutcomeMs
       : outcomeDelay),
     result,
@@ -168,7 +158,7 @@ export function resolveEmailOutcome(
 ): GameState {
   if (!state.pendingEmailOutcomes.some((candidate) => candidate.id === outcome.id)) return state;
 
-  let nextState: GameState = {
+  const nextState: GameState = {
     ...state,
     pendingEmailOutcomes: state.pendingEmailOutcomes.filter(
       (candidate) => candidate.id !== outcome.id,
@@ -200,45 +190,11 @@ export function resolveEmailOutcome(
     };
   }
 
-  const [trialWait, seedAfterWait] = randomBetween(
-    nextState.randomSeed,
-    GAME_CONFIG.trialWaitMinMs,
-    GAME_CONFIG.trialWaitMaxMs,
-  );
-  const [resultSeed, nextSeed] = nextRandom(seedAfterWait);
-  const tutorialAndrea = isTutorialAndrea(nextState, outcome.contactId);
-  const startsAt = now + (tutorialAndrea ? GAME_CONFIG.tutorialAndreaTrialWaitMs : trialWait);
-  const trial: ScheduledTrial = {
-    id: makeGameId(
-      "trial",
-      now,
-      nextState.historyArchive.completedTrials + nextState.scheduledTrials.length,
-    ),
-    contactId: outcome.contactId,
-    startsAt,
-    resolvesAt: startsAt + (tutorialAndrea
-      ? GAME_CONFIG.tutorialAndreaTrialDurationMs
-      : getTrialDurationMs(nextState.upgrades, GAME_CONFIG.trialDurationMs)),
-    resultSeed: Math.floor(resultSeed * 2_147_483_647),
-    status: "scheduled",
-    tutorialSceneId: outcome.tutorialSceneId,
-  };
-  nextState = {
+  return bookTrial({
     ...nextState,
-    randomSeed: nextSeed,
-    contacts: replaceById(nextState.contacts, outcome.contactId, (contact) => ({
-      ...contact,
-      status: "trialScheduled",
-    })),
     emails: replaceById(nextState.emails, outcome.emailId, (email) => ({
       ...email,
       status: "trialBooked",
     })),
-    scheduledTrials: [...nextState.scheduledTrials, trial],
-    statistics: {
-      ...nextState.statistics,
-      trialsBooked: nextState.statistics.trialsBooked + 1,
-    },
-  };
-  return nextState;
+  }, outcome.contactId, now, outcome.tutorialSceneId);
 }
