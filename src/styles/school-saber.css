@@ -202,11 +202,14 @@
 }
 
 .school-saber-blade > .is-in-use {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--equipment-reserved) 55%, transparent) 0 3px,
-    color-mix(in srgb, var(--equipment-reserved) 85%, transparent) 3px 6px
-  );
+  /* Una tessera fissa evita di ricreare il motivo quando iniziano i corsi.
+     Lato 6√2 px per mantenere le due fasce diagonali da 3 px. */
+  --stripe-light: color-mix(in srgb, var(--equipment-reserved) 55%, transparent);
+  --stripe-dark: color-mix(in srgb, var(--equipment-reserved) 85%, transparent);
+  background: linear-gradient(135deg,
+    var(--stripe-light) 25%, var(--stripe-dark) 25% 50%,
+    var(--stripe-light) 50% 75%, var(--stripe-dark) 75%
+  ) 0 0 / 8.48528px 8.48528px;
 }
 
 .school-saber-blade > .is-broken {

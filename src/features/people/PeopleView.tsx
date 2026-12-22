@@ -17,6 +17,7 @@ import { CollaboratorList } from "./CollaboratorList";
 import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { PhoneMission } from "./PhoneMission";
 import { SchoolTabs, type SchoolPage } from "./SchoolTabs";
+import { SchoolPanel } from "./SchoolPanel";
 import { GymScene } from "./GymScene";
 import { MemberCompositionBar } from "./MemberCompositionBar";
 import { MemberList } from "./MemberList";
@@ -218,7 +219,7 @@ export function PeopleView({
       {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
         <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
       )}
-      {(!current || current === "members") && <section className="people-section">
+      {(!current || current === "members") && <SchoolPanel as="section" className="people-section">
         <div className="people-section-heading is-inline-count">
           <h2>Iscritti attivi</h2>
           <span>{total}</span>
@@ -233,7 +234,7 @@ export function PeopleView({
           onToggleFavorite={onToggleFavorite ?? ignoreFavoriteToggle}
           onCancelEnrollment={onCancelEnrollment ?? ignoreFavoriteToggle}
         />
-      </section>}
+      </SchoolPanel>}
     </main>
   );
 }

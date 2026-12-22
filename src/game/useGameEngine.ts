@@ -14,6 +14,7 @@ import {
 } from "./gameClock";
 import { rebaseGameTimeline } from "./gameTimeline";
 import { createBackgroundSavePreparer } from "./backgroundSavePreparation";
+import { createBackgroundTicks } from "./backgroundTicks";
 import { loadGame, trySaveGame, writePreparedGameSave } from "./save";
 import type { SaveGameResult } from "./saveDiagnostics";
 import { createSaveScheduler, type SaveScheduler } from "./saveScheduler";
@@ -35,13 +36,21 @@ interface PauseDrainRequest {
   wallNow: number;
 }
 
+type PreparedTick = { type: "PREPARED_TICK"; before: GameState; after: GameState };
+
+function reduceEngineAction(state: GameState, action: GameAction | PreparedTick) {
+  // React può aver già applicato un clic o un'importazione nel frattempo.
+  if (action.type === "PREPARED_TICK") return state === action.before ? action.after : state;
+  return gameReducer(state, action);
+}
+
 /** cadenceMs: how often, in real time, the game updates in the current display mode. */
 export function useGameEngine({
   initialState,
   cadenceMs = GAME_CONFIG.minTickStepMs,
 }: { initialState?: GameState; cadenceMs?: number } = {}) {
   const [initialWallNow] = useState(() => Date.now());
-  const [state, dispatch] = useReducer(gameReducer, undefined, () => initialState ?? loadGame(initialWallNow));
+  const [state, dispatch] = useReducer(reduceEngineAction, undefined, () => initialState ?? loadGame(initialWallNow));
   const stateRef = useRef(state);
   const observedStateRef = useRef(state);
   const pausedAtRef = useRef<number | null>(null);
@@ -170,16 +179,20 @@ export function useGameEngine({
   }, [gameSpeed, isPaused]);
 
   const hasProfile = Boolean(state.profile.displayName.trim());
+  const background = gameSpeed > 1 && state.school.activeMembers >= 1_000;
 
   useEffect(() => {
     if (isPaused || !hasProfile) return;
+    const ticks = background ? createBackgroundTicks() : undefined;
+    let computing = false;
+    let retryLocally = false;
     let tickId: number | undefined;
     let followUpId: number | undefined;
     let scheduledWallAt = Infinity;
     let cancelled = false;
 
     const schedule = (minimumGameDelay = 0) => {
-      if (cancelled || pausedAtRef.current !== null) return;
+      if (computing || cancelled || pausedAtRef.current !== null) return;
       const now = getGameNow();
       const delay = Math.max(
         gameDelayToWallDelay(minimumGameDelay, gameSpeed),
@@ -196,7 +209,7 @@ export function useGameEngine({
         if (cancelled || pausedAtRef.current !== null) return;
         const stateBeforeTick = stateRef.current;
         const wallNow = Date.now();
-        dispatchAction({
+        const action: Extract<GameAction, { type: "TICK" }> = {
           type: "TICK",
           now: getGameNowAt(wallNow),
           wallNow,
@@ -204,14 +217,41 @@ export function useGameEngine({
           workBudget: MAX_SIMULTANEOUS_WORK_PER_SLICE,
           minStepMs: gameStepMsRef.current,
           timeBudgetMs: TICK_TIME_BUDGET_MS,
-        });
-        // React aggiorna stateRef nel layout effect. Il follow-up mantiene vivo
-        // lo scheduler anche quando un tick intenzionalmente restituisce lo
-        // stesso oggetto di stato.
-        followUpId = window.setTimeout(
-          () => schedule(stateRef.current === stateBeforeTick ? 250 : 0),
-          0,
-        );
+        };
+        const finish = (result?: GameState) => {
+          computing = false;
+          if (cancelled || pausedAtRef.current !== null) return;
+          if (stateRef.current !== stateBeforeTick) {
+            // Una raffica di clic non deve rinviare la simulazione all'infinito.
+            retryLocally = true;
+            schedule();
+            return;
+          }
+          if (result) {
+            crashReporter.recordAction(action);
+            if (result === stateBeforeTick) {
+              schedule(250);
+              return;
+            }
+            dispatch({ type: "PREPARED_TICK", before: stateBeforeTick, after: result });
+            // Il layout effect calcola la prossima scadenza sul nuovo stato.
+            // Un secondo timer qui potrebbe ancora leggere quello precedente.
+            return;
+          }
+          dispatchAction(action);
+          // Anche un tick senza cambiamenti deve mantenere vivo lo scheduler.
+          followUpId = window.setTimeout(
+            () => schedule(stateRef.current === stateBeforeTick ? 250 : 0),
+            0,
+          );
+        };
+        if (ticks && !retryLocally) {
+          computing = true;
+          ticks.run(stateBeforeTick, action, finish);
+        } else {
+          retryLocally = false;
+          finish();
+        }
       }, delay);
     };
 
@@ -220,13 +260,14 @@ export function useGameEngine({
     schedule();
     return () => {
       cancelled = true;
+      ticks?.dispose();
       if (requestTickRescheduleRef.current === requestReschedule) {
         requestTickRescheduleRef.current = null;
       }
       if (tickId !== undefined) window.clearTimeout(tickId);
       if (followUpId !== undefined) window.clearTimeout(followUpId);
     };
-  }, [dispatchAction, gameSpeed, getGameNow, getGameNowAt, hasProfile, isPaused]);
+  }, [background, dispatchAction, gameSpeed, getGameNow, getGameNowAt, hasProfile, isPaused]);
 
   useEffect(() => {
     const backgroundPreparer = createBackgroundSavePreparer();

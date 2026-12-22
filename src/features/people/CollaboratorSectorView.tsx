@@ -55,6 +55,7 @@ import { OndeSectorBody } from "./OndeSectorBody";
 import type { CourseActions } from "./TrainingControl";
 import { useQuickTrainingPreviews } from "./useQuickTrainingPreviews";
 import { SectorMasteryIndicator } from "./SectorMasteryIndicator";
+import { SchoolPanel } from "./SchoolPanel";
 import { GadgetRevenueRanking } from "./GadgetRevenueRanking";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 
@@ -663,7 +664,7 @@ export function CollaboratorSectorView({
         onQuickTeacherTraining={onQuickTeacherTraining}
       />}
 
-      {page !== "training" && <div className="collaborator-sector-grid">
+      {page !== "training" && <SchoolPanel as="div" className="collaborator-sector-grid">
         {(state.unlocks.gadget
           ? [...STANDARD_ROLES, "gadget" as const]
           : STANDARD_ROLES
@@ -688,7 +689,7 @@ export function CollaboratorSectorView({
             <span>In arrivo</span>
           </div>
         ) : null}
-      </div>}
+      </SchoolPanel>}
 
       {openRole ? (
         <CollaboratorSectorPanel

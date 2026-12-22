@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
 import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
@@ -230,8 +230,11 @@ export const InstructorScene = memo(function InstructorScene({
   const still = useSyncExternalStore(watchSceneMotion, ambientMotionStopped);
   const active = onScreen && !still;
   const attending = hasInstructors ? studentsInCourses : 0;
+  // A settembre montare tutta la classe nello stesso aggiornamento dei
+  // contatori blocca il disegno. Solo il numero di figure può attendere.
+  const requested = useDeferredValue(school ? getSceneStudentCount(attending, activeMembers, false) : 0);
   const mixed = useMixedLesson(
-    school, school ? getSceneStudentCount(attending, activeMembers, false) : 0,
+    school, requested,
     getSceneStudentCount(8, activeMembers, width < NARROW_SCENE_UNITS), active, ref,
   );
   const profiles = school ? mixed.pupils : specifiedProfiles;

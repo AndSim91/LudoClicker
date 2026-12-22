@@ -1,24 +1,8 @@
-import { useMemo } from "react";
-
-import { isSISTechnicianCourseUnlocked } from "../../content/upgrades";
-import {
-  previewQuickTeacherTraining,
-  previewMaxQuickTeacherTraining,
-  type QuickTrainingKind,
-  type QuickTrainingPreview,
-} from "../../game/quickTeacherTraining";
+import { getTrainingPreviews } from "../../game/trainingPreviews";
 import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
 
-export interface QuickTrainingMax {
-  started: number;
-  cost: number;
-}
-
-export interface QuickTrainingPlan {
-  next?: QuickTrainingPreview;
-  max: QuickTrainingMax;
-}
+export type { QuickTrainingMax, QuickTrainingPlan } from "../../game/trainingPreviews";
 
 // La simulazione dipende dalle risorse e dai corsi, non dal tempo di animazione della scheda.
 const selectState = (state: GameState) => state;
@@ -34,17 +18,7 @@ function sameCourseInputs(a: GameState, b: GameState) {
     COURSE_INPUTS.every((key) => a[key] === b[key]);
 }
 
-function previewCourses(state: GameState, kind: QuickTrainingKind): QuickTrainingPlan {
-  const next = previewQuickTeacherTraining(state, kind, state.lastSavedAt);
-  // Conserva solo il riepilogo, senza tenere in memoria la partita simulata.
-  if (!next?.affordable) return { next, max: { started: 0, cost: 0 } };
-  return { next, max: previewMaxQuickTeacherTraining(state, kind, state.lastSavedAt) };
-}
-
 export function useQuickTrainingPreviews(override: GameState | undefined, enabled: boolean) {
   const state = useGameSelector(selectState, override, sameCourseInputs);
-  return useMemo(() => enabled ? {
-    instructor: previewCourses(state, "instructor"),
-    technician: isSISTechnicianCourseUnlocked(state.upgrades) ? previewCourses(state, "technician") : undefined,
-  } : undefined, [state, enabled]);
+  return enabled ? getTrainingPreviews(state) : undefined;
 }
