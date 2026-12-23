@@ -640,10 +640,10 @@ compare solo quando sono sbloccate. Il Gran Consiglio raddoppia la somma
 dei nuovi punti, lasciando invariato il saldo delle precedenti fondazioni.
 
 **Punti della Fama.** In tutte le scuole, dalla prima in poi, ogni soglia di
-Fama raggiunta vale un punto. Le prime tre sono 5.000, 10.000 e 20.000.
+Fama raggiunta vale un punto. Le prime tre sono 1.000, 2.000 e 4.000.
 Dalla quarta si segue la progressione di Fibonacci. Ogni soglia è la somma
-delle due precedenti, quindi si arriva a 4 punti con 30.000 di Fama, a 5 con
-50.000 e a 6 con 80.000.
+delle due precedenti, quindi si arriva a 4 punti con 6.000 di Fama, a 5 con
+10.000 e a 6 con 16.000.
 `getFameReputation` calcola insieme i punti e la prossima soglia mostrata
 nel Network.
 

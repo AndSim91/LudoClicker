@@ -43,35 +43,35 @@ const legacySchool = (monthlyRent?: number, name = "Ordine delle Onde") => ({
 
 const details = { name: "Ordine del Faro", city: "Trieste" };
 
-/** A school of 125 members, 40.000 Fama, an Accademico and a national title: ready to found. */
+/** A school of 125 members, 8.000 Fama, an Accademico and a national title: ready to found. */
 function readySchool(base: GameState = createInitialState(1_000, "Tester")): GameState {
   const withMembers = addAdminMembers(base, 125 - base.school.activeMembers);
   return {
     ...withMembers,
-    school: { ...withMembers.school, fame: 40_000 },
+    school: { ...withMembers.school, fame: 8_000 },
     tournaments: { ...withMembers.tournaments, academyTitlesCurrentSchool: 1, nationalTitlesCurrentSchool: 1 },
   };
 }
 
 it.each([
   // Fondazioni già completate, Fama, punti da Fama, prossima soglia.
-  [0, 0, 0, 5_000],
-  [0, 4_999, 0, 5_000],
-  [0, 5_000, 1, 10_000],
-  [1, 5_000, 1, 10_000],
-  [2, 4_999, 0, 5_000],
-  [2, 5_000, 1, 10_000],
-  [2, 9_999, 1, 10_000],
-  [2, 10_000, 2, 20_000],
-  [0, 19_999, 2, 20_000],
-  [0, 20_000, 3, 30_000],
-  [0, 29_999, 3, 30_000],
-  [0, 30_000, 4, 50_000],
-  [9, 49_999, 4, 50_000],
-  [9, 50_000, 5, 80_000],
-  [9, 80_000, 6, 130_000],
-  [9, 1_000_000, 11, 1_440_000],
-  [9, 10_000_000, 16, 15_970_000],
+  [0, 0, 0, 1_000],
+  [0, 999, 0, 1_000],
+  [0, 1_000, 1, 2_000],
+  [1, 1_000, 1, 2_000],
+  [2, 999, 0, 1_000],
+  [2, 1_000, 1, 2_000],
+  [2, 1_999, 1, 2_000],
+  [2, 2_000, 2, 4_000],
+  [0, 3_999, 2, 4_000],
+  [0, 4_000, 3, 6_000],
+  [0, 5_999, 3, 6_000],
+  [0, 6_000, 4, 10_000],
+  [9, 9_999, 4, 10_000],
+  [9, 10_000, 5, 16_000],
+  [9, 16_000, 6, 26_000],
+  [9, 1_000_000, 14, 1_220_000],
+  [9, 10_000_000, 19, 13_530_000],
 ])("calcola la Reputazione dopo %i fondazioni con %i di Fama", (schoolCount, fame, famePoints, nextFamePoint) => {
   const state = createInitialState(1_000);
   state.network.schoolCount = schoolCount;
@@ -80,18 +80,22 @@ it.each([
   expect(getPrestigeReputationPreview(state)).toMatchObject({ famePoints, nextFamePoint, points: 1 + famePoints });
 });
 
-it("alla fondazione accredita il quarto punto da Fama a 30.000 e conserva i punti non spesi", () => {
+it.each([
+  [999, 0],
+  [1_000, 1],
+  [6_000, 4],
+])("alla fondazione accredita i punti per %i di Fama e conserva i punti non spesi", (fame, famePoints) => {
   const ready = readySchool();
-  ready.school.fame = 30_000;
+  ready.school.fame = fame;
   ready.network.reputation = 2;
   const founded = foundSchool(ready, details, 2_000);
-  expect(founded.statistics.career?.reputationEarned).toBe(7);
-  expect(founded.network.reputation).toBe(9);
+  expect(founded.statistics.career?.reputationEarned).toBe(3 + famePoints);
+  expect(founded.network.reputation).toBe(2 + 3 + famePoints);
 });
 
-it.each([false, true])("somma i cinque premi una sola volta anche sotto i 5.000 di Fama (Superba %s)", (superba) => {
+it.each([false, true])("somma i cinque premi una sola volta anche con meno di 1.000 di Fama (Superba %s)", (superba) => {
   const ready = readySchool();
-  ready.school.fame = 4_999;
+  ready.school.fame = 999;
   ready.tournaments.academyTitlesCurrentSchool = 2;
   ready.tournaments.nationalTitlesCurrentSchool = 2;
   expect(getPrestigeReputationPreview(ready)).toMatchObject({ famePoints: 0, nationalWin: true, points: 3, rentPerPoint: 50 });
@@ -119,7 +123,7 @@ it.each([false, true])("does not award prestige for a visiting namesake (Superba
 
 it("spends points for good: permanent upgrades stay, rent points only lock this school's rent", () => {
   const first = foundSchool(readySchool(), details, 2_000, { upgrades: { writing: 2 }, rent: 4 });
-  // 7 points earned (1 + 2 + 4 from 40.000 Fama), 6 spent.
+  // 7 points earned (1 + 2 + 4 from 8.000 Fama), 6 spent.
   expect(first.network.reputation).toBe(1);
   expect(first.statistics.career?.reputationEarned).toBe(7);
   expect(first.messages.some(message => message.preview.includes("Reputazione +7, 1 punto ancora da spendere"))).toBe(true);
@@ -130,7 +134,7 @@ it("spends points for good: permanent upgrades stay, rent points only lock this 
   // 125 members × 40 € × 10% = 500 € of rent value; 4 points = 40% = 200 €.
   expect(first.network.monthlyRent).toBe(200);
   // The map keeps name, city and the Fama the school had.
-  expect(first.network.schools).toEqual([{ name: "Ordine delle Onde", city: "Genova", fame: 40_000 }]);
+  expect(first.network.schools).toEqual([{ name: "Ordine delle Onde", city: "Genova", fame: 8_000 }]);
   expect(first.network.schoolCount).toBe(1);
   expect(first.school.fame).toBe(0);
   // 14/10/2026: the first pagella of the new school starts from today's counters.
