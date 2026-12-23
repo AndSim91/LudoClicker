@@ -463,14 +463,21 @@ for (const count of [2, 7]) {
     const state = createProgressedGameSave();
     state.upgrades["sis-accreditation"] = 1;
     state.upgrades["project-x"] = 1;
-    const [first] = state.collaborators;
-    first.assignment = "instructor";
-    for (const contact of state.contacts.filter(c => c.id !== first.contactId).slice(0, count - 1)) {
-      state.collaborators.push({
-        id: `staff-${contact.id}`, contactId: contact.id, displayName: "Alessandra De Santis",
-        joinedAt: state.createdAt, rarity: "ultra-rare", assignment: "instructor", mastery: createInitialCollaboratorMastery(),
-        forms: ["form-1", "course-x", "form-2", "course-y"], instructorForms: [], formBranchPreferences: [],
-      });
+    state.upgrades["promiscuous-instructor"] = 5;
+    // Un Leggendario casuale verrebbe reclutato e con otto si aprirebbe il Consiglio.
+    state.contacts = state.contacts.filter(c => c.status === "enrolled" && c.rarity !== "legendary");
+    state.school.activeMembers = state.contacts.length;
+    state.collaborators = state.contacts.slice(0, count).map((contact, i) => ({
+      id: `staff-${contact.id}`, contactId: contact.id, displayName: i ? "Alessandra De Santis" : "Lorenzo Todaro",
+      joinedAt: state.createdAt, rarity: "ultra-rare", assignment: "instructor",
+      forms: ["form-1", "course-x", "form-2", "course-y"], instructorForms: ["form-1"],
+      formBranchPreferences: [], mastery: createInitialCollaboratorMastery(),
+    }));
+    for (const student of state.contacts.slice(-6)) {
+      student.training = {
+        formId: "form-1", instructorId: state.collaborators[0].id,
+        startedAt: state.createdAt, completesAt: state.createdAt + 60_000,
+      };
     }
     await installGameSave(page, state);
     await page.goto("/");
@@ -484,6 +491,10 @@ for (const count of [2, 7]) {
     expect(boxes[0].top).toBe(boxes[1].top);
     expect(boxes[0].right).toBeLessThan(boxes[1].left);
     expect(boxes.every(box => box.overflow === 0)).toBe(true);
+    const students = cards.first().locator(".phone-student button");
+    await expect(students).toHaveCount(6);
+    await students.last().tap();
+    await expect(students.last()).toHaveAttribute("aria-expanded", "true");
     await expectFit(page);
   });
 }

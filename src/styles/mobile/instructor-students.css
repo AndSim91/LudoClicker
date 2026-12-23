@@ -1,27 +1,23 @@
-/* Nelle griglie a due schede riserviamo circa 48 px per allievo. */
-@media (width < 700px) {
-  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(6)) { grid-column: 1 / -1; }
-}
-@media (width < 590px) {
-  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(5)) { grid-column: 1 / -1; }
-}
-@media (width < 460px) {
-  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(4)) { grid-column: 1 / -1; }
-}
-
 .phone-student-list { margin-inline: -4px; }
 .is-arena .phone-student-list { margin-inline: calc(3px - var(--card-inset)); }
 
+/* Anche a classe piena scorre solo la riga degli allievi. La scheda
+   dell'istruttore conserva la stessa larghezza delle altre. */
 .phone-students {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(48px, 1fr);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
   padding: 10px 0 4px;
   border-top: 1px solid var(--line);
 }
 
 .phone-student {
   position: relative;
+  scroll-snap-align: start;
   container-type: inline-size;
   display: grid;
   justify-items: center;
