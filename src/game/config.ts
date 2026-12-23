@@ -172,7 +172,7 @@ export const GAME_CONFIG = {
   reputationAcademyTitlePoints: 1,
   reputationNationalTitlePoints: 2,
   reputationTournamentPoints: { champions: 3, reptile: 2, chronicles: 2 },
-  reputationFameFirstPoint: 10_000,
+  reputationFameFirstPoint: 5_000,
   reputationFameGrowth: 2,
   reputationUpgradeMaxLevel: 50,
   // Rent value of a school left behind: members × base fee × this share.

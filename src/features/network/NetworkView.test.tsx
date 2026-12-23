@@ -140,7 +140,7 @@ it("founds a new school from one page: name and city, old points white and fixed
   unmount();
 
   const base = ready();
-  const state = { ...base, school: { ...base.school, fame: 10_000 }, network: { ...base.network, reputationUpgrades: { genetics: 3 } } };
+  const state = { ...base, school: { ...base.school, fame: 5_000 }, network: { ...base.network, reputationUpgrades: { genetics: 3 } } };
   render(<NetworkView state={state} onFoundSchool={onFoundSchool} onFoundationOpenChange={onFoundationOpenChange} />);
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
   expect(onFoundationOpenChange).toHaveBeenLastCalledWith(true);
@@ -217,12 +217,12 @@ it("shows the Chronicles reward only once the tournament is unlocked", () => {
 
 it("compares the rewards before the second Fama point and applies the council to new points only", () => {
   const base = ready();
-  const state = { ...base, school: { ...base.school, fame: 19_775 } };
+  const state = { ...base, school: { ...base.school, fame: 9_775 } };
   const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
   expect(screen.getByRole("button", { name: /Reputazione da spendere 2 punti/ })).toBeVisible();
   expect(screen.getByText("Titolo accademico").nextElementSibling).toHaveTextContent("+1");
-  expect(screen.getByText("Fama della scuola (19.775)").nextElementSibling).toHaveTextContent("+1");
-  expect(screen.getByText("Fama · 19.775 / 20.000")).toBeVisible();
+  expect(screen.getByText("Fama della scuola (9.775)").nextElementSibling).toHaveTextContent("+1");
+  expect(screen.getByText("Fama · 9.775 / 10.000")).toBeVisible();
   expect(screen.getByText(/225 di Fama per il prossimo punto/)).toBeVisible();
   const bonuses = {
     ...state,
@@ -230,7 +230,7 @@ it("compares the rewards before the second Fama point and applies the council to
     upgrades: { ...state.upgrades, "recommendation-letters": 1, "grand-council": 1 },
   };
   rerender(<NetworkView state={bonuses} onFoundSchool={vi.fn()} />);
-  expect(screen.getByText("Fama della scuola (19.775)").nextElementSibling).toHaveTextContent("+1");
+  expect(screen.getByText("Fama della scuola (9.775)").nextElementSibling).toHaveTextContent("+1");
   expect(screen.getByRole("button", { name: /Reputazione da spendere 10 punti/ })).toBeVisible();
   expect(screen.getByText(/Gran Consiglio/).nextElementSibling).toHaveTextContent("+3");
   expect(screen.getByText(/225 di Fama per i prossimi 2 punti/)).toBeVisible();
@@ -266,7 +266,7 @@ it("keeps all ten schools selectable, pauses the wave and returns to the current
 
 it("keeps the light timeline and the modal foundation flow in Outlook", () => {
   render(<NetworkView darkMode={false} state={ready()} onFoundSchool={vi.fn()} />);
-  expect(screen.getByText("il prossimo punto a 10.000")).toBeVisible();
+  expect(screen.getByText("il prossimo punto a 5.000")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Metti in pausa l’onda" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Fonda una nuova scuola…" }));
   expect(screen.getByRole("dialog", { name: "Fonda una nuova scuola" })).toBeVisible();

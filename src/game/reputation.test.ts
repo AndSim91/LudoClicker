@@ -43,27 +43,28 @@ const legacySchool = (monthlyRent?: number, name = "Ordine delle Onde") => ({
 
 const details = { name: "Ordine del Faro", city: "Trieste" };
 
-/** A school of 125 members, 80.000 Fama, an Accademico and a national title: ready to found. */
+/** A school of 125 members, 40.000 Fama, an Accademico and a national title: ready to found. */
 function readySchool(base: GameState = createInitialState(1_000, "Tester")): GameState {
   const withMembers = addAdminMembers(base, 125 - base.school.activeMembers);
   return {
     ...withMembers,
-    school: { ...withMembers.school, fame: 80_000 },
+    school: { ...withMembers.school, fame: 40_000 },
     tournaments: { ...withMembers.tournaments, academyTitlesCurrentSchool: 1, nationalTitlesCurrentSchool: 1 },
   };
 }
 
 it.each([
   // Fondazioni già completate, Fama, punti da Fama, prossima soglia.
-  [0, 0, 0, 10_000],
-  [0, 9_999, 0, 10_000],
-  [0, 10_000, 1, 20_000],
-  [1, 10_000, 1, 20_000],
-  [2, 9_999, 0, 10_000],
-  [2, 10_000, 1, 20_000],
-  [2, 19_999, 1, 20_000],
-  [2, 20_000, 2, 40_000],
-  [9, 40_000, 3, 80_000],
+  [0, 0, 0, 5_000],
+  [0, 4_999, 0, 5_000],
+  [0, 5_000, 1, 10_000],
+  [1, 5_000, 1, 10_000],
+  [2, 4_999, 0, 5_000],
+  [2, 5_000, 1, 10_000],
+  [2, 9_999, 1, 10_000],
+  [2, 10_000, 2, 20_000],
+  [9, 20_000, 3, 40_000],
+  [9, 40_000, 4, 80_000],
 ])("calcola la Reputazione dopo %i fondazioni con %i di Fama", (schoolCount, fame, famePoints, nextFamePoint) => {
   const state = createInitialState(1_000);
   state.network.schoolCount = schoolCount;
@@ -72,9 +73,9 @@ it.each([
   expect(getPrestigeReputationPreview(state)).toMatchObject({ famePoints, nextFamePoint, points: 1 + famePoints });
 });
 
-it.each([false, true])("somma i cinque premi una sola volta anche sotto i 10.000 di Fama (Superba %s)", (superba) => {
+it.each([false, true])("somma i cinque premi una sola volta anche sotto i 5.000 di Fama (Superba %s)", (superba) => {
   const ready = readySchool();
-  ready.school.fame = 5_000;
+  ready.school.fame = 4_999;
   ready.tournaments.academyTitlesCurrentSchool = 2;
   ready.tournaments.nationalTitlesCurrentSchool = 2;
   expect(getPrestigeReputationPreview(ready)).toMatchObject({ famePoints: 0, nationalWin: true, points: 3, rentPerPoint: 50 });
@@ -102,7 +103,7 @@ it.each([false, true])("does not award prestige for a visiting namesake (Superba
 
 it("spends points for good: permanent upgrades stay, rent points only lock this school's rent", () => {
   const first = foundSchool(readySchool(), details, 2_000, { upgrades: { writing: 2 }, rent: 4 });
-  // 7 points earned (1 + 2 + 4 from 80.000 Fama), 6 spent.
+  // 7 points earned (1 + 2 + 4 from 40.000 Fama), 6 spent.
   expect(first.network.reputation).toBe(1);
   expect(first.statistics.career?.reputationEarned).toBe(7);
   expect(first.messages.some(message => message.preview.includes("Reputazione +7, 1 punto ancora da spendere"))).toBe(true);
@@ -113,7 +114,7 @@ it("spends points for good: permanent upgrades stay, rent points only lock this 
   // 125 members × 40 € × 10% = 500 € of rent value; 4 points = 40% = 200 €.
   expect(first.network.monthlyRent).toBe(200);
   // The map keeps name, city and the Fama the school had.
-  expect(first.network.schools).toEqual([{ name: "Ordine delle Onde", city: "Genova", fame: 80_000 }]);
+  expect(first.network.schools).toEqual([{ name: "Ordine delle Onde", city: "Genova", fame: 40_000 }]);
   expect(first.network.schoolCount).toBe(1);
   expect(first.school.fame).toBe(0);
   // 14/10/2026: the first pagella of the new school starts from today's counters.

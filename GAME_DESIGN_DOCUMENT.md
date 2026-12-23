@@ -640,8 +640,8 @@ compare solo quando sono sbloccate. Il Gran Consiglio raddoppia la somma
 dei nuovi punti, lasciando invariato il saldo delle precedenti fondazioni.
 
 **Punti della Fama.** In tutte le scuole, dalla prima in poi, il primo punto
-arriva a 10.000 di Fama. La soglia raddoppia a ogni punto. Con 20.000 di Fama
-si ottengono 2 punti, con 40.000 se ne ottengono 3 e con 80.000 si arriva a 4.
+arriva a 5.000 di Fama. La soglia raddoppia a ogni punto. Con 10.000 di Fama
+si ottengono 2 punti, con 20.000 se ne ottengono 3 e con 40.000 si arriva a 4.
 `getFameReputation` calcola insieme i punti e la prossima soglia mostrata
 nel Network.
 
