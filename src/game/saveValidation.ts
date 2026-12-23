@@ -673,6 +673,10 @@ export function isValidGameState(value: unknown): value is GameState {
       Array.isArray(state.tutorial.triggeredSceneIds) &&
       state.tutorial.triggeredSceneIds.every((sceneId) => typeof sceneId === "string")
     )) &&
+    (state.tutorial.secretLegendaryTrial === undefined || (
+      typeof state.tutorial.secretLegendaryTrial?.tournamentName === "string" &&
+      typeof state.tutorial.secretLegendaryTrial.double === "boolean"
+    )) &&
     typeof state.shortGoal?.definitionId === "string" &&
     typeof state.shortGoal?.baseline === "number" &&
     typeof state.shortGoal?.target === "number" &&

@@ -507,7 +507,9 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     rules: [
       "Arena e Stile producono classifiche e premi distinti.",
       "Le ricompense non si sommano più volte nella stessa disciplina: vale il miglior risultato utile.",
-      "I Leggendari Segreti incontrati nei tornei seguono regole di disponibilità e reclutamento proprie.",
+      "Puoi battere un Leggendario Segreto anche senza vincere il torneo. Dall'Accademico alla Champion's Arena, un tuo atleta deve vincere lo scontro diretto contro uno specialista di Arena o superare uno specialista di Stile in classifica. Contro un atleta completo basta uno dei due risultati.",
+      "Al Reptile e alla Superba una tua coppia deve battere quella del Leggendario Segreto.",
+      "Alcuni Leggendari Segreti sconfitti prenotano una lezione di prova e, se va bene, si iscrivono alla scuola. Altri lasciano una donazione."
     ],
     related: ["forme-corsi", "rarita-leggendari", "gadget"],
   },

@@ -4,10 +4,7 @@ import { getFundsGainMultiplier } from "../content/upgrades";
 import { getBusinessMultiplier } from "./reputation";
 import { formatCurrency, formatList } from "../shared/formatters";
 import { addCareer } from "./career";
-import {
-  SECRET_LEGENDARIES,
-  type SecretLegendaryProfile,
-} from "../content/secretLegendaries";
+import { getSecretLegendaryProfile, SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
 import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
 import { getCircuitQualification } from "./tournamentQualification";
 import { getGameYear } from "./calendar";
@@ -15,7 +12,7 @@ import { createChroniclesVictoryChallenge } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
 import { makeGameId } from "./ids";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "./progression";
-import { isAcademyTappaOpen } from "./tutorialProgress";
+import { isAcademyTappaOpen, isTutorialScenePending, SECRET_LEGENDARY_TUTORIAL_SCENE_ID } from "./tutorialProgress";
 import { unlockTournamentsIfEligible } from "./unlocks";
 import { nextRandom } from "./random";
 import { createSecretLegendaryContact } from "./secretLegendaryRoster";
@@ -87,7 +84,7 @@ export function scheduleSecretLegendaryTrial(
   id: SecretLegendaryId,
   now: number,
 ): GameState {
-  const profile: SecretLegendaryProfile = SECRET_LEGENDARIES[id];
+  const profile = getSecretLegendaryProfile(id);
   if (profile.recruitment === "never" || profile.level === "chronicles") return state;
   const progress = state.network.secretLegendaries[id] ?? {
     status: "external",
@@ -142,7 +139,7 @@ export function resolveSecretLegendaryDefeat(
   id: SecretLegendaryId,
   now: number,
 ): GameState {
-  const profile: SecretLegendaryProfile = SECRET_LEGENDARIES[id];
+  const profile = getSecretLegendaryProfile(id);
   if (profile.recruitment !== "never") {
     return scheduleSecretLegendaryTrial(state, id, now);
   }
@@ -192,6 +189,39 @@ export function resolveSecretLegendaryDefeat(
       : state.narrative,
   };
   return event ? noteNarrativeEvent(rewardedState, event.title) : rewardedState;
+}
+
+/** Risolve tutti gli incontri prima di annunciare l'eventuale doppietta. */
+export function resolveTournamentSecrets(
+  state: GameState,
+  defeated: readonly SecretLegendaryId[],
+  tournamentName: string,
+  now: number,
+): GameState {
+  let next = state;
+  for (const id of defeated) next = resolveSecretLegendaryDefeat(next, id, now);
+  const bookedTrial = defeated.some((id) =>
+    state.network.secretLegendaries[id]?.status !== "trial" &&
+    next.network.secretLegendaries[id]?.status === "trial");
+  if (
+    !bookedTrial ||
+    state.tutorial.secretLegendaryTrial ||
+    !isTutorialScenePending(state, SECRET_LEGENDARY_TUTORIAL_SCENE_ID)
+  ) return next;
+
+  // Nei vecchi salvataggi una donazione non conta come prima prova.
+  const alreadyHadTrial = SECRET_LEGENDARY_IDS.some((id) =>
+    state.network.secretLegendaries[id]?.defeats > 0 &&
+    getSecretLegendaryProfile(id).recruitment !== "never");
+  if (alreadyHadTrial) return next;
+
+  return {
+    ...next,
+    tutorial: {
+      ...next.tutorial,
+      secretLegendaryTrial: { tournamentName, double: defeated.length > 1 },
+    },
+  };
 }
 
 function recordMissedTournament(
@@ -308,9 +338,8 @@ export function applyTournamentResult(
   );
   nextState = unlockReptileFromTournamentResult(nextState, resolvedResult, now);
   nextState = creditTournamentRewards(nextState, resolvedResult, now);
-  for (const id of resolvedResult.secretLegendaryDefeatedIds) {
-    nextState = resolveSecretLegendaryDefeat(nextState, id, now);
-  }
+  const label = TOURNAMENT_DEFINITIONS[resolvedResult.level].label;
+  nextState = resolveTournamentSecrets(nextState, resolvedResult.secretLegendaryDefeatedIds, label, now);
   nextState = createChroniclesVictoryChallenge(nextState, resolvedResult, now);
   if (chroniclesKeyEarned) {
     nextState = addMessage(
@@ -323,7 +352,6 @@ export function applyTournamentResult(
       "tournaments",
     );
   }
-  const label = TOURNAMENT_DEFINITIONS[resolvedResult.level].label;
   const rewardEuros = resolvedResult.rewards.reduce(
     (total, reward) => total + reward.euros,
     0,

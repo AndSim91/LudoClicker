@@ -3947,6 +3947,13 @@ v102; i salvataggi che li hanno già superati li segnano come fatti):
     invisibile dentro gli incontri. Senza qualificati il Nazionale di giugno
     risulta saltato come per qualunque scuola non qualificata. La simulazione di bilanciamento
     conclude la scena alla nascita del Consiglio.
+14c. **Hai attirato la loro attenzione!** (`first-secret-legendary`, 23/12/2026).
+    Alla prima lezione di prova ottenuta battendo un Leggendario Segreto,
+    M.A.K.I. cita il torneo appena concluso e spiega in due messaggi come
+    si arriva dalla vittoria alla possibile iscrizione. Se gli atleti ne
+    battono due nello stesso torneo, il primo messaggio celebra la doppietta.
+    Vale anche per Reptile e Superba. Una donazione da sola non avvia la scena.
+    Chi ha già ottenuto una prova in un vecchio salvataggio non la rivede.
 15. **L'Ordine ti ha notato** (`network-introduction`): al primo titolo
     nazionale, solo nella prima scuola. Fa aprire il Network; mappa, fondare è
     ricominciare (Reputazione da tornei e Fama), sei potenziamenti permanenti o la

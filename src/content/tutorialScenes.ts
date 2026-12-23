@@ -6,7 +6,14 @@ import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "../game/progression";
 import { isOfficialSwordSupplierUnlocked, isSISTechnicianCourseUnlocked } from "./upgrades";
 import { formatCurrency, formatPercent, formatPoints, formatStat } from "../shared/formatters";
-import { ACADEMY_GOAL_TUTORIAL_SCENE_ID, FIRST_EVENT_TUTORIAL_SCENE_ID, hasCompletedTutorialSparring, isTutorialSceneFinished } from "../game/tutorialProgress";
+import {
+  ACADEMY_GOAL_TUTORIAL_SCENE_ID,
+  FIRST_EVENT_TUTORIAL_SCENE_ID,
+  SECRET_LEGENDARY_TUTORIAL_SCENE_ID,
+  hasCompletedTutorialSparring,
+  isTutorialSceneFinished,
+} from "../game/tutorialProgress";
+import { TOURNAMENT_DEFINITIONS } from "./tournaments";
 import { getRunningAcquisitionEvents } from "../game/runtimeIndexes";
 import { selectContactsAwaitingEmail } from "../game/selectors";
 import { FORMS_TEACHING_TUTORIAL_SCENE_ID } from "../game/tutorialScholarship";
@@ -113,6 +120,7 @@ export { ACADEMY_GOAL_TUTORIAL_SCENE_ID };
 export const LATE_TUTORIAL_SCENE_IDS = [
   "first-tournament",
   ACADEMY_GOAL_TUTORIAL_SCENE_ID,
+  SECRET_LEGENDARY_TUTORIAL_SCENE_ID,
   "network-introduction",
   "reptile-introduction",
 ] as const;
@@ -1137,6 +1145,46 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
           "Conto su di te!",
         ],
         // The countdown to the Accademico is the pill in «La mia giornata».
+        focusRegions: ["day-panel"],
+      },
+    ],
+  },
+  {
+    id: SECRET_LEGENDARY_TUTORIAL_SCENE_ID,
+    pauseWhileActive: true,
+    canStart: ({ state }) => Boolean(state.tutorial.secretLegendaryTrial),
+    steps: [
+      {
+        id: "secret-legendary-result",
+        kind: "dialog",
+        speaker: "M.A.K.I.",
+        title: "Hai attirato la loro attenzione!",
+        body: ({ state }) => {
+          const trial = state.tutorial.secretLegendaryTrial;
+          if (!trial) return [];
+          const tournament = trial.tournamentName === TOURNAMENT_DEFINITIONS.champions.label
+            ? `della ${trial.tournamentName} che si è appena conclusa`
+            : `del ${trial.tournamentName} che si è appena concluso`;
+          const result = trial.double
+            ? "I tuoi atleti sono riusciti a batterne **DUE** in un colpo solo!"
+            : "Uno dei tuoi atleti è riuscito a batterne uno!";
+          return [
+            `Aspetta un attimo… ho appena ricontrollato i risultati ${tournament} e a quanto pare abbiamo fatto colpo su qualcuno!`,
+            `Tra gli avversari che puoi incontrare nei tornei si nascondono dei **Leggendari Segreti**. E indovina un po'? ${result}`,
+          ];
+        },
+        focusRegions: ["day-panel"],
+      },
+      {
+        id: "secret-legendary-trial",
+        kind: "dialog",
+        speaker: "M.A.K.I.",
+        title: "Se non puoi batterli…",
+        body: [
+          "…unisciti a loro!",
+          "Alcuni Leggendari Segreti, una volta sconfitti, decideranno di venire a fare una lezione di prova nella tua scuola. Se riuscirai a fare bella figura, potrebbero anche trasferirsi da noi in pianta stabile!",
+          "Ah, e non serve vincere il torneo. Basta batterli in Arena o Stile, o comunque la cosa in cui pensano di essere più bravi di te!",
+        ],
         focusRegions: ["day-panel"],
       },
     ],

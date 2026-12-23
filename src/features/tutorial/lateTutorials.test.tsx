@@ -1,10 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import { describe, expect, it } from "vitest";
-import { LATE_TUTORIAL_SCENE_IDS, TUTORIAL_SCENE_IDS } from "../../content/tutorialScenes";
+import { LATE_TUTORIAL_SCENE_IDS, resolveTutorialBody, TUTORIAL_SCENE_IDS } from "../../content/tutorialScenes";
 import { gameReducer } from "../../game/engine";
 import { createInitialState } from "../../game/initialState";
-import type { GameAction, GameState } from "../../game/types";
+import { exportGame, importGame } from "../../game/save";
+import { applyTournamentResult, scheduleSecretLegendaryTrial } from "../../game/tournamentFlow";
+import { simulateTournament } from "../../game/tournamentSimulation";
+import type { GameAction, GameState, SecretLegendaryId, TournamentLevel } from "../../game/types";
 import { useTutorialController } from "./useTutorialController";
 
 const EARLY_SCENES = TUTORIAL_SCENE_IDS.filter(
@@ -26,7 +29,56 @@ function useHarness(initial: GameState) {
   return { state, setState, tutorial, setActiveView, setReptileOpen };
 }
 
+function playTournament(state: GameState, level: TournamentLevel, ...defeated: SecretLegendaryId[]) {
+  const { result, nextSeed } = simulateTournament(state, level, 1, 2_000, []);
+  return applyTournamentResult(state, { ...result, secretLegendaryDefeatedIds: defeated }, nextSeed, 2_000);
+}
+
 describe("tutorials of the second half (05/10)", () => {
+  it("M.A.K.I. cita il torneo della prima prova anche dopo il caricamento, senza richiedere un titolo", () => {
+    const donation = startedGame((state) => playTournament(state, "academy", "adriano-panico"));
+    expect(donation.tutorial.secretLegendaryTrial).toBeUndefined();
+    const national = playTournament(donation, "national", "sara-magnifico");
+    const restored = importGame(exportGame(national))!;
+    const { result } = renderHook(() => useHarness(restored));
+    const first = result.current.tutorial;
+    expect(first.activeScene?.id).toBe("first-secret-legendary");
+    expect(first.shouldPauseGame).toBe(true);
+    expect(first.activeStep).toMatchObject({ speaker: "M.A.K.I.", title: "Hai attirato la loro attenzione!" });
+    const [opening, outcome] = resolveTutorialBody(first.activeStep!.body, first.context);
+    expect(opening).toContain("del Torneo Nazionale che si è appena concluso");
+    expect(outcome).toContain("Uno dei tuoi atleti è riuscito a batterne uno!");
+    act(() => result.current.tutorial.continueScene());
+    const second = result.current.tutorial;
+    expect(second.activeStep).toMatchObject({ speaker: "M.A.K.I.", title: "Se non puoi batterli…" });
+    expect(resolveTutorialBody(second.activeStep!.body, second.context, true).join(" ")).toContain("non serve vincere il torneo");
+    act(() => result.current.tutorial.continueScene());
+    expect(result.current.state.tutorial.completedSceneIds).toContain("first-secret-legendary");
+    expect(result.current.state.tutorial.secretLegendaryTrial).toBeUndefined();
+    act(() => result.current.setState((state) => playTournament(state, "champions", "jacopo-viola")));
+    expect(result.current.tutorial.activeScene).toBeNull();
+  });
+
+  it("annuncia due Segreti insieme e permette di saltare entrambe le schede", () => {
+    const game = startedGame((state) => playTournament(state, "champions", "jacopo-viola", "marcello-lovo"));
+    const { result } = renderHook(() => useHarness(game));
+    const { activeStep, context } = result.current.tutorial;
+    const [opening, outcome] = resolveTutorialBody(activeStep!.body, context, true);
+    expect(opening).toContain("della Champion's Arena che si è appena conclusa");
+    expect(outcome).toContain("**DUE** in un colpo solo");
+    act(() => result.current.tutorial.skipScene());
+    expect(result.current.state.tutorial.skippedSceneIds).toContain("first-secret-legendary");
+    expect(result.current.state.tutorial.secretLegendaryTrial).toBeUndefined();
+    expect(result.current.tutorial.activeScene).toBeNull();
+  });
+
+  it("non recupera il tutorial nei vecchi salvataggi che hanno già ottenuto una prova", () => {
+    const previous = startedGame((state) => scheduleSecretLegendaryTrial(state, "marco-palena", 1_500));
+    const next = playTournament(previous, "national", "pietro-scarica");
+    expect(next.scheduledTrials).toHaveLength(2);
+    expect(next.tutorial.secretLegendaryTrial).toBeUndefined();
+  });
+
   it("shows the first tournament results on Tornei › Risultati once the player opens Tornei", async () => {
     const game = startedGame((state) => ({
       ...state,

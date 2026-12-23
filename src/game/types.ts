@@ -434,6 +434,8 @@ export interface TutorialProgress {
   completedSceneIds: string[];
   skippedSceneIds: string[];
   triggeredSceneIds?: string[];
+  /** Torneo che ha generato la prima prova, finché M.A.K.I. non termina il dialogo. */
+  secretLegendaryTrial?: { tournamentName: string; double: boolean };
 }
 
 /** A school left behind, as the map of the network shows it: nothing heavier. */

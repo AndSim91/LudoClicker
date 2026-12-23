@@ -321,6 +321,24 @@ describe("Torneo Reptile", () => {
     expect(processReptileCalendarTransition(reminded, STARTED_AT)).toBe(reminded);
   });
 
+  it.each([false, true])("M.A.K.I. ricorda il nome dell'Open appena giocato (Superba %s)", (superba) => {
+    const july = fillAndReachJuly(createOrganizedState());
+    july.network.superbaTournament = superba;
+    const { result } = simulateReptileTournament(july, STARTED_AT)!;
+    const home = result.teams.find((team) => team.home)!;
+    const away = result.teams.find((team) => !team.home)!;
+    away.athletes[0].secretLegendaryId = "jacopo-viola";
+    const completed = applyReptileResult(july, {
+      ...result,
+      matches: [{ ...result.matches[0], teamAId: home.id, teamBId: away.id, winnerId: home.id }],
+      podiumTeamIds: [home.id, ...result.podiumTeamIds.filter((id) => id !== home.id)]
+        .slice(0, 4) as typeof result.podiumTeamIds,
+    }, STARTED_AT);
+    expect(completed.network.superbaTournament).toBe(true);
+    expect(completed.tutorial.secretLegendaryTrial?.tournamentName)
+      .toBe(superba ? "Torneo della Superba" : "Torneo Reptile");
+  });
+
   it("diventa per sempre il Torneo della Superba alla prima vittoria (14/10/2026)", () => {
     const july = fillAndReachJuly(createOrganizedState());
     const { result } = simulateReptileTournament(july, STARTED_AT)!;

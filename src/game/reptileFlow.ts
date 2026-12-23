@@ -14,13 +14,14 @@ import {
 } from "./reptilePreparation";
 import { simulateReptileTournament } from "./reptileSimulation";
 import { discoverCourseXFromSuperbaVictory, getReptileTournamentName, SUPERBA_COPY } from "./reptileUnlock";
-import { resolveSecretLegendaryDefeat } from "./tournamentFlow";
+import { resolveTournamentSecrets } from "./tournamentFlow";
 import { addMessage } from "./stateUpdates";
 import { gainFollowers } from "./social";
 import type {
   GameState,
   ReptileTeam,
   ReptileTournamentResult,
+  SecretLegendaryId,
 } from "./types";
 
 /** All bars full, it is July and no Reptile was held this July: the tournament runs. */
@@ -91,9 +92,9 @@ function getHomeAthleteBonusByContactId(
   return bonuses;
 }
 
-function getDefeatedSecretLegendaryIds(result: ReptileTournamentResult): string[] {
+function getDefeatedSecretLegendaryIds(result: ReptileTournamentResult): SecretLegendaryId[] {
   const teamsById = new Map(result.teams.map((team) => [team.id, team]));
-  const defeated = new Set<string>();
+  const defeated = new Set<SecretLegendaryId>();
   for (const match of result.matches) {
     const winner = teamsById.get(match.winnerId);
     if (!winner?.home) continue;
@@ -169,10 +170,8 @@ export function applyReptileResult(
     },
   };
   nextState = addCareer(nextState, { reptileWins: schoolWon ? 1 : 0 });
-  for (const id of getDefeatedSecretLegendaryIds(result)) {
-    nextState = resolveSecretLegendaryDefeat(nextState, id as Parameters<typeof resolveSecretLegendaryDefeat>[1], now);
-  }
   const tournamentName = result.superba ? "Torneo della Superba" : "Torneo Reptile";
+  nextState = resolveTournamentSecrets(nextState, getDefeatedSecretLegendaryIds(result), tournamentName, now);
   nextState = addMessage(
     nextState,
     now,

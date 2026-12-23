@@ -4,6 +4,7 @@ import type { GameState } from "./types";
 
 /** Tappa 2 (10/10/2026): after the Consiglio delle Onde, M.A.K.I. arrives and points at the Accademico. */
 export const ACADEMY_GOAL_TUTORIAL_SCENE_ID = "academy-goal" as const;
+export const SECRET_LEGENDARY_TUTORIAL_SCENE_ID = "first-secret-legendary" as const;
 
 /** The Accademico tappa is open: its scene is done, or this is a school founded later. */
 export function isAcademyTappaOpen(state: Pick<GameState, "network" | "tutorial">): boolean {
@@ -84,6 +85,7 @@ export function finishTutorialScene(
       ...state.tutorial,
       completedSceneIds,
       skippedSceneIds,
+      ...(sceneId === SECRET_LEGENDARY_TUTORIAL_SCENE_ID && { secretLegendaryTrial: undefined }),
       triggeredSceneIds: state.tutorial.triggeredSceneIds?.filter(
         (triggeredSceneId) => triggeredSceneId !== sceneId,
       ),
