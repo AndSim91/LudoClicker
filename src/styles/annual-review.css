@@ -1,11 +1,3 @@
-/* A local face keeps this weight out of the rest of the game. */
-@font-face {
-  font-family: "Barlow Review";
-  font-weight: 700;
-  font-display: swap;
-  src: url("@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2");
-}
-
 /* Report annuale in sola lettura. */
 .annual-layer.is-review {
   --review-bg: #002638;
@@ -53,7 +45,6 @@ dialog.is-review::backdrop { background: transparent; }
 .review-window :is(h2, h3, b, strong):not(:where(.annual-pagella *)),
 .review-window .review-footer button,
 .review-window .review-tabs button[aria-selected="true"] {
-  font-family: "Barlow Review", var(--font-body, system-ui);
   font-weight: 700;
 }
 .review-tabs svg, .review-footer button svg { width: 25px; height: 25px; }

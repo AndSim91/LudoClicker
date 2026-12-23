@@ -1,7 +1,7 @@
 /* Un unico scorrimento verticale, incluso il riepilogo di fine anno. */
 .tournaments-view .tournament-overview { gap: 10px; }
 .tournaments-view .season-path { padding: 6px 0; }
-.tournaments-view .season-path > h2 { font: 600 24px var(--phone-display); }
+.tournaments-view .season-path > h2 { font: 600 24px var(--font-display); }
 .tournaments-view .season-path .season-stages { gap: 0; }
 .tournaments-view .season-stages .season-stage {
   min-height: 60px;

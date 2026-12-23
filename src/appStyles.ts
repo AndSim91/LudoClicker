@@ -1,9 +1,9 @@
-// Modalità Onde typefaces (Fase 8), bundled so every computer shows the same letters.
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/400-italic.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow-semi-condensed/600.css";
+// Entrambi i temi usano i caratteri distribuiti con il gioco.
+import "@fontsource/titillium-web/400.css";
+import "@fontsource/titillium-web/400-italic.css";
+import "@fontsource/titillium-web/600.css";
+import "@fontsource/ibm-plex-sans-condensed/400.css";
+import "@fontsource/ibm-plex-sans-condensed/600.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/people-collaborator-sectors.css";

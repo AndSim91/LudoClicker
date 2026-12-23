@@ -70,7 +70,7 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   box-shadow: var(--shadow-flyout);
 }
 .phone-more::before { content: ""; display: block; width: 48px; height: 4px; background: var(--line); margin: 0 auto 10px; border-radius: 4px; }
-.phone-more h2 { font: 600 24px var(--phone-display); margin: 0 0 8px; }
+.phone-more h2 { font: 600 24px var(--font-display); margin: 0 0 8px; }
 :root .phone-more .rail-item {
   display: flex;
   flex-direction: row;
@@ -105,7 +105,7 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   padding: 0 3px;
   min-height: 44px;
   color: var(--ink-muted);
-  font: 600 16px var(--phone-display);
+  font: 600 16px var(--font-body);
   border-bottom: 2px solid transparent;
 }
 .phone-tabs button[aria-pressed="true"] { color: var(--accent-ink); border-color: currentColor; }
@@ -247,7 +247,6 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
 
 /* Barra continua e una sola sottolineatura per sezione, anche in modalità chiara. */
 :root {
-  --phone-display: var(--font-display, "Segoe UI", sans-serif);
   --phone-bar: var(--surface);
   --phone-bg: var(--surface);
 }
@@ -270,7 +269,7 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   border: none;
   justify-content: flex-start;
 }
-:root .application-shell .title-resources .title-balance strong { font: 600 16px var(--phone-display); }
+:root .application-shell .title-resources .title-balance strong { font: 600 16px var(--font-body); }
 .application-shell .title-equipment-toggle { min-width: 44px; }
 .application-shell .title-equipment-toggle strong { font-size: 16px; }
 @container funds (max-width: 90px) {

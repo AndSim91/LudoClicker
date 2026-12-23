@@ -85,7 +85,7 @@
   white-space: nowrap;
 }
 .music-heading .music-purchase {
-  font: 600 15px var(--font-display, "Segoe UI");
+  font: 600 15px var(--font-body);
   padding: 7px 14px; border-color: transparent; background: var(--blue-600); color: white;
 }
 :root[data-theme="dark"] .music-heading .music-purchase:enabled {

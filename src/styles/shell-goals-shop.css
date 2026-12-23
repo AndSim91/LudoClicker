@@ -25,6 +25,11 @@
   text-transform: uppercase;
 }
 
+.short-goal-heading > span {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
 .short-goal-heading b {
   padding: 2px 6px;
   border-radius: 999px;
@@ -33,6 +38,7 @@
 }
 
 .short-goal-card > strong {
+  font-family: var(--font-display);
   display: block;
   font-size: 13px;
 }
@@ -470,7 +476,7 @@
 .upgrade-lane-points strong {
   margin-right: 2px;
   color: var(--accent-ink);
-  font-family: var(--font-display, inherit);
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 600;
 }
@@ -626,6 +632,7 @@
 
 /* La riga cresce con il nome più lungo del ramo. */
 .upgrade-node strong {
+  font-family: var(--font-display);
   width: 100%;
   min-height: 2.4em;
   margin-top: 2px;

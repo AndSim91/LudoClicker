@@ -157,7 +157,7 @@
   gap: 2px;
 }
 
-.collaborator-card-stats small { font: 600 14px/1.1 var(--font-display); }
+.collaborator-card-stats small { font: 600 14px/1.1 var(--font-body); }
 .collaborator-card-stats strong {
   font: 600 clamp(21px, 7.5cqi, 32px)/1.1 var(--font-body);
   color: var(--onde-foam);
@@ -207,7 +207,7 @@
   min-width: 0;
   border: 0;
   background: transparent;
-  font: 600 16px var(--font-display);
+  font: 600 16px var(--font-body);
   cursor: pointer;
 }
 
@@ -291,7 +291,7 @@
 
 .is-arena .collaborator-activity-progress:not(.is-equipment, .is-empty) { display: contents; }
 .is-arena .collaborator-activity-progress > strong {
-  font: 600 16px/1.2 var(--font-display);
+  font: 600 16px/1.2 var(--font-body);
   max-width: 10ch;
   text-align: right;
 }
@@ -329,7 +329,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--onde-wave);
-  font: 600 16px var(--font-display);
+  font: 600 16px var(--font-body);
 }
 
 .collaborator-card-footer button:hover { background: var(--onde-hover); }

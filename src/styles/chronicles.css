@@ -107,7 +107,7 @@
 
 :root[data-theme="dark"] .chronicles-banner h2 {
   margin: 5px 0 7px;
-  font: 600 clamp(21px, 2.7cqi, 38px)/1.12 Georgia, serif;
+  font: 600 clamp(21px, 2.7cqi, 38px)/1.12 var(--font-display);
   color: #ffedc5;
 }
 

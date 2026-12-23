@@ -81,7 +81,7 @@ button.tide-marker:hover strong { text-decoration: underline; text-underline-off
   border-radius: 50%;
   color: #ffcf80;
   box-shadow: 0 0 10px #ffc5634a, inset 0 0 0 3px #ffd4880e;
-  font: 600 14px/1 var(--font-display);
+  font: 600 14px/1 var(--font-body);
 }
 .is-next .tide-orb, .is-older .tide-orb {
   width: 23px;

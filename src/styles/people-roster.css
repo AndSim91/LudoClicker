@@ -847,6 +847,7 @@
    Outlook colours here, Onde in skin-onde.css. The cell lets the tooltip out. */
 .people-row.member-row > .member-status {
   overflow: visible;
+  white-space: normal;
 }
 
 .member-permanence {

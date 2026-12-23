@@ -102,6 +102,7 @@
 }
 
 .achievement-toast-copy strong {
+  font-family: var(--font-display);
   font-size: 15px;
 }
 
@@ -159,7 +160,6 @@
 }
 
 :root[data-theme="dark"] .achievement-toast-copy strong {
-  font-family: var(--font-display);
   font-size: 22px;
 }
 

@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 
-export const COMPOSER_FONTS = ["Barlow", "Segoe UI", "Verdana", "Georgia"];
+export const COMPOSER_FONTS = ["Titillium Web", "Segoe UI", "Verdana", "Georgia"];
 export const COMPOSER_SIZES = [16, 18, 20, 22];
-const DEFAULT_FONT = { family: "Barlow", size: 18 };
+const DEFAULT_FONT = { family: COMPOSER_FONTS[0], size: 18 };
 
 function readFont(): typeof DEFAULT_FONT {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.composerFont);
     if (raw) {
-      const { family, size } = JSON.parse(raw);
+      const { family: savedFamily, size } = JSON.parse(raw);
+      const family = savedFamily === "Barlow" ? DEFAULT_FONT.family : savedFamily;
       if (COMPOSER_FONTS.includes(family) && COMPOSER_SIZES.includes(size)) return { family, size };
     }
   } catch {

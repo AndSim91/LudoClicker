@@ -55,7 +55,7 @@
 .fn-next { top: 42.53%; left: 76.33%; }
 .fn-note small, .fn-caption small {
   color: #afe6ff;
-  font: 600 calc(15.5 * var(--unit))/1.1 var(--font-display);
+  font: 600 calc(15.5 * var(--unit))/1.1 var(--font-body);
   text-transform: uppercase;
   letter-spacing: calc(3.8 * var(--unit));
 }

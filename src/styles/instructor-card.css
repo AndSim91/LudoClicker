@@ -65,7 +65,7 @@
   border-radius: 4px;
   color: var(--role-student);
   background: var(--surface);
-  font: 600 10px/1 var(--font-display);
+  font: 600 10px/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
 }
@@ -97,7 +97,7 @@
 .instructor-ring-legend .is-instructor-course::before { color: var(--role-instructor); }
 .instructor-ring-legend .is-technician-course::before { color: var(--role-technician); }
 .instructor-ring-legend-counts { padding-left: 14px; border-left: 1px solid var(--line-strong); }
-.instructor-ring-legend b { font: 600 14px/1 var(--font-display); }
+.instructor-ring-legend b { font: 600 14px/1 var(--font-body); }
 .instructor-ring-legend b.is-instructor { color: var(--role-instructor); }
 .instructor-ring-legend b.is-technician { color: var(--role-technician); }
 

@@ -10,7 +10,6 @@
   --panel: #0a2330;
   --raised: #0f3040;
   --selected: #0c403f;
-  --display: Georgia, serif;
   container: rlyeh / inline-size;
   font-size: 15px;
   color: #ebfffd;
@@ -73,7 +72,7 @@
 :root[data-theme="dark"] .abyss-copy h2 {
   width: fit-content;
   margin: 6px 0 9px;
-  font: 600 clamp(32px, 3.7cqw, 62px)/1.07 var(--display);
+  font: 600 clamp(32px, 3.7cqw, 62px)/1.07 var(--font-display);
   text-transform: uppercase;
   letter-spacing: .06em;
   color: var(--brass);
@@ -141,7 +140,7 @@
 .abyss [data-front="style"] { --tint: var(--brass); }
 .abyss-front > div:first-child { font-weight: 600; color: var(--tint); }
 .abyss-crest { color: var(--tint); width: 29px; height: 29px; }
-.abyss-delta { font: 600 13px var(--font-display, sans-serif); margin-left: auto; color: var(--mist); }
+.abyss-delta { font: 600 13px var(--font-body); margin-left: auto; color: var(--mist); }
 .abyss-front b { font-size: 23px; }
 .abyss-front b small { font-weight: 400; white-space: nowrap; }
 .abyss-front strong { color: var(--brass); letter-spacing: 1px; }
@@ -189,7 +188,7 @@
   padding: clamp(24px, 3cqw, 42px) 5% 28px;
   background: radial-gradient(ellipse at 18% 0, #16505255, transparent 62%);
 }
-.abyss-tale h3 { margin: 8px 0 12px; font: 600 clamp(24px, 2.65cqw, 38px)/1.16 var(--display); color: var(--brass); }
+.abyss-tale h3 { margin: 8px 0 12px; font: 600 clamp(24px, 2.65cqw, 38px)/1.16 var(--font-display); color: var(--brass); }
 .abyss-tale p { max-width: 46ch; font-size: 16px; }
 .abyss-tale button { margin-top: 21px; }
 .abyss-results { display: grid; gap: 10px; }
@@ -236,7 +235,6 @@
   --panel: var(--surface);
   --raised: var(--blue-100);
   --selected: #d7eff1;
-  --display: var(--font-display, sans-serif);
   color: var(--ink);
 }
 :root[data-theme="light"] .abyss-hero { background: var(--panel); min-height: auto; }

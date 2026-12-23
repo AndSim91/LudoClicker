@@ -36,7 +36,7 @@
   color: var(--saber-ring);
   background: none;
   cursor: pointer;
-  font-family: var(--font-display, inherit);
+  font-family: var(--font-body);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;

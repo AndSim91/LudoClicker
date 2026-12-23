@@ -127,7 +127,7 @@
   font-size: 13px;
 }
 .network-total svg { color: var(--accent-ink); }
-.network-total strong { font: 600 18px/1 var(--font-display); color: var(--onde-gold-bright); }
+.network-total strong { font: 600 18px/1 var(--font-body); color: var(--onde-gold-bright); }
 .network-threshold { display: grid; align-content: center; flex: 1; gap: 6px; padding: 2px 0 10px; }
 .network-threshold p { margin: 5px 0 0; font-size: 12px; color: var(--ink-muted); }
 .network-national b, .network-threshold b { color: var(--accent-ink); }

@@ -21,13 +21,12 @@
   justify-items: center;
   gap: 5.7em;
   margin-bottom: 6.7em;
-  font: 600 min(1cqw, 1.9vw)/1 var(--font-display);
+  font: 600 min(1cqw, 1.9vw)/1 var(--font-body);
 }
 
 .pov-loader strong {
   white-space: nowrap;
-  font: inherit;
-  font-size: 4.65em;
+  font: 600 4.65em/1 var(--font-display);
   text-shadow: 0 .06em #0a1427;
 }
 

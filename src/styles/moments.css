@@ -292,7 +292,7 @@
 :root[data-theme="dark"] .is-legendary .moment-body {
   margin-top: calc(12 * var(--lg-unit));
   color: #c8dce2;
-  font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-display);
+  font: 500 max(14px, 29 * var(--lg-unit))/1.2 var(--font-body);
   animation-delay: 5s;
 }
 :root[data-theme="dark"] :is(.is-legendary, .is-national, .is-champions, .is-gadget, .is-reptile, .is-superba, .is-chronicles) .moment-actions {
@@ -314,7 +314,7 @@
 :root[data-theme="dark"] :is(.is-national, .is-champions, .is-gadget) .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(559 * var(--lg-unit)) 3% 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
 }
 :root[data-theme="dark"] .is-national .moment-kicker {
   color: #ffdd9a;
@@ -422,7 +422,7 @@
 :root[data-theme="dark"] .is-reptile .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(604 * var(--lg-unit)) 3% 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
 }
 :root[data-theme="dark"] :is(.is-reptile, .is-superba, .is-chronicles) .moment-kicker {
   display: flex;
@@ -456,7 +456,7 @@
 :root[data-theme="dark"] .is-reptile .moment-body {
   margin: calc(10 * var(--lg-unit)) auto 0;
   color: #c4deda;
-  font: 400 max(13px, 25 * var(--lg-unit))/1.2 Barlow, sans-serif;
+  font: 400 max(13px, 25 * var(--lg-unit))/1.2 var(--font-body);
   text-wrap: balance;
   overflow-wrap: anywhere;
   animation-delay: 4.18s;
@@ -491,7 +491,7 @@
 :root[data-theme="dark"] .is-gadget .moment-body {
   margin-top: calc(5 * var(--lg-unit));
   color: #cbe1ea;
-  font: 500 max(14px, 36 * var(--lg-unit))/1.12 "Barlow", sans-serif;
+  font: 500 max(14px, 36 * var(--lg-unit))/1.12 var(--font-body);
   animation-delay: 5s;
 }
 
@@ -521,7 +521,7 @@
 :root[data-theme="dark"] .is-superba .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(580 * var(--lg-unit)) 3% 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   text-shadow: 0 2px 6px #03142d;
 }
 :root[data-theme="dark"] .is-superba .moment-kicker {
@@ -541,7 +541,7 @@
 }
 :root[data-theme="dark"] .is-superba .moment-body {
   margin: calc(15 * var(--lg-unit)) auto 0;
-  font: 400 max(13px, 23.5 * var(--lg-unit))/1.2 Barlow, sans-serif;
+  font: 400 max(13px, 23.5 * var(--lg-unit))/1.2 var(--font-body);
   text-wrap: balance;
   color: #cce9f5;
   animation-delay: 4.21s;
@@ -603,7 +603,7 @@
 :root[data-theme="dark"] .is-chronicles .moment-card {
   height: calc(800 * var(--lg-unit));
   padding: calc(560 * var(--lg-unit)) 3% 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
 }
 :root[data-theme="dark"] .is-chronicles .moment-kicker {
   color: #91eaff;
@@ -624,7 +624,7 @@
 :root[data-theme="dark"] .is-chronicles .moment-body {
   margin: calc(9 * var(--lg-unit)) auto 0;
   color: #ebedfe;
-  font: 500 max(13px, 35 * var(--lg-unit))/1.18 Barlow, sans-serif;
+  font: 500 max(13px, 35 * var(--lg-unit))/1.18 var(--font-body);
   text-wrap: balance;
   animation: moment-text .81s ease-out 5.11s both;
 }
@@ -645,7 +645,7 @@
 }
 :root[data-theme="dark"] .is-victory.is-chronicles .moment-body {
   margin-top: calc(4 * var(--lg-unit));
-  font: 500 max(13px, 36 * var(--lg-unit))/1.12 var(--font-display);
+  font: 500 max(13px, 36 * var(--lg-unit))/1.12 var(--font-body);
   overflow-wrap: anywhere;
   animation-delay: 4.94s;
 }

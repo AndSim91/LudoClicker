@@ -105,7 +105,7 @@
 }
 
 @media (min-width: 1441px) and (max-width: 1620px) {
-  .collaborator-assignment .training-progress-name { font-family: var(--font-display, inherit); }
+  .collaborator-assignment .training-progress-name { font-family: var(--font-body); }
 }
 
 .training-control {
@@ -306,6 +306,7 @@
 }
 
 .training-option-group-title {
+  font-family: var(--font-display);
   display: block;
   padding: 4px 12px;
   color: var(--ink-muted);

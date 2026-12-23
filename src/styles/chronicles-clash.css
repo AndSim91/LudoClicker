@@ -24,20 +24,6 @@
 .chronicles-hand-replay span { font-size: 18px; }
 .chronicles-hand-replay:hover, .chronicles-hand-replay:focus-visible { background: #ffc96a17; }
 
-/* I due pesi della scena restano isolati dalla tipografia dei menu. */
-@font-face {
-  font-family: "Chronicles Display";
-  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Chronicles Display";
-  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 .chronicles-clash {
   width: min(96vw, 780px, 150dvh);
   aspect-ratio: 8 / 5;
@@ -52,7 +38,7 @@
   color: #fff3cc;
   background: #02081c;
   box-shadow: 0 20px 90px #000b;
-  font-family: "Chronicles Display", var(--font-display, "Segoe UI", sans-serif);
+  font-family: var(--font-body);
 }
 
 .chronicles-clash::backdrop {
@@ -103,7 +89,7 @@
     linear-gradient(transparent 62%, #060e23c9 78%, #020817fc 94%);
   white-space: pre;
 }
-.clash-title { font-size: 33px; letter-spacing: 6px; }
+.clash-title { font-family: var(--font-display); font-size: 33px; letter-spacing: 6px; }
 .clash-name { font-size: 43px; font-weight: 500; }
 .clash-choice { font-size: 71px; letter-spacing: -.6px; }
 .clash-stakes { font-size: 34px; letter-spacing: 4px; animation: clash-hide var(--duration) ease-in-out both; }

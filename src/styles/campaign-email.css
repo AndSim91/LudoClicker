@@ -12,7 +12,7 @@
 
 .sent-mail-detail .typed-copy {
   padding: 0;
-  font-family: "Barlow", "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
 }
 
@@ -121,7 +121,7 @@
 .email-source-panel-label {
   flex: none;
   color: #76dbd9;
-  font: 600 12px "Barlow", sans-serif;
+  font: 600 12px var(--font-body);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -169,7 +169,6 @@
   --mail-faint: #edf7f7;
   --mail-rule: #c8dfe1;
   --mail-subtle: #4b6372;
-  --mail-display: "Barlow Semi Condensed", "Barlow", sans-serif;
   container: invitation / inline-size;
   max-width: 680px;
   margin: 0 auto;
@@ -178,7 +177,7 @@
   box-shadow: 0 3px 16px #00162726;
   color: var(--mail-text);
   background: var(--mail-paper);
-  font: 16px/1.5 "Barlow", "Segoe UI", sans-serif;
+  font: 16px/1.5 var(--font-body);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -212,13 +211,13 @@
 
 .final-email-title {
   max-width: 24ch;
-  font: 600 clamp(24px, 5.4cqi, 38px)/1.08 var(--mail-display);
+  font: 600 clamp(24px, 5.4cqi, 38px)/1.08 var(--font-display);
   text-wrap: balance;
 }
 
 .final-email-category {
   color: var(--mail-accent);
-  font: 600 14px/1.25 var(--mail-display);
+  font: 600 14px/1.25 var(--font-display);
   letter-spacing: 0.085em;
 }
 
@@ -348,7 +347,7 @@
 
   .campaign-email-final-stage-7 .final-email-title {
     color: #fff3d8;
-    font: 600 clamp(24px, 5cqi, 36px)/1.13 Georgia, serif;
+    font: 600 clamp(24px, 5cqi, 36px)/1.13 var(--font-display);
   }
 
   .campaign-email-final-stage-7 .final-email-header img {
@@ -413,7 +412,7 @@
   margin: 0;
   background: none;
   color: var(--mail-accent);
-  font: 600 21px/1.25 var(--mail-display);
+  font: 600 21px/1.25 var(--font-body);
 }
 
 .final-email-booking {
@@ -478,7 +477,7 @@
 }
 
 .final-email-video-title {
-  font: 600 clamp(22px, 4.5cqi, 30px)/1.15 var(--mail-display);
+  font: 600 clamp(22px, 4.5cqi, 30px)/1.15 var(--font-display);
 }
 
 .final-email-video-image {

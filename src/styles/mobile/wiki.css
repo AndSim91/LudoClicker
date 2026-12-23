@@ -54,8 +54,8 @@
 :root .ludowiki-view .achievements-summary > div:first-child { flex: 1.6; }
 :root .ludowiki-view .achievements-summary > div:last-child { flex: 1.9; }
 .ludowiki-view .achievements-summary svg { display: none; }
-.ludowiki-view .achievements-summary strong { font: 600 20px var(--phone-display); color: var(--accent-ink); }
-.ludowiki-view .achievements-summary span { font: 600 13px var(--phone-display); overflow-wrap: anywhere; }
+.ludowiki-view .achievements-summary strong { font: 600 20px var(--font-body); color: var(--accent-ink); }
+.ludowiki-view .achievements-summary span { font: 600 13px var(--font-body); overflow-wrap: anywhere; }
 .phone-achievement-filter { display: flex; align-items: center; gap: 10px; }
 .phone-achievement-filter select { flex: 1; font-size: 16px; color: var(--ink); background: var(--surface); padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; }
 .ludowiki-view .achievements-grid { grid-template-columns: 1fr; gap: 0; }

@@ -12,7 +12,7 @@
   border: 0;
 }
 :root[data-theme] .workspace > .overview-view:not(.admin-view) > header h1 {
-  font: 600 26px/1.12 var(--phone-display);
+  font: 600 26px/1.12 var(--font-display);
   margin: 0;
 }
 :root[data-theme] .workspace :is(.settings-view, .ludowiki-view, .gadget-view) > header > :is(svg,.icon),
@@ -45,7 +45,7 @@
   background: none;
   box-shadow: none;
   color: var(--ink-muted);
-  font: 600 clamp(14px,4vw,16px)/1.1 var(--phone-display);
+  font: 600 clamp(14px,4vw,16px)/1.1 var(--font-body);
   border-radius: 0;
 }
 :root[data-theme] .workspace :is(.upgrade-nav, .phone-upgrade-tabs, .ludowiki-tabs, .tournament-tabs)
@@ -66,8 +66,8 @@
 .phone-summary > dl { display: flex; padding: 9px 0; gap: 0; }
 .phone-summary > dl > div { flex: 1; text-align: center; flex-direction: column-reverse; gap: 4px; padding: 0 4px; }
 .phone-summary > dl > div + div { border-left: 1px solid var(--line); }
-.phone-summary > dl dd { font: 600 21px var(--phone-display); color: var(--accent-ink); overflow-wrap: anywhere; }
-.phone-summary > dl dt { font: 600 14px/1.15 var(--phone-display); }
+.phone-summary > dl dd { font: 600 21px var(--font-body); color: var(--accent-ink); overflow-wrap: anywhere; }
+.phone-summary > dl dt { font: 600 14px/1.15 var(--font-body); }
 :root .workspace .day-panel { background: var(--phone-bar); padding-inline: 14px; }
 .day-panel .appointment-entry { margin: 0; border-bottom: 1px solid var(--line); }
 :root[data-theme] .day-panel .appointment-entry .appointment { margin: 0; padding: 10px 6px; border-radius: 0; box-shadow: none; }

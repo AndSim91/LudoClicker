@@ -1005,6 +1005,7 @@
 }
 
 .sector-card-activity > span:first-child > strong {
+  font-family: var(--font-display);
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink);
@@ -1061,6 +1062,7 @@
 }
 
 .sector-card-workstream-heading > span:first-child > strong {
+  font-family: var(--font-display);
   display: block;
   overflow: hidden;
   color: var(--ink);

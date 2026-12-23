@@ -150,7 +150,7 @@
   display: grid;
   place-items: center;
   color: #031320;
-  font: 800 14px/1 Arial;
+  font: 800 14px/1 var(--font-body);
 }
 .look-colors button[aria-pressed="true"] i { box-shadow: 0 0 0 2px #0b213e, 0 0 0 3px #ffe2a1; }
 .look-colors button:enabled:hover i { transform: scale(1.1); }

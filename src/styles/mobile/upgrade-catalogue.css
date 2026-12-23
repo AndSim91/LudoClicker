@@ -52,7 +52,7 @@
   gap: 10px;
   margin: 10px 0 0;
   color: var(--tint);
-  font: 600 12px/1.2 var(--font-body, system-ui);
+  font: 600 12px/1.2 var(--font-display);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -89,10 +89,10 @@
 .phone-upgrade-info .phone-upgrade-copy, .phone-branch > span:not(.phone-upgrade-icon) { display: grid; gap: 3px; }
 .phone-upgrades :is(.phone-upgrade-copy, .phone-branch) small {
   color: var(--secondary);
-  font: 500 13px/1.15 var(--phone-display);
+  font: 500 13px/1.15 var(--font-body);
 }
 .phone-upgrades .phone-upgrade-copy > strong,
-.phone-upgrades .phone-branch > span > strong { font: 600 17px/1.15 var(--phone-display); }
+.phone-upgrades .phone-branch > span > strong { font: 600 17px/1.15 var(--font-display); }
 .phone-upgrade-copy > strong small { white-space: nowrap; margin-left: 3px; }
 .phone-upgrade-copy > span { color: var(--secondary); font-size: 14px; font-weight: 400; text-wrap: balance; }
 .phone-upgrade-gain { color: var(--effect); font-weight: 500; display: inline-block; max-width: 100%; }
@@ -124,7 +124,7 @@
   background: color-mix(in srgb, var(--gold) 9%, transparent);
   color: var(--gold);
   border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
-  font: 600 17px/1.15 var(--phone-display);
+  font: 600 17px/1.15 var(--font-body);
   border-radius: 9px;
   padding: 5px 3px;
   font-variant-numeric: tabular-nums;
@@ -170,7 +170,7 @@
   max-width: min(42vw, 260px);
   margin: 0;
   text-align: right;
-  font: 600 17px/1.15 var(--phone-display);
+  font: 600 17px/1.15 var(--font-body);
   color: var(--effect);
 }
 .phone-upgrade-bulk {
@@ -189,7 +189,7 @@
 .phone-upgrade-bulk:not(:has(.upgrade-buy-all:enabled)) .phone-upgrade-funds { display: none; }
 .phone-upgrade-bulk:has(.phone-upgrade-notice:empty):not(:has(.upgrade-buy-all:enabled)) { padding: 0; border: 0; }
 .phone-upgrade-funds { font-size: 13px; color: var(--secondary); }
-.phone-upgrade-funds strong { display: block; color: var(--gold); font: 600 18px/1.15 var(--phone-display); }
+.phone-upgrade-funds strong { display: block; color: var(--gold); font: 600 18px/1.15 var(--font-body); }
 :root[data-theme] .phone-upgrade-bulk .upgrade-buy-all {
   display: flex;
   flex: 1 1 155px;

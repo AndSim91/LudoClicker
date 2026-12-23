@@ -160,7 +160,7 @@ export function SocialStudio({ clipRef }: { clipRef: Ref<ShowFrame> }) {
             <rect x="7" y="93" width="196" height="31" fill="#09686f" />
             <circle cx="47" cy="108" r="10.5" fill="#acffe5" />
             <path d="M42 108L46 112L53 104" stroke="#007776" fill="none" strokeWidth="3" strokeLinecap="round" />
-            <text x="66" y="114" fill="#defff5" fontFamily="Segoe UI, sans-serif" fontSize="17" fontWeight="700">
+            <text x="66" y="114" fill="#defff5" fontFamily="var(--font-body)" fontSize="17" fontWeight="700">
               Pubblicato
             </text>
           </g>
@@ -229,7 +229,7 @@ export function Reactions() {
         <g id="rd-follow">
           <rect x="-26" y="-13" width="52" height="26" fill="#dc4269" rx="12" stroke="#ffc6bb" strokeWidth="1.5" />
           <path d="M-8 12H3L-9 19Z" fill="#dc4269" />
-          <text x="5" y="5" fill="#fffce1" fontFamily="Segoe UI, sans-serif" fontSize="15" fontWeight="700">
+          <text x="5" y="5" fill="#fffce1" fontFamily="var(--font-body)" fontSize="15" fontWeight="700">
             +1
           </text>
           <path d="M-18 6Q-18 -1 -12 -1Q-6 -1 -6 6Z" fill="#fff5dd" />

@@ -86,7 +86,7 @@
 :root[data-theme="dark"] .seal-panel h2 {
   margin: 0;
   color: var(--spark, #ffdc99);
-  font: 600 clamp(24px, 3.2vw, 42px)/1.12 Georgia, serif;
+  font: 600 clamp(24px, 3.2vw, 42px)/1.12 var(--font-display);
   text-wrap: balance;
 }
 .seal-panel p { margin: 0; color: #d3ebe6; line-height: 1.45; text-wrap: balance; }
@@ -99,7 +99,7 @@
   background: #ffdc99;
   color: #04192c;
   cursor: pointer;
-  font: 700 17px var(--font-display, sans-serif);
+  font: 700 17px var(--font-body);
 }
 .seal-start:hover { background: white; }
 .seal-touch {
@@ -141,7 +141,7 @@
 .seal-game.is-still .seal-call { font-size: 36px; }
 .seal-game.is-still * { animation: none !important; }
 :root[data-theme="light"] .moment-layer.seal-game { background: var(--surface); padding: 12px; }
-:root[data-theme="light"] .seal-panel :is(small, h2, p, .seal-call) { color: var(--ink); font-family: inherit; }
+:root[data-theme="light"] .seal-panel :is(small, h2, p, .seal-call) { color: var(--ink); }
 :root[data-theme="light"] .seal-panel :is(.seal-start, .seal-call strong) { color: white; background: var(--blue-600); padding: 6px 20px; }
 :root[data-theme="light"] .seal-game .moment-actions { position: absolute; top: 16px; right: 16px; }
 @media (max-width: 600px) {

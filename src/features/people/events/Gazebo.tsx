@@ -349,7 +349,7 @@ export function Gazebo({ setup }: { setup: EventSetup }) {
                 fontSize="17.5"
                 fontWeight="800"
                 letterSpacing="2.2"
-                fontFamily="Segoe UI, sans-serif"
+                fontFamily="var(--font-display)"
               >
                 ORDINE DELLE ONDE
               </text>

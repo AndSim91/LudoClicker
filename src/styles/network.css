@@ -32,7 +32,7 @@
 
 .network-reputation b {
   color: var(--network-rep);
-  font: 600 28px/1 var(--font-display, "Segoe UI", system-ui, sans-serif);
+  font: 600 28px/1 var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -229,7 +229,7 @@
 
 .network-balance > div:last-child dd {
   color: var(--network-rep);
-  font: 600 26px/1 var(--font-display, "Segoe UI", system-ui, sans-serif);
+  font: 600 26px/1 var(--font-body);
 }
 
 .network-points,
@@ -349,7 +349,7 @@
 }
 
 .network-rent b {
-  font: 600 17px var(--font-display, "Segoe UI", system-ui, sans-serif);
+  font: 600 17px var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 

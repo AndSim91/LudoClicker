@@ -189,7 +189,7 @@
 
 .fd-board-score > b {
   min-width: 28px;
-  font-family: var(--font-display, inherit);
+  font-family: var(--font-body);
   font-size: 40px;
   line-height: 1;
   text-align: center;
@@ -317,7 +317,7 @@
 .fd-phone-side.is-b { text-align: right; }
 
 .fd-phone-side b {
-  font-family: var(--font-display, inherit);
+  font-family: var(--font-body);
   font-size: 28px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -337,7 +337,7 @@
   display: grid;
   justify-items: center;
   color: var(--accent-ink);
-  font-family: var(--font-display, inherit);
+  font-family: var(--font-body);
   font-size: 18px;
   font-weight: 700;
   line-height: 1.05;
@@ -446,7 +446,7 @@
   display: block;
   width: 100%;
   height: auto;
-  font-family: var(--font-display, sans-serif);
+  font-family: var(--font-body);
 }
 
 .fd-title {

@@ -72,7 +72,7 @@
   border-radius: 4px;
   background: #000f27b8;
   color: #faf8ee;
-  font: 600 16px/1 var(--font-display);
+  font: 600 16px/1 var(--font-body);
 }
 
 .pov-skip::after {

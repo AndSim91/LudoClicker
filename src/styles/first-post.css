@@ -17,7 +17,7 @@
   max-height: none;
   aspect-ratio: 8 / 5;
   overflow: hidden;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   text-align: center;
   mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
 }

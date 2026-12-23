@@ -3077,9 +3077,9 @@ tabellari, così restano allineate in colonna.
 
 ### 11.4.1 Caratteri, voce e glossario
 
-La Modalità Onde usa **Barlow** per il testo e **Barlow Semi Condensed** per
-titoli e numeri, inclusi nel gioco (pesi 400, 500 e 600) perché ogni computer
-mostri le stesse lettere; il tema Outlook resta su Segoe UI.
+La Modalità Onde e il tema Outlook usano **IBM Plex Sans Condensed** per i
+titoli e **Titillium Web** per testi, comandi e numeri. Entrambi i caratteri
+sono inclusi nel gioco, anche su mobile.
 
 **Schermata iniziale in Modalità Onde** (concept B «Marea» con la schiuma S4
 «Scie», decisione di Andrea del 07/10): dietro «Come ti chiami?» il mare è
@@ -3182,7 +3182,7 @@ riquadro pieno con ombra.
 
 **Testata delle pagine in Modalità Onde** (concept A «Riquadro icona», stessa
 decisione): riquadro blu notte da 44 px con il filo e l'icona d'oro, titolo da
-26 px in Barlow Semi Condensed, frase sotto; «Compra tutto» col bordo d'oro da
+26 px in IBM Plex Sans Condensed, frase sotto; «Compra tutto» col bordo d'oro da
 36 px e il costo in oro accanto, Reputazione in oro da 26 px con l'etichetta
 sopra; nessuna onda decorativa (via le onde di Scuola e lo schizzo di Gadget).
 Tornei ha l'icona in tutte e due le modalità. CSS di entrambe in
@@ -3332,7 +3332,7 @@ Quando la lista è corta, fino a tre messaggi
 di colore compaiono sotto **Dalla palestra**. Sono già letti e lasciano posto
 agli avvisi della scuola. Non entrano nei contatori o nel salvataggio.
 
-Nei livelli 0–2 l'editor usa Barlow a 18 px e segue l'ultima riga scritta.
+Nei livelli 0–2 l'editor usa Titillium Web a 18 px e segue l'ultima riga scritta.
 Il giocatore può cambiare carattere e dimensione sul dispositivo. Dal livello
 3 compare l'anteprima HTML.
 

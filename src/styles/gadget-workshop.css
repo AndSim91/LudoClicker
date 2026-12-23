@@ -15,7 +15,7 @@
 }
 .gadget-month strong {
   display: block;
-  font: 600 22px/1.15 var(--font-display, "Segoe UI", sans-serif);
+  font: 600 22px/1.15 var(--font-body);
   color: var(--onde-gold-bright, var(--ink));
 }
 

@@ -24,7 +24,7 @@
   justify-content: flex-end;
   gap: 5px;
   color: var(--ink);
-  font: 600 19px/1.2 var(--font-display, "Segoe UI", sans-serif);
+  font: 600 19px/1.2 var(--font-body);
 }
 .gadget-stats button strong { color: var(--accent-ink); }
 .gadget-stats svg, .gadget-queue svg { width: 16px; height: 16px; flex: none; }

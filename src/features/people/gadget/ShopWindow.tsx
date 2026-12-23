@@ -93,7 +93,7 @@ export function ShopWindow({ setup }: { setup: ShopSetup }) {
         id="bg-lettering"
         fontSize="24.8"
         fontWeight="700"
-        fontFamily="Georgia,serif"
+        fontFamily="var(--font-display)"
         textAnchor="middle"
         fill="#ffdfa1"
       >

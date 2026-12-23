@@ -117,9 +117,9 @@ export const GymHall = memo(function GymHall({ layout, seats, contracts, formLog
           <path d="M3 66H142M3 136H142" stroke="#f7be6d" strokeWidth="2" />
         </g>
       ))}
-      <g transform="translate(935 103)" textAnchor="middle" fill="#ffdd9b" fontFamily="Arial, sans-serif">
+      <g transform="translate(935 103)" textAnchor="middle" fill="#ffdd9b" fontFamily="var(--font-body)">
         <image href="/assets/orders/onde.webp" x="-14" y="-32" width="28" height="34" />
-        <text y="15" fontWeight="bold" fontSize="10" letterSpacing="1.6">ORDINE DELLE ONDE</text>
+        <text y="15" fontFamily="var(--font-display)" fontWeight="bold" fontSize="10" letterSpacing="1.6">ORDINE DELLE ONDE</text>
         <text y="26" fontSize="7" letterSpacing="3">GENOVA</text>
       </g>
       <HallCourt layout={layout} />

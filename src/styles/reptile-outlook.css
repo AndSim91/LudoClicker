@@ -52,7 +52,6 @@
 :root[data-theme="light"] .reptile-view h3,
 :root[data-theme="light"] .reptile-view.is-superba h2,
 :root[data-theme="light"] .reptile-view.is-superba h3 {
-  font-family: inherit;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -913,7 +912,6 @@
 :root[data-theme="light"] .chronicles-banner h2 {
   margin: 0 0 2px;
   color: var(--ink);
-  font-family: inherit;
   font-size: 18px;
   line-height: 1.25;
 }

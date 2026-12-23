@@ -119,7 +119,7 @@ export function TappaOneArt({ still }: { still: boolean }) {
           <svg viewBox="0 0 640 36" fill="#ad7c3d">
             <path d="M45 17H136M504 17H595" stroke="#ad7c3d" strokeWidth="1.3" />
             <path d="M145 17l7 -4 7 4 -7 4ZM481 17l7 -4 7 4 -7 4Z" />
-            <text x="320" y="26" textAnchor="middle" fill="#412627" fontFamily="Georgia, serif"
+            <text x="320" y="26" textAnchor="middle" fill="#412627" fontFamily="var(--font-display)"
               fontSize="26" fontStyle="italic" fontWeight="bold">Il nostro primo podio</text>
           </svg>
         </div>

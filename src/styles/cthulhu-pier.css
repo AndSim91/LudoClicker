@@ -50,9 +50,7 @@
   opacity: var(--eye, 0);
 }
 .pier-gate .pier-number {
-  font:
-    26px Georgia,
-    serif;
+  font: 26px var(--font-body);
   paint-order: stroke;
   stroke-width: 3px;
   stroke: #031122cc;

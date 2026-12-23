@@ -908,6 +908,7 @@
 }
 
 .ludowiki-empty strong {
+  font-family: var(--font-display);
   color: var(--ink);
   font-size: 12px;
 }
@@ -1201,6 +1202,7 @@
 }
 
 .achievement-tile-copy strong {
+  font-family: var(--font-display);
   font-size: 15px;
   line-height: 1.2;
 }

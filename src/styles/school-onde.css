@@ -291,7 +291,7 @@
   grid-template-rows: 13px;
   justify-items: end;
   align-content: center;
-  font: 700 12px/13px var(--font-display);
+  font: 700 12px/13px var(--font-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

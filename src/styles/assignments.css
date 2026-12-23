@@ -61,7 +61,7 @@
   .automatic-assignment-shares button { grid-template-columns: 1fr; text-align: center; padding: 6px 3px; gap: 4px; }
   .automatic-assignment-people { grid-row: 2; font-size: 16px; }
   .automatic-assignment-effort { grid-row: 3; gap: 2px; }
-  .automatic-assignment-label { font: 600 13px/1.1 var(--font-display, sans-serif); }
+  .automatic-assignment-label { font: 600 13px/1.1 var(--font-body); }
   .automatic-assignment-label .is-full { display: none; }
   .automatic-assignment-label .is-short { display: inline; }
 }

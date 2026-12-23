@@ -22,7 +22,8 @@
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",
-    "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
+    "@fontsource/titillium-web": "^5.3.1",
     "@vitejs/plugin-react": "^6.0.3",
     "lucide-react": "1.94.0",
     "lz-string": "^1.5.0",

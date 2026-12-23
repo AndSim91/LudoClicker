@@ -25,7 +25,7 @@
   border-radius: 8px;
   background: var(--surface);
   box-shadow: 0 5px 22px #0004;
-  font: 500 14px/1.35 "Barlow", sans-serif;
+  font: 500 14px/1.35 var(--font-body);
   text-align: left;
 }
 .ending-volume strong { font-size: 16px; }

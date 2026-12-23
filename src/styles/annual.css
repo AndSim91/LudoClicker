@@ -148,7 +148,7 @@
 
 .annual-sis { display: flex; align-items: center; gap: 10px; }
 .annual-sis img { width: 46px; height: 46px; flex: none; border: 1.5px solid var(--ap-gold); border-radius: 50%; background: #fff; object-fit: cover; }
-.annual-sis b { display: block; font: 600 15px var(--font-display, inherit); color: var(--ap-cream); }
+.annual-sis b { display: block; font: 600 15px var(--font-body); color: var(--ap-cream); }
 .annual-sis span { font-size: 11px; color: var(--ap-muted); }
 .annual-soon { min-height: 230px; display: grid; place-items: center; padding: 16px; border: 1px dashed var(--ap-line); border-radius: 8px; text-align: center; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 2.5%) 0 10px, transparent 10px 20px); }
 .annual-soon div { display: grid; justify-items: center; gap: 4px; }
@@ -185,7 +185,7 @@
 .annual-course-line { display: flex; align-items: center; gap: 6px; font: 700 12px/1.25 var(--font-body, inherit); }
 .annual-course-sis { display: grid; place-items: center; min-width: 28px; min-height: 18px; padding: 1px 5px; border-radius: 999px; background: #6a5396; color: #fff; font: 800 10px var(--font-body, inherit); }
 .annual-course.is-off .annual-course-sis { background: #415467; }
-.annual-course-count { margin-left: auto; font: 700 13px var(--font-display, inherit); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
+.annual-course-count { margin-left: auto; font: 700 13px var(--font-body); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
 .annual-course-count small { font: 500 11px var(--font-body, inherit); color: var(--ap-muted); }
 .annual-course-detail { font: 500 11.5px var(--font-body, inherit); color: var(--ap-muted); }
 .annual-course-detail b { font-weight: 600; color: var(--ap-gold); }
@@ -218,7 +218,7 @@
 .annual-funds { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .annual-funds div { display: grid; }
 .annual-funds span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ap-muted); }
-.annual-funds b { font: 700 20px var(--font-display, inherit); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
+.annual-funds b { font: 700 20px var(--font-body); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
 .annual-funds b.is-negative { color: var(--ap-bad); }
 .annual-funds small { font-size: 11px; color: var(--ap-muted); }
 .annual-funds .arrow { color: var(--ap-gold); font-size: 18px; }
@@ -248,7 +248,7 @@
 .annual-plot .hit { fill: transparent; cursor: crosshair; outline: none; }
 .annual-plot .hit:hover, .annual-plot .hit:focus { fill: rgb(255 255 255 / 6%); }
 .annual-tip { position: absolute; top: 0; z-index: 3; min-width: 150px; display: grid; gap: 3px; padding: 7px 10px; border: 1px solid rgb(108 211 214 / 40%); border-radius: 6px; background: var(--ap-navy-800); box-shadow: 0 8px 20px rgb(0 0 0 / 45%); font: 11px var(--font-body, inherit); pointer-events: none; }
-.annual-tip b { font: 600 12px var(--font-display, inherit); color: var(--ap-cream); }
+.annual-tip b { font: 600 12px var(--font-body); color: var(--ap-cream); }
 .annual-tip span { display: flex; align-items: center; gap: 6px; }
 .annual-tip em { margin-left: auto; font-style: normal; color: var(--ap-cream); font-variant-numeric: tabular-nums; }
 .annual-tip em.is-negative { color: var(--ap-bad); }
@@ -281,7 +281,7 @@
 .annual-up-head { display: flex; align-items: center; gap: 10px; }
 .annual-up-icon { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 1px solid rgb(240 184 90 / 55%); border-radius: 6px; color: var(--ap-gold); }
 .annual-up-icon svg { width: 16px; height: 16px; }
-.annual-up-head b { display: block; font-weight: 600; font-size: 15px; font-family: var(--font-display, inherit); color: var(--ap-cream); }
+.annual-up-head b { display: block; font-weight: 600; font-size: 15px; font-family: var(--font-body); color: var(--ap-cream); }
 .annual-up-head small { display: block; font-size: 11px; color: var(--ap-muted); }
 .annual-up-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; align-items: start; }
 .annual-up-side { display: grid; gap: 10px; }

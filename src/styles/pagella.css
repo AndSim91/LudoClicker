@@ -56,7 +56,7 @@
 .review-row small { display: none; }
 .review-values > :last-child { font-weight: 500; }
 .review-values > :not(:last-child), .review-votes { color: var(--ap-muted); }
-.review-votes { font: 600 15px var(--font-display, system-ui); }
+.review-votes { font: 600 15px var(--font-body); }
 .review-votes > span { min-width: 1.5em; text-align: center; }
 .review-votes svg { width: 14px; }
 .review-vote {

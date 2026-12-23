@@ -29,8 +29,8 @@ export function SponsorBoards({ contracts, y }: { contracts: number; y: number }
             <path d="M-69 -10Q0 -7 69 -10V9Q0 12 -69 9Z" fill={paper} stroke={ink} />
             <g fill={ink}>
               <g transform="translate(-55 0) scale(.74)"><Mark id={id} /></g>
-              <g textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900">
-                <text x="9" y="0" fontSize="9.3" letterSpacing=".8">{name}</text>
+              <g textAnchor="middle" fontFamily="var(--font-body)" fontWeight="900">
+                <text x="9" y="0" fontFamily="var(--font-display)" fontSize="9.3" letterSpacing=".8">{name}</text>
                 <text x="9" y="7" fontSize="5.6" letterSpacing=".6">{line}</text>
               </g>
               <path d="M-44 -6V7" stroke={ink} opacity=".42" />

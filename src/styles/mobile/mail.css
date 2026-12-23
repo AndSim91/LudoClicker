@@ -126,14 +126,14 @@
 .workspace .message-list .message-copy { gap: 3px; font-size: 15px; }
 .workspace .message-list .date-label { padding: 6px 12px; color: var(--accent-ink); }
 .workspace .message-detail .detail-heading { padding: 12px; }
-.workspace .message-detail .detail-heading h1 { font: 600 22px/1.1 var(--phone-display); }
+.workspace .message-detail .detail-heading h1 { font: 600 22px/1.1 var(--font-display); }
 .workspace .message-detail article { padding: 14px; line-height: 1.45; }
 .contact-priority-dialog .contact-priority-content { padding: 4px 14px 12px; counter-reset: queue; }
 .contact-priority-content .contact-priority-row { min-height: 56px; padding-block: 6px; gap: 8px; }
 .contact-priority-content li .contact-priority-row::before {
   counter-increment: queue;
   content: counter(queue);
-  font: 600 17px var(--phone-display);
+  font: 600 17px var(--font-body);
   color: var(--accent-ink);
 }
 .contact-priority-dialog .contact-priority-action { min-height: 44px; }

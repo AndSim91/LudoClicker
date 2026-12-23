@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
-  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Titillium Web", "Segoe UI", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Condensed", var(--font-body);
+  font-family: var(--font-body);
   /* Counters and money do not jump around as they change. */
   font-variant-numeric: tabular-nums;
   --blue-700: #0f5fab;
@@ -146,6 +148,10 @@
   --official-stat-225: #ffb4ab;
   --official-stat-300: #69d2e7;
   --official-stat-outline: #0753c5;
+}
+
+h1, h2, h3, h4, h5, h6, legend, [role="heading"] {
+  font-family: var(--font-display);
 }
 
 /* Form controls follow the theme's typeface (browsers default them to the system font). */

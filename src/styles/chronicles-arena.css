@@ -8,7 +8,7 @@
   background: #030818;
   color: #fff3cc;
   text-align: center;
-  font-family: "Chronicles Display", var(--font-display, sans-serif);
+  font-family: var(--font-body);
 }
 
 .celestial-arena {
@@ -33,7 +33,7 @@
   transform: translateY(-50%);
   margin: 0;
   padding: 0;
-  font: 700 3.36cqw/1 "Chronicles Display", var(--font-display, sans-serif);
+  font: 700 3.36cqw/1 var(--font-display);
   letter-spacing: .36em;
   text-indent: .36em;
   text-transform: uppercase;

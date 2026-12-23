@@ -61,7 +61,7 @@
   align-self: center;
   margin: 0;
   color: var(--moment-accent);
-  font: 600 clamp(25px, 3.6vw, 46px)/1.13 Georgia, serif;
+  font: 600 clamp(25px, 3.6vw, 46px)/1.13 var(--font-display);
   text-wrap: balance;
   animation: moment-title .62s ease-out 4.5s both;
 }
