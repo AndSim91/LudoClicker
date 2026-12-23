@@ -37,13 +37,14 @@ export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, 
     };
   }, [expanded]);
 
-  const count = <>{formatStat(enrolled)}{next && " / " + formatStat(next.threshold)} iscritti</>;
+  const name = GYM_STAGES[stage].name;
+  const count = next ? `${formatStat(enrolled)} / ${formatStat(next.threshold)}` : formatStat(enrolled);
   const progress = next ? <progress aria-label="Verso il prossimo traguardo" value={enrolled} max={next.threshold} />
     : <small>Massimo livello raggiunto</small>;
   if (outlook) return (
     <section className="phone-gym" aria-label="Palestra e iscritti">
       <div className="phone-gym-progress">
-        <button type="button" onClick={onMembers}>{count}</button>
+        <button type="button" onClick={onMembers}>{count} iscritti</button>
         {onReport && <button type="button" onClick={onReport}>
           <ChartNoAxesColumn aria-hidden="true" />Report annuale
         </button>}
@@ -63,7 +64,10 @@ export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, 
               if (!dialog.current?.querySelector(".gym-return")) setExpanded(false);
             }}>
             <header>
-              <strong>{GYM_STAGES[stage].name}</strong>
+              <div>
+                <strong>{name}</strong>
+                {city && <small>{city}</small>}
+              </div>
               <button type="button" className="phone-gym-collapse" aria-label="Riduci palestra" onClick={() => setExpanded(false)}>
                 <Minimize2 aria-hidden="true" />
               </button>
@@ -71,18 +75,13 @@ export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, 
             {scene}
           </dialog>
         ) : scene}
-        <div className="phone-gym-caption">
-          {city === "Genova" ? (
-            <button type="button" aria-label="Guarda Genova"
-              onClick={() => hero.current?.querySelector<HTMLButtonElement>(".gym-window")?.click()}>
-              <MapPin aria-hidden="true" />{city}
-            </button>
-          ) : city && <span><MapPin aria-hidden="true" />{city}</span>}
-          <strong>{GYM_STAGES[stage].name}</strong>
-          <div className="phone-gym-count">{count}</div>
-          {progress}
-        </div>
-        <button type="button" className="phone-gym-expand" aria-label="Ingrandisci palestra"
+        {city === "Genova" && (
+          <button type="button" className="phone-gym-city" aria-label="Guarda Genova" title="Guarda Genova"
+            onClick={() => hero.current?.querySelector<HTMLButtonElement>(".gym-window")?.click()}>
+            <MapPin aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" className="phone-gym-expand" aria-label="Ingrandisci palestra" title={name}
           ref={openButton} onClick={() => setExpanded(true)}><Maximize2 aria-hidden="true" /></button>
       </div>
       <div className="phone-gym-links" role="group" aria-label="Scuola">
@@ -98,9 +97,13 @@ export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, 
           <UsersRound aria-hidden="true" />
           <span>
             <strong>Iscritti</strong>
-            <small id="gym-goal">{next ? formatStat(next.threshold - enrolled) + " al traguardo" : formatStat(enrolled) + " attivi"}</small>
+            <small id="gym-goal">
+              {count}
+              <span className="sr-only">{next ? `, ${formatStat(next.threshold - enrolled)} al traguardo` : " attivi, massimo livello raggiunto"}</span>
+            </small>
           </span>
           <ChevronRight aria-hidden="true" />
+          {next && progress}
         </button>
       </div>
     </section>

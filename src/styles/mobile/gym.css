@@ -5,7 +5,7 @@
   --gym-border: #258096;
   --ink: #fbf2df;
   gap: 7px;
-  padding: 0 9px 14px;
+  padding: 0 9px 7px;
 }
 .phone-gym { min-width: 0; }
 .phone-gym-hero {
@@ -13,44 +13,12 @@
   margin-inline: -9px;
   color: #fbf1dc;
 }
-.phone-gym-hero:not(:has([data-visiting]))::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(0 20 34 / 86%), rgb(0 24 39 / 33%) 39%, transparent 59%);
-  pointer-events: none;
-}
 .phone-gym-hero .gym-view, :root .workspace .phone-gym-hero .gym-scene { border-radius: 0; }
 .phone-gym-hero .gym-stage {
-  --s: max(100cqw / var(--vb-w), clamp(110px, 16.75dvh, 177px) / var(--vb-h));
+  --s: max(100cqw / var(--vb-w), clamp(110px, 18.3dvh, 184px) / var(--vb-h));
 }
 .phone-gym-hero .gym-pan { scrollbar-width: none; }
-.phone-gym-caption {
-  position: absolute;
-  bottom: 53%;
-  left: 15px;
-  transform: translateY(50%);
-  z-index: 1;
-  max-width: 57%;
-  text-shadow: 0 1px 5px #000, 0 0 12px #00131e;
-  pointer-events: none;
-}
-.phone-gym-caption strong { display: block; font: 700 21px/1.16 var(--font-display); }
-.phone-gym-caption :is(button, span) {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin: -12px 0 -7px;
-  padding: 0;
-  background: transparent;
-  color: #89eee6;
-  font: 600 14px/1.1 var(--font-body);
-  text-shadow: inherit;
-}
-.phone-gym-caption button { pointer-events: auto; }
-.phone-gym-caption svg { width: 16px; height: 16px; }
-.phone-gym-expand, .phone-gym-collapse {
+.phone-gym-city, .phone-gym-expand, .phone-gym-collapse {
   width: 44px;
   height: 44px;
   display: grid;
@@ -59,16 +27,15 @@
   background: rgb(0 20 34 / 72%);
   color: var(--ink);
 }
-.phone-gym-expand { position: absolute; top: 3px; right: 6px; background: rgb(0 16 27 / 40%); }
-.phone-gym-count { margin: 8px 0 9px; font: 600 15px/1.1 var(--font-body); }
-.phone-gym-caption progress {
-  width: min(43vw, 175px);
-  height: 7px;
-  box-shadow: 0 0 0 3px #001c29cc;
-  background: #335366;
+.phone-gym-city, .phone-gym-expand {
+  position: absolute;
+  top: 2px;
+  background: radial-gradient(circle, rgb(0 16 27 / 55%) 46%, transparent 50%);
 }
-.phone-gym-caption progress::-webkit-progress-bar { background: #335366; }
-.phone-gym-hero:has([data-visiting]) > :is(.phone-gym-caption, .phone-gym-expand) { display: none; }
+.phone-gym-city { left: 3px; color: #89eee6; }
+.phone-gym-expand { right: 3px; }
+.phone-gym-city svg, .phone-gym-expand svg { width: 18px; height: 18px; }
+.phone-gym-hero:has([data-visiting]) > button { display: none; }
 .phone-gym-large {
   width: 100%;
   max-width: 100%;
@@ -80,6 +47,7 @@
 }
 .phone-gym-large::backdrop { background: rgb(0 10 18 / 93%); }
 .phone-gym-large header { display: flex; padding: 4px 12px; align-items: center; justify-content: space-between; }
+.phone-gym-large header small { display: block; color: var(--accent-ink); font-size: var(--font-size-detail); }
 .phone-gym-large .gym-stage { --s: max(100cqw / var(--vb-w), min(2.2px, (90dvh - 60px) / var(--vb-h))); }
 .phone-gym-progress {
   display: flex;
@@ -135,10 +103,19 @@
   background: #3c7889;
 }
 .phone-gym-links button svg:first-child { width: 31px; height: 31px; color: #74e7dd; stroke-width: 1.85; }
-.phone-gym-links span { display: flex; flex-direction: column; gap: 2px; }
+.phone-gym-links button > span { display: flex; flex-direction: column; gap: 2px; }
 .phone-gym-links strong { font: 700 17px/1.2 var(--font-display); }
 .phone-gym-links small { font: 600 14px/1.1 var(--font-body); color: #c2e0eb; }
-.phone-gym-links svg:last-child, .phone-gym-report svg:last-child, .phone-sector-preview button svg {
+.phone-gym-links progress {
+  position: absolute;
+  bottom: 1px;
+  left: 12px;
+  width: calc(100% - 24px);
+  height: 3px;
+  background: #335366;
+}
+.phone-gym-links progress::-webkit-progress-bar { background: #335366; }
+.phone-gym-links button > svg:last-of-type, .phone-gym-report svg:last-child, .phone-sector-preview button svg {
   margin-left: auto;
   width: 18px;
   height: 18px;
@@ -153,7 +130,7 @@
   padding: 0 3px;
   min-height: 46px;
   font: 600 17px var(--font-display);
-  margin: 10px 4px 0;
+  margin: 4px 4px 0;
   border-radius: 0;
   border-block: 1px solid #347183;
 }
@@ -162,12 +139,9 @@
   .phone-gym-links button { padding: 0 6px 0 8px; gap: 7px; }
   .phone-gym-links button svg:first-child { width: 23px; height: 23px; }
   .phone-gym-links small { font-size: var(--font-size-detail); }
-  .phone-gym-caption strong { font-size: 17px; }
 }
 @media (max-height: 740px) {
   .phone-gym-hero > .gym-scene .gym-stage { --s: max(100cqw / var(--vb-w), 103px / var(--vb-h)); }
-  .phone-gym-caption { bottom: 50%; }
-  .phone-gym-count { margin: 5px 0 7px; }
   .people-view .phone-gym-report { margin-top: 0; }
 }
 

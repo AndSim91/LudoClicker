@@ -34,6 +34,18 @@ it("prima del Consiglio conserva le assegnazioni individuali e le sezioni sblocc
   expect(screen.queryByRole("button", { name: "Report annuale" })).toBeNull();
 });
 
+it("lascia libera la scena e mostra il traguardo nel comando Iscritti", () => {
+  const { container } = openGym(false);
+  const scene = container.querySelector(".phone-gym-hero");
+  expect(scene).not.toHaveTextContent("Palestra di fortuna");
+  expect(scene?.querySelector("progress")).toBeNull();
+  const members = screen.getByRole("button", { name: "Iscritti" });
+  expect(members).toHaveTextContent("0 / 25");
+  expect(members).toHaveAccessibleDescription(/25 al traguardo/);
+  expect(members.querySelector("progress")).toHaveAttribute("max", "25");
+  expect(screen.getByRole("button", { name: "Ingrandisci palestra" })).toHaveAttribute("title", "Palestra di fortuna");
+});
+
 it("in Palestra distingue le assegnazioni dai collegamenti ai Corsi e ai dettagli", () => {
   const { container, add, change, annual } = openGym(true);
   expect(Array.from(container.querySelectorAll(".phone-sector-card"), card => card.getAttribute("data-sector")))

@@ -35,10 +35,7 @@ function centreCourt(viewport: HTMLDivElement | null, layout: GymLayout) {
     // Su un telefono stretto inquadra un incontro intero, con i suoi due giudici.
     const scale = viewport.scrollWidth / layout.frame.w;
     const shift = (layout.pairSpots[0] + PAIR_GAP / 2 - 320) * scale;
-    // Nella prima sala compatta la didascalia occupa il lato sinistro.
-    const caption = !layout.threshold && viewport.closest(".phone-gym-hero") && !viewport.closest("dialog");
-    const offset = caption ? -.135 * viewport.clientWidth : viewport.clientWidth < 4 * Math.abs(shift) ? shift : 0;
-    viewport.scrollLeft = overflow / 2 + offset;
+    viewport.scrollLeft = overflow / 2 + (viewport.clientWidth < 4 * Math.abs(shift) ? shift : 0);
   });
   observer.observe(viewport);
   if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
