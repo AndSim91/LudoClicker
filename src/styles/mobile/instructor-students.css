@@ -1,0 +1,128 @@
+/* Nelle griglie a due schede riserviamo circa 48 px per allievo. */
+@media (width < 700px) {
+  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(6)) { grid-column: 1 / -1; }
+}
+@media (width < 590px) {
+  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(5)) { grid-column: 1 / -1; }
+}
+@media (width < 460px) {
+  .collaborator-table > .collaborator-row:has(.phone-student:nth-child(4)) { grid-column: 1 / -1; }
+}
+
+.phone-student-list { margin-inline: -4px; }
+.is-arena .phone-student-list { margin-inline: calc(3px - var(--card-inset)); }
+
+.phone-students {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.phone-student {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+  font-size: var(--font-size-detail);
+}
+
+.phone-student + .phone-student {
+  box-shadow: inset 1px 0 var(--line);
+}
+
+/* Il pulsante occupa tutta la colonna, compreso lo spazio dell'anello. */
+.phone-student button {
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px 49px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--font-size-detail);
+  line-height: 1.15;
+}
+
+.phone-student button[aria-expanded="true"] { color: var(--role-student); }
+
+.phone-student button > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.phone-student button > :first-child { font-weight: 600; }
+.phone-student-surname { min-height: 1lh; }
+.phone-student-course { margin-top: 3px; color: var(--ink-muted); line-height: 1.18; }
+
+.phone-student-progress,
+.phone-student-wait {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.phone-student-progress {
+  width: min(42px, 100% - 4px);
+  color: var(--role-student);
+}
+
+.phone-student-progress > * { grid-area: 1 / 1; }
+.phone-student-progress > [aria-hidden] { z-index: 1; }
+
+.phone-student-progress .progress-bar-circular {
+  --blue-600: var(--role-student);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background-color: var(--surface);
+}
+
+.phone-student-progress .progress-bar-circular > span {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  background: var(--onde-groove, var(--surface));
+}
+
+.phone-student-wait {
+  color: var(--warning);
+  font-size: var(--font-size-caption);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.phone-student-detail {
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-detail);
+}
+
+@media (max-width: 355px) {
+  .phone-student-list { margin-inline: -6px; }
+}
+
+@container (width < 53px) {
+  .phone-student-surname { font-size: var(--font-size-caption); }
+  .phone-student button { padding-bottom: 47px; }
+  .phone-student-progress, .phone-student-wait { height: 40px; }
+  .phone-student-progress { max-width: 40px; }
+}
+
+@container (width < 46px) {
+  .phone-student button { padding-inline: 1px; }
+  .phone-student button > .phone-student-course { display: none; }
+  .phone-student button::after {
+    content: attr(data-short);
+    display: block;
+    margin-top: 3px;
+    color: var(--ink-muted);
+    line-height: 1.18;
+  }
+}

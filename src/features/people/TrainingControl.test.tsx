@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GameTimeContext } from "../../game/GameTimeContext";
 import { createInitialState } from "../../game/initialState";
 import type { Collaborator, FormId, FormTraining, GameState } from "../../game/types";
-import { TechnicianCourseControl, TrainingControl } from "./TrainingControl";
+import { PHONE_QUERY } from "../../shared/usePhone";
+import { InstructorCompactActivity, TechnicianCourseControl, TrainingControl } from "./TrainingControl";
 
 function instructor(
   id: string,
@@ -23,6 +24,29 @@ function instructor(
 
 describe("TrainingControl active course", () => {
   afterEach(cleanup);
+
+  it("su telefono mostra gli allievi con anelli, attesa delle spade e dettagli al tocco", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    onTestFinished(() => { vi.unstubAllGlobals(); });
+    const state = createInitialState(1_000);
+    const teacher = instructor("Lorenzo", ["form-1", "form-3-long"]);
+    state.collaborators = [teacher];
+    const training = { instructorId: teacher.id, startedAt: 0, completesAt: 100_000 };
+    state.contacts[0].training = { ...training, formId: "form-3-long" };
+    state.contacts[1].training = { ...training, formId: "form-1", status: "waitingForEquipment" };
+    const { firstName, lastName } = state.contacts[0];
+    const label = `${firstName} ${lastName} · Forma 3 Spada Lunga`;
+    render(<InstructorCompactActivity collaborator={teacher} state={state} />);
+
+    expect(screen.getByRole("progressbar")).toHaveClass("progress-bar-circular");
+    expect(screen.getByText("In attesa di spade")).toBeVisible();
+    expect(screen.getByText("F3L")).toBeVisible();
+    const student = screen.getByRole("button", { name: label });
+    fireEvent.click(student);
+    expect(screen.getByText(label)).toBeVisible();
+    fireEvent.click(student);
+    expect(screen.queryByText(label)).toBeNull();
+  });
 
   function courseView(course: Partial<FormTraining> = {}) {
     const initial = createInitialState(24_000, "", false);

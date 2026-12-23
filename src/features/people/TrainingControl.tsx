@@ -36,7 +36,9 @@ import type {
   GameState,
 } from "../../game/types";
 import { formatCurrency } from "../../shared/formatters";
+import { usePhone } from "../../shared/usePhone";
 import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
+import { PhoneInstructorStudents } from "./PhoneInstructorStudents";
 import { TrainingFormPreview } from "./PersonPresentation";
 import { getSelectedTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
@@ -44,9 +46,10 @@ import { TrainingProgress } from "./TrainingProgress";
 import { getTechnicianCourseDefinitions, getTrainingDefinitions, getTrainingOffer, rankTeacherCourses } from "./trainingOptions";
 import { isTutorialInstructorScholarship } from "../../game/tutorialScholarship";
 
-type InstructorTeachingEntry = {
+export type InstructorTeachingEntry = {
   id: string;
   displayName: string;
+  firstName?: string;
   training: NonNullable<FormStudent["training"]>;
 };
 
@@ -64,15 +67,15 @@ function getInstructorTeachingStudents(
   let cached = teachingStudentsCache.get(contacts);
   if (cached?.collaborators !== collaborators) {
     const byInstructor = new Map<string, InstructorTeachingEntry[]>();
-    const add = (id: string, displayName: string, training: FormStudent["training"]) => {
+    const add = (id: string, displayName: string, training: FormStudent["training"], firstName?: string) => {
       if (!training?.instructorId) return;
       const entries = byInstructor.get(training.instructorId);
-      const entry = { id, displayName, training };
+      const entry = { id, displayName, training, firstName };
       if (entries) entries.push(entry);
       else byInstructor.set(training.instructorId, [entry]);
     };
     for (const contact of contacts) {
-      add(contact.id, `${contact.firstName} ${contact.lastName}`, contact.training);
+      add(contact.id, `${contact.firstName} ${contact.lastName}`, contact.training, contact.firstName);
     }
     for (const collaborator of collaborators) {
       add(collaborator.id, collaborator.displayName, collaborator.training);
@@ -156,6 +159,7 @@ export function InstructorCompactActivity({
   );
   const teaching = useInstructorTeachingEntries(state, collaborator.id);
   const capacity = selectInstructorCapacity(state);
+  const phone = usePhone();
   const isPaused = useGameTimeSource()?.isPaused ?? false;
   const now = useGameTime(
     teaching.length > 0,
@@ -201,6 +205,16 @@ export function InstructorCompactActivity({
           </span>
         </span>
       </div>
+    );
+  }
+
+  if (phone) {
+    return (
+      <PhoneInstructorStudents
+        students={teaching}
+        now={now}
+        agonistCourseUnlocked={isAgonistCourseUnlocked(state.upgrades)}
+      />
     );
   }
 
