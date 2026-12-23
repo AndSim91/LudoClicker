@@ -1,17 +1,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import typography from "../src/styles/typography.module.css";
-import css from "../src/styles/typography.module.css?inline";
+import css from "../src/styles/global.css?inline";
 
 describe("Tipografia del gioco", () => {
-  it("collega ciascun ruolo a un carattere incluso nella build", () => {
+  it("include i tre caratteri nel foglio globale anche senza import dall'editor", () => {
     for (const [role, family] of [
-      ["body", typography.bodyFamily],
-      ["display", typography.displayFamily],
-      ["trailer", typography.trailerFamily],
+      ["body", "Titillium Web"],
+      ["display", "IBM Plex Sans Condensed"],
+      ["trailer", "Neo Sans Std"],
     ]) {
-      expect(css).toContain(`--font-${role}: ${family},`);
+      expect(css).toContain(`--font-${role}: "${family}",`);
       expect(css).toMatch(new RegExp(`font-family:\\s*['"]?${family}['"]?;`));
     }
   });
@@ -20,7 +19,7 @@ describe("Tipografia del gioco", () => {
     const exceptions = [];
     for (const dir of ["src", "scripts/trailer/stage"]) {
       for (const file of readdirSync(dir, { recursive: true })) {
-        if (!/\.(css|[jt]sx?)$/.test(file) || file.endsWith("typography.module.css")) continue;
+        if (!/\.(css|[jt]sx?)$/.test(file) || file.endsWith("typography.css")) continue;
         const source = readFileSync(join(dir, file), "utf8");
         const localFace = /@font-face|@fontsource\/|--font-(?:body|display|trailer|code)\s*:/;
         const inlineFamily = /\.[jt]sx$/.test(file) && /\bfontFamily\s*[:=]/.test(source);

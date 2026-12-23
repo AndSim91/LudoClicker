@@ -71,7 +71,7 @@ Le tracce sono file pubblici.
 
 Nelle nuove esportazioni portatili i titoli usano i tracciati delle frasi e del
 contatore della V11. Le scritte dentro le scene seguono i ruoli definiti in
-`src/styles/typography.module.css`. Le riprese locali con i font originali
+`src/styles/typography.css`. Le riprese locali con i font originali
 usano anche i pesi Medium e Bold di Neo Sans Std per le scene.
 Se cambi le scritte, le dimensioni o il contatore,
 esegui `npm run trailer:titles` con i font originali e includi `media/titoli.json.gz`

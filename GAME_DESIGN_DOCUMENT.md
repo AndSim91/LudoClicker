@@ -3098,7 +3098,7 @@ La Modalità Onde e il tema Outlook usano **IBM Plex Sans Condensed** per i
 titoli e **Titillium Web** per testi, comandi e numeri. Entrambi i caratteri
 sono inclusi nel gioco, anche su mobile.
 
-Il riferimento per i tre caratteri è `src/styles/typography.module.css`.
+Il riferimento per i tre caratteri è `src/styles/typography.css`.
 Titoli HTML e legende ricevono automaticamente il carattere dei titoli.
 Per i titoli interni alle schede e alle illustrazioni si usa `.game-title`.
 Il testo normale eredita il carattere di base, ripristinabile con `.game-text`.

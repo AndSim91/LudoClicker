@@ -1,4 +1,3 @@
-import "./styles/typography.module.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/people-collaborator-sectors.css";

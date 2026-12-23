@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "../../../src/appStyles";
-import typography from "../../../src/styles/typography.module.css";
 import { GenoaHarbor } from "../../../src/features/harbor/GenoaHarbor";
 import { RentedRoom } from "../../../src/features/intro/RentedRoom";
 import { playFirstDay } from "../../../src/features/intro/playFirstDay";
@@ -72,16 +71,20 @@ function scene(id) {
   }
 }
 async function loadSceneFonts() {
+  const styles = getComputedStyle(document.documentElement);
+  const primaryFamily = role =>
+    styles.getPropertyValue(`--font-${role}`).split(",")[0].trim().replace(/^["']|["']$/g, "");
   if (document.documentElement.hasAttribute("data-local-fonts")) {
     // I due pesi aggiuntivi restano nel browser isolato delle riprese locali.
+    const family = primaryFamily("trailer");
     const local = [
-      new FontFace(typography.trailerFamily, "url(/neo-medium.otf)", { weight: "100 600" }),
-      new FontFace(typography.trailerFamily, "url(/neo-bold.otf)", { weight: "601 1000" }),
+      new FontFace(family, "url(/neo-medium.otf)", { weight: "100 600" }),
+      new FontFace(family, "url(/neo-bold.otf)", { weight: "601 1000" }),
     ];
     await Promise.all(local.map(async face => document.fonts.add(await face.load())));
     return;
   }
-  for (const family of [typography.bodyFamily, typography.displayFamily]) {
+  for (const family of [primaryFamily("body"), primaryFamily("display")]) {
     if (!(await document.fonts.load(`600 24px "${family}"`)).length)
       throw Error("Carattere non caricato: " + family);
   }

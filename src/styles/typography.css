@@ -4,13 +4,8 @@
 @import "@fontsource/ibm-plex-sans-condensed/400.css";
 @import "@fontsource/ibm-plex-sans-condensed/600.css";
 
-/* Le scene del trailer importano gli stessi nomi tramite CSS Modules. */
-@value bodyFamily: Titillium Web;
-@value displayFamily: IBM Plex Sans Condensed;
-@value trailerFamily: Neo Sans Std;
-
 @font-face {
-  font-family: trailerFamily;
+  font-family: "Neo Sans Std";
   src: url("/email-assets/neo-sans-std-black-italic.otf") format("opentype");
   font-style: italic;
   font-weight: 900;
@@ -18,24 +13,24 @@
 }
 
 :root {
-  --font-body: bodyFamily, "Segoe UI", system-ui, sans-serif;
-  --font-display: displayFamily, var(--font-body);
-  --font-trailer: trailerFamily, var(--font-display);
+  --font-body: "Titillium Web", "Segoe UI", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Condensed", var(--font-body);
+  --font-trailer: "Neo Sans Std", var(--font-display);
 
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 
 /* I titoli di schede e righe senza un elemento h1–h6 usano .game-title. */
-h1, h2, h3, h4, h5, h6, legend, [role="heading"], :global(.game-title) {
+h1, h2, h3, h4, h5, h6, legend, [role="heading"], .game-title {
   font-family: var(--font-display);
 }
 
-button, input, select, textarea, code, pre, kbd, :global(.game-text) {
+button, input, select, textarea, code, pre, kbd, .game-text {
   font-family: var(--font-body);
 }
 
-:global(.trailer-title) {
+.trailer-title {
   font-family: var(--font-trailer);
   font-style: italic;
   font-weight: 900;
