@@ -168,15 +168,11 @@ export const GAME_CONFIG = {
   reputationStep: 0.2,
   reputationStepByUpgrade: { enrollment: 0.15, training: 0.1, genetics: 0.1, socialGadgets: 0.25 } as Partial<Record<string, number>>,
   reputationRenewalStep: 0.005,
-  // The Accademico title that unlocks the prestige (13/10: 2 points like the tournaments, was 1).
-  reputationAcademyTitlePoints: 2,
-  // A national title (Arena or Style) of the school left behind (15/10: 3, was 2).
-  reputationNationalTitlePoints: 3,
-  // Tournaments won by the school left behind (15/10: Champion's 4, Reptile/Superba 3, Chronicles 5; were 2).
-  reputationTournamentPoints: { champions: 4, reptile: 3, chronicles: 5 },
-  // Le prime due fondazioni saltano la soglia da 120. Le successive restano invariate.
-  reputationFameEarly: { foundations: 2, firstPoint: 240 },
-  reputationFameFirstPoint: 120,
+  // Ogni titolo conta una sola volta per scuola, indipendentemente dalla Fama.
+  reputationAcademyTitlePoints: 1,
+  reputationNationalTitlePoints: 2,
+  reputationTournamentPoints: { champions: 3, reptile: 2, chronicles: 2 },
+  reputationFameFirstPoint: 10_000,
   reputationFameGrowth: 2,
   reputationUpgradeMaxLevel: 50,
   // Rent value of a school left behind: members × base fee × this share.

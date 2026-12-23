@@ -625,25 +625,25 @@ i contenuti della scuola corrente e riparte da zero a ogni prestigio.
 `src/game/reputation.ts`):
 
 ```
-punti = 2 per il titolo all'Accademico che sblocca il prestigio
-      + 3 se la scuola lasciata ha vinto un titolo nazionale
+punti = 1 per il titolo all'Accademico che sblocca il prestigio
+      + 2 se la scuola lasciata ha vinto un titolo nazionale
       + i punti della Fama (sotto)
-      + 4 se la scuola lasciata ha vinto la Champion's Arena
-      + 3 se ha vinto il Torneo Reptile o della Superba (stesso torneo)
-      + 5 se ha vinto le Chronicles of Ludosport
+      + 3 se la scuola lasciata ha vinto la Champion's Arena
+      + 2 se ha vinto il Torneo Reptile o della Superba (stesso torneo)
+      + 2 se ha vinto le Chronicles of Ludosport
+      + 1 per livello di Lettere di raccomandazione
 ```
 
-**Punti della Fama.** Nelle prime due fondazioni il primo punto richiede 240
-di Fama. Dalla terza ne bastano 120. In ogni scuola la soglia raddoppia a ogni
-punto. Con 735 di Fama e il solo titolo all'Accademico si guadagnano quindi 4
-punti nelle prime due fondazioni e 5 dalla terza. In entrambi i casi il
-prossimo punto arriva a 960 di Fama.
+Ogni torneo dà il premio una sola volta per scuola, anche con Fama zero.
+Le cinque vittorie valgono in totale 10 punti. La riga delle Chronicles
+compare solo quando sono sbloccate. Il Gran Consiglio raddoppia la somma
+dei nuovi punti, lasciando invariato il saldo delle precedenti fondazioni.
 
-`getFameReputation` usa il numero di fondazioni già completate
-(`network.schoolCount`) per scegliere la soglia iniziale e calcola insieme
-i punti e la prossima soglia mostrata nel Network. La Reputazione già
-guadagnata resta acquisita. La riga delle Chronicles compare solo quando
-sono sbloccate.
+**Punti della Fama.** In tutte le scuole, dalla prima in poi, il primo punto
+arriva a 10.000 di Fama. La soglia raddoppia a ogni punto. Con 20.000 di Fama
+si ottengono 2 punti, con 40.000 se ne ottengono 3 e con 80.000 si arriva a 4.
+`getFameReputation` calcola insieme i punti e la prossima soglia mostrata
+nel Network.
 
 **Spesa.** I punti si spendono alla fondazione, nella finestra «Fonda una nuova
 scuola» della pagina Network (§ 17.3); la spesa è definitiva e i punti non spesi
@@ -4290,8 +4290,8 @@ nessun Leggendario Segreto deve avere una prova in corso.
 Prima del 07/10 serviva il Nazionale. Con il voto di Stile assoluto (modello C)
 e il Nazionale portato a 200 di media, il primo Nazionale arriva a 2–3 ore:
 l'Accademico (100) apre il Network a circa un'ora e il Nazionale diventa il primo
-traguardo «vero» della scuola, che vale 3 punti di Reputazione in più. Il
-titolo all'Accademico vale 2 punti fissi (§ 5.7). Il requisito non cresce con
+traguardo «vero» della scuola, che vale 2 punti di Reputazione in più. Il
+titolo all'Accademico vale 1 punto fisso (§ 5.7). Il requisito non cresce con
 le scuole fondate: a crescere è il costo dei potenziamenti (§ 17.6).
 
 > **Da implementare:** il simulatore di bilanciamento non gioca i tornei, quindi la durata reale del ciclo fino al Nazionale non è ancora misurata.
@@ -4327,7 +4327,7 @@ La pagina contiene, dall'alto:
   fondazione e mostra il totale da spendere. Seguono le singole voci
   (Accademico, Nazionale, Fama con la soglia successiva, Champion's Arena,
   Reptile/Superba, Chronicles). I bonus possibili restano fuori dal totale.
-  Il Nazionale aggiunge 3 punti una sola volta per scuola se si vince in
+  Il Nazionale aggiunge 2 punti una sola volta per scuola se si vince in
   Arena o Stile prima di fondare. «Fonda una nuova scuola…» resta disabilitato
   senza titolo all'Accademico o con una prova di Leggendario Segreto in corso.
 - **Potenziamenti**: i sei rami con il livello su 50 (quadranti in Onde; in

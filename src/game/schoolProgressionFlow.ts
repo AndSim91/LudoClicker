@@ -17,7 +17,7 @@ import {
   getShortGoalValue,
   isShortGoalActive,
 } from "../content/shortGoals";
-import { formatCurrency, formatList } from "../shared/formatters";
+import { formatCurrency, formatList, formatPoints } from "../shared/formatters";
 import { refreshWritingCampaignCopies } from "./campaignContent";
 import { GAME_CONFIG } from "./config";
 import { scaleCurrencyGain } from "./economy";
@@ -265,7 +265,7 @@ export function foundSchool(
     `${details.city.trim()} ha una scuola`,
     `${state.school.name} entra nel Network` +
       (monthlyRent > 0 ? ` e ti versa ${formatRent(monthlyRent)} al mese, puntuale come una quota.` : ".") +
-      ` Reputazione +${rent.points}, ${availableReputation - getSpentReputation(spending)} punti ancora da spendere.` +
+      ` Reputazione +${rent.points}, ${formatPoints(nextState.network.reputation)} ancora da spendere.` +
       describeFollowerTransfer(state.school, audience.retained) +
       (follower ? ` ${follower.firstName} ${follower.lastName} ha già la borsa pronta: è il primo iscritto della nuova scuola.` : ""),
     "system",

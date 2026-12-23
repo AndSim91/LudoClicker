@@ -395,8 +395,8 @@ describe("game engine: narrative", () => {
     expect(founded.upgrades["time-is-money"]).toBe(2);
     expect(founded.automation.gameSpeed).toBe(3);
     expect(founded.secretUpgradeDiscoveries).toEqual(["project-x"]);
-    // Accademico 2, National 3 and Champion's Arena 4. The first foundation needs 240 Fama.
-    expect(founded.network.reputation).toBe(9);
+    // Accademico 1, National 2 and Champion's Arena 3. No bonus from 150 Fama.
+    expect(founded.network.reputation).toBe(6);
     // The map keeps only name, city and Fama of the school left behind.
     expect(founded.network.schools).toEqual([{ name: eligible.school.name, city: eligible.school.city, fame: eligible.school.fame }]);
     expect(founded.network).toMatchObject({ schoolCount: 1, monthlyRent: 0 });

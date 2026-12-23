@@ -16,9 +16,7 @@ import {
   type ReputationUpgradeId,
 } from "../../game/reputation";
 import type { GameState, SchoolFoundationDetails } from "../../game/types";
-import { formatCurrency, formatStat } from "../../shared/formatters";
-
-const points = (value: number) => `${formatStat(value)} ${value === 1 ? "punto" : "punti"}`;
+import { formatCurrency, formatPoints, formatStat } from "../../shared/formatters";
 
 function foundationHint(name: string, city: string, validSpending: boolean) {
   if (!name && !city) return "Nome e città sono obbligatori. Puoi usare la città attuale.";
@@ -110,8 +108,8 @@ export function FoundationDialog({
           <p className="foundation-budget" aria-live="polite">
             {inline
               ? <strong>Distribuisci la Reputazione</strong>
-              : <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} nuovi</span>}
-            <b className={left < 0 ? "is-over" : undefined}>{points(left)} da spendere su {formatStat(available)}</b>
+              : <span>{formatStat(state.network.reputation)} {state.network.reputation === 1 ? "non speso" : "non spesi"} + {formatStat(preview.points)} {preview.points === 1 ? "nuovo" : "nuovi"}</span>}
+            <b className={left < 0 ? "is-over" : undefined}>{formatPoints(left)} da spendere su {formatStat(available)}</b>
           </p>
           {REPUTATION_UPGRADE_IDS.map((id) => {
             const level = getReputationLevel(state, id);

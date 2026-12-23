@@ -74,6 +74,10 @@ export function formatStat(value: number): string {
   return statFormatter.format(value);
 }
 
+export function formatPoints(value: number): string {
+  return `${formatStat(value)} ${value === 1 ? "punto" : "punti"}`;
+}
+
 /** A judge's Stile vote, 0–10, with two decimals: 7,35. */
 export function formatVote(value: number): string {
   return voteFormatter.format(value);

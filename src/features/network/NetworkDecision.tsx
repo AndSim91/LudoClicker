@@ -3,12 +3,8 @@ import { Award, ChevronDown, CircleCheck, Clock3, Info, Plus, Trophy, Wallet } f
 import { GAME_CONFIG } from "../../game/config";
 import type { PrestigeReputationPreview } from "../../game/reputation";
 import type { GameState } from "../../game/types";
-import { formatStat } from "../../shared/formatters";
+import { formatPoints, formatStat } from "../../shared/formatters";
 import { NetworkDetails, type NetworkPanel } from "./NetworkDetails";
-
-function points(n: number) {
-  return `${formatStat(n)} ${n === 1 ? "punto" : "punti"}`;
-}
 
 function Reward({ label, value, saved = false }: { label: string; value: number; saved?: boolean }) {
   return (
@@ -73,20 +69,20 @@ export function NetworkDecision({
             <Reward label="Punti non spesi" value={saved} saved />
             <button type="button" className="network-link network-total" {...disclosure("points")}>
               {titled ? "Reputazione da spendere" : "Come ottieni i punti"} <ChevronDown size={13} aria-hidden />
-              {titled && <strong>{points(saved + preview.points)}</strong>}
+              {titled && <strong>{formatPoints(saved + preview.points)}</strong>}
             </button>
           </section>
           <section>
             <h2><Clock3 size={17} aria-hidden />{ready ? "Se aspetti" : "Come ottenere più punti"}</h2>
             <div className="network-threshold">
-              <div><strong>Fama · {formatStat(fame)} / {formatStat(target)}</strong><b>+{points(multiplier)}</b></div>
+              <div><strong>Fama · {formatStat(fame)} / {formatStat(target)}</strong><b>+{formatPoints(multiplier)}</b></div>
               <progress aria-label="Fama per il prossimo bonus Reputazione" value={fame} max={target} />
               <p>{target - fame === 1 ? "Ti manca 1" : `Ti mancano ${formatStat(target - fame)}`} di Fama per {multiplier === 1 ? "il prossimo punto" : "i prossimi 2 punti"}.</p>
             </div>
             <div className="network-national">
               <Trophy size={16} aria-hidden />
               {preview.nationalWin ? "Nazionale vinto · bonus incluso" : "Vinci il Nazionale"}
-              <b>+{points(national)}</b>
+              <b>+{formatPoints(national)}</b>
             </div>
           </section>
         </div>

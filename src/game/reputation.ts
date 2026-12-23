@@ -5,10 +5,8 @@ import { GAME_CONFIG } from "./config";
 import type { FoundedSchool, GameState } from "./types";
 
 /*
- * Reputazione di rete (6.19). The prestige earns 2 points for the Accademico title that unlocked it,
- * 3 for a national title, the Fama points (each threshold doubles),
- * 4 for the Champion's Arena, 3 for the Reptile (or the Superba it became)
- * and 5 for the Chronicles won by the school left behind (15/10). Points are spent at the foundation, for good:
+ * Reputazione di rete (6.19). At each foundation the school earns points for
+ * tournament victories and Fama. Points are spent at the foundation, for good:
  * - six permanent upgrades, each with its own effect, up to 50 points;
  * - the network rent, which is consumed: each point locks 10% of the rent value
  *   of the school being left (members × base fee × 10%) as a fixed monthly
@@ -134,11 +132,8 @@ export interface PrestigeReputationPreview {
   rentPerPoint: number;
 }
 
-function getFameReputation(fame: number, completedFoundations: number) {
-  const early = GAME_CONFIG.reputationFameEarly;
-  let nextFamePoint: number = completedFoundations < early.foundations
-    ? early.firstPoint
-    : GAME_CONFIG.reputationFameFirstPoint;
+function getFameReputation(fame: number) {
+  let nextFamePoint: number = GAME_CONFIG.reputationFameFirstPoint;
   let famePoints = 0;
   while (fame >= nextFamePoint) {
     famePoints += 1;
@@ -152,7 +147,7 @@ export function getPrestigeReputationPreview(state: GameState): PrestigeReputati
   const championsWin = state.tournaments.championsVictoryCurrentSchool;
   const reptileWin = getReptileWin(state);
   const chroniclesWin = state.tournaments.chroniclesVictoryCurrentSchool === true;
-  const { famePoints, nextFamePoint } = getFameReputation(state.school.fame, state.network.schoolCount);
+  const { famePoints, nextFamePoint } = getFameReputation(state.school.fame);
   // Network delle Onde: Lettere di raccomandazione and Gran Consiglio.
   const letterPoints = getUpgradeEffectTotal(state.upgrades, "foundationReputationBonus");
   const councilDoubled = getUpgradeEffectTotal(state.upgrades, "foundationReputationDouble") > 0;

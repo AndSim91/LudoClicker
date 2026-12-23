@@ -107,7 +107,7 @@ describe("achievements", () => {
     const base = addAdminMembers(createInitialState(1_000), 125);
     const ready: GameState = {
       ...base,
-      school: { ...base.school, fame: 5_000, followers: 1_200 },
+      school: { ...base.school, fame: 40_000, followers: 1_200 },
       statistics: { ...base.statistics, socialFollowersGained: 1_200, maintenanceCompleted: 15 },
       achievements: ["followers:bronze", "maintenance:bronze"],
       player: { ...base.player, perfectPhrases: 7 },
@@ -115,7 +115,7 @@ describe("achievements", () => {
     };
     const founded = foundSchool(ready, details, 2_000, { upgrades: {}, rent: 6 });
     expect(getCareer(founded)).toMatchObject({
-      reputationEarned: 11,
+      reputationEarned: 6,
       perfectPhrases: 7,
       maxRentPoints: 6,
       earliestFoundationYear: 0,

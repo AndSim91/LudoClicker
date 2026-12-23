@@ -43,7 +43,7 @@ describe("potenziale dei sei atleti", () => {
 
   it("prioritises genetics then training for the athletes strategy", () => {
     const state = createChallengeGame();
-    state.network.reputation = 53; // più i 2 punti dell'Accademico alla fondazione
+    state.network.reputation = 54; // più il punto dell'Accademico alla fondazione
     expect(spesaReputazione(state, "atleti").upgrades).toMatchObject({ genetics: 50, training: 5 });
   });
 });
