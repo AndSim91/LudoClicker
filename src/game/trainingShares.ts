@@ -35,7 +35,7 @@ export function getTrainingRate(
       getActivityShare(state, training.instructorId, ACTIVITY_WEIGHTS.studentClass),
     );
   }
-  if (slot === "instructorCourse" && training.technicianId) {
+  if (training.technicianId) {
     rate = Math.min(
       rate,
       getActivityShare(state, training.technicianId, ACTIVITY_WEIGHTS.instructorCourseTaught),

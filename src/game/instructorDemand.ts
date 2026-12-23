@@ -9,7 +9,10 @@ import { getFormTrainingYear } from "./calendar";
 import { getAutomaticFormCandidates } from "./formProgression";
 import type { FormId, GameState } from "./types";
 
-export function getInstructorCourseDemandByForm(state: GameState): ReadonlyMap<FormId, number> {
+export function getInstructorCourseDemandByForm(
+  state: GameState,
+  internalLearners?: ReadonlyMap<FormId, ReadonlySet<FormStudent>>,
+): ReadonlyMap<FormId, number> {
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const year = getFormTrainingYear(state.school.currentMonth);
   const limit = getAnnualFormTrainingLimit(state.upgrades);
@@ -32,6 +35,9 @@ export function getInstructorCourseDemandByForm(state: GameState): ReadonlyMap<F
       ),
     );
     for (const formId of requestedForms) {
+      // I candidati al percorso interno estivo usano i posti del Tecnico.
+      // Non devono creare da soli una carenza nella classe ordinaria.
+      if (internalLearners?.get(formId)?.has(person)) continue;
       demandByForm.set(formId, (demandByForm.get(formId) ?? 0) + count);
     }
   };

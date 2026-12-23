@@ -231,6 +231,16 @@ export function getChosenFormBranch(forms: FormId[]): FormBranch | undefined {
   )?.[0];
 }
 
+/** Il primo ramo deve rispettare le preferenze anche per gli Istruttori. */
+export function isInitialBranchCompatible(
+  student: FormStudent | undefined,
+  definition: FormDefinition,
+  unrestricted: boolean,
+): boolean {
+  return unrestricted || !definition.branch || !student?.formBranchPreferences?.length ||
+    student.formBranchPreferences.includes(definition.branch) || Boolean(getChosenFormBranch(student.forms));
+}
+
 export function hasFormPrerequisites(
   forms: readonly FormId[],
   definition: FormDefinition,

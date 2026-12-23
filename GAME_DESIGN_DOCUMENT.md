@@ -2070,9 +2070,20 @@ Regole:
   ordinarie degli atleti. Un Tecnico condivide i suoi posti fra tutte le Forme,
   sia per gli aggiornamenti sia per le abilitazioni. Entrambi i partecipanti
   devono essere assegnati agli Istruttori e non in uscita dal settore.
-  L'aspirante conosce già la Forma da atleta e può seguire un solo corso
-  interno per volta. «Impara e abilita» comprende già l'attestato, anche
+  Chi conosce la Forma da atleta può ottenere la sola abilitazione.
+  L'aspirante può seguire un solo corso interno per volta.
+  «Impara e abilita» comprende già l'attestato, anche
   in e-Learning. Entrambe le fasi escludono un'altra abilitazione sulla stessa Forma.
+- A **luglio e agosto** i Tecnici avviano automaticamente anche **Impara e
+  abilita** per gli Istruttori che devono ancora imparare la Forma. Il corso
+  richiede i prerequisiti della Forma, un posto annuale, le spade e i Fondi.
+  Lo stesso Tecnico riserva un posto fino all'attestato. Le spade si
+  liberano al termine della fase da atleta. Si paga una sola volta la somma
+  della lezione interna da atleta e dell'abilitazione interna scontata.
+  A parità di urgenza, hanno precedenza le sole abilitazioni rispetto ai
+  percorsi completi. Fra i percorsi completi si segue la copertura
+  dell'Ufficio formazione. I corsi iniziati continuano anche a settembre.
+  Gli allievi ordinari mantengono la pausa estiva.
 - il Corso Istruttori interno costa il **75% del normale Corso Istruttori**,
   cioè il **187,5% del costo base**, e mantiene durata ed esame del modulo da
   Istruttore;

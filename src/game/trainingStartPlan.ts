@@ -14,6 +14,7 @@ import {
   hasOwnInstructorCourse,
   hasPendingInstructorQualification,
   hasTeachingQualification,
+  isInitialBranchCompatible,
   needsCourseXRecovery,
 } from "../content/forms";
 import {
@@ -462,17 +463,6 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
       : collaborator?.assignment === "instructor"
         ? Math.min(3, 1 + getInstructorBranchCapacityBonus(this.state.upgrades))
         : undefined;
-    const instructorLearnedBranches = new Set(
-      collaborator?.forms.flatMap((learnedFormId) => {
-        const branch = getFormDefinition(learnedFormId)?.branch;
-        return branch ? [branch] : [];
-      }) ?? [],
-    );
-    const initialBranchCompatible = this.unrestrictedFormBranches ||
-      !definition?.branch ||
-      instructorLearnedBranches.size > 0 ||
-      !collaborator?.formBranchPreferences?.length ||
-      collaborator.formBranchPreferences.includes(definition.branch);
     if (
       !student ||
       !definition ||
@@ -486,7 +476,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
         this.courseXUnlocked,
         mode,
       ) ||
-      !initialBranchCompatible ||
+      !isInitialBranchCompatible(collaborator, definition, this.unrestrictedFormBranches) ||
       this.spendable() < trainingCost
     ) return undefined;
 

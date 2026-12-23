@@ -2,6 +2,7 @@ import { getInstructorWorkRate } from "./sectorMastery";
 import { getSpendableEuros } from "./debt";
 import {
   getFormDefinition,
+  getFormTrainingCount,
   getInstructorQualificationDuration,
   hasOwnInstructorCourse,
   getTechnicianCourseCost,
@@ -16,13 +17,15 @@ import {
   getNetworkCourseSpeedBonus,
   isSISTechnicianCourseUnlocked,
 } from "../content/upgrades";
-import { isSummerBreak } from "./calendar";
+import { getFormTrainingYear, isSummerBreak } from "./calendar";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
+import { reserveSwords } from "./equipment";
 import { withFunds } from "./fundsHistory";
 import { planInternalCourses } from "./internalInstructorCourses";
 import { getPeopleInTraining } from "./runtimeIndexes";
+import { payForTraining } from "./trainingPayment";
 import { getTrainingRate } from "./trainingShares";
 import { mapPersonTrainings } from "./trainingSlots";
 import type {
@@ -353,8 +356,30 @@ function processInstructorQualifications(
 ): GameState {
   if (!state.automation.autoTeachingEnabled) return state;
   let school = state.school;
-  const starts = new Map<string, FormTraining>();
-  for (const { trainee, technician, definition, cost, refresher } of planInternalCourses(state)) {
+  let equipment = state.equipment;
+  const starts = new Map<string, Collaborator>();
+  const year = getFormTrainingYear(state.school.currentMonth);
+  for (const { trainee, technician, definition, cost, kind } of planInternalCourses(state)) {
+    if (kind === "combined") {
+      const reserved = reserveSwords(equipment, definition.requiredSwords);
+      if (!reserved) continue;
+      const training = scheduleTraining(
+        state, trainee.id, now, definition.durationMs / getInstructorWorkRate(state, technician),
+        {
+          formId: definition.id, status: "running", technicianId: technician.id,
+          equipmentUsed: definition.requiredSwords, wearPerSword: definition.loadPerSword,
+          includesInstructorCertification: true, trainingTrack: "combined-instructor", trainingPhase: "athlete",
+        },
+      );
+      equipment = reserved;
+      school = payForTraining(school, cost, trainee, training, true);
+      starts.set(trainee.id, {
+        ...trainee, training, lastFormTrainingYear: year,
+        formTrainingYearCount: getFormTrainingCount(trainee, year) + 1,
+      });
+      continue;
+    }
+    const refresher = kind === "refresher";
     const training = scheduleTraining(
       state,
       trainee.id,
@@ -374,7 +399,7 @@ function processInstructorQualifications(
         ...(refresher ? { refresher: true } : {}),
       },
     );
-    starts.set(trainee.id, training);
+    starts.set(trainee.id, { ...trainee, instructorCourse: training });
     school = withFunds(school, roundCurrency(school.euros - cost),
       `${refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
       { automatic: true });
@@ -384,10 +409,8 @@ function processInstructorQualifications(
   return {
     ...state,
     school,
-    collaborators: state.collaborators.map((person) => {
-      const instructorCourse = starts.get(person.id);
-      return instructorCourse ? { ...person, instructorCourse } : person;
-    }),
+    equipment,
+    collaborators: state.collaborators.map((person) => starts.get(person.id) ?? person),
   };
 }
 

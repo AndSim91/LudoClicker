@@ -6,6 +6,7 @@ import {
   getInstructorQualificationCost,
   getStudentFormCost,
   hasOwnInstructorCourse,
+  isInitialBranchCompatible,
   hasPendingInstructorQualification,
   type FormDefinition,
   type FormStudent,
@@ -112,10 +113,6 @@ export function getTrainingDefinitions(
     : collaborator?.assignment === "instructor"
       ? Math.min(3, 1 + getInstructorBranchCapacityBonus(state.upgrades))
       : undefined;
-  const learnedBranches = new Set(collaborator?.forms.flatMap((formId) => {
-    const branch = getFormDefinition(formId)?.branch;
-    return branch ? [branch] : [];
-  }) ?? []);
   const newForms = annualTrainingAvailable
     ? getAvailableForms(
         student,
@@ -125,13 +122,7 @@ export function getTrainingDefinitions(
         annualTrainingLimit,
         courseXUnlocked,
         trainingMode,
-      ).filter((definition) =>
-        unrestrictedFormBranches ||
-        !definition.branch ||
-        learnedBranches.size > 0 ||
-        !collaborator?.formBranchPreferences?.length ||
-        collaborator.formBranchPreferences.includes(definition.branch)
-      )
+      ).filter((definition) => isInitialBranchCompatible(collaborator, definition, unrestrictedFormBranches))
     : [];
   const available = summerBreak
     ? [...qualification, ...newForms.filter((definition) => hasOwnInstructorCourse(definition.id))]

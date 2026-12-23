@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createInitialCollaboratorMastery } from "../content/mastery";
 import { getTrainingDefinitions } from "../features/people/trainingOptions";
 import { EMPTY_ANNUAL_PLAN, confirmAnnualPlan } from "./annualPlanning";
+import { startELearningInstructorCourses } from "./automaticInstructorTraining";
+import { getBusyCollaboratorIds } from "./collaboratorManagement";
 import { gameReducer } from "./engine";
 import { getNextGameTickDelay } from "./gameScheduler";
 import { createInitialState } from "./initialState";
+import { canStartInternalCourse } from "./internalInstructorCourses";
 import { processAutomaticInstructorQualifications as qualify } from "./teacherTrainingFlow";
 import { startFormTraining } from "./trainingFlow";
 import { getTrainingRate } from "./trainingShares";
@@ -152,8 +155,85 @@ describe("Corsi Istruttori tenuti dai Tecnici", () => {
 });
 
 describe("Formazione estiva", () => {
+  it.each([19, 20])("nel mese %i il Tecnico segue entrambe le fasi al prezzo interno, prima dell'e-Learning", (month) => {
+    const s = school([tech, instructor("x", [])], 0, month);
+    s.upgrades["e-learning"] = 1;
+    s.contacts = waiting(1);
+    expect(getNextGameTickDelay(s, now)).toBe(250);
+    const first = gameReducer(s, { type: "TICK", now: now + 250 });
+    const trainee = first.collaborators[1];
+    expect(trainee.training).toMatchObject({
+      trainingTrack: "combined-instructor", trainingPhase: "athlete", formId: "form-1",
+      technicianId: tech.id, equipmentUsed: 1, includesInstructorCertification: true,
+    });
+    expect(trainee.training?.eLearning).toBeUndefined();
+    expect(trainee.formTrainingYearCount).toBe(1);
+    expect(trainee.lastFormTrainingYear).toBe(2);
+    expect(getBusyCollaboratorIds(first)).toContain(tech.id);
+    expect(first.contacts[0].training).toBeUndefined();
+    expect(first.equipment.availableSwords).toBe(s.equipment.availableSwords - 1);
+    expect(first.school.euros).toBe(10_000 - 37.5 - 93.75);
+    trainee.training!.examWaived = true;
+    const second = gameReducer(first, { type: "TICK", now: trainee.training!.completesAt });
+    const person = second.collaborators[1];
+    expect(person.forms).toContain("form-1");
+    expect(person.training).toMatchObject({ trainingPhase: "instructor", technicianId: tech.id, equipmentUsed: 0 });
+    expect(person.instructorCourse).toBeUndefined();
+    expect(second.equipment.availableSwords).toBe(s.equipment.availableSwords);
+    expect(canStartInternalCourse({ ...second, collaborators: [...second.collaborators, novice] })).toBe(false);
+    person.training!.examWaived = true;
+    const finished = gameReducer(second, { type: "TICK", now: person.training!.completesAt });
+    expect(finished.collaborators[1].instructorForms).toContain("form-1");
+    expect(finished.collaborators[1].eLearningInstructorForms).not.toContain("form-1");
+    expect(finished.collaborators[1].training).toBeUndefined();
+    expect(finished.collaborators[1].formTrainingYearCount).toBe(1);
+    expect(finished.school.euros).toBe(first.school.euros);
+    expect(getBusyCollaboratorIds(finished)).not.toContain(tech.id);
+    expect(canStartInternalCourse({ ...finished, collaborators: [...finished.collaborators, novice] })).toBe(true);
+  });
+
+  it("F6 richiede due spade, un posto annuale e la somma delle due tariffe interne", () => {
+    const prior: FormId[] = [...both, "course-y", "form-3-long", "form-4-long", "form-5-long"];
+    const full: FormId[] = [...prior, "form-6"];
+    const student = instructor("a", prior, prior);
+    const s = school([instructor("tech", full, full, ["form-6"]), student, instructor("b", prior, prior)], 1, 20);
+    s.upgrades["cost-of-service"] = 5;
+    s.equipment.totalSwords = s.equipment.availableSwords = 3;
+    const cost = 2_250 + 4_218.75;
+    const result = qualify(s, now);
+    expect(result.collaborators[1].training?.formId).toBe("form-6");
+    expect(result.collaborators[2].training).toBeUndefined();
+    expect(result.school.euros).toBe(s.school.euros - cost);
+    expect(result.equipment.availableSwords).toBe(1);
+    expect(qualify(result, now + 1)).toBe(result);
+    const blocked = [
+      { ...s, equipment: { ...s.equipment, availableSwords: 1 } },
+      { ...s, school: { ...s.school, euros: cost - 0.01 } },
+      { ...s, automation: { ...s.automation, autoTeachingEnabled: false } },
+      { ...s, school: { ...s.school, currentMonth: 21 } },
+      { ...s, collaborators: [tech, student] },
+      { ...s, collaborators: [s.collaborators[0], { ...student, lastFormTrainingYear: 2, formTrainingYearCount: 1 }] },
+      { ...s, collaboratorManagement: { ...s.collaboratorManagement, automaticPendingMoves: { tech: "events" as const } } },
+    ];
+    for (const state of blocked) {
+      expect(canStartInternalCourse(state)).toBe(false);
+      expect(qualify(state, now)).toBe(state);
+    }
+  });
+
+  it("condivide i posti fra attestati e percorsi completi e rispetta la carenza prima di aggiornare", () => {
+    const learner = instructor("learner", []);
+    const s = school([tech, online, novice, learner], 1);
+    s.contacts = waiting(7);
+    const first = qualify(s, now);
+    expect(first.collaborators[2].instructorCourse?.technicianId).toBe(tech.id);
+    expect(first.collaborators[3].training?.technicianId).toBe(tech.id);
+    expect(first.collaborators[1].instructorCourse).toBeUndefined();
+    expect(qualify(first, now + 1)).toBe(first);
+  });
+
   it("evita di pagare anche un aggiornamento quando la SIS sta già qualificando il collega", () => {
-    const s = school([tech, {
+    const s = school([instructor("tech", f1, f1, f1), {
       ...online, technicianCourseReservation: { formId: "form-1", eligibleMonth: 19, bookedAt: now - 1 },
     }]);
     s.upgrades["sis-accreditation"] = 1;
@@ -197,7 +277,8 @@ describe("Formazione estiva", () => {
   it.each([false, true])("Impara e abilita paga una sola abilitazione, e-Learning %s", (elearning) => {
     const s = school([tech, instructor("x", [])]);
     s.upgrades["e-learning"] = Number(elearning);
-    const first = elearning ? gameReducer(s, { type: "TICK", now: now + 250 }) :
+    // Simula un percorso già avviato prima che il Tecnico sia disponibile.
+    const first = elearning ? startELearningInstructorCourses(s, now + 250) :
       startFormTraining(s, "x", "form-1", now);
     const lesson = first.collaborators[1].training!;
     lesson.examWaived = true;

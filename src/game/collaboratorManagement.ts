@@ -1,4 +1,4 @@
-import { hasAnyTraining } from "./trainingSlots";
+import { getInternalInstructorTraining, hasAnyTraining } from "./trainingSlots";
 import { COLLABORATOR_MASTERY_ROLES } from "../content/mastery";
 import {
   getCollaboratorProductivity,
@@ -67,6 +67,8 @@ export function getBusyCollaboratorIds(state: GameState): ReadonlySet<string> {
   }
   for (const collaborator of state.collaborators) {
     if (hasAnyTraining(collaborator)) busyIds.add(collaborator.id);
+    const technicianId = getInternalInstructorTraining(collaborator)?.technicianId;
+    if (technicianId) busyIds.add(technicianId);
   }
   for (const instructorId of getInstructorTeachingCounts(
     state.contacts,

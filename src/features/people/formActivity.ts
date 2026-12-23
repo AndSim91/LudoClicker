@@ -50,8 +50,8 @@ export function getFormActivity(
   }
   for (const instructor of instructors) {
     const { training, instructorCourse, technicianCourse } = instructor;
-    // «Impara e abilita» reaches its Istruttore phase in the allievo slot.
-    if (training && getTrainingPhase(training) === "instructor") {
+    // Il percorso interno occupa un posto nella classe del Tecnico fin dalla prima fase.
+    if (training && (training.technicianId || getTrainingPhase(training) === "instructor")) {
       add(training.formId, "instructorCourse", training);
     }
     if (instructorCourse) add(instructorCourse.formId, "instructorCourse", instructorCourse);

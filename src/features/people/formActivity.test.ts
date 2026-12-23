@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialCollaboratorMastery } from "../../content/mastery";
 import type { Collaborator, FormTraining } from "../../game/types";
 import { getFormActivity } from "./formActivity";
+import { getInternalInstructorCourseEntries } from "./instructorGroupPresentation";
 
 const course = (formId: FormTraining["formId"], extra: Partial<FormTraining> = {}): FormTraining => ({
   formId, startedAt: 0, completesAt: 100, status: "running", ...extra,
@@ -18,6 +19,18 @@ const staff = (training?: FormTraining, reservation?: Collaborator["technicianCo
 });
 
 describe("getFormActivity", () => {
+  it.each(["athlete", "instructor"] as const)("mostra il percorso interno già dalla fase %s", (trainingPhase) => {
+    const teacher = { ...staff(), id: "tech" };
+    const trainee = staff(course("form-6", {
+      trainingTrack: "combined-instructor", trainingPhase, technicianId: teacher.id,
+    }));
+    const group = [teacher, trainee];
+    expect(getInternalInstructorCourseEntries(group)).toMatchObject([{ technician: teacher, trainee }]);
+    expect(getFormActivity([], group, 25).get("form-6")).toEqual({
+      instructorCourse: { count: 1, progress: 25, waiting: false },
+    });
+  });
+
   it("averages the running courses and leaves the waiting ones out of the arc", () => {
     const activity = getFormActivity([
       student("a", course("form-1")),

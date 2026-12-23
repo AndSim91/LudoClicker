@@ -4,6 +4,7 @@ import {
   getTrainingCourseTitle,
 } from "../../content/forms";
 import { getTrainingTrack } from "../../game/teacherTrainingFlow";
+import { getInternalInstructorTraining } from "../../game/trainingSlots";
 import type { Collaborator, FormId, FormTraining, GameState } from "../../game/types";
 
 export interface InstructorTeachingEntry {
@@ -183,13 +184,12 @@ export function getInternalInstructorCourseEntries(
     collaborators.map((collaborator) => [collaborator.id, collaborator]),
   );
   const all = collaborators.flatMap((trainee) => {
-    const training = trainee.instructorCourse;
+    const training = getInternalInstructorTraining(trainee);
     const technician = training?.technicianId
       ? collaboratorsById.get(training.technicianId)
       : undefined;
     return training &&
       technician &&
-      training.trainingPhase === "instructor" &&
       training.formId !== "agonist-course"
       ? [{ trainee, technician, formId: training.formId, training }]
       : [];

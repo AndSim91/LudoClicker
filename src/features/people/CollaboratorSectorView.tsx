@@ -417,7 +417,7 @@ function InstructorSectorCard({
   const staffInTraining = instructors.filter((instructor) =>
     instructor.instructorCourse ||
     instructor.technicianCourse ||
-    (instructor.training && getTrainingPhase(instructor.training) === "instructor")
+    (instructor.training && (instructor.training.technicianId || getTrainingPhase(instructor.training) === "instructor"))
   ).length;
   const technicianCount = instructors.filter((instructor) => (instructor.technicianForms ?? []).length > 0).length;
   const preparationInstructorCount = selectAthleticPreparationInstructorIds(state).size;

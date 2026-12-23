@@ -43,6 +43,7 @@ export function getTrainingLoads(state: GameState): ReadonlyMap<string, number> 
     if (isRunning(training)) {
       add(collaborator.id, ACTIVITY_WEIGHTS.followedCourse);
       if (training.instructorId) classTeacherIds.add(training.instructorId);
+      if (training.technicianId) courseTeacherIds.add(training.technicianId);
     }
     if (isRunning(instructorCourse)) {
       add(collaborator.id, ACTIVITY_WEIGHTS.followedCourse);

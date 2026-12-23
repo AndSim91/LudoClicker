@@ -25,6 +25,12 @@ export function hasAnyTraining(person: SlottedPerson): boolean {
   return Boolean(person.training || person.instructorCourse || person.technicianCourse);
 }
 
+/** Un solo corso interno, anche quando «Impara e abilita» occupa il posto da allievo. */
+export function getInternalInstructorTraining(person: SlottedPerson): FormTraining | undefined {
+  if (person.training?.technicianId) return person.training;
+  return person.instructorCourse?.technicianId ? person.instructorCourse : undefined;
+}
+
 /** The courses a person is following, with their slot. */
 export function getPersonTrainings(
   person: SlottedPerson,

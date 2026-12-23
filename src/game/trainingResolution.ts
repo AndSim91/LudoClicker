@@ -260,7 +260,7 @@ function resolveHiddenExam(
   const exam = getExamProfile(
     context.state,
     training,
-    getContextCollaborator(context, training.instructorId),
+    getContextCollaborator(context, training.instructorId ?? training.technicianId),
   );
   if (!exam) return true;
   const [roll, nextSeed] = nextRandom(context.state.randomSeed);
@@ -507,6 +507,7 @@ function resolveTrainingSlot(
           includesInstructorCertification: true,
           trainingTrack: "combined-instructor",
           trainingPhase: "instructor",
+          ...(training.technicianId ? { technicianId: training.technicianId } : {}),
           ...(training.eLearning ? { eLearning: true } : {}),
         },
       )
