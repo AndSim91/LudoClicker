@@ -28,7 +28,7 @@
   padding: 16px;
   background: rgb(1 12 22 / 72%);
   backdrop-filter: blur(3px);
-  font-family: var(--font-body, system-ui);
+  font-family: var(--font-body);
   color: var(--ap-ink);
 }
 
@@ -72,7 +72,7 @@
 
 .annual-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; }
 .annual-title { display: grid; gap: 1px; }
-.annual-title h2 { margin: 0; font: 600 19px var(--font-display, inherit); color: var(--ap-cream); }
+.annual-title h2 { margin: 0; font: 600 19px var(--font-display); color: var(--ap-cream); }
 .annual-title span { font-size: 12px; color: var(--ap-muted); }
 .annual-top-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .annual-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ap-muted); cursor: pointer; user-select: none; }
@@ -88,7 +88,7 @@
 .annual-pause::before { content: ""; width: 8px; height: 10px; box-sizing: border-box; border-left: 3px solid var(--ap-gold); border-right: 3px solid var(--ap-gold); }
 
 .annual-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid rgb(240 184 90 / 30%); overflow-x: auto; }
-.annual-tabs button { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ap-muted); font: 600 13px var(--font-body, inherit); cursor: pointer; }
+.annual-tabs button { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ap-muted); font: 600 13px var(--font-body); cursor: pointer; }
 .annual-tabs button .n { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; }
 .annual-tabs button[aria-selected="true"] { color: var(--ap-cream); border-bottom-color: var(--ap-gold); }
 .annual-tabs button[aria-selected="true"] .n { background: var(--ap-gold); border-color: var(--ap-gold); color: var(--ap-navy-900); }
@@ -110,7 +110,7 @@
 }
 
 .annual-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid rgb(240 184 90 / 30%); background: var(--ap-panel); }
-.annual-nav button { font: 600 13px var(--font-body, inherit); color: var(--ap-ink); background: none; border: 1px solid var(--ap-line); border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.annual-nav button { font: 600 13px var(--font-body); color: var(--ap-ink); background: none; border: 1px solid var(--ap-line); border-radius: 6px; padding: 7px 14px; cursor: pointer; }
 .annual-nav button:disabled { opacity: .35; cursor: default; }
 .annual-nav .prev { justify-self: start; }
 .annual-nav .next { justify-self: end; }
@@ -144,7 +144,7 @@
 .annual-box { border: 1px solid var(--ap-line); border-radius: 8px; background: var(--ap-panel); }
 .annual-box.is-upgrades { border-color: rgb(240 184 90 / 40%); }
 .annual-box.is-swords { border-color: var(--line-strong, var(--ap-line)); background: var(--surface, var(--ap-panel)); }
-.annual-box-title { margin: 0; font: 600 15px var(--font-display, inherit); color: var(--ap-cream); }
+.annual-box-title { margin: 0; font: 600 15px var(--font-display); color: var(--ap-cream); }
 
 .annual-sis { display: flex; align-items: center; gap: 10px; }
 .annual-sis img { width: 46px; height: 46px; flex: none; border: 1.5px solid var(--ap-gold); border-radius: 50%; background: #fff; object-fit: cover; }
@@ -153,7 +153,7 @@
 .annual-soon { min-height: 230px; display: grid; place-items: center; padding: 16px; border: 1px dashed var(--ap-line); border-radius: 8px; text-align: center; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 2.5%) 0 10px, transparent 10px 20px); }
 .annual-soon div { display: grid; justify-items: center; gap: 4px; }
 .annual-soon img { width: 104px; height: 104px; border: 2px solid var(--ap-gold); border-radius: 50%; background: #fff; object-fit: cover; opacity: .9; }
-.annual-soon strong { margin-top: 8px; font: 600 18px var(--font-display, inherit); letter-spacing: .04em; color: var(--ap-cream); }
+.annual-soon strong { margin-top: 8px; font: 600 18px var(--font-display); letter-spacing: .04em; color: var(--ap-cream); }
 
 /* Lo schema delle Forme non va mai a capo: si rimpicciolisce (zoom) nella sua area. */
 .annual-map-fit { min-width: 0; width: 100%; overflow: hidden; }
@@ -182,12 +182,12 @@
 .annual-course.can-add:hover { background: color-mix(in srgb, var(--qa) 18%, var(--ap-button)); }
 .annual-course.can-add:focus-visible { outline: 2px solid var(--ap-teal); outline-offset: 2px; }
 .annual-course.is-off { border-style: dashed; border-color: var(--ap-line); background: var(--ap-panel); color: var(--ap-muted); }
-.annual-course-line { display: flex; align-items: center; gap: 6px; font: 700 12px/1.25 var(--font-body, inherit); }
-.annual-course-sis { display: grid; place-items: center; min-width: 28px; min-height: 18px; padding: 1px 5px; border-radius: 999px; background: #6a5396; color: #fff; font: 800 10px var(--font-body, inherit); }
+.annual-course-line { display: flex; align-items: center; gap: 6px; font: 700 12px/1.25 var(--font-body); }
+.annual-course-sis { display: grid; place-items: center; min-width: 28px; min-height: 18px; padding: 1px 5px; border-radius: 999px; background: #6a5396; color: #fff; font: 800 10px var(--font-body); }
 .annual-course.is-off .annual-course-sis { background: #415467; }
 .annual-course-count { margin-left: auto; font: 700 13px var(--font-body); color: var(--ap-cream); font-variant-numeric: tabular-nums; }
-.annual-course-count small { font: 500 11px var(--font-body, inherit); color: var(--ap-muted); }
-.annual-course-detail { font: 500 11.5px var(--font-body, inherit); color: var(--ap-muted); }
+.annual-course-count small { font: 500 11px var(--font-body); color: var(--ap-muted); }
+.annual-course-detail { font: 500 11.5px var(--font-body); color: var(--ap-muted); }
 .annual-course-detail b { font-weight: 600; color: var(--ap-gold); }
 .annual-course-detail b.is-no { color: var(--ap-bad); }
 .annual-course-detail b.is-off { color: var(--ap-muted); }
@@ -199,7 +199,7 @@
 .annual-seat svg:first-child { fill: rgb(255 255 255 / 14%); }
 :root[data-theme="light"] .annual-seat svg:first-child { fill: #d2d0ce; }
 .annual-seat svg:last-child { fill: var(--qa); clip-path: inset(calc(100% - var(--fill)) 0 0 0); }
-.annual-course-minus, .annual-course-all { height: 24px; border: 1px solid color-mix(in srgb, var(--qa) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--qa) 18%, var(--ap-button)); color: var(--ap-cream); font: 600 13px var(--font-body, inherit); cursor: pointer; }
+.annual-course-minus, .annual-course-all { height: 24px; border: 1px solid color-mix(in srgb, var(--qa) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--qa) 18%, var(--ap-button)); color: var(--ap-cream); font: 600 13px var(--font-body); cursor: pointer; }
 .annual-course-minus { width: 26px; }
 .annual-course-all { padding: 0 8px; font-size: 11px; }
 .annual-course-minus:hover:not(:disabled), .annual-course-all:hover:not(:disabled) { background: color-mix(in srgb, var(--qa) 34%, var(--ap-button)); }
@@ -227,7 +227,7 @@
 .annual-item i { width: 8px; height: 8px; border-radius: 50%; }
 .annual-item button { width: 22px; height: 22px; border: 1px solid var(--ap-line); border-radius: 50%; background: none; color: var(--ap-muted); font-size: 12px; line-height: 1; cursor: pointer; }
 .annual-items-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--ap-muted); }
-.annual-items-foot button { padding: 3px 9px; border: 1px solid var(--ap-line); border-radius: 6px; background: none; color: var(--ap-muted); font: 600 12px var(--font-body, inherit); cursor: pointer; }
+.annual-items-foot button { padding: 3px 9px; border: 1px solid var(--ap-line); border-radius: 6px; background: none; color: var(--ap-muted); font: 600 12px var(--font-body); cursor: pointer; }
 
 /* Guadagni previsti, stile borsa */
 .annual-market { border: 1px solid rgb(108 211 214 / 30%); border-radius: 8px; background: #010b13; font-variant-numeric: tabular-nums; }
@@ -241,20 +241,20 @@
 /* Larghezza limitata: con la scala, un grafico al 100% crescerebbe senza fine. */
 .annual-plot svg { display: block; width: 100%; max-width: 440px; height: auto; }
 .annual-plot .grid { stroke: rgb(108 211 214 / 12%); stroke-width: 1; }
-.annual-plot .axis { fill: var(--ap-muted); font: 10px var(--font-body, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.annual-plot .axis { fill: var(--ap-muted); font: 10px var(--font-body); font-variant-numeric: tabular-nums; }
 .annual-plot .bar-in { fill: var(--ap-good); opacity: .85; }
 .annual-plot .bar-debt { fill: var(--ap-bad); }
 .annual-plot .average { stroke: var(--ap-gold); stroke-dasharray: 3 3; stroke-width: 1; }
 .annual-plot .hit { fill: transparent; cursor: crosshair; outline: none; }
 .annual-plot .hit:hover, .annual-plot .hit:focus { fill: rgb(255 255 255 / 6%); }
-.annual-tip { position: absolute; top: 0; z-index: 3; min-width: 150px; display: grid; gap: 3px; padding: 7px 10px; border: 1px solid rgb(108 211 214 / 40%); border-radius: 6px; background: var(--ap-navy-800); box-shadow: 0 8px 20px rgb(0 0 0 / 45%); font: 11px var(--font-body, inherit); pointer-events: none; }
+.annual-tip { position: absolute; top: 0; z-index: 3; min-width: 150px; display: grid; gap: 3px; padding: 7px 10px; border: 1px solid rgb(108 211 214 / 40%); border-radius: 6px; background: var(--ap-navy-800); box-shadow: 0 8px 20px rgb(0 0 0 / 45%); font: 11px var(--font-body); pointer-events: none; }
 .annual-tip b { font: 600 12px var(--font-body); color: var(--ap-cream); }
 .annual-tip span { display: flex; align-items: center; gap: 6px; }
 .annual-tip em { margin-left: auto; font-style: normal; color: var(--ap-cream); font-variant-numeric: tabular-nums; }
 .annual-tip em.is-negative { color: var(--ap-bad); }
 .annual-tip .net { padding-top: 3px; border-top: 1px solid var(--ap-line); }
 .annual-tip i, .annual-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-.annual-legend { display: flex; flex-wrap: wrap; gap: 12px; font: 11px var(--font-body, inherit); color: var(--ap-muted); }
+.annual-legend { display: flex; flex-wrap: wrap; gap: 12px; font: 11px var(--font-body); color: var(--ap-muted); }
 .annual-legend i { margin-right: 5px; vertical-align: -1px; }
 .annual-legend .avg { width: 14px; height: 0; border-top: 1px dashed var(--ap-gold); border-radius: 0; vertical-align: 3px; }
 .annual-layer .k-in { background: var(--ap-good); }
@@ -273,7 +273,7 @@
 .annual-readonly b { color: var(--ap-cream); }
 
 /* Report annuale nel Consiglio delle Onde */
-.annual-report-button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px; border: 1px solid var(--onde-thread, #d2d0ce); border-radius: 999px; background: none; color: inherit; font: 600 12px var(--font-body, inherit); cursor: pointer; }
+.annual-report-button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px; border: 1px solid var(--onde-thread, #d2d0ce); border-radius: 999px; background: none; color: inherit; font: 600 12px var(--font-body); cursor: pointer; }
 .annual-report-button:hover { background: var(--onde-hover, #f5f5f5); }
 .annual-report-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 

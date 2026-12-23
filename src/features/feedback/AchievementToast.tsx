@@ -84,7 +84,7 @@ export function AchievementToast({ state: stateOverride, onOpen }: { state?: Gam
         </svg>
         <span className="achievement-toast-copy">
           <small>{toast.label}</small>
-          <strong>{toast.title}</strong>
+          <strong className="game-title">{toast.title}</strong>
           <span><KeywordText text={toast.detail} /></span>
         </span>
       </button>

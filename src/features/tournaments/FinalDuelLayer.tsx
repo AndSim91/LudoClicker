@@ -134,7 +134,7 @@ export function FinalDuelLayer({
             judges={judges}
           />
         </div>
-        <p className={`final-duel-verdict${winner.ownedContactId ? " is-ours" : ""}`} aria-live="polite">
+        <p className={`game-title final-duel-verdict${winner.ownedContactId ? " is-ours" : ""}`} aria-live="polite">
           {view.done
             ? `${participantName(winner)} vince la finale ${Math.max(match.arenaScoreA, match.arenaScoreB)} a ${Math.min(match.arenaScoreA, match.arenaScoreB)}`
             : null}

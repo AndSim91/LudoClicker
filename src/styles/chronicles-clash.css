@@ -89,7 +89,7 @@
     linear-gradient(transparent 62%, #060e23c9 78%, #020817fc 94%);
   white-space: pre;
 }
-.clash-title { font-family: var(--font-display); font-size: 33px; letter-spacing: 6px; }
+.clash-title { font-size: 33px; letter-spacing: 6px; }
 .clash-name { font-size: 43px; font-weight: 500; }
 .clash-choice { font-size: 71px; letter-spacing: -.6px; }
 .clash-stakes { font-size: 34px; letter-spacing: 4px; animation: clash-hide var(--duration) ease-in-out both; }

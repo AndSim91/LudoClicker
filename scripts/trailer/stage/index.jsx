@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "../../../src/appStyles";
+import typography from "../../../src/styles/typography.module.css";
 import { GenoaHarbor } from "../../../src/features/harbor/GenoaHarbor";
 import { RentedRoom } from "../../../src/features/intro/RentedRoom";
 import { playFirstDay } from "../../../src/features/intro/playFirstDay";
@@ -70,7 +71,24 @@ function scene(id) {
       throw Error("Scena sconosciuta " + id);
   }
 }
-window.openShot = ({ id, viewport: [w, h, ratio, center = 0.5] }) => {
+async function loadSceneFonts() {
+  if (document.documentElement.hasAttribute("data-local-fonts")) {
+    // I due pesi aggiuntivi restano nel browser isolato delle riprese locali.
+    const local = [
+      new FontFace(typography.trailerFamily, "url(/neo-medium.otf)", { weight: "100 600" }),
+      new FontFace(typography.trailerFamily, "url(/neo-bold.otf)", { weight: "601 1000" }),
+    ];
+    await Promise.all(local.map(async face => document.fonts.add(await face.load())));
+    return;
+  }
+  for (const family of [typography.bodyFamily, typography.displayFamily]) {
+    if (!(await document.fonts.load(`600 24px "${family}"`)).length)
+      throw Error("Carattere non caricato: " + family);
+  }
+}
+
+window.openShot = async ({ id, viewport: [w, h, ratio, center = 0.5] }) => {
+  await loadSceneFonts();
   const isGym = id.startsWith("gym");
   const div = document.querySelector("#root");
   const root = createRoot(div);

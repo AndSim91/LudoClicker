@@ -271,7 +271,7 @@ export function CollaboratorList({
                   ) : (
                     <>
                       <span className="collaborator-activity-title">
-                        <strong>{automation.title}</strong>
+                        <strong className="game-title">{automation.title}</strong>
                         {automation.detail ? <small>{automation.detail}</small> : null}
                       </span>
                       {collaborator.assignment === "equipment" ? (

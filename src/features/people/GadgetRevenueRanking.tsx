@@ -46,7 +46,7 @@ export function GadgetRevenueRanking({
     >
       <div className="gadget-ranking-heading">
         <span>
-          <strong>Classifica ricavi</strong>
+          <strong className="game-title">Classifica ricavi</strong>
           <small>Mese in corso{income && ` · ${income.months ? "Media" : "Stima"} ${formatRevenue(income.value)}/mese`}</small>
         </span>
         {mastery}

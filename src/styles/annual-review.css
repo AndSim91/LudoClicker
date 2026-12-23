@@ -38,7 +38,7 @@ dialog.is-review::backdrop { background: transparent; }
   border-radius: 10px;
   background: var(--review-bg);
   overflow: hidden;
-  font: 400 clamp(16px, 1.56vw, 20px)/1.25 var(--font-body, system-ui);
+  font: 400 clamp(16px, 1.56vw, 20px)/1.25 var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 .review-window svg { flex: none; stroke-width: 1.7; }
@@ -120,7 +120,7 @@ dialog.is-review::backdrop { background: transparent; }
   font-weight: 700;
   justify-content: center;
 }
-.review-footer kbd { font: 500 .85em var(--font-body, system-ui); padding: 1px 8px; border: 1px solid; border-radius: 5px; }
+.review-footer kbd { font: 500 .85em var(--font-body); padding: 1px 8px; border: 1px solid; border-radius: 5px; }
 .review-footer button:focus-visible { outline-color: currentColor; outline-offset: -5px; }
 
 .review-panel, .review-metrics {

@@ -62,19 +62,8 @@ body {
   height: 60%;
   object-fit: contain;
 }
-@font-face {
-  font-family: NeoCapture;
-  src: url("/neo-medium.otf");
-  font-weight: 100 600;
-}
-@font-face {
-  font-family: NeoCapture;
-  src: url("/neo-bold.otf");
-  font-weight: 601 1000;
-}
-#root text,
-#root tspan {
-  font-family: NeoCapture !important;
+[data-local-fonts] #root :is(text, tspan) {
+  font-family: var(--font-trailer);
 }
 #root[data-shot="introLesson"] .iscene-box {
   --bx: 183 !important;

@@ -28,7 +28,7 @@ export function SchoolShowcase() {
           stroke="#ffdfad" fill="none" strokeWidth="1.25" opacity=".68" />
         <image href="/assets/orders/onde.webp" x="-10" y="-122" width="20" height="24" opacity=".82" filter="sepia(1) brightness(.3)" />
         <rect x="-32" y="-23" width="64" height="17" fill="#f3c477" stroke="#6b3b22" strokeWidth="1.6" rx="1.7" />
-        <text y="-10" textAnchor="middle" fill="#522215" fontFamily="var(--font-body)" fontWeight="bold" fontSize="12">I</text>
+        <text y="-10" textAnchor="middle" fill="#522215" className="game-text" fontWeight="bold" fontSize="12">I</text>
         <path className="t1-glint" d="M0 -12Q.5 -1 9 0Q.6 .8 0 12Q-.6 .9 -9 0Q-1 -.8 0 -12Z" fill="#fffce3" />
       </svg>
     </div>

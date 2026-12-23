@@ -76,7 +76,7 @@ export function NationalArt({ photo = SAMPLE_PHOTO, finished }: { photo?: TeamPh
         <rect x="-671" y="-432" width="1342" height="949" fill="#f7edd3" />
         <Podium t={Math.min(3.35, t)} uniforms={photo.uniforms} profiles={photo.profiles} />
         <text y="476" textAnchor="middle" fill="#3d3630" fontSize={Math.min(54, 1700 / photo.school.length)}
-          fontFamily="var(--font-display)" fontWeight="700" letterSpacing="1.3">{photo.school}</text>
+          className="game-title" fontWeight="700" letterSpacing="1.3">{photo.school}</text>
         <g opacity={ease(4.54, 4.82, t)}>
           <circle cy="-398" r="20" fill="#6e201e" stroke="#d6a168" strokeWidth="3" />
           <circle cx="-4" cy="-404" r="11" fill="#ef6d4e" />

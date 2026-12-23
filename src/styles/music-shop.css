@@ -57,7 +57,7 @@
 .music-record:disabled { opacity: 1; cursor: default; }
 .music-record-info { display: grid; flex: 1; min-width: 0; gap: 3px; color: var(--ink-muted); }
 .music-record-info > strong, .music-heading h2 {
-  margin: 0; font: 600 17px/1.15 var(--font-display, "Segoe UI"); overflow-wrap: anywhere; color: var(--ink);
+  margin: 0; font: 600 17px/1.15 var(--font-display); overflow-wrap: anywhere; color: var(--ink);
 }
 .music-record:disabled strong { color: var(--ink-soft); }
 .music-record-info > span:nth-child(3) { margin-top: 6px; font-size: 12px; }

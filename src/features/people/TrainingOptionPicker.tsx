@@ -156,7 +156,7 @@ export function TrainingOptionPicker({
       >
         {groups.map((group) => (
           <div className="training-option-group" role="group" aria-label={group.title} key={group.title ?? "all"}>
-            {group.title ? <span className="training-option-group-title">{group.title}</span> : null}
+            {group.title ? <span className="game-title training-option-group-title">{group.title}</span> : null}
             {group.items.map((option) => {
               const { definition } = option;
               const isSelected = definition.id === selected.definition.id;

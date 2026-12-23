@@ -69,7 +69,7 @@ function RenewalCard({ notification }: { notification: DayNotification }) {
     <div className="appointment-entry day-renewal">
       <div className="appointment day-renewal-body" aria-label={`Rinnovi dell'anno: ${title}`}>
         <span className="day-renewal-eyebrow">Rinnovi dell'anno</span>
-        <strong className="day-renewal-title">{title}</strong>
+        <strong className="game-title day-renewal-title">{title}</strong>
         {crossed ? (
           <span className="day-renewal-grid" aria-hidden="true">
             {Array.from({ length: RENEWAL_CELLS }, (_, index) => (
@@ -207,7 +207,7 @@ export function DayNotificationEntry({
             <Icon name={achievement ? "trophy" : icon} />
             {notification.eyebrow}
           </span>
-          <strong className="day-card-title">{notification.title}</strong>
+          <strong className="game-title day-card-title">{notification.title}</strong>
           {notification.detail && (
             <small>{achievement ? <KeywordText text={notification.detail} /> : notification.detail}</small>
           )}
@@ -275,7 +275,7 @@ export function DayNotificationEntry({
           <span className="appointment-timing">{timing}</span>
         )}
         <div className="appointment-copy">
-          <strong className="appointment-title">
+          <strong className="game-title appointment-title">
             {isTournament ? null : <Icon name={notificationIcons[notification.kind]} />}
             <span>{notification.title}</span>
           </strong>
@@ -441,7 +441,7 @@ function DayNotificationTimeline({
       {notifications.length === 0 ? (
         <div className="day-empty">
           <Icon name="clock" />
-          <strong>Giornata tranquilla</strong>
+          <strong className="game-title">Giornata tranquilla</strong>
           <span>Goditela finchè dura. Qui compaiono prove, tornei ed eventi in corso.</span>
         </div>
       ) : (
@@ -484,7 +484,7 @@ export function DayPanel({
   return (
     <aside {...notificationEvents} className="day-panel" data-tutorial-target="true" aria-label="La mia giornata">
       <div className="day-heading">
-        <strong>La mia giornata</strong>
+        <strong className="game-title">La mia giornata</strong>
         <StoryGoalPill state={stateOverride} />
         {isAlwaysOpen ? <Icon name="calendar" /> : (
           <button className="day-panel-close" type="button" aria-label="Chiudi La mia giornata" onClick={onClose}>

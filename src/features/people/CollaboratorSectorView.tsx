@@ -283,7 +283,7 @@ function StandardSectorCard({
             >
               <div className="sector-card-workstream-heading">
                 <span>
-                  <strong>{workstream.title}</strong>
+                  <strong className="game-title">{workstream.title}</strong>
                   {workstream.detail ? <span>{workstream.detail}</span> : null}
                 </span>
                 {index === 0
@@ -309,7 +309,7 @@ function StandardSectorCard({
         <>
           <div className="sector-card-activity">
             <span>
-              <strong>{activity.title}</strong>
+              <strong className="game-title">{activity.title}</strong>
               {activity.detail ? <span>{activity.detail}</span> : null}
             </span>
             <SectorMasteryIndicator collaborators={assigned} role={role} />

@@ -36,12 +36,8 @@ function font(weight) {
   );
 }
 export function fonts() {
-  if (process.env.TRAILER_PORTABLE === "1") {
-    // I titoli in Neo Sans sono già tracciati. Nei disegni usiamo il font del gioco.
-    const barlow = (weight) =>
-      join(game, "node_modules/@fontsource/barlow/files", `barlow-latin-${weight}-normal.woff2`);
-    return { body: barlow(600), medium: barlow(500) };
-  }
+  // In modalità portatile i titoli sono tracciati e le scene usano i font del gioco.
+  if (process.env.TRAILER_PORTABLE === "1") return {};
   return { headline: font("Black Italic"), body: font("Bold"), medium: font("Medium") };
 }
 
@@ -72,11 +68,13 @@ export async function bundle() {
   // Il portatile e i titoli finali condividono la stessa copia del logo per tutta la ripresa.
   const logo = readFileSync(logoPath);
   files.set("/ludoclicker-logo.png", logo);
-  files.set("/neo-medium.otf", readFileSync(faces.medium));
-  files.set("/neo-bold.otf", readFileSync(faces.body));
+  if (faces.headline) {
+    files.set("/neo-medium.otf", readFileSync(faces.medium));
+    files.set("/neo-bold.otf", readFileSync(faces.body));
+  }
   files.set(
     "/",
-    `<!doctype html><html data-theme="dark" lang="it"><meta charset="utf-8"><link rel="stylesheet" href="${css}"><body><div id="root"></div><script type="module" src="/stage.js"></script></body></html>`,
+    `<!doctype html><html data-theme="dark" lang="it"${faces.headline ? " data-local-fonts" : ""}><meta charset="utf-8"><link rel="stylesheet" href="${css}"><body><div id="root"></div><script type="module" src="/stage.js"></script></body></html>`,
   );
   return { files, faces, logo };
 }

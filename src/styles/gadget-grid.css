@@ -87,7 +87,7 @@
 }
 .gadget-product-heading h3 {
   margin: 3px 0 7px;
-  font: 600 20px/1.1 var(--font-display, "Segoe UI", sans-serif);
+  font: 600 20px/1.1 var(--font-display);
 }
 .gadget-product-heading p { color: var(--ink-muted); font-size: 12.5px; line-height: 1.45; }
 .gadget-product-data { grid-column: 3; margin-top: 14px; }

@@ -52,7 +52,7 @@ export function UpcomingTournamentPanel({ state, upcoming, expanded, onToggle }:
     <section ref={panel} className="season-fixture" aria-label="Prossima gara della scuola">
       <button type="button" className="fixture-summary" onClick={onToggle} aria-expanded={expanded}>
         <CalendarDays aria-hidden="true" />
-        <span className="fixture-title"><small>Prossima gara della scuola</small><strong>{label}</strong></span>
+        <span className="fixture-title"><small>Prossima gara della scuola</small><strong className="game-title">{label}</strong></span>
         <span>{stageDate(upcoming.level)} · Stagione {upcoming.season}</span>
         <span className="fixture-count">
           <strong>{count} {noun}</strong>

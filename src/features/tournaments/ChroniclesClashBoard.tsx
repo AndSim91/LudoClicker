@@ -77,7 +77,7 @@ export function ChroniclesClashBoard({ duel, opponent, result }: Props) {
           <stop stopColor="#fffdec" /><stop offset=".5" stopColor="#ffffef" /><stop offset="1" stopColor="currentColor" />
         </linearGradient>
       </defs>
-      <text className="clash-title" x="640" y="54" fill="#ffe4a9">
+      <text className="game-title clash-title" x="640" y="54" fill="#ffe4a9">
         CHRONICLES · {discipline === "arena" ? "ARENA" : "STILE"}
       </text>
       {[-1, 1].map(side => (

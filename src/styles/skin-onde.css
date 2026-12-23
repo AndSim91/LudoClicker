@@ -842,7 +842,6 @@
 
 :root[data-theme="dark"] .gym-scene figcaption strong {
   color: var(--onde-gold-bright);
-  font-family: var(--font-display);
   font-size: 15px;
 }
 

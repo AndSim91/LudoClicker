@@ -52,7 +52,7 @@
   flex: 1;
   min-width: 0;
   justify-content: flex-start;
-  font: 600 16px/1.2 var(--font-display, "Segoe UI");
+  font: 600 16px/1.2 var(--font-display);
   text-align: left;
   gap: 18px;
 }

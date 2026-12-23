@@ -30,7 +30,7 @@
 .gadget-shop :is(h2,p) { margin: 0; color: inherit; }
 .gadget-shop :is(button,select,summary) { font: inherit; cursor: pointer; }
 .gadget-shop :is(button,select,summary):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.gadget-shop h2 { font: 600 17px/1.2 var(--font-display, "Segoe UI", sans-serif); }
+.gadget-shop h2 { font: 600 17px/1.2 var(--font-display); }
 
 .gadget-workshop {
   display: grid;
@@ -58,7 +58,7 @@
 .gadget-priority h2 b { order: 2; width: 100%; color: var(--ink); font-size: 20px; font-weight: 600; }
 .gadget-priority h2 small { margin-left: auto; }
 .gadget-priority h2 span {
-  font: 600 12px/1.2 var(--font-body, "Segoe UI", sans-serif);
+  font: 600 12px/1.2 var(--font-body);
   letter-spacing: .04em;
   text-transform: uppercase;
 }

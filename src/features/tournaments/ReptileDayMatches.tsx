@@ -68,7 +68,7 @@ export function SwissScene({ result, teams, round, homeOnly, onFilter }: RoundPr
         </div>
         <div className="reptile-table-wrap">
           <div className="reptile-table-heading">
-            <strong>{last ? "Classifica finale" : "Classifica provvisoria"}</strong>
+            <strong className="game-title">{last ? "Classifica finale" : "Classifica provvisoria"}</strong>
             {home.length > 0 && (
               <button type="button" aria-pressed={homeOnly} onClick={onFilter}>Solo casa</button>
             )}
@@ -162,7 +162,7 @@ export function KnockoutScene({ result, teams, frame }: RoundProps & { frame: Fi
         </div>
         {single ? <FinalPath result={result} teams={teams} match={featured} /> : (
           <div className="reptile-table-wrap">
-            <div className="reptile-table-heading"><strong>Tabellone · {matches.length} sfide</strong></div>
+            <div className="reptile-table-heading"><strong className="game-title">Tabellone · {matches.length} sfide</strong></div>
             <ol className="reptile-round-results" aria-label={frame.title}>
               {matches.map((match) => (
                 <li key={match.id}>

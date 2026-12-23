@@ -295,7 +295,7 @@ export function EventsView({
                     <span><Icon name="wrench" />{quantityLabel(definition.requiredSwords, "spada", "spade")}</span>
                   </div>
                   <h2>{definition.title}</h2>
-                  <strong>{definition.location}</strong>
+                  <strong className="game-title">{definition.location}</strong>
                   <p>{definition.description}</p>
                   <small className="event-potential">
                     <span className="event-potential-meter" aria-hidden="true">

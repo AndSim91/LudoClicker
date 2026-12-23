@@ -106,7 +106,7 @@ export function OpenTournamentTabs({ ref, state: override, available, active, on
           >
             <OpenTournamentCrest theme={edition ?? tab} />
             <span className="open-tab-copy">
-              <strong id={label}>{names[theme]}</strong>
+              <strong className="game-title" id={label}>{names[theme]}</strong>
               <span id={`${label}-status`}>
                 {tab === "reptile" ? reptileStatus(state)
                   : tab === "chronicles" ? chroniclesStatus(state.tournaments.chronicles)

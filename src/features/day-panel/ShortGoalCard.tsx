@@ -76,10 +76,10 @@ function ShortGoalBody({
   return (
     <>
       <div className="short-goal-heading">
-        <span>Missioni delle Onde</span>
+        <span className="game-title">Missioni delle Onde</span>
         <b>Serie {getShortGoalSeries(goal.completedCount)}</b>
       </div>
-      <strong>{title}</strong>
+      <strong className="game-title">{title}</strong>
       <p>{description}</p>
       <div className="short-goal-track">
         <ProgressBar

@@ -14,7 +14,7 @@ function SceneRow({ row }: { row: CollaboratorAutomationPresentation }) {
   return (
     <div className={`sector-scene-row${row.inactive ? " is-inactive" : ""}`}>
       <span>
-        <strong title={row.title}>{row.title}</strong>
+        <strong className="game-title" title={row.title}>{row.title}</strong>
         {row.progress !== undefined
           ? <small>{Math.round(row.progress)}%</small>
           : row.detail ? <small>{row.detail}</small> : null}
@@ -61,7 +61,7 @@ function EventTicks({ state, now }: { state: GameState; now: number }) {
   return (
     <div className="sector-scene-row">
       <span>
-        <strong>{running.length} {running.length === 1 ? "evento" : "eventi"} in corso</strong>
+        <strong className="game-title">{running.length} {running.length === 1 ? "evento" : "eventi"} in corso</strong>
         <small>media {Math.round(average)}%</small>
       </span>
       <div className="event-ticks" aria-hidden="true">

@@ -14,7 +14,7 @@
 .ending-caption, .ending-message, .ending-names { grid-column: 1 / -1; }
 .ending-names { display: grid; grid-template-columns: subgrid; align-items: center; }
 .ending-page h3, .ending-page p, .ending-page ul { margin: 0; padding: 0; list-style: none; }
-.ending-page h3 { font: 600 20px/1.1 var(--font-display, sans-serif); }
+.ending-page h3 { font: 600 20px/1.1 var(--font-display); }
 .ending-page ul { line-height: 1.65; }
 .ending-caption p { font-size: 14px; margin-top: 5px; }
 .ending-farewell dl { margin: 0; display: grid; gap: .55em; }

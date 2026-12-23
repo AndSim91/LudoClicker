@@ -37,7 +37,7 @@ function GoalTip({ goal }: { goal: StoryGoal }) {
   const tip = getStoryGoalTip(goal);
   return (
     <span className="school-goal-tip" role="tooltip">
-      <strong>{tip.title}</strong>
+      <strong className="game-title">{tip.title}</strong>
       {tip.text}
     </span>
   );

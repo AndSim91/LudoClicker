@@ -31,7 +31,7 @@
 .mini-player[data-ready="true"] .mini-player-track { flex: 0 1 auto; margin-right: 10px; }
 .mini-player-track strong {
   display: block;
-  font: 600 14px/1.2 var(--font-display, "Segoe UI");
+  font: 600 14px/1.2 var(--font-display);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

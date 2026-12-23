@@ -26,7 +26,6 @@
 }
 
 .short-goal-heading > span {
-  font-family: var(--font-display);
   font-weight: 600;
 }
 
@@ -38,7 +37,6 @@
 }
 
 .short-goal-card > strong {
-  font-family: var(--font-display);
   display: block;
   font-size: 13px;
 }
@@ -632,7 +630,6 @@
 
 /* La riga cresce con il nome più lungo del ramo. */
 .upgrade-node strong {
-  font-family: var(--font-display);
   width: 100%;
   min-height: 2.4em;
   margin-top: 2px;

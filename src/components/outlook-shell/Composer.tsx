@@ -108,7 +108,7 @@ export function Composer({
       left.rushRate === right.rushRate,
   );
   const { email, contact } = selection;
-  const { font, changeFont } = useComposerFont();
+  const { font, changeFont, fontFamily } = useComposerFont();
   const buildLength = email ? getEmailBuildLength(email) : 0;
   const { handlers, effects } = usePhoneWriting(phone && email && contact ? {
     id: email.id, progress: email.revealedCharacters, length: buildLength, inputs: selection.inputs,
@@ -135,7 +135,7 @@ export function Composer({
   return (
     <main className="composer" data-email-status={email.status}>
       {!phone && <div className="composer-toolbar">
-        <strong>{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
+        <strong className="game-title">{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
         {plainText && !practice && (
           <>
             <select
@@ -178,7 +178,7 @@ export function Composer({
       <div
         ref={bodyRef}
         className="mail-body"
-        style={plainText ? { fontFamily: `"${font.family}", sans-serif`, fontSize: font.size } : undefined}
+        style={plainText ? { fontFamily, fontSize: font.size } : undefined}
         data-tutorial-region="composer-body"
         data-tutorial-target="true"
         role="button"

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
+import typography from "../../styles/typography.module.css";
 
-export const COMPOSER_FONTS = ["Titillium Web", "Segoe UI", "Verdana", "Georgia"];
+export const COMPOSER_FONTS = [typography.bodyFamily, "Segoe UI", "Verdana", "Georgia"];
 export const COMPOSER_SIZES = [16, 18, 20, 22];
-const DEFAULT_FONT = { family: COMPOSER_FONTS[0], size: 18 };
+const DEFAULT_FONT = { family: typography.bodyFamily, size: 18 };
 
 function readFont(): typeof DEFAULT_FONT {
   try {
@@ -30,5 +31,8 @@ export function useComposerFont() {
       // Con lo spazio locale bloccato la scelta vale finché l'editor è aperto.
     }
   }
-  return { font, changeFont };
+  const fontFamily = font.family === DEFAULT_FONT.family
+    ? "var(--font-body)"
+    : `"${font.family}", var(--font-body)`;
+  return { font, changeFont, fontFamily };
 }

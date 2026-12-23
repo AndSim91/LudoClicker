@@ -254,7 +254,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
         ))}
       </GymPanorama>
       <figcaption>
-        <strong>{current.name}</strong>
+        <strong className="game-title">{current.name}</strong>
         <small className="gym-pan-hint">
           <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
             <path d="M1 6h18M5 2 1 6l4 4m10-8 4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.5" />

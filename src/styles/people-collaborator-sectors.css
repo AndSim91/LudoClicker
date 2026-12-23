@@ -849,7 +849,6 @@
 
 .gadget-ranking-heading > span:first-child > strong {
   color: var(--ink);
-  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1006,7 +1005,6 @@
 }
 
 .sector-card-activity > span:first-child > strong {
-  font-family: var(--font-display);
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink);
@@ -1063,7 +1061,6 @@
 }
 
 .sector-card-workstream-heading > span:first-child > strong {
-  font-family: var(--font-display);
   display: block;
   overflow: hidden;
   color: var(--ink);

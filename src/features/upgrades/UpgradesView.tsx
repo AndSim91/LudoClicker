@@ -414,7 +414,7 @@ function UpgradeNode({
           {status === "completed" ? <span className="upgrade-node-check">✓</span> : definition.id === "jukebox" ? <Music size={19} /> : <Icon name={categoryIcons[definition.category]} />}
           {permanent ? <span className="upgrade-node-permanent"><Icon name="lock" /></span> : null}
         </span>
-        <strong><UpgradeTitle definition={definition} /></strong>
+        <strong className="game-title"><UpgradeTitle definition={definition} /></strong>
         {status === "completed" ? null : status === "locked" ? (
           <span className="upgrade-node-lock">
             <Icon name="lock" />
@@ -465,7 +465,7 @@ function MysteryUpgradeNode({
         aria-pressed={selected}
       >
         <span className="upgrade-node-icon" aria-hidden="true"><Icon name="lock" /></span>
-        <strong>???</strong>
+        <strong className="game-title">???</strong>
         <span className="upgrade-node-level">Leggi l'indizio</span>
       </button>
     </li>

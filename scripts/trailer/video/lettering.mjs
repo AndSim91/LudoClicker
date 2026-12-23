@@ -1,8 +1,7 @@
 import { Path2D } from "@napi-rs/canvas";
-import { g, luma, glow, layer, place, polygon, out, ease, line, star } from "./draw.mjs";
+import { g, faces, luma, glow, layer, place, polygon, out, ease, line, star } from "./draw.mjs";
 const { max, sin } = Math,
   P = Math.PI;
-const faces = Object.freeze({ headline: "OndeDisplay", sub: "OndeBold" });
 // The published mobile hero uses 900 italic, -.045em tracking and .92 line height.
 // Optical left and right bounds keep the italic overhang inside the phone margins.
 export const metrics = new Map();

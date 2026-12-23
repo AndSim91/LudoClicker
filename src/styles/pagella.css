@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  font: 400 14px/1.35 var(--font-body, system-ui);
+  font: 400 14px/1.35 var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 .annual-pagella svg { width: 16px; height: 16px; flex: none; stroke-width: 1.7; }
@@ -33,7 +33,7 @@
   color: var(--ap-muted);
 }
 .review-banner b { display: block; color: var(--ap-gold); }
-.review-banner strong { display: block; font: 600 17px/1.25 var(--font-display, system-ui); color: var(--ap-cream); }
+.review-banner strong { display: block; font: 600 17px/1.25 var(--font-display); color: var(--ap-cream); }
 .review-banner svg { margin-left: auto; background: var(--ap-navy-800); border-radius: 50%; }
 .review-highlight p { padding: 7px 16px; border-top: 1px dashed var(--ap-line); }
 

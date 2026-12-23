@@ -50,7 +50,6 @@
 }
 
 .open-tab-copy strong {
-  font-family: var(--font-display, inherit);
   font-size: 17px;
   color: var(--ink);
 }

@@ -30,7 +30,7 @@ export function FolderPane({
   // Fase 8: funds and monthly income live in the title bar only; the sent count was noise.
   return (
     <aside className="folder-pane">
-      <div className="pane-heading"><strong>Cartelle</strong><Icon name="plus" /><Icon name="search" /></div>
+      <div className="pane-heading"><strong className="game-title">Cartelle</strong><Icon name="plus" /><Icon name="search" /></div>
       <button
         type="button"
         aria-label={`Posta in arrivo, ${unreadLabel}`}

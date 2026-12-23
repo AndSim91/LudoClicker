@@ -3081,6 +3081,16 @@ La Modalità Onde e il tema Outlook usano **IBM Plex Sans Condensed** per i
 titoli e **Titillium Web** per testi, comandi e numeri. Entrambi i caratteri
 sono inclusi nel gioco, anche su mobile.
 
+Il riferimento per i tre caratteri è `src/styles/typography.module.css`.
+Titoli HTML e legende ricevono automaticamente il carattere dei titoli.
+Per i titoli interni alle schede e alle illustrazioni si usa `.game-title`.
+Il testo normale eredita il carattere di base, ripristinabile con `.game-text`.
+La classe `.trailer-title` riserva **Neo Sans Std Black Italic** alle scritte
+del trailer. Le regole che specificano anche dimensioni e peso usano
+`--font-display`, `--font-body` o `--font-trailer` senza ripetere i nomi dei
+caratteri. Solo il codice e la diagnostica usano il carattere a larghezza
+fissa `--font-code`. Nell'editor delle email restano valide le preferenze personali.
+
 **Schermata iniziale in Modalità Onde** (concept B «Marea» con la schiuma S4
 «Scie», decisione di Andrea del 07/10): dietro «Come ti chiami?» il mare è
 disegnato dal gioco in SVG (`src/components/OndeSea.tsx`) e non è più

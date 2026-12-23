@@ -69,7 +69,7 @@ const Heading = memo(function Heading({ content }: { content: Decree }) {
   lines.push(rest);
   return (
     <>
-      <text y="-102" fill="#162e3e" fontSize="61" fontFamily="var(--font-display)" fontWeight="700">{content.title}</text>
+      <text y="-102" fill="#162e3e" fontSize="61" className="game-title" fontWeight="700">{content.title}</text>
       <text fill="#2c3b42" fontSize={lines.some(line => line.length > 48) ? 22 : 24} fontWeight="400">
         {lines.map((line, i) => <tspan key={i} x="0" y={-32 + (i - (lines.length - 1) / 2) * 26}>{line}</tspan>)}
       </text>

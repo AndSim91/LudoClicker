@@ -306,7 +306,6 @@
 }
 
 .training-option-group-title {
-  font-family: var(--font-display);
   display: block;
   padding: 4px 12px;
   color: var(--ink-muted);

@@ -50,7 +50,7 @@ continua a esportare l'ultimo trailer pubblicato.
 
 1. Con le dipendenze installate e Chromium di Playwright disponibile, esegui
    `npm run trailer:publish`. Per questo comando bastano i titoli già tracciati
-   e Barlow. Le riprese sono conservate in `outputs/trailer/portable/` e riusate
+   e i caratteri del gioco. Le riprese sono conservate in `outputs/trailer/portable/` e riusate
    se le scene sono invariate.
 2. Controlla il risultato con `npm run build` e `npm run preview`. Apri
    `/?admin=true` nell'anteprima e scarica il trailer.
@@ -69,10 +69,13 @@ Il browser carica video, audio e strumenti di montaggio solo al clic. Il paramet
 Admin rende visibile il comando e non rappresenta una protezione di accesso.
 Le tracce sono file pubblici.
 
-I titoli online usano i tracciati delle frasi e del contatore della V11, i testi
-interni alle scene usano Barlow. Se cambi le scritte, le dimensioni o il contatore,
+Nelle nuove esportazioni portatili i titoli usano i tracciati delle frasi e del
+contatore della V11. Le scritte dentro le scene seguono i ruoli definiti in
+`src/styles/typography.module.css`. Le riprese locali con i font originali
+usano anche i pesi Medium e Bold di Neo Sans Std per le scene.
+Se cambi le scritte, le dimensioni o il contatore,
 esegui `npm run trailer:titles` con i font originali e includi `media/titoli.json.gz`
-nel commit. I file dei caratteri Neo Sans restano locali.
+nel commit. I file Medium e Bold restano locali.
 
 ## Regia V11
 

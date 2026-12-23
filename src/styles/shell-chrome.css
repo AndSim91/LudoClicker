@@ -778,7 +778,6 @@
 
 .pane-heading strong,
 .day-heading strong {
-  font-family: var(--font-display);
   flex: 1;
   font-size: 13px;
 }

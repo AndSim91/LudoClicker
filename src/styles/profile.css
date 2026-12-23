@@ -233,7 +233,6 @@
 }
 
 .equipment-condition-title {
-  font-family: var(--font-display);
   line-height: 1.2;
 }
 
@@ -452,7 +451,6 @@
 }
 
 .event-copy > strong {
-  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 500;
 }

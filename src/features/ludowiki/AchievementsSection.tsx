@@ -154,7 +154,7 @@ export function AchievementsSection({ state }: { state: GameState }) {
                 <Medal tier={card.tier} glyph={card.category === "Segreti" ? "?" : card.title.charAt(0)} />
                 <span className="achievement-tile-copy">
                   <small>{card.category} · {card.tier === "locked" ? "Da sbloccare" : getAchievementTierLabel(card.tier)}</small>
-                  <strong>{card.title}</strong>
+                  <strong className="game-title">{card.title}</strong>
                   <span><KeywordText text={card.goal} /></span>
                   <span className="achievement-progress">
                     <span className="achievement-progress-bar"><span style={{ width: `${card.progress * 100}%` }} /></span>

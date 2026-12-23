@@ -80,7 +80,7 @@ function EquipmentConditionBarView({
     <div
       className={`equipment-condition${compact ? " is-compact" : ""}`}
     >
-      {title ? <strong className="equipment-condition-title">{title}</strong> : null}
+      {title ? <strong className="game-title equipment-condition-title">{title}</strong> : null}
       <div
         className={`equipment-condition-bar${showIndividualSwords ? "" : " is-aggregate"}`}
         role="progressbar"

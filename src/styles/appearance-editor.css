@@ -82,7 +82,7 @@
 .look-identity, .look-switch, .look-submit, .look-colors { display: flex; align-items: center; gap: 8px; }
 .look-identity { grid-column: 2; align-self: end; align-items: start; padding: 13px var(--pad) 0; }
 .look-identity small { color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; }
-.look-identity h3 { margin: 2px 0 0; font: 600 21px/1.2 var(--font-display, sans-serif); color: inherit; overflow-wrap: anywhere; }
+.look-identity h3 { margin: 2px 0 0; font: 600 21px/1.2 var(--font-display); color: inherit; overflow-wrap: anywhere; }
 .member-look p { color: var(--dim); margin: 4px 0 0; font-size: 13px; }
 .look-switch { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .look-identity button { min-width: 32px; font-size: 22px; font-weight: 500; padding: 0; }
@@ -108,7 +108,7 @@
   background: linear-gradient(120deg, #041529, #103150);
 }
 .hair-picker header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.hair-picker h2 { font: 600 21px/1.1 var(--font-display, sans-serif); color: #ffce71; margin: 0; }
+.hair-picker h2 { font: 600 21px/1.1 var(--font-display); color: #ffce71; margin: 0; }
 .hair-picker header button { display: grid; place-items: center; padding: 0; width: 36px; height: 36px; }
 .hair-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
 .hair-options button {

@@ -112,7 +112,7 @@ function InboxRow({
       <span className="message-avatar" aria-hidden="true"><SenderAvatar message={message} /></span>
       <span className="message-copy">
         <span className="sr-only">{message.sender}: </span>
-        <strong>
+        <strong className="game-title">
           {message.subject}
           {(message.stackCount ?? 1) > 1 ? ` · ${message.stackCount} aggiornamenti` : ""}
         </strong>
@@ -229,7 +229,7 @@ export function MessageList({
             >
               <span className="message-avatar is-draft" aria-hidden="true"><Icon name="send" /></span>
               <span className="message-copy">
-                <strong className={`rarity-name ${getRarityClassName(activeContact.rarity, Boolean(activeContact.secretLegendaryId))}`}>
+                <strong className={`game-title rarity-name ${getRarityClassName(activeContact.rarity, Boolean(activeContact.secretLegendaryId))}`}>
                   Bozza per {activeContact.firstName} {activeContact.lastName}
                 </strong>
                 <small>{activeEmail.status === "readyToSend"
@@ -246,7 +246,7 @@ export function MessageList({
           {gymMail.map(renderInboxRow)}
           {inboxCategory === "other" && otherMessages.length === 0 ? (
             <div className="mailbox-empty">
-              <strong>Nessuna notifica secondaria</strong>
+              <strong className="game-title">Nessuna notifica secondaria</strong>
               <span>Riepiloghi e cronaca vengono raccolti qui senza riempire la posta prioritaria.</span>
             </div>
           ) : null}
@@ -268,7 +268,7 @@ export function MessageList({
                   owned={state.appearancePurchases} /> : "?"}
               </span>
               <span className="message-copy">
-                <strong className={contact ? `rarity-name ${getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId))}` : undefined}>
+                <strong className={contact ? `game-title rarity-name ${getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId))}` : "game-title"}>
                   {contact?.firstName} {contact?.lastName}
                 </strong>
                 <span>{email.subject}</span>
@@ -300,7 +300,7 @@ export function MessageList({
         </>
       ) : (
         <div className="mailbox-empty">
-          <strong>Nessuna email inviata</strong>
+          <strong className="game-title">Nessuna email inviata</strong>
           <span>Le campagne completate appariranno in questa cartella.</span>
         </div>
       )}

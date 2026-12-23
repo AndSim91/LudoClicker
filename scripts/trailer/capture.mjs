@@ -64,10 +64,6 @@ async function mount(page, shot, files, publicAssets) {
         }
       }),
     );
-    for (const weight of [500, 700]) {
-      if (!(await document.fonts.load(weight + " 24px NeoCapture")).length)
-        throw Error("Neo Sans non caricato");
-    }
     await document.fonts.ready;
     window.frameAt(0);
   });

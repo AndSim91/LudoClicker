@@ -134,7 +134,7 @@
   padding-left: 12px;
   overflow: auto;
   border-left: 1px solid #335462;
-  font: 12px/1.4 Consolas, monospace;
+  font: 12px/1.4 var(--font-code);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;

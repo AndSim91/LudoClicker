@@ -8,7 +8,7 @@ export function DeskMail() {
           <rect width="18" height="12" rx="1" />
           <path d="M0 0L9 7L18 0" />
         </g>
-        <g fill="#e5f4e3" fontFamily="var(--font-body)" fontWeight="600" fontSize="12">
+        <g fill="#e5f4e3" className="game-text" fontWeight="600" fontSize="12">
           <text x="40" y="24">
             Nuova email
           </text>
@@ -16,7 +16,7 @@ export function DeskMail() {
         <circle cx="177" cy="20" r="2.5" fill="#63c7c9" />
         <circle cx="186" cy="20" r="2.5" fill="#ffd78d" />
         <circle cx="195" cy="20" r="2.5" fill="#ed9674" />
-        <text x="17" y="51" fill="#0f324a" fontFamily="var(--font-display)" fontWeight="700" fontSize="17">
+        <text x="17" y="51" fill="#0f324a" className="game-title" fontWeight="700" fontSize="17">
           Lezione di prova
         </text>
         <path d="M17 58H192" stroke="#7eaebb" strokeWidth="1" />
@@ -45,7 +45,7 @@ export function DeskMail() {
         <g id="rd-sent" opacity="0">
           <circle cx="62" cy="89" r="17" fill="#008981" />
           <path d="M53 88L60 95L72 81" fill="none" stroke="#fff8d2" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
-          <text x="87" y="96" fontSize="19" fontFamily="var(--font-body)" fontWeight="700" fill="#035568">
+          <text x="87" y="96" fontSize="19" className="game-text" fontWeight="700" fill="#035568">
             Inviata
           </text>
         </g>

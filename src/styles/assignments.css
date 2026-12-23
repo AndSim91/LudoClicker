@@ -87,7 +87,7 @@
 .assignment-dialog::backdrop { background: rgb(0 13 25 / 70%); }
 .assignment-dialog > div { padding: 6px clamp(12px,4vw,20px) 0; }
 .assignment-dialog :is(header,footer) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.assignment-dialog h2 { font: 600 22px/1.1 var(--font-display, sans-serif); margin: 0; }
+.assignment-dialog h2 { font: 600 22px/1.1 var(--font-display); margin: 0; }
 .assignment-dialog button { min-width: 44px; height: 44px; border-radius: 10px; background: transparent; color: inherit; }
 .assignment-dialog p { margin: 0 0 12px; color: var(--ink-muted); font-size: 14px; }
 .assignment-dialog fieldset { margin: 0; padding: 0 0 10px; border: 0; min-width: 0; }

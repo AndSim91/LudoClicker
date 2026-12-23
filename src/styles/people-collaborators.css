@@ -214,7 +214,6 @@
 }
 
 .collaborator-activity-title > strong {
-  font-family: var(--font-display);
   flex: 0 1 auto;
 }
 

@@ -258,7 +258,6 @@ dialog.reptile-day-layer::backdrop { background: transparent; }
 
 .reptile-table-wrap { display: grid; align-content: start; gap: 6px; }
 .reptile-table-heading { min-height: 34px; font-size: 14px; }
-.reptile-table-heading > strong { font-family: var(--font-display); }
 .reptile-table-heading button {
   border: 1px solid var(--reptile-line-strong);
   border-radius: 4px;

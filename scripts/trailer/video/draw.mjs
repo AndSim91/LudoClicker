@@ -6,12 +6,14 @@ const W = 1080,
 const { sin, cos } = Math;
 const stage = createCanvas(W, H),
   g = stage.getContext("2d");
+// Questi identificatori fanno parte delle chiavi dei titoli già tracciati.
+export const faces = Object.freeze({ headline: "OndeDisplay", sub: "OndeBold" });
 let logo;
 export async function init(fonts, logoBytes) {
   if (fonts.headline)
     for (const [alias, path] of [
-      ["OndeDisplay", fonts.headline],
-      ["OndeBold", fonts.body],
+      [faces.headline, fonts.headline],
+      [faces.sub, fonts.body],
     ]) {
       if (!GlobalFonts.registerFromPath(path, alias)) throw Error("Impossibile caricare " + path);
     }

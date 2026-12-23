@@ -347,7 +347,7 @@ function LudodexSection({ state, onReplay }: { state: LudodexState; onReplay?: (
               }}
             />
           )) : (
-            <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun dossier trovato</strong><span>Prova a cambiare ricerca o filtro.</span></div>
+            <div className="ludowiki-empty"><Icon name="search" /><strong className="game-title">Nessun dossier trovato</strong><span>Prova a cambiare ricerca o filtro.</span></div>
           )}
         </div>
       </aside>}
@@ -501,7 +501,7 @@ const ManualSection = memo(function ManualSection({ state }: { state?: GameState
             ) : null;
           })}
         </nav>
-        {visibleChapters.length === 0 ? <div className="ludowiki-empty"><Icon name="search" /><strong>Nessun capitolo trovato</strong><span>Prova con un termine più generale.</span></div> : null}
+        {visibleChapters.length === 0 ? <div className="ludowiki-empty"><Icon name="search" /><strong className="game-title">Nessun capitolo trovato</strong><span>Prova con un termine più generale.</span></div> : null}
       </aside>}
       {phone && !selectedChapterId ? null : selectedChapter ? <ManualArticle key={selectedChapter.id} chapter={selectedChapter} state={state} onOpenChapter={openChapter} /> : <div />}
     </div>

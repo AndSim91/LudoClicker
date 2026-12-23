@@ -171,7 +171,7 @@ export function InstructorCompactActivity({
         >
           <span className="instructor-compact-activity is-athletic-preparation">
             <span className="collaborator-activity-title">
-              <strong>Preparazione atletica</strong>
+              <strong className="game-title">Preparazione atletica</strong>
               <small>Attività continuativa</small>
             </span>
             <span className="collaborator-activity-progress">
@@ -193,7 +193,7 @@ export function InstructorCompactActivity({
       <div className="instructor-compact-activity-list" aria-label="Allievi seguiti">
         <span className="instructor-compact-activity is-waiting">
           <span className="collaborator-activity-title">
-            <strong>In attesa di un allievo</strong>
+            <strong className="game-title">In attesa di un allievo</strong>
             <small>0/{capacity} posti</small>
           </span>
           <span className="collaborator-activity-progress is-empty">
@@ -212,7 +212,7 @@ export function InstructorCompactActivity({
         return (
           <span className="instructor-compact-activity" key={entry.id}>
             <span className="collaborator-activity-title">
-              <strong>{entry.displayName}</strong>
+              <strong className="game-title">{entry.displayName}</strong>
               <small>{getTrainingCourseTitle(
                 entry.training.formId,
                 isAgonistCourseUnlocked(state.upgrades),
