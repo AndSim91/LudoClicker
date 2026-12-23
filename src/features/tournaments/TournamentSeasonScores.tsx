@@ -1,6 +1,15 @@
 import { useState } from "react";
-import type { TournamentParticipant, TournamentResult } from "../../game/types";
+import type { TournamentEstimatedPlacements, TournamentParticipant, TournamentResult } from "../../game/types";
 import { participantName } from "./tournamentPresentation";
+
+function StagePoints({ points, estimate }: { points: number; estimate?: TournamentEstimatedPlacements }) {
+  return (
+    <td>
+      {points.toLocaleString("it-IT")}{estimate && " *"}
+      {estimate && <small>Arena {estimate.arena}° · Stile {estimate.style}°</small>}
+    </td>
+  );
+}
 
 export function TournamentSeasonScores({ result, participants }: {
   result: TournamentResult;
@@ -18,8 +27,12 @@ export function TournamentSeasonScores({ result, participants }: {
       <summary>Punti stagionali per la Champion’s Arena</summary>
       <p>Passano i vincitori di Arena e Stile. In caso di doppio oro entra anche il secondo in Stile.
         I posti restanti vanno ai totali più alti. A parità prevale il miglior piazzamento in Stile al Nazionale.</p>
-      {rows.some((row) => row.estimated) && (
-        <p>* Per le tappe senza storico degli avversari esterni usiamo il punteggio mediano dei qualificati ordinari.</p>
+      {rows.some((row) => row.placements) && (
+        <p>* Piazzamenti simulati per le gare senza storico. Per ogni avversario contano preparazione,
+          specialità, esperienza e forma del giorno.</p>
+      )}
+      {rows.some((row) => row.estimated && !row.placements) && (
+        <p>* In questa edizione le tappe senza storico valevano il punteggio mediano dei qualificati ordinari.</p>
       )}
       <div>
         <table aria-label="Punti stagionali dei partecipanti al Nazionale">
@@ -32,9 +45,9 @@ export function TournamentSeasonScores({ result, participants }: {
               const reason = qualified.get(row.participantId);
               return (
                 <tr key={row.participantId} className={athlete?.ownedContactId ? "is-owned" : ""}>
-                  <th scope="row">{participantName(athlete)}{row.estimated && " *"}</th>
-                  <td>{row.school.toLocaleString("it-IT")}</td>
-                  <td>{row.academy.toLocaleString("it-IT")}</td>
+                  <th scope="row">{participantName(athlete)}{row.estimated && !row.placements && " *"}</th>
+                  <StagePoints points={row.school} estimate={row.placements?.school} />
+                  <StagePoints points={row.academy} estimate={row.placements?.academy} />
                   <td>{row.national.toLocaleString("it-IT")}</td>
                   <td><strong>{row.total.toLocaleString("it-IT")}</strong></td>
                   <td>{invited.has(row.participantId) ? "Podio precedente"

@@ -2,6 +2,7 @@ import type {
   Contact, TournamentParticipant, TournamentQualifier, TournamentResult, TournamentSeasonScore,
 } from "./types";
 import type { QualificationDestination, QualificationSlotCount } from "./tournamentQualification";
+import { estimatePlacements } from "./tournamentSeasonEstimate";
 
 type RatedLevel = "school" | "academy" | "national";
 type Rankings = Pick<TournamentResult, "participants" | "arenaRanking" | "styleRanking">;
@@ -33,18 +34,22 @@ function pointsFor(level: RatedLevel, result: Rankings | undefined) {
   return points;
 }
 
-function earlierPoints(level: "school" | "academy", result: TournamentResult | undefined) {
+function earlierPoints(
+  level: "school" | "academy", result: TournamentResult | undefined, season: number,
+  participants: readonly TournamentParticipant[],
+) {
   const points = pointsFor(level, result);
-  // Gli avversari delle altre accademie arrivano al Nazionale senza uno storico locale.
-  // Usiamo la mediana dei qualificati ordinari per non attribuire loro due gare da zero.
-  const samples = (result?.qualifiers ?? [])
-    .map((q) => points.get(q.ownedContactId ?? q.participantId))
-    .filter((value) => value !== undefined)
-    .sort((a, b) => a - b);
-  const middle = Math.floor(samples.length / 2);
-  const median = samples.length % 2 ? samples[middle] : samples.length
-    ? (samples[middle - 1] + samples[middle]) / 2 : 0;
-  return { points, median };
+  const missing = participants.filter((p) => !p.ownedContactId && !points.has(p.id));
+  const estimates = estimatePlacements(missing, season, level, result);
+  return (athlete: TournamentParticipant) => {
+    const estimate = estimates.get(athlete.id);
+    if (!estimate) return { points: points.get(athlete.ownedContactId ?? athlete.id) ?? 0 };
+    const { fieldSize, arena, style } = estimate;
+    return {
+      points: ratingPoints(level, fieldSize, arena) + ratingPoints(level, fieldSize, style),
+      estimate,
+    };
+  };
 }
 
 export function seasonScoresForNationals(
@@ -53,22 +58,19 @@ export function seasonScoresForNationals(
   national: Rankings,
 ): TournamentSeasonScore[] {
   const earlier = (level: RatedLevel) => results.find((r) => r.season === season && r.level === level);
-  const schoolPoints = earlierPoints("school", earlier("school"));
-  const academyPoints = earlierPoints("academy", earlier("academy"));
+  const schoolPoints = earlierPoints("school", earlier("school"), season, national.participants);
+  const academyPoints = earlierPoints("academy", earlier("academy"), season, national.participants);
   const nationalPoints = pointsFor("national", national);
-  return national.participants.map(({ id, ownedContactId }) => {
-    // Gli avversari generati per una sola gara non ereditano risultati da eventuali omonimi.
-    const key = ownedContactId ?? id;
-    const school = schoolPoints.points.get(key) ?? (ownedContactId ? 0 : schoolPoints.median);
-    const academy = academyPoints.points.get(key) ?? (ownedContactId ? 0 : academyPoints.median);
-    const score = nationalPoints.get(key) ?? 0;
-    const estimated = !ownedContactId && (
-      (!schoolPoints.points.has(key) && schoolPoints.median > 0) ||
-      (!academyPoints.points.has(key) && academyPoints.median > 0)
-    );
+  return national.participants.map((athlete) => {
+    const school = schoolPoints(athlete);
+    const academy = academyPoints(athlete);
+    const score = nationalPoints.get(athlete.ownedContactId ?? athlete.id) ?? 0;
     return {
-      participantId: id, school, academy, national: score, total: school + academy + score,
-      ...(estimated ? { estimated } : {}),
+      participantId: athlete.id, school: school.points, academy: academy.points, national: score,
+      total: school.points + academy.points + score,
+      ...(school.estimate || academy.estimate ? {
+        estimated: true, placements: { school: school.estimate, academy: academy.estimate },
+      } : {}),
     };
   });
 }

@@ -70,7 +70,7 @@ describe("TournamentsView", () => {
       "national", 2, 502_000, getEligibleSchoolContacts(state),
     ).result;
     const byId = new Map(national.participants.map((p) => [p.id, p]));
-    const { container } = render(<TournamentPodium result={national} participantById={byId} />);
+    const { container, rerender } = render(<TournamentPodium result={national} participantById={byId} />);
     const view = within(container);
     const invites = new Set([...previous.arenaPodium, ...previous.stylePodium].map((p) => p.participantId));
     expect(view.getByText(/^6 posti ordinari/)).toBeVisible();
@@ -81,7 +81,13 @@ describe("TournamentsView", () => {
     const table = within(view.getByRole("table", { name: /Punti stagionali/ }));
     expect(await table.findAllByRole("rowheader")).toHaveLength(national.participants.length);
     expect(table.getAllByText("Podio precedente")).toHaveLength(invites.size);
+    expect(view.getByText(/Piazzamenti simulati/)).toBeVisible();
+    const external = national.participants.filter((p) => !p.ownedContactId);
+    expect(table.getAllByText(/^Arena \d+° · Stile \d+°$/)).toHaveLength(2 * external.length);
+    const legacy = { ...national, seasonScores: national.seasonScores!.map((row) => ({ ...row, placements: undefined })) };
+    rerender(<TournamentPodium result={legacy} participantById={byId} />);
     expect(view.getByText(/punteggio mediano/)).toBeVisible();
+    expect(view.queryByText(/Piazzamenti simulati/)).not.toBeInTheDocument();
   });
 
   it.each(["Panoramica", "Risultati"])("mantiene l'incontro aperto in %s quando arriva un altro risultato", (tab) => {

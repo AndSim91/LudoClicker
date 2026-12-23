@@ -526,11 +526,37 @@ Nazionale della stessa stagione. Ogni piazzamento vale
 del §42. K vale 0,5 nelle prime due gare e 2 al Nazionale. I bonus per oro,
 argento e bronzo sono rispettivamente 15/10/5, 45/30/15 e 75/50/25.
 
-Per la scuola contano solo le gare effettivamente disputate. Per gli avversari
-generati senza uno storico, si stima ogni tappa mancante con la mediana dei
-punti dei qualificati ordinari di quella tappa. Se mancano anche i dati per
-la stima si assegnano zero punti. Nei risultati del Nazionale si possono
-consultare le singole componenti, i totali, le stime e il motivo dell'accesso.
+### 9.4 Storico degli avversari al Nazionale
+
+Per la scuola contano solo le gare effettivamente disputate. Per ogni
+avversario esterno si conservano i risultati disponibili e si stimano soltanto
+le tappe mancanti della stagione. Il gioco genera un piazzamento Arena e uno
+Stile per tappa e applica a entrambi la stessa formula del §42 usata per gli
+atleti della scuola, compresi i bonus podio.
+
+Il modello usa le seguenti scelte di bilanciamento.
+
+- Lo Scolastico usa il numero di partecipanti dello Scolastico del giocatore.
+  L'Accademico esterno ha 64 partecipanti. Si prendono come riferimento i
+  6 o 12 posti ordinari di ciascuna tappa. In assenza della gara locale si
+  assumono 64 partecipanti e 6 posti.
+- Il sorteggio iniziale nella specialità dell'atleta è limitato ai posti
+  ordinari. Per l'altra disciplina l'intervallo è tre volte più ampio allo
+  Scolastico e una volta e mezza all'Accademico, entro il numero di partecipanti.
+  La preparazione, che per gli avversari ordinari include già l'esperienza,
+  sposta la probabilità verso i piazzamenti migliori. Per lasciare spazio alle
+  sorprese si dimezza lo scarto dalla preparazione di riferimento del Nazionale.
+- Al Nazionale si conosce l'Accademia degli avversari, mentre mancano i singoli
+  Ordini di provenienza. Gli Scolastici sono quindi stimati separatamente.
+  Nell'Accademico ogni posizione è assegnata una sola volta per disciplina
+  e Accademia. Se più atleti puntano allo stesso posto, si segue l'ordine
+  del sorteggio prima dell'arrotondamento e si scorre al primo posto libero.
+
+I sorteggi dipendono da atleta, stagione e tappa. Sono indipendenti dai
+risultati del Nazionale e dai numeri casuali usati per gli incontri. I punti
+e i piazzamenti stimati si salvano insieme al Nazionale e sono contrassegnati
+da un asterisco nei risultati. I Nazionali già conclusi con il vecchio metodo
+conservano i punti assegnati con la mediana e le qualificazioni originarie.
 
 ## 10. Immunità
 

@@ -232,6 +232,10 @@ describe("dynamic tournament qualification", () => {
       expect(state.tournaments.immuneContactIds).toEqual(q.contactIds);
       state = importGame(exportGame(state))!;
       expect(state.tournaments.qualification).toEqual(q);
+      if (target === "champions") {
+        expect(result.seasonScores!.some((row) => row.placements?.academy)).toBe(true);
+        expect(state.tournaments.results.at(-1)?.seasonScores).toEqual(result.seasonScores);
+      }
     }
     const expected = state.tournaments.qualification!.contactIds;
     const last = playMonth(state, 35).tournaments.results.at(-1)!;

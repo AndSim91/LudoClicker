@@ -256,6 +256,7 @@
 .season-scores tr > :first-child { text-align: left; }
 .season-scores thead th { position: sticky; top: 0; background: var(--surface-muted); }
 .season-scores .is-owned { background: var(--blue-050); }
+.season-scores td small { display: block; color: var(--ink-muted); font-size: 11px; }
 
 @container (max-width: 1030px) {
   .season-results .results-workspace { grid-template-columns: minmax(0, 1fr); }

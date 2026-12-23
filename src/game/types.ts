@@ -766,6 +766,12 @@ export type TournamentQualifier = {
   stylePosition: number;
 });
 
+export interface TournamentEstimatedPlacements {
+  arena: number;
+  style: number;
+  fieldSize: number;
+}
+
 export interface TournamentSeasonScore {
   participantId: string;
   school: number;
@@ -773,6 +779,8 @@ export interface TournamentSeasonScore {
   national: number;
   total: number;
   estimated?: boolean;
+  /** I vecchi risultati con la sola mediana non hanno piazzamenti individuali. */
+  placements?: { school?: TournamentEstimatedPlacements; academy?: TournamentEstimatedPlacements };
 }
 
 export interface TournamentQualificationAllocation {

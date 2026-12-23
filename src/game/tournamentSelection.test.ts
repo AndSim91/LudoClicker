@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { estimatePlacements } from "./tournamentSeasonEstimate";
 import { ratingPoints, seasonScoresForNationals, selectQualifiers } from "./tournamentSelection";
 import type { TournamentParticipant, TournamentResult } from "./types";
 
-const athlete = (id: string, ownedContactId?: string) => ({ id, ownedContactId }) as TournamentParticipant;
+const athlete = (id: string, ownedContactId?: string) => ({
+  id, ownedContactId, arenaPreparation: 200, stylePreparation: 200, experience: 8, qualificationDiscipline: "arena",
+}) as TournamentParticipant;
 const arenaRanking = [..."abcdefgh"];
 const participants = arenaRanking.map((id) => athlete(id, "contact-" + id));
 const rankings = { participants, arenaRanking, styleRanking: [..."abedcfhg"] };
@@ -54,7 +57,68 @@ describe("hybrid qualification", () => {
     expect(scores[0]).toEqual({ participantId: "new-id", school: 40, academy: 0, national: 110, total: 150 });
     expect(scores[1]).toMatchObject({ school: 0, academy: 0 });
     expect(scores[1].estimated).toBeUndefined();
-    // The six ordinary qualifiers earned 40, 29, 12, 12, 7 and 5 points.
-    expect(scores[2]).toMatchObject({ estimated: true, school: 12, academy: 0, national: 110 });
+    expect(scores[2]).toMatchObject({ estimated: true, national: 110 });
+    for (const level of ["school", "academy"] as const) {
+      const { arena, style, fieldSize } = scores[2].placements![level]!;
+      expect(fieldSize).toBe(level === "school" ? 8 : 64);
+      expect(scores[2][level]).toBe(ratingPoints(level, fieldSize, arena) + ratingPoints(level, fieldSize, style));
+    }
+    expect(scores[2].total).toBe(scores[2].school + scores[2].academy + 110);
+  });
+
+  it("uses a known external result and estimates only the missing stage", () => {
+    const external = athlete("secret-returning");
+    const single = { participants: [external], arenaRanking: [external.id], styleRanking: [external.id] };
+    const academy = { ...single, level: "academy", season: 3 } as TournamentResult;
+    const [score] = seasonScoresForNationals([academy], 3, single);
+    expect(score.placements?.school).toBeDefined();
+    expect(score.placements?.academy).toBeUndefined();
+    expect(score.academy).toBe(2 * ratingPoints("academy", 1, 1));
+  });
+
+  it("gives individuals distinct histories independent of the national draw and results", () => {
+    const field = Array.from({ length: 58 }, (_, i) => athlete(`opponent-${i}`));
+    const ids = field.map((p) => p.id);
+    const scores = (season: number, participants: TournamentParticipant[], ranking: string[]) =>
+      seasonScoresForNationals([], season, { participants, arenaRanking: ranking, styleRanking: ranking });
+    const first = scores(1, field, ids);
+    const reversed = scores(1, [...field].reverse(), [...ids].reverse()).reverse();
+    expect(first.map((s) => s.placements)).toEqual(reversed.map((s) => s.placements));
+    expect(new Set(first.map((s) => s.school + s.academy)).size).toBeGreaterThan(30);
+    expect(scores(2, field, ids).map((s) => s.placements)).not.toEqual(first.map((s) => s.placements));
+  });
+
+  it("favours preparation and specialisation while allowing upsets and respecting field size", () => {
+    const reference = { participants, qualificationAllocation: { slotCount: 6 } } as TournamentResult;
+    const ranks = (power: number, specialty: "arena" | "style") => {
+      const field = Array.from({ length: 100 }, (_, i) => ({
+        ...athlete(`p-${i}`), arenaPreparation: power, qualificationDiscipline: specialty,
+      }));
+      return [...estimatePlacements(field, 1, "school", reference).values()];
+    };
+    const weak = ranks(110, "arena");
+    const strong = ranks(300, "arena");
+    const style = ranks(300, "style");
+    expect(strong.every((p, i) => p.arena <= weak[i].arena && p.style === weak[i].style)).toBe(true);
+    expect(strong.some((p, i) => p.arena < weak[i].arena)).toBe(true);
+    expect(strong.some((p, i) => p.arena < style[i].arena && p.style > style[i].style)).toBe(true);
+    expect(strong.every((p) => p.arena >= 1 && p.arena <= 6 && p.style >= 1 && p.style <= 8)).toBe(true);
+    expect(weak.some((p) => p.arena === 1)).toBe(true);
+    expect(strong.some((p) => p.arena > 3)).toBe(true);
+  });
+
+  it("avoids duplicate academy places even with a large delegation and uncatalogued guests", () => {
+    const field = Array.from({ length: 64 }, (_, i) => ({
+      ...athlete(`guest-${i}`), schoolName: "LudoSport Roma",
+      schoolId: i % 2 ? "italia-roma" as const : undefined,
+    }));
+    const placements = estimatePlacements(field, 1, "academy", undefined);
+    expect(estimatePlacements([...field].reverse(), 1, "academy", undefined)).toEqual(placements);
+    for (const discipline of ["arena", "style"] as const) {
+      const positions = [...placements.values()].map((p) => p[discipline]);
+      expect(new Set(positions).size).toBe(64);
+      expect(Math.min(...positions)).toBe(1);
+      expect(Math.max(...positions)).toBe(64);
+    }
   });
 });
