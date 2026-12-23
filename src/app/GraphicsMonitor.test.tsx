@@ -35,7 +35,17 @@ function frameClock() {
     const start = time;
     for (let i = 1; i <= count * fps; i++) frame(start + i * 1_000 / fps);
   }
-  return { frame, seconds, pending };
+  // Due ritardi per mezzo secondo, mantenendo la media indicata.
+  function withDelays(count: number, fps: number, delay: number) {
+    const rest = fps / 2 - 2;
+    for (let i = 0; i < count * 2; i++) {
+      const start = time;
+      frame(start + delay);
+      frame(start + 2 * delay);
+      for (let j = 1; j <= rest; j++) frame(start + 2 * delay + j * (500 - 2 * delay) / rest);
+    }
+  }
+  return { frame, seconds, withDelays, pending };
 }
 
 it("scende rapidamente sotto carico e recupera un livello per volta a 60 FPS", () => {
@@ -119,11 +129,81 @@ it("ignora un singolo blocco e riconosce scatti regolari anche se la media super
   clock.frame(400);
   clock.seconds(2, 60);
   expect(root.dataset.effects).toBeUndefined();
-  for (const start of [2400, 2900]) {
-    clock.frame(start + 35);
-    clock.frame(start + 70);
-    for (let i = 1; i <= 43; i++) clock.frame(start + 70 + i * 10);
+  clock.withDelays(1, 90, 35);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.withDelays(1, 120, 35);
+  expect(root.dataset.effects).toBeUndefined();
+});
+
+it.each([58, 60, 88, 90, 120])("mantiene e recupera tutti i dettagli a %i FPS con piccoli ritardi", fps => {
+  const clock = frameClock();
+  const { container } = render(<GraphicsMonitor adaptive showFps />);
+  clock.frame(0);
+  for (let i = 0; i < 10; i++) {
+    clock.withDelays(0.5, fps, 25);
+    expect(container.textContent).toBe(`${fps} FPS · Completa`);
   }
+  clock.seconds(1, 16);
+  expect(root.dataset.effects).toBe("minimal");
+  clock.withDelays(4, fps, 25);
+  expect(root.dataset.effects).toBeUndefined();
+});
+
+it("riserva Minima ai cali sotto i 29 FPS sostenuti", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  for (const fps of [32, 38, 44]) clock.seconds(1, fps);
+  expect(root.dataset.effects).toBe("essential");
+  clock.seconds(2, 50);
+  expect(root.dataset.effects).toBe("essential");
+  clock.seconds(1, 24);
+  expect(root.dataset.effects).toBe("minimal");
+  clock.withDelays(3, 88, 35);
+  expect(root.dataset.effects).toBe("balanced");
+});
+
+it.each([48, 88])("annulla il taglio se gli scatti persistono a %i FPS e smette di ripeterlo", fps => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.withDelays(1, fps, 35);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.withDelays(1, fps, 35);
+  for (let i = 0; i < 16; i++) {
+    expect(root.dataset.effects).toBeUndefined();
+    clock.withDelays(0.5, fps, 35);
+  }
+  clock.seconds(1, 16);
+  expect(root.dataset.effects).toBe("minimal");
+});
+
+it("conserva i tagli utili per arrivare a 60 FPS, poi riprova il livello superiore", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.seconds(1, 36);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, 46);
+  expect(root.dataset.effects).toBe("light");
+  clock.seconds(1, 60);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, 46);
+  expect(root.dataset.effects).toBe("light");
+  clock.seconds(3, 60);
+  expect(root.dataset.effects).toBe("light");
+  clock.seconds(2, 60);
+  expect(root.dataset.effects).toBeUndefined();
+});
+
+it("ripristina solo l'ultimo livello se il secondo taglio peggiora la fluidità", () => {
+  const clock = frameClock();
+  render(<GraphicsMonitor adaptive showFps={false} />);
+  clock.frame(0);
+  clock.seconds(1, 36);
+  clock.seconds(1, 46);
+  expect(root.dataset.effects).toBe("light");
+  clock.seconds(1, 40);
   expect(root.dataset.effects).toBe("balanced");
 });
 

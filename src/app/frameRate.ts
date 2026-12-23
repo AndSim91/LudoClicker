@@ -5,6 +5,9 @@ export interface FrameSample {
   stalled: boolean;
 }
 
+// In mezzo secondo basta un fotogramma in meno per leggere 58 invece di 60.
+export const NEAR_60_FPS = 58;
+
 /** Mezzo secondo di fotogrammi reali. Nessun disegno di prova o timer in background. */
 export function watchFrameRate(
   report: (sample: FrameSample) => void,
@@ -16,7 +19,7 @@ export function watchFrameRate(
   let frames = 0;
   let fast = 0;
   let late = 0;
-  let veryLate = 0;
+  let secondLongest = 0;
   let jumps = 0;
   let lastGap = 0;
   let longest = 0;
@@ -24,7 +27,7 @@ export function watchFrameRate(
   function restart(now?: number) {
     start = now;
     previous = now ?? 0;
-    frames = fast = late = veryLate = jumps = lastGap = longest = 0;
+    frames = fast = late = jumps = lastGap = longest = secondLongest = 0;
   }
 
   function sample(now: number) {
@@ -33,10 +36,10 @@ export function watchFrameRate(
     const gap = now - previous;
     previous = now;
     frames++;
+    secondLongest = Math.max(secondLongest, Math.min(longest, gap));
     longest = Math.max(longest, gap);
     if (gap <= 20) fast++;
     if (gap > 23) late++;
-    if (gap > 42) veryLate++;
     if (lastGap && Math.abs(lastGap - gap) > 10 && Math.max(lastGap, gap) > 23) jumps++;
     lastGap = gap;
     const elapsed = now - start;
@@ -44,8 +47,11 @@ export function watchFrameRate(
     // Un caricamento isolato pesa sul contatore, ma da solo non giustifica un taglio.
     const fps = Math.round(frames * 1000 / elapsed);
     const sustainedFps = frames > 1 ? Math.round((frames - 1) * 1000 / (elapsed - longest)) : 0;
-    // Una cadenza regolare di 33 ms è diversa da un'alternanza fra 16 e 33 ms.
-    const uneven = (fast >= 2 && late >= 2) || veryLate >= 2 || jumps >= 3;
+    // Vicino ai 60 tolleriamo ritardi entro due fotogrammi (circa 33 ms).
+    // Sotto l'obiettivo distinguiamo ancora 30 regolari da un'alternanza fra 16 e 33 ms.
+    const uneven = fps >= NEAR_60_FPS
+      ? secondLongest > 34
+      : (fast >= 2 && late >= 2) || secondLongest > 42 || jumps >= 3;
     const stalled = longest >= 49;
     restart(now);
     report({ fps, sustainedFps, uneven, stalled });
