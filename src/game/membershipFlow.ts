@@ -334,6 +334,11 @@ export function collectFees(
         nextState.gadgets,
         currentMonth + 1,
       ),
+      // Dal primo evento del team in poi contano anche i mesi senza contatti.
+      monthlyEventContacts: nextState.monthlyEventContacts && {
+        total: 0,
+        recent: [...nextState.monthlyEventContacts.recent, nextState.monthlyEventContacts.total].slice(-3),
+      },
       statistics: recordIncomeBySource({
         ...nextState.statistics,
         eurosEarned: roundCurrency(nextState.statistics.eurosEarned + earned),

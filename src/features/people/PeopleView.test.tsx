@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as athleteStats from "../../game/athleteStats";
 import { getFormTrainingYear } from "../../game/calendar";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
+import { GameStateProvider } from "../../game/GameStateContext";
+import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { GameTimeProvider } from "../../game/GameTimeProvider";
 import type { Collaborator, FormBranch, FormId, GameState } from "../../game/types";
 import { PeopleView } from "./PeopleView";
@@ -496,12 +498,46 @@ describe("PeopleView", () => {
     const card = (name: string) => within(screen.getByRole("heading", { name }).closest("article")!);
     const gadget = card("Gadget");
     expect(gadget.getByText(/Media 1.000\s*€\/mese/)).toBeVisible();
-    expect(gadget.getByText("Tazza · 4.820,00 €")).toBeVisible();
+    expect(gadget.getByText(/Questo mese 4.820\s*€/)).toBeVisible();
+    expect(gadget.getByText("+382%")).toBeVisible();
+    expect(gadget.getByText(/prodotti attivi/)).toBeVisible();
     expect(gadget.queryByRole("region", { name: "Classifica ricavi Gadget del mese" })).not.toBeInTheDocument();
-    expect(card("Attrezzatura").getByText("Usura attrezzatura")).toBeVisible();
+    expect(card("Attrezzatura").getByText("Usura 0/100")).toBeVisible();
+    const equipment = screen.getByRole("heading", { name: "Attrezzatura" }).closest("article")!;
+    expect(equipment.querySelectorAll(".school-saber-blade > span")).toHaveLength(4);
+    expect(equipment.querySelector(".school-saber-hilt")).toBeNull();
     expect(card("Social").getByText(/follower$/)).toBeVisible();
-    expect(card("Social").getByText("Contenuti Social")).toBeVisible();
+    expect(card("Social").getByText("Contenuti")).toBeVisible();
+    expect(card("Social").getByText("Email")).toBeVisible();
+    expect(card("Eventi").getByText(/dai Social$/)).toBeVisible();
+    expect(card("Social").queryByText(/dai Social$/)).toBeNull();
     expect(gadget.getByRole("button", { name: "Gestisci Gadget" })).toBeEnabled();
+  });
+
+  it("measures Gadget revenue from the midpoint and omits the comparison with zero", () => {
+    const initial = createInitialState(1_000);
+    const view = (average: number, earned: number) => (
+      <CollaboratorSectorView page="staff" collaboratorsById={new Map()}
+        state={{
+          ...initial, unlocks: { ...initial.unlocks, gadget: true },
+          gadgets: { ...initial.gadgets, monthlyRevenue: {
+            ...initial.gadgets.monthlyRevenue, recentIncome: [average],
+            totals: { ...initial.gadgets.monthlyRevenue.totals, mug: earned },
+          } },
+        }}
+        onIncrement={() => undefined} onDecrement={() => undefined} onStartTraining={() => undefined} />
+    );
+    const { container, rerender } = render(view(400, 100));
+    const income = container.querySelector(".sector-income")!;
+    expect(income).toHaveTextContent("−75%");
+    expect(income).toHaveClass("is-below");
+    expect(income.querySelector("i")).toHaveStyle({ transform: "scaleX(0.75)" });
+    rerender(view(400, 600));
+    expect(income).toHaveTextContent("+50%");
+    expect(income).not.toHaveClass("is-below");
+    rerender(view(0, 100));
+    expect(income).toHaveTextContent("—");
+    expect(income.querySelector(".has-reference")).toBeNull();
   });
 
   it("shows the live monthly Gadget market in the aggregate dashboard", () => {
@@ -2344,7 +2380,7 @@ describe("PeopleView", () => {
     expect(within(grid as HTMLElement).queryByRole("columnheader")).toBeNull();
   });
 
-  it("keeps the Onde sector rows steady: one tick per event, an empty track when idle", () => {
+  it("uses a single average through five events, then a continuous bar, retaining monthly contacts at rest", () => {
     const initial = createInitialState(1_000);
     const collaborators = ["events", "events", "writing"].map((assignment, index) => ({
       id: `steady-${index}`,
@@ -2382,17 +2418,72 @@ describe("PeopleView", () => {
       acquisitionEvents: [event("a", "Volantinaggio", "steady-0"), event("b", "Volantinaggio", "steady-1")],
     };
     const props = { onAssign: () => undefined, onStartTraining: () => undefined };
-    const { container, rerender } = render(<PeopleView state={state} {...props} />);
-    // Two Volantinaggi leave together: the card shows the new pair, nothing else.
-    rerender(<PeopleView state={{
-      ...state,
-      acquisitionEvents: [event("c", "Oktoberfest", "steady-0"), event("d", "Lucca", "steady-1")],
-    }} {...props} />);
+    const view = (count: number) => (
+      <GameTimeProvider getNow={() => 6_000} isPaused={false}>
+        <PeopleView {...props} state={{
+          ...state,
+          monthlyEventContacts: { total: 288, recent: [200, 220, 300] },
+          acquisitionEvents: [
+            ...Array.from({ length: count }, (_, i) => ({
+              ...event(String(i), "Oktoberfest", "steady-" + i),
+              resolvesAt: i === 0 ? 21_000 : 11_000,
+            })),
+            event("manual", "Lucca", ""),
+          ],
+        }} />
+      </GameTimeProvider>
+    );
+    const { container, rerender } = render(view(5));
     const eventsCard = screen.getByRole("heading", { name: "Eventi" }).closest("article")!;
-    expect(eventsCard.querySelectorAll(".event-ticks > i")).toHaveLength(2);
-    expect(within(eventsCard).getByText("2 eventi in corso")).toBeVisible();
-    // S1: «Nessuna email da scrivere» keeps the row as tall as a bar.
-    expect(container.querySelectorAll(".sector-scene-row.is-inactive .sector-scene-track")).toHaveLength(1);
+    const bar = within(eventsCard).getByRole("progressbar", { name: /Avanzamento medio/ });
+    expect(bar).toHaveAttribute("aria-valuenow", "45");
+    expect(eventsCard).toHaveTextContent("Eventi in corso 5");
+    expect(eventsCard).toHaveTextContent("Contatti del mese 288");
+    expect(eventsCard).not.toHaveTextContent(/Spade in uso|iscritti impegnati/i);
+    const contacts = within(eventsCard).getByRole("meter");
+    expect(contacts).toHaveAttribute("aria-valuemax", "360");
+    expect(container.querySelectorAll(".sector-writing .progress-bar-circular")).toHaveLength(2);
+    rerender(view(6));
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+    expect(bar).toHaveClass("is-continuous");
+    rerender(view(42));
+    expect(eventsCard).toHaveTextContent("Eventi in corso 42");
+    expect(bar.children).toHaveLength(1);
+    rerender(view(0));
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    expect(contacts).toHaveAttribute("aria-valuenow", "288");
+  });
+
+  it("samples Onde once per wall second at 5× while staffing controls stay responsive", () => {
+    vi.useFakeTimers();
+    const initial = createInitialState(1_000);
+    const onIncrement = vi.fn();
+    const getNow = () => 1_000;
+    const view = (total: number) => (
+      <GameStateProvider state={{
+        ...initial,
+        monthlyEventContacts: { total, recent: [] },
+        collaboratorManagement: { ...initial.collaboratorManagement, targets: { ...initial.collaboratorManagement.targets } },
+        collaborators: [{ id: "free", contactId: initial.contacts[0].id, displayName: "Libero",
+          joinedAt: 1_000, forms: [], instructorForms: [], assignment: null, rarity: "rare" }],
+      }}>
+        <GameTimeProvider getNow={getNow} isPaused={false} speed={5} updateIntervalMs={200}>
+          <CollaboratorSectorView page="staff" collaboratorsById={new Map()} onIncrement={onIncrement}
+            onDecrement={() => undefined} onStartTraining={() => undefined} />
+        </GameTimeProvider>
+      </GameStateProvider>
+    );
+    const { rerender } = render(view(1));
+    const eventCard = screen.getByRole("heading", { name: "Eventi" }).closest("article")!;
+    rerender(view(2));
+    act(() => vi.advanceTimersByTime(500));
+    fireEvent.click(screen.getByRole("button", { name: "Aumenta collaboratori in Eventi" }));
+    expect(onIncrement).toHaveBeenCalledWith("events");
+    rerender(view(3));
+    act(() => vi.advanceTimersByTime(499));
+    expect(eventCard).toHaveTextContent("Contatti del mese 1");
+    act(() => vi.advanceTimersByTime(1));
+    expect(eventCard).toHaveTextContent("Contatti del mese 3");
   });
 
   it("shows separate Social and email rows in the aggregate Social box", () => {

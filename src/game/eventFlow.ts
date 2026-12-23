@@ -285,6 +285,12 @@ export function resolveAcquisitionEvent(
     acquisitionEvents: rewardState.acquisitionEvents.filter(
       (candidate) => candidate.id !== event.id,
     ),
+    monthlyEventContacts: event.collaboratorId
+      ? {
+          total: (rewardState.monthlyEventContacts?.total ?? 0) + contacts.length,
+          recent: rewardState.monthlyEventContacts?.recent ?? [],
+        }
+      : rewardState.monthlyEventContacts,
     historyArchive: {
       ...rewardState.historyArchive,
       completedEventsByDefinition: {

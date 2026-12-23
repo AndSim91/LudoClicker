@@ -8,9 +8,9 @@
 
 :root[data-theme="dark"] .people-view .collaborator-sector-card.has-scene {
   display: grid;
-  height: 276px;
-  min-height: 0;
-  grid-template-rows: auto minmax(84px, 1fr) auto auto;
+  container-type: inline-size;
+  min-height: 276px;
+  grid-template-rows: minmax(82px, auto) 110px 44px auto;
 }
 
 /* ---- La scena ---- */
@@ -73,7 +73,18 @@
 
 .sector-scene-chip.is-top-left { left: 12px; }
 .sector-scene-chip.is-top-right { right: 12px; }
-.sector-scene-chip.is-second { top: 35px; }
+
+.sector-scene > .sector-scene-chip {
+  top: 5px;
+  padding: 2px clamp(4px, 1.65cqw, 8px);
+  font-size: clamp(10.5px, 3.35cqw, 12.5px);
+  border-color: rgb(240 184 90 / 50%);
+  font-variant-numeric: tabular-nums;
+  background: rgb(2 30 51 / 92%);
+}
+
+.sector-scene > .sector-scene-chip.is-top-left { left: 2.2%; }
+.sector-scene > .sector-scene-chip.is-top-right { right: 2.2%; }
 
 .sector-scene-chip.is-teal {
   border-color: rgb(108 211 214 / 35%);
@@ -95,55 +106,171 @@
   transform: scale(1.45) rotate(36deg);
 }
 
-/* ---- Il lavoro in corso ---- */
+/* Una riga di dati, indipendente dal numero di attività. */
 .sector-scene-data {
+  --sector-mint: #88efcf;
+  --sector-amber: #ffcf74;
   display: grid;
   min-width: 0;
   align-content: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 0 clamp(6px, 3cqw, 14px);
+  color: var(--ink);
+  font: 600 clamp(12px, 4cqw, 15px)/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.sector-scene-row {
-  display: grid;
+.sector-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.sector-pair > :first-child { padding-right: 3cqw; }
+.sector-pair > :last-child {
+  padding-left: 3cqw;
+  border-left: 1px solid rgb(167 228 240 / 36%);
+}
+
+.sector-writing > div {
+  display: flex;
   min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.sector-writing > div > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sector-writing .progress-bar-circular {
+  width: 27px;
+  height: 27px;
+  flex-basis: 27px;
+  background: conic-gradient(var(--sector-mint) var(--progress-value), var(--onde-teal) 0);
+}
+
+.sector-writing .progress-bar-circular > span { width: 18px; height: 18px; }
+
+.sector-metric {
+  display: flex;
+  min-width: 0;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 3px;
 }
 
-.sector-scene-row > span,
-.sector-scene-fact {
+.sector-metric b, .sector-writing b { font-weight: 600; }
+.sector-equipment .sector-metric > span { font-weight: 400; }
+
+.sector-equipment .school-saber-blade {
+  --saber-blade-height: 8px;
+  border-radius: 999px;
+}
+
+.sector-events { color: var(--sector-mint); }
+.sector-events > div { display: grid; min-width: 0; gap: 5px; }
+.sector-events .sector-metric { font-family: var(--font-display); }
+.sector-events b { font: 600 1.05em/1 var(--font-body); }
+.sector-contacts { color: var(--sector-amber); }
+
+.sector-event-progress {
   display: flex;
-  min-width: 0;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
+  align-items: center;
+  gap: 5px;
+  height: 12px;
 }
 
-.sector-scene-row strong,
-.sector-scene-fact strong {
-  overflow: hidden;
+.sector-event-progress small {
+  width: 4ch;
+  font-size: clamp(11px, 3.25cqw, 13px);
   color: var(--ink);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
 }
 
-.sector-scene-row small,
-.sector-scene-fact > span {
-  flex: none;
-  color: var(--ink-soft);
-  font-size: 12px;
-  white-space: nowrap;
+.sector-meter {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--onde-abyss);
 }
 
-.sector-scene-row small {
-  max-width: 55%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.sector-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform-origin: left;
 }
 
-.sector-scene-fact strong { flex: 0 1 auto; }
+.sector-meter.has-reference::after {
+  content: "";
+  position: absolute;
+  inset: -3px auto -3px 66.667%;
+  width: 2px;
+  border-radius: 1px;
+  background: #fff2c3;
+}
+
+.sector-meter.is-continuous > i {
+  width: 34%;
+  transform: translateX(97%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion, [data-effects="minimal"]) .sector-events:not(.is-paused) .sector-meter:not(.is-continuous) > i {
+    transition: transform 850ms linear;
+  }
+
+  :root:not(.reduce-motion, [data-effects="minimal"]) .sector-meter.is-continuous > i {
+    animation: sector-event-sweep 3.2s ease-in-out -1.45s infinite alternate;
+  }
+
+  :root .sector-scene:is(.is-idle, .is-offscreen) + .sector-events .sector-meter.is-continuous > i,
+  :root .sector-events.is-paused .sector-meter.is-continuous > i {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes sector-event-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(194%); }
+}
+
+.sector-income { --change: #61f5cf; }
+.sector-income.is-below { --change: var(--sector-amber); }
+.sector-income .sector-metric b:last-child { color: var(--change); font-size: 1.08em; }
+.sector-income .sector-meter.has-reference::after {
+  left: 50%;
+  inset-block: -5px;
+  background: var(--onde-gold-bright);
+}
+
+.sector-income .sector-meter > i {
+  width: 50%;
+  margin-left: 50%;
+  background: var(--change);
+  border-radius: 0 999px 999px 0;
+}
+
+.sector-income.is-below .sector-meter > i {
+  margin-left: 0;
+  transform-origin: right;
+  border-radius: 999px 0 0 999px;
+}
+
+@container (max-width: 330px) {
+  .sector-scene-data { padding-inline: 5px; }
+  .sector-pair > :first-child { padding-right: 6px; }
+  .sector-pair > :last-child { padding-left: 6px; }
+  .sector-equipment, .sector-events { font-size: clamp(11px, 4.25cqw, 12px); }
+  .sector-writing > div { gap: 5px; }
+}
 
 /* ---- Piede: Maestria e Gestisci ---- */
 .sector-card-foot {
@@ -170,53 +297,6 @@
   background: transparent;
 }
 
-.sector-scene-row .progress-bar {
-  height: 5px;
-  border-radius: 3px;
-  background: rgb(2 30 51 / 75%);
-}
-
-/* S1: la riga senza lavoro tiene il binario vuoto, alta come una barra. */
-.sector-scene-track {
-  display: block;
-  height: 5px;
-  box-sizing: border-box;
-  border: 1px dashed rgb(108 211 214 / 22%);
-  border-radius: 3px;
-}
-
-/* E1 (14/10): un segmento per evento sul binario, alto come il binario vuoto: la scena non si muove. */
-.event-ticks {
-  display: flex;
-  height: 5px;
-  gap: 3px;
-}
-
-.event-ticks > i {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgb(2 30 51 / 75%);
-}
-
-.event-ticks > i > b {
-  position: absolute;
-  inset: 0;
-  transform-origin: left;
-  /* scaleX, not width: the fill moves without a layout pass. */
-  background: linear-gradient(90deg, var(--onde-teal), var(--onde-wave));
-}
-
-.sector-scene-row .progress-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--onde-teal), var(--onde-wave));
-}
-
-/* La battuta del settore intera: al massimo due righe, la scena si stringe. */
 :root[data-theme="dark"] .people-view .collaborator-sector-card.has-scene header > span:nth-child(2) > small {
   display: -webkit-box;
   overflow: hidden;

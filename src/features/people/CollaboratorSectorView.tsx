@@ -1,6 +1,6 @@
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { usePhoneBack } from "../../shared/usePhoneBack";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
@@ -51,6 +51,7 @@ import { InstructorCoverageTable } from "./InstructorCoverageTable";
 import { AgonistCourse, AthleticPreparation } from "./InstructorTrainingRow";
 import { InstructorScene } from "./InstructorScene";
 import { AvailableCourses } from "./AvailableCourses";
+import { SectorSnapshot } from "./SectorSnapshot";
 import { OndeSectorBody } from "./OndeSectorBody";
 import type { CourseActions } from "./TrainingControl";
 import { useQuickTrainingPreviews } from "./useQuickTrainingPreviews";
@@ -138,8 +139,7 @@ function StaffingStepper({
   );
 }
 
-function StandardSectorCard({
-  state: stateOverride,
+const StandardSectorCard = memo(function StandardSectorCard({
   role,
   actual,
   target,
@@ -150,16 +150,15 @@ function StandardSectorCard({
   onDecrement,
   onOpen,
 }: {
-  state?: GameState;
   role: CollaboratorMasteryRole;
   actual: number;
   target: number;
   available: number;
   locked: boolean;
   now: number;
-  onIncrement: () => void;
-  onDecrement: () => void;
-  onOpen: () => void;
+  onIncrement: (role: CollaboratorMasteryRole) => void;
+  onDecrement: (role: CollaboratorMasteryRole) => void;
+  onOpen: (role: CollaboratorMasteryRole) => void;
 }) {
   const state = useGameStateSlices(
     [
@@ -177,11 +176,55 @@ function StandardSectorCard({
       "unlocks",
       "upgrades",
     ],
-    stateOverride,
   );
   const outlook = useOutlookTheme();
   const label = getCollaboratorAssignmentLabel(role, state.unlocks.social);
-  const assigned = state.collaborators.filter((collaborator) => collaborator.assignment === role);
+  const assigned = useMemo(
+    () => state.collaborators.filter((collaborator) => collaborator.assignment === role),
+    [state.collaborators, role],
+  );
+  const header = (
+    <header>
+      <span className="sector-card-icon"><Icon name={ROLE_PRESENTATION[role].icon} /></span>
+      <span>
+        <h3>{label}</h3>
+        <small>{role === "writing" && !state.unlocks.social ? EDITORIAL_DESCRIPTION : ROLE_PRESENTATION[role].description}</small>
+      </span>
+      <StaffingStepper
+        label={label}
+        actual={actual}
+        target={target}
+        available={available}
+        locked={locked}
+        onIncrement={() => onIncrement(role)}
+        onDecrement={() => onDecrement(role)}
+      />
+    </header>
+  );
+  const manageButton = (
+    <button
+      type="button"
+      className="sector-manage-button"
+      aria-label={`Gestisci ${label}`}
+      disabled={actual === 0}
+      onClick={() => onOpen(role)}
+    >
+      Gestisci
+      <Icon name="arrowRight" />
+    </button>
+  );
+  if (!outlook) {
+    return (
+      <article data-sector={role} className={`collaborator-sector-card has-scene${assigned.length === 0 ? " is-empty" : ""}`}>
+        {header}
+        <OndeSectorBody role={role} staff={assigned.length} />
+        <footer className="sector-card-foot">
+          <SectorMasteryIndicator collaborators={assigned} role={role} />
+          {manageButton}
+        </footer>
+      </article>
+    );
+  }
   const activeEmail = selectActiveEmail(state);
   let representative = assigned[0];
   if (role === "events") {
@@ -210,56 +253,6 @@ function StandardSectorCard({
         getEmailAutomationPresentation(state, activeEmail),
       ]
     : undefined;
-  const header = (
-    <header>
-      <span className="sector-card-icon"><Icon name={ROLE_PRESENTATION[role].icon} /></span>
-      <span>
-        <h3>{label}</h3>
-        <small>{role === "writing" && !state.unlocks.social ? EDITORIAL_DESCRIPTION : ROLE_PRESENTATION[role].description}</small>
-      </span>
-      <StaffingStepper
-        label={label}
-        actual={actual}
-        target={target}
-        available={available}
-        locked={locked}
-        onIncrement={onIncrement}
-        onDecrement={onDecrement}
-      />
-    </header>
-  );
-  const manageButton = (
-    <button
-      type="button"
-      className="sector-manage-button"
-      aria-label={`Gestisci ${label}`}
-      disabled={assigned.length === 0}
-      onClick={onOpen}
-    >
-      Gestisci
-      <Icon name="arrowRight" />
-    </button>
-  );
-  if (!outlook) {
-    // Modalità Onde (Tavola 4, 06/10): scene, work in progress, then Maestria and Gestisci.
-    return (
-      <article data-sector={role} className={`collaborator-sector-card has-scene${assigned.length === 0 ? " is-empty" : ""}`}>
-        {header}
-        <OndeSectorBody
-          state={state}
-          role={role}
-          staff={assigned.length}
-          activity={activity}
-          socialActivities={socialActivities}
-          now={now}
-        />
-        <footer className="sector-card-foot">
-          <SectorMasteryIndicator collaborators={assigned} role={role} />
-          {manageButton}
-        </footer>
-      </article>
-    );
-  }
   return (
     <article data-sector={role} className={`collaborator-sector-card${assigned.length === 0 ? " is-empty" : ""}${socialActivities ? " has-workstreams" : ""}${role === "gadget" ? " is-gadget-ranking" : ""}`}>
       {header}
@@ -344,7 +337,7 @@ function StandardSectorCard({
       {manageButton}
     </article>
   );
-}
+});
 
 function InstructorSectorCard({
   state: stateOverride,
@@ -354,7 +347,6 @@ function InstructorSectorCard({
   target,
   available,
   locked,
-  now,
   onIncrement,
   onDecrement,
   onOpen,
@@ -368,7 +360,6 @@ function InstructorSectorCard({
   target: number;
   available: number;
   locked: boolean;
-  now: number;
   onIncrement: () => void;
   onDecrement: () => void;
   onOpen: () => void;
@@ -410,6 +401,10 @@ function InstructorSectorCard({
     technician: quickPreviews.technician?.next?.formId,
   };
   const prepUnlocked = isAthleticPreparationUnlocked(state.upgrades);
+  const hasTimedCourses = entries.length > 0 ||
+    getInternalInstructorCourseEntries(state.collaborators, courseXUnlocked).length > 0 ||
+    getTechnicianCourseEntries(state.collaborators, courseXUnlocked).length > 0;
+  const now = useGameTime(hasTimedCourses, GAME_CONFIG.progressUpdateIntervalMs);
   const activity = useMemo(
     () => getFormActivity(entries, instructors, now),
     [entries, instructors, now],
@@ -586,16 +581,18 @@ export function CollaboratorSectorView({
   onToggleAutomaticTeaching?: (enabled: boolean) => void;
   onQuickTeacherTraining?: (kind: "instructor" | "technician", max?: boolean) => void;
 }) {
+  const outlook = useOutlookTheme();
   const state = useGameStateSlices(
-    ["acquisitionEvents", "automation", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "network", "school", "unlocks", "upgrades"],
+    outlook
+      ? ["acquisitionEvents", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "unlocks", "upgrades"]
+      : ["collaboratorManagement", "collaborators", "unlocks"],
     stateOverride,
   );
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const [openRole, setOpenRole] = useState<CollaboratorMasteryRole | null>(null);
   usePhoneBack(openRole !== null, () => setOpenRole(null));
   const assignmentCounts = useMemo(
-    () => getCollaboratorAssignmentCounts(state),
-    [state],
+    () => getCollaboratorAssignmentCounts({ collaborators: state.collaborators }),
+    [state.collaborators],
   );
   const available = useMemo(
     () => state.collaborators.filter(
@@ -603,36 +600,11 @@ export function CollaboratorSectorView({
     ).length,
     [state.collaborators],
   );
-  const teachingEntries = useMemo(
-    () => getInstructorTeachingEntries({
-      contacts: state.contacts,
-      collaborators: state.collaborators,
-    }, courseXUnlocked),
-    [courseXUnlocked, state.collaborators, state.contacts],
+  const hasTimedWork = outlook && page !== "training" && (
+    state.acquisitionEvents.some((event) => event.status === "running") ||
+    (assignmentCounts.equipment > 0 && getEquipmentAutomaticRepairTarget(state.equipment) !== undefined) ||
+    hasGadgetRuntimeWork(state)
   );
-  const internalInstructorCourses = useMemo(
-    () => getInternalInstructorCourseEntries(
-      state.collaborators,
-      courseXUnlocked,
-    ),
-    [courseXUnlocked, state.collaborators],
-  );
-  const technicianCourses = useMemo(
-    () => getTechnicianCourseEntries(
-      state.collaborators,
-      courseXUnlocked,
-    ),
-    [courseXUnlocked, state.collaborators],
-  );
-  const hasTimedWork = state.acquisitionEvents.some((event) => event.status === "running") ||
-    teachingEntries.length > 0 ||
-    internalInstructorCourses.length > 0 ||
-    technicianCourses.length > 0 ||
-    (
-      state.collaborators.some(
-        (collaborator) => collaborator.assignment === "equipment",
-      ) && getEquipmentAutomaticRepairTarget(state.equipment) !== undefined
-    ) || hasGadgetRuntimeWork(state);
   const now = useGameTime(hasTimedWork, GAME_CONFIG.progressUpdateIntervalMs);
   const targets = state.collaboratorManagement.targets;
   const automaticAssignment = Boolean(state.collaboratorManagement.automaticShares);
@@ -656,7 +628,6 @@ export function CollaboratorSectorView({
         target={targets.instructor ?? 0}
         available={available}
         locked={automaticAssignment}
-        now={now}
         onIncrement={() => onIncrement("instructor")}
         onDecrement={() => onDecrement("instructor")}
         onOpen={() => setOpenRole("instructor")}
@@ -665,24 +636,25 @@ export function CollaboratorSectorView({
       />}
 
       {page !== "training" && <SchoolPanel as="div" className="collaborator-sector-grid">
-        {(state.unlocks.gadget
-          ? [...STANDARD_ROLES, "gadget" as const]
-          : STANDARD_ROLES
-        ).map((role) => (
-          <StandardSectorCard
-            key={role}
-            state={stateOverride}
-            role={role}
-            actual={assignmentCounts[role]}
-            target={targets[role] ?? 0}
-            available={available}
-            locked={automaticAssignment}
-            now={now}
-            onIncrement={() => onIncrement(role)}
-            onDecrement={() => onDecrement(role)}
-            onOpen={() => setOpenRole(role)}
-          />
-        ))}
+        <SectorSnapshot live={outlook} state={stateOverride}>
+          {(state.unlocks.gadget
+            ? [...STANDARD_ROLES, "gadget" as const]
+            : STANDARD_ROLES
+          ).map((role) => (
+            <StandardSectorCard
+              key={role}
+              role={role}
+              actual={assignmentCounts[role]}
+              target={targets[role] ?? 0}
+              available={available}
+              locked={automaticAssignment}
+              now={outlook ? now : 0}
+              onIncrement={onIncrement}
+              onDecrement={onDecrement}
+              onOpen={setOpenRole}
+            />
+          ))}
+        </SectorSnapshot>
         {!state.unlocks.gadget ? (
           <div className="collaborator-sector-placeholder" aria-hidden="true">
             <Icon name="settings" />

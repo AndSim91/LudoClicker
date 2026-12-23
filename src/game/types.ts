@@ -1272,6 +1272,8 @@ export interface GameState {
   scheduledTrials: ScheduledTrial[];
   messages: InboxMessage[];
   acquisitionEvents: AcquisitionEvent[];
+  /** Solo gli eventi dei collaboratori. Assente finché non termina il primo. */
+  monthlyEventContacts?: { total: number; recent: number[] };
   activities: {
     eventCooldowns: Partial<Record<AcquisitionEventId, AcquisitionEventCooldown>>;
   };

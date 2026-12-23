@@ -15,12 +15,6 @@
   background: #101825;
 }
 
-.sector-scene.is-gadget .sector-scene-chip {
-  top: 3px;
-  right: 5px;
-  padding: 1px 6px;
-}
-
 .gadget-scene .sport-glow {
   filter: drop-shadow(0 0 2px currentColor);
 }

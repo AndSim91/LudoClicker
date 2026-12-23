@@ -101,6 +101,18 @@ const SaberGrip = memo(function SaberGrip({ price, partial }: { price?: string; 
   );
 });
 
+export function SchoolSaberBlade({ equipment }: { equipment: EquipmentState }) {
+  const blade = getBladeShares(equipment);
+  return (
+    <span className="school-saber-blade" aria-hidden="true">
+      <span className="is-healthy" style={{ width: blade.healthy }} />
+      <span className="is-wear" style={{ width: blade.wear }} />
+      <span className="is-in-use" style={{ width: blade.inUse }} />
+      <span className="is-broken" style={{ width: blade.broken }} />
+    </span>
+  );
+}
+
 /** L'elsa e il comando nel dettaglio sono un unico pulsante. La lama in alto apre il menu. */
 export function SchoolSaber({
   equipment,
@@ -123,15 +135,7 @@ export function SchoolSaber({
   );
   const canRepair = repair.kind === "full" || repair.kind === "partial";
   const detail = size === "large";
-  const blade = getBladeShares(equipment);
-  const bladeBody = (
-    <span className="school-saber-blade" aria-hidden="true">
-      <span className="is-healthy" style={{ width: blade.healthy }} />
-      <span className="is-wear" style={{ width: blade.wear }} />
-      <span className="is-in-use" style={{ width: blade.inUse }} />
-      <span className="is-broken" style={{ width: blade.broken }} />
-    </span>
-  );
+  const bladeBody = <SchoolSaberBlade equipment={equipment} />;
 
   return (
     <span className={`school-saber is-${size} repair-${repair.kind}`}>

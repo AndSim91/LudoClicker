@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { createInitialCollaboratorMastery } from "../content/mastery";
 import { createInitialState } from "./initialState";
 import { processAutomaticEvents } from "./eventAutomationFlow";
 import { getEventCopyCost, resolveAcquisitionEvent, startAcquisitionEvent } from "./eventFlow";
+import { GAME_CONFIG } from "./config";
+import { collectFees } from "./membershipFlow";
+import { importGame, exportGame } from "./save";
 import { assignCollaborator } from "./trainingFlow";
 import type { Collaborator, GameState } from "./types";
 
@@ -13,6 +17,8 @@ function eventCollaborator(id: string): Collaborator {
     joinedAt: 1_000,
     forms: [],
     instructorForms: [],
+    mastery: createInitialCollaboratorMastery(),
+    formBranchPreferences: [],
     assignment: "events",
     rarity: "ultra-rare",
   };
@@ -39,6 +45,27 @@ function fundedEventState(): GameState {
 }
 
 describe("automatic collaborator events", () => {
+  it("counts actual team contacts, carries them through saves and keeps three closed months", () => {
+    const initial = fundedEventState();
+    expect(importGame(exportGame(initial))).not.toBeNull();
+    const manual = startAcquisitionEvent(initial, "park-sparring", 2_000);
+    const resolved = resolveAcquisitionEvent(manual, { ...manual.acquisitionEvents[0], contactReward: 8 }, 3_000, 1);
+    expect(resolved.monthlyEventContacts).toBeUndefined();
+
+    const team = processAutomaticEvents(resolved, 4_000);
+    expect(team.monthlyEventContacts).toBeUndefined();
+    const [first, second] = team.acquisitionEvents;
+    const one = resolveAcquisitionEvent(team, { ...first, contactReward: 6 }, 5_000, 0.5);
+    const two = resolveAcquisitionEvent(one, { ...second, contactReward: 2 }, 6_000, 1);
+    expect(two.monthlyEventContacts).toEqual({ total: 5, recent: [] });
+    const closed = collectFees(two, two.school.nextFeeAt + GAME_CONFIG.gameMonthMs * 2, 1);
+    expect(closed.monthlyEventContacts).toEqual({ total: 0, recent: [5, 0, 0] });
+    expect(importGame(exportGame(closed))?.monthlyEventContacts).toEqual(closed.monthlyEventContacts);
+    const next = collectFees(closed, closed.school.nextFeeAt, 1);
+    expect(next.monthlyEventContacts).toEqual({ total: 0, recent: [0, 0, 0] });
+    expect(importGame(exportGame({ ...closed, monthlyEventContacts: { total: -1, recent: [] } }))).toBeNull();
+  });
+
   it("starts the cheapest feasible events and uses expected contacts as the tie-breaker", () => {
     const automated = processAutomaticEvents(fundedEventState(), 2_000);
     const running = automated.acquisitionEvents.filter((event) => event.status === "running");

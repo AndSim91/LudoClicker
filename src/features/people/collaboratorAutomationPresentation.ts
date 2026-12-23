@@ -18,7 +18,7 @@ import {
   getSocialContentCharacters,
   getSocialEventPromotionBonus,
 } from "../../game/social";
-import type { CollaboratorAssignment, GameState } from "../../game/types";
+import type { CampaignEmail, CollaboratorAssignment, GameState } from "../../game/types";
 import { formatCurrency, formatPercent } from "../../shared/formatters";
 
 export interface CollaboratorAutomationPresentation {
@@ -105,15 +105,23 @@ function getWritingAutomationRate(state: GameState, workShare = 1): number {
     workShare;
 }
 
+// Le schede a campionamento fisso leggono solo la frazione già prodotta.
+// Calcolare anche la durata richiederebbe di ripercorrere l'intero team.
+export function getSocialContentProgress(state: GameState, required = getSocialContentCharacters(state.upgrades)) {
+  return Math.min(100, state.automation.socialContentBuffer / required * 100);
+}
+
+export function getWritingProgress(email: CampaignEmail, length = getEmailBuildLength(email)) {
+  if (email.status === "readyToSend" || length === 0) return 100;
+  return Math.min(100, Math.round((email.revealedCharacters / length) * 100));
+}
+
 export function getSocialContentAutomationPresentation(
   state: GameState,
   emailWriting: boolean,
 ): CollaboratorAutomationPresentation {
   const requiredCharacters = getSocialContentCharacters(state.upgrades);
-  const progress = Math.min(
-    100,
-    state.automation.socialContentBuffer / requiredCharacters * 100,
-  );
+  const progress = getSocialContentProgress(state, requiredCharacters);
   const writingRate = getWritingAutomationRate(
     state,
     emailWriting
@@ -200,9 +208,7 @@ export function getCollaboratorAutomationPresentation({
       return getSocialContentAutomationPresentation(state, false);
     }
     const length = getEmailBuildLength(activeEmail);
-    const progress = length === 0
-      ? 100
-      : Math.min(100, Math.round((activeEmail.revealedCharacters / length) * 100));
+    const progress = getWritingProgress(activeEmail, length);
     return {
       title: activeEmail.subject,
       detail: "Scrittura email in corso...",
@@ -233,43 +239,7 @@ export function getCollaboratorAutomationPresentation({
   }
 
   if (assignment === "equipment") {
-    const { task, maximum, prepared, damaged: damagedSwords } = workshopStatus(state);
-    if (task === "prepare" || task === "full") {
-      return {
-        title: "Banco da lavoro",
-        detail: `${Math.floor(prepared)}/${Math.floor(maximum)} punti manutenzione preparati`,
-        progress: prepared / maximum * 100,
-        progressLabel: "Riserva del Banco da lavoro",
-      };
-    }
-    if (task === "order") return { title: "In attesa", detail: "Attrezzatura in ordine" };
-    if (task === "waiting") return { title: "In attesa", detail: "Tutte le spade sane sono in uso" };
-    if (task === "unfunded") return { title: "In attesa", detail: "Fondi insufficienti per la riparazione" };
-    const isRepairingSword = task === "sword";
-    const requiredWork = isRepairingSword
-      ? getEquipmentSwordRepairWork(state.upgrades)
-      : 1;
-    const durationMs = getAutomationCycleDurationMs(state, "equipment", requiredWork);
-    const progress = getProjectedEquipmentProgress({
-      buffer: state.automation.equipmentBuffer + prepared,
-      requiredWork,
-      cycleDurationMs: durationMs,
-      lastProcessedAt: state.automation.lastProcessedAt,
-      now,
-    });
-    return {
-      title: isRepairingSword
-        ? `${damagedSwords.toLocaleString("it-IT")} ${damagedSwords === 1 ? "spada rotta" : "spade rotte"}`
-        : `Usura attrezzatura: ${Math.round(state.equipment.wear)}`,
-      detail: isRepairingSword
-        ? "Una alla volta, le stanno riparando."
-        : "Cura dell'attrezzatura in corso...",
-      progress,
-      progressLabel: isRepairingSword
-        ? "Progresso riparazione spada"
-        : "Progresso riduzione usura",
-      durationMs,
-    };
+    return getEquipmentAutomationPresentation(state, now);
   }
 
   if (assignment === "instructor") {
@@ -332,4 +302,44 @@ export function getCollaboratorAutomationPresentation({
   }
 
   return { title: "In attesa di un incarico" };
+}
+
+export function getEquipmentAutomationPresentation(state: GameState, now: number): CollaboratorAutomationPresentation {
+  const { task, maximum, prepared, damaged: damagedSwords } = workshopStatus(state);
+  if (task === "prepare" || task === "full") {
+    return {
+      title: "Banco da lavoro",
+      detail: `${Math.floor(prepared)}/${Math.floor(maximum)} punti manutenzione preparati`,
+      progress: prepared / maximum * 100,
+      progressLabel: "Riserva del Banco da lavoro",
+    };
+  }
+  if (task === "order") return { title: "In attesa", detail: "Attrezzatura in ordine" };
+  if (task === "waiting") return { title: "In attesa", detail: "Tutte le spade sane sono in uso" };
+  if (task === "unfunded") return { title: "In attesa", detail: "Fondi insufficienti per la riparazione" };
+  const isRepairingSword = task === "sword";
+  const requiredWork = isRepairingSword
+    ? getEquipmentSwordRepairWork(state.upgrades)
+    : 1;
+  const durationMs = getAutomationCycleDurationMs(state, "equipment", requiredWork);
+  const progress = getProjectedEquipmentProgress({
+    buffer: state.automation.equipmentBuffer + prepared,
+    requiredWork,
+    cycleDurationMs: durationMs,
+    lastProcessedAt: state.automation.lastProcessedAt,
+    now,
+  });
+  return {
+    title: isRepairingSword
+      ? `${damagedSwords.toLocaleString("it-IT")} ${damagedSwords === 1 ? "spada rotta" : "spade rotte"}`
+      : `Usura attrezzatura: ${Math.round(state.equipment.wear)}`,
+    detail: isRepairingSword
+      ? "Una alla volta, le stanno riparando."
+      : "Cura dell'attrezzatura in corso...",
+    progress,
+    progressLabel: isRepairingSword
+      ? "Progresso riparazione spada"
+      : "Progresso riduzione usura",
+    durationMs,
+  };
 }

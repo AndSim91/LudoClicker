@@ -1,166 +1,169 @@
+import { memo } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
+import { SchoolSaberBlade } from "../../components/equipment/SchoolSaber";
 import { formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
-import { GADGET_DEFINITIONS, GADGET_PRODUCT_ORDER } from "../../content/gadgets";
+import { GADGET_PRODUCT_ORDER } from "../../content/gadgets";
+import { getAvailableSwords, getEffectiveDamagedSwords, getReservedSwords } from "../../game/equipment";
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
+import { useGameState } from "../../game/GameStateContext";
+import { useGameTimeSource } from "../../game/GameTimeContext";
+import { selectActiveEmail } from "../../game/selectors";
 import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game/social";
-import type { CollaboratorMasteryRole, GameState } from "../../game/types";
-import { formatCurrency, formatPercent, formatWholeCurrency } from "../../shared/formatters";
-import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
+import type { CollaboratorMasteryRole } from "../../game/types";
+import { formatPercent, formatStat, formatWholeCurrency } from "../../shared/formatters";
+import {
+  getEquipmentAutomationPresentation,
+  getSocialContentProgress,
+  getWritingProgress,
+} from "./collaboratorAutomationPresentation";
 import { shopSetup } from "./gadget/shopModel";
-import { workshopSetup } from "./workshop/workshopModel";
+import { SectorEventMetrics } from "./SectorEventMetrics";
 import { SectorScene } from "./SectorScene";
+import { workshopSetup } from "./workshop/workshopModel";
 
-function SceneRow({ row }: { row: CollaboratorAutomationPresentation }) {
+function shortCount(value: number) {
+  return value >= 10_000 ? formatCompactNumber(value) : formatStat(value);
+}
+
+function monthlyAmount(value: number) {
+  return value >= 1_000_000 ? `${formatCompactNumber(value)} €` : formatWholeCurrency(value);
+}
+
+function WritingRing({ label, progress, detail }: { label: string; progress?: number; detail: string }) {
   return (
-    <div className={`sector-scene-row${row.inactive ? " is-inactive" : ""}`}>
-      <span>
-        <strong className="game-title" title={row.title}>{row.title}</strong>
-        {row.progress !== undefined
-          ? <small>{Math.round(row.progress)}%</small>
-          : row.detail ? <small>{row.detail}</small> : null}
-      </span>
-      {row.progress !== undefined ? (
-        <ProgressBar
-          label={row.progressLabel ?? row.title}
-          value={row.progress}
-          durationMs={row.durationMs}
-        />
-      ) : (
-        // S1 (06/10): the empty track keeps the row as tall as a working one.
-        <span className="sector-scene-track" aria-hidden="true" />
-      )}
+    <div title={detail}>
+      <ProgressBar variant="circular" label={label} value={progress ?? 0}
+        valueText={progress === undefined ? detail : undefined} />
+      <span>{label} <b>{progress === undefined ? "—" : `${Math.round(progress)}%`}</b></span>
     </div>
   );
 }
 
-function SceneFact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="sector-scene-fact">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
-
-function getEventProgress(event: GameState["acquisitionEvents"][number], now: number) {
-  const duration = event.resolvesAt - event.startedAt;
-  return duration <= 0 ? 100 : Math.min(100, Math.max(0, (now - event.startedAt) / duration * 100));
-}
-
-/**
- * E1 (14/10, replaces the tall ticks of E2a): the track splits into one segment
- * per running event, nearest to its result first, filled from the left. As tall
- * as the empty track, so the scene above never shrinks when events start.
- */
-function EventTicks({ state, now }: { state: GameState; now: number }) {
-  const running = state.acquisitionEvents
-    .filter((event) => event.status === "running" && event.collaboratorId)
-    .sort((a, b) => a.resolvesAt - b.resolvesAt);
-  const progress = running.map((event) => getEventProgress(event, now));
-  const average = progress.reduce((sum, value) => sum + value, 0) / running.length;
-  return (
-    <div className="sector-scene-row">
-      <span>
-        <strong className="game-title">{running.length} {running.length === 1 ? "evento" : "eventi"} in corso</strong>
-        <small>media {Math.round(average)}%</small>
-      </span>
-      <div className="event-ticks" aria-hidden="true">
-        {running.map((event, index) => (
-          <i key={event.id}><b style={{ transform: `scaleX(${progress[index] / 100})` }} /></i>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function getRevenueLeader(state: GameState) {
-  const { monthlyRevenue } = state.gadgets;
-  if (monthlyRevenue.month !== state.school.currentMonth) return;
-  const { totals } = monthlyRevenue;
-  const id = GADGET_PRODUCT_ORDER.reduce((best, item) => totals[item] > totals[best] ? item : best);
-  if (totals[id] > 0) return { id, name: GADGET_DEFINITIONS[id].name, revenue: totals[id] };
-}
-
-/**
- * The body of a sector card in Modalità Onde: the animated scene, then the
- * work in progress as one or two bars. Same height for every sector.
- */
-export function OndeSectorBody({
-  state,
-  role,
-  staff,
-  activity,
-  socialActivities,
-  now,
-}: {
-  state: GameState;
-  role: CollaboratorMasteryRole;
-  staff: number;
-  activity: CollaboratorAutomationPresentation;
-  socialActivities?: CollaboratorAutomationPresentation[];
-  now: number;
-}) {
-  const idle = staff === 0;
-  if (role === "writing") {
-    return (
-      <>
-        <SectorScene role={role} idle={idle} social={state.unlocks.social}>
-          {state.unlocks.social ? (
-            <>
-              <span className="sector-scene-chip is-top-left">{formatCompactNumber(state.school.followers ?? 0)} follower</span>
-              <span className="sector-scene-chip is-top-right">{formatWholeCurrency(getMonthlySocialIncome(state))}/mese</span>
-              <span className="sector-scene-chip is-top-right is-second is-teal">
-                +{formatPercent(getSocialEventPromotionBonus(state.school.followers ?? 0))} Eventi
-              </span>
-            </>
-          ) : null}
-        </SectorScene>
-        <div className="sector-scene-data">
-          {(socialActivities ?? [activity]).map((row) => <SceneRow key={row.title} row={row} />)}
-        </div>
-      </>
-    );
-  }
-
-  if (role === "events") {
-    const anyRunning = state.acquisitionEvents.some((event) => event.status === "running" && event.collaboratorId);
-    return (
-      <>
-        <SectorScene role={role} idle={idle} upgrades={state.upgrades} />
-        <div className="sector-scene-data">
-          {anyRunning ? <EventTicks state={state} now={now} /> : <SceneRow row={activity} />}
-        </div>
-      </>
-    );
-  }
-
-  if (role === "gadget") {
-    const leader = getRevenueLeader(state);
-    const income = getGadgetIncomeSummary(state);
-    return (
-      <>
-        <SectorScene role={role} idle={idle} shop={shopSetup(state, idle, leader?.id, staff)}>
-          <span className="sector-scene-chip is-top-right">{income.months ? "Media" : "Stima"} {formatWholeCurrency(income.value)}/mese</span>
-        </SectorScene>
-        <div className="sector-scene-data">
-          <SceneRow row={activity} />
-          {leader
-            ? <SceneFact label="Primo per ricavi del mese" value={`${leader.name} · ${formatCurrency(leader.revenue)}`} />
-            : null}
-        </div>
-      </>
-    );
-  }
-
+function WritingSector({ idle }: { idle: boolean }) {
+  const state = useGameState();
+  const social = state.unlocks.social;
+  const email = !idle || social ? selectActiveEmail(state) : undefined;
   return (
     <>
-      <SectorScene role={role} idle={idle} workshop={role === "equipment" ? workshopSetup(state, idle, activity.progress) : undefined} />
-      <div className="sector-scene-data">
-        <SceneRow row={activity} />
-        {role === "equipment"
-          ? <SceneFact label="Usura attrezzatura" value={`${Math.round(state.equipment.wear)}/100`} />
-          : null}
+      <SectorScene role="writing" idle={idle} social={social}>
+        {social && <>
+          <span className="sector-scene-chip is-top-left">{formatCompactNumber(state.school.followers ?? 0)} follower</span>
+          <span className="sector-scene-chip is-top-right">{monthlyAmount(getMonthlySocialIncome(state))}/mese</span>
+        </>}
+      </SectorScene>
+      <div className={`sector-scene-data sector-writing${social ? " sector-pair" : ""}`}>
+        {social && <WritingRing label="Contenuti" progress={getSocialContentProgress(state)} detail="Produzione dei prossimi contenuti Social" />}
+        <WritingRing label={social ? "Email" : email?.subject ?? "In attesa"}
+          progress={email ? getWritingProgress(email) : undefined}
+          detail={email?.subject ?? "Nessuna email da scrivere"} />
       </div>
     </>
   );
 }
+
+const WORKSHOP_LABELS = {
+  empty: "In attesa", order: "In ordine", waiting: "Spade occupate", unfunded: "Fondi insufficienti",
+  prepare: "Banco", full: "Banco pronto", sword: "Riparazione", wear: "Manutenzione",
+};
+
+function EquipmentSector({ idle }: { idle: boolean }) {
+  const state = useGameState();
+  const now = useGameTimeSource()?.getNow() ?? state.automation.lastProcessedAt;
+  const { equipment } = state;
+  const activity = idle ? undefined : getEquipmentAutomationPresentation(state, now);
+  const workshop = workshopSetup(state, idle, activity?.progress);
+  const free = getAvailableSwords(equipment);
+  const used = getReservedSwords(equipment);
+  const broken = getEffectiveDamagedSwords(equipment);
+  const total = equipment.totalSwords;
+  return (
+    <>
+      <SectorScene role="equipment" idle={idle} workshop={workshop}>
+        <span className="sector-scene-chip is-top-left" title={activity?.detail}>
+          {WORKSHOP_LABELS[workshop.task]}
+          {activity?.progress !== undefined && workshop.task !== "full" && ` ${Math.round(activity.progress)}%`}
+        </span>
+        <span className="sector-scene-chip is-top-right is-teal">Usura {Math.round(equipment.wear)}/100</span>
+      </SectorScene>
+      <div className="sector-scene-data sector-equipment">
+        <div className="sector-metric" title={`${formatStat(free)}/${formatStat(total)} libere · ${formatStat(used)} in uso · ${formatStat(broken)} rotte`}>
+          <b>{shortCount(free)}/{shortCount(total)} {free === 1 ? "libera" : "libere"}</b>
+          <span>{shortCount(used)} in uso · {shortCount(broken)} {broken === 1 ? "rotta" : "rotte"}</span>
+        </div>
+        <SchoolSaberBlade equipment={equipment} />
+      </div>
+    </>
+  );
+}
+
+function GadgetSector({ staff }: { staff: number }) {
+  const state = useGameState();
+  const revenue = state.gadgets.monthlyRevenue;
+  const { value, months } = getGadgetIncomeSummary(state);
+  const reference = months ? "Media" : "Stima";
+  const { totals } = revenue;
+  const current = revenue.month === state.school.currentMonth;
+  const earned = current ? Object.values(totals).reduce((sum, amount) => sum + amount, 0) : 0;
+  const leader = current && earned > 0
+    ? GADGET_PRODUCT_ORDER.reduce((best, id) => totals[id] > totals[best] ? id : best)
+    : undefined;
+  const shop = shopSetup(state, !staff, leader, staff);
+  const count = shop.catalog.length;
+  const delta = value > 0 ? (earned - value) / value : undefined;
+  const percent = delta === undefined ? undefined : Math.round(delta * 100);
+  const sign = percent === undefined || percent === 0 ? "" : percent > 0 ? "+" : "−";
+  const change = percent === undefined ? "—" : `${sign}${shortCount(Math.abs(percent))}%`;
+  return (
+    <>
+      <SectorScene role="gadget" idle={!staff} shop={shop}>
+        <span className="sector-scene-chip is-top-left is-teal">
+          {count} {count === 1 ? "prodotto attivo" : "prodotti attivi"}
+        </span>
+        <span className="sector-scene-chip is-top-right">{reference} {monthlyAmount(value)}/mese</span>
+      </SectorScene>
+      <div className={`sector-scene-data sector-income${(delta ?? 0) < 0 ? " is-below" : ""}`}
+        title={`Questo mese ${formatWholeCurrency(earned)} · ${reference} ${formatWholeCurrency(value)}`}>
+        <div className="sector-metric">
+          <b>Questo mese {monthlyAmount(earned)}</b>
+          <b>{change}</b>
+        </div>
+        <span className={`sector-meter${delta !== undefined ? " has-reference" : ""}`} aria-hidden="true">
+          <i style={{ transform: `scaleX(${Math.min(1, Math.abs(delta ?? 0))})` }} />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function EventsSector({ idle }: { idle: boolean }) {
+  const state = useGameState();
+  const time = useGameTimeSource();
+  const now = time?.getNow() ?? state.automation.lastProcessedAt;
+  return (
+    <>
+      <SectorScene role="events" idle={idle} upgrades={state.upgrades}>
+        {state.unlocks.social && (
+          <span className="sector-scene-chip is-top-right is-teal">
+            +{formatPercent(getSocialEventPromotionBonus(state.school.followers ?? 0))} dai Social
+          </span>
+        )}
+      </SectorScene>
+      <SectorEventMetrics events={state.acquisitionEvents} contacts={state.monthlyEventContacts}
+        now={now} paused={time?.isPaused ?? false} />
+    </>
+  );
+}
+
+export const OndeSectorBody = memo(function OndeSectorBody({ role, staff }: {
+  role: CollaboratorMasteryRole;
+  staff: number;
+}) {
+  const idle = staff === 0;
+  switch (role) {
+    case "writing": return <WritingSector idle={idle} />;
+    case "equipment": return <EquipmentSector idle={idle} />;
+    case "gadget": return <GadgetSector staff={staff} />;
+    case "events": return <EventsSector idle={idle} />;
+    default: return null;
+  }
+});

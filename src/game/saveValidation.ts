@@ -464,6 +464,12 @@ export function isValidGameState(value: unknown): value is GameState {
     ) &&
     Array.isArray(state.acquisitionEvents) &&
     state.acquisitionEvents.every((event) => typeof event.membersUsed === "number") &&
+    (state.monthlyEventContacts === undefined || (
+      isNonNegativeSafeInteger(state.monthlyEventContacts?.total) &&
+      Array.isArray(state.monthlyEventContacts.recent) &&
+      state.monthlyEventContacts.recent.length <= 3 &&
+      state.monthlyEventContacts.recent.every(isNonNegativeSafeInteger)
+    )) &&
     Array.isArray(state.scheduledTrials) &&
     state.scheduledTrials.every((trial) =>
       (trial.status === "scheduled" ||

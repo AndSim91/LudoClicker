@@ -25,20 +25,6 @@
   background: #061327;
 }
 
-/* La seconda barra di attività riduce l'altezza disponibile per il video.
-   Gli indicatori rimangono ai lati del telefono e delle cuffie. */
-.sector-scene.is-writing .sector-scene-chip {
-  font-size: clamp(9px, 2.8cqw, 11px);
-  padding: 2px clamp(4px, 1.65cqw, 8px);
-}
-
-.sector-scene.is-writing .is-top-left {
-  left: clamp(4px, 4cqw - 6px, 12px);
-}
-
-.sector-scene.is-writing .is-top-right {
-  right: clamp(4px, 4cqw - 6px, 12px);
-}
 .desk-steam,
 .desk-dust {
   opacity: 0.21;
