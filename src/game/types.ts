@@ -681,10 +681,15 @@ export interface TournamentParticipant {
   qualificationDiscipline?: TournamentDiscipline;
 }
 
+export type TournamentPlayoff = "group" | "seeding" | "arena" | "style";
+
 export interface TournamentMatch {
   id: string;
   stage:
-    "group" | "round64" | "round32" | "round16" | "quarterfinal" | "semifinal" | "bronze" | "final";
+    "group" | "round64" | "round32" | "round16" | "quarterfinal" | "semifinal" | "bronze" | "final" | "playoff";
+  /** Gli spareggi decidono solo l'ordine, senza modificare punti e medie. */
+  playoff?: TournamentPlayoff;
+  doubleHits?: number;
   groupIndex?: number;
   participantAId: string;
   participantBId: string;
@@ -703,7 +708,8 @@ export interface TournamentMatch {
   stylePenaltyCountB?: number;
   /** Chi ha preso ogni assalto («abba»): solo nella finale con un nostro atleta. */
   assaults?: string;
-  winnerId: string;
+  /** Assente quando l'incontro del girone finisce in parità. */
+  winnerId?: string;
 }
 
 /** BAS, MOV, DIN, COM, SAPD, GCC, DIF (0–3 a mezzi punti), SOG (0–3), PEN: come in Servizio. */
@@ -733,6 +739,9 @@ export interface TournamentGroupStanding {
   groupIndex: number;
   wins: number;
   assaultPoints: number;
+  /** Assente negli archivi precedenti alla formula ITR. */
+  groupScore?: number;
+  seed?: number;
   styleAverage: number;
   qualified: boolean;
 }

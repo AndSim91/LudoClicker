@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { getNextTournamentLevel } from "../../content/tournaments";
 import { getCircuitQualification } from "../../game/tournamentQualification";
 import type { TournamentParticipant, TournamentPodiumEntry, TournamentResult } from "../../game/types";
-import { formatVote } from "../../shared/formatters";
+import { formatStyleAverage } from "./tournamentPresentation";
 import { TournamentParticipantIdentity } from "./TournamentAthleteIdentity";
 import { qualificationDestination } from "./tournamentRecap";
 
@@ -28,7 +28,7 @@ function PodiumList({
             <TournamentParticipantIdentity
               participant={participantById.get(entry.participantId)}
             />
-            <small>{entry.discipline === "style" ? formatVote(entry.score) : "Arena"}</small>
+            <small>{entry.discipline === "style" ? formatStyleAverage(entry.score) : "Arena"}</small>
           </span>
         ))}
       </div>

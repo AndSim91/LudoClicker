@@ -19,7 +19,12 @@ export const levelShortLabel: Record<TournamentLevel, string> = {
   chronicles: "Chronicles",
 };
 
+export function formatStyleAverage(score: number): string {
+  return score.toFixed(3).replace(".", ",");
+}
+
 export const knockoutStageLabel: Partial<Record<TournamentMatch["stage"], string>> = {
+  playoff: "Spareggio",
   round64: "Trentaduesimi",
   round32: "Sedicesimi",
   round16: "Ottavi",

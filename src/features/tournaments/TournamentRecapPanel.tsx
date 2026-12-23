@@ -2,10 +2,10 @@ import { ChevronDown, Swords } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { TOURNAMENT_DEFINITIONS, getNextTournamentLevel } from "../../content/tournaments";
 import type { TournamentResult } from "../../game/types";
-import { formatCurrency, formatVote } from "../../shared/formatters";
+import { formatCurrency } from "../../shared/formatters";
 import { TournamentParticipantIdentity } from "./TournamentAthleteIdentity";
 import { stageName } from "./tournamentSeason";
-import { participantName } from "./tournamentPresentation";
+import { formatStyleAverage, participantName } from "./tournamentPresentation";
 import { noTournamentRewardText, qualificationDestination, summarizeTournament, type OwnedBest } from "./tournamentRecap";
 
 const MAX_QUALIFIER_PILLS = 4;
@@ -52,7 +52,7 @@ export function TournamentRecapPanel({
       <strong className={entry?.podium ? "is-podium" : ""}>{entry?.label ?? "—"}</strong>
       <small>
         {entry ? participantName(byId.get(entry.participantId)) : "Nessun nostro atleta"}
-        {entry?.styleScore !== undefined ? ` · ${formatVote(entry.styleScore)}` : ""}
+        {entry?.styleScore !== undefined ? ` · ${formatStyleAverage(entry.styleScore)}` : ""}
       </small>
     </div>
   );

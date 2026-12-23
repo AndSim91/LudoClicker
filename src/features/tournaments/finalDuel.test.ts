@@ -79,6 +79,17 @@ describe("Guarda la finale: copione e regia", () => {
     expect(getDuelScript(final)).toEqual(script);
   });
 
+  it("replays all seven scoring assaults of a 4–3 final", () => {
+    const script = getDuelScript({
+      ...final, match: { ...match, assaults: "abababa", arenaScoreA: 4, arenaScoreB: 3, doubleHits: 2 },
+    });
+    const sheets = { a: sheetsA, b: sheetsB };
+    const { events, durationMs } = buildTimeline(script, sheets, seededRoll("seven"));
+    expect(durationMs).toBeLessThanOrEqual(30_000);
+    expect(events.filter((event) => event.type === "point")).toHaveLength(7);
+    expect(events.reduce(applyEvent, startView(sheets)).score).toEqual({ a: 4, b: 3 });
+  });
+
   it("fits in 30 seconds and ends on the real sheets and score", () => {
     const script = getDuelScript(final);
     const sheets = { a: sheetsA, b: sheetsB };

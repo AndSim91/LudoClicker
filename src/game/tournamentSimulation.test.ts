@@ -228,7 +228,12 @@ describe("tournament simulation", () => {
     expect(
       simulation.result.matches.every(
         (match) => {
-          const wins = match.stage === "final" ? 3 : 2;
+          if (match.stage === "group") {
+            return match.arenaScoreA + match.arenaScoreB + (match.doubleHits ?? 0) === 3 &&
+              (match.winnerId === undefined) === (match.arenaScoreA === match.arenaScoreB);
+          }
+          if (match.stage === "playoff") return Boolean(match.winnerId);
+          const wins = match.stage === "final" ? 4 : 3;
           return (match.arenaScoreA === wins) !== (match.arenaScoreB === wins);
         },
       ),
@@ -254,7 +259,7 @@ describe("tournament simulation", () => {
     const school = createTournamentSchool(17);
     const { result } = simulateTournament(school, "school", 1, 181_000, getEligibleSchoolContacts(school));
     const seeds = result.groupStandings.filter((entry) => entry.qualified)
-      .sort((a, b) => b.wins - a.wins || b.assaultPoints - a.assaultPoints || b.styleAverage - a.styleAverage)
+      .sort((a, b) => a.seed! - b.seed!)
       .map((entry) => entry.participantId);
     const pairs = (stage: string) => result.matches.filter((match) => match.stage === stage);
     const opening = pairs("round16");
@@ -275,6 +280,7 @@ describe("tournament simulation", () => {
 
     function average(id: string) {
       const votes = result.matches.flatMap((match) => {
+        if (match.stage === "playoff") return [];
         if (match.participantAId === id) return [match.styleScoreA];
         if (match.participantBId === id) return [match.styleScoreB];
         return [];
@@ -282,7 +288,7 @@ describe("tournament simulation", () => {
       return Math.trunc(votes.reduce((sum, vote) => sum + Math.round(vote * 1_000), 0) / votes.length);
     }
     const rankedLosers = (matches: typeof opening) => matches.map(loser)
-      .sort((a, b) => average(b) - average(a) || seeds.indexOf(a) - seeds.indexOf(b));
+      .sort((a, b) => average(b) - average(a));
     const [final] = pairs("final");
     const [bronze] = pairs("bronze");
     expect(result.arenaRanking.slice(0, 12)).toEqual([
@@ -366,7 +372,7 @@ describe("tournament simulation", () => {
     expect(qualifiedIds.size).toBe(32);
     expect(roundOf32Ids).toEqual(qualifiedIds);
     expect(simulation.result.matches.some((match) => match.stage === "round64")).toBe(false);
-    expect(simulation.result.matches.length).toBeLessThanOrEqual(256);
+    expect(simulation.result.matches.filter((match) => !match.playoff)).toHaveLength(256);
   });
 
   it("selects 32 athletes through Arena and 32 distinct athletes through Style", () => {
@@ -432,6 +438,26 @@ describe("tournament simulation", () => {
     const first = simulateTournament(state, "school", 1, 181_000, eligible);
     const second = simulateTournament(state, "school", 1, 181_000, eligible);
     expect(second).toEqual(first);
+  });
+
+  it.each(["national", "champions"] as const)("seeds everyone in %s, including partial fields", (level) => {
+    const state = createTournamentSchool();
+    for (const vacancies of [[], ["absent"]]) {
+      const { result } = simulateTournament(state, level, 1, 421_000, getEligibleSchoolContacts(state), {
+        vacantQualificationContactIds: vacancies,
+      });
+      expect(result.groupStandings.every((entry) => entry.qualified)).toBe(true);
+      const ids = result.participants.map((p) => p.id);
+      expect(new Set(result.arenaRanking)).toEqual(new Set(ids));
+      expect(result.arenaRanking).toHaveLength(64 - vacancies.length);
+      const opening = result.matches.filter((match) => match.stage === "round64");
+      expect(opening).toHaveLength(32 - vacancies.length);
+      const seeds = new Map(result.groupStandings.map((entry) => [entry.participantId, entry.seed]));
+      expect(opening.every((m) => seeds.get(m.participantAId)! + seeds.get(m.participantBId)! === 65)).toBe(true);
+      const bracket = result.matches.filter((match) => match.stage !== "group" && !match.playoff);
+      expect(bracket.every((m) => Math.max(m.arenaScoreA, m.arenaScoreB) === 4)).toBe(true);
+      expect(result.matches.filter((m) => m.playoff).every((m) => m.winnerId)).toBe(true);
+    }
   });
 
   it("fills an academy field to 64 with generated opponents", () => {

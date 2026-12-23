@@ -15,7 +15,7 @@ import {
   getTournamentRewardFollowers,
 } from "../../game/tournamentRewardFlow";
 import { formatCurrency, formatVote } from "../../shared/formatters";
-import { knockoutStageLabel, levelShortLabel, participantName } from "./tournamentPresentation";
+import { formatStyleAverage, knockoutStageLabel, levelShortLabel, participantName } from "./tournamentPresentation";
 import { SchoolPreliminaryResults } from "./SchoolPreliminaryResults";
 import { FinalDuelLayer } from "./FinalDuelLayer";
 import { getOwnedFinal } from "./finalDuel";
@@ -30,6 +30,8 @@ import { StyleJudgeSheet } from "./StyleJudgeSheet";
 import { StyleCardMark } from "./StyleCardMark";
 import { noTournamentRewardText } from "./tournamentRecap";
 import { TournamentPodium } from "./TournamentPodium";
+import { TournamentMatchList } from "./TournamentMatchList";
+import { usesPositioningPools } from "../../game/tournamentScoring";
 import { STORAGE_KEYS } from "../../shared/storageKeys";
 
 function readSpotlight(): boolean {
@@ -397,7 +399,12 @@ export function TournamentResults({
     : undefined;
   const finalMatch = result.matches.find((match) => match.stage === "final");
   const bronzeMatch = result.matches.find((match) => match.stage === "bronze");
-  const champion = finalMatch ? participantById.get(finalMatch.winnerId) : undefined;
+  const champion = finalMatch?.winnerId ? participantById.get(finalMatch.winnerId) : undefined;
+  const scoredPools = groupStandings[0]?.groupScore !== undefined;
+  const selectMatch = (match: TournamentMatch) => {
+    setSelectedMatchId(match.id);
+    setShowMatchDetail(false);
+  };
   const preliminary = result.schoolPreliminary;
   const showPreliminary = preliminaryResultId === result.id && Boolean(preliminary);
   const tournamentPanelId = `tournament-result-panel-${result.id}`;
@@ -594,13 +601,21 @@ export function TournamentResults({
                 ))}
               </div>
               <h3>Gruppo {groupLetter(activeGroupIndex)}</h3>
+              {scoredPools && (
+                <p className="tournament-pool-rule">
+                  {usesPositioningPools(result.level)
+                    ? "Tutti al tabellone. Il girone determina la testa di serie."
+                    : "Passano i primi quattro di ogni girone."}
+                  {" "}Punti = Arena + media Stile / 10.
+                </p>
+              )}
               <div className="group-table-wrap">
                 <table className="group-table">
                   <thead>
                     <tr>
                       <th>#</th>
                       <th>Atleta</th>
-                      <th>V</th>
+                      <th>{scoredPools ? "Arena" : "V"}</th>
                       <th>Punti</th>
                       <th>Stile</th>
                       <th>Esito</th>
@@ -623,16 +638,34 @@ export function TournamentResults({
                           <th scope="row">
                             <TournamentParticipantIdentity participant={participant} />
                           </th>
-                          <td>{standing.wins}</td>
-                          <td>{standing.assaultPoints}</td>
-                          <td>{formatVote(standing.styleAverage)}</td>
-                          <td>{standing.qualified ? "Avanza" : "Eliminato"}</td>
+                          <td data-label={scoredPools ? "Arena" : "Vinte"}>
+                            {scoredPools ? standing.assaultPoints : standing.wins}
+                          </td>
+                          <td>{standing.groupScore?.toFixed(4).replace(".", ",") ?? standing.assaultPoints}</td>
+                          <td>{scoredPools ? formatStyleAverage(standing.styleAverage) : formatVote(standing.styleAverage)}</td>
+                          <td title={standing.seed ? `Testa di serie n. ${standing.seed}` : undefined}>
+                            {standing.seed ? `Avanza · ${standing.seed}°` : standing.qualified ? "Avanza" : "Eliminato"}
+                          </td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
+              {scoredPools && (
+                <TournamentMatchList
+                  title="Incontri del girone"
+                  matches={groupMatches}
+                  participants={participantById}
+                  onSelect={selectMatch}
+                />
+              )}
+              <TournamentMatchList
+                title="Spareggi del torneo"
+                matches={result.matches.filter((match) => match.stage === "playoff")}
+                participants={participantById}
+                onSelect={selectMatch}
+              />
               {selectedMatch ? (
                 <div className="selected-match-detail" aria-live="polite">
                   <span>
@@ -678,6 +711,8 @@ export function TournamentResults({
                         {selectedMatch.stage === "group"
                           ? `Girone ${groupLetter(selectedMatch.groupIndex ?? 0)}`
                           : knockoutStageLabel[selectedMatch.stage]}
+                        {selectedMatch.playoff === "style" ? " Stile" : ""}
+                        {selectedMatch.doubleHits ? ` · Doppi OH ${selectedMatch.doubleHits}` : ""}
                       </strong>
                       {selectedParticipantB ? (
                         <TournamentSchoolBadge

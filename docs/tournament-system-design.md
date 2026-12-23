@@ -166,7 +166,17 @@ valoreEffettivo = preparazione × modificatoreCondizione × modificatoreIncontro
 
 ## 4. Incontri Arena
 
-Ogni incontro è al meglio dei tre assalti: vince chi raggiunge per primo due assalti, con risultato 2–0 oppure 2–1. Fa eccezione la finale per il 1° e 2° posto, al meglio dei cinque (3–0, 3–1 o 3–2); la finale per il bronzo resta al meglio dei tre.
+Nei gironi si disputano tre assalti anche sul 2–0. Ogni doppio OH consuma un
+assalto e lascia il punteggio invariato. Si può pareggiare 1–1 o 0–0.
+La simulazione risolve gli assalti senza cronometro. La probabilità del doppio
+è una stima di gioco (1/15), ispirata ai 12 punti mancanti su 180 possibili
+nei gironi degli Ander Games di Genova. Il solo punteggio non permette di
+distinguere i doppi dalle interruzioni per tempo scaduto.
+
+Nelle eliminatorie i doppi OH si ripetono. Scolastico, Accademico e Chronicles
+si giocano a tre punti, bronzo incluso. Nazionale e Champion's Arena a quattro.
+La finale per il titolo si gioca sempre a quattro. La replica mostra i punti
+decisivi nell'ordine reale. Il dettaglio riporta anche il numero di doppi.
 
 La probabilità del singolo assalto deriva dal rapporto tra preparazione e fortuna. Il coefficiente di decisione viene applicato soltanto alla preparazione: applicarlo anche ai modificatori casuali renderebbe la fortuna molto più importante del 30% concordato.
 
@@ -396,11 +406,14 @@ moltiplicatori.
 - passano i primi quattro di ogni girone;
 - se un girone contiene meno di quattro persone passano tutti.
 
+Nello Scolastico manteniamo la selezione a 64 per le scuole grandi e quattro
+posti per girone anche con tabelloni incompleti. Il numero di incontri ordinari
+resta entro 256, a cui si aggiungono soltanto gli spareggi necessari.
 Alla fase eliminatoria accedono al massimo 32 atleti. I qualificati di tutti i
 gironi vengono ordinati con i criteri del §9.1 per assegnare le teste di serie.
 Con 16 qualificati gli ottavi sono 1–16, 8–9, 4–13, 5–12, 2–15, 7–10, 3–14 e
 6–11. Nei turni successivi si affrontano i vincitori di incontri adiacenti.
-Lo stesso schema si applica ai tabelloni da 4, 8 e 32. Se il tabellone è
+Lo stesso schema si applica ai tabelloni da 4, 8, 32 e 64. Se il tabellone è
 incompleto, le prime teste di serie passano direttamente al turno successivo
 senza disputare un incontro e senza ricevere voti Stile.
 
@@ -422,8 +435,10 @@ Accademico, Nazionale e Champion's hanno un campo nominale di 64 posti:
   nel campo, gestito come bye e non sostituito da un avversario;
 - 8 gironi nominali; gli slot vacanti riducono la dimensione dei gironi
   interessati senza creare partecipanti sostitutivi;
-- 4 qualificati per girone;
-- fase eliminatoria da 32.
+- all'Accademico avanzano i primi quattro di ogni girone, per un totale di 32;
+- al Nazionale e alla Champion's Arena i gironi sono di posizionamento.
+  Tutti i presenti avanzano nel tabellone da 64. Le teste di serie migliori
+  saltano il primo turno se ci sono posti vacanti.
 
 Ambito delle scuole avversarie:
 
@@ -446,12 +461,12 @@ Il gioco non usa Internet a runtime.
 
 ### 9.1 Gironi Arena
 
-Criteri di ordinamento:
-
-1. incontri vinti;
-2. assalti segnati;
-3. media Stile;
-4. sorteggio.
+Seguendo l'ITR INCOM 4.1.1, §27, nel girone si sommano i punti Arena
+e un decimo della media Stile. In caso di parità si considerano i punti
+Arena negli incontri diretti fra i soli pari. Se restano pari si spareggia.
+Le teste di serie si assegnano confrontando la media dei punti Arena per
+incontro più la media Stile divisa per 10.000. A pari valore si rispetta
+l'ordine già deciso nel girone e si spareggia fra gironi diversi.
 
 ### 9.2 Podi
 
@@ -461,9 +476,16 @@ In Arena la finale assegna i primi due posti e la finale per il bronzo assegna
 il terzo e il quarto. Dal quinto posto in poi prevale il turno raggiunto.
 Gli eliminati nello stesso turno del tabellone sono ordinati per media Stile
 decrescente su tutti gli incontri disputati, gironi inclusi. Per questo
-confronto la media viene troncata a tre decimali. In caso di ulteriore parità
-prevale la testa di serie migliore. Chi è uscito nei gironi resta ordinato
-secondo il §9.1.
+confronto e per la classifica Stile la media viene troncata a tre decimali.
+Chi è uscito nei gironi è ordinato per media Arena e poi per media Stile.
+
+Il gioco assegna posizioni univoche, in deroga agli ex aequo del §27.6.3.
+Gli spareggi si disputano su tre assalti e, in caso di pareggio, un punto
+decisivo. Per la classifica Stile vale il voto dell'incontro extra e a
+parità di voto decide il risultato Arena. Con più pari si confrontano
+progressivamente i vincitori delle rispettive coppie per ordinare il gruppo.
+Gli spareggi sono consultabili a parte e restano esclusi dalle medie, dai
+punti dei gironi e dalle sconfitte dirette dei Leggendari Segreti.
 
 ### 9.3 Sei o dodici qualificati distinti
 
@@ -937,10 +959,10 @@ I log completi degli incontri devono restare separati dai riepiloghi permanenti,
 - Forme ed esperienza producono i moltiplicatori approvati;
 - nessun progresso avviene mentre il gioco è chiuso;
 - l'area Tornei si sblocca al raggiungimento di sei iscritti;
-- lo Scolastico parte con almeno sei idonei e include tutti;
+- lo Scolastico parte con almeno sei idonei e oltre i 64 applica la preselezione;
 - i tornei superiori contengono fino a dodici atleti della scuola, NPC e
   eventuali posti vacanti fino a un campo nominale di 64;
-- Arena usa incontri al meglio dei tre, la finale per il 1° e 2° posto al meglio dei cinque;
+- Arena usa tre assalti nei gironi e le soglie del §4 nelle eliminatorie;
 - Stile mostra medie a tre decimali;
 - vengono prodotti 6 o 12 qualificati distinti, divisi equamente tra Arena e
   Stile con i consueti ripescaggi;

@@ -577,6 +577,45 @@
   overflow-x: auto;
 }
 
+.tournament-pool-rule,
+.tournament-match-list {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 6px 16px;
+}
+
+.tournament-match-list summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 5px 0;
+}
+
+.tournament-match-list > div {
+  max-height: 230px;
+  overflow: auto;
+}
+
+.tournament-match-list button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 7px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tournament-match-list button:hover { background: var(--surface-muted); }
+.tournament-match-list small { grid-column: 1 / -1; color: var(--ink-muted); font-size: 11px; }
+
 .group-table {
   width: 100%;
   border-collapse: collapse;
@@ -2304,7 +2343,7 @@
   :is(.is-chronicles, .season-results) .group-table td:nth-child(4) { text-align: center; }
   :is(.is-chronicles, .season-results) .group-table td:nth-child(5) { text-align: right; }
   :is(.is-chronicles, .season-results) .group-table td::before { color: var(--ink-muted); font-size: 10px; }
-  :is(.is-chronicles, .season-results) .group-table td:nth-child(3)::before { content: "Vinte "; }
+  :is(.is-chronicles, .season-results) .group-table td:nth-child(3)::before { content: attr(data-label) " "; }
   :is(.is-chronicles, .season-results) .group-table td:nth-child(4)::before { content: "Punti "; }
   :is(.is-chronicles, .season-results) .group-table td:nth-child(5)::before { content: "Stile "; }
   .is-chronicles .results-podium-list { padding-right: 0; }

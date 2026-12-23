@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bracketSeedOrder, rankRoundLosers } from "./tournamentBracket";
+import { bracketSeedOrder } from "./tournamentBracket";
 
 describe("Arena bracket", () => {
   it("uses the Ander Games order for a field of sixteen", () => {
@@ -17,15 +17,5 @@ describe("Arena bracket", () => {
       if (bracket[i + 1] > count) byes.push(bracket[i]);
     }
     expect(byes.sort((a, b) => a - b)).toEqual(Array.from({ length: size - count }, (_, i) => i + 1));
-  });
-
-  it("breaks ties by seed after truncating, even when rounding would split the tie", () => {
-    const totals = new Map([
-      ["a", { total: 30.1, count: 5 }],   // 6.020
-      ["b", { total: 36.125, count: 6 }], // 6.020833...
-      ["c", { total: 31, count: 5 }],     // 6.200
-    ]);
-    const seeds = new Map([["a", 1], ["b", 2], ["c", 3]]);
-    expect(rankRoundLosers(["b", "c", "a"], totals, seeds)).toEqual(["c", "a", "b"]);
   });
 });

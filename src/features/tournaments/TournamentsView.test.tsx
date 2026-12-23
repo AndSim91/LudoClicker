@@ -422,6 +422,38 @@ describe("TournamentsView", () => {
     expect(view.getByText("Stile", { selector: ".results-podium-list > strong" })).toBeVisible();
   });
 
+  it("shows a drawn pool match and the winning Style vote separately, keeping older results readable", () => {
+    const { state, result } = createCompletedTournamentState();
+    const match = result.matches.find((m) => m.stage === "group")!;
+    const playoff = {
+      ...match, id: "extra", stage: "playoff" as const, playoff: "style" as const, doubleHits: undefined,
+      styleScoreA: 7.1, styleScoreB: 6.5, arenaScoreA: 1, arenaScoreB: 2, winnerId: match.participantAId,
+    };
+    const drawn = { ...match, id: "draw", arenaScoreA: 0, arenaScoreB: 0, winnerId: undefined, doubleHits: 3 };
+    const updated = { ...result, matches: [drawn, playoff, ...result.matches.filter((m) => m.stage !== "group" && !m.playoff)] };
+    const rendered = render(<TournamentsView state={{ ...state, tournaments: { ...state.tournaments, results: [updated] } }} />);
+    const view = within(rendered.container);
+    fireEvent.click(view.getByRole("tab", { name: "Risultati" }));
+    fireEvent.click(view.getByText("Incontri del girone (1)"));
+    expect(view.getByText("Pareggio · Doppi OH 3")).toBeVisible();
+    fireEvent.click(view.getByText("Spareggi del torneo (1)"));
+    const extra = view.getByRole("button", { name: /Classifica Stile · Stile 7,10–6,50 · Vince/ });
+    fireEvent.click(extra);
+    fireEvent.click(view.getByRole("button", { name: "Dettaglio incontro" }));
+    expect(view.getByText("Spareggio Stile")).toBeVisible();
+    rendered.unmount();
+
+    const legacy = { ...result, groupStandings: result.groupStandings.map((standing) => ({
+      ...standing, groupScore: undefined, seed: undefined,
+    })), matches: result.matches.filter((m) => !m.playoff) };
+    const archive = within(render(<TournamentsView state={{
+      ...state, tournaments: { ...state.tournaments, results: [legacy] },
+    }} />).container);
+    fireEvent.click(archive.getByRole("tab", { name: "Risultati" }));
+    expect(archive.getByRole("columnheader", { name: "V" })).toBeVisible();
+    expect(archive.queryByText(/Spareggi del torneo/)).toBeNull();
+  });
+
   it("distinguishes qualification-only school tournaments from a missed academy podium", () => {
     const { state, result } = createCompletedTournamentState();
     const view = (level: "school" | "academy") => <TournamentsView state={{

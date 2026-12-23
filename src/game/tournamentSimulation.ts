@@ -42,7 +42,12 @@ import {
   type StyleActions,
 } from "./styleJudging";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
-import { bracketSeedOrder, rankRoundLosers } from "./tournamentBracket";
+import { bracketSeedOrder } from "./tournamentBracket";
+import { fightAssaults, usesPositioningPools } from "./tournamentScoring";
+import {
+  groupScore, poolStyle, rankByStyle, rankPool, rankPoolLosers, seedQualifiers, styleThousandths,
+  type Playoff, type PoolEntry,
+} from "./tournamentRanking";
 import {
   getQualificationDisciplineSlotCount,
   getQualificationSlotCount,
@@ -70,26 +75,15 @@ const SCHOOL_MAX_GROUP_COUNT = 8;
 const PREFERRED_MAX_GROUP_SIZE = 8;
 export const SCHOOL_TOURNAMENT_FIELD_SIZE = SCHOOL_MAX_GROUP_COUNT * PREFERRED_MAX_GROUP_SIZE;
 const GROUP_QUALIFIER_LIMIT = 4;
-const MAX_KNOCKOUT_PARTICIPANTS = SCHOOL_MAX_GROUP_COUNT * GROUP_QUALIFIER_LIMIT;
 type ScheduledExternalTournamentLevel = Exclude<TournamentLevel, "school" | "chronicles">;
 
 interface RandomCursor {
   seed: number;
-  // ponytail: Style context travels with the cursor because every match already receives it.
-  styleLevel?: TournamentLevel;
+  level?: TournamentLevel;
   /** Hidden multiplier on the school's athletes, only inside the matches (see `simulateWithoutSchoolTitle`). */
   ownedHandicap?: number;
 }
 
-interface MutableStanding {
-  participantId: string;
-  groupIndex: number;
-  wins: number;
-  assaultPoints: number;
-  styleTotal: number;
-  styleCount: number;
-  draw: number;
-}
 
 interface SimulatedTournament {
   result: TournamentResult;
@@ -635,7 +629,7 @@ export function simulateOpenFinal(
   b: Omit<MatchParticipant, "condition">,
   seed: number,
 ) {
-  const cursor: RandomCursor = { seed, styleLevel: "chronicles" };
+  const cursor: RandomCursor = { seed };
   const match = simulateMatch(
     { ...a, condition: triangularCondition(cursor) },
     { ...b, condition: triangularCondition(cursor) },
@@ -667,17 +661,9 @@ function simulateMatch(
     MINIMUM_ASSAULT_CHANCE,
     MAXIMUM_ASSAULT_CHANCE,
   );
-  // La finale per il 1° e 2° posto è al meglio dei 5, il resto al meglio dei 3.
-  const wins = stage === "final" ? 3 : 2;
-  let arenaScoreA = 0;
-  let arenaScoreB = 0;
-  let assaults = "";
-  while (arenaScoreA < wins && arenaScoreB < wins) {
-    const side = roll(cursor) < assaultChanceA ? "a" : "b";
-    if (side === "a") arenaScoreA += 1;
-    else arenaScoreB += 1;
-    assaults += side;
-  }
+  const { arenaScoreA, arenaScoreB, assaults, doubleHits } = fightAssaults(
+    cursor.level, stage, assaultChanceA, () => roll(cursor),
+  );
   // Stile del giorno, Forme e spazio per esprimersi: uguali per COM, SAPD e voto.
   const styleSide = (participant: MatchParticipant) => {
     const forms = participant.knownFormIds ?? getNpcStyleForms(participant.id, participant.numericForms);
@@ -733,7 +719,7 @@ function simulateMatch(
       assaultChance: chance,
       scored: input.scored,
       conceded,
-      judges: getStyleJudgeCount(cursor.styleLevel ?? "school", stage),
+      judges: getStyleJudgeCount(cursor.level ?? "chronicles", stage),
       roll: () => roll(cursor),
     });
   const styleA = judge(participantA, inputA, actionsA, assaultChanceA, arenaScoreB);
@@ -747,6 +733,7 @@ function simulateMatch(
     participantBId: participantB.id,
     arenaScoreA,
     arenaScoreB,
+    ...(doubleHits ? { doubleHits } : {}),
     styleScoreA: styleA.vote,
     styleScoreB: styleB.vote,
     // «Guarda la finale» compila Servizio per entrambi: lì si tiene anche la scheda dell'esterno.
@@ -758,7 +745,7 @@ function simulateMatch(
     // Più sanzioni sullo stesso cartellino: si salva il numero solo se è più di una.
     ...(styleA.penalties > 1 ? { stylePenaltyCountA: styleA.penalties } : {}),
     ...(styleB.penalties > 1 ? { stylePenaltyCountB: styleB.penalties } : {}),
-    winnerId: arenaScoreA === wins ? participantA.id : participantB.id,
+    winnerId: arenaScoreA === arenaScoreB ? undefined : arenaScoreA > arenaScoreB ? participantA.id : participantB.id,
   };
 }
 
@@ -785,18 +772,6 @@ function getGroupSizes(
   );
 }
 
-function standingAverage(standing: MutableStanding): number {
-  return standing.styleCount > 0 ? standing.styleTotal / standing.styleCount : 0;
-}
-
-function compareStandings(a: MutableStanding, b: MutableStanding): number {
-  return (
-    b.wins - a.wins ||
-    b.assaultPoints - a.assaultPoints ||
-    standingAverage(b) - standingAverage(a) ||
-    b.draw - a.draw
-  );
-}
 
 function knockoutStage(roundSize: number): TournamentMatch["stage"] {
   if (roundSize >= 64) return "round64";
@@ -812,8 +787,8 @@ function buildArenaKnockout(
   cursor: RandomCursor,
   matches: TournamentMatch[],
   styleTotals: Map<string, { total: number; count: number }>,
+  playoff: Playoff,
 ): string[] {
-  const seeds = new Map(qualifiers.map((participant, index) => [participant.id, index + 1]));
   let round = bracketSeedOrder(qualifiers.length).map((seed) => qualifiers[seed - 1]);
   const eliminatedByRound: string[][] = [];
   const semifinalLosers: TournamentParticipant[] = [];
@@ -846,7 +821,7 @@ function buildArenaKnockout(
       if (round.length === 4) semifinalLosers.push(loser);
       else eliminated.push(loser.id);
     }
-    if (eliminated.length) eliminatedByRound.push(rankRoundLosers(eliminated, styleTotals, seeds));
+    if (eliminated.length) eliminatedByRound.push(rankByStyle(eliminated, styleTotals, "arena", playoff));
     round = winners;
   }
 
@@ -1000,7 +975,7 @@ function findDefeatedSecretLegendaries(
     const lostToOwnedInArena = matches.some(
       (match) =>
         (match.participantAId === participant.id || match.participantBId === participant.id) &&
-        match.winnerId !== participant.id &&
+        match.stage !== "playoff" && match.winnerId !== undefined && match.winnerId !== participant.id &&
         ownedIds.has(match.winnerId),
     );
     const secretStyleIndex = styleRanking.indexOf(participant.id);
@@ -1044,7 +1019,7 @@ export function simulateTournament(
 ): SimulatedTournament {
   const cursor: RandomCursor = {
     seed: state.randomSeed,
-    styleLevel: level,
+    level,
     ownedHandicap: options.ownedHandicap,
   };
   const definition = TOURNAMENT_DEFINITIONS[level];
@@ -1090,7 +1065,19 @@ export function simulateTournament(
   const participants = ensureUniqueParticipantNames(shuffle(cursor, [...owned, ...npcs]), cursor);
   const participantMap = new Map(participants.map((participant) => [participant.id, participant]));
   const matches: TournamentMatch[] = [];
-  const mutableStandings: MutableStanding[] = [];
+  const playoff: Playoff = (a, b, reason, groupIndex) => {
+    const match = simulateMatch(
+      participantMap.get(a)!, participantMap.get(b)!, "playoff", cursor, matches.length, groupIndex,
+    );
+    match.playoff = reason;
+    // In Stile prevale il voto dell'incontro extra. Se è identico decide il punto Arena.
+    if (reason === "style" && match.styleScoreA !== match.styleScoreB) {
+      match.winnerId = match.styleScoreA > match.styleScoreB ? a : b;
+    }
+    matches.push(match);
+    return match.winnerId!;
+  };
+  const mutableStandings: PoolEntry[] = [];
   const styleTotals = new Map(
     participants.map((participant) => [participant.id, { total: 0, count: 0 }]),
   );
@@ -1100,7 +1087,7 @@ export function simulateTournament(
     level === "school" ? 1 : SCHOOL_MAX_GROUP_COUNT,
   );
   let offset = 0;
-  const advancing: { participant: TournamentParticipant; standing: MutableStanding }[] = [];
+  const advancing: PoolEntry[] = [];
   groupSizes.forEach((size, groupIndex) => {
     const group = participants.slice(offset, offset + size);
     offset += size;
@@ -1111,7 +1098,6 @@ export function simulateTournament(
       assaultPoints: 0,
       styleTotal: 0,
       styleCount: 0,
-      draw: roll(cursor),
     }));
     const standingsById = new Map(standings.map((standing) => [standing.participantId, standing]));
     for (let first = 0; first < group.length; first += 1) {
@@ -1127,7 +1113,7 @@ export function simulateTournament(
         matches.push(match);
         const standingA = standingsById.get(group[first].id)!;
         const standingB = standingsById.get(group[second].id)!;
-        standingsById.get(match.winnerId)!.wins += 1;
+        if (match.winnerId) standingsById.get(match.winnerId)!.wins += 1;
         standingA.assaultPoints += match.arenaScoreA;
         standingB.assaultPoints += match.arenaScoreB;
         standingA.styleTotal += match.styleScoreA;
@@ -1142,42 +1128,25 @@ export function simulateTournament(
         totalB.count += 1;
       }
     }
-    standings.sort(compareStandings);
-    mutableStandings.push(...standings);
-    advancing.push(
-      ...standings.slice(0, GROUP_QUALIFIER_LIMIT).map((standing) => ({
-        participant: participantMap.get(standing.participantId)!,
-        standing,
-      })),
-    );
+    const ordered = rankPool(standings, matches, playoff);
+    mutableStandings.push(...ordered);
+    advancing.push(...(usesPositioningPools(level) ? ordered : ordered.slice(0, GROUP_QUALIFIER_LIMIT)));
   });
 
-  advancing.sort((a, b) => compareStandings(a.standing, b.standing));
-  const knockoutParticipants = advancing
-    .slice(0, MAX_KNOCKOUT_PARTICIPANTS)
-    .map((entry) => entry.participant);
-  const advancingIds = new Set(knockoutParticipants.map((participant) => participant.id));
+  const seeded = seedQualifiers(advancing, playoff);
+  const seeds = new Map(seeded.map((entry, index) => [entry.participantId, index + 1]));
   const knockout = buildArenaKnockout(
-    knockoutParticipants,
+    seeded.map((entry) => participantMap.get(entry.participantId)!),
     cursor,
     matches,
     styleTotals,
+    playoff,
   );
-  const groupEliminated = mutableStandings
-    .filter((standing) => !advancingIds.has(standing.participantId))
-    .sort(compareStandings)
-    .map((standing) => standing.participantId);
-  const arenaRanking = [...knockout, ...groupEliminated];
-  const styleDraws = new Map(participants.map((participant) => [participant.id, roll(cursor)]));
-  const styleRanking = participants
-    .map((participant) => participant.id)
-    .sort((a, b) => {
-      const scoreA = styleTotals.get(a)!;
-      const scoreB = styleTotals.get(b)!;
-      const averageA = scoreA.count > 0 ? scoreA.total / scoreA.count : 0;
-      const averageB = scoreB.count > 0 ? scoreB.total / scoreB.count : 0;
-      return averageB - averageA || styleDraws.get(b)! - styleDraws.get(a)!;
-    });
+  const groupEliminated = rankPoolLosers(
+    mutableStandings.filter((entry) => !seeds.has(entry.participantId)), playoff,
+  );
+  const arenaRanking = [...knockout, ...groupEliminated.map((entry) => entry.participantId)];
+  const styleRanking = rankByStyle([...participantMap.keys()], styleTotals, "style", playoff);
   const nextLevel = getNextTournamentLevel(level);
   const qualificationDestination = nextLevel === "academy" ||
     nextLevel === "national" ||
@@ -1197,7 +1166,7 @@ export function simulateTournament(
         participantId,
         position: (index + 1) as 1 | 2 | 3,
         discipline,
-        score: discipline === "style" ? style.total / Math.max(1, style.count) : index + 1,
+        score: discipline === "style" ? styleThousandths(style.total, style.count) / 1_000 : index + 1,
       };
     });
   const arenaPodium = podiumFor("arena", arenaRanking);
@@ -1215,8 +1184,10 @@ export function simulateTournament(
     groupIndex: standing.groupIndex,
     wins: standing.wins,
     assaultPoints: standing.assaultPoints,
-    styleAverage: standingAverage(standing),
-    qualified: advancingIds.has(standing.participantId),
+    styleAverage: poolStyle(standing),
+    groupScore: groupScore(standing),
+    seed: seeds.get(standing.participantId),
+    qualified: seeds.has(standing.participantId),
   }));
   const secretLegendaryDefeatedIds =
     level === "chronicles"
