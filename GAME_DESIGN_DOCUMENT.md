@@ -633,17 +633,17 @@ punti = 2 per il titolo all'Accademico che sblocca il prestigio
       + 5 se ha vinto le Chronicles of Ludosport
 ```
 
-**Punti della Fama (15/10/2026, Andrea):** più punti ai livelli bassi, sempre
-meno man mano che sale. Il primo punto arriva a 120 di Fama e ognuno dei
-successivi al doppio della Fama del precedente: 120, 240, 480, 960, 1.920,
-3.840, 7.680, 15.360, 30.720, 61.440, 122.880 … (`reputationFameFirstPoint =
-120`, `reputationFameGrowth = 2`, `getFameReputationPoints`). Fama 3.000 dà 5
-punti, 30.000 ne dà 8, 120.000 ne dà 10 (prima erano 5, 16 e 32 con
-⌊√(Fama / 115)⌋). Lo stesso giorno i tornei sono saliti: Nazionale 3 (era 2),
-Champion's 4, Reptile o Superba 3 e Chronicles 5 (erano 2); l'Accademico resta a 2
-(`reputationAcademyTitlePoints`, `reputationNationalTitlePoints`,
-`reputationTournamentPoints`). Nella pagina Network la riga delle Chronicles
-compare solo quando sono sbloccate.
+**Punti della Fama.** Nelle prime due fondazioni il primo punto richiede 240
+di Fama. Dalla terza ne bastano 120. In ogni scuola la soglia raddoppia a ogni
+punto. Con 735 di Fama e il solo titolo all'Accademico si guadagnano quindi 4
+punti nelle prime due fondazioni e 5 dalla terza. In entrambi i casi il
+prossimo punto arriva a 960 di Fama.
+
+`getFameReputation` usa il numero di fondazioni già completate
+(`network.schoolCount`) per scegliere la soglia iniziale e calcola insieme
+i punti e la prossima soglia mostrata nel Network. La Reputazione già
+guadagnata resta acquisita. La riga delle Chronicles compare solo quando
+sono sbloccate.
 
 **Spesa.** I punti si spendono alla fondazione, nella finestra «Fonda una nuova
 scuola» della pagina Network (§ 17.3); la spesa è definitiva e i punti non spesi
@@ -4290,8 +4290,8 @@ nessun Leggendario Segreto deve avere una prova in corso.
 Prima del 07/10 serviva il Nazionale. Con il voto di Stile assoluto (modello C)
 e il Nazionale portato a 200 di media, il primo Nazionale arriva a 2–3 ore:
 l'Accademico (100) apre il Network a circa un'ora e il Nazionale diventa il primo
-traguardo «vero» della scuola, che vale 2 punti di Reputazione in più. Il
-titolo all'Accademico vale 1 punto fisso (§ 5.7). Il requisito non cresce con
+traguardo «vero» della scuola, che vale 3 punti di Reputazione in più. Il
+titolo all'Accademico vale 2 punti fissi (§ 5.7). Il requisito non cresce con
 le scuole fondate: a crescere è il costo dei potenziamenti (§ 17.6).
 
 > **Da implementare:** il simulatore di bilanciamento non gioca i tornei, quindi la durata reale del ciclo fino al Nazionale non è ancora misurata.

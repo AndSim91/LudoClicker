@@ -53,18 +53,30 @@ function readySchool(base: GameState = createInitialState(1_000, "Tester")): Gam
   };
 }
 
-it("earns 2 points for the Accademico, 3 for the National, Fama points at 120 doubled, Champion's 4, Reptile or Superba 3, Chronicles 5", () => {
+it.each([
+  // Fondazioni già completate, Fama, punti da Fama, prossima soglia.
+  [0, 120, 0, 240],
+  [0, 240, 1, 480],
+  [1, 239, 0, 240],
+  [1, 479, 1, 480],
+  [1, 480, 2, 960],
+  [2, 119, 0, 120],
+  [2, 120, 1, 240],
+  [2, 480, 3, 960],
+  [9, 120_000, 10, 122_880],
+])("calcola la Reputazione dopo %i fondazioni con %i di Fama", (schoolCount, fame, famePoints, nextFamePoint) => {
+  const state = createInitialState(1_000);
+  state.network.schoolCount = schoolCount;
+  state.school.fame = fame;
+  state.tournaments.academyTitlesCurrentSchool = 1;
+  expect(getPrestigeReputationPreview(state)).toMatchObject({ famePoints, nextFamePoint, points: 2 + famePoints });
+});
+
+it("earns 2 points for the Accademico, 3 for the National, Champion's 4, Reptile or Superba 3, Chronicles 5", () => {
   const ready = readySchool();
-  expect(getPrestigeReputationPreview(ready)).toMatchObject({ famePoints: 6, nationalWin: true, points: 11, rentPerPoint: 50 });
-  // Founding as soon as possible still earns the point of the Accademico title.
+  expect(getPrestigeReputationPreview(ready)).toMatchObject({ famePoints: 5, nationalWin: true, points: 10, rentPerPoint: 50 });
   const academyOnly = { ...ready, tournaments: { ...ready.tournaments, nationalTitlesCurrentSchool: 0 } };
-  expect(getPrestigeReputationPreview({ ...academyOnly, school: { ...ready.school, fame: 114 } }).points).toBe(2);
-  expect(getPrestigeReputationPreview(academyOnly)).toMatchObject({ nationalWin: false, points: 8 });
-  // 15/10: the first Fama point at 120, each next one at twice the Fama (120, 240, 480 …).
-  expect(getPrestigeReputationPreview({ ...ready, school: { ...ready.school, fame: 120 } }).famePoints).toBe(1);
-  expect(getPrestigeReputationPreview({ ...ready, school: { ...ready.school, fame: 479 } }).famePoints).toBe(2);
-  expect(getPrestigeReputationPreview({ ...ready, school: { ...ready.school, fame: 480 } }).famePoints).toBe(3);
-  expect(getPrestigeReputationPreview({ ...ready, school: { ...ready.school, fame: 120_000 } }).famePoints).toBe(10);
+  expect(getPrestigeReputationPreview(academyOnly)).toMatchObject({ nationalWin: false, points: 7 });
 
   const win = { schoolYear: 2, teamId: "home", schoolName: ready.school.name, athleteNames: ["A", "B"] as [string, string], superba: true };
   const decorated: GameState = {
@@ -76,7 +88,7 @@ it("earns 2 points for the Accademico, 3 for the National, Fama points at 120 do
       reptile: { ...ready.tournaments.reptile, hall: [win, win] },
     },
   };
-  expect(getPrestigeReputationPreview(decorated)).toMatchObject({ points: 23, reptileWin: "superba" });
+  expect(getPrestigeReputationPreview(decorated)).toMatchObject({ points: 22, reptileWin: "superba" });
 });
 
 it.each([false, true])("does not award prestige for a visiting namesake (Superba %s)", (superba) => {
@@ -93,8 +105,9 @@ it.each([false, true])("does not award prestige for a visiting namesake (Superba
 
 it("spends points for good: permanent upgrades stay, rent points only lock this school's rent", () => {
   const first = foundSchool(readySchool(), details, 2_000, { upgrades: { writing: 2 }, rent: 4 });
-  // 11 points earned (2 + 3 + 6 from 5.000 Fama), 6 spent.
-  expect(first.network.reputation).toBe(5);
+  // 10 points earned (2 + 3 + 5 from 5.000 Fama), 6 spent.
+  expect(first.network.reputation).toBe(4);
+  expect(first.statistics.career?.reputationEarned).toBe(10);
   expect(first.network.reputationUpgrades?.writing).toBe(2);
   expect(getReputationMultiplier(first, "writing")).toBeCloseTo(1.4);
   // Scrittura (14/10): +1 character per input per point, not +20%.
@@ -111,6 +124,8 @@ it("spends points for good: permanent upgrades stay, rent points only lock this 
 
   // The next school starts again from 0% rent: 5 more points add 50% of its own value.
   const second = foundSchool(readySchool(first), details, 3_000, { upgrades: {}, rent: 5 });
+  expect(second.network.reputation).toBe(9);
+  expect(second.statistics.career?.reputationEarned).toBe(20);
   expect(second.network.monthlyRent).toBe(450);
   expect(second.network.schools.map((entry) => entry.name)).toEqual(["Ordine delle Onde", "Ordine del Faro"]);
   expect(second.network.reputationUpgrades?.writing).toBe(2);
@@ -118,12 +133,13 @@ it("spends points for good: permanent upgrades stay, rent points only lock this 
   // No rent points: no new rent, the old ones stay.
   const third = foundSchool(readySchool(second), details, 4_000);
   expect(getMonthlyNetworkRent(third)).toBe(450);
-  expect(third.network.reputation).toBe(22);
+  expect(third.network.reputation).toBe(20);
+  expect(third.statistics.career?.reputationEarned).toBe(31);
 });
 
 it("refuses the foundation when the spending is not covered or exceeds a cap", () => {
   const ready = readySchool();
-  expect(foundSchool(ready, details, 2_000, { upgrades: {}, rent: 12 })).toBe(ready);
+  expect(foundSchool(ready, details, 2_000, { upgrades: {}, rent: 11 })).toBe(ready);
   expect(foundSchool(ready, details, 2_000, { upgrades: { training: -1 }, rent: 0 })).toBe(ready);
   const nearlyMaxed = {
     ...ready,

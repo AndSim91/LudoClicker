@@ -6,8 +6,8 @@ import type { FoundedSchool, GameState } from "./types";
 
 /*
  * Reputazione di rete (6.19). The prestige earns 2 points for the Accademico title that unlocked it,
- * 3 for a national title, the Fama points (first at 120, each next at twice the
- * Fama), 4 for the Champion's Arena, 3 for the Reptile (or the Superba it became)
+ * 3 for a national title, the Fama points (each threshold doubles),
+ * 4 for the Champion's Arena, 3 for the Reptile (or the Superba it became)
  * and 5 for the Chronicles won by the school left behind (15/10). Points are spent at the foundation, for good:
  * - six permanent upgrades, each with its own effect, up to 50 points;
  * - the network rent, which is consumed: each point locks 10% of the rent value
@@ -119,6 +119,7 @@ function getReptileWin(state: GameState): "reptile" | "superba" | undefined {
 
 export interface PrestigeReputationPreview {
   famePoints: number;
+  nextFamePoint: number;
   nationalWin: boolean;
   championsWin: boolean;
   reptileWin?: "reptile" | "superba" | undefined;
@@ -133,15 +134,17 @@ export interface PrestigeReputationPreview {
   rentPerPoint: number;
 }
 
-/** Fama needed for the `points`-th point: 120, then doubled at every point. */
-export function getFameForReputationPoint(points: number): number {
-  return GAME_CONFIG.reputationFameFirstPoint * GAME_CONFIG.reputationFameGrowth ** (points - 1);
-}
-
-export function getFameReputationPoints(fame: number): number {
-  let points = 0;
-  while (fame >= getFameForReputationPoint(points + 1)) points += 1;
-  return points;
+function getFameReputation(fame: number, completedFoundations: number) {
+  const early = GAME_CONFIG.reputationFameEarly;
+  let nextFamePoint: number = completedFoundations < early.foundations
+    ? early.firstPoint
+    : GAME_CONFIG.reputationFameFirstPoint;
+  let famePoints = 0;
+  while (fame >= nextFamePoint) {
+    famePoints += 1;
+    nextFamePoint *= GAME_CONFIG.reputationFameGrowth;
+  }
+  return { famePoints, nextFamePoint };
 }
 
 export function getPrestigeReputationPreview(state: GameState): PrestigeReputationPreview {
@@ -149,7 +152,7 @@ export function getPrestigeReputationPreview(state: GameState): PrestigeReputati
   const championsWin = state.tournaments.championsVictoryCurrentSchool;
   const reptileWin = getReptileWin(state);
   const chroniclesWin = state.tournaments.chroniclesVictoryCurrentSchool === true;
-  const famePoints = getFameReputationPoints(state.school.fame);
+  const { famePoints, nextFamePoint } = getFameReputation(state.school.fame, state.network.schoolCount);
   // Network delle Onde: Lettere di raccomandazione and Gran Consiglio.
   const letterPoints = getUpgradeEffectTotal(state.upgrades, "foundationReputationBonus");
   const councilDoubled = getUpgradeEffectTotal(state.upgrades, "foundationReputationDouble") > 0;
@@ -164,6 +167,7 @@ export function getPrestigeReputationPreview(state: GameState): PrestigeReputati
     GAME_CONFIG.monthlyMemberFee * GAME_CONFIG.networkRentValueShare;
   return {
     famePoints,
+    nextFamePoint,
     nationalWin,
     championsWin,
     reptileWin,

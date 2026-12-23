@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Award, ChevronDown, CircleCheck, Clock3, Info, Plus, Trophy, Wallet } from "lucide-react";
 import { GAME_CONFIG } from "../../game/config";
-import { getFameForReputationPoint, type PrestigeReputationPreview } from "../../game/reputation";
+import type { PrestigeReputationPreview } from "../../game/reputation";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 import { NetworkDetails, type NetworkPanel } from "./NetworkDetails";
@@ -35,7 +35,7 @@ export function NetworkDecision({
   const panel = tutorialPanel ?? open;
   const saved = state.network.reputation;
   const fame = state.school.fame;
-  const target = getFameForReputationPoint(preview.famePoints + 1);
+  const target = preview.nextFamePoint;
   const multiplier = preview.councilDoubled ? 2 : 1;
   const national = GAME_CONFIG.reputationNationalTitlePoints * multiplier;
   const academy = GAME_CONFIG.reputationAcademyTitlePoints;

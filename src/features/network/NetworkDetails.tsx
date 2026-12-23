@@ -11,7 +11,6 @@ import {
   getMonthlyNetworkRent,
   getReputationLevel,
   type PrestigeReputationPreview,
-  getFameForReputationPoint,
 } from "../../game/reputation";
 import { getReptileTournamentName } from "../../game/reptileUnlock";
 import type { GameState } from "../../game/types";
@@ -70,7 +69,6 @@ function SchoolKeeps({ state }: { state: GameState }) {
 function ReputationBreakdown({ state, preview, outlookAction }: DetailProps) {
   const network = state.network;
   const titled = hasPrestigeTitle(state);
-  const nextFamePoint = getFameForReputationPoint(preview.famePoints + 1);
   const reptileName = getReptileTournamentName(state);
   const tournamentPoints = GAME_CONFIG.reputationTournamentPoints;
   const tournaments: [string, boolean, number][] = [
@@ -106,7 +104,7 @@ function ReputationBreakdown({ state, preview, outlookAction }: DetailProps) {
           <b>{preview.nationalWin ? `+${GAME_CONFIG.reputationNationalTitlePoints}` : `+${GAME_CONFIG.reputationNationalTitlePoints} possibili`}</b>
         </li>
         <li className={preview.famePoints > 0 ? "is-done" : undefined}>
-          <span>Fama {formatStat(state.school.fame)}<small>il prossimo punto a {formatStat(nextFamePoint)}</small></span>
+          <span>Fama {formatStat(state.school.fame)}<small>il prossimo punto a {formatStat(preview.nextFamePoint)}</small></span>
           <b>+{preview.famePoints}</b>
         </li>
         {tournaments.map(([name, won, value]) => (

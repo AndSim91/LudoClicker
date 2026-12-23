@@ -174,9 +174,8 @@ export const GAME_CONFIG = {
   reputationNationalTitlePoints: 3,
   // Tournaments won by the school left behind (15/10: Champion's 4, Reptile/Superba 3, Chronicles 5; were 2).
   reputationTournamentPoints: { champions: 4, reptile: 3, chronicles: 5 },
-  // Fama points (15/10): the first at 120 Fama, every next one at twice the Fama of
-  // the one before (120, 240, 480 …): ~5 points at 3.000 Fama, 10 at 120.000.
-  // Was ⌊√(Fama / 115)⌋, 32 points at 120.000.
+  // Le prime due fondazioni saltano la soglia da 120. Le successive restano invariate.
+  reputationFameEarly: { foundations: 2, firstPoint: 240 },
   reputationFameFirstPoint: 120,
   reputationFameGrowth: 2,
   reputationUpgradeMaxLevel: 50,

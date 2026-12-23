@@ -67,8 +67,8 @@ it("separates saved points from new ones and only includes the national bonus af
   const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
   openDetails();
   expect(screen.getByText("Reputazione non spesa").nextElementSibling).toHaveTextContent(/^0$/);
-  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+6$/);
-  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^6$/);
+  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+5$/);
+  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^5$/);
   expect(screen.getByText(/vinci il Nazionale in Arena o Stile/).closest("li")).toHaveTextContent("+3 possibili");
 
   const won = {
@@ -78,11 +78,11 @@ it("separates saved points from new ones and only includes the national bonus af
   };
   rerender(<NetworkView state={won} onFoundSchool={vi.fn()} />);
   expect(screen.getByText("Reputazione non spesa").nextElementSibling).toHaveTextContent(/^4$/);
-  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+9$/);
-  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^13$/);
+  expect(screen.getByText("Nuovi punti alla fondazione").nextElementSibling).toHaveTextContent(/^\+8$/);
+  expect(screen.getByText("Totale da spendere").nextElementSibling).toHaveTextContent(/^12$/);
   expect(screen.getByText(/Bonus incluso/).closest("li")).toHaveTextContent(/\+3$/);
   fireEvent.click(screen.getByRole("button", { name: "Prepara la nuova scuola" }));
-  expect(screen.getByText("13 punti da spendere su 13")).toBeVisible();
+  expect(screen.getByText("12 punti da spendere su 12")).toBeVisible();
 });
 
 it.each([
@@ -219,17 +219,18 @@ it("compares the real rewards at 735 Fama and applies the council to new points 
   const base = ready();
   const state = { ...base, school: { ...base.school, fame: 735 } };
   const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
-  expect(screen.getByRole("button", { name: /Reputazione da spendere 5 punti/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: /Reputazione da spendere 4 punti/ })).toBeVisible();
   expect(screen.getByText("Titolo accademico").nextElementSibling).toHaveTextContent("+2");
-  expect(screen.getByText("Fama della scuola (735)").nextElementSibling).toHaveTextContent("+3");
+  expect(screen.getByText("Fama della scuola (735)").nextElementSibling).toHaveTextContent("+2");
   expect(screen.getByText("Fama · 735 / 960")).toBeVisible();
   expect(screen.getByText(/225 di Fama per il prossimo punto/)).toBeVisible();
   const bonuses = {
     ...state,
-    network: { ...state.network, reputation: 4 },
+    network: { ...state.network, schoolCount: 9, reputation: 4 },
     upgrades: { ...state.upgrades, "recommendation-letters": 1, "grand-council": 1 },
   };
   rerender(<NetworkView state={bonuses} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("Fama della scuola (735)").nextElementSibling).toHaveTextContent("+3");
   expect(screen.getByRole("button", { name: /Reputazione da spendere 16 punti/ })).toBeVisible();
   expect(screen.getByText(/Gran Consiglio/).nextElementSibling).toHaveTextContent("+6");
   expect(screen.getByText(/225 di Fama per i prossimi 2 punti/)).toBeVisible();
@@ -265,6 +266,7 @@ it("keeps all ten schools selectable, pauses the wave and returns to the current
 
 it("keeps the light timeline and the modal foundation flow in Outlook", () => {
   render(<NetworkView darkMode={false} state={ready()} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("il prossimo punto a 240")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Metti in pausa l’onda" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Fonda una nuova scuola…" }));
   expect(screen.getByRole("dialog", { name: "Fonda una nuova scuola" })).toBeVisible();
