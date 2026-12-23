@@ -2,7 +2,6 @@ import { getReptileOrdinaryShare } from "./reptileSectors";
 import {
   FORM_DEFINITIONS,
   canTrainForm,
-  getInstructorAthleticPreparationProductivity,
   getFormDefinition,
   getFormTrainingCount,
   getStudentFormCost,
@@ -20,7 +19,8 @@ import {
   isCourseXUnlocked,
 } from "../content/upgrades";
 import { getCalendarMonth, getFormTrainingYear, isSummerBreak } from "./calendar";
-import { getExcellenceBonus, getWorkProductivity } from "./sectorMastery";
+import { getWorkProductivity } from "./sectorMastery";
+import { getPreparationEfficiency } from "./athleticPreparation";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import {
   improveRandomAthletes,
@@ -45,7 +45,6 @@ import {
   type AutomaticTeachingStudentPriority,
 } from "./automaticTeachingPriority";
 import { getTeachingPriorityDepartureChance } from "./formulas";
-import { getAthleticPreparationShare } from "./trainingShares";
 import { createAutomaticInstructorSlots } from "./automaticInstructorSlots";
 import {
   selectActiveEmail,
@@ -533,21 +532,26 @@ export function processInstructorAthleticPreparation(
 
   const instructors = selectAthleticPreparationInstructorIds(state);
   if (!instructors.size) return state;
+  const contributions: number[] = [];
+  let totalProductivity = 0;
+  for (const instructor of state.collaborators) {
+    if (!instructors.has(instructor.id)) continue;
+    const productivity = getWorkProductivity(state, instructor);
+    contributions.push(productivity);
+    totalProductivity += productivity;
+  }
   const automationMultiplier =
     1 + getUpgradeEffectTotal(state.upgrades, "automationMultiplier");
   const preparationMultiplier =
     (1 + getUpgradeEffectTotal(state.upgrades, "athleticPreparationPower")) *
     getReputationMultiplier(state, "genetics");
-  const rate = (safeElapsedMs / intervalMs) * automationMultiplier * preparationMultiplier;
+  const rate = (safeElapsedMs / intervalMs) * automationMultiplier * preparationMultiplier *
+    getPreparationEfficiency(totalProductivity);
   // Conserviamo la frazione di punto dei salvataggi esistenti. Ogni istruttore
   // che conclude una lezione assegna i suoi punti a un atleta distinto.
   let buffer = state.automation.lessonBuffer;
   const lessons: number[] = [];
-  for (const instructor of state.collaborators) {
-    if (!instructors.has(instructor.id)) continue;
-    const productivity = getInstructorAthleticPreparationProductivity(instructor) *
-      (1 + getExcellenceBonus(state, instructor)) *
-      getAthleticPreparationShare(state, instructor.id);
+  for (const productivity of contributions) {
     buffer += rate * productivity;
     const points = Math.floor(buffer);
     if (points > 0) {

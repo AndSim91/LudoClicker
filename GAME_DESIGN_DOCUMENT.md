@@ -1559,9 +1559,14 @@ che non stanno tenendo né seguendo corsi, compresi quelli da Tecnico.
 Quando inizia un corso, la preparazione lascia subito il posto alla formazione.
 Al termine, l'Istruttore torna disponibile se ci sono atleti da preparare.
 Una prenotazione futura o l'attesa di spade non occupa tempo di lezione.
-Ogni Istruttore produce un miglioramento **ogni 2 minuti** di gioco per
-ogni punto di produttività (rarità × Maestria Istruttore), moltiplicato per le
-automazioni generiche, per l'efficacia di Nessun *Rancor*e e per la Genetica.
+La produttività P somma i contributi degli Istruttori attivi, inclusi
+rarità, Maestria ed eccellenza. Fino a **50 punti** la resa è piena.
+Oltre la soglia la produttività effettiva è √(50 × P). Con 200 punti
+la scuola ne sfrutta 100, con 800 ne sfrutta 200. La riduzione è
+proporzionale per tutti gli Istruttori.
+Ogni punto effettivo produce un miglioramento **ogni 2 minuti** di gioco.
+Le automazioni generiche, l'efficacia di Nessun *Rancor*e e la Genetica
+continuano a moltiplicare il risultato.
 **A luglio e agosto non si ferma ma rallenta: un miglioramento ogni 5 minuti**
 (decisioni di Andrea del 06/10; prima 1 al minuto e pausa estiva). Ogni
 miglioramento assegna +1 Arena oppure +1 Stile (50% ciascuno) a un iscritto.
@@ -1575,9 +1580,11 @@ La Preparazione atletica opera solo durante il gioco online. La selezione, tra
 chi ha fatto il corso, è casuale senza priorità legata alla debolezza
 dell'atleta e impedisce di
 scegliere lo stesso iscritto nel potenziamento immediatamente successivo, salvo
-il caso in cui sia l'unico iscritto disponibile. Nel 95% dei casi il tiro usa
-tutti gli iscritti disponibili; nel restante 5% usa soltanto gli iscritti nei
-preferiti ancora disponibili.
+il caso in cui sia l'unico iscritto disponibile. Fra N atleti ancora
+disponibili, di cui F preferiti, la probabilità di estrarre soltanto fra
+i preferiti è il minore fra 5% e F/(N+F). Negli altri casi partecipano
+tutti. Ogni preferito ha così al massimo il doppio della probabilità di
+un atleta ordinario nella stessa estrazione. I punti già ottenuti restano.
 
 ### 9.4 Scrittura automatica
 

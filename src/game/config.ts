@@ -141,6 +141,8 @@ export const GAME_CONFIG = {
   // productivity, every 5 minutes in July and August.
   lessonImprovementIntervalMs: 120_000,
   lessonImprovementSummerIntervalMs: 300_000,
+  // Produttività complessiva a rendimento pieno, prima dei bonus della scuola.
+  athleticPreparationFullYield: 50,
   athleticPreparationFavoriteChance: 0.05,
   socialBaseContentCharacters: 50_000,
   socialBaseFollowerChance: 0.5,

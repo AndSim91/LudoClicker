@@ -7,6 +7,7 @@ import {
 import { createInitialState } from "./initialState";
 import { gameReducer } from "./engine";
 import { processInstructorAthleticPreparation } from "./automationFlow";
+import { getPreparationEfficiency, getPreparationFavoriteChance } from "./athleticPreparation";
 import { improveRandomAthletes } from "./collaboratorAutomationOutcomes";
 import { isPrimarySectorIdle } from "./collaboratorActivity";
 import { selectAthleticPreparationInstructorIds } from "./selectors";
@@ -61,6 +62,51 @@ function preparationState(upgradeLevel: number): GameState {
     },
   };
 }
+
+describe("Rendimento della preparazione atletica", () => {
+  it("mantiene la resa iniziale e premia ogni rinforzo con incrementi decrescenti", () => {
+    const output = (power: number) => power * getPreparationEfficiency(power);
+    expect([0, 1, 25, 50].map(output)).toEqual([0, 1, 25, 50]);
+    expect(output(51)).toBeGreaterThan(50);
+    expect(output(51)).toBeLessThan(51);
+    expect(output(200)).toBe(100);
+    expect(output(800)).toBe(200);
+    expect(output(300) - output(200)).toBeLessThan(output(200) - output(100));
+  });
+
+  it.each([1, 50, 200])("applica la riduzione solo a chi lavora, con %i istruttori attivi", (size) => {
+    const base = preparationState(5);
+    const state = {
+      ...base,
+      automation: { ...base.automation, lessonBuffer: 0 },
+      contacts: Array.from({ length: size }, (_, i) => ({ ...base.contacts[0], id: "atleta-" + i })),
+      collaborators: Array.from({ length: 220 }, (_, i) => instructor("istruttore-" + i)),
+    };
+    const expected = size === 200 ? 100 : size;
+    const progress = (ms: number) => {
+      let next: GameState = state;
+      for (let elapsed = 0; elapsed < 3_000; elapsed += ms) {
+        next = processInstructorAthleticPreparation(next, ms);
+      }
+      const earned = next.contacts.reduce((n, c) => n + c.arenaBase! + c.styleBase! - 20, 0);
+      return earned + next.automation.lessonBuffer;
+    };
+    expect(progress(1_000)).toBeCloseTo(expected * 3 / 120, 8);
+    expect(progress(250)).toBeCloseTo(expected * 3 / 120, 8);
+  });
+
+  it("riduce il peso dei preferiti quando sono pochi rispetto agli atleti idonei", () => {
+    expect(getPreparationFavoriteChance(10, 0)).toBe(0);
+    expect(getPreparationFavoriteChance(10, 1)).toBe(0.05);
+    for (const [eligible, favorites] of [[1_197, 1], [1_197, 4], [100, 25]]) {
+      const extra = getPreparationFavoriteChance(eligible, favorites);
+      const ordinary = (1 - extra) / eligible;
+      const favorite = ordinary + extra / favorites;
+      expect(favorite).toBeGreaterThan(ordinary);
+      expect(favorite).toBeLessThanOrEqual(2 * ordinary);
+    }
+  });
+});
 
 describe("instructor athletic preparation", () => {
   it.each([6, 7, 8, 9])("nel mese %i libera Tecnico e aspirante fino a fine corso", (currentMonth) => {

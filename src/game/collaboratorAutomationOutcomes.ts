@@ -1,7 +1,7 @@
 import { getUpgradeEffectTotal } from "../content/upgrades";
 import { getContactBaseStats } from "./athleteStats";
+import { getPreparationFavoriteChance } from "./athleticPreparation";
 import { getFormTrainingYear, isSummerBreak } from "./calendar";
-import { GAME_CONFIG } from "./config";
 import { nextRandom } from "./random";
 import {
   gainFollowers,
@@ -103,8 +103,9 @@ export function improveRandomAthletes(
       : undefined;
     const availableFavoriteCount = favoriteIndices.length -
       (previousFavoritePosition === undefined ? 0 : 1);
+    const availableCount = enrolledIndices.length - (previousEnrolledPosition === undefined ? 0 : 1);
     const candidateIndices =
-      favoriteRoll < GAME_CONFIG.athleticPreparationFavoriteChance && availableFavoriteCount > 0
+      favoriteRoll < getPreparationFavoriteChance(availableCount, availableFavoriteCount)
         ? favoriteIndices
         : enrolledIndices;
     const excludedPosition = candidateIndices === favoriteIndices

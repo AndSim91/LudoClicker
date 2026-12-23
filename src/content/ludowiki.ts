@@ -402,6 +402,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       "**Didattica di gruppo** porta da uno a sei i colleghi che ogni Tecnico può seguire insieme, anche su Forme diverse. I posti degli allievi restano separati.",
       "Nell’**Ufficio formazione**, «Impara» insegna la Forma da atleta. «Abilita» dà l’attestato per una Forma già appresa. «Impara e abilita» comprende entrambe le fasi.",
       "Gli Istruttori si dedicano alla **Preparazione atletica** solo quando sono liberi dai corsi, sia come docenti sia come partecipanti. Vale tutto l’anno, anche a luglio e agosto.",
+      `La **Preparazione atletica** rende al massimo fino a ${GAME_CONFIG.athleticPreparationFullYield} punti di produttività complessiva. Oltre questa soglia ogni rinforzo aiuta un po’ meno. A ogni lezione un preferito ha al massimo il doppio delle probabilità di essere scelto rispetto a un altro atleta disponibile.`,
       "Calendario fitto accorcia le attese tra gli eventi, Chat di Gruppo trattiene gli iscritti, Porta un amico porta **Contatti**, Progetto Influencer porta **Follower** sicuri, Rhythm Gamer apre prima le rarità dei Gadget, Conto deposito paga interessi sui **Fondi**.",
       "Il [[Network delle Onde]] apre due nodi alla prima fondazione e uno a ogni fondazione successiva fino alla nona. Alcuni effetti crescono con il Network.",
       "«Il tempo è denaro» accelera le attività automatiche fino a 5× e aggiunge il 5% ai **Fondi** guadagnati per livello, fino al 20%.",
