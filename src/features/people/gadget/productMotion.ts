@@ -175,8 +175,9 @@ export function bindProduct(root: SVGSVGElement, el: FindPart, setup: ShopSetup)
       printing ? ease(id === "sticker-set" ? 0.24 : 0.144, id === "sticker-set" ? 0.278 : 0.285, u) : 1,
     );
     show(handTool, toolKind !== "none" && a > 0.01);
-    alpha(handTool, ease(0.38, 0.92, a) * (id === "sticker-set" ? 1 - ease(0.245, 0.275, u) : 1));
-    move(handTool, xy(...local(dx, dy)) + rot(tilt) + sc(zoom));
+    const toolAlpha = ease(0.38, 0.92, a) * (id === "sticker-set" ? 1 - ease(0.245, 0.275, u) : 1);
+    alpha(handTool, toolAlpha);
+    if (toolAlpha && toolKind !== "none") move(handTool, xy(...local(dx, dy)) + rot(tilt) + sc(zoom));
     const contact: Point =
       toolKind === "needle"
         ? [-10, -16]
@@ -215,7 +216,8 @@ export function bindProduct(root: SVGSVGElement, el: FindPart, setup: ShopSetup)
     });
     drawPose(pose);
     const spark = bell(0.13, 0.165, 0.29, 0.32, u) * Number(id === "keychain" || id === "custom-hilt");
-    sparks.forEach((g, j) => {
+    show(el("sparks"), spark > 0);
+    if (spark > 0) sparks.forEach((g, j) => {
       const angle = -0.31 - j * 0.28,
         d = (t * 4 + 0.137 * j) % 1;
       const x = dx + d * 44 * cos(angle),
@@ -226,12 +228,17 @@ export function bindProduct(root: SVGSVGElement, el: FindPart, setup: ShopSetup)
     shine.forEach((n, j) => {
       const f = clip((u - 0.31 - j * 0.022) / 0.104);
       alpha(n, sin(f * PI) ** 2);
+      if (f === 0 || f === 1) return;
       move(n, xy(-32 + j * 12, -21 + sin(j * 3.1) * 25 - 12 * f) + rot(f * 70) + sc(0.4 + sin(f * PI) * 0.5));
     });
-    move(el("bag"), xy(bagX, bagY) + rot(bagRot) + sc(bagSize));
-    alpha(el("bag"), bagT * Number(u < 0.767));
-    move(el("pair"), xy(819, 131 + 60 * ease(0.6, 0.68, u)) + rot(-18));
-    alpha(el("pair"), pair ? bell(0.56, 0.6, 0.626, 0.665, u) : 0);
-    if (selling) buyer(turn, u, t, bagX, bagY);
+    if (selling) {
+      const bagAlpha = u < 0.767 ? bagT : 0;
+      const pairAlpha = pair ? bell(0.56, 0.6, 0.626, 0.665, u) : 0;
+      alpha(el("bag"), bagAlpha);
+      alpha(el("pair"), pairAlpha);
+      if (bagAlpha) move(el("bag"), xy(bagX, bagY) + rot(bagRot) + sc(bagSize));
+      if (pairAlpha) move(el("pair"), xy(819, 131 + 60 * ease(0.6, 0.68, u)) + rot(-18));
+      buyer(turn, u, t, bagX, bagY);
+    }
   };
 }

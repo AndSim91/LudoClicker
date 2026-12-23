@@ -50,15 +50,19 @@ it("in Palestra distingue le assegnazioni dai collegamenti ai Corsi e ai dettagl
   expect(change).toHaveBeenCalledWith("training");
   fireEvent.click(screen.getByRole("button", { name: "Report annuale" }));
   expect(annual).toHaveBeenCalledOnce();
+  const port = container.querySelector(".phone-sector-grid .sector-scene.is-events");
   fireEvent.click(screen.getByRole("button", { name: "Gestisci Gadget" }));
   const detail = within(screen.getByRole("dialog", { name: "Gadget" }));
   expect(container.querySelectorAll(".sector-scene.is-gadget")).toHaveLength(1);
   expect(container.querySelector(".phone-sector-scene .sector-scene.is-gadget")).toBeInTheDocument();
+  expect(port).not.toBeVisible();
   expect(detail.getByText("Ricavi del mese")).toBeVisible();
   expect(detail.queryByText("Forme coperte")).toBeNull();
   fireEvent.click(detail.getByRole("button", { name: "Chiudi pannello Gadget" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(container.querySelectorAll(".phone-sector-grid .sector-scene-art")).toHaveLength(4);
+  expect(container.querySelector(".phone-sector-grid .sector-scene.is-events")).toBe(port);
+  expect(port).toBeVisible();
 });
 
 it("in Outlook mantiene la lista e i comandi degli istruttori senza disegni", () => {

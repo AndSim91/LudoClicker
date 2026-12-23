@@ -1,5 +1,6 @@
 import { useImperativeHandle, useState, type Ref } from "react";
 import { BoutPair } from "../arena/BoutPair";
+import { boutFrame } from "../arena/boutFrame";
 import { applyBoutEvent, startBoutView } from "../arena/boutChoreography";
 import { boutProfiles, crossing } from "../arena/boutGeometry";
 import { trainingBlade } from "./athleteEquipment";
@@ -53,10 +54,17 @@ function exchange(second: boolean, frame: number, live: boolean) {
   return applyBoutEvent(view, { type: "pose", t: progress * 680, side: attacker, pose: { pose: "attack", angle } });
 }
 
-// Precalcoliamo solo le pose. Il DOM contiene una sola coppia, anche durante il replay.
-const shots = [false, true].flatMap((second) => Array.from({ length: 17 }, (_, i) => exchange(second, i, false)));
+// Ogni ripresa ripete le stesse pose. Calcoliamo la geometria solo al primo passaggio.
+function sequence(live: boolean) {
+  return [false, true].flatMap(second => Array.from({ length: live ? 30 : 17 }, (_, i) => {
+    const view = exchange(second, i, live);
+    let frame: ReturnType<typeof boutFrame> | undefined;
+    return () => ({ view, frame: frame ??= boutFrame(stage, profiles, view) });
+  }));
+}
 
-const liveShots = [false, true].flatMap((second) => Array.from({ length: 30 }, (_, i) => exchange(second, i, true)));
+const shots = sequence(false);
+const liveShots = sequence(true);
 
 function liveFrame(t: number) {
   const lap = t % 3;
@@ -82,9 +90,10 @@ export type ShowFrame = (time: number) => void;
 export function DemoBout({ ref, live = false }: { ref: Ref<ShowFrame>; live?: boolean }) {
   const [index, setIndex] = useState(0);
   useImperativeHandle(ref, () => (t) => setIndex(live ? liveFrame(t) : frameAt(t)), [live]);
+  const { view, frame } = (live ? liveShots : shots)[index]();
   return (
     <g className="demo-bout">
-      <BoutPair demo view={(live ? liveShots : shots)[index]} stage={stage} profiles={profiles} sabers={sabers} techniqueNames={false} />
+      <BoutPair demo view={view} frame={frame} stage={stage} profiles={profiles} sabers={sabers} techniqueNames={false} />
     </g>
   );
 }

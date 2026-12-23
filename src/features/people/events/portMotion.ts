@@ -11,12 +11,12 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
   const move = (id: string, value: string) =>
     setSvgAttribute(parts.get("pa-" + id), "transform", value);
   const visitors = Array.from(root.querySelectorAll<SVGGElement>("[data-visitor]"), bindVisitor);
-  const drawHarbor = bindPromenade(parts);
+  const harbor = bindPromenade(root, parts);
   const lamps = parts.get("pa-glow")?.querySelectorAll("use");
 
   const scenery = backgroundLayer(time => {
     const w = (2 * Math.PI * (time % PORT_CYCLE)) / PORT_CYCLE;
-    drawHarbor(time, w);
+    harbor.draw(time, w);
     move("leaves", `translate(0 ${2 * Math.sin(5 * w)})`);
 
     move("fin-left", `translate(185 221) rotate(${-2.2 + 1.1 * Math.sin(6 * w)}) scale(.92 .98)`);
@@ -25,7 +25,7 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
       lamp.setAttribute("opacity", String(0.82 + 0.16 * Math.sin(6 * w + i * 0.46))),
     );
   });
-  return (time: number) => {
+  function draw(time: number) {
     scenery(time);
     const t = time % PORT_CYCLE;
     const w = (2 * Math.PI * t) / PORT_CYCLE;
@@ -43,5 +43,6 @@ export function bindPort(root: SVGSVGElement, showFrame: ShowFrame) {
 
     // Un assalto ogni 1,5 s in piazza, ogni 1,2 s nel montaggio Social.
     showFrame(t + 0.63);
-  };
+  }
+  return { draw, disconnect: harbor.disconnect };
 }

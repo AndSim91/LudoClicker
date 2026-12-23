@@ -1,7 +1,8 @@
 import type { GadgetProductId } from "../../../game/types";
 import { backgroundLayer, ease, pulse as bell } from "../sceneMotion";
+import { bindTranslation } from "../svgTranslation";
 import type { ShopSetup } from "./shopModel";
-import { type FindPart, clip, move, xy, rot, sc, alpha, set } from "./shopSvg";
+import { type FindPart, clip, move, xy, rot, sc, alpha, set, r2 } from "./shopSvg";
 
 const { sin, cos, PI, pow } = Math,
   tau = PI * 2;
@@ -11,7 +12,8 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     node,
     k: Number(node.dataset.laundry),
   }));
-  const motes = root.querySelectorAll("#bg-dust circle");
+  const motes = Array.from(root.querySelectorAll<SVGCircleElement>("#bg-dust circle"),
+    node => ({ node, shift: bindTranslation(node) }));
   const rows = root.querySelectorAll("#bg-slips .slip");
   const pulses = root.querySelectorAll("#bg-beats rect");
   const stars = root.querySelectorAll("#bg-stars use");
@@ -22,6 +24,7 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     glint: node.nextElementSibling,
   }));
   const selling = setup.task === "sale";
+  let lastSlip: number | undefined;
   const background = backgroundLayer(t => {
     const w = (t * tau) / 10;
     move(el("boat"), xy(111 + ((t * 7) % 90), 211 + sin(7 * w)));
@@ -32,9 +35,9 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     move(el("eyes"), xy(0, -35) + sc(1, 1 - 0.94 * bell(0.1, 0.18, 0.23, 0.33, t % 4.5)) + xy(0, 35));
     clothes.forEach(({ node, k }) => move(node, rot(-4 + 8 * sin(w * 4 + k) + 3 * sin(7 * w + k))));
     move(el("light"), rot(1.7 * sin(w * 1.6), 774, 0));
-    motes.forEach((g, i) => {
-      move(g, xy(13 * sin(w + i * 8), 17 * cos(1.4 * w + i)));
-      alpha(g, 0.068 + 0.72 * pow(0.5 + 0.5 * cos(w * 3 + i * 8), 3));
+    motes.forEach(({ node, shift }, i) => {
+      shift(r2(13 * sin(w + i * 8)), r2(17 * cos(1.4 * w + i)));
+      alpha(node, 0.068 + 0.72 * pow(0.5 + 0.5 * cos(w * 3 + i * 8), 3));
     });
 
     stars.forEach((star, j) =>
@@ -42,14 +45,18 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     );
     move(el("best"), xy(0, -1.7 * sin(t * 3)));
     move(el("windowShine"), xy(306 + 470 * ((t * 0.165) % 1), 66));
-    rows.forEach((n, j) => set(n, "width", 23 + 14 * (0.5 + 0.5 * sin(j * 9 + Math.floor(t * 2)))));
+    const slip = Math.floor(t * 2);
+    if (slip !== lastSlip) {
+      rows.forEach((n, j) => set(n, "width", 23 + 14 * (0.5 + 0.5 * sin(j * 9 + slip))));
+      lastSlip = slip;
+    }
   });
   return (t: number, v: number, product?: GadgetProductId) => {
     background(t);
     const w = (t * tau) / 10;
+    const f = clip((v - 0.46) / 0.18);
     goods.forEach(({ node, id, hanging, glint }, j) => {
       move(node, rot(hanging ? sin(t * 2.7 + j) * 2.4 : sin(t * 1.1 + j) * 0.5, 0, -38));
-      const f = clip((v - 0.46) / 0.18);
       if (id === product) move(glint, xy(28 * f, -26 * f) + sc(1.6 * sin(f * PI)) + rot(f * 80));
       alpha(glint, id === product ? sin(f * PI) : 0);
     });
@@ -68,9 +75,10 @@ export function bindRoom(root: SVGSVGElement, el: FindPart, setup: ShopSetup) {
     move(el("alert"), xy(1139, 58) + sc(0.7 + ding * 0.63) + rot(10 * ding * sin(w * 28)) + xy(-1139, -58));
     alpha(el("alert"), 0.24 + ding * 0.76);
     move(el("receipt"), xy(0, 209) + sc(1, 0.02 + 0.98 * bell(0.65, 0.8, 0.91, 0.98, v)) + xy(0, -209));
+    const beat = bell(0.31, 0.41, 0.58, 0.68, v);
     pulses.forEach((n, i) => {
       const a = pow(0.5 + 0.5 * cos(t * 9 - i * 1.3), 2),
-        h = 7 + (22 + setup.rhythm * 2) * a * bell(0.31, 0.41, 0.58, 0.68, v);
+        h = 7 + (22 + setup.rhythm * 2) * a * beat;
       set(n, "height", h);
       set(n, "y", 280 - h * 0.5);
       alpha(n, 0.46 + 0.54 * a);

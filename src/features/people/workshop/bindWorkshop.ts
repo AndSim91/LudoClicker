@@ -1,4 +1,5 @@
 import { setSvgAttribute as set } from "../svgAttribute";
+import { bindTranslation } from "../svgTranslation";
 import { bindDeskPose } from "../applyTypingPose";
 import { backgroundLayer, ease, particleLayer, phase, pulse as bell } from "../sceneMotion";
 import type { WorkshopSetup } from "./workshopModel";
@@ -15,8 +16,10 @@ const move = (node: Part, value: string) => set(node, "transform", value);
 const alpha = (node: Part, value: number) => set(node, "opacity", r2(value));
 
 function bindRoom(root: SVGSVGElement, el: (id: string) => Part) {
-  const sea = root.querySelectorAll<SVGElement>("#of-tide rect");
-  const motes = root.querySelectorAll<SVGElement>("#of-dust circle");
+  const sea = Array.from(root.querySelectorAll<SVGRectElement>("#of-tide rect"),
+    node => ({ node, shift: bindTranslation(node) }));
+  const motes = Array.from(root.querySelectorAll<SVGCircleElement>("#of-dust circle"),
+    node => ({ node, shift: bindTranslation(node) }));
   const bars = root.querySelectorAll<SVGElement>("#of-music rect");
   const steam = root.querySelectorAll<SVGElement>("#of-steam path");
   return (t: number) => {
@@ -28,13 +31,13 @@ function bindRoom(root: SVGSVGElement, el: (id: string) => Part) {
       xy(-28 + ((t * 13 + 131) % 260), 181 + 1.5 * sin(a * 7)) + rot(2 * sin(a * 4)),
     );
     move(el("hanging"), rot(sin(a * 3) * 0.65, 708, 1));
-    sea.forEach((v, i) => {
-      alpha(v, 0.49 + 0.43 * cos(a * 6 + i));
-      move(v, xy(6 * sin(a * 4 - i * 0.38), 0));
+    sea.forEach(({ node, shift }, i) => {
+      alpha(node, 0.49 + 0.43 * cos(a * 6 + i));
+      shift(6 * sin(a * 4 - i * 0.38), 0);
     });
-    motes.forEach((node, i) => {
+    motes.forEach(({ node, shift }, i) => {
       const k = i * 4.79;
-      move(node, xy(9 * cos(a * 2 + k) + 5 * sin(a + k), 14 * sin(a * 2 + i)));
+      shift(9 * cos(a * 2 + k) + 5 * sin(a + k), 14 * sin(a * 2 + i));
       alpha(node, 0.12 + 0.59 * pow(0.5 + 0.5 * sin(a * 3 + i * 8), 4));
     });
     bars.forEach((n, i) => {
@@ -153,15 +156,13 @@ export function bindWorkshop(root: SVGSVGElement, setup: WorkshopSetup) {
             r2(9 * sin(a) * (1 - spark)),
         );
       });
+    const smoke = bell(0.1, 0.2, 0.24, 0.39, u) + bell(0.55, 0.63, 0.684, 0.76, u);
     wisps((n, i) => {
       const p = (t * 1.25 + i * 0.3) % 1,
         x = 664 + 8 * sin(10 * p + i),
         y = 199 - 73 * p;
       set(n, "d", "M" + x + " " + y + "q" + 12 * cos(3 * p + i) + " -9 3 -19t-2 -18");
-      alpha(
-        n,
-        0.39 * sin(PI * p) * (bell(0.1, 0.2, 0.24, 0.39, u) + bell(0.55, 0.63, 0.684, 0.76, u)),
-      );
+      alpha(n, 0.39 * sin(PI * p) * smoke);
     });
     polish((n, i) => {
       const p = phase(

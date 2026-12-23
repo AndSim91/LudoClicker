@@ -171,7 +171,14 @@ describe("Bottega delle Onde", () => {
       draw((i + 0.22) * SALE_CYCLE);
       expect(root.querySelector("#bg-item")).toHaveAttribute("data-product", id);
       expect(root.querySelector('[data-sample][display="inline"]')).toHaveAttribute("data-sample", id);
+      const sparks = root.querySelector("#bg-sparks")!;
+      const metal = id === "keychain" || id === "custom-hilt";
+      expect(sparks).toHaveAttribute("display", metal ? "inline" : "none");
+      if (metal) expect(sparks.querySelector("path")).toHaveAttribute("d");
+      const path = sparks.querySelector("path")!.getAttribute("d");
       draw((i + 0.475) * SALE_CYCLE);
+      expect(sparks).toHaveAttribute("display", "none");
+      expect(sparks.querySelector("path")!.getAttribute("d")).toBe(path);
       if (id === "custom-hilt") {
         expect(root.querySelector("#bg-item .sport-glow")).toHaveAttribute("opacity", "1");
         expect(root.querySelector("#bg-custom-hilt .sport-glow")).toBeNull();

@@ -110,6 +110,9 @@ export function bindVisitor(root: SVGGElement) {
     near = root.querySelector(".near-arm")!,
     sleeve = root.querySelector(".sleeve")!;
   const screen = root.querySelector(".phone");
+  let lastX: number | undefined, lastTurn: number | undefined;
+  let lastSwing: number | undefined, lastRaise: number | undefined;
+  let standing = false;
   return (time: number) => {
     const t = (time + PORT_CYCLE - delay) % PORT_CYCLE;
     const end = walk + stay;
@@ -120,29 +123,41 @@ export function bindVisitor(root: SVGGElement) {
       return;
     }
     if (root.hasAttribute("display")) root.removeAttribute("display");
-    set(root, "transform", `translate(${x} ${y}) scale(${scale})`);
+    if (x !== lastX) {
+      root.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+      lastX = x;
+    }
     const moving = 1 - phase(walk - 0.2, walk, t) + phase(end, end + 0.2, t);
     const turn = Math.sign(stop - from) * (1 - 2 * ease(end - 0.22, end + 0.04, t));
-    set(body, "transform", `scale(${turn} 1) translate(0 -150)`);
+    if (turn !== lastTurn) {
+      body.setAttribute("transform", `scale(${turn} 1) translate(0 -150)`);
+      lastTurn = turn;
+    }
     const swing = ((from - x) * Math.PI) / 22;
     const w = (time * Math.PI) / 2 + i;
-    const dip = moving * 1.9 * Math.abs(Math.sin(swing)) + 0.32 * Math.sin(w);
-    const a = moving * 9.1 * Math.cos(swing);
+    const stride = moving ? Math.sin(swing) : 0;
+    const dip = moving * 1.9 * Math.abs(stride) + 0.32 * Math.sin(w);
+    const a = moving ? moving * 9.1 * Math.cos(swing) : 0;
     for (let j = 0; j < 2; j++) {
       const side = j === 0 ? 1 : -1;
       const foot = (a + 4.4 * (1 - moving)) * side;
-      const rise = moving * Math.max(0, side * Math.sin(swing)) * 5;
+      const rise = moving * Math.max(0, side * stride) * 5;
       legs[j].setAttribute(
         "d",
         `M${side * 2} ${126 - dip}L${foot * 0.5 + rise} ${136 - rise * 0.5}L${foot} ${148 - rise}`,
       );
-      set(shoes[j], "d", `M${foot - 2} ${149 - rise}l6 ${0.6 * rise}`);
+      if (moving || !standing) set(shoes[j], "d", `M${foot - 2} ${149 - rise}l6 ${0.6 * rise}`);
     }
+    standing = moving === 0;
     const raise = phone * pulse(walk + 0.6, walk + 1.17, end - 1, end - 0.52, t);
-    const handX = 3 + a * (1 - raise) + 13 * raise,
-      handY = 124 - 22 * raise - Math.abs(a) * 0.23;
     torso.setAttribute("transform", `translate(0 ${-dip}) rotate(${1.7 * moving} 0 126)`);
     head.setAttribute("transform", `rotate(${2 * Math.sin((w * 5) / 6) + 6 * raise} 0 102)`);
+    // Durante la sosta braccia e telefono seguono già il respiro del busto.
+    if (a === lastSwing && raise === lastRaise) return;
+    lastSwing = a;
+    lastRaise = raise;
+    const handX = 3 + a * (1 - raise) + 13 * raise,
+      handY = 124 - 22 * raise - Math.abs(a) * 0.23;
     set(far, "d", `M4 108L${5 - a * 0.55} 116L${8 - a + 5 * raise} ${124 - 18 * raise}`);
     set(
       near,

@@ -90,6 +90,48 @@ describe("Eventi al Porto Antico", () => {
     }
   });
 
+  it("sul telefono osserva lo scorrimento del pannello aperto", () => {
+    let root: IntersectionObserverInit["root"];
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(_callback: IntersectionObserverCallback, options: IntersectionObserverInit) {
+        root = options.root;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    const { container } = render(
+      <div className="people-view">
+        <div className="sector-panel-content">{scene({})}</div>
+      </div>,
+    );
+    expect(root).toBe(container.querySelector(".sector-panel-content"));
+  });
+
+  it("ripristina il panorama quando la scheda si allarga anche a orologio fermo", () => {
+    let resize: () => void;
+    const disconnect = vi.fn();
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(update: () => void) { resize = update; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    const { container, unmount } = render(scene({}));
+    const port = container.querySelector(".port-event")!;
+    const boat = container.querySelector("#pa-sail")!;
+    const position = boat.getAttribute("transform");
+    vi.spyOn(port, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1200, 316));
+    const clip = vi.spyOn(port.parentElement!, "getBoundingClientRect");
+    clip.mockReturnValue(new DOMRect(240, 0, 720, 316));
+    resize!();
+    expect(boat).toHaveAttribute("display", "none");
+    clip.mockReturnValue(new DOMRect(-100, 0, 1400, 316));
+    resize!();
+    expect(boat).not.toHaveAttribute("display");
+    expect(boat.getAttribute("transform")).toBe(position);
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+  });
+
   it("anima il porto, conserva il tempo dopo un acquisto e sospende la scena a riposo o con movimento ridotto", () => {
     let frame: FrameRequestCallback | undefined;
     vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => {

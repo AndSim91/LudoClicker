@@ -1,4 +1,5 @@
 import { BookOpen, ChevronRight, Flag, Gift, Megaphone, Pencil, Wrench } from "lucide-react";
+import { Activity } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import { getAutomaticAssignmentRoles } from "../../game/collaboratorManagement";
 import { getAvailableSwords, getEffectiveDamagedSwords } from "../../game/equipment";
@@ -72,7 +73,11 @@ export function PhoneSectorList({
             </button> : (
               <div className="phone-sector-preview">
                 {/* Il pannello aperto ospita già il disegno con gli stessi identificatori SVG. */}
-                {role !== openRole && <OndeSectorBody role={role} staff={counts[role]} sceneOnly />}
+                {role !== openRole && (
+                  <Activity mode={openRole ? "hidden" : "visible"}>
+                    <OndeSectorBody role={role} staff={counts[role]} sceneOnly />
+                  </Activity>
+                )}
                 <button type="button" aria-label={`Gestisci ${label}`} aria-description={summary(role, counts[role], state)}
                   onClick={() => onOpen(role)}>
                   <strong>{label}</strong><ChevronRight aria-hidden="true" />

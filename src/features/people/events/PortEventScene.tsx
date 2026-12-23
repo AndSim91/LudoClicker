@@ -19,8 +19,12 @@ export const PortEventScene = memo(function PortEventScene({
   const progress = useRef({ time: 20.95 });
   // Al cambio di allestimento ricolleghiamo i nuovi elementi senza riavviare la scena.
   useLayoutEffect(() => {
-    const draw = bindPort(root.current!, duel.current!);
-    return playSectorScene(root.current!, active && !paused, progress.current, draw, paused ? progress.current.time : 21.4);
+    const port = bindPort(root.current!, duel.current!);
+    const stop = playSectorScene(root.current!, active && !paused, progress.current, port.draw, paused ? progress.current.time : 21.4);
+    return () => {
+      stop?.();
+      port.disconnect();
+    };
   });
 
   return (

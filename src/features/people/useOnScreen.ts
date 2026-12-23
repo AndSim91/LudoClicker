@@ -11,7 +11,8 @@ export function useOnScreen(margin = 0, exitDelayMs = 0, axis: "horizontal" | "v
     const element = ref.current;
     if (!element || typeof IntersectionObserver === "undefined") return undefined;
     const horizontal = axis === "horizontal";
-    const root = margin ? element.closest(horizontal ? ".gym-pan" : "dialog, .people-view") : null;
+    // Il pannello dei collaboratori è fisso e scorre indipendentemente dalla Scuola.
+    const root = margin ? element.closest(horizontal ? ".gym-pan" : "dialog, .sector-panel-content, .people-view") : null;
     const rootMargin = horizontal ? `0px ${margin}px` : `${margin}px 0px`;
     let pending: number | undefined;
     let nearby = false;
