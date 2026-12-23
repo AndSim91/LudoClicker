@@ -2,6 +2,7 @@ import { memo } from "react";
 import { PAIR_GAP, type GymLayout } from "./gymHall";
 import { StandRow } from "./GymGrandstand";
 import { watchGallery } from "./galleryCache";
+import { vectorWithDefs } from "./staticSvgCache";
 import { LedBand, SponsorBoards } from "./GymSponsors";
 import { FloorCrest } from "./GymParquet";
 import { OrderStandard } from "./GymRoom";
@@ -11,6 +12,7 @@ import { GymDome } from "./GymDome";
 import { HallLighting, HallRoof } from "./GymRoof";
 
 const banks = [-404, -160, 84, 328, 572, 816];
+const surface = vectorWithDefs("gym-resin", "gym-mirror");
 
 function Gallery({ seats, rows, y, scale }: {
   seats: number; rows: number; y: number; scale: number;
@@ -64,7 +66,7 @@ function HallCourt({ layout }: { layout: GymLayout }) {
           <stop stopColor="#b6ffff" stopOpacity=".65" /><stop offset="1" stopColor="#76d7f0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <g id="gym-surface">
+      <g id="gym-surface" ref={surface}>
         <rect x="-500" y="136" width="1640" height="90" fill="url(#gym-resin)" />
         {[-284, -146, 3, 140, 320, 500, 637, 786, 924].map((x) =>
           <ellipse key={x} cx={x} cy="148" rx="43" ry="66" fill="url(#gym-mirror)" opacity=".55" />)}

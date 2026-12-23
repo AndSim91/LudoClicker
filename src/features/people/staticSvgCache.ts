@@ -5,7 +5,11 @@ import { sceneQuality } from "../../shared/graphicsQuality";
 const SVG = "http://www.w3.org/2000/svg";
 
 type Bounds = Pick<DOMRect, "x" | "y" | "width" | "height">;
-interface StaticDrawing { definitions: Element[]; bounds: Bounds }
+interface StaticDrawing {
+  definitions: Element[];
+  bounds: Bounds;
+  reuse?: { last?: { svg: string; png: Blob } };
+}
 
 // Allineiamo il ritaglio ai pixel fisici per evitare un secondo filtro sui
 // dettagli sottili. getBBox esclude i bordi, quindi lasciamo un margine.
@@ -110,11 +114,15 @@ async function snapshotImage(
 ) {
   const frame = pixelFrame(group, drawing.bounds);
   if (!frame) return;
+  // La sorgente include profili, disposizione, dimensioni fisiche e allineamento
+  // ai pixel. Basta una differenza per tornare ai vettori e rifare la tribuna.
+  const svg = sourceUrl(group, frame, drawing.definitions);
+  const last = drawing.reuse?.last;
+  if (last?.svg === svg) return imageAt(frame, URL.createObjectURL(last.png));
   const source = new Image();
-  source.src = sourceUrl(group, frame, drawing.definitions);
+  source.src = svg;
   await source.decode();
   if (!current()) return;
-  // Con poco margine affidiamo al worker anche la prima composizione degli spalti.
   const png = await raster.render(source, current, replacing || sceneQuality().scale < 1);
   if (!png || !current()) return;
   const url = URL.createObjectURL(png);
@@ -122,6 +130,7 @@ async function snapshotImage(
     const preload = new Image();
     preload.src = url;
     await preload.decode();
+    if (drawing.reuse && current()) drawing.reuse.last = { svg, png };
     return imageAt(frame, url);
   } catch (error) {
     URL.revokeObjectURL(url);
@@ -139,7 +148,10 @@ export function cacheStaticSvg(group: SVGGElement | null, drawing: StaticDrawing
   let pending = false;
   let timer: number | undefined;
   const current = () => !disposed && !pending;
-  const release = (image: SVGImageElement) => URL.revokeObjectURL(image.getAttribute("href")!);
+  const release = (image: SVGImageElement) => {
+    image.onerror = null;
+    URL.revokeObjectURL(image.getAttribute("href")!);
+  };
   const showOriginal = () => {
     if (!cache) return;
     cache.remove();
@@ -159,6 +171,10 @@ export function cacheStaticSvg(group: SVGGElement | null, drawing: StaticDrawing
         return;
       }
       if (!image) return showOriginal();
+      image.onerror = () => {
+        if (drawing.reuse) drawing.reuse.last = undefined;
+        showOriginal();
+      };
       if (cache) {
         cache.replaceWith(image);
         release(cache);

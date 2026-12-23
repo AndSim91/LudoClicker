@@ -28,7 +28,7 @@ function gallery() {
   const change = (name: string) => { audience.textContent = name; };
   const cached = () => scene.querySelector("image")?.getAttribute("href");
   resize();
-  return { seats, cached, change, dispose, resize, revoke };
+  return { seats, cached, change, dispose, resize: () => resize(), revoke };
 }
 
 afterEach(() => {
@@ -45,6 +45,29 @@ it("affida al worker anche la prima immagine quando il livello è ridotto", asyn
   expect(raster.render.mock.calls[0][2]).toBe(true);
   expect(cached()).toBe("blob:1");
   dispose();
+});
+
+it("riusa solo la tribuna sospesa con stesso pubblico e stessa scala", async () => {
+  const { seats, dispose, resize, cached, revoke, change } = gallery();
+  await vi.advanceTimersByTimeAsync(0);
+  dispose();
+  expect(revoke).toHaveBeenCalledWith("blob:1");
+  const again = watchGallery(seats)!;
+  resize();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(cached()).toBe("blob:2");
+  expect(raster.render).toHaveBeenCalledTimes(1);
+  seats.getScreenCTM = () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }) as DOMMatrix;
+  resize();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(raster.render).toHaveBeenCalledTimes(2);
+  change("altro pubblico");
+  await vi.advanceTimersByTimeAsync(110);
+  expect(raster.render).toHaveBeenCalledTimes(3);
+  seats.previousElementSibling!.dispatchEvent(new Event("error"));
+  expect(seats).not.toHaveAttribute("display");
+  expect(cached()).toBeUndefined();
+  again();
 });
 
 it("mantiene la tribuna fino allo scambio e compone una sola volta l'ultimo pubblico", async () => {

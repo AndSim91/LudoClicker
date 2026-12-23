@@ -18,16 +18,17 @@ const PanelContents = memo(function PanelContents({ active, children }: {
   return <GameStateContext value={snapshot ?? inherited}>{children}</GameStateContext>;
 }, (previous, next) => !previous.active && !next.active);
 
-export function SchoolPanel({ as: Tag, className, children }: {
+export function SchoolPanel({ as: Tag, className, children, defer = false }: {
   as: "section" | "div";
   className: string;
   children: ReactNode;
+  defer?: boolean;
 }) {
-  const [ref, nearby] = useOnScreen(140);
+  const [ref, nearby, , ready] = useOnScreen(defer ? 320 : 140, 0, "vertical", defer);
   const [focused, setFocused] = useState(false);
   return (
     <Tag className={className} ref={ref} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
-      <PanelContents active={nearby || focused}>{children}</PanelContents>
+      {ready && <PanelContents active={nearby || focused}>{children}</PanelContents>}
     </Tag>
   );
 }

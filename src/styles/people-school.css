@@ -361,6 +361,13 @@
 }
 
 @media (min-width: 1181px) {
+  /* Le 25 righe della tabella sono alte 76 px incluso il bordo. Manteniamo
+     lo spazio durante lo scroll e lasciamo liberi i dettagli interattivi. */
+  .people-view .member-table-rows > .member-row:not(:hover, :focus-within) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 75px;
+  }
+
   .people-view .member-row.people-head {
     display: grid;
   }

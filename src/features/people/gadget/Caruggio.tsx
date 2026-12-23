@@ -1,5 +1,7 @@
 import { memo } from "react";
-import { cacheVector } from "../staticSvgCache";
+import { cacheVector, vectorWithDefs } from "../staticSvgCache";
+
+const facades = vectorWithDefs("bg-left", "bg-right", "bg-shutter", "bg-bricks", "bg-amber");
 
 const windows = [
   [48, 6, 0.86],
@@ -303,40 +305,42 @@ export const Caruggio = memo(function Caruggio() {
       </g>
       <path d="M0 215H306V316H0Z" fill="url(#bg-street)" />
       <Paving />
-      <path d="M0 0H97V43L115 55V117L125 123V218L88 234L0 288Z" fill="url(#bg-left)" />
-      <path d="M197 85L216 66V0H306V278L185 219V152L197 144Z" fill="url(#bg-right)" />
-      <path d="M68 0L90 10V222L68 245ZM224 45L249 27V241L224 227Z" fill="#e69c5d" opacity=".66" />
-      {[1, -1].map((side) =>
-        windows.map(([x, y, s]) => (
-          <g
-            key={side + ":" + y}
-            transform={`translate(${side === 1 ? x : 306 - x} ${side === 1 ? y : y + 8}) scale(${side * s} ${s}) skewY(17)`}
-          >
-            <use href="#bg-shutter" />
-            {y > 107 && x < 70 && <rect x="-10" y="1" width="20" height="41" fill="#172337" />}
-          </g>
-        )),
-      )}
-      <path d="M84 213V156Q156 80 226 153V221H192V179Q157 124 120 179V222Z" fill="#7c4052" />
-      <path d="M97 216V166Q158 93 210 166V222H190V180Q156 128 121 180V220Z" fill="#4a3348" />
-      <path
-        d="M109 218V172Q157 112 202 171V222"
-        stroke="#e28c65"
-        strokeWidth="9"
-        strokeDasharray="14 5"
-        fill="none"
-      />
-      <path d="M0 0H45V223L0 268ZM0 211V128L46 141V230ZM248 0H310V273L248 242Z" fill="#302239" />
-      <path d="M0 0H40V219L0 244ZM255 0H309V260L255 238Z" fill="url(#bg-bricks)" />
-      <path d="M42 0V231M251 0V241M101 0V135" fill="none" stroke="#3b2637" strokeWidth="7" />
-      <path d="M45 0V230M248 0V240M104 0V138" fill="none" stroke="#ee9c62" strokeWidth="1.7" />
-      <path
-        d="M-172 292L78 230L107 221L71 244L-7 316H-172ZM204 218L401 301L392 319H290Z"
-        fill="#192034"
-        opacity=".71"
-      />
-      <circle cx="158" cy="189" r="52" fill="url(#bg-amber)" opacity=".37" />
-      <path d="M119 216V178Q151 122 191 179V216" stroke="#fcaa67" strokeWidth="2.7" fill="none" />
+      <g ref={facades} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M0 0H97V43L115 55V117L125 123V218L88 234L0 288Z" fill="url(#bg-left)" />
+        <path d="M197 85L216 66V0H306V278L185 219V152L197 144Z" fill="url(#bg-right)" />
+        <path d="M68 0L90 10V222L68 245ZM224 45L249 27V241L224 227Z" fill="#e69c5d" opacity=".66" />
+        {[1, -1].map((side) =>
+          windows.map(([x, y, s]) => (
+            <g
+              key={side + ":" + y}
+              transform={`translate(${side === 1 ? x : 306 - x} ${side === 1 ? y : y + 8}) scale(${side * s} ${s}) skewY(17)`}
+            >
+              <use href="#bg-shutter" />
+              {y > 107 && x < 70 && <rect x="-10" y="1" width="20" height="41" fill="#172337" />}
+            </g>
+          )),
+        )}
+        <path d="M84 213V156Q156 80 226 153V221H192V179Q157 124 120 179V222Z" fill="#7c4052" />
+        <path d="M97 216V166Q158 93 210 166V222H190V180Q156 128 121 180V220Z" fill="#4a3348" />
+        <path
+          d="M109 218V172Q157 112 202 171V222"
+          stroke="#e28c65"
+          strokeWidth="9"
+          strokeDasharray="14 5"
+          fill="none"
+        />
+        <path d="M0 0H45V223L0 268ZM0 211V128L46 141V230ZM248 0H310V273L248 242Z" fill="#302239" />
+        <path d="M0 0H40V219L0 244ZM255 0H309V260L255 238Z" fill="url(#bg-bricks)" />
+        <path d="M42 0V231M251 0V241M101 0V135" fill="none" stroke="#3b2637" strokeWidth="7" />
+        <path d="M45 0V230M248 0V240M104 0V138" fill="none" stroke="#ee9c62" strokeWidth="1.7" />
+        <path
+          d="M-172 292L78 230L107 221L71 244L-7 316H-172ZM204 218L401 301L392 319H290Z"
+          fill="#192034"
+          opacity=".71"
+        />
+        <circle cx="158" cy="189" r="52" fill="url(#bg-amber)" opacity=".37" />
+        <path d="M119 216V178Q151 122 191 179V216" stroke="#fcaa67" strokeWidth="2.7" fill="none" />
+      </g>
       <g id="bg-birds" stroke="#5d3551" strokeWidth="2.3" fill="none">
         <path d="M0 0q5 -3 9 2q2 -7 8 -6M21 -11q3 -2 6 1q2 -4 5 -4" />
       </g>

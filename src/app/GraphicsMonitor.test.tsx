@@ -352,6 +352,29 @@ it("limita solo le miniature a 30 disegni al secondo e conserva il tempo della s
   expect(clock.pending.size).toBe(0);
 });
 
+it("alterna le coppie di miniature anche dopo un salto senza dimezzare la cadenza", () => {
+  const clock = frameClock();
+  const calls: string[] = [];
+  const stops = ["writing", "events", "equipment", "gadget"].map(role => {
+    const card = document.createElement("article");
+    card.className = "collaborator-sector-card";
+    card.dataset.sector = role;
+    const scene = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    card.append(scene);
+    return playSectorScene(scene, true, { time: 0 }, () => calls.push(role), 0);
+  });
+  for (const start of [0, 1_200]) {
+    clock.frame(start);
+    for (let frame = 1; frame <= 60; frame++) {
+      calls.length = 0;
+      clock.frame(start + frame * 1_000 / 60);
+      expect(calls).toEqual(frame % 2 ? ["events", "equipment"] : ["writing", "gadget"]);
+    }
+  }
+  stops.forEach(stop => stop?.());
+  expect(clock.pending.size).toBe(0);
+});
+
 it("disegna meno fotogrammi per ogni livello senza rallentare la scena", async () => {
   const clock = frameClock();
   const progress = { time: 0 };

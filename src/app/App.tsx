@@ -89,6 +89,7 @@ import { getReptileSectorForRole } from "../game/reptileSectors";
 import { currentSuperbaEdition, getReptileArchive } from "../game/superbaHistory";
 import { getTickStepMs, useAppPreferences } from "./useAppPreferences";
 import { GraphicsMonitor } from "./GraphicsMonitor";
+import { SchoolVisit } from "./SchoolVisit";
 import { isAdminMode } from "./adminMode";
 import { getMaxGameSpeed } from "../content/upgrades";
 import { getPlayerGameSpeed } from "../game/upgradeFlow";
@@ -897,6 +898,34 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           <StableAppRail view={activeView} onChange={changeView}
             highlight={tutorialTargets?.find(target => target.endsWith("-navigation"))} />
           <Suspense fallback={phone ? <div className="phone-loading" role="status">Caricamento…</div> : null}>
+          {/* Le altre scene condividono identificativi SVG con Scuola.
+              Anche un cambio di scuola dal Network richiede una nuova sala. */}
+          <SchoolVisit visible={activeView === "contacts"}
+            retain={darkMode && !phone && !tutorial.activeScene &&
+              (mailOpen || activeView === "upgrades" || activeView === "settings")}>
+            <StablePeopleView
+              focusGadgetStaff={focusGadgetStaff}
+              page={phone && !tutorial.activeScene ? schoolPage : undefined}
+              onPageChange={setSchoolPage}
+              onOpenDay={openDayPanel}
+              onCompose={openComposer}
+              onOpenEvents={changeView}
+              onAssign={assignCollaborator}
+              onIncrementCollaboratorAssignment={incrementCollaboratorAssignment}
+              onDecrementCollaboratorAssignment={decrementCollaboratorAssignment}
+              onToggleAutomaticAssignment={toggleAutomaticAssignment}
+              onChangeAutomaticShare={changeAutomaticShare}
+              onStartTraining={startTraining}
+              onBookTechnicianCourse={bookTechnicianCourse}
+              onQuickTeacherTraining={startQuickTeacherTraining}
+              onToggleAutomaticTeaching={setAutomaticTeaching}
+              onToggleFavorite={toggleMemberFavorite}
+              onApplyAppearance={setMemberAppearance}
+              onCancelEnrollment={cancelMemberEnrollment}
+              onPetVedetta={petVedetta}
+              onOpenAnnualReport={openAnnualReport}
+            />
+          </SchoolVisit>
           {mailOpen ? (
             <>
               {phone ? (
@@ -967,30 +996,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
               onStart={startAcquisitionEvent}
               onCancel={cancelAcquisitionEvent}
             />
-          ) : activeView === "contacts" ? (
-            <StablePeopleView
-              focusGadgetStaff={focusGadgetStaff}
-              page={phone && !tutorial.activeScene ? schoolPage : undefined}
-              onPageChange={setSchoolPage}
-              onOpenDay={openDayPanel}
-              onCompose={openComposer}
-              onOpenEvents={changeView}
-              onAssign={assignCollaborator}
-              onIncrementCollaboratorAssignment={incrementCollaboratorAssignment}
-              onDecrementCollaboratorAssignment={decrementCollaboratorAssignment}
-              onToggleAutomaticAssignment={toggleAutomaticAssignment}
-              onChangeAutomaticShare={changeAutomaticShare}
-              onStartTraining={startTraining}
-              onBookTechnicianCourse={bookTechnicianCourse}
-              onQuickTeacherTraining={startQuickTeacherTraining}
-              onToggleAutomaticTeaching={setAutomaticTeaching}
-              onToggleFavorite={toggleMemberFavorite}
-              onApplyAppearance={setMemberAppearance}
-              onCancelEnrollment={cancelMemberEnrollment}
-              onPetVedetta={petVedetta}
-              onOpenAnnualReport={openAnnualReport}
-            />
-          ) : activeView === "tournaments" ? (
+          ) : activeView === "contacts" ? null : activeView === "tournaments" ? (
             <StableTournamentsView
               key={tournamentFocus?.key}
               focusResultId={tournamentFocus?.resultId}

@@ -214,7 +214,8 @@ export function PeopleView({
       {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
         <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
       )}
-      {(!current || current === "members") && <SchoolPanel as="section" className="people-section">
+      {(!current || current === "members") && <SchoolPanel as="section" className="people-section"
+        defer={!current && showAggregateCollaborators}>
         <div className="people-section-heading is-inline-count">
           <h2>Iscritti attivi</h2>
           <span>{total}</span>

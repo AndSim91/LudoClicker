@@ -49,8 +49,8 @@ export function particleLayer(nodes: NodeListOf<SVGElement>) {
   };
 }
 
-// Le quattro miniature condividono la stessa cadenza. Le viste dedicate
-// di Eventi e Gadget e il primo post mantengono quella del gioco.
+// Due turni di pari durata. Separiamo le due scene con più elementi mobili
+// (bottega e officina) anche se si riattivano in momenti diversi.
 export function playSectorScene(
   root: SVGSVGElement,
   active: boolean,
@@ -58,8 +58,11 @@ export function playSectorScene(
   draw: (seconds: number) => void,
   still: number,
 ) {
-  const compact = root.closest(".collaborator-sector-card");
-  return playScene(active, progress, draw, still, compact ? 1_000 / 30 : 0);
+  const card = root.closest<HTMLElement>(".collaborator-sector-card");
+  if (!card) return playScene(active, progress, draw, still);
+  const role = card.dataset.sector;
+  const phase = role === "equipment" || role === "events" ? 0.5 : 0;
+  return playScene(active, progress, draw, still, 1_000 / 30, phase);
 }
 
 /** Un solo orologio per scena. Cambiare qualità non riavvia l'azione. */
@@ -69,6 +72,7 @@ export function playScene(
   draw: (seconds: number) => void,
   still: number,
   minFrameMs = 0,
+  phase?: number,
 ) {
   if (!active) {
     draw(still);
@@ -80,13 +84,19 @@ export function playScene(
   let interval = 0;
   let initialized = false;
   let reduced = false;
+  const deadline = (now: number) => {
+    if (phase === undefined) return (next && now - next < interval ? next : now) + interval;
+    // Tempo comune del browser. Un fotogramma saltato non deve
+    // riallineare le due coppie né causare un recupero.
+    return (Math.floor((now + 0.75) / interval - phase) + 1 + phase) * interval;
+  };
   const tick = (now: number) => {
     if (now + 0.75 >= next) {
       if (previous !== undefined) progress.time += Math.min(0.1, (now - previous) / 1000);
       draw(progress.time);
       previous = now;
       // Conserva il resto tra due frame, anche su schermi a 90, 120 o 144 Hz.
-      next = (next && now - next < interval ? next : now) + interval;
+      next = deadline(now);
     }
     frame = requestAnimationFrame(tick);
   };
@@ -105,8 +115,7 @@ export function playScene(
       frame = requestAnimationFrame(tick);
     }
     interval = period;
-    // Il nuovo passo parte dal prossimo disegno, senza recuperare scadenze del livello precedente.
-    next = 0;
+    next = previous !== undefined && phase !== undefined ? deadline(previous) : 0;
   };
   sync();
   const unwatch = watchSceneMotion(sync);

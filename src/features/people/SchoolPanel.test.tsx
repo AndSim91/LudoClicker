@@ -46,6 +46,26 @@ function Counter({ label }: { label: string }) {
   return <span>{label} {name}</span>;
 }
 
+it("prepara la lista al primo avvicinamento e la conserva quando torna fuori campo", () => {
+  let visible!: (active: boolean) => void;
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      visible = value => callback([{ isIntersecting: value }]);
+    }
+    observe() {}
+    disconnect() {}
+  });
+  onTestFinished(() => { vi.unstubAllGlobals(); });
+  const view = render(<SchoolPanel as="section" className="people-section" defer><input aria-label="Elenco" /></SchoolPanel>);
+  act(() => visible(false));
+  expect(screen.queryByLabelText("Elenco")).toBeNull();
+  act(() => visible(true));
+  const first = screen.getByLabelText("Elenco");
+  act(() => visible(false));
+  expect(screen.getByLabelText("Elenco")).toBe(first);
+  view.unmount();
+});
+
 it("mantiene filtri e posizione fuori schermo e recupera dati e prop al rientro o al focus", () => {
   let visible: (active: boolean) => void;
   vi.stubGlobal("IntersectionObserver", class {

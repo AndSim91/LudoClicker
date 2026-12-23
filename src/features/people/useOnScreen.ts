@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 
 /** Il margine anticipa l'ingresso. Il ritardo evita di smontare i duelli
  * durante una rapida inversione dello scorrimento. */
-export function useOnScreen(margin = 0, exitDelayMs = 0, axis: "horizontal" | "vertical" = "vertical") {
+export function useOnScreen(margin = 0, exitDelayMs = 0, axis: "horizontal" | "vertical" = "vertical", defer = false) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visibility, setVisibility] = useState<"visible" | "leaving" | "hidden">("visible");
+  const [visibility, setVisibility] = useState<"waiting" | "visible" | "leaving" | "hidden">(
+    defer && typeof IntersectionObserver !== "undefined" ? "waiting" : "visible",
+  );
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === "undefined") return undefined;
@@ -21,7 +23,7 @@ export function useOnScreen(margin = 0, exitDelayMs = 0, axis: "horizontal" | "v
         setVisibility("leaving");
         pending = window.setTimeout(() => setVisibility("hidden"), exitDelayMs);
       } else {
-        setVisibility(visible ? "visible" : "hidden");
+        setVisibility(previous => visible ? "visible" : previous === "waiting" ? "waiting" : "hidden");
       }
       nearby = visible;
     }, { root, rootMargin });
@@ -31,5 +33,5 @@ export function useOnScreen(margin = 0, exitDelayMs = 0, axis: "horizontal" | "v
       observer.disconnect();
     };
   }, [margin, exitDelayMs, axis]);
-  return [ref, visibility === "visible", visibility !== "hidden"] as const;
+  return [ref, visibility === "visible", visibility === "visible" || visibility === "leaving", visibility !== "waiting"] as const;
 }

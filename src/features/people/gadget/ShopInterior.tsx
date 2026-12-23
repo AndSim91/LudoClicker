@@ -1,5 +1,8 @@
 import type { ShopSetup } from "./shopModel";
 import { ShopWindow } from "./ShopWindow";
+import { vectorWithDefs } from "../staticSvgCache";
+
+const storefront = vectorWithDefs("bg-column", "bg-teal", "bg-gold", "bg-wood", "bg-awningunit");
 
 export function ShopInterior({ setup }: { setup: ShopSetup }) {
   const { orders, online, booth, design, lab } = setup;
@@ -110,19 +113,21 @@ export function ShopInterior({ setup }: { setup: ShopSetup }) {
       )}
 
       <ShopWindow setup={setup} />
-      <use href="#bg-column" transform="translate(307)" />
-      <use href="#bg-column" transform="translate(594)" />
-      <use href="#bg-column" transform="translate(1183)" />
-      <path d="M605 0H1173V20H605Z" fill="url(#bg-wood)" />
-      <path d="M607 22H1174" stroke="#171324" strokeWidth="9" />
-      <path d="M609 22H1172" stroke="#ca8143" strokeWidth="3" />
-      {booth > 0 && (
-        <g id="bg-awning">
-          {Array.from({ length: 10 }, (_, i) => (
-            <use key={i} href="#bg-awningunit" x={610 + 56 * i} />
-          ))}
-        </g>
-      )}
+      <g key={String(booth > 0)} ref={storefront} strokeLinecap="round" strokeLinejoin="round">
+        <use href="#bg-column" transform="translate(307)" />
+        <use href="#bg-column" transform="translate(594)" />
+        <use href="#bg-column" transform="translate(1183)" />
+        <path d="M605 0H1173V20H605Z" fill="url(#bg-wood)" />
+        <path d="M607 22H1174" stroke="#171324" strokeWidth="9" />
+        <path d="M609 22H1172" stroke="#ca8143" strokeWidth="3" />
+        {booth > 0 && (
+          <g id="bg-awning">
+            {Array.from({ length: 10 }, (_, i) => (
+              <use key={i} href="#bg-awningunit" x={610 + 56 * i} />
+            ))}
+          </g>
+        )}
+      </g>
       {!design && (
         <g id="bg-notes">
           <g transform="translate(915 102) rotate(7)">
