@@ -129,6 +129,10 @@
   white-space: nowrap;
 }
 
+.sector-scene-row strong {
+  font-family: var(--font-display);
+}
+
 .sector-scene-row small,
 .sector-scene-fact > span {
   flex: none;
