@@ -1,6 +1,7 @@
 import { Wallet } from "lucide-react";
 import { usePhone } from "../../shared/usePhone";
-import { PhoneSummary } from "./PhoneSummary";
+import { PhoneMonth } from "./PhoneMonth";
+import { PhonePeople } from "./PhonePeople";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -136,6 +137,8 @@ export function TitleBar({
   now: providedNow,
   contactsAwaitingEmail,
   activeMembers,
+  onOpenMembers,
+  onOpenContacts,
   fame,
   followers,
   euros,
@@ -158,6 +161,8 @@ export function TitleBar({
   now?: number;
   contactsAwaitingEmail: number;
   activeMembers: number;
+  onOpenMembers?: () => void;
+  onOpenContacts?: () => void;
   fame: number;
   followers?: number;
   euros: number;
@@ -190,6 +195,55 @@ export function TitleBar({
     100,
     Math.max(0, (1 - (nextMonthAt - now) / GAME_CONFIG.gameMonthMs) * 100),
   );
+
+  const balance = (
+    <>
+      <button
+        type="button"
+        className="title-resource title-balance"
+        aria-label={`Fondi: ${formatExactCurrency(euros)}`}
+        data-large={(phone && Math.abs(euros) >= 999_950) || undefined}
+        aria-haspopup="dialog"
+        aria-expanded={fundsOpen}
+        title="Apri lo storico delle entrate e delle uscite"
+        onClick={() => setFundsOpen(true)}
+      >
+        {phone ? <Wallet aria-hidden="true" size={18} /> : <small>Fondi</small>}
+        <RollingBalance euros={euros} />
+      </button>
+      {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
+    </>
+  );
+  const swords = (
+    <TitleEquipment
+      equipment={equipment}
+      euros={euros}
+      onMaintainEquipment={onMaintainEquipment}
+      onBuyOfficialSwords={onBuyOfficialSwords}
+      isOpen={equipmentOpen ?? localEquipmentOpen}
+      onOpenChange={onEquipmentOpenChange ?? setLocalEquipmentOpen}
+    />
+  );
+
+  if (phone) {
+    return (
+      <header className="title-bar">
+        <div className="title-resources" aria-label="Situazione del gioco">
+          {balance}
+          <PhonePeople members={activeMembers} contacts={contactsAwaitingEmail}
+            onOpenMembers={onOpenMembers} onOpenContacts={onOpenContacts} />
+        </div>
+        {swords}
+        <PhoneMonth month={monthName} year={currentSchoolYear} progress={monthProgress}
+          isPaused={isPaused} onTogglePause={onTogglePause} gameSpeed={gameSpeed}
+          maxGameSpeed={maxGameSpeed} onChangeGameSpeed={onChangeGameSpeed}
+          contacts={contactsAwaitingEmail} members={activeMembers} fame={fame}
+          followers={followers} state={monthlyIncomeState} />
+        {jukeboxUnlocked && <JukeboxButton compact />}
+        <div className="title-end">{dayPanelToggle}</div>
+      </header>
+    );
+  }
 
   const timeControls = (
     <span className="title-time">
@@ -248,31 +302,11 @@ export function TitleBar({
             <strong title={formatExactNumber(followers)}>{formatCompactNumber(followers)}</strong>
           </span>
         )}
-        <button
-          type="button"
-          className="title-resource title-balance"
-          aria-label={`Fondi: ${formatExactCurrency(euros)}`}
-          aria-haspopup="dialog"
-          aria-expanded={fundsOpen}
-          title="Apri lo storico delle entrate e delle uscite"
-          onClick={() => setFundsOpen(true)}
-        >
-          {phone ? <Wallet aria-hidden="true" size={18} /> : <small>Fondi</small>}
-          <RollingBalance euros={euros} />
-        </button>
-        {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
-        {!phone && <MonthlyIncomeSummary state={monthlyIncomeState} />}
+        {balance}
+        <MonthlyIncomeSummary state={monthlyIncomeState} />
       </div>
-      {!phone && jukeboxUnlocked && <JukeboxButton />}
-      <TitleEquipment
-        equipment={equipment}
-        euros={euros}
-        onMaintainEquipment={onMaintainEquipment}
-        onBuyOfficialSwords={onBuyOfficialSwords}
-        isOpen={equipmentOpen ?? localEquipmentOpen}
-        onOpenChange={onEquipmentOpenChange ?? setLocalEquipmentOpen}
-      />
-      {phone && jukeboxUnlocked && <JukeboxButton compact />}
+      {jukeboxUnlocked && <JukeboxButton />}
+      {swords}
       <span
         className="title-resource title-fame"
         aria-label={`Fama della scuola: ${formatExactNumber(fame)}`}
@@ -282,20 +316,17 @@ export function TitleBar({
           {formatCompactNumber(fame)}
         </strong>
       </span>
-      {!phone && timeControls}
+      {timeControls}
       <span
         className="title-month"
         aria-label={`Mese corrente: ${monthName}, anno scolastico ${currentSchoolYear}`}
       >
-        {phone ? <PhoneSummary month={monthName} year={currentSchoolYear} contacts={contactsAwaitingEmail}
-          members={activeMembers} fame={fame} followers={followers} state={monthlyIncomeState} /> :
         <span className="title-month-copy">
           <strong>{monthName}</strong>
           <small>Anno scolastico {currentSchoolYear}</small>
-        </span>}
+        </span>
         <ProgressBar
-          variant={phone ? "circular" : "linear"}
-          className={phone ? "month-dial" : "month-progress"}
+          className="month-progress"
           label={`Avanzamento di ${monthName}, anno scolastico ${currentSchoolYear}`}
           value={monthProgress}
           durationMs={GAME_CONFIG.gameMonthMs}
@@ -309,7 +340,6 @@ export function TitleBar({
         </span>
         {dayPanelToggle}
       </div>
-      {phone && timeControls}
     </header>
   );
 }

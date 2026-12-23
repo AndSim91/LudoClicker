@@ -76,7 +76,7 @@ export function TitleEquipment({
         {phone ? <>
           <SwordGauge equipment={equipment} />
           <strong className={equipment.totalSwords >= 100 ? "many-swords" : undefined}>
-            {formatCompactNumber(availableSwords)}/{formatCompactNumber(equipment.totalSwords)}
+            {formatCompactNumber(availableSwords)}/<wbr />{formatCompactNumber(equipment.totalSwords)}
           </strong>
         </> : <>
           <small>Spade</small>

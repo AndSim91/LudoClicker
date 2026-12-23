@@ -1,0 +1,170 @@
+.phone-clock {
+  --dial-track: #285263;
+  --dial-ink: #77e1dd;
+  --dial-face: linear-gradient(160deg, #134052, #072936 75%);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.phone-clock.is-paused {
+  --dial-track: #76562a;
+  --dial-ink: #ffbf59;
+  --dial-face: linear-gradient(160deg, #523c21, #302514);
+}
+.phone-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font: 600 14px/1 var(--font-body);
+  color: #fff2dc;
+  padding: 0;
+  background: transparent;
+  isolation: isolate;
+}
+.phone-month::before {
+  content: "";
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--dial-face);
+  z-index: -1;
+}
+.phone-month strong { display: flex; align-items: center; gap: 1px; color: var(--dial-ink); font-weight: 600; }
+.phone-month strong svg { width: 10px; height: 10px; fill: currentColor; }
+.month-dial {
+  position: absolute;
+  pointer-events: none;
+  width: 44px;
+  height: 44px;
+  fill: none;
+  transform: rotate(-90deg);
+  stroke-width: 2;
+  stroke: var(--dial-track);
+}
+.month-dial circle + circle { stroke: var(--dial-ink); stroke-linecap: round; }
+.phone-clock:not(.is-paused) .phone-month[aria-expanded=true] { --dial-face: linear-gradient(#175468, #073b4a); }
+@media (max-width: 720px) {
+  .phone-clock:has(.phone-time-menu)::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 3px);
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--line);
+    transform: rotate(45deg);
+    background: var(--surface);
+  }
+}
+
+.phone-title-dialog {
+  --edge: max(12px, env(safe-area-inset-right));
+  --opposite: max(12px, env(safe-area-inset-left));
+  position: fixed;
+  inset: calc(var(--phone-top) + 8px) var(--edge) auto auto;
+  width: 272px;
+  max-width: calc(100vw - var(--edge) - var(--opposite));
+  max-height: calc(100dvh - var(--phone-top) - env(safe-area-inset-bottom) - 16px);
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #0007;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.phone-title-dialog::backdrop { background: linear-gradient(transparent calc(var(--phone-top) + 8px), #00121c61 0); }
+.phone-title-dialog > div { padding: 0 12px 12px; }
+.phone-title-dialog header, .phone-title-dialog header strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.phone-title-dialog header strong { font: 600 17px/1.1 var(--font-display); }
+.phone-title-dialog header strong svg, .phone-people-menu > div > button svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent-ink);
+}
+.phone-title-dialog :where(header, .phone-speeds, .phone-time-actions) button, .phone-people-menu > div > button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font: 600 14px/1 var(--font-body);
+  gap: 6px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0;
+}
+.phone-title-dialog header button {
+  width: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+}
+.phone-speeds, .phone-time-actions { display: flex; gap: 6px; }
+.phone-time-actions svg { width: 14px; height: 14px; }
+.phone-speeds { margin-bottom: 9px; }
+.phone-title-dialog .phone-speeds button { font-size: 16px; }
+.phone-speeds button, .phone-time-actions button { min-width: 44px; flex: 1; }
+.phone-title-dialog .phone-speeds button[aria-pressed=true] {
+  background: var(--accent-ink);
+  color: var(--surface);
+  border-color: var(--accent-ink);
+}
+.phone-title-dialog .phone-time-actions .pause { background: #392e1e; color: #ffbf59; border-color: #977134; }
+.phone-title-dialog .phone-time-actions .resume { background: #0c4149; color: #77e1dd; border-color: #459798; }
+.phone-people-menu { left: var(--opposite); right: auto; width: 310px; }
+.phone-people-menu > div > button { width: 100%; padding-inline: 8px; justify-content: start; text-align: left; }
+.phone-people-menu > div > button + button { margin-top: 6px; }
+.phone-people-menu b { margin-left: auto; }
+.phone-people-menu button:disabled { filter: grayscale(1); opacity: .6; }
+:root[data-theme="dark"] .phone-title-dialog:not(.phone-summary) {
+  --surface: #062636;
+  --surface-muted: #0d3446;
+  --ink: #fff2dc;
+  --ink-muted: #bad2de;
+  --line: #347186;
+  --line-strong: #37677a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .phone-title-dialog[open] { animation: phone-title-open .14s ease-out; }
+}
+@keyframes phone-title-open { from { opacity: 0; transform: translateY(-5px); } }
+
+.phone-summary { width: 390px; font-size: 15px; }
+.phone-summary dl > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.phone-summary > div > dl { display: flex; padding: 9px 0; gap: 0; }
+.phone-summary > div > dl > div { flex: 1; text-align: center; flex-direction: column-reverse; gap: 4px; padding: 0 4px; }
+.phone-summary > div > dl > div + div { border-left: 1px solid var(--line); }
+.phone-summary > div > dl dd { font: 600 21px var(--font-body); color: var(--accent-ink); overflow-wrap: anywhere; }
+.phone-summary > div > dl dt { font: 600 14px/1.15 var(--font-body); }
+.phone-summary dl { display: grid; gap: 6px; margin: 0 0 14px; }
+.phone-summary dd { margin: 0; font-weight: 600; }
+.phone-summary .title-monthly-income { display: block; height: auto; }
+.phone-summary .title-monthly-income-trigger { flex-direction: row; justify-content: start; color: var(--accent-ink); padding: 0; gap: 6px; height: 32px; }
+.phone-summary .title-monthly-income-trigger small { color: inherit; }
+.phone-summary .title-monthly-income-tooltip {
+  position: static;
+  visibility: visible;
+  opacity: 1;
+  width: 100%;
+  transform: none;
+  padding: 12px;
+  box-shadow: none;
+}
+.phone-summary .title-monthly-income-trigger strong { font-size: 16px; }

@@ -166,56 +166,6 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   .phone-tabs button { font-size: 13px; }
 }
 
-.title-bar .title-resources > .title-balance {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 3px;
-  min-height: 44px;
-  min-width: 0;
-  padding-inline: 4px;
-  max-width: 100%;
-}
-.title-bar .title-balance strong { white-space: nowrap; }
-.title-bar .title-resources { flex-wrap: nowrap; }
-.phone-month { background: transparent; color: inherit; font-weight: 600; padding: 0; }
-.phone-summary-shade { position: fixed; inset: 0; z-index: 65; background: rgb(0 13 25 / 56%); }
-.phone-summary {
-  position: fixed;
-  z-index: 66;
-  top: var(--phone-top);
-  right: max(8px, env(safe-area-inset-right));
-  width: min(390px, 100vw - 16px);
-  max-height: calc(100dvh - var(--phone-top) - max(10px, env(safe-area-inset-bottom)));
-  overflow-y: auto;
-  background: var(--surface);
-  color: var(--ink);
-  text-align: left;
-  border-radius: 12px;
-  padding: 6px 14px 14px;
-  font-size: 15px;
-}
-.phone-summary header, .phone-summary dl > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-.phone-summary header button { font-size: 24px; width: 44px; height: 44px; background: transparent; color: inherit; }
-.phone-summary dl { display: grid; gap: 6px; margin: 0 0 14px; }
-.phone-summary dd { margin: 0; font-weight: 600; }
-.phone-summary .title-monthly-income { display: block; height: auto; }
-.phone-summary .title-monthly-income-trigger { flex-direction: row; justify-content: start; color: var(--accent-ink); padding: 0; gap: 6px; height: 32px; }
-.phone-summary .title-monthly-income-trigger small { color: inherit; }
-.phone-summary .title-monthly-income-tooltip {
-  position: static;
-  visibility: visible;
-  opacity: 1;
-  width: 100%;
-  transform: none;
-  padding: 12px;
-  box-shadow: none;
-}
-@media (min-width: 721px) {
-  .application-shell .title-resources > .title-resource:not(.title-balance, [data-tutorial-treatment="focus"]) { display: none; }
-  .application-shell .title-resources > .title-balance { margin: 0; }
-}
 @media (max-height: 480px) {
   .title-bar #jukebox-panel { max-height: calc(100dvh - var(--phone-top) - 16px); overflow: auto; }
 }
@@ -223,7 +173,6 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
 .profile-dialog :is(input,button), .settings-section :is(button, input:not([type="checkbox"])) { min-height: 44px; }
 .profile-dialog input, .settings-section input[type="text"] { font-size: 16px; }
 .profile-gate { overflow: auto; scroll-padding-block: 14px; }
-.phone-summary .title-monthly-income-trigger strong { font-size: 16px; }
 
 .phone-offline p { font-size: 14px; line-height: 1.4; margin: 0; color: var(--ink-muted); }
 .settings-section.phone-offline :is(a, button) {
@@ -260,22 +209,6 @@ input:is([type="text"], [type="search"], [type="number"], [type="email"]), texta
   box-shadow: none;
 }
 :root .workspace > .app-rail > .rail-item.active { color: var(--accent-ink); background: transparent; }
-:root .application-shell .title-resources .title-balance, .application-shell .title-equipment-toggle {
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  padding: 0 4px;
-  border: none;
-  justify-content: flex-start;
-}
-:root .application-shell .title-resources .title-balance strong { font: 600 16px var(--font-body); }
-.application-shell .title-equipment-toggle { min-width: 44px; }
-.application-shell .title-equipment-toggle strong { font-size: 16px; }
-@container funds (max-width: 80px) {
-  .title-balance > svg { display: none; }
-
-  :root .application-shell .title-resources .title-balance strong { font-size: 14px; }
-}
 :root .workspace > .app-rail > .rail-item svg { width: 23px; height: 23px; }
 :root .workspace > .app-rail > .rail-item.active::before { inset-inline: 8%; height: 2px; }
 @media (min-height: 740px) {

@@ -574,6 +574,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   }, [saveNow]);
 
   const openMembers = useCallback(() => {
+    setPhoneDay(false);
+    setFocusGadgetStaff(false);
     setSchoolPage("members");
     setView("contacts");
   }, []);
@@ -876,6 +878,8 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           nextMonthAt={state.school.nextFeeAt}
           contactsAwaitingEmail={selectContactsAwaitingEmail(state)}
           activeMembers={state.school.activeMembers}
+          onOpenMembers={home === "contacts" && !hasActiveGadgetMinigame && !hasBlockingReptileFlow ? openMembers : undefined}
+          onOpenContacts={openContacts}
           fame={state.school.fame}
           followers={state.unlocks.social ? state.school.followers : undefined}
           euros={state.school.euros}

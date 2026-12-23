@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { useGameStateSlices } from "../../game/GameStateContext";
@@ -52,7 +53,7 @@ function DayPanelToggleButton({ open, onToggle, phoneUpdates }: DayPanelTogglePr
       aria-label={unseen > 0 ? `La mia giornata: ${unseen} novità` : "La mia giornata"}
       onClick={onToggle}
     >
-      <Icon name="calendar" />
+      {phoneUpdates ? <Bell aria-hidden="true" size={20} /> : <Icon name="calendar" />}
       <span>Giornata</span>
       {unseen > 0 ? <b aria-hidden="true">{unseen > 9 ? "9+" : unseen}</b> : null}
       {open ? null : <StoryGoalCount />}

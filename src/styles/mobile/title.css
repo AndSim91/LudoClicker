@@ -1,53 +1,81 @@
-/* Ogni comando ha una propria area di tocco, anche con Jukebox e accelerazione. */
+@import "./title-menu.css";
+
+/* Le colonne rimangono stabili mentre cambiano i valori. */
 :root .application-shell > .title-bar {
-  --slot: clamp(44px, 11vw, 54px);
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-rows: 100%;
+  grid-template-columns: minmax(64px, 1.52fr) minmax(49px, 1.14fr) minmax(50px, 1.28fr)
+    48px var(--music-column,) minmax(44px, .93fr);
+  align-items: stretch;
   font-variant-numeric: tabular-nums;
 }
-.application-shell .title-bar > :is(.title-menu, .title-fame),
-.application-shell .title-end :is(.window-controls, .day-panel-toggle > span) { display: none; }
-.application-shell .title-bar > .title-resources {
-  flex: 1 1 76px;
-  min-width: 54px;
-  padding-left: 2px;
-  container: funds / inline-size;
+.title-bar:has(> .jukebox-anchor) { --music-column: minmax(44px, .91fr); }
+.application-shell .title-bar > .title-resources { display: contents; }
+:root .application-shell .title-resources > .title-balance,
+.application-shell .title-bar .title-equipment-toggle {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  margin: 0;
 }
-@container funds (max-width: 90px) {
-  :root .application-shell .title-resources > .title-balance {
-    padding-inline: 1px;
-  }
-  :root .application-shell .title-resources .title-balance strong {
-    white-space: normal;
-    text-wrap: balance;
-    line-height: 1.05;
-  }
+:root .application-shell .title-resources > .title-balance strong,
+.application-shell .title-equipment-toggle strong {
+  min-width: 0;
+  font: 600 15px/1 var(--font-body);
 }
-.application-shell .title-bar > .title-equipment {
-  order: 0;
-  flex: 1 0 auto;
+:root[data-theme="dark"] .title-balance > svg { color: var(--onde-gold-bright); }
+.title-balance > svg { width: 17px; height: 17px; }
+.phone-people, .title-bar > .title-equipment { position: relative; }
+.phone-people::before, .title-bar > .title-equipment::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 1px;
+  background: rgb(162 214 233 / 23%);
+}
+.phone-people {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  gap: 3px;
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1 var(--font-body);
   padding: 0;
 }
-.application-shell .title-equipment-toggle:has(.many-swords) { flex-direction: column; justify-content: center; gap: 1px; }
-.application-shell .title-equipment-toggle .many-swords { font-size: 13px; line-height: 1; }
-.title-equipment-toggle:has(.many-swords) .sword-gauge { width: 27px; }
+.phone-people span { display: flex; align-items: center; gap: 5px; }
+.phone-people svg { width: 15px; height: 15px; color: #77e1dd; }
+:root[data-theme="light"] .phone-people svg { color: white; }
+.title-bar .phone-people[data-tutorial-treatment="focus"]:not([data-tutorial-pointer]),
+.title-bar .phone-people[data-tutorial-treatment="focus"]:not([data-tutorial-pointer]) svg {
+  color: #074267;
+}
+.phone-people:hover { background-color: rgb(255 255 255 / 10%); }
+
+.application-shell .title-bar > .title-equipment { order: 0; padding: 0; }
 .sword-gauge {
   display: grid;
   place-items: center;
-  width: 36px;
+  flex: none;
+  width: 24px;
   aspect-ratio: 1;
   position: relative;
   color: white;
 }
-.sword-gauge::before, .title-bar .month-dial {
+.sword-gauge svg { width: 15px; height: 15px; }
+.sword-gauge::before {
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), black calc(100% - 2.5px));
-  pointer-events: none;
-}
-.sword-gauge::before {
-  content: "";
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), black calc(100% - 1.5px));
   background: conic-gradient(
     var(--equipment-healthy) var(--healthy),
     var(--equipment-load) 0 calc(var(--healthy) + var(--wear)),
@@ -61,80 +89,57 @@
   --equipment-broken: #ff998d;
   --equipment-reserved: #acc9ec;
 }
-.application-shell .title-bar > .jukebox-anchor {
-  order: 0;
-  flex: 0 0 var(--slot);
-  height: 100%;
-}
-.title-bar .jukebox-anchor .jukebox-bar { height: 100%; }
+
+.application-shell .title-bar > .jukebox-anchor { order: 0; }
+.title-bar .jukebox-anchor .jukebox-bar,
 .title-bar .jukebox-anchor .jukebox-trigger,
-.application-shell .title-bar .title-month, .title-bar .phone-month,
-.application-shell .title-end .day-panel-toggle,
-.application-shell .title-time > .title-pause, .application-shell .title-time .title-speed {
-  width: var(--slot);
-  min-width: 0;
+.application-shell .title-end .day-panel-toggle {
+  width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
   display: grid;
   place-items: center;
-}
-.application-shell .title-bar .title-month { flex: 0 0 var(--slot); }
-.application-shell .title-bar > .title-month { order: 1; }
-.application-shell .title-bar > .title-time { order: 2; }
-.title-bar .phone-month { font: 600 15px/1 var(--font-body); }
-:root[data-theme="dark"] .title-balance > svg { color: var(--onde-gold-bright); }
-.title-bar .month-dial {
-  width: 32px;
-  height: 2px;
-  inset: auto 0 4px;
-  margin: auto;
-  mask: none;
-  border-radius: 2px;
-  background: linear-gradient(to right, #79e3e1 var(--progress-value), rgb(255 255 255 / 19%) 0);
-}
-.title-bar .month-dial > span, .title-time .title-speed svg { display: none; }
-.application-shell .title-end .day-panel-toggle {
   border: none;
-  background: transparent;
-  position: relative;
 }
-.title-end .day-panel-toggle svg, .application-shell .title-pause svg { width: 21px; height: 21px; }
+.application-shell .title-end .day-panel-toggle { position: relative; }
+:root[data-theme="dark"] .title-end .day-panel-toggle:not(.is-open) { color: #fff2dc; background: transparent; }
+.application-shell .title-end .day-panel-toggle > span { display: none; }
+.title-end .day-panel-toggle svg { width: 20px; height: 20px; }
 .title-end .day-panel-toggle b {
   position: absolute;
   top: 3px;
-  right: 0;
+  left: calc(50% + 4px);
   padding-inline: 3px;
-  box-shadow: 0 0 0 2px var(--phone-bar);
+  font-size: var(--font-size-caption);
+  box-shadow: 0 0 0 1px var(--phone-bar);
 }
-.application-shell .title-time:has(.title-speed) {
-  align-self: center;
-  height: 44px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 7%);
+@media (max-width: 460px) {
+  :root .application-shell .title-resources > .title-balance[data-large] { flex-direction: column; gap: 2px; }
+  :root .application-shell .title-resources > .title-balance[data-large] strong { font-size: var(--font-size-detail); }
+  .phone-people span[data-large] { gap: 2px; font-size: var(--font-size-detail); }
+  .phone-people span[data-large] svg { width: 13px; height: 13px; }
 }
-.application-shell .title-time .title-speed {
-  border-left: 1px solid rgb(255 255 255 / 18%);
-  font-size: 16px;
-}
-.title-time .title-speed-menu {
-  left: auto;
-  right: 4px;
-  max-height: calc(100dvh - var(--phone-top) - env(safe-area-inset-bottom) - 8px);
-  overflow-y: auto;
-  border-radius: 10px;
-}
-.title-time .title-speed-menu button { min-height: 44px; }
-@media (max-width: 374px) {
-  :root .application-shell > .title-bar:has(.title-speed):has(.jukebox-anchor) { --slot: clamp(42px, 12.5vw, 44px); }
-  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle {
+@media (max-width: 364px) {
+  :root .application-shell .title-resources > .title-balance,
+  .application-shell .title-bar .title-equipment-toggle {
     flex-direction: column;
-    justify-content: center;
-    gap: 1px;
+    gap: 2px;
   }
-  .title-bar:has(.title-speed):has(.jukebox-anchor) .sword-gauge { width: 27px; }
-  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle strong { font-size: 13px; line-height: 1; }
-  .title-bar:has(.title-speed):has(.jukebox-anchor) .title-equipment-toggle:has(.many-swords) {
-    padding-inline: 1px;
-  }
+  :root .application-shell .title-resources > .title-balance strong { font-size: 14px; }
+  .title-balance > svg { width: 15px; height: 15px; }
+  .phone-people span { gap: 3px; }
+  .application-shell .title-equipment-toggle strong { font-size: 13px; }
+  .sword-gauge { width: 21px; }
 }
+.application-shell .title-bar .title-equipment-toggle:has(.many-swords) {
+  flex-direction: column;
+  gap: 2px;
+}
+.application-shell .title-equipment-toggle .many-swords {
+  max-width: 100%;
+  font-size: var(--font-size-detail);
+  white-space: normal;
+  text-align: center;
+}
+.title-equipment-toggle:has(.many-swords) .sword-gauge { width: 21px; }

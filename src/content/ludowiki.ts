@@ -266,11 +266,11 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     group: "Primi passi",
     title: "Pausa e velocità",
     summary: "Come fermare il tempo e sbloccare le velocità da 2× a 5×.",
-    introduction: "Usa Pausa e Riprendi nella barra in alto per fermare e riavviare il tempo. Il pulsante della velocità compare accanto a Pausa quando compri «Il tempo è denaro», disponibile dopo la prima fondazione.",
+    introduction: "Usa Pausa e Riprendi per fermare e riavviare il tempo. Sul telefono tocca il mese per trovare questi comandi e le velocità sbloccate. Sul computer li trovi nella barra in alto.",
     steps: [
       { icon: "trend", label: "Prima fondazione", detail: "Apri il ramo [[Network delle Onde]] negli [[Upgrade]]" },
       { icon: "coin", label: "Il tempo è denaro", detail: "Compra il primo livello" },
-      { icon: "clock", label: "Velocità", detail: "Premi 1× per passare a 2×" },
+      { icon: "clock", label: "Velocità", detail: "Passa da 1× a 2×" },
     ],
     numbers: [
       { label: "Livello 1 · 2 sedi", value: "2×", detail: "+5% ai **Fondi** guadagnati" },
@@ -280,7 +280,8 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     rules: [
       "Conta anche la scuola attiva. Ogni livello aggiunge il 5% ai guadagni, anche quando giochi a 1×.",
-      "Al primo livello il pulsante alterna 1× e 2×. Dal secondo puoi scegliere la velocità dal menu.",
+      "Sul telefono puoi scegliere la velocità anche durante la pausa. Il gioco riparte quando tocchi Riprendi.",
+      "Sul computer il pulsante accanto a Pausa alterna 1× e 2× al primo livello. Dal secondo apre il menu delle velocità.",
       "«Compra tutto» dà la precedenza a questo potenziamento appena hai abbastanza fondi.",
       "La velocità agisce sulle attività automatiche. La scrittura manuale e i minigiochi mantengono il loro ritmo.",
       "Nelle scuole successive conservi i livelli acquistati e la velocità scelta.",

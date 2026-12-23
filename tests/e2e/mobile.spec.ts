@@ -398,28 +398,62 @@ test("tabellone a scorrimento locale e punteggio della finale a 320 pixel", asyn
   await expect(page.locator(".final-duel")).toHaveCount(0);
 });
 
-test("con Jukebox e accelerazione la nota, la giornata e la pausa hanno tocchi separati", async ({ page }) => {
+test("il mese riunisce pausa e velocità senza interferire con Jukebox e giornata", async ({ page }) => {
   const state = createProgressedGameSave();
   state.upgrades.jukebox = 1;
   state.upgrades["time-is-money"] = 4;
   await installGameSave(page, state);
   await page.goto("/");
   const bar = page.locator(".title-bar");
-  const pause = bar.locator(".title-pause");
+  const month = bar.locator(".phone-month");
+  const menu = page.getByRole("dialog", { name: "Tempo di gioco" });
   await bar.locator(".jukebox-trigger").tap();
   await expect(page.getByRole("dialog", { name: "Jukebox delle Onde" })).toBeVisible();
-  await expect(pause).toHaveAttribute("aria-pressed", "false");
   await button(page, "Chiudi Jukebox").tap();
-  await pause.tap();
-  await expect(pause).toHaveAccessibleName("Riprendi");
-  await pause.tap();
-  await bar.locator(".title-speed").tap();
-  await bar.getByRole("menuitemradio", { name: /Tripla/ }).tap();
-  await expect(bar.locator(".title-speed")).toHaveText("3×");
+  await expect(bar.locator(".title-pause, .title-speed")).toHaveCount(0);
+  await month.tap();
+  await expect(menu.locator(".phone-speeds button")).toHaveText(["1×", "2×", "3×", "4×", "5×"]);
+  await button(page, "3×").tap();
+  await expect(menu).toBeHidden();
+  await expect(month).toContainText("3×");
+  await month.tap();
+  await button(page, "Pausa").tap();
+  await expect(month).toHaveAccessibleName(/in pausa, velocità 3×/);
+  await month.tap();
+  await button(page, "2×").tap();
+  await expect(month).toHaveAccessibleName(/in pausa, velocità 2×/);
+  await expect(button(page, "2×")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Riprendi").tap();
+  await expect(menu).toBeHidden();
+  await expect(month).not.toHaveAccessibleName(/in pausa/);
   await expect(bar.locator(".month-dial")).toBeVisible();
   await expect(bar.locator(".title-equipment-toggle")).toHaveText("6/6");
   await bar.locator(".day-panel-toggle").tap();
   await expect(page.locator(".day-panel")).toBeVisible();
+  await expectFit(page);
+});
+
+test("la barra compatta apre riepilogo, contatti e iscritti anche prima delle accelerazioni", async ({ page }) => {
+  await openSchool(page);
+  const bar = page.locator(".title-bar");
+  const people = bar.locator(".phone-people");
+  await expect(people).toHaveAccessibleName(/Iscritti attivi: 20, Contatti in attesa di email:/);
+  await bar.locator(".phone-month").tap();
+  await expect(bar.locator(".phone-speeds button")).toHaveText(["1×"]);
+  await button(page, "Riepilogo").tap();
+  const summary = page.getByRole("dialog", { name: "Riepilogo scuola" });
+  await expect(summary).toContainText("Iscritti attivi");
+  await page.goBack();
+  await expect(summary).toBeHidden();
+  await people.tap();
+  await bar.getByRole("button", { name: /^Contatti in attesa di email/ }).tap();
+  const queue = page.getByRole("dialog", { name: /^Contatti/ });
+  await expect(queue).toBeVisible();
+  await page.goBack();
+  await expect(queue).toBeHidden();
+  await people.tap();
+  await bar.getByRole("dialog").getByRole("button", { name: /^Iscritti attivi/ }).tap();
+  await expect(page.getByRole("heading", { name: "Iscritti attivi" })).toBeVisible();
   await expectFit(page);
 });
 

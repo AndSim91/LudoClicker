@@ -1,6 +1,6 @@
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronRight, Music, Store, X } from "lucide-react";
+import { AudioLines, ChevronRight, Music, Store, X } from "lucide-react";
 import { usePlayback } from "./usePlayback";
 import { PlayerControls } from "./PlayerControls";
 import { MusicLists } from "./MusicLists";
@@ -68,7 +68,7 @@ export function JukeboxButton({ compact = false }: { compact?: boolean }) {
       <button ref={trigger} type="button" className="jukebox-trigger" aria-expanded={open} aria-controls="jukebox-panel"
         aria-label="Jukebox delle Onde" title="Jukebox delle Onde" disabled={blocked}
         data-playing={playing || !!previewId} onClick={() => setOpen(open ? null : darkMode)}>
-        <Music size={20} aria-hidden="true" />
+        {compact && (playing || previewId) ? <AudioLines size={20} aria-hidden="true" /> : <Music size={20} aria-hidden="true" />}
       </button>
       {!compact && !blocked && <MiniPlayer playback={playback} />}
     </div>

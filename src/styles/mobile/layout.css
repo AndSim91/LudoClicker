@@ -63,11 +63,6 @@
 .title-equipment .equipment-quick-card { padding: 12px; gap: 10px; }
 .title-equipment .equipment-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .title-equipment .equipment-quick-actions button { min-height: 44px; }
-.phone-summary > dl { display: flex; padding: 9px 0; gap: 0; }
-.phone-summary > dl > div { flex: 1; text-align: center; flex-direction: column-reverse; gap: 4px; padding: 0 4px; }
-.phone-summary > dl > div + div { border-left: 1px solid var(--line); }
-.phone-summary > dl dd { font: 600 21px var(--font-body); color: var(--accent-ink); overflow-wrap: anywhere; }
-.phone-summary > dl dt { font: 600 14px/1.15 var(--font-body); }
 :root .workspace .day-panel { background: var(--phone-bar); padding-inline: 14px; }
 .day-panel .appointment-entry { margin: 0; border-bottom: 1px solid var(--line); }
 :root[data-theme] .day-panel .appointment-entry .appointment { margin: 0; padding: 10px 6px; border-radius: 0; box-shadow: none; }

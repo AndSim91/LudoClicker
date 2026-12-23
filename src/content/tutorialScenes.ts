@@ -341,7 +341,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Abbiamo dei contatti!",
         body: ({ state }, phone) => phone ? [
           `**+${GAME_CONFIG.tutorialSparringContacts} contatti** dal volantinaggio. Ora hai ${selectContactsAwaitingEmail(state)} persone da invitare.`,
-          "Mentre aspetti le risposte puoi scrivere altre email. Controlla le prove nel calendario in alto.",
+          "Mentre aspetti le risposte puoi scrivere altre email. Tocca la campanella in alto per controllare le prove.",
         ] : [
           "Il volantinaggio è finito ed ecco dei nuovi **Contatti** per la scuola! Gli [[Eventi]] servono ad ampliare il pubblico che potrai invitare a fare lezioni di prova in palestra.",
           "Non si tratta ancora di nuovi iscritti veri e propri, dovremo inviare le email per invitarli in palestra e, se la prova andrà bene, la scuola avrà una nuova recluta!",
@@ -375,7 +375,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "A.N.D.E.R.",
         title: "Lezioni di prova",
         body: (_, phone) => phone ? [
-          "Prima prova prenotata! Il calendario mostra chi arriva e quando. Intanto puoi mandare altri inviti.",
+          "Prima prova prenotata! In «La mia giornata» vedi chi arriva e quando. Intanto puoi mandare altri inviti.",
         ] : [
           "Come puoi vedere, una delle tue email ha avuto effetto: la prima prova in palestra è ora prenotata!",
           "La sezione “La mia giornata” è molto utile per tenere traccia di tutti gli avvenimenti dell'Ordine delle Onde, tra cui scoprire se la prova avrà successo o meno.",
@@ -452,7 +452,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         title: "Sviluppare l'Ordine delle Onde",
         body: (_, phone) => phone ? [
           "Tocca il prezzo per comprare un livello. Tocca il nome per leggere tutti i bonus.",
-          "In **Tutti i rami** trovi i progressi e gli indizi. Il prossimo obiettivo è arrivare a 10 **Iscritti**. Seguilo nel calendario.",
+          "In **Tutti i rami** trovi i progressi e gli indizi. Il prossimo obiettivo è arrivare a 10 **Iscritti**. Seguilo in «La mia giornata».",
         ] : [
           "Nella pagina [[Upgrade]] possiamo spendere **Fondi** per migliorare scrittura delle email, eventi, lezioni di prova e gestione generale della scuola.",
           "Gli [[Upgrade]] sono importanti, ma non serve comprare tutto subito. Scegli ciò che può aiutarti a crescere al meglio e sviluppa la tua strategia!",
