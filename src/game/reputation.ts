@@ -133,11 +133,15 @@ export interface PrestigeReputationPreview {
 }
 
 function getFameReputation(fame: number) {
-  let nextFamePoint: number = GAME_CONFIG.reputationFameFirstPoint;
+  const thresholds = GAME_CONFIG.reputationFameThresholds;
   let famePoints = 0;
-  while (fame >= nextFamePoint) {
+  let previousThreshold = 0;
+  let nextFamePoint: number = thresholds[0];
+  while (fame >= nextFamePoint && Number.isFinite(nextFamePoint)) {
     famePoints += 1;
-    nextFamePoint *= GAME_CONFIG.reputationFameGrowth;
+    const currentThreshold = nextFamePoint;
+    nextFamePoint = thresholds[famePoints] ?? previousThreshold + currentThreshold;
+    previousThreshold = currentThreshold;
   }
   return { famePoints, nextFamePoint };
 }

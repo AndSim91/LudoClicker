@@ -215,6 +215,21 @@ it("shows the Chronicles reward only once the tournament is unlocked", () => {
   expect(screen.getByText("Chronicles of Ludosport").closest("li")).toHaveTextContent("+2 possibili");
 });
 
+it("shows the fourth Fama point at 30.000 and the next target at 50.000", () => {
+  const state = ready();
+  state.school.fame = 29_999;
+  const { rerender } = render(<NetworkView state={state} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("Fama · 29.999 / 30.000")).toBeVisible();
+  expect(screen.getByText(/Ti manca 1 di Fama per il prossimo punto/)).toBeVisible();
+
+  const updated = { ...state, school: { ...state.school, fame: 30_000 } };
+  rerender(<NetworkView state={updated} onFoundSchool={vi.fn()} />);
+  expect(screen.getByText("Fama della scuola (30.000)").nextElementSibling).toHaveTextContent("+4");
+  expect(screen.getByText("Fama · 30.000 / 50.000")).toBeVisible();
+  openDetails();
+  expect(screen.getByText("il prossimo punto a 50.000")).toBeVisible();
+});
+
 it("compares the rewards before the second Fama point and applies the council to new points only", () => {
   const base = ready();
   const state = { ...base, school: { ...base.school, fame: 9_775 } };

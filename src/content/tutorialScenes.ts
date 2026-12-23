@@ -5,7 +5,7 @@ import { getEquipmentRepairStatus } from "../game/equipment";
 import { isAnnualPlanningUnlocked } from "../game/annualReport";
 import { hasPrestigeTitle, isGameAreaUnlocked } from "../game/progression";
 import { isOfficialSwordSupplierUnlocked, isSISTechnicianCourseUnlocked } from "./upgrades";
-import { formatCurrency, formatPercent, formatPoints, formatStat } from "../shared/formatters";
+import { formatCurrency, formatList, formatPercent, formatPoints, formatStat } from "../shared/formatters";
 import {
   ACADEMY_GOAL_TUTORIAL_SCENE_ID,
   FIRST_EVENT_TUTORIAL_SCENE_ID,
@@ -1224,7 +1224,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         body: [
           "Nella nuova scuola i **Fondi** e la **Fama** ripartono da zero. Dovrai trovare nuovi iscritti e collaboratori e riacquistare gli [[Upgrade]] locali.",
           FOLLOWER_TRANSFER_RULE,
-          `Quando fondi, conservi la **Reputazione** non spesa e guadagni ${formatPoints(GAME_CONFIG.reputationAcademyTitlePoints)} per l'Accademico. Il Nazionale in Arena o Stile aggiunge ${formatPoints(GAME_CONFIG.reputationNationalTitlePoints)} una sola volta. La **Fama** dà il primo punto a ${formatStat(GAME_CONFIG.reputationFameFirstPoint)}, poi la soglia raddoppia.`,
+          `Quando fondi, conservi la **Reputazione** non spesa e guadagni ${formatPoints(GAME_CONFIG.reputationAcademyTitlePoints)} per l'Accademico. Il Nazionale in Arena o Stile aggiunge ${formatPoints(GAME_CONFIG.reputationNationalTitlePoints)} una sola volta. La **Fama** dà un punto a ${formatList(GAME_CONFIG.reputationFameThresholds.map(formatStat))}. Poi ogni soglia è la somma delle due precedenti.`,
         ],
         focusRegions: ["main", "network-ready"],
         cardPlacement: "right",

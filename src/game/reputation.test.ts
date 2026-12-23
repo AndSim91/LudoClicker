@@ -63,14 +63,30 @@ it.each([
   [2, 5_000, 1, 10_000],
   [2, 9_999, 1, 10_000],
   [2, 10_000, 2, 20_000],
-  [9, 20_000, 3, 40_000],
-  [9, 40_000, 4, 80_000],
+  [0, 19_999, 2, 20_000],
+  [0, 20_000, 3, 30_000],
+  [0, 29_999, 3, 30_000],
+  [0, 30_000, 4, 50_000],
+  [9, 49_999, 4, 50_000],
+  [9, 50_000, 5, 80_000],
+  [9, 80_000, 6, 130_000],
+  [9, 1_000_000, 11, 1_440_000],
+  [9, 10_000_000, 16, 15_970_000],
 ])("calcola la Reputazione dopo %i fondazioni con %i di Fama", (schoolCount, fame, famePoints, nextFamePoint) => {
   const state = createInitialState(1_000);
   state.network.schoolCount = schoolCount;
   state.school.fame = fame;
   state.tournaments.academyTitlesCurrentSchool = 1;
   expect(getPrestigeReputationPreview(state)).toMatchObject({ famePoints, nextFamePoint, points: 1 + famePoints });
+});
+
+it("alla fondazione accredita il quarto punto da Fama a 30.000 e conserva i punti non spesi", () => {
+  const ready = readySchool();
+  ready.school.fame = 30_000;
+  ready.network.reputation = 2;
+  const founded = foundSchool(ready, details, 2_000);
+  expect(founded.statistics.career?.reputationEarned).toBe(7);
+  expect(founded.network.reputation).toBe(9);
 });
 
 it.each([false, true])("somma i cinque premi una sola volta anche sotto i 5.000 di Fama (Superba %s)", (superba) => {

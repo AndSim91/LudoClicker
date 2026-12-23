@@ -17,7 +17,7 @@ import {
   FINALE_REQUIRED_SCHOOLS,
   FINALE_REQUIRED_SECRET_LEGENDARIES,
 } from "../game/finale";
-import { formatCurrency, formatPercent, formatStat } from "../shared/formatters";
+import { formatCurrency, formatList, formatPercent, formatStat } from "../shared/formatters";
 import type { SpecialCollaboratorId } from "../game/types";
 
 export interface LudodexLegendary {
@@ -551,7 +551,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     numbers: [
       { label: "Titoli all'Accademico", value: `${GAME_CONFIG.prestigeAcademyTitles}`, detail: "in Arena o in Stile, con la scuola corrente" },
-      { label: "Reputazione", value: `+${GAME_CONFIG.reputationAcademyTitlePoints} per l'Accademico`, detail: `In ogni scuola la Fama dà il primo punto a ${formatStat(GAME_CONFIG.reputationFameFirstPoint)}. La soglia raddoppia a ogni punto. Ogni torneo vinto dà il suo bonus una sola volta per scuola, anche sotto la prima soglia di Fama.` },
+      { label: "Reputazione", value: `+${GAME_CONFIG.reputationAcademyTitlePoints} per l'Accademico`, detail: `Guadagni un punto per ogni soglia di Fama raggiunta. Le prime tre sono ${formatList(GAME_CONFIG.reputationFameThresholds.map(formatStat))}. Dalla quarta, ogni soglia è la somma delle due precedenti. Ogni torneo vinto dà il suo bonus una sola volta per scuola, anche sotto la prima soglia di Fama.` },
       { label: "Potenziamenti", value: `Fino a ${GAME_CONFIG.reputationUpgradeMaxLevel} punti per ramo`, detail: `Ogni punto è permanente. Eventi +${formatPercent(getReputationStep("events"))}, Formazione e Genetica +10%, Business Strategy +25%, Scrittura +1 carattere.` },
       { label: "Iscrizioni e Rinnovi", value: `+${formatPercent(getReputationStep("enrollment"))} alla probabilità base di iscrizione per punto`, detail: `Ogni punto riduce anche dello ${formatPercent(GAME_CONFIG.reputationRenewalStep)} il rischio di mancato rinnovo che resta dopo Chat di Gruppo e corsi. Il beneficio continua anche quando si raggiunge la probabilità massima di iscrizione per rarità.` },
       { label: "Rendita", value: `${Math.round(GAME_CONFIG.networkRentPointShare * 100)}% a punto`, detail: "del valore di rendita della scuola lasciata (iscritti × 40 € × 10%)" },

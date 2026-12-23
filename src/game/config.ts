@@ -172,8 +172,8 @@ export const GAME_CONFIG = {
   reputationAcademyTitlePoints: 1,
   reputationNationalTitlePoints: 2,
   reputationTournamentPoints: { champions: 3, reptile: 2, chronicles: 2 },
-  reputationFameFirstPoint: 5_000,
-  reputationFameGrowth: 2,
+  // Dalla quarta soglia di Fama, ogni soglia è la somma delle due precedenti.
+  reputationFameThresholds: [5_000, 10_000, 20_000],
   reputationUpgradeMaxLevel: 50,
   // Rent value of a school left behind: members × base fee × this share.
   networkRentValueShare: 0.1,

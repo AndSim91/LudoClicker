@@ -639,9 +639,11 @@ Le cinque vittorie valgono in totale 10 punti. La riga delle Chronicles
 compare solo quando sono sbloccate. Il Gran Consiglio raddoppia la somma
 dei nuovi punti, lasciando invariato il saldo delle precedenti fondazioni.
 
-**Punti della Fama.** In tutte le scuole, dalla prima in poi, il primo punto
-arriva a 5.000 di Fama. La soglia raddoppia a ogni punto. Con 10.000 di Fama
-si ottengono 2 punti, con 20.000 se ne ottengono 3 e con 40.000 si arriva a 4.
+**Punti della Fama.** In tutte le scuole, dalla prima in poi, ogni soglia di
+Fama raggiunta vale un punto. Le prime tre sono 5.000, 10.000 e 20.000.
+Dalla quarta si segue la progressione di Fibonacci. Ogni soglia è la somma
+delle due precedenti, quindi si arriva a 4 punti con 30.000 di Fama, a 5 con
+50.000 e a 6 con 80.000.
 `getFameReputation` calcola insieme i punti e la prossima soglia mostrata
 nel Network.
 
