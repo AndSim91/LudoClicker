@@ -58,7 +58,7 @@ export function playSectorScene(
   draw: (seconds: number) => void,
   still: number,
 ) {
-  const card = root.closest<HTMLElement>(".collaborator-sector-card");
+  const card = root.closest<HTMLElement>(".collaborator-sector-card, .phone-sector-card");
   if (!card) return playScene(active, progress, draw, still);
   const role = card.dataset.sector;
   const phase = role === "equipment" || role === "events" ? 0.5 : 0;

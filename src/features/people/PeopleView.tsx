@@ -1,3 +1,5 @@
+import { ChartNoAxesColumn, ChevronRight } from "lucide-react";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
@@ -105,6 +107,8 @@ export function PeopleView({
   const showCollaborators = isCollaboratorAreaVisible(state);
   const showAggregateCollaborators = state.collaboratorManagement.aggregateViewUnlocked;
   const current = page === "training" && !showAggregateCollaborators ? "gym" : page;
+  const outlook = useOutlookTheme();
+  const animatedGym = current === "gym" && !outlook;
   const showAssignmentPanel = current !== "training" && (showAggregateCollaborators || automatic)
     && !!onToggleAutomaticAssignment && !!onChangeAutomaticShare;
   const enrolled = members.length + getGroupedMemberCount(state);
@@ -116,7 +120,7 @@ export function PeopleView({
   return (
     <main key={current ?? "full"} className="overview-view people-view" data-school-page={current}>
       {current && onPageChange ? (
-        <SchoolTabs page={current} training={showAggregateCollaborators} onChange={onPageChange} />
+        !animatedGym && <SchoolTabs page={current} training={showAggregateCollaborators} onChange={onPageChange} />
       ) : <header className="people-hero">
         <span className="people-page-mark" aria-hidden="true">
           <Icon name="people" />
@@ -141,6 +145,8 @@ export function PeopleView({
       </header>}
       {current === "gym" && onPageChange && (
         <PhoneGym state={stateOverride} enrolled={enrolled} onPetVedetta={onPetVedetta}
+          instructors={state.collaborators.filter(person => person.assignment === "instructor").length}
+          onTraining={showAggregateCollaborators ? () => onPageChange("training") : undefined}
           onMembers={() => onPageChange("members")} onReport={showAggregateCollaborators ? onOpenAnnualReport : undefined} />
       )}
       {!current && <GymScene state={stateOverride} onPetVedetta={onPetVedetta} />}
@@ -156,7 +162,7 @@ export function PeopleView({
           <div className="people-section-heading is-inline-count">
             <h2>Collaboratori</h2>
             <span>{showAggregateCollaborators
-              ? `${availableCollaborators}${current ? " su " : "/"}${state.collaborators.length} liberi`
+              ? `${availableCollaborators}${current && outlook ? " su " : "/"}${state.collaborators.length} liberi`
               : state.collaborators.length}</span>
             {!current && showAggregateCollaborators && onOpenAnnualReport ? (
               <button type="button" className="annual-report-button" onClick={onOpenAnnualReport}>
@@ -167,6 +173,7 @@ export function PeopleView({
           </div>
           {showAssignmentPanel ? (
             <AutomaticAssignmentControl
+              compact={animatedGym}
               state={stateOverride}
               onToggle={onToggleAutomaticAssignment}
               onChangeShare={onChangeAutomaticShare}
@@ -198,6 +205,11 @@ export function PeopleView({
         </section>
       ) : null}
 
+      {animatedGym && showAggregateCollaborators && onOpenAnnualReport && (
+        <button type="button" className="phone-gym-report" onClick={onOpenAnnualReport}>
+          <ChartNoAxesColumn aria-hidden="true" /> Report annuale <ChevronRight aria-hidden="true" />
+        </button>
+      )}
       {current === "gym" && onOpenDay && onCompose && onOpenEvents && (
         <PhoneMission state={stateOverride} onOpenDay={onOpenDay} onCompose={onCompose} onOpenEvents={onOpenEvents} />
       )}

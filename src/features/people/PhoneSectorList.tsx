@@ -5,6 +5,7 @@ import { getAvailableSwords, getEffectiveDamagedSwords } from "../../game/equipm
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { selectActiveEmail } from "../../game/selectors";
 import type { CollaboratorMasteryRole as Role, GameState } from "../../game/types";
+import { OndeSectorBody } from "./OndeSectorBody";
 import { StaffingStepper } from "./StaffingStepper";
 
 const icons = { writing: Pencil, events: Flag, equipment: Wrench, instructor: BookOpen, gadget: Gift };
@@ -35,7 +36,11 @@ function summary(role: Role, count: number, state: GameState) {
   }
 }
 
-export function PhoneSectorList({ counts, targets, available, locked, onIncrement, onDecrement, onOpen, onOpenCourses }: {
+export function PhoneSectorList({
+  outlook, openRole, counts, targets, available, locked, onIncrement, onDecrement, onOpen, onOpenCourses,
+}: {
+  outlook: boolean;
+  openRole: Role | null;
   counts: Record<Role, number>;
   targets: GameState["collaboratorManagement"]["targets"];
   available: number;
@@ -47,14 +52,16 @@ export function PhoneSectorList({ counts, targets, available, locked, onIncremen
 }) {
   const state = useGameStateSlices(["acquisitionEvents", "emails", "equipment", "gadgets", "unlocks"]);
   return (
-    <div className="phone-sector-list">
+    <div className={outlook ? "phone-sector-list" : "phone-sector-grid"}>
       {getAutomaticAssignmentRoles(state).map(role => {
+        if (!outlook && role === "instructor") return null;
         const label = role === "instructor" ? "Istruttori" : getCollaboratorAssignmentLabel(role, state.unlocks.social);
         const SectorIcon = role === "writing" && state.unlocks.social ? Megaphone : icons[role];
         const courses = role === "instructor" && onOpenCourses;
         return (
-          <div className="phone-sector-row" key={role} data-sector={role} data-empty={!counts[role] || undefined}>
-            <button type="button" className="phone-sector-open"
+          <div className={outlook ? "phone-sector-row" : "phone-sector-card"} key={role}
+            data-sector={role} data-empty={!counts[role] || undefined}>
+            {outlook ? <button type="button" className="phone-sector-open"
               aria-label={courses ? "Istruttori · Vai ai corsi" : `Gestisci ${label}`}
               onClick={courses || (() => onOpen(role))}>
               <SectorIcon aria-hidden="true" />
@@ -62,7 +69,16 @@ export function PhoneSectorList({ counts, targets, available, locked, onIncremen
                 <strong>{label}<ChevronRight aria-hidden="true" /></strong>
                 <small>{summary(role, counts[role], state)}</small>
               </span>
-            </button>
+            </button> : (
+              <div className="phone-sector-preview">
+                {/* Il pannello aperto ospita già il disegno con gli stessi identificatori SVG. */}
+                {role !== openRole && <OndeSectorBody role={role} staff={counts[role]} sceneOnly />}
+                <button type="button" aria-label={`Gestisci ${label}`} aria-description={summary(role, counts[role], state)}
+                  onClick={() => onOpen(role)}>
+                  <strong>{label}</strong><ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <StaffingStepper label={label} actual={counts[role]} target={targets[role] ?? 0}
               available={available} locked={locked}
               onIncrement={() => onIncrement(role)} onDecrement={() => onDecrement(role)} />

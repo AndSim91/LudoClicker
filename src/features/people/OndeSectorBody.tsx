@@ -39,9 +39,12 @@ function WritingRing({ label, progress, detail }: { label: string; progress?: nu
   );
 }
 
-function WritingSector({ idle }: { idle: boolean }) {
+type SceneProps = { idle: boolean; sceneOnly?: boolean };
+
+function WritingSector({ idle, sceneOnly }: SceneProps) {
   const state = useGameState();
   const social = state.unlocks.social;
+  if (sceneOnly) return <SectorScene role="writing" idle={idle} social={social} />;
   const email = !idle || social ? selectActiveEmail(state) : undefined;
   return (
     <>
@@ -66,12 +69,13 @@ const WORKSHOP_LABELS = {
   prepare: "Banco", full: "Banco pronto", sword: "Riparazione", wear: "Manutenzione",
 };
 
-function EquipmentSector({ idle }: { idle: boolean }) {
+function EquipmentSector({ idle, sceneOnly }: SceneProps) {
   const state = useGameState();
   const now = useGameTimeSource()?.getNow() ?? state.automation.lastProcessedAt;
   const { equipment } = state;
   const activity = idle ? undefined : getEquipmentAutomationPresentation(state, now);
   const workshop = workshopSetup(state, idle, activity?.progress);
+  if (sceneOnly) return <SectorScene role="equipment" idle={idle} workshop={workshop} />;
   const free = getAvailableSwords(equipment);
   const used = getReservedSwords(equipment);
   const broken = getEffectiveDamagedSwords(equipment);
@@ -96,11 +100,9 @@ function EquipmentSector({ idle }: { idle: boolean }) {
   );
 }
 
-function GadgetSector({ staff }: { staff: number }) {
+function GadgetSector({ staff, sceneOnly }: { staff: number; sceneOnly?: boolean }) {
   const state = useGameState();
   const revenue = state.gadgets.monthlyRevenue;
-  const { value, months } = getGadgetIncomeSummary(state);
-  const reference = months ? "Media" : "Stima";
   const { totals } = revenue;
   const current = revenue.month === state.school.currentMonth;
   const earned = current ? Object.values(totals).reduce((sum, amount) => sum + amount, 0) : 0;
@@ -108,6 +110,9 @@ function GadgetSector({ staff }: { staff: number }) {
     ? GADGET_PRODUCT_ORDER.reduce((best, id) => totals[id] > totals[best] ? id : best)
     : undefined;
   const shop = shopSetup(state, !staff, leader, staff);
+  if (sceneOnly) return <SectorScene role="gadget" idle={!staff} shop={shop} />;
+  const { value, months } = getGadgetIncomeSummary(state);
+  const reference = months ? "Media" : "Stima";
   const count = shop.catalog.length;
   const delta = value > 0 ? (earned - value) / value : undefined;
   const percent = delta === undefined ? undefined : Math.round(delta * 100);
@@ -135,9 +140,10 @@ function GadgetSector({ staff }: { staff: number }) {
   );
 }
 
-function EventsSector({ idle }: { idle: boolean }) {
+function EventsSector({ idle, sceneOnly }: SceneProps) {
   const state = useGameState();
   const time = useGameTimeSource();
+  if (sceneOnly) return <SectorScene role="events" idle={idle} upgrades={state.upgrades} />;
   const now = time?.getNow() ?? state.automation.lastProcessedAt;
   return (
     <>
@@ -154,16 +160,17 @@ function EventsSector({ idle }: { idle: boolean }) {
   );
 }
 
-export const OndeSectorBody = memo(function OndeSectorBody({ role, staff }: {
+export const OndeSectorBody = memo(function OndeSectorBody({ role, staff, sceneOnly }: {
   role: CollaboratorMasteryRole;
   staff: number;
+  sceneOnly?: boolean;
 }) {
   const idle = staff === 0;
   switch (role) {
-    case "writing": return <WritingSector idle={idle} />;
-    case "equipment": return <EquipmentSector idle={idle} />;
-    case "gadget": return <GadgetSector staff={staff} />;
-    case "events": return <EventsSector idle={idle} />;
+    case "writing": return <WritingSector sceneOnly={sceneOnly} idle={idle} />;
+    case "equipment": return <EquipmentSector sceneOnly={sceneOnly} idle={idle} />;
+    case "gadget": return <GadgetSector sceneOnly={sceneOnly} staff={staff} />;
+    case "events": return <EventsSector sceneOnly={sceneOnly} idle={idle} />;
     default: return null;
   }
 });

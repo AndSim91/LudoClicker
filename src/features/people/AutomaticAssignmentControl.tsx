@@ -21,10 +21,12 @@ const SHORT_LABELS: Partial<Record<string, string>> = {
 const NOTCHES = Array.from({ length: AUTOMATIC_MAX_LEVEL }, (_, index) => index + 1);
 
 export function AutomaticAssignmentControl({
+  compact,
   state: stateOverride,
   onToggle,
   onChangeShare,
 }: {
+  compact?: boolean;
   state?: GameState;
   onToggle: (enabled: boolean) => void;
   onChangeShare: (assignment: CollaboratorMasteryRole, level: number) => void;
@@ -54,9 +56,10 @@ export function AutomaticAssignmentControl({
             type="checkbox"
             checked={Boolean(shares)}
             onChange={(event) => onToggle(event.currentTarget.checked)}
+            aria-label="Assegnazione automatica"
             aria-describedby="automatic-assignment-help"
           />
-          <strong id="automatic-assignment-title">Assegnazione automatica</strong>
+          <strong id="automatic-assignment-title">{compact ? "Auto" : "Assegnazione automatica"}</strong>
         </label>
         <p id="automatic-assignment-help" className={shares ? "sr-only" : undefined}>{help}</p>
         {shares && <button className="assignment-edit" type="button" aria-haspopup="dialog"

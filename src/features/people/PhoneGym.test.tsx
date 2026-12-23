@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
 import { PeopleView } from "./PeopleView";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  delete document.documentElement.dataset.theme;
+});
 
 function openGym(advanced: boolean) {
   const state = createInitialState(1_000);
@@ -25,26 +28,46 @@ function openGym(advanced: boolean) {
 it("prima del Consiglio conserva le assegnazioni individuali e le sezioni sbloccate", () => {
   const { container } = openGym(false);
   expect(screen.getByRole("button", { name: "Dettagli di Libero" })).toBeVisible();
-  expect(container.querySelector(".phone-sector-list")).toBeNull();
+  expect(container.querySelector(".phone-sector-grid")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Corsi" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Iscritti" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Report annuale" })).toBeNull();
 });
 
 it("in Palestra distingue le assegnazioni dai collegamenti ai Corsi e ai dettagli", () => {
   const { container, add, change, annual } = openGym(true);
-  expect(Array.from(container.querySelectorAll(".phone-sector-row"), row => row.getAttribute("data-sector")))
-    .toEqual(["writing", "events", "equipment", "instructor", "gadget"]);
-  expect(container.querySelector(".sector-scene")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Aumenta collaboratori in Istruttori" }));
-  expect(add).toHaveBeenCalledWith("instructor");
+  expect(Array.from(container.querySelectorAll(".phone-sector-card"), card => card.getAttribute("data-sector")))
+    .toEqual(["writing", "events", "equipment", "gadget"]);
+  expect(container.querySelectorAll(".phone-sector-grid .sector-scene-art")).toHaveLength(4);
+  expect(container.querySelector(".sector-scene-data")).toBeNull();
+  expect(container.querySelector(".sector-scene.is-gadget")).toHaveClass("is-idle");
+  fireEvent.click(screen.getByRole("button", { name: "Aumenta collaboratori in Gadget" }));
+  expect(add).toHaveBeenCalledWith("gadget");
   expect(change).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: /Istruttori · Vai ai corsi/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Iscritti" }));
+  expect(change).toHaveBeenCalledWith("members");
+  fireEvent.click(screen.getByRole("button", { name: "Corsi" }));
   expect(change).toHaveBeenCalledWith("training");
   fireEvent.click(screen.getByRole("button", { name: "Report annuale" }));
   expect(annual).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Gestisci Gadget" }));
   const detail = within(screen.getByRole("dialog", { name: "Gadget" }));
+  expect(container.querySelectorAll(".sector-scene.is-gadget")).toHaveLength(1);
+  expect(container.querySelector(".phone-sector-scene .sector-scene.is-gadget")).toBeInTheDocument();
   expect(detail.getByText("Ricavi del mese")).toBeVisible();
   expect(detail.queryByText("Forme coperte")).toBeNull();
   fireEvent.click(detail.getByRole("button", { name: "Chiudi pannello Gadget" }));
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(container.querySelectorAll(".phone-sector-grid .sector-scene-art")).toHaveLength(4);
+});
+
+it("in Outlook mantiene la lista e i comandi degli istruttori senza disegni", () => {
+  document.documentElement.dataset.theme = "light";
+  const { container, add, change } = openGym(true);
+  expect(container.querySelectorAll(".phone-sector-row")).toHaveLength(5);
+  expect(container.querySelector(".sector-scene")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Aumenta collaboratori in Istruttori" }));
+  expect(add).toHaveBeenCalledWith("instructor");
+  fireEvent.click(screen.getByRole("button", { name: /Istruttori · Vai ai corsi/ }));
+  expect(change).toHaveBeenCalledWith("training");
 });

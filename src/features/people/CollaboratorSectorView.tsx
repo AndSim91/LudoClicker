@@ -596,7 +596,7 @@ export function CollaboratorSectorView({
       />}
 
       {page === "staff" && <SectorSnapshot live={outlook} state={stateOverride}>
-        <PhoneSectorList counts={assignmentCounts} targets={targets} available={available}
+        <PhoneSectorList outlook={outlook} openRole={openRole} counts={assignmentCounts} targets={targets} available={available}
           locked={automaticAssignment} onIncrement={onIncrement} onDecrement={onDecrement}
           onOpen={setOpenRole} onOpenCourses={onOpenCourses} />
       </SectorSnapshot>}

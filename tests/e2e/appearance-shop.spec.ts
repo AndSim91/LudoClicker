@@ -257,7 +257,7 @@ test("passa tra le sezioni Upgrade e prova solo i tagli disponibili sul ritratto
   await expect(page.getByRole("button", { name: /^Compra tutto:/ })).toBeVisible();
   await button("Scuola").click();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".school-tabs").getByText("Iscritti", { exact: true }).click();
+  await page.getByRole("button", { name: "Iscritti", exact: true }).click();
   await button("Dettagli e corsi di Eva Parodi").click();
   await button("Personalizza Eva Parodi").click();
   const editor = page.getByRole("region", { name: "Personalizzazione preferiti" });

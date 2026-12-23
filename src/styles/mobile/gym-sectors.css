@@ -1,0 +1,154 @@
+/* In modalità Onde i comandi restano sotto la scena. In Outlook resta l'elenco. */
+:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section {
+  position: relative;
+  overflow: visible;
+}
+:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading {
+  margin: 0 3px;
+  min-height: 45px;
+  gap: 12px;
+  justify-content: flex-start;
+  align-items: center;
+  border-bottom: 1px solid #347183;
+}
+:root[data-theme="dark"] .people-view[data-school-page="gym"] [data-assignment-panel] .people-section-heading {
+  padding-right: 84px;
+}
+:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading > span {
+  font-size: 16px;
+}
+:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment {
+  position: static;
+  min-height: 0;
+  border: 0;
+}
+:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment header {
+  display: flex;
+  justify-content: flex-end;
+  position: static;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: auto;
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment-shares { margin: 2px 0 0; }
+
+.phone-sector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding-top: 14px;
+}
+.phone-sector-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--gym-border);
+  background: var(--gym-panel);
+  box-shadow: 0 2px 6px rgb(0 9 16 / 14%);
+}
+.phone-sector-preview {
+  position: relative;
+  --scene-height: clamp(78px, 11.38dvh, 126px);
+  --label-height: 34px;
+}
+.phone-sector-preview .sector-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--scene-height);
+  border: 0;
+  pointer-events: none;
+}
+.phone-sector-preview .sector-scene.is-idle .sector-scene-art { opacity: .94; }
+/* Conserva in quadro la scrivania e i due atleti nelle inquadrature strette. */
+.phone-sector-preview .editorial-scene { left: 42%; transform: translate(-42%, -50%); }
+.phone-sector-preview .port-event { left: 59%; transform: translate(-59%, -50%); }
+.phone-sector-preview button {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-height: calc(var(--scene-height) + var(--label-height));
+  align-items: center;
+  padding: var(--scene-height) 10px 0 12px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.phone-sector-preview button strong { font: 700 18px/1.15 var(--font-display); }
+.phone-sector-preview button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
+.people-view .phone-sector-card .sector-staffing-stepper {
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) 1.35fr minmax(44px, 1fr);
+  min-width: 0;
+  border-radius: 7px;
+  margin: auto 9px 8px;
+  align-items: stretch;
+  background: #04344870;
+  border: 1px solid #679aaa;
+}
+.people-view .phone-sector-card .sector-staffing-stepper button {
+  min-width: 44px;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  color: #b8f3f1;
+}
+.phone-sector-card .sector-staffing-stepper > span {
+  border-inline: 1px solid #578594;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1px 2px;
+}
+.phone-sector-card .sector-staffing-stepper button:disabled { opacity: .48; }
+.phone-sector-card[data-empty] .sector-staffing-stepper:has(button:last-child:enabled) { overflow: visible; }
+.people-view .phone-sector-card[data-empty] .sector-staffing-stepper button:last-child:enabled {
+  color: #ffcb60;
+  background: linear-gradient(155deg, #694a0d, #382c10);
+  outline: 1px solid #f4bb4c;
+  border-radius: 0 7px 7px 0;
+}
+.phone-sector-card .sector-staffing-stepper svg { width: 20px; height: 20px; }
+.phone-sector-card .sector-staffing-stepper strong { font-size: 17px; line-height: 1.1; }
+
+@media (max-width: 385px) {
+  .people-view .phone-sector-card .sector-staffing-stepper {
+    grid-template-columns: minmax(44px, 1fr) minmax(28px, 1fr) minmax(44px, 1fr);
+    margin-inline: 5px;
+  }
+}
+@media (max-width: 370px) {
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading { gap: 7px; }
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading h2 { font-size: 17px; }
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading > span { font-size: 13px; }
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
+    font-size: 14px;
+    gap: 4px;
+    right: 3px;
+  }
+  .phone-sector-preview button { padding-inline: 8px 6px; }
+  .phone-sector-preview button strong { font-size: 16px; }
+}
+@media (max-height: 740px) {
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading { min-height: 44px; }
+  .phone-sector-grid { padding-top: 8px; gap: 7px; }
+  .phone-sector-preview { --scene-height: clamp(71px, 11.3dvh, 83px); --label-height: 31px; }
+  .phone-sector-preview button strong { font-size: 16px; }
+  .people-view .phone-sector-card .sector-staffing-stepper { margin-bottom: 5px; }
+}

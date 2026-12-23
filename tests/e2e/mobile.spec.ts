@@ -452,7 +452,16 @@ test("in palestra le barre di impegno restano disponibili senza la sezione Turni
   state.upgrades["operational-priorities"] = 1;
   await installGameSave(page, state);
   await page.goto("/");
-  await expect(page.locator(".school-tabs button")).toHaveText(["Palestra", "Corsi", "Iscritti"]);
+  await expect(button(page, "Corsi")).toBeVisible();
+  await expect(button(page, "Iscritti")).toBeVisible();
+  await expect(page.locator(".phone-sector-grid .sector-scene")).toHaveCount(3);
+  const scene = page.locator('.phone-sector-card[data-sector="events"] .sector-scene');
+  const bounds = await scene.boundingBox();
+  if (!bounds) throw new Error("Scena Eventi mancante");
+  await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await expect(page.getByRole("dialog", { name: "Eventi" })).toBeVisible();
+  await page.goBack();
+  await expect(scene).toBeVisible();
   await page.locator(".automatic-assignment input").tap();
   await page.getByRole("button", { name: /Impegno di Eventi/ }).tap();
   const levels = page.getByRole("dialog", { name: "Livelli dei settori" });

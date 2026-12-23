@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, MapPin, Maximize2, Minimize2 } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, ChevronRight, MapPin, Maximize2, Minimize2, UsersRound } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
 import { useGameSelector } from "../../game/GameStateContext";
@@ -8,9 +8,11 @@ import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { GymScene } from "./GymScene";
 
-export function PhoneGym({ state, enrolled, onMembers, onReport, onPetVedetta }: {
+export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, onReport, onPetVedetta }: {
   state?: GameState;
   enrolled: number;
+  instructors: number;
+  onTraining?: () => void;
   onMembers: () => void;
   onReport?: () => void;
   onPetVedetta?: () => void;
@@ -35,10 +37,25 @@ export function PhoneGym({ state, enrolled, onMembers, onReport, onPetVedetta }:
     };
   }, [expanded]);
 
+  const count = <>{formatStat(enrolled)}{next && " / " + formatStat(next.threshold)} iscritti</>;
+  const progress = next ? <progress aria-label="Verso il prossimo traguardo" value={enrolled} max={next.threshold} />
+    : <small>Massimo livello raggiunto</small>;
+  if (outlook) return (
+    <section className="phone-gym" aria-label="Palestra e iscritti">
+      <div className="phone-gym-progress">
+        <button type="button" onClick={onMembers}>{count}</button>
+        {onReport && <button type="button" onClick={onReport}>
+          <ChartNoAxesColumn aria-hidden="true" />Report annuale
+        </button>}
+      </div>
+      {progress}
+    </section>
+  );
+
   const scene = <GymScene state={state} compact onPetVedetta={onPetVedetta} />;
   return (
     <section className="phone-gym" aria-label="Palestra e iscritti">
-      {!outlook && <div className="phone-gym-hero" ref={hero}>
+      <div className="phone-gym-hero" ref={hero}>
         {expanded ? (
           <dialog className="phone-gym-large" ref={dialog} aria-label="Palestra ingrandita"
             onCancel={event => {
@@ -55,27 +72,37 @@ export function PhoneGym({ state, enrolled, onMembers, onReport, onPetVedetta }:
           </dialog>
         ) : scene}
         <div className="phone-gym-caption">
-          <strong>{GYM_STAGES[stage].name}</strong>
           {city === "Genova" ? (
             <button type="button" aria-label="Guarda Genova"
               onClick={() => hero.current?.querySelector<HTMLButtonElement>(".gym-window")?.click()}>
               <MapPin aria-hidden="true" />{city}
             </button>
           ) : city && <span><MapPin aria-hidden="true" />{city}</span>}
+          <strong>{GYM_STAGES[stage].name}</strong>
+          <div className="phone-gym-count">{count}</div>
+          {progress}
         </div>
         <button type="button" className="phone-gym-expand" aria-label="Ingrandisci palestra"
           ref={openButton} onClick={() => setExpanded(true)}><Maximize2 aria-hidden="true" /></button>
-      </div>}
-      <div className="phone-gym-progress">
-        <button type="button" onClick={onMembers}>
-          {formatStat(enrolled)}{next && ` / ${formatStat(next.threshold)}`} iscritti
-        </button>
-        {onReport && <button type="button" onClick={onReport}>
-          <ChartNoAxesColumn aria-hidden="true" />Report annuale
-        </button>}
       </div>
-      {next ? <progress aria-label="Verso il prossimo traguardo" value={enrolled} max={next.threshold} />
-        : <small>Massimo livello raggiunto</small>}
+      <div className="phone-gym-links" role="group" aria-label="Scuola">
+        {onTraining && <button type="button" onClick={onTraining} aria-label="Corsi" aria-describedby="gym-instructors">
+          <BookOpen aria-hidden="true" />
+          <span>
+            <strong>Corsi</strong>
+            <small id="gym-instructors">{formatStat(instructors)} {instructors === 1 ? "istruttore" : "istruttori"}</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>}
+        <button type="button" onClick={onMembers} aria-label="Iscritti" aria-describedby="gym-goal">
+          <UsersRound aria-hidden="true" />
+          <span>
+            <strong>Iscritti</strong>
+            <small id="gym-goal">{next ? formatStat(next.threshold - enrolled) + " al traguardo" : formatStat(enrolled) + " attivi"}</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
     </section>
   );
 }
