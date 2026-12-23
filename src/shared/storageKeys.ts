@@ -8,7 +8,8 @@ export const STORAGE_KEYS = {
   composerFont: `${PREFIX}composer-font`,
   reduceMotion: `${PREFIX}reduce-motion`,
   adaptiveGraphics: `${PREFIX}adaptive-graphics`,
-  showFps: `${PREFIX}show-fps`,
+  // La vecchia chiave salvava false anche senza una scelta del giocatore.
+  showFps: `${PREFIX}show-fps.v2`,
   tableSortPrefix: `${PREFIX}table-sort.v1`,
   listFiltersPrefix: `${PREFIX}list-filters.v1`,
   phoneMemberView: `${PREFIX}phone-member-view`,

@@ -29,7 +29,7 @@ export function useAppPreferences() {
   const [adaptiveGraphics, setAdaptiveGraphics] = useState(
     () => localStorage.getItem(STORAGE_KEYS.adaptiveGraphics) !== "false",
   );
-  const [showFps, setShowFps] = useState(() => localStorage.getItem(STORAGE_KEYS.showFps) === "true");
+  const [showFps, setShowFps] = useState(() => localStorage.getItem(STORAGE_KEYS.showFps) !== "false");
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.adaptiveGraphics, String(adaptiveGraphics));
