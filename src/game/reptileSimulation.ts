@@ -1,5 +1,6 @@
 import { getBusinessMultiplier, getFormBonusMultiplier } from "./reputation";
 import { isSuperbaTournament } from "./reptileUnlock";
+import { bracketSeedOrder } from "./tournamentBracket";
 import { getAthleteTournamentStats } from "./athleteStats";
 import { isCourseXUnlocked } from "../content/upgrades";
 import {
@@ -366,8 +367,6 @@ function pairSwissRound(
   return fallbackPairs;
 }
 
-const BRACKET_SEED_ORDER = [1, 16, 8, 9, 4, 13, 5, 12, 2, 15, 7, 10, 3, 14, 6, 11];
-
 function playKnockoutRound(
   ids: readonly string[],
   stage: ReptileKnockoutStage,
@@ -471,7 +470,7 @@ export function simulateReptileTournament(
   }
   const finalStandings = rankSwissTeams(table, teamsById);
   const top16TeamIds = finalStandings.slice(0, 16).map((entry) => entry.teamId);
-  const bracket = BRACKET_SEED_ORDER.map((seed) => top16TeamIds[seed - 1]);
+  const bracket = bracketSeedOrder(16).map((seed) => top16TeamIds[seed - 1]);
   const round16 = playKnockoutRound(bracket, "round16", swissRounds + 1, teamsById, cursor, matches);
   const quarters = playKnockoutRound(round16.winners, "quarterfinal", swissRounds + 2, teamsById, cursor, matches);
   const semifinals = playKnockoutRound(quarters.winners, "semifinal", swissRounds + 3, teamsById, cursor, matches);

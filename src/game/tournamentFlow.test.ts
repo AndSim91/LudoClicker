@@ -161,26 +161,46 @@ describe("dynamic tournament qualification", () => {
 
   it.each([16, 18, 23])("preserves the delegation and immunity through Chronicles before month %i", (month) => {
     let state = circuitSchool(month === 16 ? 12 : 501);
+    // At the Accademico only eight of our members can compete for twelve places.
+    if (month === 18) {
+      for (const contact of getEligibleSchoolContacts(state).slice(8)) contact.forms = [];
+    }
     for (const source of [12, 16, 18]) {
       if (source < month) state = playMonth(state, source);
     }
+    const result = state.tournaments.results.at(-1)!;
+    const slots = month === 16 ? 6 : 12;
+    const arena = result.arenaRanking.slice(0, slots / 2);
+    const style = result.styleRanking.filter((id) => !arena.includes(id)).slice(0, slots / 2);
+    const qualified = [...arena, ...style];
+    const delegation = qualified.flatMap((id) =>
+      result.participants.find((athlete) => athlete.id === id)!.ownedContactId ?? [],
+    );
     const qualification = state.tournaments.qualification!;
-    expect(qualification.contactIds).toHaveLength(month === 16 ? 6 : 12);
+    expect(qualification.slotCount).toBe(slots);
+    expect(result.qualifiers.map((entry) => entry.participantId)).toEqual(qualified);
+    expect(delegation.length).toBeGreaterThan(0);
+    if (month === 18) expect(delegation.length).toBeLessThan(slots);
+    expect(qualification.contactIds).toEqual(delegation);
+    expect(state.tournaments.immuneContactIds).toEqual(delegation);
     state.school.currentMonth = month - 1;
     const team = getEligibleSchoolContacts(state).slice(0, 6).map((contact) => contact.id);
     const after = startChroniclesTournament(state, team, month * 1_000 - 100);
     expect(after.tournaments.results.at(-1)?.level).toBe("chronicles");
     expect(after.tournaments.qualification).toEqual(qualification);
-    expect(after.tournaments.immuneContactIds).toEqual(qualification.contactIds);
+    expect(after.tournaments.immuneContactIds).toEqual(delegation);
     expect(after.messages.some((message) => message.preview.includes("6 dei nostri in gara"))).toBe(true);
 
     const legacy = { ...after, tournaments: { ...after.tournaments, qualification: undefined, immuneContactIds: [] } };
     const restored = importGame(exportGame(legacy))!;
     expect(restored.tournaments.qualification).toEqual(qualification);
-    expect(restored.tournaments.immuneContactIds).toEqual(qualification.contactIds);
+    expect(restored.tournaments.immuneContactIds).toEqual(delegation);
     expect(restored.school.euros).toBe(after.school.euros);
     const next = playMonth(restored, month);
-    expect(next.tournaments.results.at(-1)?.level).toBe(qualification.level);
+    const destination = next.tournaments.results.at(-1)!;
+    expect(destination.level).toBe(qualification.level);
+    expect(destination.participants.flatMap((athlete) => athlete.ownedContactId ?? []).sort())
+      .toEqual([...delegation].sort());
     expect(next.tournaments.missedTournaments).toHaveLength(0);
     legacy.school.currentMonth = month + 1;
     expect(importGame(exportGame(legacy))!.tournaments.qualification).toBeUndefined();

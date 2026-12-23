@@ -250,6 +250,47 @@ describe("tournament simulation", () => {
     ).toBe(true);
   });
 
+  it("keeps the bracket fixed through byes and ranks each round's losers using all their matches", () => {
+    const school = createTournamentSchool(17);
+    const { result } = simulateTournament(school, "school", 1, 181_000, getEligibleSchoolContacts(school));
+    const seeds = result.groupStandings.filter((entry) => entry.qualified)
+      .sort((a, b) => b.wins - a.wins || b.assaultPoints - a.assaultPoints || b.styleAverage - a.styleAverage)
+      .map((entry) => entry.participantId);
+    const pairs = (stage: string) => result.matches.filter((match) => match.stage === stage);
+    const opening = pairs("round16");
+    const quarters = pairs("quarterfinal");
+    const semis = pairs("semifinal");
+    const participants = (matches: typeof opening) =>
+      matches.flatMap((match) => [match.participantAId, match.participantBId]);
+    const winner = (match: typeof opening[number]) => match.winnerId;
+    const loser = (match: typeof opening[number]) =>
+      match.winnerId === match.participantAId ? match.participantBId : match.participantAId;
+
+    expect(seeds).toHaveLength(12);
+    expect(participants(opening)).toEqual([8, 9, 5, 12, 7, 10, 6, 11].map((seed) => seeds[seed - 1]));
+    expect(participants(quarters)).toEqual([1, 4, 2, 3].flatMap((seed, i) => [seeds[seed - 1], opening[i].winnerId]));
+    expect(participants(semis)).toEqual(quarters.map(winner));
+    expect(participants(pairs("final"))).toEqual(semis.map(winner));
+    expect(participants(pairs("bronze"))).toEqual(semis.map(loser));
+
+    function average(id: string) {
+      const votes = result.matches.flatMap((match) => {
+        if (match.participantAId === id) return [match.styleScoreA];
+        if (match.participantBId === id) return [match.styleScoreB];
+        return [];
+      });
+      return Math.trunc(votes.reduce((sum, vote) => sum + Math.round(vote * 1_000), 0) / votes.length);
+    }
+    const rankedLosers = (matches: typeof opening) => matches.map(loser)
+      .sort((a, b) => average(b) - average(a) || seeds.indexOf(a) - seeds.indexOf(b));
+    const [final] = pairs("final");
+    const [bronze] = pairs("bronze");
+    expect(result.arenaRanking.slice(0, 12)).toEqual([
+      winner(final), loser(final), winner(bronze), loser(bronze),
+      ...rankedLosers(quarters), ...rankedLosers(opening),
+    ]);
+  });
+
   it("expands qualification to six Arena and six distinct Style slots", () => {
     const state = createTournamentSchool(100);
     const simulation = simulateTournament(

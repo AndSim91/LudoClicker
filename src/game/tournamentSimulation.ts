@@ -42,6 +42,7 @@ import {
   type StyleActions,
 } from "./styleJudging";
 import { getCollaboratorsByContactId } from "./runtimeIndexes";
+import { bracketSeedOrder, rankRoundLosers } from "./tournamentBracket";
 import {
   getQualificationDisciplineSlotCount,
   getQualificationSlotCount,
@@ -806,123 +807,58 @@ function knockoutStage(roundSize: number): TournamentMatch["stage"] {
   return "final";
 }
 
-function nextPowerOfTwo(value: number): number {
-  let result = 1;
-  while (result < value) result *= 2;
-  return result;
-}
-
 function buildArenaKnockout(
-  qualifiers: TournamentParticipant[],
-  participantMap: Map<string, TournamentParticipant>,
+  qualifiers: readonly TournamentParticipant[],
   cursor: RandomCursor,
   matches: TournamentMatch[],
   styleTotals: Map<string, { total: number; count: number }>,
-): { ranking: string[]; semifinalLosers: TournamentParticipant[] } {
+): string[] {
+  const seeds = new Map(qualifiers.map((participant, index) => [participant.id, index + 1]));
+  let round = bracketSeedOrder(qualifiers.length).map((seed) => qualifiers[seed - 1]);
   const eliminatedByRound: string[][] = [];
-  const bracketSize = nextPowerOfTwo(qualifiers.length);
-  const byeCount = bracketSize - qualifiers.length;
-  let roundParticipants: TournamentParticipant[];
+  const semifinalLosers: TournamentParticipant[] = [];
 
-  const recordStyle = (match: TournamentMatch) => {
-    const a = styleTotals.get(match.participantAId)!;
-    const b = styleTotals.get(match.participantBId)!;
-    a.total += match.styleScoreA;
-    a.count += 1;
-    b.total += match.styleScoreB;
-    b.count += 1;
-  };
-
-  if (byeCount > 0) {
-    const byeParticipants = qualifiers.slice(0, byeCount);
-    const firstRound = shuffle(cursor, qualifiers.slice(byeCount));
-    const winners = [...byeParticipants];
-    const eliminated: string[] = [];
-    for (let index = 0; index < firstRound.length; index += 2) {
-      const match = simulateMatch(
-        firstRound[index],
-        firstRound[index + 1],
-        knockoutStage(bracketSize),
-        cursor,
-        matches.length,
-      );
-      matches.push(match);
-      recordStyle(match);
-      winners.push(participantMap.get(match.winnerId)!);
-      eliminated.push(
-        match.winnerId === firstRound[index].id ? firstRound[index + 1].id : firstRound[index].id,
-      );
-    }
-    eliminatedByRound.push(eliminated);
-    roundParticipants = shuffle(cursor, winners);
-  } else {
-    roundParticipants = shuffle(cursor, qualifiers);
+  function play(a: TournamentParticipant, b: TournamentParticipant, stage: TournamentMatch["stage"]) {
+    const match = simulateMatch(a, b, stage, cursor, matches.length);
+    matches.push(match);
+    const styleA = styleTotals.get(a.id)!;
+    const styleB = styleTotals.get(b.id)!;
+    styleA.total += match.styleScoreA;
+    styleA.count += 1;
+    styleB.total += match.styleScoreB;
+    styleB.count += 1;
+    return match.winnerId === a.id ? [a, b] : [b, a];
   }
 
-  const semifinalLosers: TournamentParticipant[] = [];
-  while (roundParticipants.length > 2) {
-    const roundSize = roundParticipants.length;
+  while (round.length > 2) {
     const winners: TournamentParticipant[] = [];
     const eliminated: string[] = [];
-    for (let index = 0; index < roundParticipants.length; index += 2) {
-      const a = roundParticipants[index];
-      const b = roundParticipants[index + 1];
-      const match = simulateMatch(a, b, knockoutStage(roundSize), cursor, matches.length);
-      matches.push(match);
-      recordStyle(match);
-      const winner = participantMap.get(match.winnerId)!;
-      const loser = match.winnerId === a.id ? b : a;
+    for (let index = 0; index < round.length; index += 2) {
+      const a = round[index];
+      const b = round[index + 1];
+      // Le teste di serie senza avversario mantengono il proprio ramo, senza incontro né voto.
+      if (!b) {
+        winners.push(a);
+        continue;
+      }
+      const [winner, loser] = play(a, b, knockoutStage(round.length));
       winners.push(winner);
-      eliminated.push(loser.id);
-      if (roundSize === 4) semifinalLosers.push(loser);
+      if (round.length === 4) semifinalLosers.push(loser);
+      else eliminated.push(loser.id);
     }
-    eliminatedByRound.push(eliminated);
-    roundParticipants = shuffle(cursor, winners);
+    if (eliminated.length) eliminatedByRound.push(rankRoundLosers(eliminated, styleTotals, seeds));
+    round = winners;
   }
 
-  const final = simulateMatch(
-    roundParticipants[0],
-    roundParticipants[1],
-    "final",
-    cursor,
-    matches.length,
-  );
-  matches.push(final);
-  recordStyle(final);
-  const champion = participantMap.get(final.winnerId)!;
-  const runnerUp =
-    final.winnerId === roundParticipants[0].id ? roundParticipants[1] : roundParticipants[0];
-  let bronze: TournamentParticipant | undefined;
-  let fourth: TournamentParticipant | undefined;
-  if (semifinalLosers.length === 2) {
-    const bronzeMatch = simulateMatch(
-      semifinalLosers[0],
-      semifinalLosers[1],
-      "bronze",
-      cursor,
-      matches.length,
-    );
-    matches.push(bronzeMatch);
-    recordStyle(bronzeMatch);
-    bronze = participantMap.get(bronzeMatch.winnerId)!;
-    fourth =
-      bronzeMatch.winnerId === semifinalLosers[0].id ? semifinalLosers[1] : semifinalLosers[0];
-  }
-  const excluded = new Set([champion.id, runnerUp.id, bronze?.id, fourth?.id]);
-  const remaining = eliminatedByRound
-    .reverse()
-    .flat()
-    .filter((id) => !excluded.has(id));
-  return {
-    ranking: [
-      champion.id,
-      runnerUp.id,
-      ...(bronze ? [bronze.id] : []),
-      ...(fourth ? [fourth.id] : []),
-      ...remaining,
-    ],
-    semifinalLosers,
-  };
+  const finalists = play(round[0], round[1], "final");
+  const bronze = semifinalLosers.length === 2
+    ? play(semifinalLosers[0], semifinalLosers[1], "bronze")
+    : semifinalLosers;
+  return [
+    ...finalists.map((athlete) => athlete.id),
+    ...bronze.map((athlete) => athlete.id),
+    ...eliminatedByRound.reverse().flat(),
+  ];
 }
 
 function buildQualifiers(
@@ -1223,7 +1159,6 @@ export function simulateTournament(
   const advancingIds = new Set(knockoutParticipants.map((participant) => participant.id));
   const knockout = buildArenaKnockout(
     knockoutParticipants,
-    participantMap,
     cursor,
     matches,
     styleTotals,
@@ -1232,7 +1167,7 @@ export function simulateTournament(
     .filter((standing) => !advancingIds.has(standing.participantId))
     .sort(compareStandings)
     .map((standing) => standing.participantId);
-  const arenaRanking = [...knockout.ranking, ...groupEliminated];
+  const arenaRanking = [...knockout, ...groupEliminated];
   const styleDraws = new Map(participants.map((participant) => [participant.id, roll(cursor)]));
   const styleRanking = participants
     .map((participant) => participant.id)

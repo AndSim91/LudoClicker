@@ -396,7 +396,13 @@ moltiplicatori.
 - passano i primi quattro di ogni girone;
 - se un girone contiene meno di quattro persone passano tutti.
 
-Alla fase eliminatoria accedono al massimo 32 atleti. Il tabellone usa il successivo numero potenza di due e i migliori qualificati ricevono eventuali bye.
+Alla fase eliminatoria accedono al massimo 32 atleti. I qualificati di tutti i
+gironi vengono ordinati con i criteri del §9.1 per assegnare le teste di serie.
+Con 16 qualificati gli ottavi sono 1–16, 8–9, 4–13, 5–12, 2–15, 7–10, 3–14 e
+6–11. Nei turni successivi si affrontano i vincitori di incontri adiacenti.
+Lo stesso schema si applica ai tabelloni da 4, 8 e 32. Se il tabellone è
+incompleto, le prime teste di serie passano direttamente al turno successivo
+senza disputare un incontro e senza ricevere voti Stile.
 
 Esempi:
 
@@ -450,6 +456,14 @@ Criteri di ordinamento:
 ### 9.2 Podi
 
 Arena e Stile producono due classifiche pubbliche indipendenti. La stessa persona può apparire in entrambi i podi.
+
+In Arena la finale assegna i primi due posti e la finale per il bronzo assegna
+il terzo e il quarto. Dal quinto posto in poi prevale il turno raggiunto.
+Gli eliminati nello stesso turno del tabellone sono ordinati per media Stile
+decrescente su tutti gli incontri disputati, gironi inclusi. Per questo
+confronto la media viene troncata a tre decimali. In caso di ulteriore parità
+prevale la testa di serie migliore. Chi è uscito nei gironi resta ordinato
+secondo il §9.1.
 
 ### 9.3 Sei o dodici qualificati distinti
 
