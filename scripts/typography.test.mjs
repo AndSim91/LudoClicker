@@ -27,7 +27,7 @@ describe("Tipografia del gioco", () => {
         if (localFace.test(source) || inlineFamily) exceptions.push(file);
         if (!file.endsWith(".css")) continue;
         for (const [, value] of source.matchAll(/\bfont(?:-family)?\s*:\s*([^;}]+)/g)) {
-          if (!/(?:^inherit|var\(--font-(?:body|display|trailer|code)\))$/.test(value.trim())) {
+          if (!/(?:^inherit|var\(--font-(?:body|display|trailer)\))$/.test(value.trim())) {
             exceptions.push(`${file} — ${value.trim()}`);
           }
         }

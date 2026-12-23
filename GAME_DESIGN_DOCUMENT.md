@@ -3105,8 +3105,8 @@ Il testo normale eredita il carattere di base, ripristinabile con `.game-text`.
 La classe `.trailer-title` riserva **Neo Sans Std Black Italic** alle scritte
 del trailer. Le regole che specificano anche dimensioni e peso usano
 `--font-display`, `--font-body` o `--font-trailer` senza ripetere i nomi dei
-caratteri. Solo il codice e la diagnostica usano il carattere a larghezza
-fissa `--font-code`. Nell'editor delle email restano valide le preferenze personali.
+caratteri. Anche le bozze, il codice HTML visibile e i messaggi diagnostici
+usano il carattere di base.
 
 **Schermata iniziale in Modalità Onde** (concept B «Marea» con la schiuma S4
 «Scie», decisione di Andrea del 07/10): dietro «Come ti chiami?» il mare è
@@ -3360,8 +3360,8 @@ di colore compaiono sotto **Dalla palestra**. Sono già letti e lasciano posto
 agli avvisi della scuola. Non entrano nei contatori o nel salvataggio.
 
 Nei livelli 0–2 l'editor usa Titillium Web a 18 px e segue l'ultima riga scritta.
-Il giocatore può cambiare carattere e dimensione sul dispositivo. Dal livello
-3 compare l'anteprima HTML.
+Carattere e dimensione sono uguali per tutti. Dal livello 3 compare
+l'anteprima HTML.
 
 Il salvataggio conserva il testo degli ultimi 75 inviti conclusi, oltre alle
 bozze, agli invii in corso, agli inviti in attesa di risposta e a quelli legati a

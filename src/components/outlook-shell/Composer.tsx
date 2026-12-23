@@ -22,7 +22,6 @@ import { CampaignEmailContent } from "./CampaignEmailContent";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 import { PhoneWritingHint } from "./PhoneWritingHint";
 import { usePhoneWriting } from "./usePhoneWriting";
-import { COMPOSER_FONTS, COMPOSER_SIZES, useComposerFont } from "./useComposerFont";
 
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
 export const EMAIL_RUSH_PER_MINUTE = 30;
@@ -108,7 +107,6 @@ export function Composer({
       left.rushRate === right.rushRate,
   );
   const { email, contact } = selection;
-  const { font, changeFont, fontFamily } = useComposerFont();
   const buildLength = email ? getEmailBuildLength(email) : 0;
   const { handlers, effects } = usePhoneWriting(phone && email && contact ? {
     id: email.id, progress: email.revealedCharacters, length: buildLength, inputs: selection.inputs,
@@ -123,7 +121,7 @@ export function Composer({
     );
   }
   const rush = !isPaused && email.status === "writing" && selection.rushRate >= EMAIL_RUSH_PER_MINUTE;
-  const plainText = email.presentationLevel < 3 && !rush;
+  const htmlPreview = email.presentationLevel >= 3 && !rush;
   const displayedRevealedCharacters = Math.floor(email.revealedCharacters);
   const displayedWritingPower = Math.round(selection.writingPower);
   const readyToSend = email.status === "readyToSend";
@@ -135,25 +133,7 @@ export function Composer({
   return (
     <main className="composer" data-email-status={email.status}>
       {!phone && <div className="composer-toolbar">
-        <strong className="game-title">{!plainText && !rush ? "Anteprima mail" : "Messaggio"}</strong>
-        {plainText && !practice && (
-          <>
-            <select
-              aria-label="Tipo di carattere"
-              value={font.family}
-              onChange={(event) => changeFont({ ...font, family: event.currentTarget.value })}
-            >
-              {COMPOSER_FONTS.map((family) => <option key={family}>{family}</option>)}
-            </select>
-            <select
-              aria-label="Dimensione carattere"
-              value={font.size}
-              onChange={(event) => changeFont({ ...font, size: Number(event.currentTarget.value) })}
-            >
-              {COMPOSER_SIZES.map((size) => <option key={size} value={size}>{size} px</option>)}
-            </select>
-          </>
-        )}
+        <strong className="game-title">{htmlPreview ? "Anteprima mail" : "Messaggio"}</strong>
         {!rush && (
           <span className="composer-format">
             Liv. {email.presentationLevel} · {EMAIL_PRESENTATION_LEVELS[email.presentationLevel].label}
@@ -178,7 +158,6 @@ export function Composer({
       <div
         ref={bodyRef}
         className="mail-body"
-        style={plainText ? { fontFamily, fontSize: font.size } : undefined}
         data-tutorial-region="composer-body"
         data-tutorial-target="true"
         role="button"

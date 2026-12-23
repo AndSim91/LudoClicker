@@ -202,22 +202,6 @@
   font-weight: 600;
 }
 
-.composer-toolbar select {
-  min-width: 0;
-  height: 30px;
-  padding: 0 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.composer-toolbar select:first-of-type {
-  width: 116px;
-}
-
 .send-command {
   display: inline-flex;
   align-items: center;
@@ -243,9 +227,6 @@
 
 @container composer (max-width: 435px) {
   .composer-toolbar { padding: 0 10px; gap: 6px; }
-  .composer-toolbar strong:has(+ select) { display: none; }
-  .composer-toolbar select { padding: 0 3px; }
-  .composer-toolbar select:first-of-type { width: min(105px, 36cqi); }
   .send-command { padding: 7px 9px; }
 }
 

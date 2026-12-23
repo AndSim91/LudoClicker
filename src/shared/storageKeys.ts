@@ -5,7 +5,6 @@ const LEGACY_PREFIX = "oggetto-nuovi-iscritti.";
 export const STORAGE_KEYS = {
   gameSave: `${PREFIX}save`,
   theme: `${PREFIX}theme`,
-  composerFont: `${PREFIX}composer-font`,
   reduceMotion: `${PREFIX}reduce-motion`,
   adaptiveGraphics: `${PREFIX}adaptive-graphics`,
   // La vecchia chiave salvava false anche senza una scelta del giocatore.
@@ -31,6 +30,9 @@ export const STORAGE_KEYS = {
  */
 export function migrateLegacyStorageKeys(storage: Storage): void {
   try {
+    // L'editor segue la tipografia del gioco anche sulle installazioni precedenti.
+    storage.removeItem(`${PREFIX}composer-font`);
+    storage.removeItem(`${LEGACY_PREFIX}composer-font`);
     const legacyKeys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
       .filter((key): key is string => key?.startsWith(LEGACY_PREFIX) ?? false);
     for (const legacyKey of legacyKeys) {

@@ -2,41 +2,24 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMAIL_TEMPLATES } from "../../content/emailTemplates";
 import { createInitialState } from "../../game/engine";
-import { STORAGE_KEYS } from "../../shared/storageKeys";
 import { Composer } from "./Composer";
 
-afterEach(() => {
-  cleanup();
-  localStorage.removeItem(STORAGE_KEYS.composerFont);
-});
+afterEach(cleanup);
 
 describe("Composer", () => {
-  it("uses a readable local font for plain drafts without changing the text or its progress", () => {
+  it.each([0, 1, 2] as const)("uses the shared typography for level %i without formatting controls", (level) => {
     const state = createInitialState(1_000, "Giulia");
+    state.emails[0].presentationLevel = level;
     const onWrite = vi.fn();
-    const composer = <Composer state={state} onWrite={onWrite} onSend={vi.fn()} onAutomaticSendingChange={vi.fn()} />;
-    localStorage.setItem(STORAGE_KEYS.composerFont, JSON.stringify({ family: "unknown", size: 2 }));
-    const { unmount } = render(composer);
-    expect(screen.getByLabelText("Tipo di carattere")).toHaveValue("Titillium Web");
-    expect(screen.getByLabelText("Dimensione carattere")).toHaveValue("18");
+    render(<Composer state={state} onWrite={onWrite} onSend={vi.fn()} onAutomaticSendingChange={vi.fn()} />);
+    expect(screen.queryByLabelText("Tipo di carattere")).toBeNull();
+    expect(screen.queryByLabelText("Dimensione carattere")).toBeNull();
+    const body = screen.getByRole("button", { name: /Corpo del messaggio/ });
+    expect(body.style.fontFamily).toBe("");
+    expect(body.style.fontSize).toBe("");
     expect(screen.getByText(/per iniziare…/)).toBeVisible();
-    fireEvent.change(screen.getByLabelText("Tipo di carattere"), { target: { value: "Verdana" } });
-    fireEvent.change(screen.getByLabelText("Dimensione carattere"), { target: { value: "22" } });
-    unmount();
-    render(composer);
-    expect(screen.getByLabelText("Tipo di carattere")).toHaveValue("Verdana");
-    expect(screen.getByRole("button", { name: /Corpo del messaggio/ })).toHaveStyle({ fontSize: "22px" });
     expect(onWrite).not.toHaveBeenCalled();
     expect(state.emails[0].revealedCharacters).toBe(0);
-  });
-
-  it("keeps the saved size when replacing the previous default typeface", () => {
-    localStorage.setItem(STORAGE_KEYS.composerFont, JSON.stringify({ family: "Barlow", size: 22 }));
-    render(
-      <Composer state={createInitialState(1_000)} onWrite={vi.fn()} onSend={vi.fn()} onAutomaticSendingChange={vi.fn()} />,
-    );
-    expect(screen.getByLabelText("Tipo di carattere")).toHaveValue("Titillium Web");
-    expect(screen.getByLabelText("Dimensione carattere")).toHaveValue("22");
   });
 
   it("shows only the remaining emails in the first school without revealing what comes next", () => {

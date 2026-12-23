@@ -5,6 +5,7 @@
   min-height: 100%;
   padding: clamp(14px, 3cqi, 28px);
   color: var(--ink);
+  font-size: 18px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -12,8 +13,6 @@
 
 .sent-mail-detail .typed-copy {
   padding: 0;
-  font-family: var(--font-body);
-  font-size: 18px;
 }
 
 .draft-hint {
@@ -39,15 +38,10 @@
   white-space: nowrap;
 }
 
-@container composer (max-width: 590px) {
-  .composer-toolbar select ~ .composer-format { display: none; }
-}
-
 @container composer (max-width: 400px) {
   .composer-toolbar strong:has(+ .composer-format) { display: none; }
 }
 
-/* I primi tre formati rispettano il carattere scelto nell'editor. */
 .typed-copy-level-1:not(:has(.draft-hint))::first-line,
 .typed-copy-level-2:not(:has(.draft-hint))::first-line {
   font-weight: 600;
@@ -134,7 +128,8 @@
   padding-left: 12px;
   overflow: auto;
   border-left: 1px solid #335462;
-  font: 12px/1.4 var(--font-code);
+  font-size: 12px;
+  line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
