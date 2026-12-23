@@ -10,7 +10,7 @@ import { processInstructorAthleticPreparation } from "./automationFlow";
 import { improveRandomAthletes } from "./collaboratorAutomationOutcomes";
 import { isPrimarySectorIdle } from "./collaboratorActivity";
 import { selectAthleticPreparationInstructorIds } from "./selectors";
-import { getAthleticPreparationShare } from "./trainingShares";
+import { getAthleticPreparationShare, getTrainingRate } from "./trainingShares";
 import type { Collaborator, GameState } from "./types";
 
 function instructor(
@@ -63,6 +63,54 @@ function preparationState(upgradeLevel: number): GameState {
 }
 
 describe("instructor athletic preparation", () => {
+  it.each([6, 7, 8, 9])("nel mese %i libera Tecnico e aspirante fino a fine corso", (currentMonth) => {
+    const base = preparationState(5);
+    const teacher = instructor("teacher", ["form-3-staff"]);
+    teacher.technicianForms = ["form-3-staff"];
+    const state: GameState = {
+      ...base,
+      school: { ...base.school, currentMonth, euros: 5_000, nextFeeAt: 300_000 },
+      unlocks: { ...base.unlocks, forms: true },
+      collaborators: [teacher, instructor("trainee")],
+      contacts: ["a", "b"].map((id) => ({
+        ...base.contacts[0], id, lastAgonistCourseYear: getFormTrainingYear(currentMonth),
+      })),
+    };
+    expect(selectAthleticPreparationInstructorIds(state).size).toBe(2);
+    const started = gameReducer(state, { type: "TICK", now: 1_250 });
+    const course = started.collaborators[1].instructorCourse!;
+    expect(course.technicianId).toBe(teacher.id);
+    expect(selectAthleticPreparationInstructorIds(started).size).toBe(0);
+    expect(isPrimarySectorIdle(started, teacher)).toBe(false);
+    expect(started.automation.lessonBuffer).toBe(state.automation.lessonBuffer);
+    expect(getTrainingRate(started, "trainee", course)).toBe(1);
+    expect(course.completesAt - course.startedAt).toBe([7, 8].includes(currentMonth) ? 60_000 : 120_000);
+    course.examWaived = true;
+    const finished = gameReducer(started, { type: "TICK", now: course.completesAt });
+    expect(finished.collaborators[1].instructorForms).toContain("form-3-staff");
+    expect(selectAthleticPreparationInstructorIds(finished).size).toBe(2);
+  });
+
+  it.each(["training", "instructorCourse", "technicianCourse"] as const)(
+    "durante %s assegna la preparazione a chi è libero", (slot) => {
+      const state = preparationState(5);
+      const busy = instructor("busy");
+      busy.mastery!.instructor = 7_200;
+      busy[slot] = { formId: "form-1", startedAt: 1_000, completesAt: 8_000 };
+      const next = { ...state, collaborators: [busy, instructor("free")] };
+      expect([...selectAthleticPreparationInstructorIds(next)]).toEqual(["free"]);
+      expect(getTrainingRate(next, busy.id, busy[slot]!, slot)).toBe(1);
+    });
+
+  it("una prenotazione futura o l'attesa delle spade lasciano tempo per la preparazione", () => {
+    const state = preparationState(5);
+    state.collaborators[0].technicianCourseReservation = { formId: "form-3-staff", bookedAt: 1_000, eligibleMonth: 7 };
+    state.collaborators[0].training = {
+      formId: "form-1", status: "waitingForEquipment", startedAt: 1_000, completesAt: 1_000,
+    };
+    expect(getAthleticPreparationShare(state, "idle")).toBe(1);
+  });
+
   it("uses only the most productive free instructor for a single eligible athlete", () => {
     const initial = preparationState(5);
     const expert = {

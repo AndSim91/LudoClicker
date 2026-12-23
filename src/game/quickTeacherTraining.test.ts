@@ -46,6 +46,24 @@ const known: FormId[] = ["form-1", "course-x", "form-2"];
 
 describe("Ufficio formazione", () => {
   it.each([
+    [false, "Impara e abilita", 13_125],
+    [true, "Abilita", 9_375],
+  ] as const)("ad agosto mostra il percorso F7 corretto quando la Forma è già nota %s", (learned, action, cost) => {
+    const previous: FormId[] = [...known, "course-y", "form-3-long", "form-4-long", "form-5-long", "form-6"];
+    const staff = instructor(1, learned ? [...previous, "form-7"] : previous, previous);
+    const state = school([staff], [100], { "cost-of-service": 5 });
+    state.school.currentMonth = 8;
+    state.equipment.totalSwords = state.equipment.availableSwords = 3;
+    expect(previewQuickTeacherTraining(state, "instructor", 5_000)).toEqual({
+      formId: "form-7", action, cost, affordable: true,
+    });
+    const result = startQuickTeacherTraining(state, "instructor", 5_000);
+    expect(state.school.euros - result.school.euros).toBe(cost);
+    expect(result.collaborators[0][learned ? "instructorCourse" : "training"]?.trainingTrack)
+      .toBe(learned ? "instructor" : "combined-instructor");
+  });
+
+  it.each([
     ["instructor", 2, 100_000, 0],
     ["instructor", 7, 100_000, 20],
     ["instructor", 9, 2_500, 3],
@@ -156,7 +174,7 @@ describe("Ufficio formazione", () => {
     const state = school([teacher], [100], { "project-x": 1 });
     expect(getTeacherCourseCandidates(state, "form-2", "instructor")).toEqual([teacher]);
     expect(previewQuickTeacherTraining(state, "instructor", 5_000)).toMatchObject({
-      formId: "form-2", action: "Abilita", cost: 875,
+      formId: "form-2", action: "Impara e abilita", cost: 875,
     });
     expect(startQuickTeacherTraining(state, "instructor", 5_000).collaborators[0].training)
       .toMatchObject({ formId: "form-2", trainingTrack: "combined-instructor" });
@@ -166,6 +184,7 @@ describe("Ufficio formazione", () => {
     const base = school([instructor(1, ["form-1"], ["form-1"])], [100]);
     const broke = { ...base, school: { ...base.school, euros: 0 }, equipment: { ...base.equipment, availableSwords: 0 } };
     const preview = previewQuickTeacherTraining(broke, "instructor", 5_000);
+    expect(preview?.action).toBe("Impara e abilita");
     expect(preview?.formId).toBe("form-2");
     expect(preview?.cost).toBeGreaterThan(0);
     expect(preview?.affordable).toBe(false);

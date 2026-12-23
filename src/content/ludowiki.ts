@@ -399,6 +399,8 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
       "Con **Istruttori in e-Learning**, avvia il primo corso di ogni Forma nel Centro didattico. Per le iscrizioni automatiche serve un Istruttore della scuola già abilitato con il corso ordinario di quella Forma. Chi si forma online impara e insegna più lentamente finché un Tecnico della Forma non lo aggiorna.",
       "Con **Insegnamento automatico** attivo, i Tecnici abilitano i colleghi che conoscono già la Forma, anche a luglio e agosto. Se i posti attuali e in arrivo non bastano per gli allievi in attesa, le nuove abilitazioni hanno la precedenza sugli aggiornamenti e-Learning.",
       "**Didattica di gruppo** porta da uno a sei i colleghi che ogni Tecnico può seguire insieme, anche su Forme diverse. I posti degli allievi restano separati.",
+      "Nell’**Ufficio formazione**, «Impara» insegna la Forma da atleta. «Abilita» dà l’attestato per una Forma già appresa. «Impara e abilita» comprende entrambe le fasi.",
+      "Gli Istruttori si dedicano alla **Preparazione atletica** solo quando sono liberi dai corsi, sia come docenti sia come partecipanti. Vale tutto l’anno, anche a luglio e agosto.",
       "Calendario fitto accorcia le attese tra gli eventi, Chat di Gruppo trattiene gli iscritti, Porta un amico porta **Contatti**, Progetto Influencer porta **Follower** sicuri, Rhythm Gamer apre prima le rarità dei Gadget, Conto deposito paga interessi sui **Fondi**.",
       "Il [[Network delle Onde]] apre due nodi alla prima fondazione e uno a ogni fondazione successiva fino alla nona. Alcuni effetti crescono con il Network.",
       "«Il tempo è denaro» accelera le attività automatiche fino a 5× e aggiunge il 5% ai **Fondi** guadagnati per livello, fino al 20%.",

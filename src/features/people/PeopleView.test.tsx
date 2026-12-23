@@ -135,7 +135,7 @@ describe("PeopleView", () => {
     expect(directMax).toHaveTextContent("MAX ×1");
     fireEvent.click(directMax);
     expect(onQuick).toHaveBeenCalledExactlyOnceWith("instructor", true);
-    fireEvent.click(within(courses()).getByRole("button", { name: /Abilita F2.*875/ }));
+    fireEvent.click(within(courses()).getByRole("button", { name: /Impara e abilita F2.*875/ }));
     expect(onQuick).toHaveBeenLastCalledWith("instructor");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
@@ -145,7 +145,7 @@ describe("PeopleView", () => {
     // I Fondi limitano Max, ma non cambiano il numero di persone disponibili.
     expect(courses()).toHaveTextContent("Istruttori 1");
     expect(sis()).toHaveTextContent("Tecnici SIS 1");
-    expect(within(courses()).getByRole("button", { name: /Abilita F2.*875/ })).toBeDisabled();
+    expect(within(courses()).getByRole("button", { name: /Impara e abilita F2.*875/ })).toBeDisabled();
     expect(within(sis()).getByRole("button", { name: /Prenota F1.*500/ })).toBeDisabled();
     expect(screen.getByTitle("Forma 1 · 1 Istruttore · 0 Tecnici")).toBeVisible();
     const max = (group: HTMLElement) => within(group).getByRole("button", { name: /^Max/ });

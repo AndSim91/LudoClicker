@@ -24,6 +24,7 @@ import { drainByPriority } from "./drainByPriority";
 import { getMessageThreadKey } from "./messages";
 import { getMonthlyOperationalIncome } from "./membershipEconomy";
 import { isGameAreaUnlocked } from "./progression";
+import { getTrainingLoads } from "./trainingLoad";
 import {
   getActiveCampaignEmails,
   getAvailableContactCount,
@@ -120,12 +121,13 @@ export function selectAthleticPreparationInstructorIds(state: GameState): Readon
   // anche per il calcolo dei corsi paralleli e delle attività di Reptile.
   const places = getAthleticPreparationTargets(state.contacts, state.school.currentMonth).length;
   if (!places) return ids;
-  const teachingCounts = getInstructorTeachingCounts(state.contacts, state.collaborators);
+  // La preparazione usa solo chi non sta tenendo né seguendo corsi, anche in estate.
+  const trainingLoads = getTrainingLoads(state);
   const pendingReleaseIds = getInstructorPendingReleaseIds(state);
   const available = state.collaborators.filter((collaborator) =>
     collaborator.assignment === "instructor" &&
     !pendingReleaseIds.has(collaborator.id) &&
-    (teachingCounts.get(collaborator.id) ?? 0) === 0
+    !trainingLoads.has(collaborator.id)
   );
   if (available.length <= places) {
     for (const instructor of available) ids.add(instructor.id);

@@ -1,6 +1,7 @@
 import { hasAnyTraining } from "./trainingSlots";
 import { getEquipmentAutomaticRepairTarget } from "./equipment";
 import { getInstructorTeachingCounts } from "./runtimeIndexes";
+import { getTrainingLoads } from "./trainingLoad";
 import { selectActiveEmail, selectAthleticPreparationInstructorIds } from "./selectors";
 import type {
   Collaborator,
@@ -39,7 +40,8 @@ export function isPrimarySectorIdle(
   const role = collaborator.assignment;
   if (!role) return false;
   if (role !== "instructor") return !isSectorWorking(state, role);
-  if (hasAnyTraining(collaborator)) return false;
+  // Anche il Tecnico che tiene una classe di colleghi è al lavoro.
+  if (hasAnyTraining(collaborator) || getTrainingLoads(state).has(collaborator.id)) return false;
   const teaching = getInstructorTeachingCounts(
     state.contacts,
     state.collaborators,

@@ -1554,10 +1554,12 @@ anticipo.
 | Coordinamento        | funzione futura, non inclusa nell'MVP                                                                              |
 
 La Preparazione atletica (Preparazione agonistica) si sblocca con il livello 5
-di **Nessun *Rancor*e** ed è svolta dagli Istruttori che non stanno insegnando
-agli allievi. Dal 13/10/2026 convive con i corsi che l'Istruttore segue o tiene
-e ne divide la capacità (peso 2, vedi «Capacità e corsi in parallelo»): la sua
-produttività è moltiplicata per la quota che le resta. Ogni Istruttore produce un miglioramento **ogni 2 minuti** di gioco per
+di **Nessun *Rancor*e**. Tutto l'anno vi partecipano soltanto gli Istruttori
+che non stanno tenendo né seguendo corsi, compresi quelli da Tecnico.
+Quando inizia un corso, la preparazione lascia subito il posto alla formazione.
+Al termine, l'Istruttore torna disponibile se ci sono atleti da preparare.
+Una prenotazione futura o l'attesa di spade non occupa tempo di lezione.
+Ogni Istruttore produce un miglioramento **ogni 2 minuti** di gioco per
 ogni punto di produttività (rarità × Maestria Istruttore), moltiplicato per le
 automazioni generiche, per l'efficacia di Nessun *Rancor*e e per la Genetica.
 **A luglio e agosto non si ferma ma rallenta: un miglioramento ogni 5 minuti**
@@ -1951,9 +1953,8 @@ Regole:
   più avanzati per gli allievi che ne hanno bisogno; a parità distribuisce prima
   il carico corrente, poi sceglie l'Istruttore più produttivo e infine quello
   entrato prima nella scuola;
-- la Preparazione agonistica è attiva da settembre a giugno ed è sospesa sia a
-  luglio sia ad agosto; durante la sospensione la schermata aggregata dei
-  Collaboratori mostra **Pausa estiva**;
+- la Preparazione agonistica impegna solo gli Istruttori liberi. A luglio e
+  agosto continua a ritmo ridotto con gli atleti idonei dell'anno appena chiuso.
 - nell'elenco individuale dei Collaboratori, un Istruttore che sta contribuendo
   alla Preparazione agonistica mostra la relativa barra attiva ed è considerato
   **In corso**, non **In attesa di un allievo**;
@@ -2114,8 +2115,8 @@ Regole:
   Corso Tecnici SIS che segue. La sua capacità è una sola e si divide tra le
   attività attive: ognuna riceve **peso / somma dei pesi attivi** (da sola il
   100%). Pesi: classe del Tecnico **3** anche con sei colleghi, corsi allievi tenuti
-  **2** (una sola attività anche con sei allievi), Preparazione atletica **2**
-  (solo senza allievi), ogni corso seguito **1**. La velocità di un corso è la
+  **2** (una sola attività anche con sei allievi), ogni corso seguito **1**.
+  La Preparazione atletica non condivide il tempo dei corsi. La velocità di un corso è la
   più bassa tra la quota che gli dà chi lo segue e quella che gli dà chi lo
   tiene, quindi un Istruttore che rallenta rallenta anche i suoi allievi. Le
   formazioni in attesa di spade non consumano capacità. Il limite di corsi
@@ -2643,8 +2644,9 @@ pulsante del Centro didattico (costi, spade, corsi annuali, rami e pausa
 estiva). Se nessuno è idoneo, il pulsante non avvia corsi.
 
 Il pulsante indica l'azione, la sigla della Forma e il prezzo,
-per esempio «Abilita F3L» o «Prenota F2». «Impara» indica un corso da
-atleta senza abilitazione. L'anteprima (`previewQuickTeacherTraining`)
+per esempio «Abilita F3L» o «Prenota F2». «Impara» indica la sola formazione
+da atleta, «Abilita» il solo attestato per una Forma già conosciuta e
+«Impara e abilita» il percorso che comprende entrambi. L'anteprima (`previewQuickTeacherTraining`)
 usa i Fondi disponibili. Se il primo corso costa troppo, propone il primo
 corso accessibile nello stesso ordine. Quando mancano le spade mostra il
 costo del corso anche se il pagamento è rinviato. Se i Fondi non bastano

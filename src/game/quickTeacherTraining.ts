@@ -52,7 +52,7 @@ export interface QuickTrainingPreview {
   formId: FormId;
   cost: number;
   affordable: boolean;
-  action: "Abilita" | "Impara" | "Prenota";
+  action: "Abilita" | "Impara" | "Impara e abilita" | "Prenota";
 }
 
 // Solo per mostrare il prezzo a pulsante disabilitato. Mantiene la precisione dei centesimi.
@@ -80,8 +80,12 @@ export function previewQuickTeacherTraining(
   const funds = affordable ? state.school.euros : PREVIEW_FUNDS;
   const cost = Math.round((funds - picked.state.school.euros) * 100) / 100;
   const training = picked.state.collaborators.find((person) => person.id === picked.personId)?.training;
-  const learnsOnly = training?.formId === picked.formId && training.trainingTrack === "athlete";
-  return { formId: picked.formId, cost, affordable, action: kind === "technician" ? "Prenota" : learnsOnly ? "Impara" : "Abilita" };
+  // Il collaboratore può anche seguire una Forma diversa in parallelo.
+  const action = kind === "technician" ? "Prenota"
+    : training?.formId !== picked.formId ? "Abilita"
+    : training.trainingTrack === "combined-instructor" ? "Impara e abilita"
+    : "Impara";
+  return { formId: picked.formId, cost, affordable, action };
 }
 
 /** Starts the course for one collaborator; the state is unchanged if a rule refuses it. */
