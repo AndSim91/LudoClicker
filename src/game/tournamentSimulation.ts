@@ -48,11 +48,8 @@ import {
   groupScore, poolStyle, rankByStyle, rankPool, rankPoolLosers, seedQualifiers, styleThousandths,
   type Playoff, type PoolEntry,
 } from "./tournamentRanking";
-import {
-  getQualificationDisciplineSlotCount,
-  getQualificationSlotCount,
-  type QualificationSlotCount,
-} from "./tournamentQualification";
+import { getQualificationSlotCount } from "./tournamentQualification";
+import { returningPodiums, seasonScoresForNationals, selectQualifiers } from "./tournamentSelection";
 import type {
   FormId,
   Contact,
@@ -63,7 +60,6 @@ import type {
   TournamentLevel,
   TournamentMatch,
   TournamentParticipant,
-  TournamentQualifier,
   TournamentResult,
   SchoolTournamentPreliminary,
 } from "./types";
@@ -836,42 +832,6 @@ function buildArenaKnockout(
   ];
 }
 
-function buildQualifiers(
-  arenaRanking: readonly string[],
-  styleRanking: readonly string[],
-  participantMap: Map<string, TournamentParticipant>,
-  slotCount: QualificationSlotCount,
-): TournamentQualifier[] {
-  const qualifiers: TournamentQualifier[] = [];
-  const selected = new Set<string>();
-  const disciplineSlotCount = getQualificationDisciplineSlotCount(slotCount);
-  arenaRanking.slice(0, disciplineSlotCount).forEach((participantId, index) => {
-    const participant = participantMap.get(participantId)!;
-    selected.add(participantId);
-    qualifiers.push({
-      participantId,
-      ownedContactId: participant.ownedContactId,
-      source: "arena",
-      rankingPosition: index + 1,
-      repechage: false,
-    });
-  });
-  for (let index = 0; index < styleRanking.length && qualifiers.length < slotCount; index += 1) {
-    const participantId = styleRanking[index];
-    if (selected.has(participantId)) continue;
-    const participant = participantMap.get(participantId)!;
-    selected.add(participantId);
-    qualifiers.push({
-      participantId,
-      ownedContactId: participant.ownedContactId,
-      source: "style",
-      rankingPosition: index + 1,
-      repechage: index >= disciplineSlotCount,
-    });
-  }
-  return qualifiers;
-}
-
 export function isSecretLegendaryDefeated(
   specialty: SecretLegendaryProfile["specialty"],
   lostToOwnedInArena: boolean,
@@ -1156,8 +1116,15 @@ export function simulateTournament(
   const qualificationSlotCount = qualificationDestination
     ? getQualificationSlotCount(qualificationDestination, state.school.activeMembers)
     : undefined;
-  const qualifiers = qualificationDestination && qualificationSlotCount
-    ? buildQualifiers(arenaRanking, styleRanking, participantMap, qualificationSlotCount)
+  const rankings = { participants, arenaRanking, styleRanking };
+  const podiumInvites = qualificationDestination
+    ? returningPodiums(state.tournaments.results, qualificationDestination, season, state.contacts)
+    : [];
+  const seasonScores = level === "national"
+    ? seasonScoresForNationals(state.tournaments.results, season, rankings)
+    : undefined;
+  const qualifiers = qualificationSlotCount
+    ? selectQualifiers(rankings, qualificationSlotCount, podiumInvites, seasonScores)
     : [];
   const podiumFor = (discipline: TournamentDiscipline, ranking: readonly string[]) =>
     ranking.slice(0, 3).map((participantId, index) => {
@@ -1208,6 +1175,8 @@ export function simulateTournament(
       arenaPodium,
       stylePodium,
       qualifiers,
+      ...(podiumInvites.length ? { podiumInvites } : {}),
+      ...(seasonScores ? { seasonScores } : {}),
       rewards,
       secretLegendaryDefeatedIds,
       schoolPreliminary: schoolSelection?.preliminary,

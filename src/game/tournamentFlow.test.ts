@@ -170,9 +170,13 @@ describe("dynamic tournament qualification", () => {
     }
     const result = state.tournaments.results.at(-1)!;
     const slots = month === 16 ? 6 : 12;
-    const arena = result.arenaRanking.slice(0, slots / 2);
-    const style = result.styleRanking.filter((id) => !arena.includes(id)).slice(0, slots / 2);
-    const qualified = [...arena, ...style];
+    const { arenaRanking, styleRanking } = result;
+    const guaranteed = [arenaRanking[0], styleRanking.find((id) => id !== arenaRanking[0])!];
+    const score = (id: string) => month === 23
+      ? -result.seasonScores!.find((row) => row.participantId === id)!.total
+      : arenaRanking.indexOf(id) + styleRanking.indexOf(id);
+    const others = styleRanking.filter((id) => !guaranteed.includes(id)).sort((a, b) => score(a) - score(b));
+    const qualified = [...guaranteed, ...others.slice(0, slots - 2)];
     const delegation = qualified.flatMap((id) =>
       result.participants.find((athlete) => athlete.id === id)!.ownedContactId ?? [],
     );
@@ -206,18 +210,79 @@ describe("dynamic tournament qualification", () => {
     expect(importGame(exportGame(legacy))!.tournaments.qualification).toBeUndefined();
   });
 
+  it.each([[24, 6], [100, 12]])("keeps all regular places plus personal invites with %i members", (size, slots) => {
+    let state = circuitSchool(size);
+    for (const month of [12, 16, 18, 23]) state = playMonth(state, month);
+    const previous = state.tournaments.results;
+    for (const [month, target] of [[24, "academy"], [28, "national"], [30, "champions"]] as const) {
+      state = playMonth(state, month);
+      const last = previous.find((r) => r.level === target)!;
+      const podiumIds = new Set([...last.arenaPodium, ...last.stylePodium].map((p) => p.participantId));
+      const expected = last.participants.flatMap((p) => podiumIds.has(p.id) && p.ownedContactId ? [p.ownedContactId] : []);
+      expect(expected.length).toBeGreaterThan(0);
+      const result = state.tournaments.results.at(-1)!;
+      const q = state.tournaments.qualification!;
+      expect(q.level).toBe(target);
+      expect(new Set(q.podiumContactIds)).toEqual(new Set(expected));
+      expect(result.qualifiers).toHaveLength(month === 24 ? slots : 6);
+      expect(result.qualifiers.every((p) => !p.ownedContactId || !expected.includes(p.ownedContactId))).toBe(true);
+      if (month === 24) expect(q.contactIds).toHaveLength(slots + expected.length);
+      else expect(result.participants).toHaveLength(64);
+      expect(new Set(q.contactIds).size).toBe(q.contactIds.length);
+      expect(state.tournaments.immuneContactIds).toEqual(q.contactIds);
+      state = importGame(exportGame(state))!;
+      expect(state.tournaments.qualification).toEqual(q);
+    }
+    const expected = state.tournaments.qualification!.contactIds;
+    const last = playMonth(state, 35).tournaments.results.at(-1)!;
+    expect(last.participants).toHaveLength(64);
+    expect(new Set(last.participants.flatMap((p) => p.ownedContactId ?? []))).toEqual(new Set(expected));
+  });
+
+  it("honours the previous national podium even when the school skips lower levels", () => {
+    let state = circuitSchool(12);
+    for (const month of [12, 16, 18, 23]) state = playMonth(state, month);
+    const last = state.tournaments.results.find((r) => r.level === "national")!;
+    const champion = last.participants.find((p) => p.id === last.arenaRanking[0])!.ownedContactId!;
+    const other = last.participants.find((p) => p.ownedContactId && p.ownedContactId !== champion)!.ownedContactId!;
+    // Keep one double medallist and remove another before the invitation is assigned.
+    state.tournaments.results = [{
+      ...last,
+      arenaPodium: [last.arenaPodium[0], { ...last.arenaPodium[1], participantId: last.participants.find((p) => p.ownedContactId === other)!.id }],
+      stylePodium: [{ ...last.stylePodium[0], participantId: last.arenaRanking[0] }],
+    }];
+    state.contacts = state.contacts.filter((c) => c.id === champion);
+    state = playMonth(state, 24);
+    expect(state.tournaments.qualification).toMatchObject({ level: "national", season: 2, contactIds: [champion] });
+    const withdrawn = playMonth({
+      ...state, contacts: [], tournaments: { ...state.tournaments, immuneContactIds: [] },
+    }, 28);
+    expect(withdrawn.tournaments.qualification?.contactIds).toEqual([champion]);
+    expect(withdrawn.tournaments.immuneContactIds).toEqual([]);
+    expect(playMonth(withdrawn, 30).tournaments.results.at(-1)?.vacantQualificationContactIds).toEqual([champion]);
+    state = playMonth(state, 28);
+    expect(state.tournaments.immuneContactIds).toEqual([champion]);
+    state = playMonth(state, 30);
+    const field = state.tournaments.results.at(-1)!;
+    expect(field.season).toBe(2);
+    expect(field.level).toBe("national");
+    expect(field.participants.flatMap((p) => p.ownedContactId ?? [])).toEqual([champion]);
+  });
+
   it("records the credited prize with Business Strategy and counts the actual finalists", () => {
     let state = circuitSchool(12);
     state.network.reputationUpgrades = { socialGadgets: 1 };
     state = playMonth(state, 12);
     for (const [month, prize] of [[16, 1_250], [18, 6_250], [23, 25_000]]) {
       const before = state.school.euros;
+      const delegation = state.tournaments.qualification!.contactIds;
       state = playMonth(state, month);
       const result = state.tournaments.results.at(-1)!;
+      expect(result.participants.flatMap((p) => p.ownedContactId ?? []).sort()).toEqual([...delegation].sort());
       expect(result.rewards.reduce((sum, reward) => sum + reward.euros, 0)).toBe(prize);
       expect(state.school.euros - before).toBe(prize);
       const notice = state.messages.find((entry) => entry.threadKey === "tournaments")!;
-      expect(notice.preview).toContain("6 dei nostri in gara");
+      expect(notice.preview).toContain(`${delegation.length} dei nostri in gara`);
       expect(notice.preview.replace(/\D/g, "")).toContain(String(prize));
     }
   });

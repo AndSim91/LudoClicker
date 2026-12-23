@@ -242,6 +242,21 @@
 .tournament-qualifier-list li { display: grid; gap: 4px; }
 .tournament-qualifier-list small { color: var(--ink-muted); }
 
+.season-scores {
+  margin: 0 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.season-scores summary { color: var(--blue-700); font-weight: 600; cursor: pointer; }
+.season-scores p { margin: 8px 0; color: var(--ink-muted); line-height: 1.5; }
+.season-scores > div { max-height: 340px; overflow: auto; }
+.season-scores table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.season-scores :is(th, td) { padding: 7px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.season-scores tr > :first-child { text-align: left; }
+.season-scores thead th { position: sticky; top: 0; background: var(--surface-muted); }
+.season-scores .is-owned { background: var(--blue-050); }
+
 @container (max-width: 1030px) {
   .season-results .results-workspace { grid-template-columns: minmax(0, 1fr); }
   .season-results .podium-qualification-rail > div {

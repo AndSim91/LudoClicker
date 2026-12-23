@@ -753,12 +753,26 @@ export interface TournamentPodiumEntry {
   score: number;
 }
 
-export interface TournamentQualifier {
+export type TournamentQualifier = {
   participantId: string;
   ownedContactId?: string;
+} & ({
   source: TournamentDiscipline;
   rankingPosition: number;
   repechage: boolean;
+} | {
+  source: "combined" | "season";
+  arenaPosition: number;
+  stylePosition: number;
+});
+
+export interface TournamentSeasonScore {
+  participantId: string;
+  school: number;
+  academy: number;
+  national: number;
+  total: number;
+  estimated?: boolean;
 }
 
 export interface TournamentQualificationAllocation {
@@ -804,6 +818,10 @@ export interface TournamentResult {
   arenaPodium: TournamentPodiumEntry[];
   stylePodium: TournamentPodiumEntry[];
   qualifiers: TournamentQualifier[];
+  /** Inviti personali al torneo successivo, anche per chi non ha disputato questo. */
+  podiumInvites?: TournamentParticipant[];
+  /** Punti maturati dai partecipanti al Nazionale, fissati alla fine del torneo. */
+  seasonScores?: TournamentSeasonScore[];
   rewards: TournamentReward[];
   secretLegendaryDefeatedIds: SecretLegendaryId[];
   /** One per title played. Older editions did not record the duels. */
@@ -1010,6 +1028,7 @@ export interface TournamentState {
     contactIds: string[];
     slotCount?: 6 | 12;
     activeMembersAtQualification?: number;
+    podiumContactIds?: string[];
   };
   immuneContactIds: string[];
   skippedSeasons: number[];

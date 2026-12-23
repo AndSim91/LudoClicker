@@ -1129,7 +1129,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         speaker: "M.A.K.I.",
         title: "Prossima fermata: l'Accademico",
         body: [
-          "Pensavi che gli Ander Games fossero complicati? Ogni anno ad aprile si disputa il Torneo Accademico, e solo i qualificati del vostro Torneo Scolastico possono accedervi.",
+          "Pensavi che gli Ander Games fossero complicati? Ad aprile c’è il Torneo Accademico! Si entra dallo Scolastico oppure con un invito personale se si è saliti sul podio dell’Accademico dell’anno scorso.",
           "Un titolo in Arena o in Stile vi permetterà di aprire finalmente il [[Network delle Onde]], perché fuori da Genova c'è un intero mondo che non sa ancora chi siate.",
         ],
         focusRegions: ["main"],

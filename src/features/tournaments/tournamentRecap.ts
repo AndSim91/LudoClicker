@@ -88,8 +88,11 @@ export function summarizeTournament(result: TournamentResult): TournamentRecapSu
     style,
     arenaWinnerId: winner(result.arenaPodium),
     styleWinnerId: winner(result.stylePodium),
-    ownedQualifierIds: result.qualifiers.flatMap((q) => (owned.has(q.participantId) ? [q.participantId] : [])),
-    qualifierCount: result.qualifiers.length,
+    ownedQualifierIds: [
+      ...(result.podiumInvites ?? []).map((p) => p.id),
+      ...result.qualifiers.flatMap((q) => (owned.has(q.participantId) ? [q.participantId] : [])),
+    ],
+    qualifierCount: result.qualifiers.length + (result.podiumInvites?.length ?? 0),
     hasNextLevel: Boolean(nextLevel),
     euros: result.rewards.reduce((total, reward) => total + reward.euros, 0),
     followers: result.rewards.reduce((total, reward) => total + getTournamentRewardFollowers(reward), 0),

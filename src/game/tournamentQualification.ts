@@ -1,4 +1,5 @@
 import { getNextTournamentLevel, TOURNAMENT_DEFINITIONS } from "../content/tournaments";
+import { returningPodiums } from "./tournamentSelection";
 import type { GameState, TournamentLevel, TournamentResult, TournamentState } from "./types";
 
 export type QualificationDestination = Exclude<
@@ -26,21 +27,34 @@ export function getQualificationSlotCount(
   return activeMembers >= TWELVE_SLOT_MEMBER_THRESHOLD[destination] ? 12 : 6;
 }
 
-export function getQualificationDisciplineSlotCount(
-  slotCount: QualificationSlotCount,
-): 3 | 6 {
-  return slotCount === 12 ? 6 : 3;
+/** Anche chi salta un livello può rientrare dal podio di una gara successiva. */
+export function nextPodiumQualification(
+  state: GameState, after: TournamentLevel, season: number,
+): TournamentState["qualification"] {
+  let level = getNextTournamentLevel(after);
+  while (level && level !== "school" && level !== "chronicles") {
+    const invites = returningPodiums(state.tournaments.results, level, season, state.contacts);
+    if (invites.length) {
+      const contactIds = invites.map((athlete) => athlete.ownedContactId!);
+      return { level, season, contactIds, podiumContactIds: contactIds };
+    }
+    level = getNextTournamentLevel(level);
+  }
+  return undefined;
 }
 
 export function getCircuitQualification(result: TournamentResult): TournamentState["qualification"] {
   const level = getNextTournamentLevel(result.level);
   if (!level || level === "school" || level === "chronicles") return undefined;
-  const contactIds = result.qualifiers.flatMap((entry) => entry.ownedContactId ? [entry.ownedContactId] : []);
+  const podiumContactIds = (result.podiumInvites ?? []).flatMap((p) => p.ownedContactId ?? []);
+  const regular = result.qualifiers.flatMap((entry) => entry.ownedContactId ?? []);
+  const contactIds = [...new Set([...podiumContactIds, ...regular])];
   if (!contactIds.length) return undefined;
   return {
     level,
     season: result.season,
     contactIds,
+    ...(podiumContactIds.length ? { podiumContactIds } : {}),
     slotCount: result.qualificationAllocation?.slotCount,
     activeMembersAtQualification: result.qualificationAllocation?.activeMembers,
   };

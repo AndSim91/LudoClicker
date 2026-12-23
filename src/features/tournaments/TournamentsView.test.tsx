@@ -5,6 +5,7 @@ import { addAdminMembers } from "../../game/adminFlow";
 import { createInitialState } from "../../game/engine";
 import { getEligibleSchoolContacts, simulateTournament } from "../../game/tournamentSimulation";
 import "../../styles/tournaments.css";
+import { TournamentPodium } from "./TournamentPodium";
 import { TournamentsView } from "./TournamentsView";
 
 function createStateWithForms(memberCount = 6) {
@@ -60,6 +61,29 @@ function openChronicles(view: ReturnType<typeof within>) {
 }
 
 describe("TournamentsView", () => {
+  it("distingue gli inviti personali dai posti ordinari e mostra i punti delle singole tappe", async () => {
+    const { state, result } = createCompletedTournamentState();
+    const school = { ...result, season: 2 };
+    const previous = { ...result, level: "champions" as const };
+    const national = simulateTournament(
+      { ...state, tournaments: { ...state.tournaments, results: [previous, school] } },
+      "national", 2, 502_000, getEligibleSchoolContacts(state),
+    ).result;
+    const byId = new Map(national.participants.map((p) => [p.id, p]));
+    const { container } = render(<TournamentPodium result={national} participantById={byId} />);
+    const view = within(container);
+    const invites = new Set([...previous.arenaPodium, ...previous.stylePodium].map((p) => p.participantId));
+    expect(view.getByText(/^6 posti ordinari/)).toBeVisible();
+    expect(view.getByText(`+${invites.size} inviti per i podi dell’anno scorso`)).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: "Vedi qualificati" }));
+    expect(view.getAllByRole("listitem")).toHaveLength(6 + invites.size);
+    fireEvent.click(view.getByText(/^Punti stagionali per/));
+    const table = within(view.getByRole("table", { name: /Punti stagionali/ }));
+    expect(await table.findAllByRole("rowheader")).toHaveLength(national.participants.length);
+    expect(table.getAllByText("Podio precedente")).toHaveLength(invites.size);
+    expect(view.getByText(/punteggio mediano/)).toBeVisible();
+  });
+
   it.each(["Panoramica", "Risultati"])("mantiene l'incontro aperto in %s quando arriva un altro risultato", (tab) => {
     const { state, result } = createCompletedTournamentState();
     const academy = simulateTournament(state, "academy", 1, 200_000, []).result;
@@ -190,7 +214,7 @@ describe("TournamentsView", () => {
     fireEvent.click(view.getByRole("tab", { name: "Torneo" }));
     expect(view.getByRole("heading", { name: "Gironi" })).toBeVisible();
     expect(container.querySelector(".result-qualifiers small"))
-      .toHaveTextContent("6 posti disponibili con 80 iscritti attivi al momento del torneo");
+      .toHaveTextContent("6 posti ordinari con 80 iscritti attivi al momento del torneo");
   });
 
   it("shows a qualified absence as a bye without listing the departed athlete", () => {

@@ -30,7 +30,7 @@ const requirements = `Servono almeno ${minimum} iscritti con Forma 1.`;
 function stageRequirement(level: TournamentLevel) {
   if (level === "school") return requirements;
   const previous = TOURNAMENT_LEVEL_ORDER[TOURNAMENT_LEVEL_ORDER.indexOf(level) - 1];
-  return `Si accede ${previous === "academy" ? "dall’" : "dal "}${stageName(previous)}.`;
+  return `Si accede ${previous === "academy" ? "dall’" : "dal "}${stageName(previous)} o con un invito per il podio dell'edizione precedente.`;
 }
 
 /** The circuit runs from December through November, even if the school is already out. */
@@ -69,7 +69,7 @@ export function getTournamentSeasonPath(
     if (month < school.currentMonth) {
       return { level, kind: "unknown", status: "Nessun resoconto", explanation: "Non ci sono dati salvati per questa gara." };
     }
-    if (upcoming && upcoming.season > season) {
+    if (upcoming && upcoming.absoluteMonth > month) {
       return {
         level, kind: "blocked", status: "Fuori corsa", hint: stageRequirement(level),
         explanation: `La scuola non può più qualificarsi per questa gara. ${stageRequirement(level)}`,

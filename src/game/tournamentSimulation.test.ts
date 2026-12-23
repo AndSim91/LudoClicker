@@ -297,7 +297,7 @@ describe("tournament simulation", () => {
     ]);
   });
 
-  it("expands qualification to six Arena and six distinct Style slots", () => {
+  it("expands to twelve places, admitting the champions and then the best combined results", () => {
     const state = createTournamentSchool(100);
     const simulation = simulateTournament(
       state,
@@ -306,25 +306,17 @@ describe("tournament simulation", () => {
       181_000,
       getEligibleSchoolContacts(state),
     );
-    const arenaQualifiers = simulation.result.qualifiers.filter(
-      (entry) => entry.source === "arena",
-    );
-    const styleQualifiers = simulation.result.qualifiers.filter(
-      (entry) => entry.source === "style",
-    );
-
+    const { arenaRanking, styleRanking, qualifiers } = simulation.result;
     expect(simulation.result.qualificationAllocation).toEqual({
       destinationLevel: "academy",
       activeMembers: 100,
       slotCount: 12,
     });
-    expect(arenaQualifiers).toHaveLength(6);
-    expect(styleQualifiers).toHaveLength(6);
-    expect(new Set(simulation.result.qualifiers.map((entry) => entry.participantId)).size)
-      .toBe(12);
-    expect(styleQualifiers.every((entry) =>
-      entry.repechage === (entry.rankingPosition > 6)
-    )).toBe(true);
+    const guaranteed = [arenaRanking[0], styleRanking.find((id) => id !== arenaRanking[0])!];
+    const sum = (id: string) => arenaRanking.indexOf(id) + styleRanking.indexOf(id);
+    const rest = styleRanking.filter((id) => !guaranteed.includes(id)).sort((a, b) => sum(a) - sum(b));
+    expect(qualifiers.map((q) => q.participantId)).toEqual([...guaranteed, ...rest.slice(0, 10)]);
+    expect(qualifiers.slice(2).every((entry) => entry.source === "combined")).toBe(true);
   });
 
   it("keeps a large school tournament bounded to eight groups of eight", () => {

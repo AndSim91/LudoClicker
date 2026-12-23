@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { getNextTournamentLevel } from "../../content/tournaments";
 import { getCircuitQualification } from "../../game/tournamentQualification";
-import type { TournamentParticipant, TournamentPodiumEntry, TournamentResult } from "../../game/types";
+import type { TournamentParticipant, TournamentPodiumEntry, TournamentQualifier, TournamentResult } from "../../game/types";
+import { TournamentSeasonScores } from "./TournamentSeasonScores";
 import { formatStyleAverage } from "./tournamentPresentation";
 import { TournamentParticipantIdentity } from "./TournamentAthleteIdentity";
 import { qualificationDestination } from "./tournamentRecap";
@@ -36,6 +37,20 @@ function PodiumList({
   );
 }
 
+function qualificationReason(entry: TournamentQualifier, result: TournamentResult) {
+  if ("arenaPosition" in entry) {
+    if (entry.source === "combined") {
+      return `Arena ${entry.arenaPosition}° + Stile ${entry.stylePosition}° = ${entry.arenaPosition + entry.stylePosition}`;
+    }
+    const points = result.seasonScores?.find((row) => row.participantId === entry.participantId)?.total;
+    return points === undefined ? "Punti stagionali" : `${points.toLocaleString("it-IT")} punti stagionali`;
+  }
+  if (entry.source === "style" && entry.rankingPosition === 2 && result.arenaRanking[0] === result.styleRanking[0]) {
+    return "2° in Stile · Doppio oro";
+  }
+  return `${entry.source === "arena" ? "Arena" : "Stile"} · ${entry.rankingPosition}°${entry.repechage ? " · Ripescaggio" : ""}`;
+}
+
 export function TournamentPodium({ result, participantById, onViewQualified }: {
   result: TournamentResult;
   participantById: ReadonlyMap<string, TournamentParticipant>;
@@ -44,7 +59,8 @@ export function TournamentPodium({ result, participantById, onViewQualified }: {
   const [showQualifiers, setShowQualifiers] = useState(false);
   const listId = useId();
   const nextLevel = getNextTournamentLevel(result.level);
-  const { qualifiers, qualificationAllocation } = result;
+  const { qualifiers, qualificationAllocation, podiumInvites = [] } = result;
+  const count = qualifiers.length + podiumInvites.length;
   const schoolCount = getCircuitQualification(result)?.contactIds.length ?? 0;
   return (
     <section
@@ -59,18 +75,21 @@ export function TournamentPodium({ result, participantById, onViewQualified }: {
         {nextLevel && (
           <div className="result-qualifiers">
             <strong>
-              {qualifiers.length} {qualifiers.length === 1 ? "qualificato" : "qualificati"} {qualificationDestination(nextLevel)}
+              {count} {count === 1 ? "qualificato" : "qualificati"} {qualificationDestination(nextLevel)}
             </strong>
-            {qualifiers.length > 0 && (
+            {count > 0 && (
               <span>{schoolCount === 0 ? "Nessuno" : schoolCount} della tua scuola</span>
             )}
             {qualificationAllocation && (
               <small>
-                {qualificationAllocation.slotCount} posti disponibili con{" "}
+                {qualificationAllocation.slotCount} posti ordinari con{" "}
                 {qualificationAllocation.activeMembers} iscritti attivi al momento del torneo
               </small>
             )}
-            {qualifiers.length > 0 && (
+            {podiumInvites.length > 0 && (
+              <span>+{podiumInvites.length} {podiumInvites.length === 1 ? "invito" : "inviti"} per i podi dell’anno scorso</span>
+            )}
+            {count > 0 && (
               <button type="button" onClick={onViewQualified ?? (() => setShowQualifiers(!showQualifiers))}
                 aria-expanded={onViewQualified ? undefined : showQualifiers}
                 aria-controls={showQualifiers ? listId : undefined}>
@@ -82,14 +101,21 @@ export function TournamentPodium({ result, participantById, onViewQualified }: {
       </div>
       {showQualifiers && (
         <ul className="tournament-qualifier-list" id={listId} aria-label="Atleti qualificati">
+          {podiumInvites.map((athlete) => (
+            <li key={athlete.id}>
+              <TournamentParticipantIdentity participant={athlete} />
+              <small>Invito personale · Podio della stagione {result.season - 1}</small>
+            </li>
+          ))}
           {qualifiers.map((entry) => (
             <li key={entry.participantId}>
               <TournamentParticipantIdentity participant={participantById.get(entry.participantId)} />
-              <small>{entry.source === "arena" ? "Arena" : "Stile"} · {entry.rankingPosition}°{entry.repechage && " · Ripescaggio"}</small>
+              <small>{qualificationReason(entry, result)}</small>
             </li>
           ))}
         </ul>
       )}
+      {result.seasonScores && <TournamentSeasonScores result={result} participants={participantById} />}
     </section>
   );
 }

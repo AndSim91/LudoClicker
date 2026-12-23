@@ -429,7 +429,8 @@ Esempi:
 
 Accademico, Nazionale e Champion's hanno un campo nominale di 64 posti:
 
-- da 0 a 12 qualificati distinti della scuola del giocatore;
+- fino a 12 qualificati ordinari della scuola e fino a 6 invitati personali
+  distinti, compresi nei 64 posti complessivi;
 - avversari generati fino a occupare i posti non riservati ai qualificati;
 - ogni qualificato che nel frattempo lascia la scuola conserva uno slot vuoto
   nel campo, gestito come bye e non sostituito da un avversario;
@@ -447,11 +448,10 @@ Ambito delle scuole avversarie:
 - Nazionale: un record per ogni altra Accademia italiana;
 - Champion's: un record per ogni nazione estera della rete LudoSport+.
 
-All'Accademico la scuola arriva con il sottoinsieme dei 6 o 12 qualificati
-complessivi appartenente alla scuola del giocatore. Dal Nazionale in avanti la
-rappresentanza dipende dai risultati ottenuti contro gli NPC. Se nessun atleta
-della scuola entra nelle posizioni complessive disponibili, la scuola non
-prende parte ai tornei successivi della stagione.
+All'Accademico i posti ordinari si assegnano allo Scolastico. Dal Nazionale
+in avanti gli atleti della scuola competono con gli avversari anche per
+questi posti. Un invito personale permette di rientrare nella gara
+corrispondente anche se la scuola ha saltato una o più tappe.
 
 I nomi delle scuole vengono inclusi in una fotografia locale dei dati pubblici.
 Ogni record possiede un ID stabile e appartiene a un solo livello del circuito.
@@ -487,7 +487,7 @@ progressivamente i vincitori delle rispettive coppie per ordinare il gruppo.
 Gli spareggi sono consultabili a parte e restano esclusi dalle medie, dai
 punti dei gironi e dalle sconfitte dirette dei Leggendari Segreti.
 
-### 9.3 Sei o dodici qualificati distinti
+### 9.3 Sei o dodici posti ordinari e inviti personali
 
 Il numero di posizioni disponibili dipende dagli iscritti attivi quando termina
 il torneo che assegna la qualificazione:
@@ -503,20 +503,34 @@ Il valore viene salvato insieme al risultato. Variazioni successive degli
 iscritti non modificano una qualificazione già assegnata e vengono considerate
 soltanto alla conclusione del torneo successivo.
 
-Con sei posizioni:
+L'adattamento del §44 dell'ITR mantiene le soglie del gioco. Per Accademico,
+Nazionale e Champion's Arena, ogni atleta della scuola ancora iscritto che
+era sul podio Arena o Stile della stessa gara nella stagione precedente
+riceve un invito personale aggiuntivo. Due medaglie valgono un solo invito.
+Il diritto scade dopo quella edizione. Scolastico e Chronicles sono esclusi.
 
-1. entrano i primi tre Arena;
-2. si scorre la classifica Stile dal primo posto;
-3. entrano le prime tre persone non già qualificate tramite Arena.
+I vincitori di Arena e Stile della gara di provenienza passano di diritto.
+Con un doppio oro passa anche il secondo in Stile. Chi ha già un invito
+rimane fra gli invitati e lascia libero il posto ordinario. Si completa
+la selezione fino a esaurire i posti o gli atleti distinti disponibili.
 
-Con dodici posizioni lo stesso procedimento usa i primi sei Arena e le prime
-sei persone distinte ricavate dalla classifica Stile.
+- Per l'Accademico e il Nazionale si sommano le posizioni Arena e Stile
+  ottenute nella gara di provenienza. Prevale la somma più bassa.
+- Per la Champion's Arena si ordinano i partecipanti al Nazionale per punti
+  stagionali decrescenti.
+- A parità prevale il miglior piazzamento Stile nella gara di provenienza.
 
-Il podio Stile pubblico non viene modificato. Le persone aggiuntive sono indicate come ripescate per la delegazione.
+Per i punti stagionali si sommano Arena e Stile di Scolastico, Accademico e
+Nazionale della stessa stagione. Ogni piazzamento vale
+`max(1, 1 + K × (min(partecipanti + 1, 65) − posizione))` più il bonus podio
+del §42. K vale 0,5 nelle prime due gare e 2 al Nazionale. I bonus per oro,
+argento e bronzo sono rispettivamente 15/10/5, 45/30/15 e 75/50/25.
 
-Soltanto il sottoinsieme appartenente alla scuola del giocatore costituisce la
-sua delegazione. Può quindi contenere da zero al numero massimo di posizioni
-disponibili; gli NPC possono occupare le altre posizioni della classifica.
+Per la scuola contano solo le gare effettivamente disputate. Per gli avversari
+generati senza uno storico, si stima ogni tappa mancante con la mediana dei
+punti dei qualificati ordinari di quella tappa. Se mancano anche i dati per
+la stima si assegnano zero punti. Nei risultati del Nazionale si possono
+consultare le singole componenti, i totali, le stime e il motivo dell'accesso.
 
 ## 10. Immunità
 
@@ -564,7 +578,7 @@ quindi assegnare alla scuola al massimo due premi.
 
 I follower ottenuti come premio aumentano dello stesso valore anche la Fama della scuola e contribuiscono normalmente alle sponsorizzazioni mensili.
 
-Un ripescato che non appartiene al vero podio riceve qualificazione e immunità, ma non il premio da podio.
+Qualificazioni e inviti danno immunità. I premi spettano solo a chi sale sul podio della gara disputata.
 
 ## 12. Standard di difficoltà
 
@@ -638,9 +652,9 @@ Non vengono generati Leggendari ordinari nelle altre scuole.
 
 ### 13.1 Fasce del campo avversario
 
-All'Accademico gli NPC occupano i posti non riservati alla delegazione e agli
-eventuali bye. Con sei qualificati presenti vengono generati 58 NPC; con dodici
-qualificati presenti ne vengono generati 52.
+All'Accademico gli NPC occupano i posti rimasti dopo la delegazione e gli
+eventuali bye. Con dodici qualificati ordinari e cinque invitati presenti
+vengono generati 47 NPC.
 
 | Fascia | Posti base |
 |---|---:|
@@ -878,7 +892,7 @@ consultare:
 - classifica Stile;
 - dettaglio incontri;
 - condizione generale;
-- qualificati e ripescaggi;
+- qualificati ordinari, inviti personali e dettaglio dei punti stagionali;
 - premi.
 
 In tutte le viste dei tornei, il nome di ogni atleta conserva il colore della
@@ -960,12 +974,12 @@ I log completi degli incontri devono restare separati dai riepiloghi permanenti,
 - nessun progresso avviene mentre il gioco è chiuso;
 - l'area Tornei si sblocca al raggiungimento di sei iscritti;
 - lo Scolastico parte con almeno sei idonei e oltre i 64 applica la preselezione;
-- i tornei superiori contengono fino a dodici atleti della scuola, NPC e
+- i tornei superiori contengono fino a diciotto atleti della scuola, NPC e
   eventuali posti vacanti fino a un campo nominale di 64;
 - Arena usa tre assalti nei gironi e le soglie del §4 nelle eliminatorie;
 - Stile mostra medie a tre decimali;
-- vengono prodotti 6 o 12 qualificati distinti, divisi equamente tra Arena e
-  Stile con i consueti ripescaggi;
+- i 6 o 12 posti ordinari si assegnano per titoli, piazzamenti o punti
+  stagionali, in aggiunta agli inviti personali per i podi precedenti;
 - i qualificati possono essere rimossi manualmente, ma il loro posto rimane
   vacante fino al torneo di destinazione;
 - premi e +1 esperienza vengono assegnati una sola volta;

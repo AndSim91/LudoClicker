@@ -173,6 +173,12 @@ function getContactsToKeep(state: GameState): Set<string> {
   for (const collaborator of state.collaborators) keep.add(collaborator.contactId);
   for (const id of state.tournaments.qualification?.contactIds ?? []) keep.add(id);
   for (const id of state.tournaments.immuneContactIds) keep.add(id);
+  // Mantieni l'identità dei medagliati fino a quando si assegnano gli inviti dell'anno dopo.
+  for (const result of state.tournaments.results) {
+    if (result.level === "school" || result.level === "chronicles") continue;
+    const ids = new Set([...result.arenaPodium, ...result.stylePodium].map((p) => p.participantId));
+    for (const p of result.participants) if (p.ownedContactId && ids.has(p.id)) keep.add(p.ownedContactId);
+  }
   return keep;
 }
 

@@ -28,7 +28,9 @@ export function TournamentRecapPanel({
     if (expanded) panel.current?.scrollIntoView?.({ block: "nearest" });
   }, [expanded]);
   const summary = useMemo(() => summarizeTournament(result), [result]);
-  const byId = useMemo(() => new Map(result.participants.map((p) => [p.id, p])), [result.participants]);
+  const byId = useMemo(() => new Map(
+    [...(result.podiumInvites ?? []), ...result.participants].map((p) => [p.id, p]),
+  ), [result]);
   const definition = TOURNAMENT_DEFINITIONS[result.level];
   const team = summary.ownedCount === 0
     ? "Nessun nostro atleta in gara"

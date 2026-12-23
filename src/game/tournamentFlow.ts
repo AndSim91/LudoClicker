@@ -5,8 +5,8 @@ import { getBusinessMultiplier } from "./reputation";
 import { formatCurrency, formatList } from "../shared/formatters";
 import { addCareer } from "./career";
 import { getSecretLegendaryProfile, SECRET_LEGENDARY_IDS } from "../content/secretLegendaries";
-import { TOURNAMENT_DEFINITIONS } from "../content/tournaments";
-import { getCircuitQualification } from "./tournamentQualification";
+import { TOURNAMENT_DEFINITIONS, TOURNAMENT_LEVEL_ORDER } from "../content/tournaments";
+import { getCircuitQualification, nextPodiumQualification } from "./tournamentQualification";
 import { getGameYear } from "./calendar";
 import { createChroniclesVictoryChallenge } from "./chroniclesFlow";
 import { GAME_CONFIG } from "./config";
@@ -232,6 +232,11 @@ function recordMissedTournament(
   now: number,
 ): GameState {
   const label = TOURNAMENT_DEFINITIONS[level].label;
+  // Un invito già assegnato per una gara successiva resta prenotato anche dopo un ritiro.
+  const pending = state.tournaments.qualification;
+  const keepInvitation = pending?.season === season &&
+    TOURNAMENT_LEVEL_ORDER.indexOf(pending.level) > TOURNAMENT_LEVEL_ORDER.indexOf(level);
+  const qualification = keepInvitation ? pending : nextPodiumQualification(state, level, season);
   const skippedSeasons = reason === "insufficient-members" &&
     !state.tournaments.skippedSeasons.includes(season)
     ? [...state.tournaments.skippedSeasons, season].slice(
@@ -242,8 +247,8 @@ function recordMissedTournament(
     ...state,
     tournaments: {
       ...state.tournaments,
-      qualification: undefined,
-      immuneContactIds: [],
+      qualification,
+      immuneContactIds: keepInvitation ? state.tournaments.immuneContactIds : qualification?.contactIds ?? [],
       skippedSeasons,
       missedTournaments: [
         ...state.tournaments.missedTournaments,
@@ -251,8 +256,8 @@ function recordMissedTournament(
       ].slice(-GAME_CONFIG.recentMissedTournamentsLimit),
     },
   }, now, `${label} saltato`, reason === "insufficient-members"
-    ? `Servono ${GAME_CONFIG.tournamentMinimumMembers} iscritti con almeno Forma 1. Per quest'anno l'Accademico lo guarderemo dagli spalti.`
-    : "Nessuno dei nostri si è qualificato. Si tifa dagli spalti quest'anno.",
+    ? `Servono ${GAME_CONFIG.tournamentMinimumMembers} iscritti con almeno Forma 1. Restano validi gli eventuali inviti per i podi dell'anno scorso.`
+    : "Nessuno dei nostri si è qualificato per questa gara.",
   "neutral", "focused", "tournaments");
 }
 
@@ -263,7 +268,8 @@ export function applyTournamentResult(
   now: number,
 ): GameState {
   const resolvedResult = prepareTournamentRewards(state, result, now);
-  const qualification = getCircuitQualification(resolvedResult);
+  const qualification = getCircuitQualification(resolvedResult)
+    ?? nextPodiumQualification(state, resolvedResult.level, resolvedResult.season);
   const participatingOwnedIds = new Set(resolvedResult.participants.flatMap((participant) =>
     participant.ownedContactId ? [participant.ownedContactId] : []
   ));

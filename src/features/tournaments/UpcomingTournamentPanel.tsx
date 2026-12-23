@@ -105,6 +105,9 @@ function TournamentTeam({ state, contacts, school, vacancies }: {
                 <b>{index + 1}</b>
                 <span>
                   <TournamentContactIdentity contact={contact} schoolName={state.school.name} schoolCity={state.school.city} />
+                  {!school && state.tournaments.qualification?.podiumContactIds?.includes(contact.id) && (
+                    <small>Invito per il podio precedente</small>
+                  )}
                 </span>
                 <strong>{visible ? formatStat(preparation.arena) : "???"}</strong>
                 <strong>{visible ? formatStat(preparation.style) : "???"}</strong>

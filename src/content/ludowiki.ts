@@ -508,6 +508,9 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     rules: [
       "Arena e Stile producono classifiche e premi distinti.",
+      "I posti ordinari sono 6. Diventano 12 da 100 iscritti per l’Accademico, 300 per il Nazionale e 501 per la Champion’s Arena. Chi è salito sul podio di una di queste gare ha un invito personale in più per la stessa gara dell’anno dopo, anche con due medaglie.",
+      "Entrano i vincitori di Arena e Stile. Con un doppio oro entra anche il secondo in Stile. Chi ha già un invito lascia libero il posto ordinario. Per gli altri posti all’Accademico e al Nazionale si sommano i due piazzamenti. Vince la somma più bassa, poi il miglior piazzamento in Stile.",
+      "Per la Champion’s Arena contano i punti di Arena e Stile accumulati allo Scolastico, all’Accademico e al Nazionale. I podi danno un bonus e il Nazionale pesa di più. Trovi il dettaglio nei risultati del Nazionale.",
       "Le ricompense non si sommano più volte nella stessa disciplina: vale il miglior risultato utile.",
       "Puoi battere un Leggendario Segreto anche senza vincere il torneo. Dall'Accademico alla Champion's Arena, un tuo atleta deve vincere lo scontro diretto contro uno specialista di Arena o superare uno specialista di Stile in classifica. Contro un atleta completo basta uno dei due risultati.",
       "Al Reptile e alla Superba una tua coppia deve battere quella del Leggendario Segreto.",
