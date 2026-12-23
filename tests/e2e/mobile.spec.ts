@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getEmailBuildLength } from "../../src/content/emailBuild";
+import { createInitialCollaboratorMastery } from "../../src/content/mastery";
 import { GAME_CONFIG } from "../../src/game/config";
 import { collectFees } from "../../src/game/membershipFlow";
 import { createOwnedFinalResult, createProgressedGameSave, installGameSave } from "./support/gameSave";
@@ -456,6 +457,36 @@ test("la barra compatta apre riepilogo, contatti e iscritti anche prima delle ac
   await expect(page.getByRole("heading", { name: "Iscritti attivi" })).toBeVisible();
   await expectFit(page);
 });
+
+for (const count of [2, 7]) {
+  test(`dispone ${count} collaboratori su due colonne anche a 320 px`, async ({ page }) => {
+    const state = createProgressedGameSave();
+    state.upgrades["sis-accreditation"] = 1;
+    state.upgrades["project-x"] = 1;
+    const [first] = state.collaborators;
+    first.assignment = "instructor";
+    for (const contact of state.contacts.filter(c => c.id !== first.contactId).slice(0, count - 1)) {
+      state.collaborators.push({
+        id: `staff-${contact.id}`, contactId: contact.id, displayName: "Alessandra De Santis",
+        joinedAt: state.createdAt, rarity: "ultra-rare", assignment: "instructor", mastery: createInitialCollaboratorMastery(),
+        forms: ["form-1", "course-x", "form-2", "course-y"], instructorForms: [], formBranchPreferences: [],
+      });
+    }
+    await installGameSave(page, state);
+    await page.goto("/");
+    const cards = page.locator(".collaborator-table .collaborator-row");
+    await expect(cards).toHaveCount(count);
+    await page.evaluate(() => document.fonts.ready);
+    const boxes = await cards.evaluateAll(rows => rows.map(row => {
+      const { top, left, right } = row.getBoundingClientRect();
+      return { top, left, right, overflow: row.scrollWidth - row.clientWidth };
+    }));
+    expect(boxes[0].top).toBe(boxes[1].top);
+    expect(boxes[0].right).toBeLessThan(boxes[1].left);
+    expect(boxes.every(box => box.overflow === 0)).toBe(true);
+    await expectFit(page);
+  });
+}
 
 test("i vecchi acquisti mostrano i bonus nei dettagli della Maestria senza Turni", async ({ page }) => {
   const state = createProgressedGameSave();

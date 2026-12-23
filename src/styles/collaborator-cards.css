@@ -88,12 +88,8 @@
   .collaborator-table.is-grid.is-arena { --grid-columns: 2; }
 }
 
-@container collaborator-list (width < 526px) {
-  .collaborator-table.is-grid.is-arena { --grid-columns: 1; padding: 6px; }
-}
-
 .people-view .collaborator-table.is-grid.is-arena .collaborator-row {
-  --card-inset: clamp(10px, 4.4cqi, 20px);
+  --card-inset: clamp(6px, 4.4cqi, 20px);
   --card-rule: rgb(192 225 233 / 36%);
   container-type: inline-size;
   display: flex;
