@@ -109,7 +109,7 @@ export function getBuyAllBenefits(before: UpgradeLevels, after: UpgradeLevels, s
   add("Rami per istruttore", "instructorBranchCapacity", amount);
   add("Probabilità di superare i corsi", "trainingExamSuccessChance");
   add("Rami dopo il Corso Y", "unrestrictedFormBranches", () => "Tutti");
-  add("Allievi per istruttore", "instructorStudentCapacity", amount);
+  add("Posti per istruttore e per tecnico", "instructorStudentCapacity", amount);
   add("Corsi annui per persona", getAnnualFormTrainingLimit, amount);
   add("Corsi tecnici della SIS", "sisTechnicianCourseUnlock", () => "Sbloccati");
   add("Costo dei corsi per istruttori e tecnici", "courseCostReduction", reduction);

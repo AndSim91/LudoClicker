@@ -1,4 +1,5 @@
 import { mapPersonTrainings } from "./trainingSlots";
+import { hasPendingInstructorQualification } from "../content/forms";
 import { getInstructorSelfTrainingTier } from "../content/upgrades";
 import { hasOrdinaryInstructorForForm } from "./selectors";
 import { startFormTraining } from "./trainingFlow";
@@ -39,7 +40,7 @@ export function startELearningInstructorCourses(state: GameState, now: number): 
     )
     .reduce((current, collaborator) => {
       const next = forms.find((formId) => !collaborator.instructorForms.includes(formId));
-      if (!next || !covered.has(next)) return current;
+      if (!next || !covered.has(next) || hasPendingInstructorQualification(collaborator, next)) return current;
       // «Abilita» uses the Corso Istruttori slot, «Impara e abilita» the allievo one.
       if (collaborator.forms.includes(next) ? collaborator.instructorCourse : collaborator.training) {
         return current;

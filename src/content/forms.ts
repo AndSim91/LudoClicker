@@ -186,17 +186,30 @@ export function getStudentFormCost(cost: number): number {
   return Math.round(cost * 0.75 * 100) / 100;
 }
 
+/** «Impara e abilita» occupa il posto da allievo anche durante la seconda fase. */
+export function hasPendingInstructorQualification(person: Collaborator, formId: FormId): boolean {
+  const { training, instructorCourse } = person;
+  if (instructorCourse?.formId === formId) return true;
+  if (training?.formId !== formId) return false;
+  if (training.trainingTrack) return training.trainingTrack === "combined-instructor" ||
+    training.trainingTrack === "instructor";
+  // Vecchi salvataggi e richieste in attesa di spade senza percorso esplicito.
+  return Boolean(training.includesInstructorCertification ||
+    (!training.requestedInstructorId && !training.instructorId));
+}
+
 export function getMissingInstructorForms(collaborator: Collaborator): FormId[] {
   const certified = new Set(collaborator.instructorForms);
   const missing = collaborator.forms.filter((formId) =>
-    hasOwnInstructorCourse(formId) && !certified.has(formId),
+    hasOwnInstructorCourse(formId) && !certified.has(formId) &&
+      !hasPendingInstructorQualification(collaborator, formId),
   );
   const trainingFormId = collaborator.training?.formId;
   if (
     trainingFormId &&
     hasOwnInstructorCourse(trainingFormId) &&
     !collaborator.instructorForms.includes(trainingFormId) &&
-    !collaborator.training?.includesInstructorCertification &&
+    !hasPendingInstructorQualification(collaborator, trainingFormId) &&
     !missing.includes(trainingFormId)
   ) {
     missing.push(trainingFormId);

@@ -12,6 +12,7 @@ import {
   needsCourseXRecovery,
   getStudentFormCost,
   hasOwnInstructorCourse,
+  hasPendingInstructorQualification,
 } from "../content/forms";
 import {
   areAllFormBranchesUnlocked,
@@ -260,6 +261,7 @@ export function startFormTraining(
   const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
   const instructorSelf = collaborator?.assignment === "instructor";
   const canQualify = !studentOnly && instructorSelf;
+  if (canQualify && hasPendingInstructorQualification(collaborator, formId)) return state;
   const qualificationOnly = Boolean(
     canQualify &&
     collaborator.forms.includes(formId) &&

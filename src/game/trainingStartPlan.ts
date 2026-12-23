@@ -12,6 +12,7 @@ import {
   getStudentFormCost,
   isAgonistCourse,
   hasOwnInstructorCourse,
+  hasPendingInstructorQualification,
   hasTeachingQualification,
   needsCourseXRecovery,
 } from "../content/forms";
@@ -396,6 +397,7 @@ class BatchedTrainingStartPlan implements TrainingStartPlan {
     const studentOnly = mode === "student-only" || !hasOwnInstructorCourse(formId);
     const instructorSelf = collaborator?.assignment === "instructor";
     const canQualify = !studentOnly && instructorSelf;
+    if (canQualify && hasPendingInstructorQualification(collaborator, formId)) return undefined;
     const qualificationOnly = Boolean(
       canQualify &&
       collaborator.forms.includes(formId) &&

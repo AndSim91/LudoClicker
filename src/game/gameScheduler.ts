@@ -15,6 +15,8 @@ import {
   isAutomaticTeachingKnownIdle,
 } from "./automationFlow";
 import { isSummerBreak } from "./calendar";
+import { canStartInternalCourse } from "./internalInstructorCourses";
+import { hasReadySISBooking } from "./teacherTrainingFlow";
 import {
   getEquipmentAutomaticRepairTarget,
   getEquipmentAutomaticRepairUnitCost,
@@ -143,8 +145,8 @@ export function getNextGameTickAt(
     hasInstructorAutomation &&
     state.automation.autoTeachingEnabled &&
     state.unlocks.forms &&
-    !isSummerBreak(state.school.currentMonth) &&
-    !isAutomaticTeachingKnownIdle(state)
+    ((!isSummerBreak(state.school.currentMonth) && !isAutomaticTeachingKnownIdle(state)) ||
+      canStartInternalCourse(state) || hasReadySISBooking(state))
   ) {
     nextDeadline = earlier(nextDeadline, now);
   }

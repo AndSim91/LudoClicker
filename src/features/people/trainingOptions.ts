@@ -6,6 +6,7 @@ import {
   getInstructorQualificationCost,
   getStudentFormCost,
   hasOwnInstructorCourse,
+  hasPendingInstructorQualification,
   type FormDefinition,
   type FormStudent,
 } from "../../content/forms";
@@ -99,7 +100,8 @@ export function getTrainingDefinitions(
     ? collaborator.forms.flatMap((formId) => {
         const definition = getFormDefinition(formId);
         return definition && hasOwnInstructorCourse(formId) &&
-            !collaborator.instructorForms.includes(formId)
+            !collaborator.instructorForms.includes(formId) &&
+            !hasPendingInstructorQualification(collaborator, formId)
           ? [definition]
           : [];
       })

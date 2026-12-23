@@ -170,7 +170,7 @@ function getUpgradeBenefitsSummary(state: GameState, phone: boolean) {
   if (areAllFormBranchesUnlocked(state.upgrades)) {
     benefits.push({ label: "Rami dopo Corso Y", value: "tutti" });
   }
-  addAmount("Allievi per Istruttore", "instructorStudentCapacity");
+  addAmount("Posti per Istruttore e per Tecnico", "instructorStudentCapacity");
   addPercentage("Velocità insegnamento", "instructorTeachingSpeed");
   addPercentage("Efficacia Preparazione agonistica", "athleticPreparationPower");
   if (getPagoSportTechnicianSpeedBonus(state.upgrades) > 0) {

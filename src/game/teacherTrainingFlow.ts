@@ -1,10 +1,8 @@
 import { getInstructorWorkRate } from "./sectorMastery";
 import { getSpendableEuros } from "./debt";
 import {
-  FORM_DEFINITIONS,
   getFormDefinition,
   getInstructorQualificationDuration,
-  getInternalInstructorQualificationCost,
   hasOwnInstructorCourse,
   getTechnicianCourseCost,
   getTechnicianCourseDuration,
@@ -12,24 +10,18 @@ import {
 } from "../content/forms";
 import {
   applyQualifyingCourseDiscount,
-  areAllFormBranchesUnlocked,
-  getInstructorStudentBranchCapacity,
   getPagoSportAllCourseSpeedBonus,
   getPagoSportTechnicianSpeedBonus,
   getSISTechnicianCourseSpeedBonus,
   getNetworkCourseSpeedBonus,
   isSISTechnicianCourseUnlocked,
-  isCourseXUnlocked,
 } from "../content/upgrades";
 import { isSummerBreak } from "./calendar";
 import { getInstructorPendingReleaseIds } from "./collaboratorManagement";
 import { GAME_CONFIG } from "./config";
 import { roundCurrency } from "./economy";
 import { withFunds } from "./fundsHistory";
-import {
-  getAutomaticFormCandidates,
-  getFormProgressionRank,
-} from "./formProgression";
+import { planInternalCourses } from "./internalInstructorCourses";
 import { getPeopleInTraining } from "./runtimeIndexes";
 import { getTrainingRate } from "./trainingShares";
 import { mapPersonTrainings } from "./trainingSlots";
@@ -290,6 +282,19 @@ export function bookTechnicianCourse(
   return processTechnicianCourseReservations(booked, now);
 }
 
+function readyForSIS(state: GameState, person: Collaborator) {
+  const booking = person.technicianCourseReservation;
+  return booking && booking.eligibleMonth <= state.school.currentMonth &&
+    hasOwnInstructorCourse(booking.formId) && !person.technicianCourse &&
+    person.assignment === "instructor" && isSISTechnicianCourseUnlocked(state.upgrades);
+}
+
+export function hasReadySISBooking(state: GameState): boolean {
+  if (!state.automation.autoTeachingEnabled) return false;
+  return state.collaborators.some((person) =>
+    readyForSIS(state, person) && !getInstructorPendingReleaseIds(state).has(person.id));
+}
+
 export function processTechnicianCourseReservations(
   state: GameState,
   now: number,
@@ -297,8 +302,7 @@ export function processTechnicianCourseReservations(
   if (!state.automation.autoTeachingEnabled) return state;
   // Le prenotazioni per la prossima estate non hanno ancora lavoro da fare.
   const reservations = state.collaborators
-    .filter(({ technicianCourseReservation: booking }) =>
-      booking && booking.eligibleMonth <= state.school.currentMonth)
+    .filter((person) => readyForSIS(state, person))
     .sort((left, right) =>
       (left.technicianCourseReservation?.bookedAt ?? 0) -
         (right.technicianCourseReservation?.bookedAt ?? 0) ||
@@ -309,21 +313,9 @@ export function processTechnicianCourseReservations(
   if (!reservations.length) return state;
   let nextState = state;
   const pendingReleaseIds = getInstructorPendingReleaseIds(state);
-  for (const reservedCollaborator of reservations) {
-    const collaborator = nextState.collaborators.find(
-      (candidate) => candidate.id === reservedCollaborator.id,
-    );
-    const reservation = collaborator?.technicianCourseReservation;
-    if (
-      !collaborator ||
-      !reservation ||
-      !hasOwnInstructorCourse(reservation.formId) ||
-      collaborator.technicianCourse ||
-      collaborator.assignment !== "instructor" ||
-      pendingReleaseIds.has(collaborator.id) ||
-      !isSISTechnicianCourseUnlocked(nextState.upgrades) ||
-      nextState.school.currentMonth < reservation.eligibleMonth
-    ) continue;
+  for (const collaborator of reservations) {
+    const reservation = collaborator.technicianCourseReservation;
+    if (!reservation || pendingReleaseIds.has(collaborator.id)) continue;
     const definition = getFormDefinition(reservation.formId);
     if (!definition) continue;
 
@@ -355,160 +347,23 @@ export function processTechnicianCourseReservations(
   return nextState;
 }
 
-function getInstructorCourseDemandByForm(
-  state: GameState,
-  courseXUnlocked: boolean,
-): ReadonlyMap<FormId, number> {
-  const unrestrictedFormBranches = areAllFormBranchesUnlocked(state.upgrades);
-  const collaboratorContactIds = new Set(
-    state.collaborators.map((collaborator) => collaborator.contactId),
-  );
-  const demandByForm = new Map<FormId, number>();
-  const registerPersonDemand = (
-    person: GameState["contacts"][number] | GameState["collaborators"][number],
-  ) => {
-    if (person.training) return;
-    // Una persona conta una sola volta per Forma anche se un vecchio salvataggio
-    // contiene preferenze di ramo duplicate.
-    const requestedForms = new Set(
-      getAutomaticFormCandidates(
-        person,
-        courseXUnlocked,
-        unrestrictedFormBranches,
-        getInstructorStudentBranchCapacity(state.upgrades),
-      ),
-    );
-    for (const formId of requestedForms) {
-      demandByForm.set(formId, (demandByForm.get(formId) ?? 0) + 1);
-    }
-  };
-
-  for (const contact of state.contacts) {
-    if (
-      contact.status === "enrolled" &&
-      !collaboratorContactIds.has(contact.id)
-    ) registerPersonDemand(contact);
-  }
-  for (const collaborator of state.collaborators) {
-    registerPersonDemand(collaborator);
-  }
-  for (const group of state.memberGroups ?? []) {
-    for (const formId of new Set(
-      getAutomaticFormCandidates(group, courseXUnlocked, unrestrictedFormBranches),
-    )) {
-      demandByForm.set(formId, (demandByForm.get(formId) ?? 0) + group.count);
-    }
-  }
-  return demandByForm;
-}
-
 function processInstructorQualifications(
   state: GameState,
   now: number,
 ): GameState {
   if (!state.automation.autoTeachingEnabled) return state;
-  let nextState = state;
-  const courseXUnlocked = isCourseXUnlocked(state.upgrades);
-  const pendingReleaseIds = getInstructorPendingReleaseIds(state);
-  // A Tecnico teaches one Corso Istruttori at a time; he may follow courses meanwhile.
-  const activeTechnicianIds = new Set(
-    state.collaborators.flatMap((collaborator) =>
-      collaborator.instructorCourse?.technicianId
-        ? [collaborator.instructorCourse.technicianId]
-        : []
-    ),
-  );
-  const formOrder = new Map(
-    FORM_DEFINITIONS.map((definition, index) => [definition.id, index]),
-  );
-  const availableTechnicianForms = new Set<FormId>();
-  for (const collaborator of state.collaborators) {
-    if (
-      collaborator.assignment !== "instructor" ||
-      pendingReleaseIds.has(collaborator.id) ||
-      activeTechnicianIds.has(collaborator.id)
-    ) continue;
-    for (const formId of collaborator.technicianForms ?? []) {
-      if (hasOwnInstructorCourse(formId)) availableTechnicianForms.add(formId);
-    }
-  }
-  if (availableTechnicianForms.size === 0) return state;
-  // Può aspirare alla qualifica soltanto un collaboratore già assegnato
-  // al ruolo Istruttore; gli altri incarichi non entrano nella graduatoria.
-  const qualificationCandidates = state.collaborators.flatMap((collaborator) => {
-    if (
-      collaborator.assignment !== "instructor" ||
-      pendingReleaseIds.has(collaborator.id) ||
-      collaborator.instructorCourse
-    ) return [];
-    const eLearningForms = collaborator.eLearningInstructorForms ?? [];
-    return collaborator.forms.flatMap((formId) => {
-      // 15/10/2026: the Corso di aggiornamento of e-Learning Istruttori comes first,
-      // then the Corso Istruttori for whoever knows the Form only as an athlete.
-      if (!availableTechnicianForms.has(formId)) return [];
-      const refresher = eLearningForms.includes(formId);
-      if (collaborator.instructorForms.includes(formId) && !refresher) return [];
-      return [{
-        collaboratorId: collaborator.id,
-        formId,
-        refresher,
-        rank: getFormProgressionRank(formId),
-        joinedAt: collaborator.joinedAt,
-      }];
-    });
-  });
-  if (qualificationCandidates.length === 0) return state;
-  const demandByForm = getInstructorCourseDemandByForm(
-    state,
-    courseXUnlocked,
-  );
-  const candidates = qualificationCandidates.map((candidate) => ({
-    ...candidate,
-    demand: demandByForm.get(candidate.formId) ?? 0,
-  })).sort((left, right) =>
-    Number(right.refresher) - Number(left.refresher) ||
-    left.rank - right.rank ||
-    right.demand - left.demand ||
-    left.joinedAt - right.joinedAt ||
-    (formOrder.get(left.formId) ?? Infinity) - (formOrder.get(right.formId) ?? Infinity) ||
-    left.collaboratorId.localeCompare(right.collaboratorId)
-  );
-
-  const usedTechnicianIds = new Set(activeTechnicianIds);
-  const startedCollaboratorIds = new Set<string>();
-  for (const candidate of candidates) {
-    if (startedCollaboratorIds.has(candidate.collaboratorId)) continue;
-    const definition = getFormDefinition(candidate.formId);
-    const trainee = nextState.collaborators.find(
-      (collaborator) => collaborator.id === candidate.collaboratorId,
-    );
-    if (!definition || !trainee || trainee.instructorCourse) continue;
-    const technician = nextState.collaborators
-      .filter((collaborator) =>
-        collaborator.id !== candidate.collaboratorId &&
-        collaborator.assignment === "instructor" &&
-        !pendingReleaseIds.has(collaborator.id) &&
-        !usedTechnicianIds.has(collaborator.id) &&
-        (collaborator.technicianForms ?? []).includes(candidate.formId)
-      )
-      .sort((left, right) => left.joinedAt - right.joinedAt || left.id.localeCompare(right.id))[0];
-    if (!technician) continue;
-    const cost = applyQualifyingCourseDiscount(
-      nextState.upgrades,
-      getInternalInstructorQualificationCost(definition.cost) *
-        (candidate.refresher ? GAME_CONFIG.refresherCourseCostShare : 1),
-    );
-    if (getSpendableEuros(nextState) < cost) break;
-
+  let school = state.school;
+  const starts = new Map<string, FormTraining>();
+  for (const { trainee, technician, definition, cost, refresher } of planInternalCourses(state)) {
     const training = scheduleTraining(
-      nextState,
-      candidate.collaboratorId,
+      state,
+      trainee.id,
       now,
       getInstructorQualificationDuration(definition.durationMs) *
-        (candidate.refresher ? GAME_CONFIG.refresherCourseDurationShare : 1) /
-        getInstructorWorkRate(nextState, trainee),
+        (refresher ? GAME_CONFIG.refresherCourseDurationShare : 1) /
+        getInstructorWorkRate(state, trainee),
       {
-        formId: candidate.formId,
+        formId: definition.id,
         status: "running",
         equipmentUsed: 0,
         wearPerSword: 0,
@@ -516,24 +371,24 @@ function processInstructorQualifications(
         includesInstructorCertification: true,
         trainingTrack: "instructor",
         trainingPhase: "instructor",
-        ...(candidate.refresher ? { refresher: true } : {}),
+        ...(refresher ? { refresher: true } : {}),
       },
     );
-    nextState = {
-      ...nextState,
-      school: withFunds(nextState.school, roundCurrency(nextState.school.euros - cost),
-        `${candidate.refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
-        { automatic: true }),
-      collaborators: nextState.collaborators.map((collaborator) =>
-        collaborator.id === candidate.collaboratorId
-          ? { ...collaborator, instructorCourse: training }
-          : collaborator
-      ),
-    };
-    usedTechnicianIds.add(technician.id);
-    startedCollaboratorIds.add(candidate.collaboratorId);
+    starts.set(trainee.id, training);
+    school = withFunds(school, roundCurrency(school.euros - cost),
+      `${refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
+      { automatic: true });
   }
-  return nextState;
+  if (!starts.size) return state;
+  // Il motore aggiorna le velocità dopo aver composto entrambe le classi.
+  return {
+    ...state,
+    school,
+    collaborators: state.collaborators.map((person) => {
+      const instructorCourse = starts.get(person.id);
+      return instructorCourse ? { ...person, instructorCourse } : person;
+    }),
+  };
 }
 
 export function processPriorityInstructorQualifications(

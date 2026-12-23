@@ -15,7 +15,7 @@ export const ACTIVITY_WEIGHTS = {
   studentClass: 2,
   /** Preparazione atletica, the fallback of an Istruttore without allievi. */
   athleticPreparation: 2,
-  /** The Corso Istruttori taught as Tecnico. */
+  /** L'intera classe del Tecnico pesa 3, anche quando segue più aspiranti. */
   instructorCourseTaught: 3,
 } as const;
 

@@ -299,7 +299,7 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     });
   });
 
-  it("uses one trainee per Tecnico and respects the lowest progression first", () => {
+  it("senza Didattica di gruppo assegna un solo posto e a parità di bisogno parte dalla Forma più bassa", () => {
     const initial = createInitialState(1_000, "", false);
     const technician = instructor(
       initial,
@@ -618,7 +618,7 @@ describe("Tecnici e Corsi Istruttori interni", () => {
     )).toBe(1);
   });
 
-  it("updates e-Learning Istruttori before those who do not teach the Form yet", () => {
+  it("se i posti bastano aggiorna gli Istruttori e-Learning prima delle nuove abilitazioni", () => {
     const initial = createInitialState(1_000, "", false);
     const technician = instructor(initial, "refresh-technician", 1_000, ["form-1"], ["form-1"], ["form-1"]);
     const eLearner: Collaborator = {
@@ -633,7 +633,6 @@ describe("Tecnici e Corsi Istruttori interni", () => {
       collaborators: [technician, eLearner, newcomer],
     };
 
-    // 15/10/2026: the Corso di aggiornamento comes first.
     const first = processAutomaticInstructorQualifications(ready, 4_000);
     expect(first.collaborators[1].instructorCourse).toMatchObject({ technicianId: technician.id, refresher: true });
     expect(first.collaborators[2].instructorCourse).toBeUndefined();

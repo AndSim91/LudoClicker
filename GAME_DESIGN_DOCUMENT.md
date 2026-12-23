@@ -1935,7 +1935,7 @@ Regole:
   impara da un collega. L'automazione non impegna un posto annuale per
   recuperare Corso X nel percorso Istruttori;
 - l'ordine operativo degli Istruttori è: riprendere le formazioni in attesa,
-  tenere un Corso Istruttori interno se qualificati come Tecnici, avviare un
+  avviare i corsi interni dei Tecnici, avviare l'e-Learning, avviare un
   Corso Tecnico SIS già prenotato e idoneo, assegnare tutte le Forme automatiche,
   usare la capienza residua per Arena Tecnica o Corso Agonisti e infine
   contribuire alla Preparazione agonistica. Le attività formative personali
@@ -1991,11 +1991,11 @@ Regole:
   fino al 25%, soltanto i costi dei percorsi che assegnano un attestato da
   Istruttore o una qualifica da Tecnico. Forme da atleta, Arena Tecnica e Corso
   Agonisti non ricevono lo sconto;
-- **Didattica di gruppo** richiede il livello 2 del Costo del Servizio e porta
-  con i primi cinque livelli la capacità di ogni Istruttore da un allievo
-  (base) a due, tre, quattro, cinque e infine sei allievi contemporanei; il
-  sesto livello concede a tutti un secondo slot di formazione nel periodo
-  luglio–giugno;
+- **Didattica di gruppo** richiede il livello 2 del Costo del Servizio. I primi
+  cinque livelli aggiungono un posto ciascuno, da uno a sei, sia nella classe
+  di allievi dell'Istruttore sia in quella di colleghi del Tecnico. Le due
+  capienze sono indipendenti. Il sesto livello concede a tutti un secondo
+  corso da allievo nel periodo luglio–giugno.
 - **Nessun *Rancor*e** è successivo a Didattica di gruppo e richiede anche
   Percorso Tecnico al livello 3. Il livello 1 sblocca il Corso Agonisti, che
   sostituisce Arena Tecnica; i livelli 2, 3 e 4 aumentano di +1/+1 il suo
@@ -2064,15 +2064,20 @@ Regole:
   Collaboratore (ne aspetta solo un altro Corso Tecnici già in corso); ogni
   Collaboratore può avere una sola prenotazione alla volta;
 - un corso già iniziato continua senza limiti di calendario;
-- un Tecnico forma automaticamente un solo aspirante Istruttore alla volta per
-  una Forma compatibile. L'aspirante deve essere assegnato come Istruttore,
-  conoscere già la Forma come atleta e non possedere l'attestato;
+- con **Insegnamento automatico** attivo i Tecnici formano i colleghi tutto
+  l'anno, anche a luglio e agosto. La pausa estiva blocca le nuove lezioni
+  ordinarie degli atleti. Un Tecnico condivide i suoi posti fra tutte le Forme,
+  sia per gli aggiornamenti sia per le abilitazioni. Entrambi i partecipanti
+  devono essere assegnati agli Istruttori e non in uscita dal settore.
+  L'aspirante conosce già la Forma da atleta e può seguire un solo corso
+  interno per volta. «Impara e abilita» comprende già l'attestato, anche
+  in e-Learning. Entrambe le fasi escludono un'altra abilitazione sulla stessa Forma.
 - il Corso Istruttori interno costa il **75% del normale Corso Istruttori**,
   cioè il **187,5% del costo base**, e mantiene durata ed esame del modulo da
   Istruttore;
-- **corso di aggiornamento**: con la stessa automazione un Tecnico aggiorna gli
-  Istruttori abilitati con l'e-Learning nella sua Forma, **prima** di formare chi
-  la sa solo da atleta (Andrea, 15/10/2026). Dura il **50%** e costa il **25%** del Corso
+- Il **corso di aggiornamento** di chi ha già l'attestato in e-Learning ha la
+  precedenza quando ci sono abbastanza posti per gli allievi in attesa.
+  Dura il **50%** e costa il **25%** del Corso
   Istruttori interno, ha l'esame normale da Istruttore e al termine l'Istruttore
   è normale a tutti gli effetti. Anche diventare Tecnico della Forma toglie il
   malus dell'e-Learning;
@@ -2087,18 +2092,28 @@ Regole:
   i Corsi Tecnici SIS; non si applica ai percorsi da atleta;
 - i livelli 2–4 di **Tu conosci la SIS?** aumentano la velocità dei soli Corsi
   Tecnici rispettivamente del 10%, 20% e 30%;
-- la scelta automatica privilegia, nell'ordine, la Forma più bassa nella
-  progressione, l'attestato più utile agli allievi in attesa e il Collaboratore
-  entrato prima nella scuola;
+- per ogni Forma si confrontano le richieste di chi può ancora frequentarla
+  nell'anno con i posti liberi degli Istruttori abilitati e di quelli già in
+  formazione. Si contano anche i gruppi, una volta per persona e per Forma.
+  I corsi da solo atleta non danno copertura. Gli aggiornamenti non la raddoppiano.
+- Prima vengono le **nuove abilitazioni** sulle Forme con più richieste
+  scoperte, poi gli aggiornamenti e infine le altre abilitazioni. A parità
+  si preferiscono meno docenti previsti e più richieste. Per gli aspiranti
+  contano il livello di Maestria da Istruttore, lo Stile e infine l'anzianità.
+  A parità di condizioni per la stessa persona si parte dalla Forma meno
+  avanzata. Si sceglie il Tecnico con meno Forme abilitanti,
+  poi con più posti liberi e infine quello entrato prima nella scuola.
+  Dopo ogni avvio si aggiornano copertura, disponibilità e fondi. Se un corso
+  costa troppo la scuola prova gli altri.
 - **Capacità e corsi in parallelo** (Andrea, 13/10/2026; sostituisce la durata
   tripla e la precedenza del Tecnico sul Corso Istruttori interno). Una persona
   può avere attive insieme fino a cinque attività: (1) il corso che segue da
   allievo (Forma, «Impara e abilita» o Corso Agonisti); (2) il Corso Istruttori
   che segue da un Tecnico o in autonomia; (3) i corsi allievi che tiene da
-  Istruttore; (4) il Corso Istruttori interno che tiene da Tecnico; (5) il
+  Istruttore; (4) la classe di colleghi che segue da Tecnico; (5) il
   Corso Tecnici SIS che segue. La sua capacità è una sola e si divide tra le
   attività attive: ognuna riceve **peso / somma dei pesi attivi** (da sola il
-  100%). Pesi: Corso Istruttori tenuto da Tecnico **3**, corsi allievi tenuti
+  100%). Pesi: classe del Tecnico **3** anche con sei colleghi, corsi allievi tenuti
   **2** (una sola attività anche con sei allievi), Preparazione atletica **2**
   (solo senza allievi), ogni corso seguito **1**. La velocità di un corso è la
   più bassa tra la quota che gli dà chi lo segue e quella che gli dà chi lo
@@ -2539,7 +2554,7 @@ potenziamenti forti del Corso Agonisti arrivano nella parte finale.
 | Istruttori in e-Learning | gli Istruttori fanno da soli il corso da istruttore delle Forme, uno alla volta: L1 Forma 1; L2 anche Forma 2; L3 anche Corso Y. Mai oltre. Malus fisso agli esami (+15 punti, prolungamento 25%) finché un Tecnico non li aggiorna | 1.500 / 6.000 / 20.000 € |
 | Tu conosci la SIS? | L1 candidature SIS; L2/L3/L4 +10%/+20%/+30% velocità Corsi Tecnici | 5.000 / 10.000 / 20.000 / 40.000 € |
 | Il costo del Servizio | −5% al costo dei percorsi che assegnano attestati da Istruttore o qualifiche da Tecnico; massimo −25% | 2.500 / 5.000 / 10.000 / 25.000 / 50.000 € |
-| Didattica di gruppo | L1–L5 capacità contemporanea 2→6 allievi; L6 +1 corso annuale | 10.000 / 25.000 / 50.000 / 100.000 / 200.000 / 400.000 € |
+| Didattica di gruppo | L1–L5 da 2 a 6 posti per Istruttore e altrettanti per Tecnico · L6 +1 corso annuale | 10.000 / 25.000 / 50.000 / 100.000 / 200.000 / 400.000 € |
 | Nessun *Rancor*e | L1 Corso Agonisti (1.000 €, 60 s); L2–L4 massimo fino a +4/+4; L5 Preparazione agonistica; L6–L9 +10% efficacia; L10 +10% efficacia e massimo +5/+5 | 25.000 / 37.500 / 56.000 / 84.000 / 127.000 / 190.000 / 285.000 / 427.000 / 641.000 / 961.000 € |
 | PagoSport | L1 +1 corso annuale; L2 +50% velocità Corsi Tecnici; L3 +50% velocità di tutti i corsi | 100.000 / 150.000 / 225.000 € |
 
