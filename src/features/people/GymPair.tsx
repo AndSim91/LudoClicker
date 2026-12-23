@@ -146,11 +146,10 @@ export function GymActor({
     return (
       <div className="gym-actor" data-form={profile.form} data-guard="derived"
         style={{ ...guardStyle(guard), "--step": step, "--actor-x": x, "--facing": facing, "--idle-delay": offset } as CSSProperties}>
-        <div className="gym-breath" style={{ "--pivot-x": x, animationDelay: offset } as CSSProperties}>
-          <GymLayer box={{ x: x - 48, y: 76, w: 96, h: 86 }} className="gym-body">
-            <LongSwordFigure pose={POSES.derivedGuard()} profile={profile} color={saber} x={x} facing={facing} />
-          </GymLayer>
-        </div>
+        <GymLayer box={{ x: x - 48, y: 76, w: 96, h: 86 }} className="gym-body gym-breath"
+          style={{ "--pivot-x": x, animationDelay: offset } as CSSProperties}>
+          <LongSwordFigure pose={POSES.derivedGuard()} profile={profile} color={saber} x={x} facing={facing} />
+        </GymLayer>
       </div>
     );
   }
@@ -171,19 +170,14 @@ export function GymActor({
       data-guard={pose === "guard" && !motion ? guard.weapon : undefined}
       style={{ ...guardStyle(guard), "--step": step, "--actor-x": x, "--facing": facing, "--idle-delay": offset } as CSSProperties}
     >
-      <div
-        className="gym-breath"
-        data-motion={motion}
-        style={{ "--pivot-x": pivotX, animationDelay: motion ? "0s" : offset } as CSSProperties}
-      >
-        <GymLayer box={box} className="gym-body">
-          <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} hilt={profile.hilt} rolling={motion === "roll"}
-            alternate={guard.alternate} twinColor={special === "dual" ? saber : undefined} />
-          {special !== "dual" && (
-            <g className="guard-weapon"><AthleteLight hilt={profile.hilt} kind={special ?? "long"} shape={shape} color={saber} /></g>
-          )}
-        </GymLayer>
-      </div>
+      <GymLayer box={box} className="gym-body gym-breath" motion={motion}
+        style={{ "--pivot-x": pivotX, animationDelay: motion ? "0s" : offset } as CSSProperties}>
+        <AthleteFigure x={x} facing={facing} shape={shape} uniform={profile.uniform} gender={profile.gender} hair={profile.hair} hilt={profile.hilt} rolling={motion === "roll"}
+          alternate={guard.alternate} twinColor={special === "dual" ? saber : undefined} />
+        {special !== "dual" && (
+          <g className="guard-weapon"><AthleteLight hilt={profile.hilt} kind={special ?? "long"} shape={shape} color={saber} /></g>
+        )}
+      </GymLayer>
     </div>
   );
 }

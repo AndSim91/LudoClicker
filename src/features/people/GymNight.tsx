@@ -5,7 +5,7 @@ import { DOME } from "./gymView/gymWindows";
 
 // La cupola è molto larga. Avviciniamo la luna e teniamo la torre intera sotto l'arco.
 const shore = frameHarbor(324, -152, 260);
-const sky = frameHarbor(-185, -166, 1064, { left: DOME.x, bottom: DOME.y + DOME.h });
+const sky = frameHarbor(-185, -166, 1064, { left: DOME.x, top: DOME.y, bottom: DOME.y + DOME.h });
 
 const bursts = [
   [72, -111, 21, "#ffb953", -1.1],

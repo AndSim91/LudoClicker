@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createInitialState } from "../../game/initialState";
 import { GYM_SABER_COLORS } from "../../content/gymStages";
 import { GymScene } from "./GymScene";
@@ -18,6 +18,29 @@ const props = {
 };
 
 describe("InstructorScene", () => {
+  it("mantiene il pavimento raggiungibile dalla lezione dopo il caricamento del disegno", () => {
+    const original = Object.getOwnPropertyDescriptor(SVGElement.prototype, "getBBox");
+    Object.defineProperty(SVGElement.prototype, "getBBox", {
+      configurable: true, value: () => new DOMRect(0, 0, 1440, 200),
+    });
+    onTestFinished(() => {
+      if (original) Object.defineProperty(SVGElement.prototype, "getBBox", original);
+      else Reflect.deleteProperty(SVGElement.prototype, "getBBox");
+    });
+    const initial = createInitialState(1_000);
+    const { container } = render(<>
+      <GymScene state={{ ...initial, school: { ...initial.school, activeMembers: 10_000 } }} />
+      <InstructorScene {...props} activeMembers={10_000} studentsInCourses={1} profiles={[NOVICE]} />
+    </>);
+    const source = container.querySelector('.iscene-backdrop use[href="#gym-surface"]')!;
+    const surface = container.querySelector(source.getAttribute("href")!)!;
+    const image = surface.querySelector("image")!;
+    fireEvent.load(image);
+    expect(surface).not.toHaveAttribute("display", "none");
+    expect(image).not.toHaveAttribute("visibility", "hidden");
+    expect(surface.querySelector("g")).toHaveAttribute("display", "none");
+  });
+
   it("riusa gli elementi della palestra durante i cambi di sede", () => {
     const initial = createInitialState(1_000);
     const school = (activeMembers: number) => (

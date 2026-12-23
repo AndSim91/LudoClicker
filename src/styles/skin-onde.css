@@ -973,16 +973,9 @@
 .gym-rack-lights { animation: gym-saber-core 4.2s ease-in-out infinite alternate; }
 [data-guard] .sport-glow { animation: gym-saber-core 2.6s ease-in-out var(--idle-delay) infinite alternate; }
 
+/* Il passo sposta insieme ombra e figura. Il centro dell'ombra è il
+   riferimento della figura, anche nei campi laterali e dopo lo zoom. */
 .gym-actor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transform: translateX(calc(var(--step, 0) * var(--s)));
-  transition: transform var(--gym-move, 300ms) ease-out;
-}
-
-.gym-actor::before {
-  content: "";
   position: absolute;
   left: calc(50% + (var(--actor-x) - var(--vb-cx) - 19) * var(--s));
   top: calc(50% + (147.6 - var(--vb-cy)) * var(--s));
@@ -990,13 +983,17 @@
   height: calc(4.8 * var(--s));
   border-radius: 50%;
   background: #06091185;
+  pointer-events: none;
+  transform: translateX(calc(var(--step, 0) * var(--s)));
+  transition: transform var(--gym-move, 300ms) ease-out;
 }
 
-/* Weight shift on the bottom centre of the figure, as the old fill-box pivot. */
+/* Il respiro muove solo il riquadro dell'atleta. Il perno resta ai piedi,
+   espresso rispetto all'origine locale del riquadro. */
 .gym-breath {
-  position: absolute;
-  inset: 0;
-  transform-origin: calc(50% + (var(--pivot-x) - var(--vb-cx)) * var(--s)) calc(50% + (150 - var(--vb-cy)) * var(--s));
+  left: calc(50% + (var(--x) - var(--actor-x)) * var(--s));
+  top: calc(50% + (var(--y) - 150) * var(--s));
+  transform-origin: calc((var(--pivot-x) - var(--x)) * var(--s)) calc((150 - var(--y)) * var(--s));
   animation: gym-breathe-layer 3.4s ease-in-out infinite;
 }
 

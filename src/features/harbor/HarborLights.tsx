@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { HARBOR, type WindowBounds } from "./harborGeometry";
 
 const beams = "M0 -6L-714 -55V124L0 6Z";
@@ -8,10 +8,21 @@ const stars = Array.from({ length: 6 }, (_, band) =>
   Array.from({ length: 29 }, (_, j) => {
     const n = 29 * band + j;
     const x = (n * 273.21) % HARBOR.width, y = (n * n * 79.51) % skyHeight;
-    if (x > 1180 && x < 1285 && y > 148) return "";
-    return `M${Math.round(x)} ${Math.round(y)}h${j % 7 ? 1 : 2}`;
-  }).join(""),
+    return {
+      x: Math.round(x), y: Math.round(y),
+      path: x > 1180 && x < 1285 && y > 148 ? "" : `M${Math.round(x)} ${Math.round(y)}h${j % 7 ? 1 : 2}`,
+    };
+  }),
 );
+const fullSky = stars.map(band => band.map(star => star.path).join(""));
+
+// Ogni fascia pulsa con il proprio ritardo. Ritagliamo il tracciato prima
+// di animarlo, mantenendo un margine per lunghezza e spessore dei tratti.
+function skyBands({ left, top = 0, bottom }: WindowBounds) {
+  return stars.map(band => band.map(({ x, y, path }) =>
+    x + 3 >= left && y + 1 >= top && y - 1 <= bottom ? path : "",
+  ).join(""));
+}
 
 function Glow({ id }: { id: string }) {
   return (
@@ -24,14 +35,15 @@ function Glow({ id }: { id: string }) {
 
 export function HarborStars({ bounds }: { bounds?: WindowBounds }) {
   const glow = useId();
-  const { left = 0, bottom = HARBOR.height } = bounds ?? {};
+  const { left = 0, top = 0, bottom = HARBOR.height } = bounds ?? {};
+  const bands = useMemo(() => bounds ? skyBands(bounds) : fullSky, [bounds]);
   return (
     <>
       <defs><Glow id={glow} /></defs>
-      {stars.map((d, i) => <path key={i} className="genoa-stars" style={{ animationDelay: `${-.63 * i}s` }}
+      {bands.map((d, i) => d && <path key={i} className="genoa-stars" style={{ animationDelay: `${-.63 * i}s` }}
         d={d} stroke={i % 3 ? "#aadfff" : "#ffd795"} strokeWidth={i % 2 ? 1.65 : 1} />)}
       {/* Scartiamo solo gli aloni interamente fuori dal vetro. L'indice conserva la fase del luccichio. */}
-      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => x + 23 >= left && y - 23 <= bottom && (
+      {[[80, 259], [209, 157], [342, 352], [440, 129], [715, 57], [925, 112], [1074, 347], [1335, 65]].map(([x, y], i) => x + 23 >= left && y + 23 >= top && y - 23 <= bottom && (
         <g key={x} className="genoa-stars" transform={`translate(${x} ${y}) scale(.46)`} style={{ animationDelay: `${-.83 * i}s` }}>
           <circle r="23" fill={`url(#${glow})`} opacity=".55" /><path d={flare} fill="#fff5c8" />
         </g>

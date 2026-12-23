@@ -6,7 +6,7 @@ import { frameHarbor } from "../../harbor/harborGeometry";
 const seat = vectorWithDefs("rd-chair");
 
 // La tenda copre il bordo destro del vetro. Lasciamo la lampada alla sua sinistra.
-const view = frameHarbor(570, -56, 570, { left: 757, bottom: 228 });
+const view = frameHarbor(570, -56, 570, { left: 757, top: 0, bottom: 228 });
 
 // Le superfici immobili sono già dipinte nel fondale. Solo le quinte che
 // proiettano luce, coprono gli attori o si muovono rimangono vettoriali.

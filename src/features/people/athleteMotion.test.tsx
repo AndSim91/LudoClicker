@@ -72,6 +72,9 @@ describe("Forme degli atleti", () => {
         const props = { profile, x: 80, facing: -1 as const, saber: "#55ddff", accent: "roll" as const };
         const view = render(<><svg><Fighter {...props} /></svg><GymActor {...props} /></>);
         expect(view.container.querySelectorAll(`[data-form="${form}"]`)).toHaveLength(2);
+        const layer = view.container.querySelector(".gym-actor > .gym-layer.gym-breath")!;
+        expect(layer.querySelector(".sport-light")).not.toBeNull();
+        if (form === 4) expect(layer).toHaveAttribute("data-motion", "roll");
         expect(view.container.querySelectorAll('[data-motion="roll"]')).toHaveLength(form === 4 ? 2 : 0);
         expect(view.container.querySelectorAll(".sport-light.is-dual")).toHaveLength(branch === "double" ? 4 : 0);
         expect(view.container.querySelectorAll(".sport-light.is-staff")).toHaveLength(branch === "staff" ? 2 : 0);

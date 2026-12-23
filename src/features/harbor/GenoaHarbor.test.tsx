@@ -5,6 +5,27 @@ import { frameHarbor } from "./harborGeometry";
 
 afterEach(cleanup);
 
+it("ritaglia le fasce di stelle al vetro senza cambiare ritmo o tagliare i bordi", () => {
+  const { bounds } = frameHarbor(20, -40, 720, { left: 220, top: 10, bottom: 60 });
+  const { container } = render(<>
+    <GenoaHarbor water={false} />
+    <GenoaHarbor water={false} bounds={bounds} />
+  </>);
+  const [whole, window] = container.querySelectorAll(".genoa-harbor");
+  const clipped = window.querySelectorAll("path.genoa-stars");
+  const original = whole.querySelectorAll("path.genoa-stars");
+  expect(clipped).toHaveLength(original.length);
+  original.forEach((band, i) => {
+    const strokes = [...band.getAttribute("d")!.matchAll(/M(\d+) (\d+)h\d+/g)];
+    const visible = strokes.filter(([, x, y]) => Number(x) >= 397 && Number(y) >= 99 && Number(y) <= 201);
+    expect(visible.length).toBeLessThan(strokes.length);
+    expect(clipped[i]).toHaveAttribute("d", visible.map(([d]) => d).join(""));
+    expect(clipped[i].getAttribute("style")).toBe(band.getAttribute("style"));
+  });
+  expect(window.querySelectorAll(".genoa-meteor")).toHaveLength(2);
+  expect(window.querySelectorAll("g.genoa-stars")).toHaveLength(2);
+});
+
 it("salta solo le animazioni fuori dal vetro mantenendo le fasi delle stelle e i transiti", () => {
   const { container } = render(<>
     <GenoaHarbor water={false} />

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
+import type { Acrobatics } from "./athleteMotion";
 import type { GymBox } from "./gymBox";
 
 /**
@@ -15,12 +16,14 @@ export function GymLayer({
   ref,
   box,
   className,
+  motion,
   style,
   children,
 }: {
   ref?: Ref<HTMLDivElement>;
   box: GymBox;
   className?: string;
+  motion?: Acrobatics;
   style?: CSSProperties;
   children?: ReactNode;
 }) {
@@ -28,6 +31,7 @@ export function GymLayer({
     <div
       ref={ref}
       className={className ? `gym-layer ${className}` : "gym-layer"}
+      data-motion={motion}
       style={{ "--x": box.x, "--y": box.y, "--w": box.w, "--h": box.h, ...style } as CSSProperties}
     >
       {children != null && <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} aria-hidden="true">
