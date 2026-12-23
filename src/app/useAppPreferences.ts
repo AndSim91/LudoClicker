@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PHONE_QUERY } from "../shared/usePhone";
 import { STORAGE_KEYS } from "../shared/storageKeys";
 
 // ponytail: one-off migration from the short-lived separate "skin" preference.
@@ -29,7 +30,10 @@ export function useAppPreferences() {
   const [adaptiveGraphics, setAdaptiveGraphics] = useState(
     () => localStorage.getItem(STORAGE_KEYS.adaptiveGraphics) !== "false",
   );
-  const [showFps, setShowFps] = useState(() => localStorage.getItem(STORAGE_KEYS.showFps) !== "false");
+  const [showFps, setShowFps] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.showFps);
+    return saved === null ? !window.matchMedia?.(PHONE_QUERY).matches : saved === "true";
+  });
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.adaptiveGraphics, String(adaptiveGraphics));

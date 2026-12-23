@@ -254,7 +254,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
           />
         ))}
       </GymPanorama>
-      <figcaption>
+      {!compact && <figcaption>
         <strong className="game-title">{current.name}</strong>
         <small className="gym-pan-hint">
           <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
@@ -263,16 +263,11 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
           Scorri
         </small>
         <span>
-          {next && compact
-            ? `${formatStat(activeMembers)} iscritti su ${formatStat(next.threshold)}`
-            : next
+          {next
             ? `Prossimo traguardo a ${formatStat(next.threshold)} iscritti`
             : "Massimo livello raggiunto"}
         </span>
-        {compact && next && (
-          <progress aria-label="Verso il prossimo traguardo" value={activeMembers} max={next.threshold} />
-        )}
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 });

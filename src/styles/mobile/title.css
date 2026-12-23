@@ -80,12 +80,18 @@
   place-items: center;
 }
 .application-shell .title-bar .title-month { flex: 0 0 var(--slot); }
-.title-bar .phone-month { font: 600 14px/1 var(--font-body); }
+.application-shell .title-bar > .title-month { order: 1; }
+.application-shell .title-bar > .title-time { order: 2; }
+.title-bar .phone-month { font: 600 15px/1 var(--font-body); }
+:root[data-theme="dark"] .title-balance > svg { color: var(--onde-gold-bright); }
 .title-bar .month-dial {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 2px;
+  inset: auto 0 4px;
   margin: auto;
-  background: conic-gradient(#79e3e1 var(--progress-value), rgb(255 255 255 / 19%) 0);
+  mask: none;
+  border-radius: 2px;
+  background: linear-gradient(to right, #79e3e1 var(--progress-value), rgb(255 255 255 / 19%) 0);
 }
 .title-bar .month-dial > span, .title-time .title-speed svg { display: none; }
 .application-shell .title-end .day-panel-toggle {

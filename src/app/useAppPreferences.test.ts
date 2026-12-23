@@ -1,8 +1,22 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, onTestFinished } from "vitest";
 import { getTickStepMs, useAppPreferences } from "./useAppPreferences";
 
 describe("contatore FPS", () => {
+  it("sul telefono parte nascosto e rispetta la scelta esplicita al riavvio", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const first = renderHook(useAppPreferences);
+    expect(first.result.current.showFps).toBe(false);
+    act(() => first.result.current.setShowFps(true));
+    first.unmount();
+    const next = renderHook(useAppPreferences);
+    expect(next.result.current.showFps).toBe(true);
+    next.unmount();
+  });
+
   it("è visibile di default anche se la vecchia versione salvava false all'avvio", () => {
     localStorage.setItem("ludoclicker.show-fps", "false");
     const { result, unmount } = renderHook(useAppPreferences);

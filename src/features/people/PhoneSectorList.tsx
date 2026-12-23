@@ -1,0 +1,74 @@
+import { BookOpen, ChevronRight, Flag, Gift, Megaphone, Pencil, Wrench } from "lucide-react";
+import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
+import { getAutomaticAssignmentRoles } from "../../game/collaboratorManagement";
+import { getAvailableSwords, getEffectiveDamagedSwords } from "../../game/equipment";
+import { useGameStateSlices } from "../../game/GameStateContext";
+import { selectActiveEmail } from "../../game/selectors";
+import type { CollaboratorMasteryRole as Role, GameState } from "../../game/types";
+import { StaffingStepper } from "./StaffingStepper";
+
+const icons = { writing: Pencil, events: Flag, equipment: Wrench, instructor: BookOpen, gadget: Gift };
+
+function summary(role: Role, count: number, state: GameState) {
+  if (role === "instructor") return "Vai ai corsi";
+  if (!count) return "Nessun addetto";
+  switch (role) {
+    case "writing":
+      if (state.unlocks.social) return "Contenuti ed email";
+      return selectActiveEmail(state) ? "Email in scrittura" : "In attesa";
+    case "events": {
+      const active = state.acquisitionEvents.filter(event => event.status === "running").length;
+      return active ? `${active} in corso` : "Nessuno in corso";
+    }
+    case "equipment": {
+      const broken = getEffectiveDamagedSwords(state.equipment);
+      if (broken) return broken === 1 ? "1 spada rotta" : `${broken} spade rotte`;
+      const ready = getAvailableSwords(state.equipment);
+      return ready === 1 ? "1 spada pronta" : `${ready} spade pronte`;
+    }
+    case "gadget": {
+      const work = state.gadgets.activeWorks.length;
+      if (work) return work === 1 ? "1 progetto in corso" : `${work} progetti in corso`;
+      const items = Object.values(state.gadgets.products).filter(product => product.accepted).length;
+      return items === 1 ? "1 prodotto attivo" : `${items} prodotti attivi`;
+    }
+  }
+}
+
+export function PhoneSectorList({ counts, targets, available, locked, onIncrement, onDecrement, onOpen, onOpenCourses }: {
+  counts: Record<Role, number>;
+  targets: GameState["collaboratorManagement"]["targets"];
+  available: number;
+  locked: boolean;
+  onIncrement: (role: Role) => void;
+  onDecrement: (role: Role) => void;
+  onOpen: (role: Role) => void;
+  onOpenCourses?: () => void;
+}) {
+  const state = useGameStateSlices(["acquisitionEvents", "emails", "equipment", "gadgets", "unlocks"]);
+  return (
+    <div className="phone-sector-list">
+      {getAutomaticAssignmentRoles(state).map(role => {
+        const label = role === "instructor" ? "Istruttori" : getCollaboratorAssignmentLabel(role, state.unlocks.social);
+        const SectorIcon = role === "writing" && state.unlocks.social ? Megaphone : icons[role];
+        const courses = role === "instructor" && onOpenCourses;
+        return (
+          <div className="phone-sector-row" key={role} data-sector={role} data-empty={!counts[role] || undefined}>
+            <button type="button" className="phone-sector-open"
+              aria-label={courses ? "Istruttori · Vai ai corsi" : `Gestisci ${label}`}
+              onClick={courses || (() => onOpen(role))}>
+              <SectorIcon aria-hidden="true" />
+              <span>
+                <strong>{label}<ChevronRight aria-hidden="true" /></strong>
+                <small>{summary(role, counts[role], state)}</small>
+              </span>
+            </button>
+            <StaffingStepper label={label} actual={counts[role]} target={targets[role] ?? 0}
+              available={available} locked={locked}
+              onIncrement={() => onIncrement(role)} onDecrement={() => onDecrement(role)} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}

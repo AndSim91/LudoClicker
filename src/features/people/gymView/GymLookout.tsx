@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../../shared/usePhoneBack";
 import { ArrowLeft } from "lucide-react";
 import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { motionReduced } from "../../../shared/motion";
@@ -67,6 +68,7 @@ export function GymHarborZoom({ visit, rockyShore, onExit, onCovered }: {
   const city = useRef<SVGGElement>(null);
   const bars = useRef<SVGGElement>(null);
   const leave = useRef<() => void>(() => {});
+  usePhoneBack(true, () => leave.current());
   const doubleTap = useDoubleTap();
 
   useLayoutEffect(() => {

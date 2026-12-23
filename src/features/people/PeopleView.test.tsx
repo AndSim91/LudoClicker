@@ -519,7 +519,7 @@ describe("PeopleView", () => {
   it("measures Gadget revenue from the midpoint and omits the comparison with zero", () => {
     const initial = createInitialState(1_000);
     const view = (average: number, earned: number) => (
-      <CollaboratorSectorView page="staff" collaboratorsById={new Map()}
+      <CollaboratorSectorView collaboratorsById={new Map()}
         state={{
           ...initial, unlocks: { ...initial.unlocks, gadget: true },
           gadgets: { ...initial.gadgets, monthlyRevenue: {
@@ -2494,7 +2494,7 @@ describe("PeopleView", () => {
           joinedAt: 1_000, forms: [], instructorForms: [], assignment: null, rarity: "rare" }],
       }}>
         <GameTimeProvider getNow={getNow} isPaused={false} speed={5} updateIntervalMs={200}>
-          <CollaboratorSectorView page="staff" collaboratorsById={new Map()} onIncrement={onIncrement}
+          <CollaboratorSectorView collaboratorsById={new Map()} onIncrement={onIncrement}
             onDecrement={() => undefined} onStartTraining={() => undefined} />
         </GameTimeProvider>
       </GameStateProvider>

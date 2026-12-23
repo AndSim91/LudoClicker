@@ -41,7 +41,7 @@ export function PhoneRail({ items, view, highlight, renderItem }: {
       {more.length > 0 && (
         <>
           <button type="button" ref={trigger} className={open || current ? "rail-item active" : "rail-item"}
-            aria-label="Altro" aria-expanded={open} onClick={() => setOpen(!open)}>
+            aria-label="Altro" aria-current={current ? "page" : undefined} aria-expanded={open} onClick={() => setOpen(!open)}>
             <Icon name={open ? "menu" : current?.icon ?? "menu"} />
             <span>Altro</span>
           </button>

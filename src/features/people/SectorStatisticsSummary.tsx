@@ -1,3 +1,4 @@
+import { getGadgetMonthlyUnits } from "../../game/gadgetRevenue";
 import { FORM_DEFINITIONS } from "../../content/forms";
 import { SOCIAL_EVENT_RATE } from "../../content/social";
 import { isCourseXUnlocked } from "../../content/upgrades";
@@ -113,6 +114,17 @@ function getSectorStatistics(
     ];
   }
 
+  if (role === "gadget") {
+    const revenue = state.gadgets.monthlyRevenue;
+    const current = revenue.month === state.school.currentMonth;
+    const sold = current ? getGadgetMonthlyUnits(revenue) : 0;
+    const earned = current ? Object.values(revenue.totals).reduce((sum, amount) => sum + amount, 0) : 0;
+    return [
+      { label: "Pezzi del mese", value: sold === undefined ? "—" : formatCount(sold) },
+      { label: "Ricavi del mese", value: formatWholeCurrency(earned) },
+    ];
+  }
+
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const coveredForms = getInstructorCoverageForms(collaborators, courseXUnlocked).length;
   const availableForms = FORM_DEFINITIONS.filter(
@@ -145,7 +157,7 @@ export function SectorStatisticsSummary({
   collaborators: readonly Collaborator[];
 }) {
   const state = useGameStateSlices(
-    ["equipment", "school", "statistics", "unlocks", "upgrades"],
+    ["equipment", "gadgets", "school", "statistics", "unlocks", "upgrades"],
     stateOverride,
   );
   return getSectorStatistics(state, role, collaborators).map((statistic) => (

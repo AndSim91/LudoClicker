@@ -1,3 +1,4 @@
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useEffect } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
@@ -49,6 +50,7 @@ export function CollaboratorDetailDrawer({
   allowAssignment?: boolean;
   onClose: () => void;
 }) {
+  usePhoneBack(true, onClose);
   const state = useGameStateSlices(["appearancePurchases", "collaborators", "equipment", "unlocks", "upgrades"], stateOverride);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const certificates = getVisibleForms(collaborator.instructorForms, courseXUnlocked).length;

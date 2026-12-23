@@ -1,7 +1,7 @@
 import type { ApplyAppearance } from "../../game/athleteAppearance";
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
-import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
+import { PhoneGym } from "./PhoneGym";
 import { getGroupedMemberCount } from "../../game/memberGroups";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type {
@@ -109,13 +109,12 @@ export function PeopleView({
     && !!onToggleAutomaticAssignment && !!onChangeAutomaticShare;
   const enrolled = members.length + getGroupedMemberCount(state);
   const total = enrolled.toLocaleString("it-IT");
-  const nextStage = GYM_STAGES[getGymStageIndex(enrolled) + 1];
   const availableCollaborators = state.collaborators.filter(
     (collaborator) => collaborator.assignment === null,
   ).length;
 
   return (
-    <main key={current ?? "full"} className="overview-view people-view">
+    <main key={current ?? "full"} className="overview-view people-view" data-school-page={current}>
       {current && onPageChange ? (
         <SchoolTabs page={current} training={showAggregateCollaborators} onChange={onPageChange} />
       ) : <header className="people-hero">
@@ -141,23 +140,10 @@ export function PeopleView({
         </svg>
       </header>}
       {current === "gym" && onPageChange && (
-        <div className="school-shortcuts">
-          <button type="button" onClick={() => onPageChange("members")}><strong>{total}</strong> Iscritti attivi</button>
-          {showCollaborators && (
-            <button type="button" onClick={() => staff.current?.scrollIntoView({ block: "start" })}>
-              <strong>{availableCollaborators}/{state.collaborators.length}</strong> Collaboratori liberi
-            </button>
-          )}
-          {nextStage && !showAggregateCollaborators && (
-            <span><strong>{nextStage.threshold.toLocaleString("it-IT")}</strong> Traguardo</span>
-          )}
-          {showAggregateCollaborators && onOpenAnnualReport &&
-            <button type="button" onClick={onOpenAnnualReport}>Report annuale</button>}
-        </div>
+        <PhoneGym state={stateOverride} enrolled={enrolled} onPetVedetta={onPetVedetta}
+          onMembers={() => onPageChange("members")} onReport={showAggregateCollaborators ? onOpenAnnualReport : undefined} />
       )}
-      {(!current || current === "gym") && (
-        <GymScene state={stateOverride} compact={current === "gym"} onPetVedetta={onPetVedetta} />
-      )}
+      {!current && <GymScene state={stateOverride} onPetVedetta={onPetVedetta} />}
       {showCollaborators && (!current || current === "gym" || current === "training") ? (
         <section
           className="people-section"
@@ -170,7 +156,7 @@ export function PeopleView({
           <div className="people-section-heading is-inline-count">
             <h2>Collaboratori</h2>
             <span>{showAggregateCollaborators
-              ? `${availableCollaborators}/${state.collaborators.length} liberi`
+              ? `${availableCollaborators}${current ? " su " : "/"}${state.collaborators.length} liberi`
               : state.collaborators.length}</span>
             {!current && showAggregateCollaborators && onOpenAnnualReport ? (
               <button type="button" className="annual-report-button" onClick={onOpenAnnualReport}>
@@ -190,6 +176,7 @@ export function PeopleView({
           {showAggregateCollaborators ? (
             <CollaboratorSectorView
               page={current === "gym" ? "staff" : current}
+              onOpenCourses={onPageChange && (() => onPageChange("training"))}
               state={stateOverride}
               collaboratorsById={collaboratorsById}
               onIncrement={onIncrementCollaboratorAssignment ?? ignoreCollaboratorAssignmentChange}

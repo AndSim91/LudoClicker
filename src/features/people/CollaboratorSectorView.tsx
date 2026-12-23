@@ -1,4 +1,6 @@
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
+import { StaffingStepper } from "./StaffingStepper";
+import { PhoneSectorList } from "./PhoneSectorList";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { memo, useMemo, useState } from "react";
 import { Icon, type IconName } from "../../components/common/Icon";
@@ -94,50 +96,6 @@ const ROLE_PRESENTATION: Record<
     description: "Inventano, collaudano, fanno esplodere e vendono i Gadget della scuola.",
   },
 };
-
-function StaffingStepper({
-  label,
-  actual,
-  target,
-  available,
-  locked,
-  onIncrement,
-  onDecrement,
-}: {
-  label: string;
-  actual: number;
-  target: number;
-  available: number;
-  locked: boolean;
-  onIncrement: () => void;
-  onDecrement: () => void;
-}) {
-  const transitioning = !locked && actual !== target;
-  return (
-    <div className="sector-staffing-stepper" aria-label={`Collaboratori in ${label}`}>
-      <button
-        type="button"
-        onClick={onDecrement}
-        disabled={locked || target <= 0}
-        aria-label={`Riduci collaboratori in ${label}`}
-      >
-        <Icon name="minus" />
-      </button>
-      <span>
-        <strong>{actual}</strong>
-        {transitioning ? <small>→ {target}</small> : null}
-      </span>
-      <button
-        type="button"
-        onClick={onIncrement}
-        disabled={locked || available <= 0}
-        aria-label={`Aumenta collaboratori in ${label}`}
-      >
-        <Icon name="plus" />
-      </button>
-    </div>
-  );
-}
 
 const StandardSectorCard = memo(function StandardSectorCard({
   role,
@@ -562,6 +520,7 @@ function InstructorSectorCard({
 
 export function CollaboratorSectorView({
   page,
+  onOpenCourses,
   state: stateOverride,
   collaboratorsById,
   onIncrement,
@@ -572,6 +531,7 @@ export function CollaboratorSectorView({
   onQuickTeacherTraining,
 }: {
   page?: "training" | "staff";
+  onOpenCourses?: () => void;
   state?: GameState;
   collaboratorsById: Map<string, Collaborator>;
   onIncrement: (assignment: CollaboratorMasteryRole) => void;
@@ -635,7 +595,12 @@ export function CollaboratorSectorView({
         onQuickTeacherTraining={onQuickTeacherTraining}
       />}
 
-      {page !== "training" && <SchoolPanel as="div" className="collaborator-sector-grid">
+      {page === "staff" && <SectorSnapshot live={outlook} state={stateOverride}>
+        <PhoneSectorList counts={assignmentCounts} targets={targets} available={available}
+          locked={automaticAssignment} onIncrement={onIncrement} onDecrement={onDecrement}
+          onOpen={setOpenRole} onOpenCourses={onOpenCourses} />
+      </SectorSnapshot>}
+      {!page && <SchoolPanel as="div" className="collaborator-sector-grid">
         <SectorSnapshot live={outlook} state={stateOverride}>
           {(state.unlocks.gadget
             ? [...STANDARD_ROLES, "gadget" as const]
@@ -667,6 +632,7 @@ export function CollaboratorSectorView({
         <CollaboratorSectorPanel
           state={stateOverride}
           role={openRole}
+          showScene={page === "staff" && !outlook}
           {...panelProps}
           onClose={() => setOpenRole(null)}
         />

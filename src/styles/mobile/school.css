@@ -1,39 +1,15 @@
 :root .workspace .people-view > .people-hero > .people-hero-waves { display: none; }
 :root .workspace .people-view { gap: 10px; padding: 6px 8px 18px; }
 .school-tabs { position: sticky; top: -6px; z-index: 3; }
-.people-view:has(.school-shortcuts) { display: flex; flex-direction: column; }
-.people-view:has(.school-shortcuts) > * { flex-shrink: 0; }
+.people-view[data-school-page="gym"] { display: flex; flex-direction: column; }
+.people-view[data-school-page="gym"] > * { flex-shrink: 0; }
 .people-view > [data-tutorial-region="collaborator-section"] { scroll-margin-block-start: 54px; }
-.school-shortcuts {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin: 4px 0;
-}
-.school-shortcuts :is(button, span) {
-  display: grid;
-  place-content: center;
-  text-align: center;
-  align-content: start;
-  gap: 2px;
-  min-height: 46px;
-  padding: 2px;
-  font: 600 14px/1.1 var(--font-body);
-  border-left: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-muted);
-}
-.school-shortcuts > :first-child { border: 0; }
-.school-shortcuts strong { color: var(--accent-ink); font-size: 23px; }
 :root .workspace .people-view .gym-scene { margin: 0; background: transparent; border: 0; }
 .people-view .gym-view { border-radius: 12px; }
 .people-view .gym-stage { --s: clamp(.74px, 100cqw / var(--vb-w), 1px); }
-:root[data-theme] .people-view .gym-scene figcaption { padding: 10px 4px 0; border: 0; gap: 6px; }
-:root[data-theme] .people-view .gym-scene figcaption strong { font: 600 24px var(--font-display); color: var(--ink); }
-:root[data-theme] .people-view .gym-scene figcaption span { font-size: 15px; flex-basis: 100%; }
-.gym-scene progress { width: 100%; height: 6px; border: none; border-radius: 5px; background: var(--line); accent-color: var(--accent-ink); }
-.gym-scene progress::-webkit-progress-bar { background: var(--line); border-radius: 5px; }
-.gym-scene progress::-webkit-progress-value { background: var(--accent-ink); border-radius: 5px; }
+.phone-gym progress { width: 100%; height: 6px; border: none; border-radius: 5px; background: var(--line); accent-color: var(--accent-ink); }
+.phone-gym progress::-webkit-progress-bar { background: var(--line); border-radius: 5px; }
+.phone-gym progress::-webkit-progress-value { background: var(--accent-ink); border-radius: 5px; }
 .people-view .people-section-heading { flex-wrap: wrap; }
 .people-view .people-section-heading button { min-height: 42px; }
 .people-view .collaborator-sector-grid { grid-template-columns: minmax(0, 1fr); }

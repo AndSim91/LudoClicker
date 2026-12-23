@@ -1,0 +1,210 @@
+/* La scena usa la stessa scala per fondale, atleti, finestre e luci. */
+:root[data-theme="dark"] .people-view[data-school-page="gym"] { --phone-bg: #032436; }
+.phone-gym { min-width: 0; }
+.phone-gym-hero {
+  position: relative;
+  margin-inline: -12px;
+  color: #fbf1dc;
+}
+.phone-gym-hero .gym-view { border-radius: 0; }
+:root .workspace .phone-gym-hero .gym-scene { border-radius: 12px 12px 0 0; }
+.phone-gym-hero .gym-stage {
+  --s: max(100cqw / var(--vb-w), clamp(.52px, 19dvh / var(--vb-h), 1.06px));
+}
+.phone-gym-hero .gym-pan { scrollbar-width: none; }
+.phone-gym-caption {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  max-width: calc(100% - 78px);
+  text-shadow: 0 1px 5px #000, 0 0 12px #00131e;
+  pointer-events: none;
+}
+.phone-gym-caption strong { display: block; font: 600 22px/1.1 var(--font-display); }
+.phone-gym-caption :is(button, span) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px 8px 0;
+  background: transparent;
+  color: inherit;
+  font: 600 15px/1.1 var(--font-body);
+  text-shadow: inherit;
+}
+.phone-gym-caption button { pointer-events: auto; }
+.phone-gym-caption svg { width: 16px; height: 16px; }
+.phone-gym-expand, .phone-gym-collapse {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(0 20 34 / 72%);
+  color: var(--ink);
+}
+.phone-gym-expand { position: absolute; top: 4px; right: 6px; }
+.phone-gym-hero:has([data-visiting]) > :is(.phone-gym-caption, .phone-gym-expand) { display: none; }
+.phone-gym-large {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: 0;
+  border: none;
+  background: var(--phone-bar);
+  color: var(--ink);
+}
+.phone-gym-large::backdrop { background: rgb(0 10 18 / 93%); }
+.phone-gym-large header { display: flex; padding: 4px 12px; align-items: center; justify-content: space-between; }
+.phone-gym-large .gym-stage { --s: max(100cqw / var(--vb-w), min(2.2px, (90dvh - 60px) / var(--vb-h))); }
+.phone-gym-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 6px;
+}
+.phone-gym-progress button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 600;
+  font-size: 15px;
+}
+.phone-gym-progress button + button { font-size: 14px; }
+.phone-gym-progress button + button::before {
+  content: ""; height: 18px; border-left: 1px solid var(--line-strong); margin-right: 7px;
+}
+.phone-gym-progress svg { width: 18px; height: 18px; }
+.phone-gym progress { display: block; }
+
+:root[data-theme] .people-view[data-school-page="gym"] .people-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+}
+:root[data-theme] .people-view[data-school-page="gym"] .people-section-heading {
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme] .people-view[data-school-page="gym"] .people-section-heading h2 {
+  font: 600 22px/1.2 var(--font-display);
+  color: var(--ink);
+}
+:root[data-theme] .people-view[data-school-page="gym"] .people-section-heading > span {
+  color: var(--accent-ink);
+  font: 600 15px/1.1 var(--font-body);
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+:root[data-theme] .people-view[data-school-page="gym"] .automatic-assignment {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+:root[data-theme] .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 0;
+  border: none;
+  background: none;
+}
+.people-view[data-school-page="gym"] .automatic-assignment .switch-toggle input { width: 40px; height: 20px; }
+.people-view[data-school-page="gym"] .switch-toggle input::after { width: 16px; height: 16px; }
+.people-view[data-school-page="gym"] .switch-toggle input:checked::after { transform: translateX(20px); }
+.automatic-assignment header p:not(.sr-only) { display: none; }
+.automatic-assignment-shares { margin-bottom: 8px; }
+.people-view[data-school-page="gym"] .collaborator-sector-view { padding: 0; }
+.phone-sector-list { border-top: 1px solid var(--line-strong); }
+.phone-sector-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.phone-sector-open {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 5px 0 5px 4px;
+  min-width: 0;
+  min-height: 48px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.phone-sector-open > svg { width: 26px; height: 26px; flex: none; color: var(--accent-ink); }
+.phone-sector-open strong { display: flex; align-items: center; gap: 5px; font: 600 17px/1.25 var(--font-display); }
+.phone-sector-open strong svg { width: 15px; height: 15px; }
+:root[data-theme="dark"] .phone-sector-open small { color: #b6dce3; }
+.phone-sector-open small { display: block; color: var(--ink-muted); font: 600 var(--font-size-detail)/1.4 var(--font-body); }
+.people-view .phone-sector-row .sector-staffing-stepper {
+  grid-template-columns: 44px minmax(40px, auto) 44px;
+  border-radius: 8px;
+  border-color: color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  background: transparent;
+}
+.phone-sector-row .sector-staffing-stepper > span { align-items: center; padding: 1px 3px; flex-direction: column; }
+.phone-sector-row .sector-staffing-stepper > span strong { font-size: 16px; line-height: 1.1; }
+.phone-sector-row .sector-staffing-stepper button { width: 44px; padding: 0; color: var(--accent-ink); }
+.phone-sector-row .sector-staffing-stepper button:disabled { background: transparent; color: var(--ink-muted); opacity: .48; }
+.phone-sector-row .sector-staffing-stepper svg { width: 20px; height: 20px; }
+.phone-sector-row[data-empty] { --attention: #935400; }
+:root[data-theme="dark"] .phone-sector-row[data-empty] { --attention: var(--onde-gold-bright); }
+:root[data-theme] .phone-sector-row[data-empty] .phone-sector-open small { color: var(--attention); }
+.phone-sector-row[data-empty] .sector-staffing-stepper:has(button:last-child:enabled) { overflow: visible; }
+.phone-sector-row[data-empty] .sector-staffing-stepper button:last-child:enabled {
+  color: var(--attention);
+  outline: 1px solid currentColor;
+  border-radius: 0 7px 7px 0;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.collaborator-sector-panel .sector-panel-summary > .sector-panel-mastery-summary strong {
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.phone-sector-scene {
+  display: grid;
+  grid-template-rows: 92px auto;
+  container-type: inline-size;
+  margin-bottom: 10px;
+}
+.phone-sector-scene .sector-scene-data { min-height: 44px; }
+
+@media (max-width: 360px) {
+  .phone-sector-open { gap: 7px; padding-left: 0; }
+  .phone-sector-open > svg { width: 20px; height: 20px; }
+  .phone-sector-open strong { font-size: 16px; gap: 2px; }
+  .phone-gym-caption strong { font-size: 19px; }
+  .phone-gym-progress button, .phone-gym-progress button + button { font-size: 14px; }
+}
+@media (max-height: 720px) {
+  .phone-sector-row { min-height: 56px; }
+  .phone-gym-caption { top: 6px; left: 12px; }
+}
+@media (max-height: 690px) {
+  :root[data-theme] .people-view[data-school-page="gym"] .people-section-heading { min-height: 32px; }
+  .phone-sector-row { min-height: 50px; }
+  :root[data-theme] .workspace > .people-view[data-school-page="gym"]:not(.admin-view) { gap: 5px; padding-bottom: 4px; }
+  .phone-gym-hero > .gym-scene .gym-stage { --s: max(100cqw / var(--vb-w), 96px / var(--vb-h)); }
+  .phone-sector-open { padding-block: 2px; }
+}

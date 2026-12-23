@@ -582,6 +582,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
   usePhoneBack(activeView !== home && !tutorial.activeScene && !hasActiveGadgetMinigame && !hasBlockingReptileFlow,
     () => changeView(home));
   usePhoneBack(activeView === "upgrades" && upgradeSection !== "upgrades", () => setUpgradeSection("upgrades"));
+  usePhoneBack(activeView === "contacts" && focusGadgetStaff, () => changeView("gadget"));
   usePhoneBack(activeView === "contacts" && schoolPage !== "gym", () => setSchoolPage("gym"));
   usePhoneBack(activeView === "mail" && (listingMail || Boolean(selectedMessage || selectedSentEmail)), () => {
     if (listingMail) openComposer();

@@ -1,3 +1,5 @@
+import { OndeSectorBody } from "./OndeSectorBody";
+import { SectorSnapshot } from "./SectorSnapshot";
 import { getFormBonusMultiplier } from "../../game/reputation";
 import { hasAnyTraining } from "../../game/trainingSlots";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -357,6 +359,7 @@ function SectorCollaboratorRow({
 const SECTOR_ROWS_PER_PAGE = 8;
 
 export function CollaboratorSectorPanel({
+  showScene,
   state: stateOverride,
   role,
   collaboratorsById,
@@ -369,6 +372,7 @@ export function CollaboratorSectorPanel({
   collaboratorsById: Map<string, Collaborator>;
   onStartTraining: (personId: string, formId: FormId) => void;
   onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
+  showScene?: boolean;
   onClose: () => void;
 }) {
   const state = useGameStateSlices(
@@ -605,6 +609,11 @@ export function CollaboratorSectorPanel({
         </div>
 
         <div className="sector-panel-content">
+          {showScene && <div className="phone-sector-scene">
+            <SectorSnapshot live={false} state={stateOverride}>
+              <OndeSectorBody role={role} staff={assigned.length} />
+            </SectorSnapshot>
+          </div>}
           {assigned.length === 0 ? (
             <div className="sector-panel-empty">
               <Icon name="people" />
