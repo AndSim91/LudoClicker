@@ -11,6 +11,20 @@
 - Considerare sempre la sicurezza e verificare criticamente le soluzioni
   generate dall'AI.
 
+## Dimensioni dei testi
+
+- Prima di aggiungere o modificare testi, misura nel browser almeno due
+  elementi equivalenti della stessa schermata e riusane stile e gerarchia.
+  Controlla il risultato su desktop e sul telefono più stretto.
+- Nelle schede compatte usa le variabili di `src/styles/typography.css`.
+  Badge e annotazioni usano `--font-size-caption` (11 px), dati, percentuali
+  ed etichette `--font-size-detail` (12 px). I titoli di scheda seguono quelli
+  esistenti (16 px su desktop). Mantieni le dimensioni dei comandi e le
+  impostazioni di accessibilità.
+- A parità di funzione, evidenzia con peso o colore. Evita di ingrandire
+  i numeri o di far crescere i caratteri con la larghezza della scheda.
+  Se lo spazio è poco, abbrevia l'etichetta o compatta il valore.
+
 ## Atleti LudoSport
 
 - Ogni scena usa il motore comune in `src/features/people`. Il profilo

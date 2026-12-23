@@ -46,7 +46,8 @@
   content-visibility: auto;
 }
 
-.sector-scene:is(.is-idle, .is-offscreen) .genoa-harbor *,
+.sector-scene:is(.is-paused, .is-offscreen) .sector-scene-art *,
+.sector-scene.is-idle .genoa-harbor *,
 .sector-scene .workshop-scene[data-task="empty"] .genoa-harbor * {
   animation-play-state: paused !important;
 }
@@ -65,7 +66,7 @@
   border-radius: 999px;
   color: var(--onde-gold-bright);
   background: rgb(2 30 51 / 82%);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -77,7 +78,6 @@
 .sector-scene > .sector-scene-chip {
   top: 5px;
   padding: 2px clamp(4px, 1.65cqw, 8px);
-  font-size: clamp(10.5px, 3.35cqw, 12.5px);
   border-color: rgb(240 184 90 / 50%);
   font-variant-numeric: tabular-nums;
   background: rgb(2 30 51 / 92%);
@@ -116,7 +116,7 @@
   gap: 6px;
   padding: 0 clamp(6px, 3cqw, 14px);
   color: var(--ink);
-  font: 600 clamp(12px, 4cqw, 15px)/1 var(--font-body);
+  font: 600 var(--font-size-detail)/1.2 var(--font-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -147,13 +147,13 @@
 }
 
 .sector-writing .progress-bar-circular {
-  width: 27px;
-  height: 27px;
-  flex-basis: 27px;
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
   background: conic-gradient(var(--sector-mint) var(--progress-value), var(--onde-teal) 0);
 }
 
-.sector-writing .progress-bar-circular > span { width: 18px; height: 18px; }
+.sector-writing .progress-bar-circular > span { width: 16px; height: 16px; }
 
 .sector-metric {
   display: flex;
@@ -174,7 +174,7 @@
 .sector-events { color: var(--sector-mint); }
 .sector-events > div { display: grid; min-width: 0; gap: 5px; }
 .sector-events .sector-metric { font-family: var(--font-display); }
-.sector-events b { font: 600 1.05em/1 var(--font-body); }
+.sector-events b { font: 600 var(--font-size-detail)/1 var(--font-body); }
 .sector-contacts { color: var(--sector-amber); }
 
 .sector-event-progress {
@@ -186,7 +186,7 @@
 
 .sector-event-progress small {
   width: 4ch;
-  font-size: clamp(11px, 3.25cqw, 13px);
+  font-size: var(--font-size-caption);
   color: var(--ink);
   text-align: right;
 }
@@ -244,7 +244,7 @@
 
 .sector-income { --change: #61f5cf; }
 .sector-income.is-below { --change: var(--sector-amber); }
-.sector-income .sector-metric b:last-child { color: var(--change); font-size: 1.08em; }
+.sector-income .sector-metric b:last-child { color: var(--change); }
 .sector-income .sector-meter.has-reference::after {
   left: 50%;
   inset-block: -5px;
@@ -268,7 +268,6 @@
   .sector-scene-data { padding-inline: 5px; }
   .sector-pair > :first-child { padding-right: 6px; }
   .sector-pair > :last-child { padding-left: 6px; }
-  .sector-equipment, .sector-events { font-size: clamp(11px, 4.25cqw, 12px); }
   .sector-writing > div { gap: 5px; }
 }
 

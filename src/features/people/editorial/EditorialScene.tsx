@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef, type RefObject } from "react";
-import { playScene } from "../sceneMotion";
+import { useGameTimeSource } from "../../../game/GameTimeContext";
+import { playSectorScene } from "../sceneMotion";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { bindTypingPose } from "../applyTypingPose";
 import { sectorStaff } from "../sectorStaff";
@@ -69,6 +70,7 @@ type OfficeProps = { active: boolean; social: boolean; frameRef?: RefObject<Show
 
 // Il settore si ripete in autonomia. Il filmato pilota gli stessi gesti con il suo orologio.
 export const EditorialScene = memo(function EditorialScene({ active, social, frameRef }: OfficeProps) {
+  const paused = useGameTimeSource()?.isPaused;
   const ref = useRef<SVGSVGElement>(null);
   const clipRef = useRef<ShowFrame>(null);
   const clock = useRef({ social, time: social ? 0 : 0.56 });
@@ -85,8 +87,8 @@ export const EditorialScene = memo(function EditorialScene({ active, social, fra
         restore();
       };
     }
-    return playScene(active, progress, draw, social ? 8.06 : 2.94);
-  }, [active, social, frameRef]);
+    return playSectorScene(root, active && !paused, progress, draw, paused ? progress.time : social ? 8.06 : 2.94);
+  }, [active, social, frameRef, paused]);
   return (
     <svg className={social ? "editorial-scene is-social" : "editorial-scene"} ref={ref} viewBox="0 0 1200 316" aria-hidden="true">
       <OfficeSetting />

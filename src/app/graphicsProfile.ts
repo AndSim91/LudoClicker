@@ -11,9 +11,10 @@ export function createGraphicsProfile() {
   let trial: { from: number; fps: number } | undefined;
   let lastUpgrade = 0;
   let retry = 0;
+  let retryDelay = 0;
 
   function resetSamples() {
-    pressure = steady = lastUpgrade = retry = 0;
+    pressure = steady = lastUpgrade = retry = retryDelay = 0;
     trial = undefined;
   }
 
@@ -26,7 +27,10 @@ export function createGraphicsProfile() {
     if (regular && fps >= 58) reached60 = true;
     if (regular && Math.abs(fps - plateau) > 3) plateau = 0;
     if (retry) retry--;
-    if (lastUpgrade) lastUpgrade--;
+    if (lastUpgrade) {
+      lastUpgrade--;
+      if (!lastUpgrade) retryDelay = 0;
+    }
 
     // Confronta il risultato di una riduzione con la stessa scena prima del cambio.
     // Se il limite è esterno alla grafica, ripristina i dettagli senza ripetere il ciclo.
@@ -54,8 +58,10 @@ export function createGraphicsProfile() {
       if (index === levels.length - 1) return;
       if (belowTarget) trial = { from: index, fps };
       index = Math.min(levels.length - 1, index + (critical ? 2 : 1));
-      // Se la risalita ha appena causato nuovi scatti, richiedi più campioni puliti.
-      retry = lastUpgrade ? 8 : 0;
+      // Ogni cambio ridisegna la schermata. Dopo risalite fallite di seguito
+      // aspettiamo 4, 8, poi al massimo 16 secondi prima di riprovare.
+      retryDelay = lastUpgrade ? Math.min(32, Math.max(8, retryDelay * 2)) : 0;
+      retry = retryDelay;
       lastUpgrade = 0;
       return;
     }

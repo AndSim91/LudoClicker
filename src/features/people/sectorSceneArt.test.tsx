@@ -1,5 +1,6 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GameTimeContext } from "../../game/GameTimeContext";
 import type { UpgradeLevels } from "../../game/types";
 import { SectorScene } from "./SectorScene";
 
@@ -11,6 +12,26 @@ afterEach(() => {
   cleanup();
   document.documentElement.classList.remove("reduce-motion");
   vi.unstubAllGlobals();
+});
+
+it.each(["writing", "events"] as const)("sospende e riattiva la scena %s con la partita", role => {
+  const request = vi.fn(() => 1);
+  const cancel = vi.fn();
+  vi.stubGlobal("requestAnimationFrame", request);
+  vi.stubGlobal("cancelAnimationFrame", cancel);
+  const view = (isPaused: boolean) => (
+    <GameTimeContext.Provider value={{ isPaused, speed: 1, updateIntervalMs: 200, getNow: Date.now, getWallNow: Date.now }}>
+      <SectorScene role={role} idle={false} />
+    </GameTimeContext.Provider>
+  );
+  const { container, rerender } = render(view(false));
+  expect(request).toHaveBeenCalledTimes(1);
+  rerender(view(true));
+  expect(container.querySelector(".sector-scene")).toHaveClass("is-paused");
+  expect(cancel).toHaveBeenCalledWith(1);
+  expect(request).toHaveBeenCalledTimes(1);
+  rerender(view(false));
+  expect(request).toHaveBeenCalledTimes(2);
 });
 
 describe("Eventi al Porto Antico", () => {

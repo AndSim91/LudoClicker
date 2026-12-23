@@ -16,6 +16,8 @@
   --font-body: "Titillium Web", "Segoe UI", system-ui, sans-serif;
   --font-display: "IBM Plex Sans Condensed", var(--font-body);
   --font-trailer: "Neo Sans Std", var(--font-display);
+  --font-size-caption: 11px;
+  --font-size-detail: 12px;
 
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;

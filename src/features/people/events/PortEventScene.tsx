@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef } from "react";
 import { DemoBout, type ShowFrame } from "../DemoBout";
-import { playScene } from "../sceneMotion";
+import { useGameTimeSource } from "../../../game/GameTimeContext";
+import { playSectorScene } from "../sceneMotion";
 import type { EventSetup } from "./eventSetup";
 import { Gazebo } from "./Gazebo";
 import { PortoAntico, Palms } from "./PortoAntico";
@@ -13,12 +14,13 @@ export const PortEventScene = memo(function PortEventScene({
   ...setup
 }: EventSetup & { active: boolean }) {
   const root = useRef<SVGSVGElement>(null);
+  const paused = useGameTimeSource()?.isPaused;
   const duel = useRef<ShowFrame>(null);
   const progress = useRef({ time: 20.95 });
   // Al cambio di allestimento ricolleghiamo i nuovi elementi senza riavviare la scena.
   useLayoutEffect(() => {
     const draw = bindPort(root.current!, duel.current!);
-    return playScene(active, progress.current, draw, 21.4);
+    return playSectorScene(root.current!, active && !paused, progress.current, draw, paused ? progress.current.time : 21.4);
   });
 
   return (

@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ambientMotionStopped, motionReduced } from "../shared/motion";
-import { backgroundLayer, particleLayer, playScene } from "../features/people/sceneMotion";
+import { backgroundLayer, particleLayer, playScene, playSectorScene } from "../features/people/sceneMotion";
 import { canSpar } from "../features/people/gymSparring";
 import { GraphicsMonitor } from "./GraphicsMonitor";
 
@@ -98,6 +98,16 @@ it("evita di oscillare se il tentativo di risalita causa subito un nuovo calo", 
   clock.seconds(1, 24);
   clock.seconds(3, 60);
   expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(1, 60);
+  expect(root.dataset.effects).toBeUndefined();
+  // Al secondo insuccesso aspetta otto secondi. Poi, se la risalita regge,
+  // il successivo rallentamento è di nuovo un caso isolato.
+  clock.seconds(1, 24);
+  clock.seconds(7, 60);
+  expect(root.dataset.effects).toBe("balanced");
+  clock.seconds(4, 60);
+  expect(root.dataset.effects).toBeUndefined();
+  clock.seconds(1, 24);
   clock.seconds(1, 60);
   expect(root.dataset.effects).toBeUndefined();
 });
@@ -230,6 +240,35 @@ it("mantiene il contatore indipendente dalla qualità e rispetta la riduzione ma
   expect(root.dataset.effects).toBeUndefined();
   expect(motionReduced()).toBe(true);
   rerender(<GraphicsMonitor adaptive={false} showFps={false} />);
+  expect(clock.pending.size).toBe(0);
+});
+
+it("limita solo le miniature a 30 disegni al secondo e conserva il tempo della scena", async () => {
+  const clock = frameClock();
+  const card = document.createElement("article");
+  card.className = "collaborator-sector-card";
+  const scene = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const detail = scene.cloneNode() as SVGSVGElement;
+  card.append(scene);
+  const progress = { time: 0 };
+  const draw = vi.fn();
+  const drawDetail = vi.fn();
+  const stop = playSectorScene(scene, true, progress, draw, 7);
+  const stopDetail = playSectorScene(detail, true, { time: 0 }, drawDetail, 7);
+  clock.frame(0);
+  draw.mockClear();
+  drawDetail.mockClear();
+  clock.seconds(1, 120);
+  expect(draw).toHaveBeenCalledTimes(30);
+  expect(drawDetail).toHaveBeenCalledTimes(60);
+  expect(progress.time).toBeCloseTo(1);
+  root.dataset.effects = "light";
+  await Promise.resolve();
+  draw.mockClear();
+  clock.seconds(1, 120);
+  expect(draw).toHaveBeenCalledTimes(20);
+  stop?.();
+  stopDetail?.();
   expect(clock.pending.size).toBe(0);
 });
 

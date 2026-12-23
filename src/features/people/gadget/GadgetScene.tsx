@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, type RefObject } from "react";
 import { useGameTimeSource } from "../../../game/GameTimeContext";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { sectorStaff } from "../sectorStaff";
-import { playScene } from "../sceneMotion";
+import { playSectorScene } from "../sceneMotion";
 import { Caruggio } from "./Caruggio";
 import { ProductSymbols } from "./Product";
 import { ShopDesk, ShopFront } from "./ShopDesk";
@@ -66,12 +66,12 @@ const ShopDrawing = memo(function ShopDrawing({ root, setup: props }: {
     }
     const still = setup.task === "test" ? 1.05 : setup.task === "sale" ? 3.6 : 1.02;
     const draw = bindShop(root.current!, setup);
-    return playScene(
+    return playSectorScene(
+      root.current!,
       active && !paused && setup.task !== "empty",
       time,
       seconds => draw(seconds - time.start, seconds),
       paused ? time.time : time.start + still,
-      15,
     );
   });
   const symbols = new Set(setup.catalog);

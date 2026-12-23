@@ -49,6 +49,19 @@ export function particleLayer(nodes: NodeListOf<SVGElement>) {
   };
 }
 
+// Le quattro miniature condividono la stessa cadenza. Le viste dedicate
+// di Eventi e Gadget e il primo post mantengono quella del gioco.
+export function playSectorScene(
+  root: SVGSVGElement,
+  active: boolean,
+  progress: { time: number },
+  draw: (seconds: number) => void,
+  still: number,
+) {
+  const compact = root.closest(".collaborator-sector-card");
+  return playScene(active, progress, draw, still, compact ? 1_000 / 30 : 0);
+}
+
 /** Un solo orologio per scena. Cambiare qualità non riavvia l'azione. */
 export function playScene(
   active: boolean,

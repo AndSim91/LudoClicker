@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef } from "react";
 import { useGameTimeSource } from "../../../game/GameTimeContext";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { sectorStaff } from "../sectorStaff";
-import { playScene } from "../sceneMotion";
+import { playSectorScene } from "../sceneMotion";
 import { bindWorkshop } from "./bindWorkshop";
 import { Workbench, WorkshopFront } from "./Workbench";
 import { WorkshopArt } from "./WorkshopArt";
@@ -47,7 +47,8 @@ export const WorkshopScene = memo(function WorkshopScene({
       time.task = setup.task;
       time.phase = setup.phase;
     }
-    return playScene(
+    return playSectorScene(
+      root.current!,
       active && !paused && setup.task !== "empty",
       time,
       bindWorkshop(root.current!, setup),

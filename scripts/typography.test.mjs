@@ -4,6 +4,17 @@ import { describe, expect, it } from "vitest";
 import css from "../src/styles/global.css?inline";
 
 describe("Tipografia del gioco", () => {
+  it("mantiene badge e dati delle schede sulla scala dei dettagli della Scuola", () => {
+    expect(css).toContain("--font-size-caption: 11px");
+    expect(css).toContain("--font-size-detail: 12px");
+    const cards = readFileSync("src/styles/sector-scenes.css", "utf8");
+    expect(cards).toMatch(/\.sector-scene-chip\s*\{[^}]*font-size:\s*var\(--font-size-caption\)/);
+    expect(cards).toMatch(/\.sector-scene-data\s*\{[^}]*var\(--font-size-detail\)/);
+    for (const [, value] of cards.matchAll(/\bfont(?:-size)?\s*:\s*([^;}]+)/g)) {
+      expect(value.trim()).toMatch(/^(?:inherit$|(?:\d+\s+)?var\(--font-size-(?:caption|detail)\)(?:\/|$))/);
+    }
+  });
+
   it("include i tre caratteri nel foglio globale anche senza import dall'editor", () => {
     for (const [role, family] of [
       ["body", "Titillium Web"],
