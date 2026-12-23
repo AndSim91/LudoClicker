@@ -35,13 +35,6 @@
   border: none;
 }
 
-.instructor-sector-map .form-path-lane.is-long,
-.form-path-fork .is-long { --route: #8cc4ff; }
-.instructor-sector-map .form-path-lane.is-staff,
-.form-path-fork .is-staff { --route: #c9a7ff; }
-.instructor-sector-map .form-path-lane.is-double,
-.form-path-fork .is-dual { --route: #7fdcae; }
-
 .instructor-sector-map .form-path-map.is-coverage .form-path-lane-mark {
   display: grid;
   justify-items: center;
@@ -70,15 +63,17 @@
   margin-bottom: calc(var(--lane) - var(--medal));
   overflow: visible;
   fill: none;
-  --route: var(--track);
   stroke-width: 2px;
 }
 
 .form-path-fork path {
-  stroke: var(--route);
+  stroke: var(--track);
   vector-effect: non-scaling-stroke;
 }
-.form-path-fork path[class] { filter: drop-shadow(0 0 3px var(--route)); }
+.form-path-fork path[class] {
+  stroke: var(--route);
+  filter: drop-shadow(0 0 3px var(--route));
+}
 .form-path-fork.is-merge { transform: scaleX(-1); }
 
 /* I collegamenti terminano al centro degli emblemi, anche se cambia la larghezza. */
