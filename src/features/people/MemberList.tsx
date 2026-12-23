@@ -23,7 +23,8 @@ import {
   isCourseXUnlocked,
   getOfficialStatsVisibilityTier,
 } from "../../content/upgrades";
-import { useGameStateSlices } from "../../game/GameStateContext";
+import { useGameSelector, useGameStateSlices } from "../../game/GameStateContext";
+import { onlyMasteryChanged } from "../../game/tickChanges";
 import { GAME_CONFIG } from "../../game/config";
 import { getGroupedMemberCount } from "../../game/memberGroups";
 import { DEPARTURE_FREE_MEMBERS } from "../../game/membershipFlow";
@@ -186,8 +187,7 @@ function createMemberPresentationReader(
   return (contact) => {
     const student = getMemberStudent(contact, context);
     const cached = cache.get(contact);
-    // The student is the collaborator when there is one: a new collaborator
-    // object (mastery, training, assignment) rebuilds only that row.
+    // Un corso o un cambio d'incarico modifica solo la riga interessata.
     if (cached?.student === student) return cached;
     const name = cached?.name ?? `${contact.firstName} ${contact.lastName}`;
     const visibleForms = context.courseXUnlocked ? student.forms : getVisibleForms(student.forms, false);
@@ -249,9 +249,17 @@ function withBreakAfterAt(email: string) {
   return at < 0 ? email : <>{email.slice(0, at)}<wbr />{email.slice(at)}</>;
 }
 
+// La maestria non compare nei filtri, nell'ordinamento o nel percorso degli
+// iscritti. I comandi dei corsi continuano a ricevere la mappa aggiornata per ID.
+const staff = (state: GameState) => state.collaborators;
+function sameStudents(a: Collaborator[], b: Collaborator[]) {
+  return a === b || (a.length === b.length && a.every((person, i) =>
+    person === b[i] || onlyMasteryChanged(person, b[i])));
+}
+
 export function MemberList({
   state: stateOverride,
-  collaboratorsByContactId,
+  members,
   collaboratorsById,
   onStartTraining,
   onToggleFavorite,
@@ -259,7 +267,7 @@ export function MemberList({
   onCancelEnrollment,
 }: {
   state?: GameState;
-  collaboratorsByContactId: Map<string, Collaborator>;
+  members: Contact[];
   collaboratorsById: Map<string, Collaborator>;
   onStartTraining: (
     personId: string,
@@ -271,13 +279,14 @@ export function MemberList({
   onCancelEnrollment: (contactId: string) => void;
 }) {
   const state = useGameStateSlices(
-    ["contacts", "memberGroups", "narrative", "network", "school", "tournaments", "unlocks", "upgrades"],
+    ["memberGroups", "narrative", "network", "school", "tournaments", "unlocks", "upgrades"],
     stateOverride,
   );
   const groupedMembers = getGroupedMemberCount(state);
-  const members = useMemo(
-    () => state.contacts.filter((contact) => contact.status === "enrolled"),
-    [state.contacts],
+  const students = useGameSelector(staff, stateOverride, sameStudents);
+  const collaboratorsByContactId = useMemo(
+    () => new Map(students.map(student => [student.contactId, student])),
+    [students],
   );
   const favorites = useMemo(() => getMemberFavorites(members), [members]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -368,8 +377,7 @@ export function MemberList({
       immunityContext,
     ],
   );
-  // ponytail: the cache survives the collaborators map, which changes at every tick
-  // (mastery); without it the whole member list was rebuilt four times a second.
+  // La cache delle righe sopravvive ai cambi dei singoli collaboratori.
   const presentationCache = useMemo<MemberPresentationCache>(
     () => new WeakMap(),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are the cache key
@@ -410,6 +418,10 @@ export function MemberList({
     const normalizedSearch = deferredSearch.trim().toLocaleLowerCase("it-IT");
     const minimumArena = filters.arenaMin === "" ? undefined : Number(filters.arenaMin);
     const minimumStyle = filters.styleMin === "" ? undefined : Number(filters.styleMin);
+    if (!normalizedSearch && !filters.favorites && !filters.rarities.length && !filters.forms.length &&
+      minimumArena === undefined && minimumStyle === undefined && !filters.statuses.length && !filters.nextForms.length) {
+      return memberPresentations;
+    }
     const filtered: MemberPresentation[] = [];
     for (const presentation of memberPresentations) {
       const { contact } = presentation;

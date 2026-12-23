@@ -11,6 +11,7 @@ import { GymReferees } from "./GymReferees";
 import { getGymLayout, getRackSide, PAIR_GAP, TAPE_RADIUS } from "./gymHall";
 import { GymScene } from "./GymScene";
 import { GymBoutPair } from "./GymBoutPair";
+import { GymMatchCourt } from "./GymMatchCourt";
 import { GymInView } from "./gymBoutRenderer";
 
 const from: GymPair = [
@@ -366,6 +367,41 @@ describe("GymScene", () => {
     expect(writing()).toHaveLength(0);
     view.rerender(<GymReferees reading styleJudgeUp />);
     expect(writing()).toHaveLength(2);
+  });
+
+  it("sospende solo la pedana fuori dal panorama, con un margine per il rientro", () => {
+    const observations: ((visible: boolean) => void)[] = [];
+    const options: IntersectionObserverInit[] = [];
+    vi.useFakeTimers();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void, init: IntersectionObserverInit) {
+        observations.push(visible => callback([{ isIntersecting: visible }]));
+        options.push(init);
+      }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      const { container } = render(<div className="gym-pan">
+        {[0, 210].map((x, index) => <GymMatchCourt key={x} x={x} index={index} profiles={from}
+          judges={[x - 54, x + 116]} hold={{ current: { busy: false, away: false } }} away={false} />)}
+      </div>);
+      expect(options[0]).toMatchObject({ root: container.firstChild, rootMargin: "0px 48px" });
+      const first = container.querySelector(".gym-pair");
+      act(() => { observations[0](true); observations[0](false); vi.advanceTimersByTime(150); });
+      act(() => { observations[0](true); vi.advanceTimersByTime(500); });
+      expect(container.querySelector(".gym-pair")).toBe(first);
+      act(() => { observations[0](false); vi.advanceTimersByTime(500); });
+      expect(container.querySelectorAll(".gym-pair")).toHaveLength(1);
+      expect(container.querySelectorAll(".gym-judge")).toHaveLength(2);
+      act(() => observations[0](true));
+      expect(container.querySelectorAll(".gym-pair")).toHaveLength(2);
+      expect(container.querySelectorAll(".gym-judge")).toHaveLength(4);
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 
   it("al rientro ritrova il duello in corso e assegna una sola volta il punto anche fuori vista", () => {

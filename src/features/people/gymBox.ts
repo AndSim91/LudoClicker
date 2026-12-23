@@ -6,6 +6,11 @@ export interface GymBox {
   h: number;
 }
 
+/** Include giudici, passi, chiamata e spada in volo dopo un disarmo. */
+export function boutBox(left: number, right: number): GymBox {
+  return { x: left - 100, y: 40, w: right - left + 200, h: 120 };
+}
+
 /** Bounding box of some points, grown by a margin for strokes and glows. */
 export function boxAround(points: Array<[number, number]>, margin: number): GymBox {
   const xs = points.map(([x]) => x);

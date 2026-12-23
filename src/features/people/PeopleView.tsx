@@ -86,11 +86,6 @@ export function PeopleView({
     ],
     stateOverride,
   );
-  const collaboratorsByContactId = useMemo(
-    () =>
-      new Map(state.collaborators.map((collaborator) => [collaborator.contactId, collaborator])),
-    [state.collaborators],
-  );
   const members = useMemo(
     () =>
       state.contacts.filter((contact) => contact.status === "enrolled"),
@@ -227,7 +222,7 @@ export function PeopleView({
         <MemberCompositionBar members={members} groups={state.memberGroups ?? []} />
         <MemberList
           state={stateOverride}
-          collaboratorsByContactId={collaboratorsByContactId}
+          members={members}
           collaboratorsById={collaboratorsById}
           onStartTraining={onStartTraining}
           onApplyAppearance={onApplyAppearance}

@@ -50,8 +50,12 @@ export const AthleteTop = memo(function AthleteTop({ x, uniform, facing, freeArm
   );
 });
 
-/** La manica segue il primo tratto del braccio. Polso e gomito restano quelli della posa. */
-export function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole", staffCenter }: {
+function samePoint(a?: Point, b?: Point) {
+  return a === b || (a?.[0] === b?.[0] && a?.[1] === b?.[1]);
+}
+
+/** I fotogrammi possono ricreare le coordinate anche per il braccio fermo. */
+export const AthleteArm = memo(function AthleteArm({ arm, uniform, back = false, joined = false, part = "whole", staffCenter }: {
   arm: Arm;
   uniform: AthleteUniform;
   back?: boolean;
@@ -87,7 +91,9 @@ export function AthleteArm({ arm, uniform, back = false, joined = false, part = 
         stroke={joined ? "var(--kit-light, #8198a8)" : "#68889d"} strokeWidth=".52" />}
     </g>
   );
-}
+}, (a, b) => a.uniform === b.uniform && a.back === b.back && a.joined === b.joined &&
+  a.part === b.part && samePoint(a.staffCenter, b.staffCenter) && samePoint(a.arm[0], b.arm[0]) &&
+  samePoint(a.arm[1], b.arm[1]) && samePoint(a.arm[2], b.arm[2]));
 
 /** Ogni mano porta sempre la sua luce. Una rientra mentre l'altra avanza. */
 export function DualArm({ arm, uniform, back, active, color, hilt, angle, facing, lesson }: {

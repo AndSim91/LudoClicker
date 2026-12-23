@@ -5,6 +5,7 @@ import { boutProfiles } from "../arena/boutGeometry";
 import { GymInView, InterpolateGymBouts } from "./gymBoutRenderer";
 import { addExchange, applyBoutEvent, planCutBout, planWeaponMoves, startBoutView, type BoutEvent, type BoutSide, type BoutView } from "../arena/boutChoreography";
 import { GymLayer } from "./GymLayers";
+import { boutBox } from "./gymBox";
 import { GymActor } from "./GymPair";
 import { specialty } from "./athleteMotion";
 import { sameGymPair, type GymPair } from "./gymRoster";
@@ -112,7 +113,6 @@ export const GymBoutPair = memo(function GymBoutPair({
       </div>
     );
   }
-  // Room for the footwork, the «OH!» above the heads and the sword flying behind.
   const finish = view.action ?? view.origin?.action;
   // Segui la presa dalla guardia fino al contatto e nel recupero.
   const rest = boutProfiles(profiles, view.action ? view.origin?.techniques : view.techniques);
@@ -123,9 +123,8 @@ export const GymBoutPair = memo(function GymBoutPair({
   });
   const followWeapon = (finish?.kind === "finish" && finish.headCut) || (finish?.kind === "cross" && finish.rin);
   const Pair = interpolate || followGuard || followWeapon ? TournamentBout : BoutPair;
-  const box = { x: leftX - 100, y: 40, w: rightX - leftX + 200, h: 120 };
   return (
-    <GymLayer box={box} className="gym-bout">
+    <GymLayer box={boutBox(leftX, rightX)} className="gym-bout">
       <g className="gym-pair is-sparring" style={{ "--gym-move": `${view.moveMs}ms` } as CSSProperties}>
         <Pair view={view} stage={{ left: leftX, right: rightX }} sabers={{ a: profiles[0].saber, b: profiles[1].saber }} profiles={profiles} techniqueNames={false} />
       </g>

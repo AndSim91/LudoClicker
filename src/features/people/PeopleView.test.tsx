@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as athleteStats from "../../game/athleteStats";
+import * as memberSorting from "./memberSorting";
+import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { getFormTrainingYear } from "../../game/calendar";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
@@ -1795,6 +1797,30 @@ describe("PeopleView", () => {
     rows = roster.querySelectorAll(".member-row:not(.people-head)");
     expect(rows[0]).toHaveTextContent("Punteggio Nascosto");
     expect(arenaSort.closest('[role="columnheader"]')).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("evita di riordinare gli iscritti per la sola maestria e rileva i cambi di incarico", () => {
+    const state = createInitialState(1_000);
+    const contacts = [{ ...state.contacts[0], status: "enrolled" as const }];
+    const person: Collaborator = {
+      id: "staff", contactId: contacts[0].id, displayName: "Ada", joinedAt: 1_000,
+      assignment: "writing", rarity: "rare", forms: [], instructorForms: [],
+      mastery: createInitialCollaboratorMastery(),
+    };
+    const roster = (student: Collaborator) => (
+      <GameStateProvider state={{ ...state, contacts, collaborators: [student] }}>
+        <PeopleView page="members" onAssign={vi.fn()} onStartTraining={vi.fn()} />
+      </GameStateProvider>
+    );
+    const sort = vi.spyOn(memberSorting, "sortMembers");
+    const view = render(roster(person));
+    expect(sort).toHaveBeenCalled();
+    sort.mockClear();
+    const trained = { ...person, mastery: { ...person.mastery!, writing: 20 } };
+    view.rerender(roster(trained));
+    expect(sort).not.toHaveBeenCalled();
+    view.rerender(roster({ ...trained, assignment: "events" }));
+    expect(sort).toHaveBeenCalled();
   });
 
   it("riusa i punteggi per ordinare gli iscritti e aggiorna solo chi ottiene un titolo", () => {

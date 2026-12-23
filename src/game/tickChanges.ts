@@ -15,7 +15,7 @@ export interface TickChanges {
   mastery: [number, Collaborator["mastery"]][];
 }
 
-function onlyMasteryChanged(previous: Collaborator, next: Collaborator) {
+export function onlyMasteryChanged(previous: Collaborator, next: Collaborator) {
   if (previous.mastery === next.mastery || !Object.hasOwn(next, "mastery")) return false;
   for (const key of Object.keys(next) as (keyof Collaborator)[]) {
     if (key !== "mastery" && (previous[key] !== next[key] || !Object.hasOwn(previous, key))) return false;

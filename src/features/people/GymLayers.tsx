@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import type { GymBox } from "./gymBox";
 
 /**
@@ -12,24 +12,27 @@ import type { GymBox } from "./gymBox";
  * mapping as the backdrop's preserveAspectRatio="xMidYMid meet".
  */
 export function GymLayer({
+  ref,
   box,
   className,
   style,
   children,
 }: {
+  ref?: Ref<HTMLDivElement>;
   box: GymBox;
   className?: string;
   style?: CSSProperties;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <div
+      ref={ref}
       className={className ? `gym-layer ${className}` : "gym-layer"}
       style={{ "--x": box.x, "--y": box.y, "--w": box.w, "--h": box.h, ...style } as CSSProperties}
     >
-      <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} aria-hidden="true">
+      {children != null && <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} aria-hidden="true">
         {children}
-      </svg>
+      </svg>}
     </div>
   );
 }

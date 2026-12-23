@@ -1,5 +1,8 @@
 import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import { GymInView } from "./gymBoutRenderer";
+import { GymLayer } from "./GymLayers";
+import { boutBox } from "./gymBox";
+import { useOnScreen } from "./useOnScreen";
 import { GymBoutPair } from "./GymBoutPair";
 import { GYM_JUDGE_STAND_CHANCE, GYM_JUDGE_STAND_MS, rollGymCard } from "./gymMatch";
 import { GymReferees, type RaisedCard } from "./GymReferees";
@@ -50,15 +53,22 @@ export function GymMatchCourt({ x, index, profiles, judges, hold, away }: {
   away: boolean;
 }) {
   const inView = useContext(GymInView);
+  // La palestra scorre anche orizzontalmente. Anticipa l'ingresso degli atleti
+  // e lascia in vita l'incontro quando la sua pedana esce dall'inquadratura.
+  const [ref, , nearby] = useOnScreen(48, 350, "horizontal");
+  const visible = inView && nearby;
   const match = useGymMatch();
   const reading = useJudgeReading(match.points);
   return (
     <>
-      {inView && judges && (
+      <GymLayer ref={ref} className="gym-court-view" box={boutBox(x, x + PAIR_GAP)} />
+      {visible && judges && (
         <GymReferees card={match.card} styleJudgeUp={match.judgeUp} reading={reading} xs={judges} />
       )}
-      <GymBoutPair leftX={x} rightX={x + PAIR_GAP} index={index} profiles={profiles}
-        onPoint={judges ? match.onPoint : undefined} hold={hold} away={[away, away]} />
+      <GymInView value={visible}>
+        <GymBoutPair leftX={x} rightX={x + PAIR_GAP} index={index} profiles={profiles}
+          onPoint={judges ? match.onPoint : undefined} hold={hold} away={[away, away]} />
+      </GymInView>
     </>
   );
 }

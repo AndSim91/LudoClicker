@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Contact, MemberGroup, PersonRarity } from "../../game/types";
 
 const ORDER: PersonRarity[] = ["common", "rare", "ultra-rare", "legendary"];
@@ -14,7 +15,7 @@ const format = (value: number) => value.toLocaleString("it-IT");
  * A4 (Andrea, 13/10): sotto il titolo degli iscritti una barra per rarità; la parte
  * piena ha la scheda, quella tratteggiata è in archivio (prima i Comuni).
  */
-export function MemberCompositionBar({
+export const MemberCompositionBar = memo(function MemberCompositionBar({
   members,
   groups,
 }: {
@@ -52,4 +53,4 @@ export function MemberCompositionBar({
       </p>
     </div>
   );
-}
+});

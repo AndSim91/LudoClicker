@@ -28,6 +28,7 @@ import type { GymBox } from "./gymBox";
 
 const BLUE_SABER = GYM_SABER_COLORS.common;
 const gymContacts = (state: GameState) => state.contacts;
+const gymCollaborators = (state: GameState) => state.collaborators;
 
 // The five blades on the rack: yellow, green, red and two blue, as asked by the school.
 const RACK_SABERS = [
@@ -168,7 +169,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
   const contacts = useGameSelector(gymContacts, stateOverride, sameGymContacts);
   const owned = useGameSelector((state) => state.appearancePurchases, stateOverride);
-  const collaborators = useGameSelector((state) => state.collaborators, stateOverride, sameGymCollaborators);
+  const collaborators = useGameSelector(gymCollaborators, stateOverride, sameGymCollaborators);
   const groups = useGameSelector((state) => state.memberGroups, stateOverride);
   const tournaments = useGameSelector((state) => state.tournaments, stateOverride);
   const medalLogo = useGameSelector((state) => firstReptileVictory(state)?.edition?.logo, stateOverride);

@@ -772,6 +772,12 @@
   overflow: hidden;
 }
 
+/* Il browser può ignorare i tracciati decorativi quando cerca il bersaglio
+   del puntatore. Le finestre, i comandi e i badge sono livelli separati. */
+.people-view :is(.gym-art, .iscene, .sector-scene-art) {
+  pointer-events: none;
+}
+
 .gym-art {
   position: absolute;
   inset: 0;
