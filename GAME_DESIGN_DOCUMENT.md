@@ -2803,7 +2803,7 @@ colonna per nodo.
 | 1 | Coordinamento multi-sede | +10% velocità automazioni generiche per livello; massimo +50% | 25.000 / 50.000 / 100.000 / 200.000 / 400.000 € |
 | 1 · 2 · 3 · 4 | Il tempo è denaro | L1 fino a 2× e +5% ai Fondi, L2 fino a 3× e +10%, L3 fino a 4× e +15%, L4 fino a 5× e +20% | 25.000 / 150.000 / 500.000 / 1.000.000 € |
 | 2 | Scambio di Istruttori | +10% velocità di tutti i corsi per livello; massimo +50% | 20.000 / 40.000 / 80.000 / 160.000 / 320.000 € |
-| 3 | Lettere di raccomandazione | +1 punto Reputazione alla prossima fondazione per livello | 50.000 / 150.000 / 450.000 € |
+| 3 | Lettere di raccomandazione | +1 punto Reputazione alla prossima fondazione per livello | 100.000 / 300.000 / 900.000 € |
 | 4 | Circuito del Network | +1% contatti dagli eventi per ogni scuola del Network, per livello | 100.000 / 200.000 / 400.000 / 800.000 / 1.600.000 € |
 | 5 | Albo dei Maestri | +10% per livello che un nuovo iscritto arrivi con la Forma 1 | 150.000 / 300.000 / 600.000 / 1.200.000 / 2.400.000 € |
 | 6 | Sponsor nazionale | +1.000 € al mese per ogni scuola del Network, per livello | 500.000 / 1.500.000 / 4.500.000 € |

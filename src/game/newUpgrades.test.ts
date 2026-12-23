@@ -13,6 +13,7 @@ import { getMemberAnnualDepartureChance } from "./formulas";
 import { getGadgetRarityUpgradeChance } from "./gadgetRarity";
 import { getMonthlyDepositInterest } from "./membershipEconomy";
 import { resolveTrialBatch } from "./trialFlow";
+import { buyUpgrade } from "./upgradeFlow";
 import type { Contact, GameState, GadgetProductState, UpgradeId } from "./types";
 
 const NOW = 200_000;
@@ -90,6 +91,17 @@ describe("upgrade del 05/10", () => {
   });
 
   describe("Network delle Onde", () => {
+    it("addebita 100.000, 300.000 e 900.000 € per le Lettere di raccomandazione", () => {
+      let state = createInitialState(NOW, "Test", false);
+      state.network.schoolCount = 3;
+      state.school.euros = 1_300_000;
+      for (const [level, balance] of [[1, 1_200_000], [2, 900_000], [3, 0]]) {
+        state = buyUpgrade(state, "recommendation-letters");
+        expect(state.school.euros).toBe(balance);
+        expect(getPrestigeReputationPreview(state).letterPoints).toBe(level);
+      }
+    });
+
     it("Lettere di raccomandazione e Gran Consiglio cambiano la Reputazione della fondazione", () => {
       const base = getPrestigeReputationPreview(createInitialState(NOW, "Test", false)).points;
       const letters = withUpgrade("recommendation-letters", 3);
