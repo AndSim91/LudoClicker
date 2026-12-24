@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POSES } from "../athletePoses";
 import { SectorScene } from "../SectorScene";
@@ -6,6 +6,7 @@ import { DESK_ARM } from "../typingPose";
 import { OFFICE_CYCLE, typingGesture } from "./officeMotion";
 
 afterEach(() => {
+  cleanup();
   document.documentElement.classList.remove("reduce-motion");
   vi.unstubAllGlobals();
 });
@@ -79,6 +80,14 @@ describe("Redazione", () => {
     expect(container.querySelector("#rd-published")).toHaveAttribute("opacity", "0");
     unmount();
     expect(frame).toBeUndefined();
+  });
+
+  it("mostra subito lo studio se Social è già sbloccato all'apertura del settore", () => {
+    const { container } = render(<SectorScene role="writing" social idle={false} />);
+    expect(container.querySelector("#rd-video")).toHaveAttribute("opacity", "1");
+    expect(container.querySelector("#rd-stand")).toHaveAttribute("opacity", "1");
+    expect(container.querySelector("#rd-headset")).toHaveAttribute("opacity", "1");
+    expect(container.querySelector("#rd-stationery")).toHaveAttribute("opacity", "0");
   });
 
   it("mostra il duello pubblicato anche con le animazioni disattivate", () => {

@@ -15,6 +15,8 @@ import { bindSocialStudio, SOCIAL_CYCLE } from "./socialMotion";
 import { bindMail } from "./mailMotion";
 import "./editorial.css";
 
+const SOCIAL_POST_FRAME = 8.06;
+
 function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
   const layers = officeLayers(root);
   const type = bindTypingPose(root);
@@ -75,7 +77,8 @@ export const EditorialScene = memo(function EditorialScene({ active, social, fra
   const paused = useGameTimeSource()?.isPaused;
   const ref = useRef<SVGSVGElement>(null);
   const clipRef = useRef<ShowFrame>(null);
-  const clock = useRef({ social, time: social ? 0 : 0.56 });
+  // Scheda e pannello si alternano su mobile. Solo lo sblocco in corso parte dalla Redazione.
+  const clock = useRef({ social, time: social ? SOCIAL_POST_FRAME : 0.56 });
   useLayoutEffect(() => {
     if (clock.current.social !== social) clock.current = { social, time: social ? 0 : 0.56 };
     const progress = clock.current;
@@ -89,7 +92,7 @@ export const EditorialScene = memo(function EditorialScene({ active, social, fra
         restore();
       };
     }
-    return playSectorScene(root, active && !paused, progress, draw, paused ? progress.time : social ? 8.06 : 2.94);
+    return playSectorScene(root, active && !paused, progress, draw, paused ? progress.time : social ? SOCIAL_POST_FRAME : 2.94);
   }, [active, social, frameRef, paused]);
   return (
     <svg className={social ? "editorial-scene is-social" : "editorial-scene"} ref={ref} viewBox="0 0 1200 316" aria-hidden="true">
