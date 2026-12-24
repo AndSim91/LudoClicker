@@ -10,6 +10,7 @@ import { startBoutView } from "../arena/boutChoreography";
 import { GymReferees } from "./GymReferees";
 import { getGymLayout, getRackSide, PAIR_GAP, TAPE_RADIUS } from "./gymHall";
 import { GymScene } from "./GymScene";
+import { GymTapeRing } from "./GymTapeRing";
 import { GymBoutPair } from "./GymBoutPair";
 import { GymMatchCourt } from "./GymMatchCourt";
 import { GymInView } from "./gymBoutRenderer";
@@ -78,6 +79,13 @@ describe("GymScene", () => {
     expect(gym.querySelector(".gym-renovation")).not.toBeNull();
     expect(gym.querySelector(".gym-ac")).toBeNull();
     expect(gym.querySelectorAll(".gym-tape-ring")).toHaveLength(1);
+  });
+
+  it.each([false, true])("keeps the tape shadow hollow on mobile (black tape: %s)", (black) => {
+    const { container } = render(<svg><GymTapeRing cx={320} black={black} /></svg>);
+    const shadow = container.querySelector(".gym-tape-ring > :first-child");
+    expect(shadow).toHaveAttribute("fill", "none");
+    expect(shadow).toHaveAttribute("stroke");
   });
 
   it("spaces out three rings, seats the waiting athletes along the sides and keeps the central pair at 500", () => {
