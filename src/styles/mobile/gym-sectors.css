@@ -86,6 +86,9 @@
 /* Conserva in quadro la scrivania e i due atleti nelle inquadrature strette. */
 .phone-sector-preview .editorial-scene { left: 42%; transform: translate(-42%, -50%); }
 .phone-sector-preview .port-event { left: 59%; transform: translate(-59%, -50%); }
+/* Nella miniatura bastano le ombre ai piedi. La copia filtrata del duello
+   sotto il badge può lasciare blocchi scuri sul pavimento. */
+.phone-sector-preview #pa-cast { display: none; }
 .phone-sector-preview button {
   display: flex;
   position: relative;
