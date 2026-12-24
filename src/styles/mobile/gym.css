@@ -235,13 +235,6 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.phone-sector-scene {
-  display: grid;
-  grid-template-rows: 92px auto;
-  container-type: inline-size;
-  margin-bottom: 10px;
-}
-.phone-sector-scene .sector-scene-data { min-height: 44px; }
 
 @media (max-width: 360px) {
   .phone-sector-open { gap: 7px; padding-left: 0; }

@@ -1,0 +1,238 @@
+/* Un solo scorrimento, anche in orizzontale o con la tastiera aperta. */
+.collaborator-sector-panel[data-phone-sector] {
+  --phone-sector-mint: #83eed1;
+  --phone-sector-line: rgb(143 215 227 / 19%);
+  --phone-sector-inset: 14px;
+  grid-template-rows: 50px minmax(0, 1fr);
+  background: #041f30;
+}
+[data-phone-sector] > header {
+  padding: 0 6px 0 var(--phone-sector-inset);
+  background: #031b2c;
+  border-color: var(--phone-sector-line);
+}
+[data-phone-sector] > header > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-phone-sector] > header > div svg { width: 21px; height: 21px; color: var(--phone-sector-mint); }
+[data-phone-sector] > header button { width: 44px; height: 44px; }
+[data-phone-sector] .sector-panel-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+[data-phone-sector] .sector-panel-content > * { flex: none; }
+.phone-sector-scene {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(165deg, #0d3b53, #072c43);
+  border-bottom: 1px solid var(--phone-sector-line);
+  font-size: var(--font-size-detail);
+}
+.phone-sector-scene .sector-scene {
+  height: clamp(100px, 31vw, 156px);
+  border: 0;
+}
+.phone-sector-scene .editorial-scene.is-social { width: max(380cqh, 100cqw); }
+.phone-sector-scene .sector-scene.is-idle .sector-scene-art { opacity: .94; }
+.phone-sector-results, .phone-sector-work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: 12px var(--phone-sector-inset);
+}
+.phone-sector-results {
+  position: relative;
+  background: linear-gradient(100deg, #073345, #071e32 65%, #232d37);
+  border-top: 1px solid var(--phone-sector-line);
+}
+.phone-sector-results > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  color: var(--phone-sector-mint);
+  line-height: 1.2;
+}
+.phone-sector-results > div + div { color: var(--onde-gold-bright); }
+.phone-sector-results::after {
+  position: absolute;
+  content: "";
+  inset: 14px auto 14px 50%;
+  border-left: 1px solid var(--phone-sector-line);
+}
+.phone-sector-results svg { grid-row: span 2; width: 23px; height: 23px; stroke-width: 1.7; }
+.phone-sector-results span { color: var(--ink-muted); }
+.phone-sector-results strong { font: 600 18px/1.3 var(--font-display); overflow-wrap: anywhere; }
+.phone-sector-details {
+  padding: 0 var(--phone-sector-inset);
+  background: #09283a;
+  border-block: 1px solid var(--phone-sector-line);
+}
+.phone-sector-details summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+.phone-sector-details summary::-webkit-details-marker { display: none; }
+.phone-sector-details summary span + span { padding-left: 20px; }
+.phone-sector-details strong { margin-left: 3px; color: var(--ink); overflow-wrap: anywhere; }
+.phone-sector-details svg { color: var(--onde-wave); }
+.phone-sector-details[open] svg { transform: rotate(180deg); }
+.phone-sector-details p { margin: 0 0 8px; line-height: 1.4; color: var(--ink-muted); overflow-wrap: anywhere; }
+.phone-sector-details .school-saber-blade {
+  --saber-blade-height: 8px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+}
+.phone-sector-scene .sector-scene-data {
+  min-height: 56px;
+  padding: 10px var(--phone-sector-inset);
+  font-weight: 400;
+}
+.phone-sector-scene .sector-meter { height: 5px; background: #20506a; }
+.phone-sector-scene .sector-events { color: var(--phone-sector-mint); }
+.phone-sector-scene .sector-contacts { color: #81caff; }
+.phone-sector-scene .sector-metric { gap: 5px; }
+.phone-sector-scene .sector-metric b { font-weight: 700; }
+.phone-sector-scene .sector-events .sector-metric { color: var(--ink); font-family: var(--font-body); }
+.phone-sector-scene .sector-events b { color: var(--phone-sector-mint); }
+.phone-sector-scene .sector-contacts b { color: #81caff; }
+.phone-sector-scene .sector-event-progress { height: 8px; }
+.phone-sector-work > div:only-child { grid-column: 1 / -1; }
+.phone-sector-work > div { --bar: var(--phone-sector-mint); }
+.phone-sector-work > div + div { --bar: #81caff; }
+.phone-sector-work > div > span:first-child { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.phone-sector-work > div > span:first-child span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone-sector-work strong { margin-left: auto; white-space: nowrap; }
+.phone-sector-work svg { flex: none; }
+.phone-sector-work svg, .phone-sector-work strong { color: var(--bar); }
+.phone-sector-work .progress-bar[aria-valuenow="0"] { --progress-transition-duration: 0s; }
+[data-phone-sector] .progress-bar-linear { height: 5px; background: #20506a; border-radius: 6px; }
+[data-phone-sector] .progress-bar-linear > span {
+  display: block;
+  height: 100%;
+  background: var(--bar, var(--onde-wave));
+  border-radius: inherit;
+}
+.phone-sector-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 14px var(--phone-sector-inset) 10px;
+}
+.phone-sector-team h3 { margin: 0; font-size: 16px; }
+.phone-sector-team h3 span { color: var(--onde-wave); margin-left: 3px; }
+.phone-sector-team .sector-mastery-average small { font-size: var(--font-size-caption); }
+.phone-sector-team .sector-mastery-average strong { white-space: normal; font-size: var(--font-size-detail); }
+.phone-sector-team .progress-bar-circular > span { background: #041f30; }
+
+[data-phone-sector] .sector-panel-empty { min-height: 150px; padding: 18px; text-wrap: balance; }
+[data-phone-sector] .sector-roster { margin: 0 var(--phone-sector-inset); border: 0; overflow: visible; }
+[data-phone-sector] .sector-roster:not(:has(.list-pagination)) { padding-bottom: 16px; }
+[data-phone-sector] .sector-roster:has(.list-filter-drawer) { min-height: var(--filter-space, 0); }
+[data-phone-sector] .sector-panel-content .sector-roster:has(.list-pagination) {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+[data-phone-sector] .list-pagination {
+  margin-top: auto;
+  justify-content: space-between;
+  padding: 6px 0;
+  gap: 4px;
+  background: #041f30;
+  font-size: var(--font-size-detail);
+}
+[data-phone-sector] .list-pagination button { min-height: 44px; padding-inline: 8px; }
+[data-phone-sector] .sector-roster-head { display: none; }
+:root[data-theme="dark"] [data-phone-sector] .list-filter-bar { border: 0; background: none; }
+[data-phone-sector] .list-filter-toolbar { padding: 0 0 10px; }
+[data-phone-sector] .list-filter-search { position: relative; flex: 1 1 130px; min-width: 0; }
+[data-phone-sector] .list-filter-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ink-muted);
+}
+[data-phone-sector] .list-filter-search input { width: 100%; padding-left: 36px; }
+[data-phone-sector] :is(.list-filter-toggle, .list-filter-sort, .list-filter-search input) {
+  height: 44px;
+  border-radius: 8px;
+  border-color: #356075;
+}
+[data-phone-sector] :is(.list-filter-toggle, .list-filter-sort:not(.is-active)) {
+  padding: 0;
+  width: 44px;
+  justify-content: center;
+  color: var(--onde-wave);
+}
+[data-phone-sector] .list-filter-sort:not(.is-active) label {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  color: inherit;
+}
+[data-phone-sector] .list-filter-sort:not(.is-active) select { position: absolute; inset: 0; width: 100%; opacity: 0; }
+[data-phone-sector] .list-filter-sort:focus-within { outline: 2px solid var(--focus); }
+[data-phone-sector] .list-filter-sort.is-active { flex: 1 1 100%; }
+[data-phone-sector] .list-filter-sort.is-active label { flex: 1; }
+[data-phone-sector] .list-filter-sort button { width: 44px; }
+[data-phone-sector] .list-filter-reset { order: 1; }
+[data-phone-sector] .list-filter-reset:disabled { visibility: hidden; }
+[data-phone-sector] .list-filter-drawer { grid-template-columns: 1fr; }
+[data-phone-sector] .list-filter-group.is-wide { grid-column: auto; }
+[data-phone-sector] :is(.list-filter-drawer, .list-filter-active) { padding: 8px; margin-bottom: 8px; }
+.phone-sector-member {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: #0a3046;
+  color: var(--ink);
+}
+.phone-sector-member:first-of-type { border-radius: 10px 10px 0 0; }
+.phone-sector-member:last-of-type { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+.phone-sector-member + .phone-sector-member { border-top: 1px solid var(--phone-sector-line); }
+.phone-sector-member:active { background: #17455a; }
+.phone-sector-member > svg { color: var(--onde-wave); }
+.phone-sector-member-copy { display: grid; gap: 4px; font-size: var(--font-size-detail); line-height: 1.3; overflow-wrap: anywhere; }
+.phone-sector-member-copy .rarity-name { font-size: 14px; }
+.phone-sector-member-copy small { font-size: var(--font-size-detail); color: var(--ink-muted); }
+.phone-sector-member-copy > span:not(.progress-bar) { display: flex; justify-content: space-between; gap: 4px; }
+.phone-sector-member-copy > span > span { color: var(--ink-muted); }
+[data-phone-sector] .phone-sector-member .progress-bar-linear { height: 3px; }
+@media (max-width: 360px) {
+  .collaborator-sector-panel[data-phone-sector] { --phone-sector-inset: 10px; }
+  .phone-sector-results > div { column-gap: 7px; }
+  .phone-sector-details summary span + span { padding-left: 10px; }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  [data-phone-sector] .sector-panel-content {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .phone-sector-scene { grid-row: 1 / 3; }
+  [data-phone-sector] .sector-roster { align-self: stretch; }
+  .phone-sector-scene .sector-scene { height: 14vw; }
+  .phone-sector-scene:not(:has(details[open])) { position: sticky; top: 0; }
+}

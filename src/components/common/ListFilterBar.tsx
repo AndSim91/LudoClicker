@@ -65,6 +65,7 @@ export function ListFilterBar<K extends string>({
   const drawerId = `${id}-filters`;
   const activeCount = activeFilters.length;
   const filterLabel = activeCount ? `Filtri · ${activeCount}` : "Filtri";
+  const canReset = activeCount > 0 || search !== "";
   return (
     <div className="list-filter-bar">
       <div className="list-filter-toolbar">
@@ -92,8 +93,8 @@ export function ListFilterBar<K extends string>({
             <span className="list-filter-caret" aria-hidden="true">{drawerOpen ? "▲" : "▼"}</span>
           </>}
         </button>
-        {activeCount > 0 || search !== "" ? (
-          <button type="button" className="list-filter-reset" onClick={onResetFilters}>Azzera filtri</button>
+        {canReset || (compact && drawerOpen) ? (
+          <button type="button" className="list-filter-reset" disabled={!canReset} onClick={onResetFilters}>Azzera filtri</button>
         ) : null}
         {favorites}
         <span className={`list-filter-sort${sort ? " is-active" : ""}`}>

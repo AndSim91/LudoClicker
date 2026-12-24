@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, Flag, Gift, Megaphone, Pencil, Wrench } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Activity, useId } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import { getAutomaticAssignmentRoles } from "../../game/collaboratorManagement";
@@ -7,9 +7,8 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import { selectActiveEmail } from "../../game/selectors";
 import type { CollaboratorMasteryRole as Role, GameState } from "../../game/types";
 import { OndeSectorBody } from "./OndeSectorBody";
+import { PhoneSectorIcon } from "./PhoneSectorPanel";
 import { StaffingStepper } from "./StaffingStepper";
-
-const icons = { writing: Pencil, events: Flag, equipment: Wrench, instructor: BookOpen, gadget: Gift };
 
 function summary(role: Role, count: number, state: GameState) {
   if (role === "instructor") return "Vai ai corsi";
@@ -58,7 +57,6 @@ export function PhoneSectorList({
       {getAutomaticAssignmentRoles(state).map(role => {
         if (!outlook && role === "instructor") return null;
         const label = role === "instructor" ? "Istruttori" : getCollaboratorAssignmentLabel(role, state.unlocks.social);
-        const SectorIcon = role === "writing" && state.unlocks.social ? Megaphone : icons[role];
         const courses = role === "instructor" && onOpenCourses;
         return (
           <div className={outlook ? "phone-sector-row" : "phone-sector-card"} key={role}
@@ -66,7 +64,7 @@ export function PhoneSectorList({
             {outlook ? <button type="button" className="phone-sector-open"
               aria-label={courses ? "Istruttori · Vai ai corsi" : `Gestisci ${label}`}
               onClick={courses || (() => onOpen(role))}>
-              <SectorIcon aria-hidden="true" />
+              <PhoneSectorIcon role={role} social={state.unlocks.social} />
               <span>
                 <strong>{label}<ChevronRight aria-hidden="true" /></strong>
                 <small>{summary(role, counts[role], state)}</small>
@@ -77,7 +75,7 @@ export function PhoneSectorList({
                 <div id={`${previewId}-${role}`}>
                   {role !== openRole && (
                     <Activity mode={openRole ? "hidden" : "visible"}>
-                      <OndeSectorBody role={role} staff={counts[role]} compact />
+                      <OndeSectorBody role={role} staff={counts[role]} variant="preview" />
                     </Activity>
                   )}
                 </div>

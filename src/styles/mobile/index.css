@@ -17,4 +17,4 @@
 @import "./preferences.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./gym.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./gym-sectors.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
-@import "./social-panel.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
+@import "./sector-panel.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);

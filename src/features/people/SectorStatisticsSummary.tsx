@@ -1,9 +1,6 @@
-import { getGadgetMonthlyUnits } from "../../game/gadgetRevenue";
 import { FORM_DEFINITIONS } from "../../content/forms";
 import { SOCIAL_EVENT_RATE } from "../../content/social";
 import { isCourseXUnlocked } from "../../content/upgrades";
-import { GAME_CONFIG } from "../../game/config";
-import { getAvailableSwords } from "../../game/equipment";
 import {
   getMonthlySocialIncome,
   getSocialDoubleFollowerChance,
@@ -14,15 +11,12 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import type { Collaborator, CollaboratorMasteryRole, GameState } from "../../game/types";
 import { formatPercent, formatWholeCurrency } from "../../shared/formatters";
 import { getInstructorCoverageForms } from "./instructorGroupPresentation";
+import { emailConversion, eventConversion, monthlyGadgetSales, ratio, swordMetrics } from "./sectorMetrics";
 
 export interface SectorStatistic {
   label: string;
   value: string;
   detail?: string;
-}
-
-function ratio(value: number, total: number): number {
-  return total > 0 ? value / total : 0;
 }
 
 function formatCount(value: number): string {
@@ -65,7 +59,7 @@ function getSectorStatistics(
       { label: "Prove prenotate", value: formatCount(state.statistics.trialsBooked) },
       {
         label: "Conversione",
-        value: formatPercent(ratio(state.statistics.trialsBooked, state.statistics.emailsSent)),
+        value: formatPercent(emailConversion(state.statistics)),
       },
       {
         label: "Caratteri automatici",
@@ -81,31 +75,25 @@ function getSectorStatistics(
       { label: "Contatti ottenuti", value: formatCount(state.statistics.contactsAcquired) },
       {
         label: "Conversione",
-        value: formatPercent(ratio(
-          state.statistics.contactsAcquired,
-          state.statistics.demonstrationsGiven,
-        )),
+        value: formatPercent(eventConversion(state.statistics)),
       },
     ];
   }
 
   if (role === "equipment") {
-    const availableSwords = getAvailableSwords(state.equipment);
+    const { available, ready, wear } = swordMetrics(state.equipment);
     return [
       {
         label: "Spade libere",
-        value: `${formatCount(availableSwords)}/${formatCount(state.equipment.totalSwords)}`,
+        value: `${formatCount(available)}/${formatCount(state.equipment.totalSwords)}`,
       },
       {
         label: "Spade pronte",
-        value: formatPercent(ratio(availableSwords, state.equipment.totalSwords)),
+        value: formatPercent(ready),
       },
       {
         label: "Usura",
-        value: formatPercent(Math.min(1, ratio(
-          state.equipment.wear,
-          GAME_CONFIG.equipmentBreakLoad,
-        ))),
+        value: formatPercent(wear),
       },
       {
         label: "Spade riparate",
@@ -115,10 +103,7 @@ function getSectorStatistics(
   }
 
   if (role === "gadget") {
-    const revenue = state.gadgets.monthlyRevenue;
-    const current = revenue.month === state.school.currentMonth;
-    const sold = current ? getGadgetMonthlyUnits(revenue) : 0;
-    const earned = current ? Object.values(revenue.totals).reduce((sum, amount) => sum + amount, 0) : 0;
+    const { sold, earned } = monthlyGadgetSales(state);
     return [
       { label: "Pezzi del mese", value: sold === undefined ? "—" : formatCount(sold) },
       { label: "Ricavi del mese", value: formatWholeCurrency(earned) },
