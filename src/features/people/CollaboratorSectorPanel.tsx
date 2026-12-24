@@ -1,4 +1,6 @@
 import { OndeSectorBody } from "./OndeSectorBody";
+import { Megaphone } from "lucide-react";
+import { PhoneSocialMember, PhoneSocialOverview } from "./PhoneSocialPanel";
 import { SectorSnapshot } from "./SectorSnapshot";
 import { getFormBonusMultiplier } from "../../game/reputation";
 import { hasAnyTraining } from "../../game/trainingSlots";
@@ -378,6 +380,7 @@ export function CollaboratorSectorPanel({
   const state = useGameStateSlices(
     [
       "acquisitionEvents",
+      "appearancePurchases",
       "automation",
       "collaborators",
       "contacts",
@@ -504,6 +507,7 @@ export function CollaboratorSectorPanel({
   const roleLabel = role === "instructor"
     ? "Istruttori"
     : getCollaboratorAssignmentLabel(role, state.unlocks.social);
+  const phoneSocial = showScene && role === "writing" && state.unlocks.social;
 
   const handleSort = (key: SectorCollaboratorSortKey) => {
     setSort((current) => current?.key === key
@@ -581,12 +585,14 @@ export function CollaboratorSectorPanel({
       />
       <aside
         className={`collaborator-sector-panel${role === "instructor" ? " is-instructor" : ""}${technicianTrainingUnlocked ? " has-technician-training" : ""}`}
+        data-social-panel={phoneSocial || undefined}
         role="dialog"
         aria-labelledby="sector-panel-title"
       >
         <header>
           <div>
-            <span>{role === "instructor" ? "Centro didattico" : "Settore operativo"}</span>
+            {phoneSocial ? <Megaphone aria-hidden="true" /> :
+              <span>{role === "instructor" ? "Centro didattico" : "Settore operativo"}</span>}
             <h2 id="sector-panel-title">{roleLabel}</h2>
           </div>
           <button type="button" aria-label={`Chiudi pannello ${roleLabel}`} onClick={onClose} autoFocus>
@@ -594,7 +600,7 @@ export function CollaboratorSectorPanel({
           </button>
         </header>
 
-        <div className="sector-panel-summary">
+        {!phoneSocial && <div className="sector-panel-summary">
           <span><strong>{assigned.length}</strong><small>Collaboratori</small></span>
           <SectorMasteryIndicator
             className="sector-panel-mastery-summary"
@@ -606,10 +612,20 @@ export function CollaboratorSectorPanel({
             role={role}
             collaborators={assigned}
           />
-        </div>
+        </div>}
 
         <div className="sector-panel-content">
-          {showScene && <div className="phone-sector-scene">
+          {phoneSocial ? <>
+            <SectorSnapshot live={false} state={stateOverride}>
+              <PhoneSocialOverview idle={assigned.length === 0} />
+            </SectorSnapshot>
+            <div className="social-team">
+              <h3>Collaboratori <span aria-live="polite">
+                {filteredAssigned.length !== assigned.length && `${filteredAssigned.length} di `}{assigned.length}
+              </span></h3>
+              <SectorMasteryIndicator collaborators={assigned} role={role} />
+            </div>
+          </> : showScene && <div className="phone-sector-scene">
             <SectorSnapshot live={false} state={stateOverride}>
               <OndeSectorBody role={role} staff={assigned.length} />
             </SectorSnapshot>
@@ -624,6 +640,7 @@ export function CollaboratorSectorPanel({
             <div className="sector-roster">
               <ListFilterBar
                 id={`sector-${role}`}
+                compact={phoneSocial}
                 noun={noun}
                 search={search}
                 searchLabel={`Filtra ${noun} per nome o email`}
@@ -636,7 +653,7 @@ export function CollaboratorSectorPanel({
                 sort={sort}
                 onSortChange={selectSort}
                 onReverseSort={reverseSort}
-                count={filteredAssigned.length === assigned.length
+                count={phoneSocial ? null : filteredAssigned.length === assigned.length
                   ? <><strong>{assigned.length}</strong> {noun}</>
                   : <><strong>{filteredAssigned.length}</strong> di {assigned.length}</>}
               >
@@ -723,7 +740,16 @@ export function CollaboratorSectorPanel({
                 ) : null}
                 <span aria-hidden="true" />
               </div>
-              {visibleAssigned.map((collaborator) => (
+              {visibleAssigned.map((collaborator) => phoneSocial ? (
+                <PhoneSocialMember
+                  key={collaborator.id}
+                  collaborator={collaborator}
+                  contact={contactsById.get(collaborator.contactId)}
+                  owned={state.appearancePurchases}
+                  showEmail={Boolean(deferredSearch.trim())}
+                  onOpen={() => setSelectedCollaboratorId(collaborator.id)}
+                />
+              ) : (
                 <SectorCollaboratorRow
                   key={collaborator.id}
                   state={stateOverride}

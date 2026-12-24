@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ArrowDownUp, Search, SlidersHorizontal } from "lucide-react";
 
 export interface ActiveListFilter {
   key: string;
@@ -24,6 +25,7 @@ export interface ListSort<K extends string> {
  */
 export function ListFilterBar<K extends string>({
   id,
+  compact,
   noun,
   search,
   searchLabel,
@@ -42,6 +44,7 @@ export function ListFilterBar<K extends string>({
   children,
 }: {
   id: string;
+  compact?: boolean;
   noun: string;
   search: string;
   searchLabel: string;
@@ -61,10 +64,12 @@ export function ListFilterBar<K extends string>({
 }) {
   const drawerId = `${id}-filters`;
   const activeCount = activeFilters.length;
+  const filterLabel = activeCount ? `Filtri · ${activeCount}` : "Filtri";
   return (
     <div className="list-filter-bar">
       <div className="list-filter-toolbar">
         <label className="list-filter-search">
+          {compact && <Search aria-hidden="true" size={17} />}
           <span className="sr-only">{searchLabel}</span>
           <input
             type="search"
@@ -77,12 +82,15 @@ export function ListFilterBar<K extends string>({
         <button
           type="button"
           className={`list-filter-toggle${activeCount > 0 ? " has-active" : ""}`}
+          aria-label={compact ? filterLabel : undefined}
           aria-expanded={drawerOpen}
           aria-controls={drawerId}
           onClick={onToggleDrawer}
         >
-          Filtri{activeCount > 0 ? ` · ${activeCount}` : ""}
-          <span className="list-filter-caret" aria-hidden="true">{drawerOpen ? "▲" : "▼"}</span>
+          {compact ? <SlidersHorizontal aria-hidden="true" size={18} /> : <>
+            {filterLabel}
+            <span className="list-filter-caret" aria-hidden="true">{drawerOpen ? "▲" : "▼"}</span>
+          </>}
         </button>
         {activeCount > 0 || search !== "" ? (
           <button type="button" className="list-filter-reset" onClick={onResetFilters}>Azzera filtri</button>
@@ -90,7 +98,7 @@ export function ListFilterBar<K extends string>({
         {favorites}
         <span className={`list-filter-sort${sort ? " is-active" : ""}`}>
           <label>
-            <span>Ordina</span>
+            {compact && !sort ? <ArrowDownUp aria-hidden="true" size={18} /> : <span>Ordina</span>}
             <select
               aria-label={`Ordina ${noun}`}
               value={sort?.key ?? ""}
@@ -113,8 +121,8 @@ export function ListFilterBar<K extends string>({
             </button>
           ) : null}
         </span>
-        <span className="list-filter-spacer" />
-        <span className="list-filter-count" aria-live="polite">{count}</span>
+        {!compact && <span className="list-filter-spacer" />}
+        {count != null && <span className="list-filter-count" aria-live="polite">{count}</span>}
         {extra}
       </div>
       {drawerOpen ? (
