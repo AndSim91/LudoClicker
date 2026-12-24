@@ -15,7 +15,9 @@
 }
 .phone-gym-hero .gym-view, :root .workspace .phone-gym-hero .gym-scene { border-radius: 0; }
 .phone-gym-hero > .gym-scene .gym-stage {
-  --s: max(100cqw / var(--vb-w), clamp(122px, 23.5dvh, 226px) / var(--vb-h));
+  /* Stesso 16:9 di Genova. In orizzontale lascia visibili anche i comandi sul pavimento. */
+  --gym-height: min(100cqw * 9 / 16, 65dvh);
+  --s: max(100cqw / var(--vb-w), var(--gym-height) / var(--vb-h));
 }
 .phone-gym-hero .gym-pan { scrollbar-width: none; }
 .phone-gym-city, .phone-gym-expand, .phone-gym-collapse {
@@ -29,10 +31,10 @@
 }
 .phone-gym-city, .phone-gym-expand {
   position: absolute;
-  top: 2px;
-  background: radial-gradient(circle, rgb(0 16 27 / 55%) 46%, transparent 50%);
+  bottom: 0;
+  background: radial-gradient(circle, rgb(0 16 27 / 72%) 46%, transparent 50%);
 }
-.phone-gym-city { right: 47px; color: #89eee6; }
+.phone-gym-city { left: 3px; color: #89eee6; }
 .phone-gym-expand { right: 3px; }
 .phone-gym-city svg, .phone-gym-expand svg { width: 18px; height: 18px; }
 .phone-gym-hero:has([data-visiting]) > :is(button, .phone-gym-links) { display: none; }
@@ -76,12 +78,15 @@
 .phone-gym-links {
   position: absolute;
   top: 6px;
-  left: 7px;
+  inset-inline: 7px;
   display: flex;
+  justify-content: space-between;
   gap: 5px;
-  max-width: calc(100% - 100px);
+  /* Tra i badge restano attivi lo scorrimento e il doppio tocco sulle vetrate. */
+  pointer-events: none;
 }
 .phone-gym-links button {
+  pointer-events: auto;
   position: relative;
   color: var(--ink);
   background: rgb(0 22 36 / 79%);
@@ -133,7 +138,6 @@
   .phone-gym-links button { padding-inline: 6px; gap: 4px; }
 }
 @media (max-height: 740px) {
-  .phone-gym-hero > .gym-scene .gym-stage { --s: max(100cqw / var(--vb-w), clamp(103px, 23dvh, 148px) / var(--vb-h)); }
   .people-view .phone-gym-report { margin-top: 0; }
 }
 
