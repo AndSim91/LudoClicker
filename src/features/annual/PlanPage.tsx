@@ -1,31 +1,24 @@
 import { usePhone } from "../../shared/usePhone";
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
-import { SchoolSaber } from "../../components/equipment/SchoolSaber";
 import { getFormDefinition } from "../../content/forms";
 import { isSISTechnicianCourseUnlocked } from "../../content/upgrades";
 import {
   getNextCourseCost,
-  getPlanSwordPrice,
   type AnnualForecast,
   type PlanItem,
   type PlanOutcome,
 } from "../../game/annualPlanning";
 import { getGameMonthName } from "../../game/calendar";
 import { isDebtBlocked } from "../../game/debt";
-import {
-  getAvailableSwords,
-  getEffectiveDamagedSwords,
-  getEquipmentRepairStatus,
-  getReservedSwords,
-} from "../../game/equipment";
 import { getTeacherCourseCandidates, type QuickTrainingKind } from "../../game/quickTeacherTraining";
 import type { AnnualPlan, FormId, GameState, UpgradeId } from "../../game/types";
-import { isOfficialSwordSupplierVisible } from "../../game/unlocks";
 import { formatCurrency } from "../../shared/formatters";
 import { FormCoverageMap } from "../people/FormPathMap";
 import { getFormCoverageCounts } from "../people/instructorGroupPresentation";
 import { PlanUpgrades } from "./PlanUpgrades";
+import { PhonePlan } from "./PhonePlan";
+import { PlanSwords } from "./PlanSwords";
 
 export const SIS_LOGO = "/assets/sis-logo.webp";
 const NO_ACTIVITY = new Map();
@@ -53,7 +46,6 @@ export interface PlanContext {
   onRemoveUpgrade: (upgradeId: UpgradeId) => void;
 }
 
-const count = (value: number) => value.toLocaleString("it-IT");
 const shortMonth = (month: number) => getGameMonthName(month).slice(0, 3);
 
 /** Il conto dei candidati diventa al massimo 10 sagome; con tanti candidati ogni sagoma è un gruppo. */
@@ -241,94 +233,6 @@ function PlanCourses({ context, selected, onSelect }: {
   );
 }
 
-type Quantity = 1 | 10 | 100 | "max";
-
-/** «Spade della Scuola»: la stessa scheda della finestra delle spade del gioco. */
-function PlanSwords({ context }: { context: PlanContext }) {
-  const { state, plan, outcome, headroom, canBorrow } = context;
-  const [quantityIndex, setQuantityIndex] = useState(0);
-  const equipment = state.equipment;
-  const planned = outcome.state.equipment;
-  const damaged = getEffectiveDamagedSwords(equipment);
-  const free = getAvailableSwords(equipment) + (plan.repair ? damaged : 0);
-  const repair = getEquipmentRepairStatus(plan.repair ? planned : equipment, headroom, "plan");
-  const price = getPlanSwordPrice(state);
-  const blocked = isDebtBlocked(state);
-  const maxSwords = Math.floor(Math.max(0, headroom) / price);
-  const amounts: Quantity[] = ([1, 10, 100] as const).filter(
-    (amount) => amount === 1 || canBorrow || headroom >= amount * price,
-  );
-  if (maxSwords > 1 && !amounts.includes(maxSwords as Quantity)) amounts.push("max");
-  const quantity = amounts[quantityIndex % amounts.length];
-  const amount = quantity === "max" ? maxSwords : quantity;
-  const canBuy = !blocked && amount > 0 && headroom + 0.005 >= amount * price;
-  const condition = damaged > 0 && !plan.repair
-    ? `${count(damaged)} ${damaged === 1 ? "rotta" : "rotte"}`
-    : equipment.wear > 0 && !plan.repair ? `${Math.ceil(equipment.wear)} pt di usura` : "In ordine";
-
-  return (
-    <div className="title-equipment-popover annual-swords">
-    <section className={`equipment-quick-card is-${condition === "In ordine" ? "healthy" : damaged > 0 ? "critical" : "warning"}`} aria-label="Spade della Scuola">
-      <div className="equipment-quick-heading">
-        <h3>Spade della Scuola</h3>
-        <b>{condition}</b>
-      </div>
-      <p className="equipment-quick-total">
-        <strong>{count(free)}</strong>
-        <span>
-          {free === 1 ? "libera" : "libere"} su {count(equipment.totalSwords)}
-          {plan.swords > 0 ? <> · <em className="annual-swords-arriving">+{count(plan.swords)} in arrivo</em></> : null}
-        </span>
-      </p>
-      <SchoolSaber
-        equipment={planned}
-        repair={repair}
-        planning
-        onRepair={() => context.onRepair(true)}
-        size="large"
-      />
-      {plan.repair ? <p className="equipment-quick-note">Riparazione in programma</p> : null}
-      <ul className="equipment-legend">
-        <li className="is-healthy">Libere <strong>{count(getAvailableSwords(planned))}</strong></li>
-        <li className="is-in-use">In uso <strong>{count(getReservedSwords(planned))}</strong></li>
-        <li className="is-broken">Rotte <strong>{count(getEffectiveDamagedSwords(planned))}</strong></li>
-        <li className="is-wear">Usura <strong>{Math.ceil(planned.wear)} pt</strong></li>
-      </ul>
-      <div className="equipment-quick-actions">
-        {!isOfficialSwordSupplierVisible(state) ? (
-          <p className="annual-swords-locked">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
-            Spade acquistabili solo dopo aver sbloccato «Fornitore ufficiale» negli Upgrade
-          </p>
-        ) : (
-          <span className="equipment-purchase">
-            <button
-              className="equipment-purchase-button"
-              type="button"
-              disabled={!canBuy}
-              title={blocked ? "Acquisto fermo finché il debito non è saldato" : `${formatCurrency(price)} l'una, al prezzo di oggi`}
-              onClick={() => context.onSwords(plan.swords + amount)}
-            >
-              Acquista {amount === 1 ? "1 spada" : `${count(amount)} spade`} {"·"}{" "}
-              <span className="equipment-purchase-price">{formatCurrency(amount * price)}</span>
-            </button>
-            <button
-              className="equipment-purchase-quantity"
-              type="button"
-              disabled={amounts.length === 1}
-              aria-label={`Quantità acquisto: ${quantity === "max" ? "massimo" : `×${quantity}`}. Premi per cambiare`}
-              onClick={() => setQuantityIndex((index) => (index + 1) % amounts.length)}
-            >
-              {quantity === "max" ? "Max" : `×${quantity}`}
-            </button>
-          </span>
-        )}
-      </div>
-    </section>
-    </div>
-  );
-}
-
 const ITEM_COLORS: Record<string, string> = {
   instructor: "var(--ap-ist)",
   technician: "var(--ap-tec)",
@@ -337,7 +241,7 @@ const ITEM_COLORS: Record<string, string> = {
   upgrade: "var(--ap-teal)",
 };
 
-function PlanFunds({ context }: { context: PlanContext }) {
+function PlanFunds({ context, itemsOnly = false }: { context: PlanContext; itemsOnly?: boolean }) {
   const { state, outcome, canBorrow, capacity } = context;
   const after = state.school.euros - outcome.cost;
   const undo = (item: PlanItem) => {
@@ -348,7 +252,7 @@ function PlanFunds({ context }: { context: PlanContext }) {
   };
   return (
     <>
-      <div className="annual-funds">
+      {!itemsOnly && <div className="annual-funds">
         <div><span>Fondi oggi</span><b>{formatCurrency(state.school.euros)}</b></div>
         <span className="arrow" aria-hidden="true">→</span>
         <div>
@@ -356,7 +260,7 @@ function PlanFunds({ context }: { context: PlanContext }) {
           <b className={after < 0 ? "is-negative" : undefined}>{formatCurrency(after)}</b>
           {canBorrow ? <small>limite {formatCurrency(-capacity)}</small> : null}
         </div>
-      </div>
+      </div>}
       {outcome.items.length > 0 ? (
         <>
           <ul className="annual-items">
@@ -387,7 +291,9 @@ const axis = (value: number) => value >= 1_000 ? `${Math.round(value / 100) / 10
 export function ForecastChart({ forecast, installment }: { forecast: AnnualForecast; installment: number }) {
   const [hover, setHover] = useState<number>();
   const plotRef = useRef<HTMLDivElement>(null);
-  const W = 400, L = 6, R = 352, T = 10, B = 132, H = 150;
+  const phone = usePhone();
+  const W = phone ? 284 : 400;
+  const L = 6, R = W - (phone ? 40 : 48), T = 10, B = 132, H = 150;
   const values = forecast.months.map((month) => month.income);
   const top = Math.max(1, ...values, installment, forecast.lastAverage) * 1.08;
   const y = (value: number) => B - (value / top) * (B - T);
@@ -421,6 +327,7 @@ export function ForecastChart({ forecast, installment }: { forecast: AnnualForec
                 height={B - T}
                 tabIndex={0}
                 onMouseEnter={() => setHover(index)}
+                onClick={() => setHover(index)}
                 onFocus={() => setHover(index)}
                 onBlur={() => setHover(undefined)}
               />
@@ -493,22 +400,27 @@ function Cell({ className, region, row, fill, children }: {
 }
 
 /** Concept L2 «Fascia degli Upgrade» (Andrea, 12/10): SIS, Spade, Fondi on top; Upgrade and Guadagni below. */
-export function PlanPage({ context }: { context: PlanContext }) {
+export function PlanPage({ context, focusRegions }: { context: PlanContext; focusRegions?: readonly string[] }) {
+  const phone = usePhone();
   // Si apre sulla prima Forma che qualcuno può prendere.
   const [selected, setSelected] = useState<FormId>(() =>
     (["form-1", "form-2", "course-y"] as FormId[]).find((formId) =>
       getTeacherCourseCandidates(context.state, formId, "instructor").length > 0) ?? "form-1");
+  const panels = {
+    sis: <PlanCourses context={context} selected={selected} onSelect={setSelected} />,
+    swords: <PlanSwords context={context} />,
+    expenses: <PlanFunds context={context} itemsOnly={phone} />,
+    upgrades: <PlanUpgrades base={context.state.upgrades} view={context.upgradeView} onAdd={context.onUpgrades} />,
+    forecast: <PlanMarket context={context} />,
+  };
+  if (phone) return <PhonePlan context={context} panels={panels} focusRegions={focusRegions} />;
   return (
     <div className="annual-plan">
-      <Cell className="annual-box is-sis" region="planning-sis" row={1}>
-        <PlanCourses context={context} selected={selected} onSelect={setSelected} />
-      </Cell>
-      <Cell className="annual-box is-swords" region="planning-swords" row={1}><PlanSwords context={context} /></Cell>
-      <Cell className="annual-box is-funds" region="planning-funds" row={1} fill><PlanFunds context={context} /></Cell>
-      <Cell className="annual-box is-upgrades" region="planning-upgrades" row={2}>
-        <PlanUpgrades base={context.state.upgrades} view={context.upgradeView} onAdd={context.onUpgrades} />
-      </Cell>
-      <Cell className="annual-market" region="planning-forecast" row={2}><PlanMarket context={context} /></Cell>
+      <Cell className="annual-box is-sis" region="planning-sis" row={1}>{panels.sis}</Cell>
+      <Cell className="annual-box is-swords" region="planning-swords" row={1}>{panels.swords}</Cell>
+      <Cell className="annual-box is-funds" region="planning-funds" row={1} fill>{panels.expenses}</Cell>
+      <Cell className="annual-box is-upgrades" region="planning-upgrades" row={2}>{panels.upgrades}</Cell>
+      <Cell className="annual-market" region="planning-forecast" row={2}>{panels.forecast}</Cell>
     </div>
   );
 }

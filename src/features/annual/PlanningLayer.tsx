@@ -31,6 +31,7 @@ export function PlanningLayer({
   now,
   onConfirm,
   page,
+  focusRegions,
   planningToggle,
 }: {
   state: GameState;
@@ -38,6 +39,7 @@ export function PlanningLayer({
   onConfirm: (plan: AnnualPlan) => void;
   /** Shown by the tutorial while its step is on screen. */
   page?: "pagella" | "plan";
+  focusRegions?: readonly string[];
   planningToggle?: { enabled: boolean; onChange: (enabled: boolean) => void };
 }) {
   const [plan, setPlan] = useState<AnnualPlan>(EMPTY_ANNUAL_PLAN);
@@ -105,11 +107,12 @@ export function PlanningLayer({
       report={report}
       forcedPage={page === undefined ? undefined : page === "plan" && report ? 1 : 0}
       planningToggle={planningToggle}
+      showPlanningToggle={focusRegions?.includes("planning-toggle")}
       finalLabel="Conferma il piano"
       finalDisabled={headroom < -0.005 || getPlanUpgradeCost(outcome) > Math.max(0, state.school.euros) + 0.005}
       onFinal={() => onConfirm(plan)}
     >
-      <PlanPage context={context} />
+      <PlanPage context={context} focusRegions={focusRegions} />
     </AnnualWindow>
   );
 }

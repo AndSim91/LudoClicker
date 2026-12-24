@@ -1,4 +1,6 @@
-/* Un unico scorrimento verticale, incluso il riepilogo di fine anno. */
+@import "./annual.css";
+
+/* Un unico scorrimento verticale per la stagione dei tornei. */
 .tournaments-view .tournament-overview { gap: 10px; }
 .tournaments-view .season-path { padding: 6px 0; }
 .tournaments-view .season-path > h2 { font: 600 24px var(--font-display); }
@@ -38,27 +40,3 @@
 .tournaments-view .pier-lobby .chronicles-banner { padding-block: 8px; }
 .tournaments-view .pier-lobby .chronicles-selection { padding: 8px; gap: 8px; }
 .tournaments-view .pier-lobby .chronicles-roster-list { gap: 4px; }
-
-.annual-window .annual-page { scroll-padding-block: 10px 68px; }
-.annual-window .annual-top .annual-title h1 { font-size: 22px; }
-.annual-window .annual-top .annual-title > span { display: none; }
-.annual-window .annual-pagella { gap: 8px; }
-.annual-window .annual-pagella .review-grades details > .review-row {
-  padding: 8px;
-  gap: 4px 8px;
-  min-height: 54px;
-  align-items: center;
-}
-.annual-window .review-row .review-values { font-size: 14px; }
-.annual-window .review-grades:not(.has-previous) summary .review-values small { display: none; }
-.annual-window .review-votes .review-vote { font-size: 20px; }
-.annual-window .annual-plan {
-  grid-template-areas: "funds" "sis" "swords" "up" "market";
-  gap: 8px;
-}
-.annual-window .annual-cell > .annual-fit { padding: 10px; }
-.annual-window .annual-cell .annual-funds { padding: 0; gap: 8px; }
-.annual-window .annual-cell .annual-funds b { font-size: clamp(16px,5vw,22px); }
-.annual-window .annual-cell .annual-sis { gap: 8px; }
-.annual-window .annual-plan .annual-up-node { padding: 6px; border-radius: 5px; }
-.annual-window .annual-nav .next { min-height: 46px; }

@@ -1149,6 +1149,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
           now={state.automation.lastProcessedAt}
           onConfirm={confirmAnnualPlan}
           page={planningTutorial ? tutorial.activeStep?.planningPage : undefined}
+          focusRegions={planningTutorial ? tutorialTargets ?? undefined : undefined}
           planningToggle={planningToggle}
         />
       ) : annualReportOpen && !planningOpen ? (

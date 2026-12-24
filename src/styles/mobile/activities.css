@@ -18,21 +18,8 @@
 }
 .final-duel-layer .final-duel { padding: 12px; gap: 10px; }
 .final-duel .final-duel-close { min-width: 44px; min-height: 44px; }
-.annual-layer .annual-window { height: 100%; }
-.annual-layer .annual-top { padding: 8px 12px; gap: 4px; }
-.annual-layer .annual-top-side { gap: 6px; }
-.annual-layer .annual-page { padding: 8px; }
-.annual-layer .annual-nav { padding: 6px 10px; gap: 6px; }
-.annual-layer :is(.annual-nav, .annual-tabs, .annual-items-foot, .annual-up-actions) button,
+.annual-layer :is(.annual-items-foot, .annual-up-actions) button,
 .annual-layer :is(.annual-course-minus, .annual-course-all) { min-height: 44px; padding-inline: 9px; }
-.annual-layer .annual-plan {
-  height: auto;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: none;
-  grid-template-areas: "sis" "swords" "funds" "up" "market";
-}
-.annual-layer .annual-cell { overflow: visible; }
-.annual-layer .annual-cell > .annual-fit { position: static; transform: none; width: auto; height: auto; }
 .annual-layer .annual-up-body { grid-template-columns: minmax(0, 1fr); }
 .annual-up-body .annual-up-side { grid-row: 1; }
 .annual-up-lanes .annual-up-lane { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
@@ -85,10 +72,6 @@
   box-sizing: border-box;
 }
 @media (max-height: 480px) {
-  .annual-layer .annual-title span, .annual-layer .annual-pause { display: none; }
-  .annual-layer .annual-top { padding-block: 4px; }
-  .annual-layer .annual-tabs button { min-height: 36px; }
-  .annual-layer .annual-nav { padding-block: 2px; }
   .gadget-minigame-overlay { padding: 0; }
   .gadget-minigame-shell > header { padding: 4px 10px; }
   .gadget-minigame-shell > header .gadget-minigame-stats { max-width: none; }

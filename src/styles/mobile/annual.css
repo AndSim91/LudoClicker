@@ -1,0 +1,139 @@
+@import "./annual-plan.css";
+
+/* Altezze flessibili, stessa scala tipografica su tutti i telefoni. */
+.annual-layer.phone-annual {
+  --ap-inset: 14px;
+  --ap-muted: #aac2cf;
+  --ap-teal: #72dce0;
+  --ap-gold: #ffbf56;
+  --ap-line: rgb(120 212 226 / 26%);
+  padding: 0;
+  background: var(--ap-navy-800);
+  font-size: var(--font-size-detail);
+  line-height: 1.28;
+}
+.phone-annual .annual-window {
+  width: 100%;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: linear-gradient(180deg, #07344a, #021f31 24%, #021c2e 75%, #052333);
+}
+.phone-annual .annual-window > header { background: url("/assets/annual-waves.webp") no-repeat right bottom / 63% 39px; }
+.phone-annual .annual-top { min-height: 48px; padding: 0 14px; justify-content: start; gap: 0; }
+.phone-annual .annual-settings {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border: 0;
+  background: transparent;
+  color: var(--ap-teal);
+}
+.phone-annual .annual-settings[aria-expanded="true"] { color: var(--ap-gold); }
+.phone-annual .annual-top-side { display: contents; }
+.phone-annual .annual-pause { margin-left: auto; font-size: var(--font-size-caption); gap: 6px; padding: 3px 9px; }
+.phone-annual .annual-toggle { order: 1; width: 100%; min-height: 44px; color: var(--ap-ink); }
+.phone-annual .annual-tabs { gap: 4px; border-color: var(--ap-line); }
+.phone-annual .annual-tabs button { padding: 0 14px; min-height: 44px; }
+.phone-annual .annual-page { padding: 0 var(--ap-inset); }
+.phone-annual .annual-page, .phone-plan-list { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ap-line) transparent; }
+.phone-annual .annual-nav { display: flex; gap: 9px; padding: 9px 13px; border-color: var(--ap-line); }
+.phone-annual .annual-nav button { display: grid; place-items: center; min-height: 46px; border-radius: 7px; }
+.phone-annual .annual-nav .prev { width: 46px; padding: 0; border-color: var(--ap-muted); }
+.phone-annual .annual-nav .next {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(#ffce70, #f6ae33);
+  color: #111a24;
+  border-color: #ffdc80;
+}
+.phone-annual .annual-nav .next svg { position: absolute; right: 13px; }
+.phone-annual .annual-nav .next:disabled { background: var(--ap-panel); color: var(--ap-muted); border-color: var(--ap-line); opacity: 1; }
+.phone-annual button:focus-visible { outline: 2px solid var(--ap-teal); outline-offset: -2px; }
+.phone-annual button:active:not(:disabled) { filter: brightness(.9); }
+:root[data-theme="light"] .phone-annual .annual-window { background: var(--ap-navy-800); }
+:root[data-theme="light"] .phone-annual .annual-window > header { background: var(--ap-navy-600); }
+
+/* Pagella di fine anno e copia nell'archivio. */
+.annual-pagella.phone-pagella { gap: 0; font-size: var(--font-size-detail); line-height: 1.28; }
+.phone-pagella .annual-box { background: none; border: 0; border-radius: 0; }
+.phone-pagella .annual-box.review-highlight { border-bottom: 1px solid var(--ap-line); background: none; }
+.phone-pagella .review-banner { gap: 12px; min-height: 76px; padding: 5px 0; }
+.phone-pagella .review-banner img { width: 40px; }
+.phone-pagella .review-banner > span { border-left: 1px solid var(--ap-gold); padding-left: 12px; }
+.phone-pagella .review-banner b { font-size: var(--font-size-caption); letter-spacing: 1.25px; }
+.phone-pagella .review-banner strong { font-size: 15px; }
+.phone-pagella .review-grades .review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24% 12% 14px;
+  min-height: 58px;
+  gap: 0;
+  padding: 4px 0;
+  text-align: center;
+  border: 0;
+  border-bottom: 1px solid var(--ap-line);
+  overflow-wrap: anywhere;
+}
+.phone-pagella .review-grades.has-previous .review-row { grid-template-columns: minmax(0, 1fr) 17% 17% 12% 14px; }
+.phone-pagella .review-grades .review-labels {
+  min-height: 32px;
+  background: none;
+  font: inherit;
+  color: var(--ap-muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.phone-pagella .review-row > :first-child { text-align: left; }
+.phone-pagella .review-row strong { gap: 9px; font-size: 14px; }
+.phone-pagella .review-row strong svg { width: 18px; height: 18px; }
+.phone-pagella .review-row small {
+  display: block;
+  letter-spacing: normal;
+  text-transform: none;
+  font: 400 var(--font-size-caption)/1.3 var(--font-body);
+}
+.phone-pagella .review-values { display: contents; font-size: var(--font-size-detail); }
+.phone-pagella .review-values > :last-child { font-weight: 600; color: var(--ap-cream); }
+.phone-pagella .review-votes { justify-content: center; font-size: var(--font-size-detail); }
+.phone-pagella .review-vote { width: 25px; height: 25px; }
+.phone-pagella .review-row > svg { width: 14px; }
+.phone-pagella .review-detail { padding: 9px; }
+.phone-pagella .review-detail b { display: block; margin: 4px 0; font-weight: 600; }
+.phone-pagella .review-detail b, .phone-pagella p, .phone-pagella .annual-missed { font-size: var(--font-size-detail); }
+.phone-pagella .annual-missed { padding-block: 9px; }
+.phone-pagella .review-help summary { width: 100%; min-height: 46px; padding: 0; gap: 8px; font-size: var(--font-size-detail); }
+.phone-pagella .review-help svg { color: var(--ap-teal); }
+
+@media (max-width: 359px) {
+  .annual-layer.phone-annual { --ap-inset: 9px; }
+  .phone-pagella .review-row strong { gap: 5px; }
+  .phone-pagella .review-row strong svg { width: 16px; }
+  .phone-pagella .review-banner { gap: 8px; }
+}
+@media (max-height: 629px) {
+  .phone-annual .annual-top { min-height: 44px; }
+  .phone-annual .annual-nav { padding-block: 5px; }
+  .phone-pagella .review-banner { min-height: 57px; }
+  .phone-pagella .review-grades .review-row { min-height: 47px; }
+  .phone-pagella .review-grades .review-labels { min-height: 28px; }
+  .phone-pagella .review-help summary { min-height: 44px; }
+}
+@media (min-height: 761px) {
+  .phone-pagella .review-grades summary.review-row { min-height: 68px; }
+  .phone-pagella .review-banner { min-height: 90px; }
+}
+@media (min-width: 520px) and (max-height: 480px) {
+  .phone-annual .annual-window > header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ap-line);
+    background-size: 42% 32px;
+  }
+  .phone-annual .annual-top { flex: 1; }
+  .phone-annual .annual-tabs { border: 0; }
+}

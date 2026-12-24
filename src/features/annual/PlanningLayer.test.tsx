@@ -5,6 +5,7 @@ import { createInitialCollaboratorMastery } from "../../content/mastery";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
 import { collectFees } from "../../game/membershipFlow";
+import { PHONE_QUERY } from "../../shared/usePhone";
 import { AnnualReportLayer } from "./AnnualReportLayer";
 import { PlanningLayer } from "./PlanningLayer";
 
@@ -20,6 +21,80 @@ function august() {
     upgrades: { ...state.upgrades, "official-supplier": 1 },
   };
 }
+
+describe("Fine anno su telefono", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("riporta gli anni una sola volta e conserva il confronto completo nelle materie", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    const state = august();
+    const report = state.annual!.report!;
+    report.schoolYear = 2;
+    report.previousNumbers = { teaching: 1.2 };
+    report.previousGrades = { teaching: "A" };
+    report.cancelledTrials = 3;
+    render(<PlanningLayer state={state} now={0} onConfirm={vi.fn()} />);
+    expect(screen.getAllByText("Anno 1")).toHaveLength(1);
+    expect(screen.getAllByText("Anno 2")).toHaveLength(1);
+    expect(screen.getByText("1,20")).toBeVisible();
+    expect(screen.getByText(/3 prove annullate per mancanza di spade/)).toBeVisible();
+    const previous = screen.getByText("Anno 1 · 1,20 Forme per iscritto · Voto A");
+    expect(previous).not.toBeVisible();
+    fireEvent.click(screen.getByText("Didattica"));
+    expect(previous).toBeVisible();
+  });
+
+  it("mantiene la bozza, aggiorna il saldo e conferma solo le voci rimaste", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    const state = august();
+    const onConfirm = vi.fn();
+    const onChange = vi.fn();
+    render(<PlanningLayer state={state} now={0} onConfirm={onConfirm} planningToggle={{ enabled: true, onChange }} />);
+    expect(screen.getAllByText("Materia")).toHaveLength(1);
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Impostazioni di fine anno" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Pianificazione a fine anno" }));
+    expect(onChange).toHaveBeenCalledWith(false);
+    fireEvent.click(screen.getByRole("button", { name: /Pianifica l’anno/ }));
+    const add = screen.getByRole("button", { name: "Aggiungi una spada" });
+    const balance = screen.getByText("Restano");
+    const initial = balance.textContent;
+    fireEvent.click(add);
+    expect(balance.textContent).not.toBe(initial);
+    fireEvent.click(screen.getByRole("button", { name: "Togli una spada" }));
+    expect(balance.textContent).toBe(initial);
+    fireEvent.click(add);
+    fireEvent.click(screen.getByRole("button", { name: /Upgrade/, expanded: false }));
+    fireEvent.click(screen.getByRole("button", { name: /Compra il prossimo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Indietro" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pianificazione" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rivedi la spesa" }));
+    expect(screen.getByText(/^Upgrade · /)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Togli Spade nuove acquistate ×1/ }));
+    expect(state.school.euros).toBe(5_000);
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Conferma il piano" }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onConfirm.mock.calls[0][0].swords).toBe(0);
+    expect(onConfirm.mock.calls[0][0].upgrades).toHaveLength(1);
+  });
+
+  it("apre le sezioni indicate dal tutorial anche quando la pagina resta la stessa", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    const props = { state: august(), now: 0, onConfirm: vi.fn(), planningToggle: { enabled: true, onChange: vi.fn() } };
+    const step = (...focusRegions: string[]) => <PlanningLayer {...props} page="plan" focusRegions={focusRegions} />;
+    const { rerender } = render(step("planning-sis"));
+    expect(screen.getByRole("button", { name: "Corsi SIS", expanded: true })).toBeVisible();
+    rerender(step("planning-swords"));
+    expect(screen.getByRole("button", { name: "Aggiungi una spada" })).toBeVisible();
+    rerender(step("planning-funds", "planning-forecast"));
+    expect(screen.getByRole("img", { name: /Entrate previste/ })).toBeVisible();
+    expect(screen.getByText("Fondi oggi")).toBeVisible();
+    rerender(step("planning-toggle", "planning-confirm"));
+    expect(screen.getByRole("switch")).toBeVisible();
+    expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+});
 
 describe("PlanningLayer", () => {
   it("programma solo la riparazione completa e la applica alla conferma", () => {
