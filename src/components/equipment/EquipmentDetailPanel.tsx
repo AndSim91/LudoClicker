@@ -76,7 +76,7 @@ export function EquipmentDetailPanel({
       ? `${count(damagedSwords)} ${damagedSwords === 1 ? "rotta" : "rotte"}`
       : equipment.wear > 0
         ? `${Math.ceil(equipment.wear)} pt di usura`
-        : "In ordine";
+        : null;
 
   let automaticLabel = "Controllo automatico attivo";
   if (automaticRepairBlocked) automaticLabel = "Riparazione automatica in attesa di fondi";
@@ -96,7 +96,7 @@ export function EquipmentDetailPanel({
     <section className={`equipment-quick-card is-${condition}`} aria-label="Gestione attrezzatura">
       <div className="equipment-quick-heading">
         <h3>Spade della scuola</h3>
-        <b>{conditionLabel}</b>
+        {conditionLabel && <b>{conditionLabel}</b>}
       </div>
       <p className="equipment-quick-total">
         <strong>{count(availableSwords)}</strong>

@@ -145,6 +145,13 @@
   font-size: 13px;
 }
 
+.title-equipment .school-saber-action {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding-block: 0;
+}
+
 .equipment-repair-hint {
   display: block;
   margin-top: 6px;
@@ -250,7 +257,7 @@
 :root[data-theme="light"] .school-saber.repair-partial { --saber-dot: #ffb27a; }
 :root[data-theme="light"] .school-saber.repair-short { --saber-dot: #f4a3a8; }
 :root[data-theme="light"] .school-saber.repair-blocked { --saber-dot: rgb(255 255 255 / 55%); }
-:root[data-theme="light"] .school-saber.repair-none .school-saber-hilt { display: none; }
+:root[data-theme="light"] .school-saber.repair-none .school-saber-hilt:not(:has(.school-saber-action)) { display: none; }
 
 :root[data-theme="light"] .school-saber.is-bar .school-saber-hilt {
   order: 1;

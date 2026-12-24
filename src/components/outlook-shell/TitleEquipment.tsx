@@ -1,5 +1,5 @@
 import { usePhone } from "../../shared/usePhone";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { EquipmentDetailPanel } from "../equipment/EquipmentDetailPanel";
 import { SchoolSaber, SwordGauge } from "../equipment/SchoolSaber";
@@ -30,6 +30,7 @@ export function TitleEquipment({
   const phone = usePhone();
   const setIsOpen = onOpenChange;
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const availableSwords = getAvailableSwords(equipment);
   const damagedSwords = getEffectiveDamagedSwords(equipment);
   const reservedSwords = getReservedSwords(equipment);
@@ -42,6 +43,22 @@ export function TitleEquipment({
   const reservedLabel = reservedSwords > 0
     ? `; ${reservedSwords} ${reservedSwords === 1 ? "spada in uso" : "spade in uso"}`
     : "";
+
+  // Blocca il menu sul punto di apertura anche quando cambiano il prezzo sull'elsa o il mese.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const panel = panelRef.current;
+    if (!isOpen || phone || !root || !panel) return;
+    const position = () => {
+      const { left, bottom } = root.getBoundingClientRect();
+      const maxLeft = window.innerWidth - panel.offsetWidth - 8;
+      panel.style.setProperty("--equipment-left", `${Math.max(8, Math.min(left, maxLeft))}px`);
+      panel.style.setProperty("--equipment-top", `${bottom + 6}px`);
+    };
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [isOpen, phone]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -95,7 +112,7 @@ export function TitleEquipment({
         }}
       />}
       {isOpen ? (
-        <div className="title-equipment-popover" role="dialog" aria-label="Spade della scuola" data-tutorial-anchor>
+        <div ref={panelRef} className="title-equipment-popover" role="dialog" aria-label="Spade della scuola" data-tutorial-anchor>
           <EquipmentDetailPanel
             onMaintainEquipment={onMaintainEquipment}
             onBuyOfficialSwords={onBuyOfficialSwords}

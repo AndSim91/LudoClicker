@@ -373,10 +373,10 @@
 }
 
 .title-equipment-popover {
-  position: absolute;
+  position: fixed;
   z-index: 30;
-  top: calc(100% + 6px);
-  left: 0;
+  top: var(--equipment-top);
+  left: var(--equipment-left);
   width: 340px;
   color: var(--ink);
   user-select: text;
@@ -387,6 +387,38 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   box-shadow: var(--shadow-flyout);
+}
+
+/* I messaggi possono andare a capo senza spostare i bersagli dei tocchi ripetuti. */
+.title-equipment .equipment-quick-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.title-equipment .equipment-quick-heading {
+  align-items: center;
+  line-height: 20px;
+}
+
+.title-equipment :is(.equipment-repair-hint, .equipment-quick-note, .equipment-auto-progress-slot) {
+  order: 1;
+}
+
+.title-equipment .equipment-quick-note:has(+ .equipment-auto-progress-slot) {
+  min-height: 2lh;
+}
+
+.title-equipment .equipment-purchase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.title-equipment .equipment-purchase button {
+  padding-inline: 8px;
+  line-height: 1.2;
+  text-align: center;
 }
 
 /* In the popover the purchase is the call to action, not a link. */

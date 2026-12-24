@@ -25,6 +25,14 @@
   i numeri o di far crescere i caratteri con la larghezza della scheda.
   Se lo spazio è poco, abbrevia l'etichetta o compatta il valore.
 
+## Stabilità dei comandi
+
+- Su tutte le schermate, soprattutto su telefono, mantieni fermi i comandi
+  che si possono premere in sequenza. Quando cambiano prezzi, quantità,
+  avvisi o azioni disponibili, riserva lo spazio necessario o mostra i
+  contenuti variabili dopo i comandi. Un nuovo tocco o clic nello stesso
+  punto deve ripetere l'azione o non avere effetto se è disattivata.
+
 ## Atleti LudoSport
 
 - Ogni scena usa il motore comune in `src/features/people`. Il profilo

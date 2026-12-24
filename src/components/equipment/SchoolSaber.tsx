@@ -136,20 +136,23 @@ export function SchoolSaber({
   const canRepair = repair.kind === "full" || repair.kind === "partial";
   const detail = size === "large";
   const bladeBody = <SchoolSaberBlade equipment={equipment} />;
+  const description = detail && hint ? (
+    <span className="equipment-repair-hint" id={`${id}-hint`}>{hint}</span>
+  ) : null;
 
-  return (
+  const saber = (
     <span className={`school-saber is-${size} repair-${repair.kind}`}>
       <button
         className="school-saber-hilt"
         type="button"
         aria-label={label}
-        aria-describedby={detail && hint ? `${id}-hint` : undefined}
+        aria-describedby={description ? `${id}-hint` : undefined}
         title={hint ? `${label}. ${hint}` : label}
         disabled={!canRepair}
         onClick={onRepair}
       >
         <SaberGrip price={detail ? undefined : price} partial={repair.kind === "partial"} />
-        {detail && repair.kind !== "none" ? <span className="school-saber-action">{label}</span> : null}
+        {detail && (!planning || repair.kind !== "none") && <span className="school-saber-action">{label}</span>}
       </button>
       {bladeButton ? (
         <button className="school-saber-blade-button" type="button" {...bladeButton}>
@@ -158,7 +161,10 @@ export function SchoolSaber({
       ) : (
         <span className="school-saber-meter">{bladeBody}</span>
       )}
-      {detail && hint ? <span className="equipment-repair-hint" id={`${id}-hint`}>{hint}</span> : null}
+      {planning && description}
     </span>
   );
+
+  // Nel menu il preventivo esteso va sotto i comandi, che restano fermi anche con pochi fondi.
+  return planning ? saber : <>{saber}{description}</>;
 }

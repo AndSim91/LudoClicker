@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GADGET_MINIGAME_DIFFICULTIES } from "../../src/content/gadgets";
+import { createInitialCollaboratorMastery } from "../../src/content/mastery";
 import { createGadgetRhythmNotes } from "../../src/game/gadgetMinigame";
 import type { Contact } from "../../src/game/types";
 import { STORAGE_KEYS } from "../../src/shared/storageKeys";
@@ -186,7 +187,7 @@ test("il tutorial Spade si completa a 320 px e il menu resta utilizzabile", asyn
   await panel.getByRole("button", { name: /Ripara tutto/ }).click();
   await expect(swords).toHaveAccessibleName(/6 su 6; 0 rotte/);
   await expect(tutorial).toBeVisible();
-  await expect(panel).toContainText("In ordine");
+  await expect(panel.getByRole("button", { name: "Spade in ordine" })).toBeDisabled();
   await next.click();
   await expect(panel).toBeVisible();
   await page.keyboard.press("Escape");
@@ -195,6 +196,61 @@ test("il tutorial Spade si completa a 320 px e il menu resta utilizzabile", asyn
   await expect(panel).toBeVisible();
   await expect(swords).toHaveAccessibleName(/6 su 6; 0 rotte/);
 });
+
+for (const { width, height, theme } of [
+  { width: 320, height: 568, theme: "dark" },
+  { width: 1440, height: 900, theme: "light" },
+]) {
+  test.describe(`Menu Spade a ${width} px`, () => {
+    const phone = width === 320;
+    test.use({ viewport: { width, height }, hasTouch: phone, isMobile: phone });
+
+    test("riparazione, acquisto e quantità restano fermi durante le pressioni ripetute", async ({ page }) => {
+      const state = createProgressedGameSave();
+      state.school.euros = 1_000_000;
+      state.upgrades["official-supplier"] = 1;
+      state.lightInflation.priceMultiplier = 8;
+      state.equipment.damagedSwords = 1;
+      state.equipment.availableSwords = 5;
+      state.unlocks.collaborators = true;
+      state.moments.seen.push("council");
+      state.collaborators = [{
+        id: "repair", contactId: state.contacts[0].id, displayName: "Addetto", joinedAt: state.createdAt,
+        forms: [], instructorForms: [], formBranchPreferences: [], assignment: "equipment",
+        mastery: createInitialCollaboratorMastery(), rarity: "ultra-rare",
+      }];
+      await installGameSave(page, state);
+      await page.addInitScript(({ key, theme }) => localStorage.setItem(key, theme), { key: STORAGE_KEYS.theme, theme });
+      await page.goto("/");
+      const swords = page.getByRole("button", { name: /Spade disponibili:/ });
+      await swords.click();
+      const panel = page.getByRole("dialog", { name: "Spade della scuola" });
+      await expect(panel).toContainText("per spada");
+      await page.evaluate(() => document.fonts.ready);
+      const positions = () => panel.getByRole("button").evaluateAll(buttons => buttons.map(button => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x, y, width, height };
+      }));
+      const initial = await positions();
+      const [repair, buy, quantity] = initial;
+      const press = ({ x, y, width, height }: typeof buy) => phone
+        ? page.touchscreen.tap(x + width / 2, y + height / 2)
+        : page.mouse.click(x + width / 2, y + height / 2);
+
+      await press(quantity);
+      await press(quantity);
+      await expect(panel.getByRole("button", { name: /Acquista 100 spade/ })).toBeVisible();
+      expect(await positions()).toEqual(initial);
+      await press(repair);
+      await expect(panel.getByRole("button", { name: "Spade in ordine" })).toBeDisabled();
+      expect(await positions()).toEqual(initial);
+      await press(repair);
+      await press(buy);
+      await press(buy);
+      await expect(swords).toHaveAccessibleName(/206 su 206; 0 rotte/);
+    });
+  });
+}
 
 test("l'elsa del menu Spade addebita solo i punti di usura anticipati nel preventivo", async ({ page }) => {
   const state = createProgressedGameSave();
