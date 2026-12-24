@@ -138,7 +138,9 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
               {children}
             </GymInView>
           </div>
-          <GymWindows layout={venue.layout} visit={setVisit} />
+          {/* Su alcuni telefoni il secondo tap produce anche un dblclick nativo. */}
+          <GymWindows layout={venue.layout} visit={next => setVisit(current =>
+            current?.layout === next.layout ? current : next)} />
         </div>
       </div>
       {active && <GymHarborZoom visit={active} rockyShore={rockyShore} onExit={exit} onCovered={setCovered} />}

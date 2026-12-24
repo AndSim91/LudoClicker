@@ -2,6 +2,7 @@ import { usePhoneBack } from "../../../shared/usePhoneBack";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
+import { HARBOR } from "../../harbor/harborGeometry";
 import type { GymLayout } from "../gymHall";
 import { GymCelebration } from "../GymNight";
 import { GymGlazing } from "./GymGlazing";
@@ -85,6 +86,8 @@ export function GymHarborZoom({ visit, rockyShore, onExit, onCovered }: {
     <div className="gym-harbor-zoom" ref={zoom} role="region" aria-label="Genova di notte"
       onDoubleClick={() => leave.current()}
       onClick={(event) => { if (doubleTap(event)) leave.current(); }}>
+      <div className="gym-harbor-still" aria-hidden="true" data-window={opening.kind}
+        style={{ backgroundImage: `url("${HARBOR.panorama}")` }} />
       <div className="gym-harbor-pane" style={{ width: opening.w, height }}>
         <div className="gym-harbor-cut" style={{ clipPath: `path("${path}")` }}>
           <div className="gym-harbor-city">

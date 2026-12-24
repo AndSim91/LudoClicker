@@ -74,18 +74,35 @@
 
 /* A fine corsa il porto è a grandezza naturale, senza maschere o scale residue. */
 .gym-harbor-pane, .gym-harbor-cut { display: contents; }
-.gym-harbor-trim { display: none; }
+.gym-harbor-trim, .gym-harbor-still { display: none; }
 .gym-harbor-city, .gym-harbor-pane { transform-origin: 0 0; }
 .gym-harbor-city > svg { width: 100%; height: auto; }
-.gym-harbor-zoom[data-moving] :is(.gym-harbor-pane, .gym-harbor-cut, .gym-harbor-trim) {
+.gym-harbor-zoom[data-moving="window"] :is(.gym-harbor-pane, .gym-harbor-cut, .gym-harbor-trim) {
   display: block;
   position: absolute;
   inset: 0;
 }
-.gym-harbor-zoom[data-moving] .gym-harbor-city { width: 100cqw; }
-.gym-harbor-zoom[data-moving] .gym-harbor-trim {
+.gym-harbor-zoom[data-moving="window"] .gym-harbor-city { width: 100cqw; }
+.gym-harbor-zoom[data-moving="window"] .gym-harbor-trim {
   overflow: visible;
   pointer-events: none;
+}
+
+.gym-harbor-zoom[data-moving="phone"] .gym-harbor-still {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  background-size: 100% 100%;
+  box-shadow: inset 0 0 0 2px #efc887bd, 0 0 0 4px #041729;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.gym-harbor-still[data-window="arch"] { border-radius: 50% 50% 0 0 / 54% 54% 0 0; }
+.gym-harbor-still[data-window="roof"] { border-radius: 50% 50% 0 0 / 14% 14% 0 0; }
+.gym-harbor-still[data-window="dome"] { border-radius: 50%; }
+.gym-harbor-zoom[data-moving="phone"] .gym-harbor-city {
+  position: relative;
 }
 
 .gym-harbor-zoom .gym-return {

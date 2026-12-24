@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { GYM_STAGES } from "../../../content/gymStages";
 import { createInitialState } from "../../../game/initialState";
@@ -92,6 +92,48 @@ it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", 
     expect(container.querySelector(".gym-view")).not.toHaveAttribute("data-visiting");
     expect(container.querySelector(".gym-art")).not.toHaveAttribute("data-distant");
     expect(container.querySelector(".gym-pair")).toBe(pair);
+  }
+});
+
+it.each([393 * 9 / 16, 148])("avvia un solo passaggio al doppio tocco seguito da dblclick (palestra alta %f px)", height => {
+  const state = createInitialState(1000);
+  state.school.activeMembers = 2100;
+  const { container } = render(<section className="phone-gym"><GymScene state={state} compact /></section>);
+  const glass = screen.getAllByRole("button", { name: /Guarda Genova/ })[3];
+  const pan = container.querySelector<HTMLElement>(".gym-pan")!;
+  vi.spyOn(pan, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 48, 393, height));
+  vi.spyOn(glass.parentElement!, "getBoundingClientRect").mockReturnValue(new DOMRect(212, 74, 47, 35));
+  const tracks: { element: Element; frames: Keyframe[]; animation: Animation }[] = [];
+  const previous = Object.getOwnPropertyDescriptor(Element.prototype, "animate");
+  Object.defineProperty(Element.prototype, "animate", {
+    configurable: true,
+    value(this: Element, frames: Keyframe[]) {
+      const animation = { currentTime: 320, cancel: vi.fn(), updatePlaybackRate: vi.fn() } as unknown as Animation;
+      tracks.push({ element: this, frames, animation });
+      return animation;
+    },
+  });
+  try {
+    fireEvent.click(glass, { detail: 1 });
+    fireEvent.click(glass, { detail: 2 });
+    fireEvent.doubleClick(glass, { detail: 2 });
+    expect(container.querySelector(".phone-gym")).toHaveAttribute("data-visiting");
+    const still = tracks.filter(t => t.element.matches(".gym-harbor-still"));
+    expect(still).toHaveLength(1);
+    if (height === 393 * 9 / 16) expect(tracks.some(t => t.element === pan.parentElement)).toBe(false);
+    expect(tracks.some(t => t.frames.some(f => "height" in f))).toBe(false);
+    expect(tracks.some(t => t.element === pan && t.frames.some(f => "transform" in f))).toBe(false);
+    const count = tracks.length;
+    fireEvent.click(screen.getByRole("button", { name: "Torna in palestra" }));
+    expect(tracks).toHaveLength(count);
+    for (const { animation } of tracks) expect(animation.updatePlaybackRate).toHaveBeenCalledOnce();
+    act(() => { still[0].animation.onfinish!(new Event("finish") as AnimationPlaybackEvent); });
+    expect(pan.parentElement!.style.minHeight).toBe("");
+    expect(container.querySelector(".phone-gym")).not.toHaveAttribute("data-visiting");
+    expect(glass).toHaveFocus();
+  } finally {
+    if (previous) Object.defineProperty(Element.prototype, "animate", previous);
+    else Reflect.deleteProperty(Element.prototype, "animate");
   }
 });
 

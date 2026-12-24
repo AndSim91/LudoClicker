@@ -22,7 +22,7 @@ body .application-shell:has(> .status-bar > .fps-counter) {
 .application-shell .workspace > .command-bar { grid-column: 1; }
 .application-shell .workspace > .day-panel { width: min(390px, 100%); z-index: 16; }
 .day-panel .day-panel-close { width: 44px; height: 44px; }
-.application-shell .workspace:has(.phone-more) > .app-rail { z-index: 49; }
+.application-shell .workspace > .app-rail:has(> .phone-more) { z-index: 49; }
 .phone-loading { margin: auto; color: var(--ink-muted); }
 button, [role="button"], label { touch-action: manipulation; }
 button, [role="button"] { -webkit-tap-highlight-color: transparent; }

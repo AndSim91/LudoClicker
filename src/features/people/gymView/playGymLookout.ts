@@ -2,6 +2,7 @@ import { motionReduced, watchSceneMotion } from "../../../shared/motion";
 import { HARBOR } from "../../harbor/harborGeometry";
 import { gymCamera, type GymViewport } from "./gymCamera";
 import type { Visit } from "./GymLookout";
+import { phoneLookout, phoneTravel } from "./phoneLookout";
 
 function transform({ x, y, sx, sy }: { x: number; y: number; sx: number; sy: number }, factor = 1) {
   return `translate(${x}px, ${y}px) scale(${sx * factor}, ${sy * factor})`;
@@ -26,13 +27,15 @@ export function playGymLookout(
   onCovered: (covered: boolean) => void, onExit: () => void,
 ) {
   const pan = origin.closest<HTMLElement>(".gym-pan")!;
+  const phone = pan.closest<HTMLElement>(".phone-gym");
   const view = pan.parentElement!;
   const target = origin.parentElement!;
   const pane = zoom.querySelector<HTMLElement>(".gym-harbor-pane")!;
   const city = zoom.querySelector<HTMLElement>(".gym-harbor-city")!;
   const trim = zoom.querySelector<SVGSVGElement>(".gym-harbor-trim")!;
   const camera = gymCamera(layout.threshold, opening, gaze);
-  const returnRate = -camera.ms / 1850;
+  const duration = phone ? phoneTravel.enter : camera.ms;
+  const returnRate = -duration / (phone ? phoneTravel.leave : 1850);
   let animations: Animation[] = [];
   let returning = false;
   let size: DOMRect;
@@ -43,6 +46,7 @@ export function playGymLookout(
       anim.cancel();
     }
     animations = [];
+    if (phone) view.style.minHeight = "";
     zoom.removeAttribute("data-moving");
   }
 
@@ -61,18 +65,23 @@ export function playGymLookout(
     const { x, y, width, height } = size;
     const glass = target.getBoundingClientRect();
     if (!width || !height || !glass.width || !glass.height) return finish();
-    const frames = travelFrames(camera, {
+    const viewport = {
       width, height, pane: { x: glass.x - x, y: glass.y - y, w: glass.width, h: glass.height },
-    });
-    zoom.setAttribute("data-moving", "");
-    const timing = { duration: camera.ms, fill: "both" } as const;
-    animations = [
-      view.animate(frames.view, timing),
-      pan.animate(frames.room, timing),
-      pane.animate(frames.pane, timing),
-      city.animate(frames.city, timing),
-      trim.animate(frames.trim, timing),
-    ];
+    };
+    if (phone) {
+      animations = phoneLookout(phone, pan, zoom, viewport);
+    } else {
+      const frames = travelFrames(camera, viewport);
+      zoom.dataset.moving = "window";
+      const timing = { duration, fill: "both" } as const;
+      animations = [
+        view.animate(frames.view, timing),
+        pan.animate(frames.room, timing),
+        pane.animate(frames.pane, timing),
+        city.animate(frames.city, timing),
+        trim.animate(frames.trim, timing),
+      ];
+    }
     for (const anim of animations) {
       if (time) anim.currentTime = time;
       if (returning) anim.playbackRate = returnRate;
@@ -84,7 +93,7 @@ export function playGymLookout(
     if (returning) return;
     returning = true;
     onCovered(false);
-    if (!animations.length) return travel(camera.ms);
+    if (!animations.length) return travel(duration);
     if (motionReduced() || !animations[0].currentTime) return finish();
     for (const anim of animations) anim.updatePlaybackRate(returnRate);
   }
@@ -100,12 +109,14 @@ export function playGymLookout(
   const unwatch = watchSceneMotion(() => {
     if (animations.length && motionReduced()) finish();
   });
+  phone?.setAttribute("data-visiting", "");
   travel(0);
   return {
     leave,
     dispose() {
       observer?.disconnect();
       unwatch();
+      phone?.removeAttribute("data-visiting");
       stop();
       onCovered(false);
     },

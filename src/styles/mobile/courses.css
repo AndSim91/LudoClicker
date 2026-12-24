@@ -1,5 +1,5 @@
 /* Scuola > Corsi. Keep the lesson and the controls on the same scroll surface. */
-.people-view:has(.phone-courses) > .people-section { margin: 0; padding-block-start: 0; }
+.people-view[data-school-page="training"] > .people-section { margin: 0; padding-block-start: 0; }
 .people-view .instructor-sector-card.phone-courses {
   display: block;
   height: auto;

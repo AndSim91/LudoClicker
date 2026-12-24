@@ -37,18 +37,19 @@
 .phone-gym-city { left: 3px; color: #89eee6; }
 .phone-gym-expand { right: 3px; }
 .phone-gym-city svg, .phone-gym-expand svg { width: 18px; height: 18px; }
-.phone-gym-hero:has([data-visiting]) > :is(button, .phone-gym-links) { display: none; }
+/* Non riesaminare tutti i tracciati della palestra quando cambia una posa. */
+.phone-gym[data-visiting] > .phone-gym-hero > :is(button, .phone-gym-links) { display: none; }
 .phone-gym-large {
   width: 100%;
   max-width: 100%;
   max-height: 100dvh;
   padding: 0;
   border: none;
-  background: var(--phone-bar);
+  background: transparent;
   color: var(--ink);
 }
 .phone-gym-large::backdrop { background: rgb(0 10 18 / 93%); }
-.phone-gym-large header { display: flex; padding: 4px 12px; align-items: center; justify-content: space-between; }
+.phone-gym-large header { display: flex; padding: 4px 12px; align-items: center; justify-content: space-between; background: var(--phone-bar); }
 .phone-gym-large header small { display: block; color: var(--accent-ink); font-size: var(--font-size-detail); }
 .phone-gym-large .gym-stage { --s: max(100cqw / var(--vb-w), min(2.2px, (90dvh - 60px) / var(--vb-h))); }
 .phone-gym-progress {
