@@ -38,7 +38,7 @@ import type {
 import { formatCurrency } from "../../shared/formatters";
 import { usePhone } from "../../shared/usePhone";
 import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
-import { PhoneInstructorStudents } from "./PhoneInstructorStudents";
+import { InstructorStudentStrip } from "./InstructorStudentStrip";
 import { TrainingFormPreview } from "./PersonPresentation";
 import { getSelectedTrainingOption } from "./peoplePresentation";
 import { TrainingOptionPicker } from "./TrainingOptionPicker";
@@ -147,10 +147,12 @@ function InstructorTeachingSummary({
 export function InstructorCompactActivity({
   collaborator,
   state: stateOverride,
+  studentStrip = false,
   athleticPreparationActive = false,
 }: {
   collaborator: Collaborator;
   state?: GameState;
+  studentStrip?: boolean;
   athleticPreparationActive?: boolean;
 }) {
   const state = useGameStateSlices(
@@ -208,9 +210,9 @@ export function InstructorCompactActivity({
     );
   }
 
-  if (phone) {
+  if (phone || studentStrip) {
     return (
-      <PhoneInstructorStudents
+      <InstructorStudentStrip
         students={teaching}
         now={now}
         agonistCourseUnlocked={isAgonistCourseUnlocked(state.upgrades)}

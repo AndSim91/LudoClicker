@@ -20,10 +20,13 @@ import type {
   GameState,
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { CollaboratorMasterySummary } from "./CollaboratorMasterySummary";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
+import { CollaboratorStats } from "./CollaboratorStats";
 import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
-import { FormLogoStrip, PersonName } from "./PersonPresentation";
+import { StaffForms } from "./FormPathMap";
+import { PersonName } from "./PersonPresentation";
 import { InstructorPanel, TrainingControl } from "./TrainingControl";
 import { isCollaboratorAssignmentAvailable } from "../../game/unlocks";
 
@@ -51,7 +54,8 @@ export function CollaboratorDetailDrawer({
   onClose: () => void;
 }) {
   usePhoneBack(true, onClose);
-  const state = useGameStateSlices(["appearancePurchases", "collaborators", "equipment", "unlocks", "upgrades"], stateOverride);
+  const outlook = useOutlookTheme();
+  const state = useGameStateSlices(["appearancePurchases", "collaborators", "equipment", "network", "unlocks", "upgrades"], stateOverride);
   const courseXUnlocked = isCourseXUnlocked(state.upgrades);
   const certificates = getVisibleForms(collaborator.instructorForms, courseXUnlocked).length;
   const qualifications = getVisibleForms(collaborator.technicianForms ?? [], courseXUnlocked).length;
@@ -95,7 +99,14 @@ export function CollaboratorDetailDrawer({
 
       <div className="collaborator-detail-scroll">
         <section className="collaborator-detail-identity">
-          <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
+          {outlook ? (
+            <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
+          ) : (
+            <div className="collaborator-showcase">
+              <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} fullLength />
+              <CollaboratorStats collaborator={collaborator} contact={contact} state={state} />
+            </div>
+          )}
           <div>
             <PersonName
               displayName={collaborator.displayName}
@@ -106,6 +117,22 @@ export function CollaboratorDetailDrawer({
             {contact ? (
               <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>{contact.email}</span>
             ) : null}
+          </div>
+        </section>
+
+        <section className="collaborator-detail-profile">
+          <div>
+            <h3>Forme conosciute</h3>
+            <StaffForms
+              forms={collaborator.forms}
+              instructorForms={collaborator.instructorForms}
+              technicianForms={collaborator.technicianForms}
+              eLearningForms={collaborator.eLearningInstructorForms}
+            />
+          </div>
+          <div>
+            <h3>Bonus attivo</h3>
+            <strong className="form-bonus-summary">{bonusSummary}</strong>
           </div>
         </section>
 
@@ -147,22 +174,6 @@ export function CollaboratorDetailDrawer({
                 />
               </>
             )}
-          </div>
-        </section>
-
-        <section className="collaborator-detail-profile">
-          <div>
-            <h3>Forme conosciute</h3>
-            <FormLogoStrip
-              forms={collaborator.forms}
-              instructorForms={collaborator.instructorForms}
-              technicianForms={collaborator.technicianForms}
-              eLearningForms={collaborator.eLearningInstructorForms}
-            />
-          </div>
-          <div>
-            <h3>Bonus attivo</h3>
-            <strong className="form-bonus-summary">{bonusSummary}</strong>
           </div>
         </section>
 

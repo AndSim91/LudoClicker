@@ -572,7 +572,7 @@ test("in palestra il ritratto apre i dettagli e un solo allievo affianca il prog
   const portrait = page.locator(".collaborator-table .collaborator-arena");
   await expect(portrait).toContainText("Andrea Simonazzi");
   await expect(portrait.locator(".collaborator-mastery-level")).toBeVisible();
-  const trainee = page.locator(".phone-student");
+  const trainee = page.locator(".card-student");
   await expect(trainee.locator("button")).toContainText(`${student.firstName} ${student.lastName}`);
   const ring = await trainee.getByRole("progressbar").boundingBox();
   const name = await trainee.locator(".game-title").boundingBox();
@@ -606,6 +606,9 @@ for (const count of [2, 7]) {
     await page.goto("/");
     const cards = page.locator(".collaborator-table .collaborator-row");
     await expect(cards).toHaveCount(count);
+    await expect(page.getByRole("progressbar", { name: "Verso il Consiglio delle Onde" }))
+      .toHaveAttribute("aria-valuenow", String(count));
+    await expect(page.locator(".collaborator-table > *")).toHaveCount(count);
     await page.evaluate(() => document.fonts.ready);
     const boxes = await cards.evaluateAll(rows => rows.map(row => {
       const { top, left, right } = row.getBoundingClientRect();
@@ -614,10 +617,15 @@ for (const count of [2, 7]) {
     expect(boxes[0].top).toBe(boxes[1].top);
     expect(boxes[0].right).toBeLessThan(boxes[1].left);
     expect(boxes.every(box => box.overflow === 0)).toBe(true);
-    const students = cards.first().locator(".phone-student button");
+    const students = cards.first().locator(".card-student button");
     await expect(students).toHaveCount(6);
     await students.last().tap();
     await expect(students.last()).toHaveAttribute("aria-expanded", "true");
+    await expectFit(page);
+    await cards.last().locator(".collaborator-arena").tap();
+    const sheet = page.getByRole("dialog", { name: "Scheda collaboratore" });
+    await expect(sheet.locator(".collaborator-official-stats > span")).toContainText(["Arena", "Stile"]);
+    await expect(sheet.locator(".form-path-map")).toBeVisible();
     await expectFit(page);
   });
 }

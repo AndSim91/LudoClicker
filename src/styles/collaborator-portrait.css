@@ -1,0 +1,134 @@
+/* Nome, Maestria e figura condividono un unico pulsante per i dettagli. */
+.collaborator-arena,
+.collaborator-showcase {
+  position: relative;
+  overflow: clip;
+  border-radius: 8px;
+  background-color: #021d30;
+}
+
+.collaborator-arena::before,
+.collaborator-showcase {
+  background-image: url("/assets/collaborator-arena.webp");
+  background-size: 100% 100%;
+}
+
+:is(.collaborator-arena, .collaborator-showcase) > svg {
+  --kit-light: #c3dfff;
+  --kit-edge: #8799a6;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--collaborator-accent, var(--onde-wave)) 45%, transparent));
+}
+
+.collaborator-arena {
+  --portrait-height: clamp(84px, 49cqi, 126px);
+  --athlete-center: 22%;
+  display: grid;
+  width: 100%;
+  min-height: var(--portrait-height);
+  border-radius: 8px 8px 0 0;
+}
+.collaborator-arena::before,
+.collaborator-arena > svg {
+  position: absolute;
+  height: var(--portrait-height);
+  left: var(--athlete-center);
+  transform: translateX(-50%);
+}
+.collaborator-arena::before {
+  content: "";
+  width: min(156%, 370px);
+  mask-image: linear-gradient(90deg, transparent, black 18% 64%, transparent);
+}
+.collaborator-caption {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 4px 5px 42%;
+  background: linear-gradient(90deg, transparent 26%, #021b2cba 50%, #031d30ea);
+}
+.collaborator-caption button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .collaborator-caption button:hover { background: rgb(110 220 222 / 7%); }
+}
+.collaborator-caption button:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.collaborator-caption button:active { background: rgb(110 220 222 / 12%); }
+.collaborator-caption button svg {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 16px;
+  height: 16px;
+  color: #b6e2eb;
+}
+.people-view .collaborator-row .collaborator-caption .rarity-name {
+  max-width: min(100%, 14ch);
+  min-height: 0;
+  font: 600 16px/1.08 var(--font-display);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #00131e;
+}
+.collaborator-row .collaborator-caption .collaborator-mastery-level {
+  width: auto;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 4px;
+  --blue-600: var(--onde-wave);
+  --surface: #163d50;
+}
+.collaborator-row .collaborator-caption .collaborator-mastery-level small {
+  color: #c4dfec;
+  font-size: var(--font-size-detail);
+}
+@container (width < 165px) {
+  .collaborator-arena { --athlete-center: 20%; }
+  .is-lineup .collaborator-caption { padding-inline: 39% 2px; }
+  .is-lineup .collaborator-caption button svg { left: 3px; top: 3px; }
+  .is-lineup .collaborator-caption .rarity-name { letter-spacing: -.025em; }
+}
+
+.collaborator-detail-identity:has(.collaborator-showcase) {
+  flex-direction: column;
+  align-items: stretch;
+}
+.collaborator-showcase { height: 122px; }
+.collaborator-showcase .collaborator-official-stats {
+  position: absolute;
+  inset: 0;
+  justify-content: space-between;
+  padding-inline: 10%;
+  text-shadow: 0 1px 4px var(--onde-abyss);
+}
+.collaborator-showcase .collaborator-official-stats > span {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.collaborator-showcase .collaborator-official-stats small {
+  color: #c4dfec;
+  font-size: var(--font-size-detail);
+}
+.collaborator-detail-profile:has(.form-path-map) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 12px;
+}
+.collaborator-detail-profile:has(.form-path-map) > div {
+  padding: 0;
+  border: none;
+}
+.collaborator-detail-profile .form-path-map { --form-node: clamp(16px, 5vw, 22px); }

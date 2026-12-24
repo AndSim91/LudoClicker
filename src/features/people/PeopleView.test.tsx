@@ -2122,12 +2122,7 @@ describe("PeopleView", () => {
     expect(collaboratorRegion.querySelector(".collaborator-arena .athlete-figure")).toHaveAttribute("data-hair", "wave");
     expect(collaboratorRegion.querySelector(".person-avatar")).toBeNull();
     expect(collaboratorRegion).not.toHaveTextContent(initial.contacts[0].email);
-    // Modalità Onde: the collaborator carries the whole Forms map, a notch under what they teach.
-    const formOneNode = within(collaboratorRegion).getAllByTitle(/^Forma 1/)[0];
-    const courseXNode = within(collaboratorRegion).getAllByTitle(/^Corso X/)[0];
-    expect(formOneNode).toHaveClass("is-learned", "is-instructor");
-    expect(formOneNode).not.toHaveTextContent("♛");
-    expect(courseXNode).not.toHaveClass("is-instructor");
+    expect(collaboratorRegion.querySelector(".form-path-map")).toBeNull();
     expect(within(collaboratorRegion).queryByText("Collaboratore VIP")).not.toBeInTheDocument();
     expect(collaboratorRegion).not.toHaveTextContent("Arena / Stile");
     expect(collaboratorRegion.querySelector('[data-label="Arena / Stile"]')).toBeNull();
@@ -2135,15 +2130,24 @@ describe("PeopleView", () => {
     expect(screen.queryByText(/Livello Leggendario/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Potere VIP ×2/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Dettagli di Andrea Simonazzi" }));
-    expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).not.toHaveTextContent("VIP");
-    expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).toHaveTextContent(initial.contacts[0].email);
+    const sheet = screen.getByRole("dialog", { name: "Scheda collaboratore" });
+    expect(sheet).not.toHaveTextContent("VIP");
+    expect(sheet).toHaveTextContent(initial.contacts[0].email);
+    const formOneNode = within(sheet).getAllByTitle(/^Forma 1/)[0];
+    const courseXNode = within(sheet).getAllByTitle(/^Corso X/)[0];
+    expect(formOneNode).toHaveClass("is-learned", "is-instructor");
+    expect(formOneNode).not.toHaveTextContent("♛");
+    expect(courseXNode).not.toHaveClass("is-instructor");
+    expect(sheet.querySelectorAll(".member-stat-locked")).toHaveLength(2);
     expect(document.querySelector('.collaborator-detail-identity [data-hair="wave"]')).toBeInTheDocument();
     expect(screen.getByText("1 attestato · 0 qualifiche da Tecnico")).toBeVisible();
     rerender(<PeopleView state={{
       ...state,
+      upgrades: { ...state.upgrades, "talent-eye": 1 },
       collaborators: [{ ...state.collaborators[0], instructorForms: ["form-1", "form-2"], technicianForms: ["form-1"] }],
     }} onAssign={onAssign} onStartTraining={() => undefined} />);
     expect(screen.getByText("2 attestati · 1 qualifica da Tecnico")).toBeVisible();
+    expect(sheet.querySelectorAll(".official-stat-value")).toHaveLength(2);
     fireEvent.change(screen.getByRole("combobox", { name: "Assegnazione" }), {
       target: { value: "writing" },
     });
@@ -2282,7 +2286,7 @@ describe("PeopleView", () => {
     const roster = screen.getByRole("region", { name: "Collaboratori delle Onde" });
     const rows = roster.querySelectorAll(".collaborator-row");
     expect(rows[0]).toHaveTextContent("Zeno Libero");
-    expect(rows[0].querySelector(".collaborator-current-role")).toHaveTextContent("Non assegnato");
+    expect(rows[0].querySelector("select")).toHaveDisplayValue("Assegna ruolo");
     expect(rows[0].querySelector(".collaborator-activity-title")).toHaveTextContent(/^In attesa di un incarico$/);
     expect(rows[0]).toHaveClass("is-unassigned");
     expect(rows[1]).not.toHaveClass("is-unassigned");
@@ -2355,13 +2359,17 @@ describe("PeopleView", () => {
     expect(screen.getByRole("progressbar", {
       name: "Condizione attrezzatura di Collaboratore 3",
     })).toHaveClass("is-aggregate");
-    expect(screen.getAllByRole("progressbar")).toHaveLength(7);
+    const roster = screen.getByRole("region", { name: "Collaboratori delle Onde" });
+    expect(within(roster).getAllByRole("progressbar")).toHaveLength(7);
     expect(screen.getAllByRole("progressbar", { name: "Progresso verso Iniziato" })).toHaveLength(4);
     expect(screen.queryByRole("checkbox", { name: "Attivo" })).not.toBeInTheDocument();
   });
 
-  it("turns the collaborators into a grid of seven places from the 5th", () => {
+  it("keeps the same cards without empty slots until the Consiglio opens", () => {
     const initial = createInitialState(1_000);
+    initial.contacts = Array.from({ length: 8 }, (_, index) => ({
+      ...initial.contacts[0], id: `contact-grid-${index}`,
+    }));
     const staff = (count: number) => Array.from({ length: count }, (_, index) => ({
       id: `grid-${index}`,
       contactId: initial.contacts[index].id,
@@ -2377,33 +2385,45 @@ describe("PeopleView", () => {
     const { container, rerender } = render(
       <PeopleView state={{ ...initial, collaborators: staff(4), unlocks }} {...props} />,
     );
-    expect(container.querySelector(".collaborator-table.is-grid")).toBeNull();
+    const grid = container.querySelector<HTMLElement>(".collaborator-table.is-lineup")!;
+    const progress = screen.getByRole("progressbar", { name: "Verso il Consiglio delle Onde" });
+    expect(progress).toHaveAttribute("aria-valuemax", "8");
+    expect(progress).toHaveAttribute("aria-valuenow", "4");
+    expect(grid.children).toHaveLength(4);
     expect(container.querySelectorAll(".collaborator-identity .athlete-figure")).toHaveLength(4);
 
     rerender(<PeopleView state={{ ...initial, collaborators: staff(5), unlocks }} {...props} />);
-    const grid = container.querySelector(".collaborator-table.is-grid")!;
-    expect(grid).not.toBeNull();
-    // Free first, then by sector; seven places in all, no word on the Consiglio.
+    expect(container.querySelector(".collaborator-table.is-lineup")).toBe(grid);
+    expect(grid.children).toHaveLength(5);
+    expect(progress).toHaveAttribute("aria-valuenow", "5");
+    expect(progress.querySelectorAll(".is-filled")).toHaveLength(5);
     expect([...grid.querySelectorAll(".collaborator-row .rarity-name")].map((name) => name.textContent))
       .toEqual(["Collaboratore 0", "Collaboratore 2", "Collaboratore 4", "Collaboratore 1", "Collaboratore 3"]);
     expect(grid.querySelectorAll(".collaborator-arena .athlete-figure")).toHaveLength(5);
-    expect(grid.querySelectorAll(".collaborator-card-stats")).toHaveLength(5);
+    expect(grid.querySelector(".collaborator-official-stats")).toBeNull();
     expect(grid.querySelector(".rarity-address")).toBeNull();
     expect(grid).not.toHaveTextContent(initial.contacts[0].email);
-    const [free, instructor] = within(grid as HTMLElement).getAllByRole("article");
+    const [free, instructor] = within(grid).getAllByRole("article");
     const role = within(free).getByRole("combobox", { name: "Assegnazione" });
     expect(role).toHaveDisplayValue("Assegna ruolo");
     expect(free.querySelector(".collaborator-mastery-level")).toBeNull();
     expect(within(instructor).getByRole("combobox", { name: "Assegnazione" })).toHaveDisplayValue("Istruttore");
     expect(instructor.querySelector(".collaborator-mastery-level")).toHaveTextContent("Novizio");
-    expect(instructor.querySelectorAll(".member-stat-locked")).toHaveLength(2);
     fireEvent.change(role, { target: { value: "writing" } });
     expect(props.onAssign).toHaveBeenCalledWith("grid-0", "writing");
     fireEvent.click(within(free).getByRole("button", { name: "Dettagli di Collaboratore 0" }));
     expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).toHaveTextContent(initial.contacts[0].email);
-    expect(grid.querySelectorAll(".collaborator-slot")).toHaveLength(2);
-    expect(grid).not.toHaveTextContent(/Consiglio/);
-    expect(within(grid as HTMLElement).queryByRole("columnheader")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi scheda collaboratore" }));
+    rerender(<PeopleView state={{ ...initial, collaborators: staff(7), unlocks }} {...props} />);
+    expect(grid.children).toHaveLength(7);
+    expect(progress).toHaveAttribute("aria-valuenow", "7");
+    rerender(<PeopleView state={{
+      ...initial, collaborators: staff(8), unlocks,
+      collaboratorManagement: { ...initial.collaboratorManagement, aggregateViewUnlocked: true },
+    }} {...props} />);
+    expect(grid).not.toBeInTheDocument();
+    expect(progress).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Gestione aggregata dei collaboratori" })).toBeVisible();
   });
 
   it("uses a single average through five events, then a continuous bar, retaining monthly contacts at rest", () => {
@@ -2678,7 +2698,7 @@ describe("PeopleView", () => {
     const fastProgress = within(region).getByRole("progressbar", {
       name: `Formazione di ${student.firstName} ${student.lastName}`,
     });
-    expect(fastProgress).toHaveClass("is-indeterminate");
+    expect(fastProgress).toHaveClass("progress-bar-circular", "is-indeterminate");
     expect(fastProgress).not.toHaveAttribute("aria-valuenow");
   });
 
@@ -2791,7 +2811,7 @@ describe("PeopleView", () => {
     expect(
       within(collaborators).getByText(`${enrolled.firstName} ${enrolled.lastName}`),
     ).toBeVisible();
-    expect(within(collaborators).getByTitle("Forma 1 · Attestato da istruttore")).toHaveClass("is-learned");
+    expect(within(collaborators).queryByTitle("Forma 1 · Attestato da istruttore")).toBeNull();
     const memberName = within(members).getByText(`${enrolled.firstName} ${enrolled.lastName}`);
     const memberRow = memberName.closest(".member-row");
     expect(memberName).toBeVisible();

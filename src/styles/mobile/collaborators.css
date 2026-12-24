@@ -1,26 +1,3 @@
-/* Due schede per riga fin dal primo collaboratore. L'ultima resta centrata
-   quando i posti sono dispari, come nella griglia desktop. */
-.people-view .collaborator-table {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-}
-
-.people-view .collaborator-table > :is(.collaborator-row, .collaborator-slot) {
-  grid-column: span 2;
-  width: auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.collaborator-table > :last-child:nth-child(odd of .collaborator-row, .collaborator-slot) {
-  grid-column: 2 / span 2;
-}
-
 .people-view .collaborator-row :is(button, select) { min-height: 42px; }
 .people-view .collaborator-row .collaborator-assignment select {
   min-height: 44px;
@@ -33,18 +10,6 @@
 .people-view .collaborator-table .collaborator-row.is-unassigned :is(.collaborator-current-role, .collaborator-activity),
 .collaborator-row .collaborator-activity-progress.is-empty { display: none; }
 
-/* La tabella iniziale e la modalità Outlook hanno un profilo più semplice. */
-.people-view .collaborator-table:not(.is-arena) .collaborator-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  content-visibility: visible;
-  container-type: inline-size;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid var(--collaborator-accent);
-  border-radius: var(--radius-md);
-}
 .people-view .collaborator-table .collaborator-row > [data-label] { padding: 0; }
 .people-view .collaborator-table .collaborator-identity {
   display: flex;
@@ -76,19 +41,7 @@
 .collaborator-row .collaborator-activity { order: 2; }
 .collaborator-row .collaborator-row-actions { order: 3; }
 
-/* Le figurine mantengono Arena, Stile e l'intero percorso delle Forme. */
 @container (width < 260px) {
-  .collaborator-row .collaborator-card-stats { padding-inline: 4%; }
-  .collaborator-row .collaborator-card-stats small { font-size: var(--font-size-caption); }
-  .collaborator-row .collaborator-card-stats strong { font-size: var(--font-size-detail); }
-  .collaborator-row .collaborator-card-name { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 4px; }
-  .collaborator-table.is-arena .collaborator-row .collaborator-card-name .form-path-map {
-    /* Fino a nove simboli sulla stessa linea con il Corso X sbloccato. */
-    --form-node: clamp(11px, (100cqi - 40px) / 9, 14px);
-  }
-  .collaborator-row .form-path-lanes { margin-inline: 2px; padding-inline: 2px; }
-  .collaborator-row .collaborator-card-name .form-path-lane-mark { width: 8px; font-size: var(--font-size-caption); }
-  .collaborator-row .collaborator-card-name :is(.form-path-segment, .form-path-lane) { gap: 1px; }
   .collaborator-row .course-tabs,
   .collaborator-row .training-control { grid-template-columns: minmax(0, 1fr); }
   .collaborator-table .collaborator-row .course-tab {
@@ -148,7 +101,6 @@
   }
 }
 
-.people-view .collaborator-table:is(.is-lineup, .is-arena) .collaborator-row.is-unassigned { padding-bottom: 5px; }
 .people-view .collaborator-row .collaborator-assignment { gap: 4px; }
 .people-view .collaborator-row .course-tabs { margin: 0; gap: 4px; }
 .people-view .collaborator-row .instructor-compact-training { padding: 0; margin: 0; border: 0; }

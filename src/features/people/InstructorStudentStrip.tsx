@@ -4,7 +4,7 @@ import { getFormDefinition, getTrainingCourseTitle, isAgonistCourse } from "../.
 import { getInstructorTrainingProgress } from "./instructorGroupPresentation";
 import type { InstructorTeachingEntry } from "./TrainingControl";
 
-export function PhoneInstructorStudents({
+export function InstructorStudentStrip({
   students,
   now,
   agonistCourseUnlocked,
@@ -22,8 +22,8 @@ export function PhoneInstructorStudents({
   }
 
   return (
-    <div className="instructor-compact-activity-list phone-student-list" aria-label="Allievi seguiti">
-      <div className="phone-students">
+    <div className="instructor-compact-activity-list card-student-list" aria-label="Allievi seguiti">
+      <div className="card-students">
         {students.map(student => {
           const { id, displayName, training } = student;
           const firstName = student.firstName ?? displayName.split(" ", 1)[0];
@@ -35,7 +35,7 @@ export function PhoneInstructorStudents({
           const progress = getInstructorTrainingProgress(training, now);
           const expanded = selectedId === id;
           return (
-            <div className="phone-student" key={id}>
+            <div className="card-student" key={id}>
               <button
                 type="button"
                 aria-label={`${displayName} · ${title}`}
@@ -43,16 +43,17 @@ export function PhoneInstructorStudents({
                 onClick={() => setSelectedId(expanded ? undefined : id)}
               >
                 <span className="game-title">{single ? displayName : firstName}</span>
-                {!single && <span className="game-title phone-student-surname">{lastName}</span>}
-                <span className="phone-student-course">
+                {!single && <span className="game-title card-student-surname">{lastName}</span>}
+                <span className="card-student-course">
                   {form && !form.branch ? title : shortTitle}
                 </span>
               </button>
               {training.status === "waitingForEquipment" ? (
-                <span className="phone-student-wait">In attesa di spade</span>
+                <span className="card-student-wait">In attesa di spade</span>
               ) : (
-                <span className="phone-student-progress">
-                  <ProgressBar variant="circular" label={`Formazione di ${displayName}`} value={progress} />
+                <span className="card-student-progress">
+                  <ProgressBar variant="circular" label={`Formazione di ${displayName}`} value={progress}
+                    durationMs={training.completesAt - training.startedAt} />
                   <span aria-hidden="true">{Math.round(progress)}%</span>
                 </span>
               )}
@@ -61,7 +62,7 @@ export function PhoneInstructorStudents({
         })}
       </div>
       {selected && (
-        <div className="phone-student-detail">{selected.displayName} · {courseTitle(selected)}</div>
+        <div className="card-student-detail">{selected.displayName} · {courseTitle(selected)}</div>
       )}
     </div>
   );

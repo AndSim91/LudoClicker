@@ -1,7 +1,5 @@
-import { getFormBonusMultiplier } from "../../game/reputation";
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/common/Icon";
-import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
 import {
@@ -13,8 +11,6 @@ import {
   createInitialCollaboratorMastery,
   getCollaboratorMasteryProgress,
 } from "../../content/mastery";
-import { getOfficialStatsVisibilityTier, isCourseXUnlocked } from "../../content/upgrades";
-import { getContactPreparation, hasUnlockedOfficialStats, getHiddenStatsHint } from "../../game/athleteStats";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import { getEffectiveDamagedSwords } from "../../game/equipment";
@@ -31,10 +27,10 @@ import type {
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
-import { usePhone } from "../../shared/usePhone";
 import { getCollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { CollaboratorDetailDrawer } from "./CollaboratorDetailDrawer";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
+import { CollaboratorStats } from "./CollaboratorStats";
 import { StaffForms } from "./FormPathMap";
 import { PersonName } from "./PersonPresentation";
 import { InstructorCourseTabs } from "./InstructorCourseTabs";
@@ -42,8 +38,6 @@ import { InstructorCompactActivity } from "./TrainingControl";
 import { isCollaboratorAssignmentAvailable } from "../../game/unlocks";
 
 const COLLABORATORS_PER_PAGE = 25;
-/** From the 5th collaborator to the Consiglio the list is a grid of 4 + 3 places (06/10). */
-const GRID_FROM = 5;
 /**
  * Before the Consiglio there are at most seven collaborators: no filters and no
  * sorting (Andrea, 08/10). Free ones first, then by sector as in the Consiglio.
@@ -84,7 +78,6 @@ export function CollaboratorList({
     stateOverride,
   );
   const automaticAssignment = Boolean(state.collaboratorManagement.automaticShares);
-  const statsTier = getOfficialStatsVisibilityTier(state.upgrades);
   const [requestedPage, setRequestedPage] = useState(0);
   const [selectedCollaboratorId, setSelectedCollaboratorId] = useState<string | null>(null);
   const contactsById = useMemo(
@@ -108,18 +101,7 @@ export function CollaboratorList({
     hasTimedAutomation || hasActiveEquipmentAutomation || hasActiveGadgetWork,
     GAME_CONFIG.progressUpdateIntervalMs,
   );
-  const gridMode = state.collaborators.length >= GRID_FROM;
   const outlook = useOutlookTheme();
-  const phone = usePhone();
-  const portrait = phone && !outlook;
-  const cardMode = gridMode && !outlook;
-  const lineupMode = !gridMode && !outlook;
-  const tableClass = [
-    "collaborator-table",
-    gridMode && "is-grid",
-    cardMode && "is-arena",
-    lineupMode && "is-lineup",
-  ].filter(Boolean).join(" ");
   const roles = (Object.keys(COLLABORATOR_ASSIGNMENT_LABELS) as Exclude<CollaboratorAssignment, null>[])
     .filter((role) => isCollaboratorAssignmentAvailable(role, state.unlocks));
   const sortedCollaborators = useMemo(
@@ -157,13 +139,13 @@ export function CollaboratorList({
           </span>
         </div>
       ) : (
-        <div className={tableClass}>
-          {gridMode ? null : (
+        <div className={outlook ? "collaborator-table" : "collaborator-table is-lineup"}>
+          {outlook && (
             <div className="collaborator-table-head">
               <span>Collaboratore</span>
               <span>Assegnazione attuale</span>
               <span>Attività</span>
-              {!lineupMode && <span>Arena / Stile</span>}
+              <span>Arena / Stile</span>
               <span>Assegnazione</span>
               <span>Azioni</span>
             </div>
@@ -181,10 +163,6 @@ export function CollaboratorList({
             const mastery = collaborator.mastery ?? createInitialCollaboratorMastery();
             const masteryProgress = collaborator.assignment
               ? getCollaboratorMasteryProgress(mastery[collaborator.assignment])
-              : undefined;
-            const hasVisibleStats = !lineupMode && hasUnlockedOfficialStats(collaborator.forms, statsTier);
-            const officialStats = contact && hasVisibleStats
-              ? getContactPreparation(contact, collaborator.forms, isCourseXUnlocked(state.upgrades), collaborator, getFormBonusMultiplier(state))
               : undefined;
             const selected = collaborator.id === selectedCollaboratorId;
             const nextMasteryLevel = masteryProgress
@@ -205,20 +183,6 @@ export function CollaboratorList({
                 />
               </span>
             );
-            const stats = !lineupMode && (
-              <div className={cardMode ? "collaborator-card-stats" : "collaborator-official-stats"} data-label="Arena / Stile">
-                {(["arena", "style"] as const).map((stat) => (
-                  <span key={stat}>
-                    <small>{stat === "arena" ? "Arena" : "Stile"}</small>
-                    {officialStats ? (
-                      <OfficialStatValue value={officialStats[stat]} />
-                    ) : (
-                      <strong className="member-stat-locked" title={getHiddenStatsHint(statsTier)}>???</strong>
-                    )}
-                  </span>
-                ))}
-              </div>
-            );
             const avatar = (
               <CollaboratorAvatar collaborator={collaborator} contact={contact}
                 owned={state.appearancePurchases} fullLength={!outlook} />
@@ -234,7 +198,7 @@ export function CollaboratorList({
                 aria-pressed={selected}
                 onClick={() => setSelectedCollaboratorId(collaborator.id)}
               >
-                {portrait ? <Icon name="info" /> : <>Dettagli{cardMode && <Icon name="chevron" />}</>}
+                {outlook ? "Dettagli" : <Icon name="info" />}
               </button>
             );
 
@@ -245,30 +209,32 @@ export function CollaboratorList({
                 }${collaborator.assignment === null ? " is-unassigned" : ""}`}
                 key={collaborator.id}
               >
-                <div className={cardMode ? "collaborator-card-profile" : "collaborator-identity"} data-label="Collaboratore">
-                  {outlook ? avatar : (
+                <div className="collaborator-identity" data-label="Collaboratore">
+                  {outlook ? <>
+                    {avatar}
+                    <div className="collaborator-copy">
+                      {name}
+                      {contact && (
+                        <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>
+                          {contact.email}
+                        </span>
+                      )}
+                      <StaffForms
+                        forms={collaborator.forms}
+                        instructorForms={collaborator.instructorForms}
+                        technicianForms={collaborator.technicianForms}
+                        eLearningForms={collaborator.eLearningInstructorForms}
+                      />
+                    </div>
+                  </> : (
                     <div className="collaborator-arena">
-                      {avatar}{stats}
-                      {portrait && <div className="phone-staff-caption">{name}{masteryLevel}{details}</div>}
+                      {avatar}
+                      <div className="collaborator-caption">{name}{masteryLevel}{details}</div>
                     </div>
                   )}
-                  {(!portrait || cardMode) && <div className={cardMode ? "collaborator-card-name" : "collaborator-copy"}>
-                    {!portrait && name}
-                    {contact && outlook ? (
-                      <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>
-                        {contact.email}
-                      </span>
-                    ) : null}
-                    <StaffForms
-                      forms={collaborator.forms}
-                      instructorForms={collaborator.instructorForms}
-                      technicianForms={collaborator.technicianForms}
-                      eLearningForms={collaborator.eLearningInstructorForms}
-                    />
-                  </div>}
                 </div>
 
-                {!cardMode && !portrait && (
+                {outlook && (
                   <div className="collaborator-current-role" data-label="Assegnazione attuale">
                     <strong>
                       {collaborator.assignment
@@ -283,6 +249,7 @@ export function CollaboratorList({
                   {collaborator.assignment === "instructor" ? (
                     <InstructorCompactActivity
                       collaborator={collaborator}
+                      studentStrip={!outlook}
                       state={stateOverride}
                       athleticPreparationActive={athleticPreparationInstructorIds.has(collaborator.id)}
                     />
@@ -319,10 +286,10 @@ export function CollaboratorList({
                   )}
                 </div>
 
-                {outlook && stats}
+                {outlook && <CollaboratorStats collaborator={collaborator} contact={contact} state={state} />}
 
                 <div className="collaborator-assignment" data-label="Assegnazione">
-                  {cardMode ? null : <span>Assegnazione</span>}
+                  {outlook && <span>Assegnazione</span>}
                   <div className="collaborator-role-field">
                     <select
                       aria-label="Assegnazione"
@@ -338,14 +305,13 @@ export function CollaboratorList({
                         (event.target.value || null) as CollaboratorAssignment,
                       )}
                     >
-                      <option value="">{cardMode && !collaborator.assignment ? "Assegna ruolo" : "Non assegnato"}</option>
+                      <option value="">{!outlook && !collaborator.assignment ? "Assegna ruolo" : "Non assegnato"}</option>
                       {roles.map((role) => (
                         <option value={role} key={role}>
                           {getCollaboratorAssignmentLabel(role, state.unlocks.social)}
                         </option>
                       ))}
                     </select>
-                    {cardMode && !portrait && masteryLevel}
                   </div>
                   {collaborator.assignment === "instructor" ? (
                     <InstructorCourseTabs
@@ -358,25 +324,10 @@ export function CollaboratorList({
                   ) : null}
                 </div>
 
-                {!portrait && <div className={cardMode ? "collaborator-card-footer" : "collaborator-row-actions"} data-label="Azioni">
-                  {details}
-                </div>}
-
+                {outlook && <div className="collaborator-row-actions" data-label="Azioni">{details}</div>}
               </article>
             );
           })}
-          {gridMode
-            // The 8th collaborator opens the Consiglio: seven places, the second row centred.
-            ? Array.from(
-                { length: Math.max(0, GAME_CONFIG.collaboratorAggregateUnlockCount - 1 - state.collaborators.length) },
-                (_, index) => (
-                  <div className="collaborator-slot" key={`slot-${index}`}>
-                    <strong>Posto libero</strong>
-                    <span>In attesa di un collaboratore</span>
-                  </div>
-                ),
-              )
-            : null}
         </div>
       )}
 

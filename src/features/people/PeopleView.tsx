@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "../../components/common/Icon";
 import { PhoneGym } from "./PhoneGym";
 import { getGroupedMemberCount } from "../../game/memberGroups";
+import { GAME_CONFIG } from "../../game/config";
 import { useGameStateSlices } from "../../game/GameStateContext";
 import type {
   CollaboratorAssignment,
@@ -27,6 +28,19 @@ import { MemberList } from "./MemberList";
 const ignoreFavoriteToggle = () => undefined;
 const ignoreCollaboratorAssignmentChange = () => undefined;
 const ignoreAutomaticTeachingToggle = () => undefined;
+
+function CouncilProgress({ count }: { count: number }) {
+  const target = GAME_CONFIG.collaboratorAggregateUnlockCount;
+  return (
+    <div className="council-progress" role="progressbar" aria-label="Verso il Consiglio delle Onde"
+      aria-valuenow={count} aria-valuemin={0} aria-valuemax={target}>
+      <div>Consiglio<small> delle Onde</small> <b>{count} / {target}</b></div>
+      <div className="council-segments">
+        {Array.from({ length: target }, (_, i) => <i key={i} className={i < count ? "is-filled" : undefined} />)}
+      </div>
+    </div>
+  );
+}
 
 export function PeopleView({
   page,
@@ -165,6 +179,8 @@ export function PeopleView({
             <span>{showAggregateCollaborators
               ? `${availableCollaborators}${current && outlook ? " su " : "/"}${state.collaborators.length} liberi`
               : state.collaborators.length}</span>
+            {!showAggregateCollaborators && state.collaborators.length < GAME_CONFIG.collaboratorAggregateUnlockCount &&
+              <CouncilProgress count={state.collaborators.length} />}
             {!current && showAggregateCollaborators && onOpenAnnualReport ? (
               <button type="button" className="annual-report-button" onClick={onOpenAnnualReport}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V7.5M6.5 13.5V4M10 13.5V9M13.5 13.5V2.5M1.5 13.5h13" /></svg>

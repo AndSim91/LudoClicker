@@ -1,9 +1,10 @@
-.phone-student-list { margin-inline: -4px; }
-.is-arena .phone-student-list { margin-inline: calc(3px - var(--card-inset)); }
+@container (width < 260px) {
+  .card-student-list { margin-inline: -4px; }
+}
 
 /* Anche a classe piena scorre solo la riga degli allievi. La scheda
    dell'istruttore conserva la stessa larghezza delle altre. */
-.phone-students {
+.card-students {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(52px, 1fr);
@@ -15,7 +16,7 @@
   border-top: 1px solid var(--line);
 }
 
-.phone-student {
+.card-student {
   position: relative;
   scroll-snap-align: start;
   container-type: inline-size;
@@ -26,12 +27,12 @@
   font-size: var(--font-size-detail);
 }
 
-.phone-student + .phone-student {
+.card-student + .card-student {
   box-shadow: inset 1px 0 var(--line);
 }
 
 /* Il pulsante comprende anche l'area della percentuale. */
-.phone-student button {
+.card-student button {
   width: 100%;
   min-width: 0;
   padding: 0 2px 39px;
@@ -41,21 +42,21 @@
   line-height: 1.15;
 }
 
-.phone-student button[aria-expanded="true"] { color: var(--role-student); }
+.card-student button[aria-expanded="true"] { color: var(--role-student); }
 
-.phone-student button > span {
+.card-student button > span {
   display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.phone-student button > :first-child { font-weight: 600; }
-.phone-student-surname { min-height: 1lh; }
-.phone-student-course { margin-top: 3px; color: var(--ink-muted); line-height: 1.18; }
+.card-student button > :first-child { font-weight: 600; }
+.card-student-surname { min-height: 1lh; }
+.card-student-course { margin-top: 3px; color: var(--ink-muted); line-height: 1.18; }
 
-.phone-student-progress,
-.phone-student-wait {
+.card-student-progress,
+.card-student-wait {
   position: absolute;
   bottom: 0;
   display: grid;
@@ -65,32 +66,32 @@
   pointer-events: none;
 }
 
-.phone-student-progress {
+.card-student-progress {
   width: 36px;
   color: var(--role-student);
 }
 
 /* Con un solo allievo, nome e corso affiancano l'anello di avanzamento. */
-.phone-student:only-child button {
+.card-student:only-child button {
   padding: 2px 48px 2px 6px;
   min-height: 46px;
   text-align: left;
 }
-.phone-student:only-child button > span {
+.card-student:only-child button > span {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.phone-student:only-child .phone-student-progress {
+.card-student:only-child .card-student-progress {
   top: 50%;
   right: 4px;
   transform: translateY(-50%);
   width: 40px;
   height: 40px;
 }
-.phone-student-progress > * { grid-area: 1 / 1; }
-.phone-student-progress > [aria-hidden] { z-index: 1; }
+.card-student-progress > * { grid-area: 1 / 1; }
+.card-student-progress > [aria-hidden] { z-index: 1; }
 
-.phone-student-progress .progress-bar-circular {
+.card-student-progress .progress-bar-circular {
   --blue-600: var(--role-student);
   width: 100%;
   height: auto;
@@ -98,31 +99,31 @@
   background-color: var(--surface);
 }
 
-.phone-student-progress .progress-bar-circular > span {
+.card-student-progress .progress-bar-circular > span {
   width: calc(100% - 6px);
   height: calc(100% - 6px);
   background: var(--onde-groove, var(--surface));
 }
 
-.phone-student-wait {
+.card-student-wait {
   color: var(--warning);
   font-size: var(--font-size-caption);
   line-height: 1.15;
   text-wrap: balance;
 }
-.phone-student:only-child:has(.phone-student-wait) button { padding-right: 64px; }
-.phone-student:only-child .phone-student-wait { right: 3px; width: 60px; height: 100%; }
+.card-student:only-child:has(.card-student-wait) button { padding-right: 64px; }
+.card-student:only-child .card-student-wait { right: 3px; width: 60px; height: 100%; }
 
-.phone-student-detail {
+.card-student-detail {
   text-align: center;
   overflow-wrap: anywhere;
   font-size: var(--font-size-detail);
 }
 
 @media (max-width: 355px) {
-  .phone-student-list { margin-inline: -6px; }
+  .card-student-list { margin-inline: -6px; }
 }
 
 @container (width < 53px) {
-  .phone-student-surname { font-size: var(--font-size-caption); }
+  .card-student-surname { font-size: var(--font-size-caption); }
 }

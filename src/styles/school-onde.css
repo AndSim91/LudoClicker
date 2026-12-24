@@ -229,17 +229,6 @@
   }
 }
 
-/* A1: la mappa sotto il nome anche per i Collaboratori. Ha sempre la stessa
-   altezza, quindi le righe sono tutte uguali (~150 px, prima 130–200). */
-:root[data-theme="dark"] .collaborator-row {
-  contain-intrinsic-size: auto 150px;
-}
-
-:root[data-theme="dark"] .collaborator-row .collaborator-identity {
-  padding-block: 6px;
-}
-
-.collaborator-copy .form-path-map,
 .sector-roster-identity-details .form-path-map {
   margin-top: 3px;
 }

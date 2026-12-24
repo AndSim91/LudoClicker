@@ -9,7 +9,6 @@
 @import "./event-art.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./activities.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./school.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
-@import "./instructor-students.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./courses.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./layout.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./wiki.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);

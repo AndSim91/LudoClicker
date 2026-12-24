@@ -1,5 +1,4 @@
 @import "./collaborators.css";
-@import "./collaborator-portrait.css";
 
 :root .workspace .people-view > .people-hero > .people-hero-waves { display: none; }
 :root .workspace .people-view { gap: 10px; padding: 6px 8px 18px; }
