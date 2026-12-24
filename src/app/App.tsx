@@ -221,6 +221,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
     setFoundationPaused,
     setPracticePaused,
     setPlanningPaused,
+    setEventDialogPaused,
     saveStatus,
     saveNow,
   } = useGameEngine({ initialState, cadenceMs: getTickStepMs(darkMode, reduceMotion) });
@@ -1000,6 +1001,7 @@ function GameSession({ initialState, onReset }: { initialState?: GameState; onRe
             <StableEventsView
               onStart={startAcquisitionEvent}
               onCancel={cancelAcquisitionEvent}
+              onDialogOpenChange={setEventDialogPaused}
             />
           ) : activeView === "contacts" ? null : activeView === "tournaments" ? (
             <StableTournamentsView

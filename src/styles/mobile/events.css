@@ -1,79 +1,109 @@
-/* Compact cards share the same reading order with full-width rows. */
-.workspace .events-view { padding: 0 10px 14px; }
-.workspace .events-view > .sector-scene.is-events {
-  max-width: 700px;
-  max-height: 124px;
-  margin-bottom: 0;
-}
-:root[data-theme] .events-view .event-list {
-  --event-paper: var(--surface);
-  --event-secondary: var(--ink-muted);
-  --event-track: color-mix(in srgb, var(--ink) 16%, transparent);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  max-width: 700px;
-  margin: 10px auto 0;
-  border: none;
-  font-variant-numeric: tabular-nums;
-}
-:root[data-theme="dark"] .events-view .event-list {
-  --event-paper: #08283f;
-  --event-secondary: #bed4dc;
-  --event-track: #2c4d61;
-}
-:root[data-theme] .events-view .event-list[data-layout="grid"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (max-width: 609px) {
-  .events-view [data-layout="grid"] .event-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-@media (min-width: 610px) {
-  :root[data-theme] .events-view .event-list[data-layout="grid"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-:root[data-theme] .events-view .event-row {
-  --edge: 12px;
-  container: phone-event / inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto;
+/* The port and counters stay in place. Only the list scrolls. */
+.workspace .events-view {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   min-height: 0;
-  padding: 0;
+  overflow: hidden;
+  padding: 0 9px;
   gap: 0;
+}
+.workspace .events-view > .sector-scene.is-events {
+  width: min(100%, 700px);
+  aspect-ratio: 366 / 93;
+  min-height: 0;
+  max-height: 124px;
+  margin: 7px auto 0;
+  border-radius: 10px;
+}
+.phone-event-stats, .phone-event-stats > span, .phone-event-stats button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone-event-stats {
+  flex: none;
+  justify-content: space-between;
+  width: min(100%, 700px);
+  min-height: 46px;
+  padding-inline: 2px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.phone-event-stats strong { color: var(--ink); }
+.phone-event-stats svg { width: 17px; height: 17px; color: var(--accent-ink); }
+.phone-event-stats button, .phone-events-empty button {
+  padding: 0 4px;
+  min-height: 44px;
+  flex: none;
+  background: transparent;
+  color: var(--accent-ink);
+  font: 600 14px var(--font-body);
+}
+.phone-event-stats button[aria-pressed=true] { color: var(--ink); }
+.phone-event-stats b {
+  background: color-mix(in srgb, var(--accent-ink) 14%, transparent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: var(--font-size-detail);
+}
+.phone-events-empty { padding-top: 20px; text-align: center; color: var(--ink-muted); }
+.phone-events-empty button { display: block; margin: auto; }
+:root[data-theme] .events-view .event-list {
+  flex: 1;
+  width: min(100%, 700px);
+  min-height: 0;
+  margin: 0;
+  padding: 1px 0 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: none;
+}
+:root[data-theme] .events-view .event-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 77px;
+  padding: 6px 9px 6px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
+  background: var(--surface);
   color: var(--ink);
-  background: var(--event-paper);
-  overflow-wrap: anywhere;
 }
-:root[data-theme] .events-view .event-list .event-row[data-state="running"] {
+:root[data-theme="dark"] .events-view .event-row { border-color: #275168; background: #08283f; }
+:root[data-theme] .events-view .event-row[data-state="running"] {
   border-color: var(--accent-ink);
   box-shadow: none;
 }
-.phone-event-heading {
-  position: relative;
-  isolation: isolate;
-  align-self: stretch;
-  min-width: 0;
-  padding: 10px var(--edge) 4px;
+:root[data-theme="dark"] .events-view .event-row[data-state="running"] { border-color: #55bfc1; background: #0a2e43; }
+.phone-event-heading { min-width: 0; flex: 1; }
+.phone-event-heading h2 { margin: 0; font: 600 17px/1.04 var(--font-display); }
+.phone-event-heading button {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 15px;
-  border-radius: 11px 11px 0 0;
-  overflow: hidden;
-}
-.phone-event-heading h2 {
-  flex: 1;
-  align-content: center;
-  min-height: 38px;
-  margin: 0;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
   color: inherit;
-  font: 600 17px/1.1 var(--font-display);
+  font: inherit;
+  text-align: left;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-.phone-event-heading:has(.event-landscape) h2 { padding-right: 40px; text-shadow: 0 1px 3px var(--event-paper); }
+.phone-event-heading button svg {
+  display: inline-block;
+  vertical-align: -1px;
+  width: 13px;
+  height: 13px;
+  color: var(--ink-muted);
+}
+.phone-event-heading button:is(:active, :focus-visible) { color: var(--accent-ink); }
 .phone-event-requirements, .phone-event-requirements > span {
   display: flex;
   align-items: center;
@@ -81,156 +111,101 @@
 }
 .phone-event-requirements {
   flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 14px;
-  line-height: 1.15;
-  color: var(--event-secondary);
+  gap: 3px 11px;
+  font: 600 var(--font-size-detail)/16px var(--font-body);
+  color: var(--ink-muted);
 }
-.phone-event-requirements svg { width: 15px; height: 15px; }
-.phone-event-meters {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 6px;
-  padding: 6px var(--edge) 12px;
-}
-.event-meter {
-  display: grid;
-  grid-template-columns: 67px minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-  color: var(--event-secondary);
-  font: 500 13px/1.2 var(--font-body);
-}
-:root[data-theme="light"] .event-meter { grid-template-columns: 76px minmax(0, 1fr); }
-.event-meter-track {
-  background: var(--event-track);
-  border-radius: 10px;
-  height: 5px;
-}
-.event-meter-track i { display: block; height: 100%; background: var(--meter-color); border-radius: inherit; }
-.event-meter[data-kind="contacts"][data-level="1"],
-.event-meter[data-kind="wear"][data-level="5"] { --meter-color: #fa7d74; }
-.event-meter[data-kind="contacts"][data-level="2"],
-.event-meter[data-kind="wear"][data-level="4"] { --meter-color: #ffa465; }
-.event-meter[data-level="3"] { --meter-color: #f2ce71; }
-.event-meter[data-kind="wear"][data-level="2"] { --meter-color: #b5d77b; }
-.event-meter[data-kind="wear"][data-level="1"],
-.event-meter[data-kind="contacts"][data-level="4"] { --meter-color: #6dd6a1; }
-.event-meter[data-kind="contacts"][data-level="5"] .event-meter-track i {
-  background: linear-gradient(90deg, var(--official-stat-300), #adf1fc);
-  box-shadow: 0 0 0 1px #ffc65b, 0 0 8px #ffbd4099;
-}
+.phone-event-requirements svg { width: 14px; height: 14px; }
+.phone-event-requirements > span:nth-child(2) svg { color: var(--accent-ink); }
 
-.events-view .event-row > button {
-  min-height: 44px;
-  width: 100%;
-  touch-action: manipulation;
+.phone-event-actions {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 112px;
+  min-height: 48px;
+  overflow: hidden;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--line);
+  isolation: isolate;
 }
-.events-view .event-row > button.event-action {
-  grid-template-columns: minmax(0, 1fr);
-  grid-area: 3 / 1 / 4 / -1;
-  text-align: center;
-  align-self: center;
-  min-height: 44px;
-  padding: 5px;
-  gap: 0;
-  border-width: 1px 0 0;
-  border-radius: 0 0 11px 11px;
-}
-.events-view .event-row .event-action .event-action-text {
-  grid-area: 1 / 1;
+.phone-event-actions button {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 7px;
-  font: 500 14px/1.15 var(--font-body);
-}
-.events-view .event-row[data-state="ready"] .event-action .event-action-text { font-size: 16px; font-weight: 600; }
-.events-view .event-action-text svg { width: 14px; height: 14px; fill: currentColor; }
-:root[data-theme="dark"] .events-view .event-row[data-state="ready"] > button.event-action {
-  background: linear-gradient(110deg, #0d4254, #0a374c);
-  color: #a4eeee;
-  border-color: #286071;
-}
-:root[data-theme="dark"] .events-view .event-row[data-state="ready"] .event-action:active { background: #16576a; }
-.events-view .event-row .event-action-fill { inset: auto 0 0; height: 4px; }
-:root[data-theme] .events-view .event-row > button:disabled {
-  color: var(--event-secondary);
-  border-color: var(--line);
-  background: color-mix(in srgb, var(--ink-muted) 6%, var(--event-paper));
-}
-.events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) {
-  background: var(--event-run-bg);
-  border-color: var(--event-run-border);
-  color: var(--event-run-ink);
-}
-.events-view .event-row > button.event-cancel-button:is(:focus, :hover, :focus-visible) > .event-action-text:not(.event-action-cancel) {
-  opacity: 1;
-  transform: none;
-}
-/* Keep an extra copy or confirmation within the event that owns it. */
-.events-view .event-list:has(.event-copy-action, .phone-cancel-event) { align-items: start; }
-.events-view .event-row > button.event-copy-action {
-  grid-column: 1 / -1;
-  padding: 5px var(--edge);
-  font-size: 13px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 11px 11px;
-}
-.phone-cancel-event {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 10px 7px 7px;
-  font-size: 14px;
-  text-align: center;
-}
-.phone-cancel-event strong { flex-basis: 100%; }
-.phone-cancel-event button {
-  flex: 1 1 74px;
+  gap: 4px;
   min-height: 44px;
-  padding: 2px;
-  color: var(--ink);
+  min-width: 0;
+  padding: 4px;
+  font: 600 16px/1.08 var(--font-body);
+  border: none;
+  border-radius: 0;
+  text-align: center;
+  background: var(--accent-ink);
+  color: white;
+}
+.phone-event-actions .event-action { flex: 1; }
+.phone-event-actions .event-action svg { flex: none; width: 14px; height: 14px; }
+.phone-event-actions button:disabled {
+  color: var(--ink-muted);
   background: var(--surface-muted);
-  border: 1px solid var(--line);
-  border-radius: 7px;
+  font-size: 13px;
+  opacity: 1;
 }
-.phone-cancel-event button:last-child { background: #983d46; color: white; }
-@container phone-event (width < 255px) {
-  .events-view .event-row > button.event-action:not(:last-child) { border-radius: 0; }
+.phone-event-actions .event-cancel-button {
+  flex-direction: column;
+  background: color-mix(in srgb, var(--accent-ink) 10%, var(--surface));
+  color: var(--ink);
+  padding: 3px 1px 5px;
+  gap: 3px;
 }
-
-/* List entries and the last unpaired card both have room for a side action. */
-@container phone-event (min-width: 255px) {
-  .phone-event-heading { min-height: 76px; padding-block: 10px 6px; gap: 7px; }
-  .phone-event-heading:has(.event-landscape) { padding-left: 78px; }
-  .phone-event-heading h2 { font-size: 18px; flex: none; min-height: 0; }
-  .phone-event-heading:has(.event-landscape) h2 { padding-right: 0; }
-  .phone-event-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-bottom: 14px; }
-  .events-view .event-row > button.event-action {
-    grid-area: 1 / 2;
-    width: clamp(86px, 26vw, 130px);
-    margin-right: var(--edge);
-    border-width: 1px;
-    border-radius: 8px;
-  }
+.phone-event-actions strong { font-weight: 600; }
+.phone-event-actions small { font-size: var(--font-size-caption); line-height: 1; }
+.phone-event-actions .event-copy-action {
+  flex: none;
+  width: 44px;
+  color: var(--accent-ink);
+  background: var(--surface-muted);
+  border-left: 1px solid var(--line);
 }
-@media (max-height: 620px) {
-  [data-layout="list"] .phone-event-heading { min-height: 70px; padding-block: 6px; }
-  [data-layout="list"] .phone-event-heading h2 { font-size: 17px; }
-  [data-layout="list"] .phone-event-meters { padding-block: 4px 10px; }
+.phone-event-actions .event-copy-action svg { width: 19px; height: 19px; }
+.phone-event-actions .event-action-fill {
+  inset: auto 0 0;
+  height: 3px;
+  z-index: 1;
+  pointer-events: none;
 }
-@media (max-width: 369px) {
+.phone-event-actions .event-action-fill > span { background: var(--accent-ink); }
+.phone-event-actions .event-action-fill.is-cooldown > span { background: var(--ink-muted); }
+:root[data-theme="dark"] .phone-event-actions { box-shadow: 0 0 0 1px #344c5a; }
+:root[data-theme="dark"] .phone-event-actions[data-state="ready"] button { color: #062d37; background: #77e1dd; }
+:root[data-theme="dark"] .phone-event-actions button:disabled { background: #132f42; color: #abc3cf; }
+:root[data-theme="dark"] .phone-event-actions[data-state="running"] { box-shadow: 0 0 0 1px #519896; }
+:root[data-theme="dark"] .phone-event-actions .event-cancel-button { color: #e4fffd; background: #0e4051; }
+:root[data-theme="dark"] .phone-event-actions .event-cancel-button small { color: #bad2de; }
+:root[data-theme="dark"] .phone-event-actions .event-copy-action {
+  color: #ffbf59;
+  background: #253939;
+  border-color: #49635f;
+}
+:root[data-theme="dark"] .phone-event-actions .event-action-fill.is-cooldown > span { background: #688193; }
+@media (max-width: 366px) {
   .workspace .events-view { padding-inline: 7px; }
-  :root[data-theme] .events-view .event-list { gap: 7px; }
-  :root[data-theme] .events-view .event-row { --edge: 9px; }
-  .phone-event-requirements { gap: 4px 8px; font-size: 13px; }
-  .phone-event-requirements > span { gap: 2px; }
-}
-@container phone-event (max-width: 163px) {
+  .phone-event-stats { font-size: 13px; }
+  .phone-event-stats > span { gap: 4px; }
+  :root[data-theme] .events-view .event-row { padding-inline: 5px; gap: 6px; }
   .phone-event-heading h2 { font-size: 16px; }
-  .phone-event-heading:has(.event-landscape) h2 { padding-right: 29px; }
+  .phone-event-requirements { column-gap: 8px; }
+  .phone-event-requirements > span { gap: 3px; }
+  .phone-event-requirements svg { width: 13px; height: 13px; }
+  .event-row .phone-event-actions { width: 101px; }
+  .phone-event-actions .event-action:not(:disabled) { font-size: 15px; }
+}
+@media (max-height: 480px) {
+  .workspace .events-view > .sector-scene.is-events { max-height: 23dvh; width: min(100%, 90dvh); }
+  .workspace .events-view:has([data-tutorial-treatment="focus"]) > .sector-scene { display: none; }
+  .workspace .events-view:has([data-tutorial-treatment="focus"]) .phone-event-stats { display: none; }
+}
+@media (max-height: 650px) {
+  :root[data-theme] .events-view .event-row { min-height: 71px; padding-block: 4px; }
 }

@@ -4,6 +4,7 @@
 @import "./mail.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./shop.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./events.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
+@import "./event-dialog.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./event-art.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./activities.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./school.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);

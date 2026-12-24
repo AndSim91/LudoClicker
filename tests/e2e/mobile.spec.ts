@@ -372,6 +372,51 @@ test("ruotando il telefono il tutorial lascia libero Partecipa gratis", async ({
   await expect(page.locator('[data-step="wait-free-sparring"]')).toBeVisible();
 });
 
+test("Eventi tiene fisso il Porto e conserva elenco, filtro e pausa alla chiusura dei dettagli", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.school.fame = 100;
+  state.unlocks.collaborators = true;
+  state.collaboratorManagement.aggregateViewUnlocked = true;
+  state.moments.seen.push("council");
+  state.upgrades["event-multiverse"] = 1;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Eventi").tap();
+  const port = page.locator(".events-view .port-event");
+  const list = page.locator(".event-list");
+  const month = page.locator(".phone-month");
+  const dialog = page.locator(".phone-event-dialog");
+  await expect(port).toBeVisible();
+  const portTop = await port.evaluate(el => el.getBoundingClientRect().top);
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const offset = await list.evaluate(el => el.scrollTop);
+  expect(offset).toBeGreaterThan(0);
+  expect(await port.evaluate(el => el.getBoundingClientRect().top)).toBe(portTop);
+  await list.locator(".phone-event-heading button").last().tap();
+  await expect(dialog.getByRole("meter", { name: "Potenziale" })).toBeVisible();
+  await expect(month).toHaveAccessibleName(/in pausa/);
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(month).not.toHaveAccessibleName(/in pausa/);
+  expect(await list.evaluate(el => el.scrollTop)).toBe(offset);
+
+  await list.evaluate(el => { el.scrollTop = 0; });
+  await button(page, "Partecipa gratis").tap();
+  const filter = page.locator(".phone-event-stats button");
+  await filter.tap();
+  await expect(list.getByRole("article")).toHaveCount(1);
+  await month.tap();
+  await button(page, "Pausa").tap();
+  await button(page, "Volantinaggio").tap();
+  await dialog.getByRole("button", { name: /Altra copia/ }).tap();
+  await expect(dialog).toContainText("−25%");
+  await button(page, "Avvia copia").tap();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(list).toContainText("In corso ×2");
+  await expect(month).toHaveAccessibleName(/in pausa/);
+  await expectFit(page);
+});
+
 test("un secondo tocco non interrompe l'evento appena partito", async ({ page }) => {
   await openSchool(page);
   await button(page, "Eventi").tap();

@@ -3,20 +3,16 @@
   --sky: #376989;
   --mist: #eca168;
   --sun: #ffda95;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 120px;
-  height: calc(100% - 23px);
-  z-index: -1;
+  position: relative;
+  width: 54px;
+  height: 58px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 9px;
   color: #041f32;
   isolation: isolate;
   pointer-events: none;
-  background:
-    linear-gradient(to top, var(--event-paper), transparent 25%),
-    radial-gradient(ellipse 68px 47px at 80% calc(100% - 19px), var(--mist), transparent 96%),
-    linear-gradient(164deg, #08283f66, #0d344600 70%), var(--sky);
-  mask-image: linear-gradient(90deg, transparent 20%, #0002 43%, #000 78%);
+  background: radial-gradient(ellipse at 60% 65%, var(--mist), transparent 82%), var(--sky);
 }
 .event-landscape[data-scene="coast"] { --sky: #217999; --mist: #7fd8d4; }
 .event-landscape[data-scene="park"] { --sky: #237573; --mist: #c8d79a; }
@@ -27,9 +23,9 @@
 [data-event="megacon-genova"] .event-landscape { --sky: #624598; --mist: #de99ec; }
 .event-horizon {
   position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 60px;
+  inset: auto -2px 0 auto;
+  width: 128%;
+  height: 100%;
   mask-image: linear-gradient(black 74%, transparent);
 }
 .event-landscape .event-art {
@@ -37,21 +33,17 @@
   --onde-gold-bright: var(--sun);
   color: #ffefd2;
   position: absolute;
-  width: 34px;
-  height: 34px;
-  right: 10px;
-  bottom: 20px;
+  width: 33px;
+  height: 33px;
+  right: 50%;
+  top: 50%;
+  transform: translate(50%, -66%);
   filter: drop-shadow(0 1px 2px #001c34a8);
 }
-@container phone-event (min-width: 255px) {
-  .event-landscape {
-    height: 100%;
-    left: -50px;
-    mask-image: linear-gradient(90deg, black 80%, transparent);
-  }
-  .event-landscape .event-art { right: 21px; bottom: 30px; }
-  .event-horizon { height: 72px; }
-}
-@container phone-event (max-width: 163px) {
-  .event-landscape .event-art { width: 29px; height: 29px; right: 7px; }
+.event-sheet-title .event-landscape { width: 63px; height: 65px; }
+.event-sheet-title .event-art { width: 38px; height: 38px; }
+@media (max-width: 366px) {
+  .event-landscape { width: 43px; height: 52px; }
+  .event-landscape .event-art { width: 29px; height: 29px; }
+  .event-sheet-title .event-landscape { width: 56px; height: 60px; }
 }

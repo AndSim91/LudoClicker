@@ -29,7 +29,7 @@ import { getPlayerGameSpeed } from "./upgradeFlow";
 // About one frame: a long catch-up is split over several ticks so the page keeps drawing.
 const TICK_TIME_BUDGET_MS = 12;
 
-type PauseReason = "manual" | "tutorial" | "gadget" | "reptile" | "moment" | "foundation" | "practice" | "planning";
+type PauseReason = "manual" | "tutorial" | "gadget" | "reptile" | "moment" | "foundation" | "practice" | "planning" | "eventDialog";
 
 interface PauseDrainRequest {
   gameNow: number;
@@ -482,6 +482,11 @@ export function useGameEngine({
     [setPauseReason],
   );
 
+  const setEventDialogPaused = useCallback(
+    (paused: boolean) => setPauseReason("eventDialog", paused),
+    [setPauseReason],
+  );
+
   return {
     state,
     dispatch: dispatchAction,
@@ -502,6 +507,7 @@ export function useGameEngine({
     setFoundationPaused,
     setPracticePaused,
     setPlanningPaused,
+    setEventDialogPaused,
     saveStatus,
     saveNow,
   };

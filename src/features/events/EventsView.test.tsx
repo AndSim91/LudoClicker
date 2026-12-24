@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ACQUISITION_EVENTS } from "../../content/events";
 import { createInitialState } from "../../game/engine";
+import { startAcquisitionEvent } from "../../game/eventFlow";
 import { createFinaleGame } from "../../game/testing/finale";
 import type { AcquisitionEvent } from "../../game/types";
 import { EventArt } from "./EventArt";
@@ -16,36 +17,88 @@ afterEach(() => {
 });
 
 describe("EventsView", () => {
-  it("nasconde i numeri delle barre in lista e in griglia e aggiorna il rischio con i bonus", () => {
+  it("mantiene un elenco compatto e mostra i dati aggiornati solo toccando il titolo", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const state = createInitialState(1_000);
     state.school.fame = 10;
-    const { container, rerender } = render(<EventsView state={state} onStart={vi.fn()} />);
-    const meter = (title: string, name: string) =>
-      within(screen.getByRole("heading", { name: title }).closest("article")!).getByRole("meter", { name });
+    const onStart = vi.fn();
+    const onDialogOpenChange = vi.fn();
+    const { container, rerender } = render(
+      <EventsView state={state} onStart={onStart} onDialogOpenChange={onDialogOpenChange} />,
+    );
     expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "list");
     expect(screen.getAllByRole("article")).toHaveLength(4);
-    expect(meter("Volantinaggio", "Potenzialità")).toHaveAttribute("aria-valuetext", "Molto bassa");
-    expect(meter("Volantinaggio", "Rischio")).toHaveAttribute("aria-valuenow", "0");
-    expect(meter("Volantinaggio", "Rischio")).toHaveAttribute("aria-valuetext", "Nessuno");
-    for (const bar of screen.getAllByRole("meter")) expect(bar).not.toHaveTextContent(/\d/);
-    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "3");
+    expect(screen.queryByRole("meter")).toBeNull();
+    const title = screen.getByRole("button", { name: "Volantinaggio" });
+    fireEvent.click(title);
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Centro di Genova")).toBeVisible();
+    expect(dialog.getByRole("meter", { name: "Potenziale" })).toHaveAttribute("aria-valuetext", "Molto basso");
+    expect(dialog.getByRole("meter", { name: "Usura" })).toHaveAttribute("aria-valuenow", "0");
+    expect(onDialogOpenChange).toHaveBeenLastCalledWith(true);
+    fireEvent.click(dialog.getByRole("button", { name: "Chiudi" }));
+    expect(onDialogOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onStart).not.toHaveBeenCalled();
 
+    const lesson = screen.getByRole("button", { name: "Lezioni all'aperto" });
+    fireEvent.click(lesson);
+    const wear = screen.getByRole("meter", { name: "Usura" });
+    expect(wear).toHaveAttribute("aria-valuenow", "3");
+    expect(wear).toHaveAttribute("aria-valuetext", "+30");
     const next = {
       ...state,
       school: { ...state.school, fame: 15 },
       upgrades: { ...state.upgrades, "all-fixed": 5 },
     };
-    rerender(<EventsView state={next} onStart={vi.fn()} />);
-    expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "grid");
+    rerender(<EventsView state={next} onStart={onStart} onDialogOpenChange={onDialogOpenChange} />);
+    expect(wear).toHaveAttribute("aria-valuenow", "2");
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi" }));
+    expect(container.querySelector(".event-list")).toHaveAttribute("data-layout", "list");
     expect(screen.getAllByRole("article")).toHaveLength(5);
-    for (const bar of screen.getAllByRole("meter")) {
-      expect(bar).not.toHaveTextContent(/\d/);
-      expect(bar).not.toHaveAttribute("title");
-    }
-    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuetext", "Basso");
-    expect(meter("Lezioni all'aperto", "Rischio")).toHaveAttribute("aria-valuenow", "2");
-    expect(container.querySelectorAll('[role="meter"][aria-valuenow="0"]')).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Partecipa gratis" }));
+    expect(onStart).toHaveBeenCalledWith("park-sparring");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("spiega gli eventi a pagamento bloccati per debito e lascia attivi quelli gratuiti", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const state = createInitialState(Date.now());
+    state.school.euros = 1000;
+    state.school.activeMembers = 8;
+    state.debt = { principal: 1000, monthsLeft: 0, firstMonth: 1 };
+    render(<EventsView state={state} onStart={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Partecipa gratis" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Debito scaduto" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Kata contro le onde del mare" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("saldalo per avviare eventi a pagamento");
+  });
+
+  it("conserva il filtro e chiede conferma per copie e interruzioni", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const state = createInitialState(Date.now());
+    state.school.euros = 1000;
+    state.school.activeMembers = 8;
+    state.upgrades["event-multiverse"] = 2;
+    const active = startAcquisitionEvent(state, "kata-sea-waves", Date.now());
+    const onStart = vi.fn();
+    const onCancel = vi.fn();
+    render(<EventsView state={active} onStart={onStart} onCancel={onCancel} />);
+    fireEvent.click(screen.getByRole("button", { name: "In corso 1" }));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Kata contro le onde del mare" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Altra copia/ }));
+    expect(screen.getByText("100 €")).toBeVisible();
+    expect(screen.getByText("−25%")).toBeVisible();
+    expect(onStart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Avvia copia" }));
+    expect(onStart).toHaveBeenCalledWith("kata-sea-waves");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Annulla ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Continua" }));
+    expect(onCancel).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Annulla ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Interrompi" }));
+    expect(onCancel).toHaveBeenCalledWith(active.acquisitionEvents[0].id);
   });
 
   it("mostra il porto solo con la gestione dei settori sbloccata in modalità Onde", () => {
