@@ -1,15 +1,17 @@
 import { memo } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { SchoolSaberBlade } from "../../components/equipment/SchoolSaber";
-import { formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
+import { formatCompactBalance, formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
 import { GADGET_PRODUCT_ORDER } from "../../content/gadgets";
+import { getGameMonthName } from "../../game/calendar";
 import { getAvailableSwords, getEffectiveDamagedSwords, getReservedSwords } from "../../game/equipment";
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { useGameState } from "../../game/GameStateContext";
 import { useGameTimeSource } from "../../game/GameTimeContext";
+import { getBusyEventCollaboratorIds } from "../../game/runtimeIndexes";
 import { selectActiveEmail } from "../../game/selectors";
 import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game/social";
-import type { CollaboratorMasteryRole } from "../../game/types";
+import type { CollaboratorMasteryRole, GameState } from "../../game/types";
 import { formatPercent, formatStat, formatWholeCurrency } from "../../shared/formatters";
 import {
   getEquipmentAutomationPresentation,
@@ -29,6 +31,10 @@ function monthlyAmount(value: number) {
   return value >= 1_000_000 ? `${formatCompactNumber(value)} €` : formatWholeCurrency(value);
 }
 
+function shortMonth(month: number) {
+  return getGameMonthName(month).slice(0, 3);
+}
+
 function WritingRing({ label, progress, detail }: { label: string; progress?: number; detail: string }) {
   return (
     <div title={detail}>
@@ -39,12 +45,25 @@ function WritingRing({ label, progress, detail }: { label: string; progress?: nu
   );
 }
 
-type SceneProps = { idle: boolean; sceneOnly?: boolean };
+type SceneProps = { idle: boolean; compact?: boolean };
 
-function WritingSector({ idle, sceneOnly }: SceneProps) {
+function writingBadge(state: GameState, idle: boolean) {
+  const income = getMonthlySocialIncome(state);
+  if (income > 0) return `${formatCompactBalance(income)}/mese`;
+  if (idle) return "Nessun addetto";
+  if (state.unlocks.social) return `Contenuti ${Math.round(getSocialContentProgress(state))}%`;
+  const email = selectActiveEmail(state);
+  return email ? `Email ${getWritingProgress(email)}%` : "In attesa";
+}
+
+function WritingSector({ idle, compact }: SceneProps) {
   const state = useGameState();
   const social = state.unlocks.social;
-  if (sceneOnly) return <SectorScene role="writing" idle={idle} social={social} />;
+  if (compact) return (
+    <SectorScene role="writing" idle={idle} social={social}>
+      <span className="sector-scene-chip">{writingBadge(state, idle)}</span>
+    </SectorScene>
+  );
   const email = !idle || social ? selectActiveEmail(state) : undefined;
   return (
     <>
@@ -69,25 +88,37 @@ const WORKSHOP_LABELS = {
   prepare: "Banco", full: "Banco pronto", sword: "Riparazione", wear: "Manutenzione",
 };
 
-function EquipmentSector({ idle, sceneOnly }: SceneProps) {
+function EquipmentSector({ idle, compact }: SceneProps) {
   const state = useGameState();
   const now = useGameTimeSource()?.getNow() ?? state.automation.lastProcessedAt;
   const { equipment } = state;
   const activity = idle ? undefined : getEquipmentAutomationPresentation(state, now);
   const workshop = workshopSetup(state, idle, activity?.progress);
-  if (sceneOnly) return <SectorScene role="equipment" idle={idle} workshop={workshop} />;
+  const broken = getEffectiveDamagedSwords(equipment);
+  const wear = `Usura ${Math.round(equipment.wear)}/100`;
+  const progress = activity?.progress !== undefined && workshop.task !== "full"
+    ? ` ${Math.round(activity.progress)}%` : "";
+  const task = WORKSHOP_LABELS[workshop.task] + progress;
+  if (compact) {
+    // La manutenzione completa un punto alla volta. In piccolo è più utile l'usura residua.
+    let status = task;
+    if (idle && broken) status = broken === 1 ? "1 spada rotta" : `${shortCount(broken)} spade rotte`;
+    else if (workshop.task === "wear" || (idle && equipment.wear > 0)) status = wear;
+    else if (idle) status = "Nessun addetto";
+    return (
+      <SectorScene role="equipment" idle={idle} workshop={workshop}>
+        <span className="sector-scene-chip">{status}</span>
+      </SectorScene>
+    );
+  }
   const free = getAvailableSwords(equipment);
   const used = getReservedSwords(equipment);
-  const broken = getEffectiveDamagedSwords(equipment);
   const total = equipment.totalSwords;
   return (
     <>
       <SectorScene role="equipment" idle={idle} workshop={workshop}>
-        <span className="sector-scene-chip is-top-left" title={activity?.detail}>
-          {WORKSHOP_LABELS[workshop.task]}
-          {activity?.progress !== undefined && workshop.task !== "full" && ` ${Math.round(activity.progress)}%`}
-        </span>
-        <span className="sector-scene-chip is-top-right is-teal">Usura {Math.round(equipment.wear)}/100</span>
+        <span className="sector-scene-chip is-top-left" title={activity?.detail}>{task}</span>
+        <span className="sector-scene-chip is-top-right is-teal">{wear}</span>
       </SectorScene>
       <div className="sector-scene-data sector-equipment">
         <div className="sector-metric" title={`${formatStat(free)}/${formatStat(total)} libere · ${formatStat(used)} in uso · ${formatStat(broken)} rotte`}>
@@ -100,7 +131,7 @@ function EquipmentSector({ idle, sceneOnly }: SceneProps) {
   );
 }
 
-function GadgetSector({ staff, sceneOnly }: { staff: number; sceneOnly?: boolean }) {
+function GadgetSector({ staff, compact }: { staff: number; compact?: boolean }) {
   const state = useGameState();
   const revenue = state.gadgets.monthlyRevenue;
   const { totals } = revenue;
@@ -110,7 +141,11 @@ function GadgetSector({ staff, sceneOnly }: { staff: number; sceneOnly?: boolean
     ? GADGET_PRODUCT_ORDER.reduce((best, id) => totals[id] > totals[best] ? id : best)
     : undefined;
   const shop = shopSetup(state, !staff, leader, staff);
-  if (sceneOnly) return <SectorScene role="gadget" idle={!staff} shop={shop} />;
+  if (compact) return (
+    <SectorScene role="gadget" idle={!staff} shop={shop}>
+      <span className="sector-scene-chip">{formatCompactBalance(earned)} · {shortMonth(state.school.currentMonth)}</span>
+    </SectorScene>
+  );
   const { value, months } = getGadgetIncomeSummary(state);
   const reference = months ? "Media" : "Stima";
   const count = shop.catalog.length;
@@ -140,10 +175,25 @@ function GadgetSector({ staff, sceneOnly }: { staff: number; sceneOnly?: boolean
   );
 }
 
-function EventsSector({ idle, sceneOnly }: SceneProps) {
+function eventsBadge(state: GameState, idle: boolean) {
+  const total = state.monthlyEventContacts?.total ?? 0;
+  if (total) {
+    const label = total === 1 ? "contatto" : "contatti";
+    return `${shortCount(total)} ${label} · ${shortMonth(state.school.currentMonth)}`;
+  }
+  const running = getBusyEventCollaboratorIds(state.acquisitionEvents).size;
+  if (running) return `${shortCount(running)} in corso`;
+  return idle ? "Nessun addetto" : "In attesa";
+}
+
+function EventsSector({ idle, compact }: SceneProps) {
   const state = useGameState();
   const time = useGameTimeSource();
-  if (sceneOnly) return <SectorScene role="events" idle={idle} upgrades={state.upgrades} />;
+  if (compact) return (
+    <SectorScene role="events" idle={idle} upgrades={state.upgrades}>
+      <span className="sector-scene-chip is-teal">{eventsBadge(state, idle)}</span>
+    </SectorScene>
+  );
   const now = time?.getNow() ?? state.automation.lastProcessedAt;
   return (
     <>
@@ -160,17 +210,17 @@ function EventsSector({ idle, sceneOnly }: SceneProps) {
   );
 }
 
-export const OndeSectorBody = memo(function OndeSectorBody({ role, staff, sceneOnly }: {
+export const OndeSectorBody = memo(function OndeSectorBody({ role, staff, compact }: {
   role: CollaboratorMasteryRole;
   staff: number;
-  sceneOnly?: boolean;
+  compact?: boolean;
 }) {
   const idle = staff === 0;
   switch (role) {
-    case "writing": return <WritingSector sceneOnly={sceneOnly} idle={idle} />;
-    case "equipment": return <EquipmentSector sceneOnly={sceneOnly} idle={idle} />;
-    case "gadget": return <GadgetSector sceneOnly={sceneOnly} staff={staff} />;
-    case "events": return <EventsSector sceneOnly={sceneOnly} idle={idle} />;
+    case "writing": return <WritingSector compact={compact} idle={idle} />;
+    case "equipment": return <EquipmentSector compact={compact} idle={idle} />;
+    case "gadget": return <GadgetSector compact={compact} staff={staff} />;
+    case "events": return <EventsSector compact={compact} idle={idle} />;
     default: return null;
   }
 });

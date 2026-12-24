@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createInitialState } from "../../game/engine";
+import type { GameState } from "../../game/types";
 import { PeopleView } from "./PeopleView";
 
 afterEach(() => {
@@ -8,7 +9,7 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-function openGym(advanced: boolean) {
+function openGym(advanced: boolean, setup?: (state: GameState) => void) {
   const state = createInitialState(1_000);
   state.collaboratorManagement.aggregateViewUnlocked = advanced;
   state.unlocks = { ...state.unlocks, collaborators: true, forms: advanced, gadget: advanced };
@@ -16,6 +17,7 @@ function openGym(advanced: boolean) {
     id: "free", contactId: state.contacts[0].id, displayName: "Libero", joinedAt: 1_000,
     forms: [], instructorForms: [], assignment: null, rarity: "common",
   }];
+  setup?.(state);
   const change = vi.fn();
   const add = vi.fn();
   const annual = vi.fn();
@@ -44,6 +46,40 @@ it("integra il traguardo nel badge Iscritti sulla palestra", () => {
   expect(members).toHaveAccessibleDescription(/25 al traguardo/);
   expect(members.querySelector("progress")).toHaveAttribute("max", "25");
   expect(screen.getByRole("button", { name: "Ingrandisci palestra" })).toHaveAttribute("title", "Palestra di fortuna");
+});
+
+it("dopo il Consiglio mostra un solo badge per scena e lo legge sul comando del settore", () => {
+  const { container } = openGym(true, state => {
+    state.unlocks.social = true;
+    state.school.followers = 123;
+    state.school.euros = 500;
+    state.monthlyEventContacts = { total: 1, recent: [27] };
+    state.collaborators[0].assignment = "equipment";
+    state.equipment.damagedSwords = 1;
+    state.equipment.availableSwords--;
+    state.gadgets.monthlyRevenue.totals.keychain = 42;
+  });
+  for (const card of container.querySelectorAll(".phone-sector-card")) {
+    expect(card.querySelectorAll(".sector-scene-chip")).toHaveLength(1);
+  }
+  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription(/12,30\s*€\/mese/);
+  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("1 contatto · Gen");
+  expect(screen.getByRole("button", { name: "Gestisci Attrezzatura" })).toHaveAccessibleDescription("Riparazione 0%");
+  expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("42 € · Gen");
+});
+
+it("prima dei primi ricavi segue i contenuti e durante la manutenzione indica l’usura residua", () => {
+  openGym(true, state => {
+    state.unlocks.social = true;
+    state.automation.socialContentBuffer = 25_000;
+    state.collaborators[0].assignment = "writing";
+    state.collaborators.push({ ...state.collaborators[0], id: "repair", assignment: "equipment" });
+    state.school.euros = 500;
+    state.equipment.wear = 38;
+  });
+  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription("Contenuti 50%");
+  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Nessun addetto");
+  expect(screen.getByRole("button", { name: "Gestisci Attrezzatura" })).toHaveAccessibleDescription("Usura 38/100");
 });
 
 it("in Palestra distingue le assegnazioni dai collegamenti ai Corsi e ai dettagli", () => {

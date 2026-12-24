@@ -74,6 +74,15 @@
   pointer-events: none;
 }
 .phone-sector-preview .sector-scene.is-idle .sector-scene-art { opacity: .94; }
+.phone-sector-preview .sector-scene > .sector-scene-chip {
+  top: auto;
+  right: 4px;
+  bottom: 3px;
+  max-width: calc(100% - 8px);
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Conserva in quadro la scrivania e i due atleti nelle inquadrature strette. */
 .phone-sector-preview .editorial-scene { left: 42%; transform: translate(-42%, -50%); }
 .phone-sector-preview .port-event { left: 59%; transform: translate(-59%, -50%); }
