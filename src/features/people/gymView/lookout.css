@@ -6,7 +6,15 @@
   background: #020915;
 }
 
+.gym-view[data-visiting] {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
 .gym-view .gym-pan[inert] {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
   overflow: hidden;
   transform-origin: 0 0;
 }
@@ -58,11 +66,28 @@
 .gym-harbor-zoom {
   position: absolute;
   inset: 0;
+  container-type: inline-size;
+  cursor: zoom-out;
   touch-action: manipulation;
   user-select: none;
 }
 
-.gym-harbor-zoom > svg { display: block; width: 100%; height: 100%; cursor: zoom-out; }
+/* A fine corsa il porto è a grandezza naturale, senza maschere o scale residue. */
+.gym-harbor-pane, .gym-harbor-cut { display: contents; }
+.gym-harbor-trim { display: none; }
+.gym-harbor-city, .gym-harbor-pane { transform-origin: 0 0; }
+.gym-harbor-city > svg { width: 100%; height: auto; }
+.gym-harbor-zoom[data-moving] :is(.gym-harbor-pane, .gym-harbor-cut, .gym-harbor-trim) {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.gym-harbor-zoom[data-moving] .gym-harbor-city { width: 100cqw; }
+.gym-harbor-zoom[data-moving] .gym-harbor-trim {
+  overflow: visible;
+  pointer-events: none;
+}
+
 .gym-harbor-zoom .gym-return {
   position: absolute;
   top: clamp(8px, 1.6cqw, 18px);

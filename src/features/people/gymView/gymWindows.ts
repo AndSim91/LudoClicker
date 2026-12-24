@@ -26,15 +26,15 @@ export function gymWindows({ venue, threshold }: GymLayout): GymWindow[] {
   }));
 }
 
-// Sagoma locale e montanti. I traversi proseguono fuori dal vetro durante il passaggio.
+// Sagoma locale e montanti, sempre solidali al vetro.
 export function glazing({ kind, w, h }: GymWindow) {
   if (kind === "arch") return {
     path: "M0 91V37A37 37 0 0 1 74 37V91Z",
-    bars: "M-90 37H180M-90 64H180M37 -90V200M19 37V200M55 37V200M-50 -50L37 37L124 -50",
+    bars: "M0 37H74M0 64H74M37 0V91M19 37V91M55 37V91M11 11L37 37L63 11",
     thickness: 2, height: 91,
   };
   if (kind === "room") return {
-    path: "M0 0H102V67H0Z", bars: "M51 -90V162M-115 31.5H217", thickness: 5, height: h,
+    path: "M0 0H102V67H0Z", bars: "M51 0V67M0 31.5H102", thickness: 5, height: h,
   };
   if (kind === "dome") return {
     path: `M0 ${h/2}a${w/2} ${h/2} 0 1 0 ${w} 0a${w/2} ${h/2} 0 1 0 ${-w} 0Z`,
@@ -46,7 +46,7 @@ export function glazing({ kind, w, h }: GymWindow) {
   const bars = Array.from({ length: count - 1 }, (_, i) => {
     const top = w * (i + 1) / count;
     const bottom = w * inset + top * (1 - 2 * inset);
-    return `M${top} 0L${2 * bottom - top} ${2 * h}`;
+    return `M${top} 0L${bottom} ${h}`;
   }).join("");
   return {
     path: `M0 ${h*.14}Q${w/2} ${-h*.14} ${w} ${h*.14}L${w*(1-inset)} ${h}H${w*inset}Z`,

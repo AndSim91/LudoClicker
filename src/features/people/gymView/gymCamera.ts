@@ -47,29 +47,31 @@ export function gymCamera(threshold: number, opening: GymWindow, gaze: number) {
   const margin = kind === "dome" ? 1.55 : overhead || arch ? 1.32 : 1.12;
 
   function frame(t: number, { width, height, pane }: GymViewport) {
-    const approach = ease(0, .61, t);
-    const pass = ease(.32, .815, t);
+    const approach = ease(0, .51, t);
+    const pass = ease(.23, .74, t);
     const out = ease(.63, 1, t);
-    const viewHeight = mix(height, width * HARBOR.height / HARBOR.width, ease(.16, .84, t));
-    const scale = Math.max(viewHeight / height, 1 + 1.46 * ease(.018, .58, t) + 1.2 * ease(.35, .8, t));
+    const finalHeight = width * HARBOR.height / HARBOR.width;
+    const viewHeight = mix(height, finalHeight, ease(.29, .75, t));
+    // La sala resta in secondo piano. Solo il vetro si avvicina fino a uscire dal quadro.
+    const scale = 1 + .68 * approach;
     const cx = pane.x + pane.w / 2;
     const cy = pane.y + pane.h / 2;
     const focus = cx + (overhead ? (gaze - .5) * pane.w * .55 : 0);
     const lift = height * Math.sin(approach * Math.PI) * shot.lift;
     const x = clamp(width / 2 - scale * mix(width / 2, focus, approach), width * (1 - scale), 0);
-    const y = clamp(viewHeight / 2 - scale * (mix(height / 2, cy, approach) + lift), viewHeight - height * scale, 0);
+    const minY = Math.min(0, viewHeight - height * scale);
+    const y = clamp(viewHeight / 2 - scale * (mix(height / 2, cy, approach) + lift), minY, 0);
 
     const pw = mix(pane.w * scale, width * margin, pass);
-    const ph = mix(pane.h * scale, viewHeight * (arch ? 1.6 : margin), pass)
-      + (arch ? height * Math.sin(pass * Math.PI) : 0);
+    const ph = mix(pane.h * scale, finalHeight * (arch ? 1.6 : margin), pass);
     const left = mix(x + cx * scale, width / 2, pass) - pw / 2;
     const top = mix(y + cy * scale, viewHeight / 2, pass) - ph / 2;
     const sx = pw / w;
     const sy = ph / h;
 
     // Solo la parte visibile deve essere coperta. I montanti possono uscire dall'inquadratura.
-    const visibleW = Math.min(width, left + pw) - Math.max(0, left);
-    const visibleH = Math.min(viewHeight, top + ph) - Math.max(0, top);
+    const visibleW = Math.max(0, Math.min(width, left + pw) - Math.max(0, left));
+    const visibleH = Math.max(0, Math.min(viewHeight, top + ph) - Math.max(0, top));
     const startWidth = arch ? 648 * pane.w / w : overhead ? pane.w : pw * 137 / 102;
     const endWidth = width * (1 + shot.zoom * ease(.18, .67, t) * (1 - out));
     const sea = Math.max(visibleW, visibleH * HARBOR.width / HARBOR.height,
@@ -81,15 +83,14 @@ export function gymCamera(threshold: number, opening: GymWindow, gaze: number) {
     const lock = ease(.08, .65, t);
     const tx = Math.max(0, -left) + (visibleW - HARBOR.width * sea) * mix(arch ? opening.x / 574 : .85, fx, lock);
     const ty = Math.max(0, -top) + (visibleH - HARBOR.height * sea) * mix(overhead ? .02 : arch ? .71 : .5, fy, lock);
-    const slide = ease(.39, .75, t);
     return {
       viewHeight,
       room: `translate(${x}px, ${y}px) scale(${scale})`,
+      roomOpacity: 1 - ease(.23, .54, t),
       pane: { x: left, y: top, sx, sy },
       city: { x: tx / sx, y: ty / sy, sx: sea / sx, sy: sea / sy },
-      bars: `translate(${(gaze < .5 ? 1 : -1) * slide * w * (overhead ? .2 : .55)} ${-slide * h * .56})`,
-      glass: 1 - ease(.49, .74, t),
-      opacity: ease(.015, overhead ? .43 : .26, t),
+      glass: 1 - ease(.38, .62, t),
+      opacity: ease(0, overhead ? .35 : .23, t),
     };
   }
   return { ms: shot.ms, frame };

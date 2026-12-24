@@ -1,12 +1,11 @@
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode } from "react";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
 import { HARBOR, frameHarbor } from "../../harbor/harborGeometry";
 import { glazing, skylight, type GymWindow } from "./gymWindows";
 
-export function GymGlazing({ opening, children, bars }: {
+export function GymGlazing({ opening, children }: {
   opening: GymWindow;
-  children: ReactNode;
-  bars?: Ref<SVGGElement>;
+  children?: ReactNode;
 }) {
   const id = useId();
   const { path, thickness, bars: grid, height } = glazing(opening);
@@ -28,7 +27,7 @@ export function GymGlazing({ opening, children, bars }: {
       <g clipPath={`url(#${id})`}>
         {children}
         {grid && (
-          <g ref={bars} pointerEvents="none">
+          <g fill="none" pointerEvents="none">
             <rect width={opening.w} height={height} fill={`url(#${id}-glass)`} />
             <path d={grid} stroke="#091e32" strokeWidth={thickness} />
             <path d={grid} stroke="#63859a" strokeOpacity=".7" strokeWidth="1" />

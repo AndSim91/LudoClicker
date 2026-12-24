@@ -6,7 +6,7 @@ import { HARBOR } from "../../harbor/harborGeometry";
 import { GymScene } from "../GymScene";
 import { getGymLayout } from "../gymHall";
 import { gymCamera } from "./gymCamera";
-import { gymWindows } from "./gymWindows";
+import { glazing, gymWindows } from "./gymWindows";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -58,7 +58,7 @@ it("accarezza Vedetta anche da tastiera, senza uscire al doppio tocco sul procio
   expect(container.querySelector(".vedetta-heart")).toBeInTheDocument();
   fireEvent.keyDown(target, { key: "Enter" });
   expect(onPet).toHaveBeenCalledTimes(3);
-  fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom > svg")!);
+  fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom .genoa-harbor")!);
   expect(target).not.toBeInTheDocument();
 });
 
@@ -76,19 +76,49 @@ it("mantiene gli atleti e consente il rientro con pulsante, doppio clic o Esc", 
 
   for (const [index, leave] of [
     () => fireEvent.click(screen.getByRole("button", { name: "Torna in palestra" })),
-    () => fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom > svg")!),
+    () => fireEvent.doubleClick(container.querySelector(".gym-harbor-zoom .genoa-harbor")!),
     () => fireEvent.keyDown(document, { key: "Escape" }),
   ].entries()) {
     fireEvent.doubleClick(windows[index]);
     expect(container.querySelector(".gym-harbor-zoom .genoa-ferry")).toBeInTheDocument();
+    const grid = container.querySelector(".gym-harbor-trim g[clip-path] g");
+    expect(grid).toHaveAttribute("fill", "none");
     expect(container.querySelector(".gym-view")).toHaveAttribute("data-visiting");
     expect(container.querySelector(".gym-art")).toHaveAttribute("data-distant");
     expect(container.querySelector(".gym-pair")).toBe(pair);
     leave();
+    expect(windows[index]).toHaveFocus();
     expect(screen.queryByText("Torna in palestra")).toBeNull();
     expect(container.querySelector(".gym-view")).not.toHaveAttribute("data-visiting");
     expect(container.querySelector(".gym-art")).not.toHaveAttribute("data-distant");
     expect(container.querySelector(".gym-pair")).toBe(pair);
+  }
+});
+
+it("allarga l'arco senza gonfiarlo e copre tutto il vetro anche sul telefono stretto", () => {
+  const layout = getGymLayout(GYM_STAGES.findIndex(stage => stage.threshold === 2_000));
+  const width = 320;
+  const height = 131;
+  const scale = height / layout.frame.h;
+  for (const opening of gymWindows(layout)) {
+    const camera = gymCamera(layout.threshold, opening, .5);
+    const box = {
+      x: width / 2 + (opening.x - 320) * scale, y: (opening.y - layout.frame.y) * scale,
+      w: opening.w * scale, h: opening.h * scale,
+    };
+    let lastHeight = box.h;
+    for (let i = 0; i <= 60; i++) {
+      const { viewHeight, pane, city } = camera.frame(i / 60, { width, height, pane: box });
+      const h = pane.sy * glazing(opening).height;
+      expect(h).toBeGreaterThanOrEqual(lastHeight - .001);
+      lastHeight = h;
+      const left = pane.x + city.x * pane.sx;
+      const top = pane.y + city.y * pane.sy;
+      expect(left).toBeLessThanOrEqual(Math.max(0, pane.x) + .001);
+      expect(top).toBeLessThanOrEqual(Math.max(0, pane.y) + .001);
+      expect(left + HARBOR.width * city.sx * pane.sx).toBeGreaterThanOrEqual(Math.min(width, pane.x + opening.w * pane.sx) - .001);
+      expect(top + HARBOR.height * city.sy * pane.sy).toBeGreaterThanOrEqual(Math.min(viewHeight, pane.y + h) - .001);
+    }
   }
 });
 

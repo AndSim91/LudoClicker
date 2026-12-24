@@ -1,14 +1,12 @@
 import { usePhoneBack } from "../../../shared/usePhoneBack";
 import { ArrowLeft } from "lucide-react";
-import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { motionReduced } from "../../../shared/motion";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { GenoaHarbor } from "../../harbor/GenoaHarbor";
-import { HARBOR } from "../../harbor/harborGeometry";
 import type { GymLayout } from "../gymHall";
 import { GymCelebration } from "../GymNight";
 import { GymGlazing } from "./GymGlazing";
-import { gymCamera, type GymViewport } from "./gymCamera";
-import { gymWindows, type GymWindow } from "./gymWindows";
+import { playGymLookout } from "./playGymLookout";
+import { glazing, gymWindows, type GymWindow } from "./gymWindows";
 import "./lookout.css";
 
 export interface Visit {
@@ -52,115 +50,53 @@ export function GymWindows({ layout, visit }: { layout: GymLayout; visit: (targe
   });
 }
 
-function transform({ x, y, sx, sy }: { x: number; y: number; sx: number; sy: number }) {
-  return `translate(${x} ${y}) scale(${sx} ${sy})`;
-}
-
 export function GymHarborZoom({ visit, rockyShore, onExit, onCovered }: {
   visit: Visit;
   rockyShore?: ReactNode;
   onExit: () => void;
   onCovered: (covered: boolean) => void;
 }) {
-  const { layout, opening, origin, gaze } = visit;
+  const { opening } = visit;
+  const { path, height } = glazing(opening);
   const back = useRef<HTMLButtonElement>(null);
-  const pane = useRef<SVGGElement>(null);
-  const city = useRef<SVGGElement>(null);
-  const bars = useRef<SVGGElement>(null);
+  const zoom = useRef<HTMLDivElement>(null);
   const leave = useRef<() => void>(() => {});
   usePhoneBack(true, () => leave.current());
   const doubleTap = useDoubleTap();
 
+  // Ripristina il focus dopo che React ha tolto inert alla palestra.
+  useEffect(() => () => visit.origin.focus({ preventScroll: true }), [visit]);
+
   useLayoutEffect(() => {
-    const target = origin.parentElement!;
-    const pan = origin.closest<HTMLElement>(".gym-pan")!;
-    const view = pan.parentElement!;
-    const camera = gymCamera(layout.threshold, opening, gaze);
-    let viewport: GymViewport;
-    let progress = 0;
-    let returning = false;
-    let request = 0;
-    let last = performance.now();
-
-    // Le pose, i duelli e le scintille rimangono nel loro albero. Cambia solo la telecamera.
-    function draw() {
-      if (!viewport) return;
-      const frame = camera.frame(progress, viewport);
-      view.style.height = `${frame.viewHeight}px`;
-      pan.style.transform = frame.room;
-      pane.current!.setAttribute("transform", transform(frame.pane));
-      pane.current!.style.opacity = String(frame.opacity);
-      city.current!.setAttribute("transform", transform(frame.city));
-      if (bars.current) {
-        bars.current.setAttribute("transform", frame.bars);
-        bars.current.style.opacity = String(frame.glass);
-      }
-    }
-
-    function measure() {
-      pan.style.transform = "";
-      const { x, y, width, height } = pan.getBoundingClientRect();
-      const glass = target.getBoundingClientRect();
-      if (width && height && glass.width && glass.height) {
-        viewport = { width, height, pane: { x: glass.x - x, y: glass.y - y, w: glass.width, h: glass.height } };
-        draw();
-      }
-    }
-
-    function tick(now: number) {
-      const dt = Math.max(0, now - last);
-      last = now;
-      const step = motionReduced() ? 1 : dt / (returning ? 1850 : camera.ms);
-      progress = returning ? Math.max(0, progress - step) : Math.min(1, progress + step);
-      draw();
-      if (progress === 1 && !returning) onCovered(true);
-      if (returning && progress === 0) onExit();
-      else if (progress !== 1 || returning) request = requestAnimationFrame(tick);
-    }
-
-    leave.current = () => {
-      if (returning) return;
-      returning = true;
-      onCovered(false);
-      cancelAnimationFrame(request);
-      last = performance.now();
-      tick(last);
-    };
+    const playback = playGymLookout(visit, zoom.current!, onCovered, onExit);
+    leave.current = playback.leave;
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") leave.current();
     };
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(pan);
-    observer?.observe(target);
-    measure();
-    tick(last);
     back.current?.focus({ preventScroll: true });
     document.addEventListener("keydown", escape);
     return () => {
-      observer?.disconnect();
-      onCovered(false);
       document.removeEventListener("keydown", escape);
-      cancelAnimationFrame(request);
-      view.style.height = "";
-      pan.style.transform = "";
+      playback.dispose();
     };
-  }, [layout, opening, origin, gaze, onExit, onCovered]);
+  }, [visit, onExit, onCovered]);
 
   return (
-    <div className="gym-harbor-zoom" role="region" aria-label="Genova di notte">
-      <svg width="100%" height="100%" aria-hidden={!rockyShore} onDoubleClick={() => leave.current()}
-        onClick={(event) => { if (doubleTap(event)) leave.current(); }}>
-        <g ref={pane}>
-          <GymGlazing opening={opening} bars={bars}>
-            <g ref={city}>
-              <GenoaHarbor width={HARBOR.width} height={HARBOR.height}
-                aria-hidden={!rockyShore} rockyShore={rockyShore}>
-                {opening.kind === "dome" && <GymCelebration wide />}
-              </GenoaHarbor>
-            </g>
-          </GymGlazing>
-        </g>
-      </svg>
+    <div className="gym-harbor-zoom" ref={zoom} role="region" aria-label="Genova di notte"
+      onDoubleClick={() => leave.current()}
+      onClick={(event) => { if (doubleTap(event)) leave.current(); }}>
+      <div className="gym-harbor-pane" style={{ width: opening.w, height }}>
+        <div className="gym-harbor-cut" style={{ clipPath: `path("${path}")` }}>
+          <div className="gym-harbor-city">
+            <GenoaHarbor aria-hidden={!rockyShore} rockyShore={rockyShore}>
+              {opening.kind === "dome" && <GymCelebration wide />}
+            </GenoaHarbor>
+          </div>
+        </div>
+        <svg className="gym-harbor-trim" width={opening.w} height={height} aria-hidden="true">
+          <GymGlazing opening={opening} />
+        </svg>
+      </div>
       <button type="button" className="gym-return" ref={back} onClick={() => leave.current()}>
         <ArrowLeft size={17} aria-hidden="true" /> Torna in palestra
       </button>

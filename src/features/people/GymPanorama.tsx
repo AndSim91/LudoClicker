@@ -113,10 +113,7 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
   const [covered, setCovered] = useState(false);
   const visible = inView && !(active && covered);
   const audience = useGymAudience(spectators, hall, inView && !active);
-  const exit = useCallback(() => {
-    setVisit(null);
-    requestAnimationFrame(() => active?.origin.focus({ preventScroll: true }));
-  }, [active]);
+  const exit = useCallback(() => setVisit(null), []);
   return (
     <div className="gym-view" data-visiting={!!active || undefined}
       role="region" aria-label="Panorama della palestra">
