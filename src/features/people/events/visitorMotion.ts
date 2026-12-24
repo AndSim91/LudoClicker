@@ -110,7 +110,7 @@ export function bindVisitor(root: SVGGElement) {
     near = root.querySelector(".near-arm")!,
     sleeve = root.querySelector(".sleeve")!;
   const screen = root.querySelector(".phone");
-  let lastX: number | undefined, lastTurn: number | undefined;
+  let lastX: number | undefined, lastFacing: number | undefined;
   let lastSwing: number | undefined, lastRaise: number | undefined;
   let standing = false;
   return (time: number) => {
@@ -128,15 +128,18 @@ export function bindVisitor(root: SVGGElement) {
       lastX = x;
     }
     const moving = 1 - phase(walk - 0.2, walk, t) + phase(end, end + 0.2, t);
-    const turn = Math.sign(stop - from) * (1 - 2 * ease(end - 0.22, end + 0.04, t));
-    if (turn !== lastTurn) {
-      body.setAttribute("transform", `scale(${turn} 1) translate(0 -150)`);
-      lastTurn = turn;
+    // Piega le ginocchia e cambia verso a metà giro. Interpolare la scala
+    // da 1 a -1 farebbe sparire la figura nel fotogramma centrale.
+    const turn = ease(end - 0.22, end + 0.04, t);
+    const facing = Math.sign(stop - from) * (turn < 0.5 ? 1 : -1);
+    if (facing !== lastFacing) {
+      body.setAttribute("transform", `scale(${facing} 1) translate(0 -150)`);
+      lastFacing = facing;
     }
     const swing = ((from - x) * Math.PI) / 22;
     const w = (time * Math.PI) / 2 + i;
     const stride = moving ? Math.sin(swing) : 0;
-    const dip = moving * 1.9 * Math.abs(stride) + 0.32 * Math.sin(w);
+    const dip = moving * 1.9 * Math.abs(stride) + 0.32 * Math.sin(w) - 6 * turn * (1 - turn);
     const a = moving ? moving * 9.1 * Math.cos(swing) : 0;
     for (let j = 0; j < 2; j++) {
       const side = j === 0 ? 1 : -1;

@@ -22,21 +22,27 @@ const exchanges = {
 
 function exchange(second: boolean, frame: number, live: boolean) {
   const attacker = second ? "b" : "a";
+  const defender = second ? "a" : "b";
   const last = live ? 28 : 15;
   const progress = Math.min(frame / last, 1);
-  const height = 94 + (second ? 6 : 2) * (live ? 1 : progress);
+  // Al Porto la Forma segue l'atleta quando si invertono i ruoli. Anche la
+  // quota iniziale deve coincidere: l'incrocio regola la distanza dei piedi.
+  const rolls = live
+    ? { attackRoll: exchanges[attacker].attackRoll, parryRoll: exchanges[defender].attackRoll }
+    : exchanges[attacker];
+  const startHeight = live ? 100 : 94;
+  const height = startHeight + ((second ? 100 : 96) - startHeight) * progress;
   const view = applyBoutEvent(startBoutView(), {
     type: "move",
     t: 0,
     ms: 680,
-    action: { kind: "cross", attacker, height, ...exchanges[attacker] },
+    action: { kind: "cross", attacker, height, ...rolls },
     steps: second ? [2 * progress, -10 * progress] : [9 * progress, -2 * progress],
   });
   if (frame > last) return applyBoutEvent(view, { type: "effect", t: 680, effect: { kind: "clash" } });
   if (frame === last) return view;
   if (live) {
     // All'aperto entrambe le lame ripartono dalla stessa guardia fra un assalto e il successivo.
-    const defender = second ? "a" : "b";
     const { angles } = crossing(stage, boutProfiles(profiles, view.techniques), view.steps, height);
     const guard = Math.min(1, progress * 1.6);
     const ready = -67;

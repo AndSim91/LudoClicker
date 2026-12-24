@@ -1,8 +1,12 @@
 import { act, cleanup, render } from "@testing-library/react";
+import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameTimeContext } from "../../game/GameTimeContext";
 import type { UpgradeLevels } from "../../game/types";
 import { SectorScene } from "./SectorScene";
+import { DemoBout, type ShowFrame } from "./DemoBout";
+import { Visitor } from "./events/Promenade";
+import { bindVisitor, PORT_CYCLE, visits } from "./events/visitorMotion";
 
 const scene = (upgrades: Partial<UpgradeLevels>, idle = true) => (
   <SectorScene role="events" idle={idle} upgrades={upgrades} />
@@ -35,6 +39,44 @@ it.each(["writing", "events"] as const)("sospende e riattiva la scena %s con la 
 });
 
 describe("Eventi al Porto Antico", () => {
+  it("i passanti cambiano direzione senza schiacciarsi o scomparire", () => {
+    const { container } = render(<svg>{visits.map((_, i) => <Visitor key={i} index={i} />)}</svg>);
+    container.querySelectorAll<SVGGElement>("[data-visitor]").forEach((visitor, i) => {
+      const { from, stop, delay, walk, stay } = visits[i];
+      const draw = bindVisitor(visitor);
+      const body = visitor.querySelector(".body")!;
+      const directions = new Set<number>();
+      for (let ms = -300; ms <= 100; ms += 10) {
+        draw((delay + walk + stay + ms / 1000 + PORT_CYCLE) % PORT_CYCLE);
+        expect(visitor).not.toHaveAttribute("display", "none");
+        directions.add(Number(body.getAttribute("transform")?.match(/scale\((\S+)/)?.[1]));
+      }
+      const approach = Math.sign(stop - from);
+      expect([...directions]).toEqual([approach, -approach]);
+    });
+  });
+
+  it("in guardia passi e impugnature restano fermi al cambio di attaccante", () => {
+    const show = createRef<ShowFrame>();
+    const { container } = render(<svg><DemoBout ref={show} live /></svg>);
+    const pose = (time: number) => {
+      act(() => show.current!(time));
+      return [...container.querySelectorAll<SVGGElement>(".gym-step")].map(step => [
+        step.style.transform,
+        step.querySelector(".gym-fighter")!.getAttribute("data-form"),
+        step.querySelector(".sport-light")!.getAttribute("transform"),
+      ]);
+    };
+    const guard = pose(0);
+    expect(guard).toHaveLength(2);
+    for (const t of [1, 2.5]) {
+      expect(pose(t)).not.toEqual(guard);
+      expect(container.querySelector(".gym-clash")).toBeTruthy();
+      expect(pose(t + .49)).toEqual(guard);
+      expect(pose(t + .51)).toEqual(guard);
+    }
+  });
+
   it("srotola il telo nero al livello 1 e il manifesto al 3, indipendentemente dallo stand", () => {
     const { container, rerender } = render(scene({ "recognizable-stand": 5 }));
     expect(container.querySelector("#pa-black")).toBeNull();
