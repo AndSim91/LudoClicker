@@ -1,4 +1,5 @@
 import { usePhone } from "../../shared/usePhone";
+import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import type { Ref } from "react";
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import { MAIL_SENDER_ADDRESS } from "../../content/emailAddresses";
@@ -21,6 +22,8 @@ import { WritingFlowMeter } from "./WritingFlowMeter";
 import { CampaignEmailContent } from "./CampaignEmailContent";
 import { LevelZeroProofreadText } from "./LevelZeroProofreadText";
 import { PhoneWritingHint } from "./PhoneWritingHint";
+import { PhoneDraftOffice } from "./PhoneDraftOffice";
+import { PhoneWritingControl } from "./PhoneWritingControl";
 import { usePhoneWriting } from "./usePhoneWriting";
 
 /** Sopra questo ritmo la bozza smette di animarsi e mostra il conteggio. */
@@ -79,6 +82,8 @@ export function Composer({
   onAutomaticSendingChange: (enabled: boolean) => void;
 }) {
   const phone = usePhone();
+  const outlook = useOutlookTheme();
+  const illustrated = phone && !practice && !outlook;
   const selection = useGameSelector(
     (state) => {
       const writing = hasAutomaticWriter(state);
@@ -111,9 +116,14 @@ export function Composer({
   const { handlers, effects } = usePhoneWriting(phone && email && contact ? {
     id: email.id, progress: email.revealedCharacters, length: buildLength, inputs: selection.inputs,
   } : null, onWrite);
+  const office = illustrated && (
+    <PhoneDraftOffice id={email?.id} progress={email ? email.revealedCharacters / Math.max(1, buildLength) : 0}
+      sending={selection.sending} paused={isPaused} />
+  );
   if (!email || !contact) {
     return (
       <main className="empty-composer">
+        {office}
         <Icon name="mail" />
         <h1>Nessuna bozza disponibile</h1>
         <p>Hai utilizzato tutti i contatti disponibili. Le prossime fonti arrivano dalle attività esterne.</p>
@@ -125,13 +135,16 @@ export function Composer({
   const displayedRevealedCharacters = Math.floor(email.revealedCharacters);
   const displayedWritingPower = Math.round(selection.writingPower);
   const readyToSend = email.status === "readyToSend";
+  const rarityClass = getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId));
   const progressPercent = Math.min(100, (email.revealedCharacters / Math.max(1, buildLength)) * 100);
   const bodyLabel = readyToSend
     ? "Corpo del messaggio. Email completata. Premi Invia per spedirla."
     : phone ? "Corpo del messaggio. Tocca per continuare a scrivere."
       : "Corpo del messaggio. Premi un tasto o fai clic per continuare a scrivere.";
   return (
-    <main className="composer" data-email-status={email.status}>
+    <main className={illustrated ? "composer phone-draft" : "composer"} data-email-status={email.status}
+      {...(!readyToSend && handlers)}>
+      {office}
       {!phone && <div className="composer-toolbar">
         <strong className="game-title">{htmlPreview ? "Anteprima mail" : "Messaggio"}</strong>
         {!rush && (
@@ -147,11 +160,22 @@ export function Composer({
         data-tutorial-target="true"
       >
         <div><span>Da:</span><strong>{MAIL_SENDER_ADDRESS}</strong></div>
-        <div><span>A:</span><mark
-          className={`rarity-address ${getRarityClassName(contact.rarity, Boolean(contact.secretLegendaryId))}`}
-          data-tutorial-region="composer-recipient"
-          data-tutorial-target="true"
-        >{contact.firstName} {contact.lastName}{!practice && ` <${contact.email}>`}</mark></div>
+        <div className="draft-recipient">
+          <span aria-hidden={illustrated}>{illustrated
+            ? `${contact.firstName[0] ?? ""}${contact.lastName[0] ?? ""}` : "A:"}</span>
+          <mark
+            className={`rarity-address ${rarityClass}`}
+            data-tutorial-region="composer-recipient"
+            data-tutorial-target="true"
+          >
+            {illustrated ? <>
+              <span className={`rarity-name ${rarityClass}`}>
+                {contact.firstName} {contact.lastName}
+              </span>
+              <small>{contact.email}</small>
+            </> : `${contact.firstName} ${contact.lastName}${practice ? "" : ` <${contact.email}>`}`}
+          </mark>
+        </div>
         <div><span>Oggetto:</span><strong>{email.presentationLevel === 0 ? <LevelZeroProofreadText text={email.subject} typos={email.typos?.subject} /> : email.subject}</strong></div>
         <InvitationProgress state={stateOverride} />
       </div>
@@ -163,7 +187,6 @@ export function Composer({
         role="button"
         tabIndex={0}
         aria-label={bodyLabel}
-        {...(!readyToSend && handlers)}
         onClick={(event) => {
           if (!phone || (!readyToSend && event.detail === 0)) onWrite();
         }}
@@ -190,12 +213,18 @@ export function Composer({
           <span /><span /><span /><span /><span /><span />
         </div>
       )}
-      {phone && email.status === "writing" && !selection.writing && (
+      {illustrated && (
+        <PhoneWritingControl ready={readyToSend} count={displayedRevealedCharacters}
+          length={buildLength} inputs={selection.inputs}
+          sending={selection.sending && !selection.automaticSending && !displayedRevealedCharacters}
+          onWrite={onWrite} onSend={onSend} />
+      )}
+      {phone && !illustrated && email.status === "writing" && !selection.writing && (
         <PhoneWritingHint key={email.id} progress={email.revealedCharacters} />
       )}
       <div className="composer-status">
         {/* Decorative: the exact count stays in the text on the right. */}
-        <span className="composer-progress" aria-hidden="true" style={{ width: `${progressPercent}%` }} />
+        {!illustrated && <span className="composer-progress" aria-hidden="true" style={{ width: `${progressPercent}%` }} />}
         <label className="composer-auto-send-toggle" title="Spedisce l’email appena la bozza è completa. La scrittura è separata.">
           <span>{phone ? "Invio auto" : "Invio automatico"}</span>
           <input
@@ -207,13 +236,13 @@ export function Composer({
         </label>
         {!phone && <em>{draftGuidance(readyToSend, isPaused, selection)}</em>}
         <WritingFlowMeter state={stateOverride} />
-        {phone && readyToSend ? (
+        {!illustrated && (phone && readyToSend ? (
           <button type="button" className="phone-send" data-tutorial-region="composer-body" onClick={onSend}>
             <Icon name="send" /> Invia
           </button>
         ) : (
           <span className="composer-status-count">{displayedRevealedCharacters} / {buildLength}{!phone && ` caratteri · ${displayedWritingPower} per input`}</span>
-        )}
+        ))}
       </div>
     </main>
   );

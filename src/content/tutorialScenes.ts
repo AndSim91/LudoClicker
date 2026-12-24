@@ -269,7 +269,7 @@ export const TUTORIAL_SCENES: readonly TutorialSceneDefinition[] = [
         navigateTo: "mail",
         title: "Invia la tua prima mail",
         body: (_, phone) => [
-          (phone ? "Tocca la bozza anche con più dita insieme." : "Premi i tasti o tocca più volte la bozza.") +
+          (phone ? "Tocca un punto qualsiasi della bozza, anche con più dita insieme." : "Premi i tasti o tocca più volte la bozza.") +
             " Se disattivi l’invio automatico, alla fine premi «Invia».",
         ],
         focusRegions: ["main", "composer-body"],

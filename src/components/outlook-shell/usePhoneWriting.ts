@@ -18,6 +18,7 @@ export function usePhoneWriting(draft: Draft | null, onWrite: () => void) {
       pending.current = null;
       return;
     }
+    if (draft.progress >= draft.length) starts.current.clear();
     const tap = pending.current;
     const layer = effects.current;
     if (!tap || !layer || draft.inputs === tap.inputs) return;
@@ -31,8 +32,12 @@ export function usePhoneWriting(draft: Draft | null, onWrite: () => void) {
     const pop = layer.children[slot.current++ % layer.childElementCount] as HTMLElement;
     if (!pop.animate) return;
     const rect = layer.getBoundingClientRect();
-    pop.style.left = `${Math.max(24, Math.min(rect.width - 24, tap.x - rect.left))}px`;
-    pop.style.top = `${Math.max(36, tap.y - rect.top - 20)}px`;
+    const key = layer.parentElement?.querySelector(".draft-ring")?.getBoundingClientRect();
+    const nearKey = key && tap.y >= key.top && tap.x >= key.left && tap.x <= key.right;
+    const x = nearKey ? key.right + 14 : tap.x;
+    const y = nearKey ? key.top + 16 : tap.y - 20;
+    pop.style.left = `${Math.max(24, Math.min(rect.width - 24, x - rect.left))}px`;
+    pop.style.top = `${Math.max(36, y - rect.top)}px`;
     pop.dataset.gain = `+${amount}`;
     pop.getAnimations().forEach(animation => animation.cancel());
     pop.animate([
@@ -41,28 +46,32 @@ export function usePhoneWriting(draft: Draft | null, onWrite: () => void) {
     ], { duration: 480, easing: "ease-out" });
   }, [draft]);
 
-  function moved(event: PointerEvent<HTMLDivElement>) {
+  function moved(event: PointerEvent<HTMLElement>) {
     const point = starts.current.get(event.pointerId);
     return !point || Math.hypot(event.clientX - point.x, event.clientY - point.y) > TAP_SLOP;
   }
 
-  function cancel(event: PointerEvent<HTMLDivElement>) {
+  function cancel(event: PointerEvent<HTMLElement>) {
     starts.current.delete(event.pointerId);
   }
 
   const handlers = draft && {
-    onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button !== 0) return;
+      // I comandi conservano il proprio click. Il pulsante con la piuma
+      // condivide invece lo stesso gesto e la stessa soglia del resto della bozza.
+      if (event.target instanceof Element &&
+          event.target.closest("button:not([data-write]), label, input, select, textarea, a[href]")) return;
       // Mantieni il destinatario anche se il testo sotto al dito viene ricreato.
       if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId);
       starts.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     },
-    onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    onPointerMove(event: PointerEvent<HTMLElement>) {
       if (moved(event)) cancel(event);
     },
     onPointerCancel: cancel,
     onLostPointerCapture: cancel,
-    onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    onPointerUp(event: PointerEvent<HTMLElement>) {
       const valid = !moved(event);
       cancel(event);
       if (!valid) return;

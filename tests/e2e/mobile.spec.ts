@@ -39,7 +39,7 @@ test("si scrive col pollice senza cambiare la forza di scrittura anche dopo la r
   const write = page.getByRole("button", { name: /Corpo del messaggio/ });
   await expect(write).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".composer-toolbar")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Tocca per scrivere/ })).toHaveCount(0);
+  await expect(button(page, "Tocca per scrivere")).toBeInViewport({ ratio: 1 });
   await write.tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
   await page.setViewportSize({ width: 844, height: 390 });
@@ -157,18 +157,68 @@ test("il primo traguardo arriva nella giornata e lascia scrivere nella bozza suc
   await expect(calendar).toHaveAccessibleName("La mia giornata");
 });
 
-test("il promemoria è temporaneo e il tocco al centro raggiunge la bozza", async ({ page }) => {
+test("ogni punto di Scrivi vale un tocco, tranne i comandi e le altre schede", async ({ page }) => {
   await openSchool(page);
   await button(page, "Posta").tap();
-  const hint = page.getByText("Tocca per scrivere", { exact: true });
-  const body = page.locator(".mail-body");
-  await expect(hint).toHaveCount(0);
-  await expect(hint).toBeVisible();
-  await body.tap();
-  await expect(hint).toHaveCount(0, { timeout: 500 });
+  const count = page.locator(".composer-status-count");
+  let taps = 0;
+  for (const selector of [
+    ".draft-office", ".draft-recipient", ".mail-fields > div:last-of-type strong", ".mail-body",
+    ".draft-key", ".composer-status-count",
+  ]) {
+    await page.locator(selector).tap();
+    await expect(count).toHaveText(new RegExp(`^${++taps} / `));
+  }
+  await page.locator(".draft-action").tap({ position: { x: 9, y: 30 } });
+  await page.locator(".composer-status").tap({ position: { x: 12, y: 23 } });
+  await expect(count).toHaveText(/^8 \/ /);
+  const points = await page.locator(".draft-office,.draft-recipient,.mail-body,.draft-key").evaluateAll(nodes =>
+    nodes.map((node, id) => {
+      const box = node.getBoundingClientRect();
+      return { id: id + 1, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }),
+  );
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await client.detach();
+  await expect(count).toHaveText(/^12 \/ /);
+  const toggle = page.getByRole("checkbox", { name: "Invio automatico" });
+  await toggle.tap();
+  await expect(toggle).toBeChecked();
+  await page.locator(".composer-auto-send-toggle span").tap();
+  await expect(toggle).not.toBeChecked();
+  await button(page, "Inviati").tap();
+  await button(page, "Scrivi").tap();
+  await expect(count).toHaveText(/^12 \/ /);
+  await page.keyboard.press("F9");
+  await expect(page.locator(".draft-office")).toHaveCount(0);
+  await page.locator(".mail-fields strong").last().tap();
+  await expect(count).toHaveText(/^13 \/ /);
+  await expectFit(page);
+});
+
+test("una raffica sulla piuma completa la bozza senza spedirla per errore", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const state = createProgressedGameSave();
+  const email = state.emails[0];
+  email.revealedCharacters = getEmailBuildLength(email) - 1;
+  await installGameSave(page, state);
+  await page.goto("/");
+  await button(page, "Posta").tap();
+  const key = await button(page, "Tocca per scrivere").boundingBox();
+  if (!key) throw new Error("Piuma non visibile");
+  const tap = () => page.touchscreen.tap(key.x + key.width / 2, key.y + key.height / 2);
+  await tap();
+  await tap();
+  await expect(button(page, "Invia")).toBeEnabled();
+  await page.locator(".draft-office").tap();
+  await expect(button(page, "Invia")).toBeVisible();
+  await tap();
+  await expect(page.locator(".composer-status-count")).toHaveText(/^0 \/ /);
+  await page.locator(".draft-recipient").tap();
   await expect(page.locator(".composer-status-count")).toHaveText(/^1 \/ /);
-  await expect(hint).toBeVisible();
-  await expect(hint).toHaveCount(0);
+  await expect(page.locator("#draft-rd-flyer")).toHaveAttribute("opacity", "1");
 });
 
 test("completa con soli tocchi la bozza, la invia e la trova negli Inviati", async ({ page }) => {

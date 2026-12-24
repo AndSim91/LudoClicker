@@ -2,6 +2,7 @@
 @import "./shell.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./title.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./mail.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
+@import "./draft.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./shop.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./events.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);
 @import "./event-dialog.css" (max-width: 720px), (max-width: 1007px) and (pointer: coarse);

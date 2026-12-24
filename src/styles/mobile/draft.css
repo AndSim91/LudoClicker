@@ -1,0 +1,237 @@
+/* Solo Scrivi in modalità Onde. Il testo scorre fra il destinatario e la piuma. */
+.workspace .phone-draft {
+  --key-size: clamp(80px, 15.8dvh, 136px);
+  --gutter: clamp(14px, 6cqi, 25px);
+  grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  overflow: hidden;
+}
+.workspace .draft-office {
+  justify-self: center;
+  width: min(100% - 18px, 500px);
+  aspect-ratio: 1200 / 316;
+  max-height: 12.5dvh;
+  margin: 8px 0 0;
+  border: 0;
+  border-radius: 11px;
+}
+.draft-office > svg { pointer-events: none; }
+.workspace .empty-composer:has(.draft-office) {
+  padding: 12px;
+  overflow: auto;
+  align-content: safe center;
+}
+.empty-composer .draft-office { margin-bottom: 15px; }
+.empty-composer .draft-office .editorial-scene { height: auto; width: 100%; }
+.workspace .phone-draft .mail-fields {
+  grid-row: 2;
+  margin-inline: auto;
+  width: min(100%, 520px);
+  padding: 0 10px;
+}
+.workspace .phone-draft .mail-fields .draft-recipient {
+  grid-template-columns: 35px minmax(0, 1fr);
+  min-height: 60px;
+  padding: 4px 8px;
+  column-gap: 11px;
+  border-bottom: 1px solid var(--accent-ink);
+}
+.workspace .phone-draft .draft-recipient > span:first-child {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--accent-ink);
+  border-radius: 50%;
+  font: 600 16px/1 var(--font-display);
+  color: var(--ink);
+}
+.workspace .phone-draft .draft-recipient .rarity-address {
+  min-width: 0;
+  width: 100%;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  font: 600 17px/1.16 var(--font-display);
+}
+.phone-draft .draft-recipient .rarity-name.rarity-common { color: var(--ink); }
+.draft-recipient small {
+  display: block;
+  margin-top: 2px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: 400 14px/1.17 var(--font-body);
+  color: var(--ink-muted);
+}
+.workspace .phone-draft .mail-fields > div:last-of-type {
+  display: block;
+  margin-inline: calc(var(--gutter) - 10px);
+}
+.workspace .phone-draft .mail-fields > div:last-of-type > span { display: none; }
+.workspace .phone-draft .mail-fields > div:last-of-type strong {
+  display: block;
+  padding: 13px 0;
+  font: 600 21px/1.1 var(--font-display);
+  text-wrap: balance;
+  white-space: normal;
+}
+.phone-draft .invitation-progress { margin: 0 0 6px; padding: 4px 8px; }
+.workspace .phone-draft .mail-body {
+  grid-area: 3 / 1;
+  justify-self: center;
+  width: min(100%, 520px);
+  margin: 0;
+  padding: 0 var(--gutter);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  cursor: pointer;
+}
+.workspace .phone-draft .mail-body:focus:not(:focus-visible) { outline: none; }
+.workspace .phone-draft .mail-body:has([data-mail-layout]) { padding-inline: 8px; }
+.phone-draft .mail-body .typed-copy {
+  padding: 1px 0 4px;
+  font: 400 17px/1.28 var(--font-body);
+}
+.phone-draft .mail-body .typed-copy::first-line { font: inherit; color: inherit; }
+.phone-draft .composer-rush { padding: 4px; gap: 2px; }
+.phone-draft .composer-rush strong { font-size: 19px; }
+.phone-draft .composer-rush svg { width: 20px; }
+
+.draft-action {
+  position: relative;
+  grid-row: 4;
+  display: grid;
+  justify-items: center;
+  padding: 12px 0 24px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.draft-action::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 60px;
+  height: var(--key-size);
+  background: url("/assets/redazione/riviera.svg") center bottom / auto 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 18%, black 79%, transparent);
+  z-index: -1;
+}
+.draft-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  font: 600 19px/1.15 var(--font-display);
+  touch-action: manipulation;
+}
+.draft-key:disabled { opacity: 1; }
+.draft-face, .draft-ring {
+  width: var(--key-size);
+  height: var(--key-size);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.draft-ring {
+  grid-area: 1 / 1;
+  background: #001f31;
+  box-shadow: 0 4px 14px #001c29cc;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #1d5063;
+  stroke-width: 5.5;
+}
+.draft-ring circle + circle {
+  stroke-linecap: round;
+  stroke: #71f1e7;
+  transition: stroke-dasharray 120ms linear;
+}
+.phone-draft[data-email-status="readyToSend"] .draft-ring circle + circle { stroke: #ffcd72; }
+.phone-draft[data-email-status="readyToSend"] .draft-ring { box-shadow: 0 0 18px #ffbd553d; }
+.draft-key { grid-area: 1 / 1; z-index: 1; }
+.draft-face {
+  display: grid;
+  place-items: center;
+  border: calc(var(--key-size) * .105) solid transparent;
+  background: linear-gradient(145deg, #a4f8d8, #67d9ce) padding-box;
+  box-shadow: inset 0 3px 1px #effffaad, inset 0 -3px 1px #167d8488;
+  color: #04283e;
+}
+.draft-face svg { width: 53%; height: auto; }
+.draft-key:active .draft-face { transform: scale(.94); }
+.phone-draft .draft-action .composer-status-count {
+  margin: 4px 0 0;
+  max-width: 100%;
+  color: var(--ink-muted);
+  font: 600 15px/1.2 var(--font-body);
+}
+.workspace .phone-draft .composer-status { grid-row: 5; padding: 4px 5%; }
+.workspace .phone-draft .composer-flow { margin: 0; }
+.workspace .phone-draft .composer-flow-game b { font-size: 14px; }
+.workspace .phone-draft .composer-flow-game .composer-flow-track {
+  display: block;
+  width: clamp(40px, 16cqi, 76px);
+  height: 7px;
+  background: #5c523b;
+  mask: repeating-linear-gradient(90deg, black 0 calc(100% / var(--flow-steps) - 2px), transparent 0 calc(100% / var(--flow-steps)));
+}
+.workspace .phone-draft .composer-flow-game .composer-flow-track > span { background: #ffbe56; }
+.phone-draft .phone-writing-effects > span {
+  background: transparent;
+  box-shadow: none;
+  font: italic 600 21px/1 var(--font-display);
+  color: #ffbf59;
+  text-shadow: 0 1px 4px #001622;
+}
+@media (max-height: 795px) {
+  .workspace .phone-draft { --key-size: 14dvh; --gutter: 16px; }
+  .workspace .phone-draft .mail-fields .draft-recipient { min-height: 49px; }
+  .workspace .phone-draft .mail-fields > div:last-of-type strong { font-size: 18px; padding-block: 8px; }
+  .phone-draft .mail-body .typed-copy { font-size: 16px; }
+  .draft-action { padding-block: 6px 9px; }
+  .draft-action::before {
+    bottom: 39px;
+    width: calc(var(--key-size) * 3.08);
+    left: 50%;
+    transform: translateX(-50%);
+    mask-image: linear-gradient(transparent, black 18%, black 79%, transparent), linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    mask-composite: intersect;
+  }
+  .draft-key { gap: 5px; font-size: 16px; }
+  .phone-draft .draft-action .composer-status-count { margin-top: 2px; font-size: 14px; }
+  .workspace .phone-draft .composer-status { padding-block: 0; }
+}
+@media (max-height: 640px) {
+  .workspace .draft-office { margin-top: 4px; max-height: 11.5dvh; }
+  .workspace .phone-draft .mail-fields .draft-recipient { min-height: 44px; grid-template-columns: 30px minmax(0,1fr); }
+  .workspace .phone-draft .draft-recipient .rarity-address { font-size: 16px; }
+  .draft-recipient small { font-size: 13px; }
+  .phone-draft .mail-body .typed-copy { font-size: 15px; }
+  .workspace .phone-draft .mail-fields > div:last-of-type strong { font-size: 17px; padding-block: 6px; }
+  .phone-draft .composer-rush svg { display: none; }
+  .phone-draft:has(.invitation-progress, [data-mail-layout]) .draft-office { display: none; }
+}
+@media (max-height: 550px) {
+  .workspace .draft-office { display: none; }
+}
+@media (max-height: 480px) {
+  .workspace .phone-draft {
+    --key-size: clamp(58px, 21dvh, 96px);
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 175px;
+  }
+  .workspace .phone-draft .mail-fields { grid-area: 1 / 1; }
+  .workspace .phone-draft .mail-body { grid-area: 2 / 1; }
+  .workspace .phone-draft .draft-action { grid-area: 1 / 2 / 3; align-content: center; padding-bottom: 47px; }
+  .workspace .phone-draft .draft-action::before { bottom: calc(50% - var(--key-size) / 2 + 31px); }
+  .workspace .phone-draft .composer-status { grid-area: 1 / 2 / 3; align-self: end; padding: 0 4px; }
+  .workspace .phone-draft .composer-flow-game .composer-flow-track { display: none; }
+  .workspace .phone-draft .composer-auto-send-toggle { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-ring circle + circle { transition: none; }
+  .draft-key:active .draft-face { transform: none; }
+}
+.reduce-motion .draft-ring circle + circle { transition: none; }
+.reduce-motion .draft-key:active .draft-face { transform: none; }

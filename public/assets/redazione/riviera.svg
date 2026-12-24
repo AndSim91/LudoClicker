@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 140" fill="none">
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#167695" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#094664" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lantern">
+      <stop stop-color="#ffef99" stop-opacity=".9"/>
+      <stop offset=".35" stop-color="#ffb835" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ffb835" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foam">
+      <stop stop-color="#0e6685"/><stop offset=".17" stop-color="#91ded6"/>
+      <stop offset=".52" stop-color="#156688"/><stop offset=".79" stop-color="#83d3d6"/>
+      <stop offset="1" stop-color="#10516b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="225" cy="96" rx="342" ry="99" fill="url(#sky)"/>
+  <path fill="#052135" d="M0 64q32-4 60 8t38 10q16 4 25 11l50 6 94-2 42-2 15-10 14 2 16-6 10-13 30 1 11-8 25-2v49H0Z"/>
+  <path fill="#051d2e" d="M0 80l10-2 24 6v-8h14v8h14v3h13v-5h7v8h16v6h42v8H0ZM306 99v-8h19v-8h21v-8h24V62h18v6h8v-9h19v6h15v40Z"/>
+  <path stroke="#ffbf50" stroke-width="2.5" stroke-dasharray="2 3 2 7 3 3" d="M30 81h19m13 7h30m-25 5h40m228-6h10m54-22h14m-20 6h37"/>
+  <g transform="translate(378 48)">
+    <circle r="30" fill="url(#lantern)"/>
+    <path d="M-39-8L0-1v2l-39 8Z" fill="#ffd065" opacity=".14"/>
+    <path fill="#082034" d="M-8 39l4-34h-3V2h2v-5h-2l6-5v-6h2v6l6 5H5v5h2v3H4l3 34Z"/>
+    <path fill="#b38a50" d="M-7 38l4-32h4l-1 32Z"/>
+    <path stroke="#ffd889" stroke-width="1.25" d="M-7 38l4-32M-7 4h13M-4 14h5m-6 7h6"/>
+    <path fill="#ffe480" d="M-4-3h3v5h-3zm5 0h3v5H1Z"/>
+    <circle r="9" fill="url(#lantern)"/>
+  </g>
+  <path d="M343 99l27-19 18-3 28 8 14-7v30h-87Z" fill="#052033"/>
+  <ellipse cx="378" cy="107" rx="31" ry="12" fill="url(#lantern)" opacity=".55"/>
+  <path d="M351 100h47m-37 4h26m-16 4h14m-17 5h22m-15 5h6" stroke="#f8c46c" stroke-width="1.3"/>
+  <g stroke-width="1.65">
+    <path d="M0 89c85-2 132 49 227 24s122-6 203-14M0 130c121-47 182 39 281-14s90 18 149 6" stroke="#0f6485" opacity=".78"/>
+    <path d="M0 112c42-3 52-28 122-13s92-14 186 7 62 6 122 1" stroke="url(#foam)"/>
+    <path d="M0 126c73-46 171 6 243-8s120 22 187 3" stroke="#0d526d"/>
+  </g>
+  <path stroke="#94fff6" stroke-width="2" stroke-linecap="round" d="M55 17h.1m59 25h.1m-15-32h.1m231 16h.1m14 26h.1M296 41h.1"/>
+</svg>

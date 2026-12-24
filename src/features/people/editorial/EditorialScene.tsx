@@ -3,6 +3,7 @@ import { useGameTimeSource } from "../../../game/GameTimeContext";
 import { playSectorScene } from "../sceneMotion";
 import { AthleteAtDesk } from "../AthleteAtDesk";
 import { bindTypingPose } from "../applyTypingPose";
+import type { TypingGesture } from "../typingPose";
 import { sectorStaff } from "../sectorStaff";
 import { DeskMail, PaperPlane } from "./DeskMail";
 import { OfficeSetting, OfficeForeground } from "./OfficeSetting";
@@ -24,7 +25,7 @@ function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
     layers.alpha("stationery", 1);
     layers.move("stationery", "translate(0 0)");
   }
-  return (time: number) => {
+  return (time: number, input?: TypingGesture) => {
     const t = time % (studio ? SOCIAL_CYCLE : OFFICE_CYCLE);
     // Stesso gesto, con Invio al termine del montaggio invece che a fine email.
     const gestureTime = studio
@@ -32,7 +33,7 @@ function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
         ? (t * 4.53) / 6.24
         : 4.53 + ((t - 6.24) * (OFFICE_CYCLE - 4.53)) / (SOCIAL_CYCLE - 6.24)
       : t;
-    const gesture = typingGesture(gestureTime);
+    const gesture = input ?? typingGesture(gestureTime);
     type(gesture);
     layers.alpha("key-near", gesture.typing > 0.6 && gesture.nearTap < 0.27 ? 1 : 0);
     layers.alpha("key-far", gesture.typing > 0.6 && gesture.farTap < 0.27 ? 1 : 0);
@@ -53,20 +54,21 @@ function bindEditorialScene(root: SVGSVGElement, showFrame: ShowFrame | null) {
 
 // La finestra del primo post può coprire lo stesso ufficio ancora aperto.
 // Isoliamo i riferimenti SVG dopo aver collegato i gesti ai nodi della scena.
-function isolatePost(root: SVGSVGElement) {
+function isolateOffice(root: SVGSVGElement, prefix: string) {
   const originals = new Map<Attr, string>();
   for (const element of root.querySelectorAll("*")) {
     for (const attr of element.attributes) {
       if (attr.name === "id" ? attr.value.startsWith("rd-") : attr.value.includes("#rd-")) {
         originals.set(attr, attr.value);
-        attr.value = attr.value.replace("rd-", "post-rd-");
+        attr.value = attr.value.replace("rd-", prefix + "-rd-");
       }
     }
   }
   return () => originals.forEach((value, attr) => { attr.value = value; });
 }
 
-type OfficeProps = { active: boolean; social: boolean; frameRef?: RefObject<ShowFrame | null> };
+export type OfficeFrame = ReturnType<typeof bindEditorialScene>;
+type OfficeProps = { active: boolean; social: boolean; frameRef?: RefObject<OfficeFrame | null> };
 
 // Il settore si ripete in autonomia. Il filmato pilota gli stessi gesti con il suo orologio.
 export const EditorialScene = memo(function EditorialScene({ active, social, frameRef }: OfficeProps) {
@@ -80,7 +82,7 @@ export const EditorialScene = memo(function EditorialScene({ active, social, fra
     const root = ref.current!;
     const draw = bindEditorialScene(root, social ? clipRef.current : null);
     if (frameRef) {
-      const restore = isolatePost(root);
+      const restore = isolateOffice(root, social ? "post" : "draft");
       frameRef.current = draw;
       return () => {
         frameRef.current = null;

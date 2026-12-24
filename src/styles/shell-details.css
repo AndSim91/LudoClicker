@@ -45,7 +45,7 @@
   text-align: center;
 }
 
-.empty-composer svg {
+.empty-composer > svg {
   width: 42px;
   height: 42px;
   color: var(--accent-ink);
