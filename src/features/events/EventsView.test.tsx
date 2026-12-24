@@ -101,7 +101,23 @@ describe("EventsView", () => {
     expect(onCancel).toHaveBeenCalledWith(active.acquisitionEvents[0].id);
   });
 
-  it("mostra il porto solo con la gestione dei settori sbloccata in modalità Onde", () => {
+  it("su mobile anima il Porto anche prima del Consiglio e senza collaboratori in Eventi", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const state = createInitialState(1_000);
+    const { container, rerender } = render(<EventsView state={state} onStart={vi.fn()} />);
+    const scene = () => container.querySelector(".sector-scene.is-events");
+    expect(scene()?.querySelector(".port-event")).toBeInTheDocument();
+    expect(scene()).not.toHaveClass("is-idle");
+    state.unlocks.collaborators = true;
+    state.collaboratorManagement.aggregateViewUnlocked = true;
+    rerender(<EventsView state={state} onStart={vi.fn()} />);
+    expect(scene()).not.toHaveClass("is-idle");
+    document.documentElement.dataset.theme = "light";
+    rerender(<EventsView state={state} onStart={vi.fn()} />);
+    expect(scene()).toBeNull();
+  });
+
+  it("su desktop mostra il porto solo con la gestione dei settori sbloccata in modalità Onde", () => {
     const state = createInitialState(1_000);
     state.unlocks.collaborators = true;
     const { container, rerender } = render(<EventsView state={state} onStart={vi.fn()} />);

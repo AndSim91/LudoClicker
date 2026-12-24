@@ -98,6 +98,10 @@ export function EventsView({
   }, [runningEvents]);
   const context = getEventContext(state, now);
   const { availableMembers, availableSwords, damagedSwords } = context;
+  // Su mobile il Porto fa parte della schermata Eventi fin dalla prima visita.
+  const showPort = !outlook && (
+    phone || (state.collaboratorManagement.aggregateViewUnlocked && isCollaboratorAreaVisible(state))
+  );
   const filtered = phone && onlyRunning;
   const visibleEvents = ACQUISITION_EVENTS.filter(
     (definition) =>
@@ -113,9 +117,9 @@ export function EventsView({
           <p>Farsi vedere fuori dalla palestra.</p>
         </div>
       </header>}
-      {!outlook && state.collaboratorManagement.aggregateViewUnlocked && isCollaboratorAreaVisible(state) && (
+      {showPort && (
         <SectorScene role="events" upgrades={state.upgrades}
-          idle={!state.collaborators.some((person) => person.assignment === "events")} />
+          idle={!phone && !state.collaborators.some((person) => person.assignment === "events")} />
       )}
       {!phone && <>
       <div className="event-notice">
