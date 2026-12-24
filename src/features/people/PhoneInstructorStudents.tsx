@@ -15,6 +15,7 @@ export function PhoneInstructorStudents({
 }) {
   const [selectedId, setSelectedId] = useState<string>();
   const selected = students.find(student => student.id === selectedId);
+  const single = students.length === 1;
 
   function courseTitle({ training }: InstructorTeachingEntry) {
     return getTrainingCourseTitle(training.formId, agonistCourseUnlocked, training.agonistCourseGrantsStats);
@@ -37,13 +38,12 @@ export function PhoneInstructorStudents({
             <div className="phone-student" key={id}>
               <button
                 type="button"
-                data-short={shortTitle}
                 aria-label={`${displayName} · ${title}`}
                 aria-expanded={expanded}
                 onClick={() => setSelectedId(expanded ? undefined : id)}
               >
-                <span className="game-title">{firstName}</span>
-                <span className="game-title phone-student-surname">{lastName}</span>
+                <span className="game-title">{single ? displayName : firstName}</span>
+                {!single && <span className="game-title phone-student-surname">{lastName}</span>}
                 <span className="phone-student-course">
                   {form && !form.branch ? title : shortTitle}
                 </span>

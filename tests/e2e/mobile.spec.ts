@@ -553,6 +553,34 @@ test("la barra compatta apre riepilogo, contatti e iscritti anche prima delle ac
   await expectFit(page);
 });
 
+test("in palestra il ritratto apre i dettagli e un solo allievo affianca il progresso", async ({ page }) => {
+  const state = createProgressedGameSave();
+  state.upgrades["sis-accreditation"] = 1;
+  state.contacts = state.contacts.filter(c => c.status === "enrolled" && c.rarity !== "legendary");
+  state.school.activeMembers = state.contacts.length;
+  const [teacher, student] = state.contacts;
+  state.collaborators = [{
+    id: "teacher", contactId: teacher.id, displayName: "Andrea Simonazzi", joinedAt: state.createdAt,
+    rarity: "ultra-rare", assignment: "instructor", forms: ["form-1"], instructorForms: ["form-1"],
+    lastFormTrainingYear: 0, formBranchPreferences: [], mastery: createInitialCollaboratorMastery(),
+  }];
+  student.training = {
+    formId: "form-1", instructorId: "teacher", startedAt: state.createdAt, completesAt: state.createdAt + 60_000,
+  };
+  await installGameSave(page, state);
+  await page.goto("/");
+  const portrait = page.locator(".collaborator-table .collaborator-arena");
+  await expect(portrait).toContainText("Andrea Simonazzi");
+  await expect(portrait.locator(".collaborator-mastery-level")).toBeVisible();
+  const trainee = page.locator(".phone-student");
+  await expect(trainee.locator("button")).toContainText(`${student.firstName} ${student.lastName}`);
+  const ring = await trainee.getByRole("progressbar").boundingBox();
+  const name = await trainee.locator(".game-title").boundingBox();
+  expect(name!.x + name!.width).toBeLessThanOrEqual(ring!.x);
+  await portrait.tap({ position: { x: 30, y: 40 } });
+  await expect(page.locator(".collaborator-detail-drawer")).toBeVisible();
+});
+
 for (const count of [2, 7]) {
   test(`dispone ${count} collaboratori su due colonne anche a 320 px`, async ({ page }) => {
     const state = createProgressedGameSave();
@@ -623,8 +651,9 @@ test("in palestra le barre di impegno restano disponibili senza la sezione Turni
   state.upgrades["operational-priorities"] = 1;
   await installGameSave(page, state);
   await page.goto("/");
-  await expect(button(page, "Corsi")).toBeVisible();
-  await expect(button(page, "Iscritti")).toBeVisible();
+  const gym = page.locator(".phone-gym-hero");
+  await expect(gym.getByRole("button", { name: "Corsi" })).toBeVisible();
+  await expect(gym.getByRole("button", { name: "Iscritti" })).toBeVisible();
   await expect(page.locator(".phone-sector-grid .sector-scene")).toHaveCount(3);
   const scene = page.locator('.phone-sector-card[data-sector="events"] .sector-scene');
   const bounds = await scene.boundingBox();

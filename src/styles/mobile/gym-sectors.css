@@ -147,6 +147,10 @@
 }
 @media (max-height: 740px) {
   :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading { min-height: 44px; }
+  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading:has(+ .collaborator-list) {
+    min-height: 32px;
+  }
+  .people-view[data-school-page="gym"] .collaborator-list { margin-top: 6px; }
   .phone-sector-grid { padding-top: 8px; gap: 7px; }
   .phone-sector-preview { --scene-height: clamp(71px, 11.3dvh, 83px); --label-height: 31px; }
   .phone-sector-preview button strong { font-size: 16px; }

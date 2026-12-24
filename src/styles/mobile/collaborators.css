@@ -54,14 +54,6 @@
   margin: 0;
   padding-bottom: 6px;
 }
-.people-view .is-lineup .collaborator-arena {
-  flex: none;
-  width: 100%;
-  height: 70px;
-  margin: 0;
-  border-radius: 6px;
-  mask-image: none;
-}
 .people-view .collaborator-row .collaborator-copy { flex: none; }
 .people-view .collaborator-row .rarity-name {
   display: grid;
@@ -86,7 +78,6 @@
 
 /* Le figurine mantengono Arena, Stile e l'intero percorso delle Forme. */
 @container (width < 260px) {
-  .is-arena .collaborator-row .collaborator-arena { height: clamp(76px, 51cqi, 112px); }
   .collaborator-row .collaborator-card-stats { padding-inline: 4%; }
   .collaborator-row .collaborator-card-stats small { font-size: var(--font-size-caption); }
   .collaborator-row .collaborator-card-stats strong { font-size: var(--font-size-detail); }
@@ -98,13 +89,6 @@
   .collaborator-row .form-path-lanes { margin-inline: 2px; padding-inline: 2px; }
   .collaborator-row .collaborator-card-name .form-path-lane-mark { width: 8px; font-size: var(--font-size-caption); }
   .collaborator-row .collaborator-card-name :is(.form-path-segment, .form-path-lane) { gap: 1px; }
-  .is-arena .collaborator-row .collaborator-role-field { flex-direction: column; }
-  .is-arena .collaborator-row .collaborator-mastery-level {
-    margin: 0;
-    padding: 2px 0 4px;
-    border: 0;
-  }
-  .is-arena .collaborator-row .collaborator-mastery-level small { font-size: var(--font-size-detail); }
   .collaborator-row .course-tabs,
   .collaborator-row .training-control { grid-template-columns: minmax(0, 1fr); }
   .collaborator-table .collaborator-row .course-tab {
@@ -116,6 +100,12 @@
   .collaborator-row .training-progress { --medal-size: 26px; --medal-gap: 4px; }
   .collaborator-row .training-progress-percent { font-size: var(--font-size-detail); }
   .collaborator-row .training-option-picker { gap: 3px; line-height: 1.2; }
+  .collaborator-table .collaborator-row .training-option-picker-label,
+  .collaborator-row .training-option-field .training-option-divider { display: none; }
+  .collaborator-row .training-option-field .training-option-copy > small {
+    column-gap: 3px;
+    row-gap: 0;
+  }
   .collaborator-row .training-option-summary { font-size: var(--font-size-caption); }
   .collaborator-row .training-option-field {
     grid-template-columns: 20px minmax(0, 1fr) 10px;
@@ -137,10 +127,10 @@
     text-wrap: balance;
   }
   .collaborator-row .training-price { white-space: nowrap; }
-  .people-view .collaborator-table .collaborator-row > .collaborator-activity[data-label] {
+  .people-view[data-school-page] .collaborator-table .collaborator-row > .collaborator-activity[data-label] {
     align-content: start;
     min-height: 0;
-    margin-block: 8px;
+    margin-block: 3px 6px;
   }
   .collaborator-table .collaborator-row :is(.collaborator-activity, .instructor-compact-activity) {
     display: grid;
@@ -156,4 +146,13 @@
     white-space: normal;
     font-size: var(--font-size-detail);
   }
+}
+
+.people-view .collaborator-table:is(.is-lineup, .is-arena) .collaborator-row.is-unassigned { padding-bottom: 5px; }
+.people-view .collaborator-row .collaborator-assignment { gap: 4px; }
+.people-view .collaborator-row .course-tabs { margin: 0; gap: 4px; }
+.people-view .collaborator-row .instructor-compact-training { padding: 0; margin: 0; border: 0; }
+.people-view .collaborator-row .training-locked.training-compact > strong {
+  font-size: var(--font-size-detail);
+  text-align: center;
 }

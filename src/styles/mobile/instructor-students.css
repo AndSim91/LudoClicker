@@ -6,12 +6,12 @@
 .phone-students {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(48px, 1fr);
+  grid-auto-columns: minmax(52px, 1fr);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  padding: 10px 0 4px;
+  padding: 5px 0 0;
   border-top: 1px solid var(--line);
 }
 
@@ -30,11 +30,11 @@
   box-shadow: inset 1px 0 var(--line);
 }
 
-/* Il pulsante occupa tutta la colonna, compreso lo spazio dell'anello. */
+/* Il pulsante comprende anche l'area della percentuale. */
 .phone-student button {
   width: 100%;
   min-width: 0;
-  padding: 0 2px 49px;
+  padding: 0 2px 39px;
   background: transparent;
   color: var(--ink);
   font-size: var(--font-size-detail);
@@ -60,16 +60,33 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  height: 42px;
+  height: 36px;
   font-weight: 600;
   pointer-events: none;
 }
 
 .phone-student-progress {
-  width: min(42px, 100% - 4px);
+  width: 36px;
   color: var(--role-student);
 }
 
+/* Con un solo allievo, nome e corso affiancano l'anello di avanzamento. */
+.phone-student:only-child button {
+  padding: 2px 48px 2px 6px;
+  min-height: 46px;
+  text-align: left;
+}
+.phone-student:only-child button > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.phone-student:only-child .phone-student-progress {
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+}
 .phone-student-progress > * { grid-area: 1 / 1; }
 .phone-student-progress > [aria-hidden] { z-index: 1; }
 
@@ -93,6 +110,8 @@
   line-height: 1.15;
   text-wrap: balance;
 }
+.phone-student:only-child:has(.phone-student-wait) button { padding-right: 64px; }
+.phone-student:only-child .phone-student-wait { right: 3px; width: 60px; height: 100%; }
 
 .phone-student-detail {
   text-align: center;
@@ -106,19 +125,4 @@
 
 @container (width < 53px) {
   .phone-student-surname { font-size: var(--font-size-caption); }
-  .phone-student button { padding-bottom: 47px; }
-  .phone-student-progress, .phone-student-wait { height: 40px; }
-  .phone-student-progress { max-width: 40px; }
-}
-
-@container (width < 46px) {
-  .phone-student button { padding-inline: 1px; }
-  .phone-student button > .phone-student-course { display: none; }
-  .phone-student button::after {
-    content: attr(data-short);
-    display: block;
-    margin-top: 3px;
-    color: var(--ink-muted);
-    line-height: 1.18;
-  }
 }

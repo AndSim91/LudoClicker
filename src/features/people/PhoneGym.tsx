@@ -1,4 +1,4 @@
-import { BookOpen, ChartNoAxesColumn, ChevronRight, MapPin, Maximize2, Minimize2, UsersRound } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, MapPin, Maximize2, Minimize2, UsersRound } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GYM_STAGES, getGymStageIndex } from "../../content/gymStages";
 import { useGameSelector } from "../../game/GameStateContext";
@@ -83,28 +83,26 @@ export function PhoneGym({ state, enrolled, instructors, onTraining, onMembers, 
         )}
         <button type="button" className="phone-gym-expand" aria-label="Ingrandisci palestra" title={name}
           ref={openButton} onClick={() => setExpanded(true)}><Maximize2 aria-hidden="true" /></button>
-      </div>
-      <div className="phone-gym-links" role="group" aria-label="Scuola">
-        {onTraining && <button type="button" onClick={onTraining} aria-label="Corsi" aria-describedby="gym-instructors">
-          <BookOpen aria-hidden="true" />
-          <span>
-            <strong>Corsi</strong>
-            <small id="gym-instructors">{formatStat(instructors)} {instructors === 1 ? "istruttore" : "istruttori"}</small>
-          </span>
-          <ChevronRight aria-hidden="true" />
-        </button>}
-        <button type="button" onClick={onMembers} aria-label="Iscritti" aria-describedby="gym-goal">
-          <UsersRound aria-hidden="true" />
-          <span>
-            <strong>Iscritti</strong>
-            <small id="gym-goal">
-              {count}
-              <span className="sr-only">{next ? `, ${formatStat(next.threshold - enrolled)} al traguardo` : " attivi, massimo livello raggiunto"}</span>
-            </small>
-          </span>
-          <ChevronRight aria-hidden="true" />
-          {next && progress}
-        </button>
+        <div className="phone-gym-links" role="group" aria-label="Scuola">
+          <button type="button" onClick={onMembers} aria-label="Iscritti" aria-describedby="gym-goal">
+            <UsersRound aria-hidden="true" />
+            <span>
+              <strong>Iscritti</strong>
+              <small id="gym-goal">
+                {count}
+                <span className="sr-only">{next ? `, ${formatStat(next.threshold - enrolled)} al traguardo` : " attivi, massimo livello raggiunto"}</span>
+              </small>
+            </span>
+            {next && progress}
+          </button>
+          {onTraining && <button type="button" onClick={onTraining} aria-label="Corsi" aria-describedby="gym-instructors">
+            <BookOpen aria-hidden="true" />
+            <span>
+              <strong>Corsi</strong>
+              <small id="gym-instructors">{formatStat(instructors)} {instructors === 1 ? "istruttore" : "istruttori"}</small>
+            </span>
+          </button>}
+        </div>
       </div>
     </section>
   );

@@ -31,6 +31,7 @@ import type {
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { usePhone } from "../../shared/usePhone";
 import { getCollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { CollaboratorDetailDrawer } from "./CollaboratorDetailDrawer";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
@@ -109,6 +110,8 @@ export function CollaboratorList({
   );
   const gridMode = state.collaborators.length >= GRID_FROM;
   const outlook = useOutlookTheme();
+  const phone = usePhone();
+  const portrait = phone && !outlook;
   const cardMode = gridMode && !outlook;
   const lineupMode = !gridMode && !outlook;
   const tableClass = [
@@ -220,6 +223,20 @@ export function CollaboratorList({
               <CollaboratorAvatar collaborator={collaborator} contact={contact}
                 owned={state.appearancePurchases} fullLength={!outlook} />
             );
+            const name = (
+              <PersonName displayName={collaborator.displayName} rarity={collaborator.rarity}
+                secretLegendary={Boolean(contact?.secretLegendaryId)} />
+            );
+            const details = (
+              <button
+                type="button"
+                aria-label={`Dettagli di ${collaborator.displayName}`}
+                aria-pressed={selected}
+                onClick={() => setSelectedCollaboratorId(collaborator.id)}
+              >
+                {portrait ? <Icon name="info" /> : <>Dettagli{cardMode && <Icon name="chevron" />}</>}
+              </button>
+            );
 
             return (
               <article
@@ -229,13 +246,14 @@ export function CollaboratorList({
                 key={collaborator.id}
               >
                 <div className={cardMode ? "collaborator-card-profile" : "collaborator-identity"} data-label="Collaboratore">
-                  {outlook ? avatar : <div className="collaborator-arena">{avatar}{stats}</div>}
-                  <div className={cardMode ? "collaborator-card-name" : "collaborator-copy"}>
-                    <PersonName
-                      displayName={collaborator.displayName}
-                      rarity={collaborator.rarity}
-                      secretLegendary={Boolean(contact?.secretLegendaryId)}
-                    />
+                  {outlook ? avatar : (
+                    <div className="collaborator-arena">
+                      {avatar}{stats}
+                      {portrait && <div className="phone-staff-caption">{name}{masteryLevel}{details}</div>}
+                    </div>
+                  )}
+                  {(!portrait || cardMode) && <div className={cardMode ? "collaborator-card-name" : "collaborator-copy"}>
+                    {!portrait && name}
                     {contact && outlook ? (
                       <span className={`rarity-address ${getRarityClassName(collaborator.rarity, Boolean(contact.secretLegendaryId))}`}>
                         {contact.email}
@@ -247,10 +265,10 @@ export function CollaboratorList({
                       technicianForms={collaborator.technicianForms}
                       eLearningForms={collaborator.eLearningInstructorForms}
                     />
-                  </div>
+                  </div>}
                 </div>
 
-                {!cardMode && (
+                {!cardMode && !portrait && (
                   <div className="collaborator-current-role" data-label="Assegnazione attuale">
                     <strong>
                       {collaborator.assignment
@@ -327,7 +345,7 @@ export function CollaboratorList({
                         </option>
                       ))}
                     </select>
-                    {cardMode && masteryLevel}
+                    {cardMode && !portrait && masteryLevel}
                   </div>
                   {collaborator.assignment === "instructor" ? (
                     <InstructorCourseTabs
@@ -340,17 +358,9 @@ export function CollaboratorList({
                   ) : null}
                 </div>
 
-                <div className={cardMode ? "collaborator-card-footer" : "collaborator-row-actions"} data-label="Azioni">
-                  <button
-                    type="button"
-                    aria-label={`Dettagli di ${collaborator.displayName}`}
-                    aria-pressed={selected}
-                    onClick={() => setSelectedCollaboratorId(collaborator.id)}
-                  >
-                    Dettagli
-                    {cardMode && <Icon name="chevron" />}
-                  </button>
-                </div>
+                {!portrait && <div className={cardMode ? "collaborator-card-footer" : "collaborator-row-actions"} data-label="Azioni">
+                  {details}
+                </div>}
 
               </article>
             );

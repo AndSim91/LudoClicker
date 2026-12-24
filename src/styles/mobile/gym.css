@@ -14,8 +14,8 @@
   color: #fbf1dc;
 }
 .phone-gym-hero .gym-view, :root .workspace .phone-gym-hero .gym-scene { border-radius: 0; }
-.phone-gym-hero .gym-stage {
-  --s: max(100cqw / var(--vb-w), clamp(110px, 18.3dvh, 184px) / var(--vb-h));
+.phone-gym-hero > .gym-scene .gym-stage {
+  --s: max(100cqw / var(--vb-w), clamp(122px, 23.5dvh, 226px) / var(--vb-h));
 }
 .phone-gym-hero .gym-pan { scrollbar-width: none; }
 .phone-gym-city, .phone-gym-expand, .phone-gym-collapse {
@@ -32,10 +32,10 @@
   top: 2px;
   background: radial-gradient(circle, rgb(0 16 27 / 55%) 46%, transparent 50%);
 }
-.phone-gym-city { left: 3px; color: #89eee6; }
+.phone-gym-city { right: 47px; color: #89eee6; }
 .phone-gym-expand { right: 3px; }
 .phone-gym-city svg, .phone-gym-expand svg { width: 18px; height: 18px; }
-.phone-gym-hero:has([data-visiting]) > button { display: none; }
+.phone-gym-hero:has([data-visiting]) > :is(button, .phone-gym-links) { display: none; }
 .phone-gym-large {
   width: 100%;
   max-width: 100%;
@@ -74,48 +74,42 @@
 .phone-gym-progress svg { width: 18px; height: 18px; }
 .phone-gym progress { display: block; }
 .phone-gym-links {
+  position: absolute;
+  top: 6px;
+  left: 7px;
   display: flex;
-  align-items: center;
-  background: var(--gym-panel);
-  border: 1px solid var(--gym-border);
-  border-radius: 9px;
-  min-height: 54px;
-  margin: 6px -3px 0;
+  gap: 5px;
+  max-width: calc(100% - 100px);
 }
 .phone-gym-links button {
   position: relative;
   color: var(--ink);
-  background: none;
+  background: rgb(0 22 36 / 79%);
+  border: 1px solid rgb(121 219 221 / 32%);
+  border-radius: 10px;
   display: flex;
-  flex: 1;
   align-items: center;
-  padding: 0 9px 0 13px;
-  min-height: 49px;
-  gap: 12px;
+  padding: 2px 9px 4px;
+  min-width: 0;
+  min-height: 44px;
+  gap: 7px;
   text-align: left;
 }
-.phone-gym-links button + button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  inset-block: 6px;
-  width: 1px;
-  background: #3c7889;
-}
-.phone-gym-links button svg:first-child { width: 31px; height: 31px; color: #74e7dd; stroke-width: 1.85; }
-.phone-gym-links button > span { display: flex; flex-direction: column; gap: 2px; }
-.phone-gym-links strong { font: 700 17px/1.2 var(--font-display); }
-.phone-gym-links small { font: 600 14px/1.1 var(--font-body); color: #c2e0eb; }
+.phone-gym-links button:active { background: #08435a; }
+.phone-gym-links svg { width: 19px; height: 19px; color: #74e7dd; }
+.phone-gym-links button > span { display: flex; flex-direction: column; gap: 1px; }
+.phone-gym-links strong { font: 600 14px/1.1 var(--font-display); }
+.phone-gym-links small { font: 600 var(--font-size-detail)/1.1 var(--font-body); color: #c2e0eb; }
 .phone-gym-links progress {
   position: absolute;
-  bottom: 1px;
-  left: 12px;
-  width: calc(100% - 24px);
-  height: 3px;
+  bottom: 3px;
+  left: 8px;
+  width: calc(100% - 16px);
+  height: 2px;
   background: #335366;
 }
 .phone-gym-links progress::-webkit-progress-bar { background: #335366; }
-.phone-gym-links button > svg:last-of-type, .phone-gym-report svg:last-child, .phone-sector-preview button svg {
+.phone-gym-report svg:last-child, .phone-sector-preview button svg {
   margin-left: auto;
   width: 18px;
   height: 18px;
@@ -136,12 +130,10 @@
 }
 .phone-gym-report svg:first-child { width: 21px; height: 21px; }
 @media (max-width: 370px) {
-  .phone-gym-links button { padding: 0 6px 0 8px; gap: 7px; }
-  .phone-gym-links button svg:first-child { width: 23px; height: 23px; }
-  .phone-gym-links small { font-size: var(--font-size-detail); }
+  .phone-gym-links button { padding-inline: 6px; gap: 4px; }
 }
 @media (max-height: 740px) {
-  .phone-gym-hero > .gym-scene .gym-stage { --s: max(100cqw / var(--vb-w), 103px / var(--vb-h)); }
+  .phone-gym-hero > .gym-scene .gym-stage { --s: max(100cqw / var(--vb-w), clamp(103px, 23dvh, 148px) / var(--vb-h)); }
   .people-view .phone-gym-report { margin-top: 0; }
 }
 
