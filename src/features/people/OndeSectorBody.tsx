@@ -3,12 +3,10 @@ import { ProgressBar } from "../../components/common/ProgressBar";
 import { SchoolSaberBlade } from "../../components/equipment/SchoolSaber";
 import { formatCompactBalance, formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
 import { GADGET_PRODUCT_ORDER } from "../../content/gadgets";
-import { getGameMonthName } from "../../game/calendar";
 import { getAvailableSwords, getEffectiveDamagedSwords, getReservedSwords } from "../../game/equipment";
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { useGameState } from "../../game/GameStateContext";
 import { useGameTimeSource } from "../../game/GameTimeContext";
-import { getBusyEventCollaboratorIds } from "../../game/runtimeIndexes";
 import { selectActiveEmail } from "../../game/selectors";
 import { getMonthlySocialIncome, getSocialEventPromotionBonus } from "../../game/social";
 import type { CollaboratorMasteryRole, GameState } from "../../game/types";
@@ -19,7 +17,7 @@ import {
   getWritingProgress,
 } from "./collaboratorAutomationPresentation";
 import { shopSetup } from "./gadget/shopModel";
-import { SectorEventMetrics } from "./SectorEventMetrics";
+import { SectorEventBadge, SectorEventMetrics } from "./SectorEventMetrics";
 import { SectorScene } from "./SectorScene";
 import { workshopSetup } from "./workshop/workshopModel";
 
@@ -29,10 +27,6 @@ function shortCount(value: number) {
 
 function monthlyAmount(value: number) {
   return value >= 1_000_000 ? `${formatCompactNumber(value)} €` : formatWholeCurrency(value);
-}
-
-function shortMonth(month: number) {
-  return getGameMonthName(month).slice(0, 3);
 }
 
 function WritingRing({ label, progress, detail }: { label: string; progress?: number; detail: string }) {
@@ -141,13 +135,13 @@ function GadgetSector({ staff, compact }: { staff: number; compact?: boolean }) 
     ? GADGET_PRODUCT_ORDER.reduce((best, id) => totals[id] > totals[best] ? id : best)
     : undefined;
   const shop = shopSetup(state, !staff, leader, staff);
-  if (compact) return (
-    <SectorScene role="gadget" idle={!staff} shop={shop}>
-      <span className="sector-scene-chip">{formatCompactBalance(earned)} · {shortMonth(state.school.currentMonth)}</span>
-    </SectorScene>
-  );
   const { value, months } = getGadgetIncomeSummary(state);
   const reference = months ? "Media" : "Stima";
+  if (compact) return (
+    <SectorScene role="gadget" idle={!staff} shop={shop}>
+      <span className="sector-scene-chip">{reference} {formatCompactBalance(value)}/mese</span>
+    </SectorScene>
+  );
   const count = shop.catalog.length;
   const delta = value > 0 ? (earned - value) / value : undefined;
   const percent = delta === undefined ? undefined : Math.round(delta * 100);
@@ -175,23 +169,12 @@ function GadgetSector({ staff, compact }: { staff: number; compact?: boolean }) 
   );
 }
 
-function eventsBadge(state: GameState, idle: boolean) {
-  const total = state.monthlyEventContacts?.total ?? 0;
-  if (total) {
-    const label = total === 1 ? "contatto" : "contatti";
-    return `${shortCount(total)} ${label} · ${shortMonth(state.school.currentMonth)}`;
-  }
-  const running = getBusyEventCollaboratorIds(state.acquisitionEvents).size;
-  if (running) return `${shortCount(running)} in corso`;
-  return idle ? "Nessun addetto" : "In attesa";
-}
-
 function EventsSector({ idle, compact }: SceneProps) {
   const state = useGameState();
   const time = useGameTimeSource();
   if (compact) return (
     <SectorScene role="events" idle={idle} upgrades={state.upgrades}>
-      <span className="sector-scene-chip is-teal">{eventsBadge(state, idle)}</span>
+      <SectorEventBadge events={state.acquisitionEvents} contacts={state.monthlyEventContacts} idle={idle} />
     </SectorScene>
   );
   const now = time?.getNow() ?? state.automation.lastProcessedAt;

@@ -53,19 +53,37 @@ it("dopo il Consiglio mostra un solo badge per scena e lo legge sul comando del 
     state.unlocks.social = true;
     state.school.followers = 123;
     state.school.euros = 500;
-    state.monthlyEventContacts = { total: 1, recent: [27] };
+    state.monthlyEventContacts = { total: 1, recent: [18, 0, 45] };
     state.collaborators[0].assignment = "equipment";
     state.equipment.damagedSwords = 1;
     state.equipment.availableSwords--;
     state.gadgets.monthlyRevenue.totals.keychain = 42;
+    state.gadgets.monthlyRevenue.recentIncome = [112, 0, 260];
   });
   for (const card of container.querySelectorAll(".phone-sector-card")) {
     expect(card.querySelectorAll(".sector-scene-chip")).toHaveLength(1);
   }
   expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription(/12,30\s*€\/mese/);
-  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("1 contatto · Gen");
+  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Media 21 contatti");
   expect(screen.getByRole("button", { name: "Gestisci Attrezzatura" })).toHaveAccessibleDescription("Riparazione 0%");
-  expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("42 € · Gen");
+  expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("Media 124 €/mese");
+});
+
+it("distingue il primo mese da una media pari a zero", () => {
+  openGym(true, state => {
+    state.monthlyEventContacts = { total: 27, recent: [] };
+  });
+  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Media a fine mese");
+  expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("Stima 0 €/mese");
+});
+
+it("mantiene la media anche con un solo mese chiuso senza risultati", () => {
+  openGym(true, state => {
+    state.monthlyEventContacts = { total: 27, recent: [0] };
+    state.gadgets.monthlyRevenue.recentIncome = [0];
+  });
+  expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Media 0 contatti");
+  expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("Media 0 €/mese");
 });
 
 it("prima dei primi ricavi segue i contenuti e durante la manutenzione indica l’usura residua", () => {

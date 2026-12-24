@@ -1,5 +1,5 @@
 import { formatCompactNumber } from "../../components/outlook-shell/resourceFormatting";
-import { getRunningAcquisitionEvents } from "../../game/runtimeIndexes";
+import { getBusyEventCollaboratorIds, getRunningAcquisitionEvents } from "../../game/runtimeIndexes";
 import type { GameState } from "../../game/types";
 import { formatStat } from "../../shared/formatters";
 
@@ -20,9 +20,31 @@ function eventSummary(events: GameState["acquisitionEvents"], now: number) {
   return { count, fraction: progress / count };
 }
 
-export function SectorEventMetrics({ events, contacts, now, paused }: {
+type EventData = {
   events: GameState["acquisitionEvents"];
   contacts: GameState["monthlyEventContacts"];
+};
+
+function monthlyAverage(contacts: EventData["contacts"]) {
+  const recent = contacts?.recent;
+  return recent?.length ? recent.reduce((sum, n) => sum + n, 0) / recent.length : undefined;
+}
+
+export function SectorEventBadge({ events, contacts, idle }: EventData & { idle: boolean }) {
+  const average = monthlyAverage(contacts);
+  let status: string;
+  if (average !== undefined) {
+    status = `Media ${formatCompactNumber(average)} ${average === 1 ? "contatto" : "contatti"}`;
+  } else if (contacts?.total) {
+    status = "Media a fine mese";
+  } else {
+    const running = getBusyEventCollaboratorIds(events).size;
+    status = running ? `${formatStat(running)} in corso` : idle ? "Nessun addetto" : "In attesa";
+  }
+  return <span className="sector-scene-chip is-teal">{status}</span>;
+}
+
+export function SectorEventMetrics({ events, contacts, now, paused }: EventData & {
   now: number;
   paused: boolean;
 }) {
@@ -30,7 +52,7 @@ export function SectorEventMetrics({ events, contacts, now, paused }: {
   const continuous = count > MAX_TIMED_EVENTS;
   const percent = fraction === undefined ? undefined : Math.round(fraction * 100);
   const { total = 0, recent = [] } = contacts ?? {};
-  const average = recent.length ? recent.reduce((sum, n) => sum + n, 0) / recent.length : 0;
+  const average = monthlyAverage(contacts) ?? 0;
   const comparison = recent.length
     ? `Media ${recent.length === 1 ? "dell’ultimo mese" : `degli ultimi ${recent.length} mesi`} · ${formatStat(average)} contatti`
     : "La media sarà disponibile a fine mese";
