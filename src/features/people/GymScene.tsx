@@ -17,7 +17,8 @@ import { gymRoster, sameGymCollaborators, sameGymContacts, type GymPair, type Gy
 import { SportLight } from "./AthleteLights";
 import { gymFormLogos, sameLogos } from "./gymFormLogos";
 import { gymSeating } from "./gymSeating";
-import { GymPanorama } from "./GymPanorama";
+import { GymPanorama, GymScenery } from "./GymPanorama";
+import { useGymAudience } from "./useGymAudience";
 import { Vedetta } from "./gymView/vedetta/Vedetta";
 import { GymLayer } from "./GymLayers";
 import { PAIR_GAP, getGymLayout, getRackSide, mirrorX, type GymLayout, type RackSide } from "./gymHall";
@@ -158,12 +159,7 @@ function useRackSwaps(seats: GymSeat[], layout: GymLayout) {
   return { profiles, walks, holds: [h0, h1, h2, h3], racks, onDone, away };
 }
 
-export const GymScene = memo(function GymScene({ state: stateOverride, compact, onPetVedetta }: {
-  state?: GameState;
-  compact?: boolean;
-  onPetVedetta?: () => void;
-}) {
-  const showVedetta = useGameSelector((state) => getCalendarMonth(state.school.currentMonth) === 8, stateOverride);
+function useGymSetting(stateOverride?: GameState) {
   const activeMembers = useGameSelector((state) => state.school.activeMembers, stateOverride);
   const sponsorContracts = useGameSelector((state) => state.upgrades["sponsor-contracts"] ?? 0, stateOverride);
   const formLogos = useGameSelector(gymFormLogos, stateOverride, sameLogos);
@@ -178,8 +174,7 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
   const stage = getGymStageIndex(activeMembers);
   const fighterCount = getGymFighterCount(activeMembers);
   const layout = useMemo(() => getGymLayout(stage), [stage]);
-  const judges = layout.threshold >= 250;
-  const waiting = judges && layout.venue !== "hall";
+  const waiting = layout.threshold >= 250 && layout.venue !== "hall";
   const audienceSize = layout.venue === "hall" ? 36 : waiting ? gymSeating(layout.threshold).seats.length * 2 : 0;
   const sampleSize = fighterCount + audienceSize;
   const seats = useMemo(() => {
@@ -190,19 +185,47 @@ export const GymScene = memo(function GymScene({ state: stateOverride, compact, 
       return queue[i](turn);
     });
   }, [contacts, collaborators, groups, sampleSize, owned]);
+  const spectators = useMemo(() => seats.slice(fighterCount), [seats, fighterCount]);
+  return { venue: { stage, layout, won, medalLogo, formLogos, sponsorContracts }, spectators, seats, fighterCount };
+}
+
+const NO_SEATS: GymSeat[] = [];
+
+// In Corsi la palestra non è montata. Forniamo a LessonBackdrop gli stessi
+// disegni SVG, senza avviare i duelli, i cambi in campo o i turni in tribuna.
+export const LessonGym = memo(function LessonGym({ state }: { state?: GameState }) {
+  const { venue, spectators } = useGymSetting(state);
+  const hall = venue.layout.venue === "hall";
+  const audience = useGymAudience(hall ? spectators : NO_SEATS, hall, false);
+  // Con display:none il browser perde i gradienti delle lampade e del parquet nei <use>.
+  return (
+    <div className={hall ? "gym-stage is-hall" : "gym-stage"} aria-hidden="true"
+      style={{ position: "absolute", minWidth: 0, width: 0, height: 0 }}>
+      <GymScenery {...venue} audience={audience} lesson />
+    </div>
+  );
+});
+
+export const GymScene = memo(function GymScene({ state: stateOverride, compact, onPetVedetta }: {
+  state?: GameState;
+  compact?: boolean;
+  onPetVedetta?: () => void;
+}) {
+  const showVedetta = useGameSelector((state) => getCalendarMonth(state.school.currentMonth) === 8, stateOverride);
+  const { venue, spectators, seats, fighterCount } = useGymSetting(stateOverride);
+  const { stage, layout } = venue;
+  const judges = layout.threshold >= 250;
   const current = GYM_STAGES[stage];
   const next = GYM_STAGES[stage + 1];
   const fighters = useMemo(() => seats.slice(0, fighterCount), [seats, fighterCount]);
   const rack = useRackSwaps(fighters, layout);
-  const spectators = useMemo(() => seats.slice(fighterCount), [seats, fighterCount]);
   const { profiles } = rack;
   const pairProfiles = (pair: number): GymPair => [profiles[2 * pair], profiles[2 * pair + 1]];
   const slotX = layout.pairSpots.flatMap((x) => [x, x + PAIR_GAP]);
 
   return (
     <figure className="gym-scene">
-      <GymPanorama rockyShore={showVedetta && <Vedetta onPet={onPetVedetta} />}
-        formLogos={formLogos} stage={stage} won={won} medalLogo={medalLogo} layout={layout} spectators={spectators} sponsorContracts={sponsorContracts}>
+      <GymPanorama {...venue} spectators={spectators} rockyShore={showVedetta && <Vedetta onPet={onPetVedetta} />}>
         {/* Walkers come before the pairs: in the back lane they pass behind them (concept V2). */}
         {rack.walks.map((walk) => walk.pair * 2 + 1 < fighterCount && (
           <GymRackSwap

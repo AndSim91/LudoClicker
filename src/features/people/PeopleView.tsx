@@ -20,7 +20,7 @@ import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { PhoneMission } from "./PhoneMission";
 import { SchoolTabs, type SchoolPage } from "./SchoolTabs";
 import { SchoolPanel } from "./SchoolPanel";
-import { GymScene } from "./GymScene";
+import { GymScene, LessonGym } from "./GymScene";
 import { MemberCompositionBar } from "./MemberCompositionBar";
 import { MemberList } from "./MemberList";
 
@@ -150,6 +150,7 @@ export function PeopleView({
           onMembers={() => onPageChange("members")} onReport={showAggregateCollaborators ? onOpenAnnualReport : undefined} />
       )}
       {!current && <GymScene state={stateOverride} onPetVedetta={onPetVedetta} />}
+      {current === "training" && showCollaborators && <LessonGym state={stateOverride} />}
       {showCollaborators && (!current || current === "gym" || current === "training") ? (
         <section
           className="people-section"

@@ -77,6 +77,26 @@ it("in Palestra distingue le assegnazioni dai collegamenti ai Corsi e ai dettagl
   expect(port).toBeVisible();
 });
 
+it("in Corsi segue i cambi di palestra senza montare i duelli", () => {
+  const state = createInitialState(1_000);
+  state.unlocks.collaborators = true;
+  state.collaboratorManagement.aggregateViewUnlocked = true;
+  const courses = (activeMembers: number) => (
+    <PeopleView page="training" state={{ ...state, school: { ...state.school, activeMembers } }}
+      onPageChange={vi.fn()} onAssign={vi.fn()} onStartTraining={vi.fn()} />
+  );
+  const { container, rerender } = render(courses(20));
+  for (const [members, threshold] of [[20, 0], [121, 100], [500, 500], [10_000, 10_000]]) {
+    rerender(courses(members));
+    const scene = container.querySelector(".phone-courses .iscene-backdrop")!;
+    expect(scene).toHaveAttribute("data-members", String(threshold));
+    expect(container.querySelector(".gym-scene, .gym-actor, .gym-rack")).toBeNull();
+    for (const layer of scene.querySelectorAll("use")) {
+      expect(container.querySelectorAll(layer.getAttribute("href")!)).toHaveLength(1);
+    }
+  }
+});
+
 it("in Outlook mantiene la lista e i comandi degli istruttori senza disegni", () => {
   document.documentElement.dataset.theme = "light";
   const { container, add, change } = openGym(true);

@@ -4,8 +4,7 @@ import { GymTapeRing } from "./GymTapeRing";
 import { FloorCrest } from "./GymParquet";
 import { SCENE_HEIGHT } from "./instructorLesson";
 
-// La palestra e la lezione sono sulla stessa pagina. Riutilizziamo soltanto
-// le sue quinte SVG, senza istanziare altri duelli, arbitri o timer.
+// La palestra a pagina intera e la scheda Corsi forniscono gli stessi disegni SVG.
 export const LessonBackdrop = memo(function LessonBackdrop({ stage, width }: { stage: number; width: number }) {
   const { venue, threshold, frame } = getGymLayout(stage);
   const room = venue === "room";

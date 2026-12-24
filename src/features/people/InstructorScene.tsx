@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
+import { getGymStageIndex, GYM_SABER_COLORS, type GymRarityCounts } from "../../content/gymStages";
 import type { FormId } from "../../game/types";
 import { ambientMotionStopped, watchSceneMotion } from "../../shared/motion";
 import { AthleteHead } from "./AthleteFigure";
@@ -317,7 +317,8 @@ export const InstructorScene = memo(function InstructorScene({
       style={{ "--s": `${scale}px` } as CSSProperties}
       aria-hidden="true"
     >
-      <LessonBackdrop width={width} stage={plan.stage} />
+      {/* La sede cambia insieme alla palestra, anche fra due ricambi degli allievi. */}
+      <LessonBackdrop width={width} stage={getGymStageIndex(info.activeMembers)} />
       {pupils(true)}
       {hasInstructors && !teaching && shownPhase === "lead" ? <Practicer tunic={tunic} moving={active} /> : null}
       {teaching && shownPhase === "lead" ? <Instructor x={plan.spot} tunic={tunic} level={lessonLevel(instructor)} profile={instructor} /> : null}

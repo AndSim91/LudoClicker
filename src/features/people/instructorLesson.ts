@@ -31,7 +31,6 @@ export interface SceneStudent {
 }
 
 export interface InstructorScenePlan {
-  stage: number;
   /** Larghezza necessaria per l'estensione delle lame in ciascuna fila. */
   span: number;
   level: KataLevel;
@@ -180,7 +179,6 @@ export function planInstructorScene({
     };
   });
   return {
-    stage: getGymStageIndex(activeMembers),
     level: getKataLevel(coverage),
     spot,
     span,

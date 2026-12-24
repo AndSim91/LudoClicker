@@ -65,12 +65,14 @@ function HallLights({ forced }: { forced: boolean }) {
 }
 
 // A card or a new pairing changes the foreground only.
-const Scenery = memo(function Scenery({ stage, layout, won, medalLogo, sponsorContracts, formLogos, audience }: Venue & { audience: GymAthlete[] }) {
+export const GymScenery = memo(function GymScenery({
+  stage, layout, won, medalLogo, sponsorContracts, formLogos, audience, lesson,
+}: Venue & { audience: GymAthlete[]; lesson?: boolean }) {
   const { frame, venue, threshold } = layout;
   const viewBox = `${frame.x} ${frame.y} ${frame.w} ${frame.h}`;
   const hall = venue === "hall";
   const mode = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tempio") : null;
-  const webgl = hall && threshold >= 5_000 && mode !== "svg";
+  const webgl = !lesson && hall && threshold >= 5_000 && mode !== "svg";
   return (
     <>
       <svg className="gym-backdrop gym-walls" viewBox={viewBox} aria-hidden="true">
@@ -132,7 +134,7 @@ export function GymPanorama({ children, rockyShore, spectators, ...venue }: Venu
         >
           <div className="gym-art" ref={observe} data-distant={!visible || undefined}>
             <GymInView value={visible}>
-              <Scenery {...venue} audience={hall ? audience : NO_STANDS} />
+              <GymScenery {...venue} audience={hall ? audience : NO_STANDS} />
             </GymInView>
             <GymInView value={keepBouts}>
               {!hall && audience.length > 0 && <GymWaiting profiles={audience} threshold={threshold} />}
