@@ -8,6 +8,7 @@ import {
 import { getELearningForms, startELearningInstructorCourses } from "./automaticInstructorTraining";
 import { gameReducer } from "./engine";
 import { createInitialState } from "./initialState";
+import { loadGame, saveGame } from "./save";
 import { migrateAutomaticShareLevelsState } from "./saveMigrations/automaticShareLevels";
 import type { MigratableState } from "./saveMigrations/types";
 import { isValidGameState } from "./saveValidation";
@@ -94,6 +95,32 @@ describe("Assegnazione automatica (4.7)", () => {
     expect(on.collaborators.slice(0, 3).map((entry) => entry.assignment)).toEqual(["writing", "writing", "events"]);
     expect(getCollaboratorAssignmentCounts(on)).toMatchObject({ writing: 2, events: 2, equipment: 1, instructor: 1 });
     expect(isValidGameState(on)).toBe(true);
+  });
+
+  it("restores the chosen levels, including zero, after saving and reloading with Auto off", () => {
+    const on = switchOn(withCollaborators(Array.from({ length: 8 }, (_, index) => collaborator(index + 1))));
+    const chosen = setLevel(setLevel(setLevel(on, "writing", 4), "events", 0), "instructor", 5);
+    const off = gameReducer(chosen, { type: "SET_AUTOMATIC_ASSIGNMENT", enabled: false });
+    expect(off.collaboratorManagement.automaticShares).toBeUndefined();
+    expect(saveGame(off, 2_000)).toBe(true);
+
+    const restored = loadGame(3_000);
+    expect(restored.collaboratorManagement.automaticShares).toBeUndefined();
+    const resumed = gameReducer(restored, { type: "SET_AUTOMATIC_ASSIGNMENT", enabled: true });
+    expect(resumed.collaboratorManagement.automaticShares).toEqual({
+      writing: 80, events: 0, equipment: 60, instructor: 100,
+    });
+  });
+
+  it("remembers the latest edits on each toggle and defaults only a newly unlocked sector to 3", () => {
+    const on = switchOn(withCollaborators([collaborator(1)]));
+    const off = gameReducer(setLevel(on, "events", 1), { type: "SET_AUTOMATIC_ASSIGNMENT", enabled: false });
+    const resumed = switchOn({ ...off, unlocks: { ...off.unlocks, gadget: true } });
+    expect(resumed.collaboratorManagement.automaticShares).toMatchObject({ events: 20, gadget: 60 });
+
+    const edited = setLevel(resumed, "events", 5);
+    const manual = gameReducer(edited, { type: "SET_AUTOMATIC_ASSIGNMENT", enabled: false });
+    expect(switchOn(manual).collaboratorManagement.automaticShares).toEqual(edited.collaboratorManagement.automaticShares);
   });
 
   it("brings a sector opened later in at 3 and moves people there (14/10/2026)", () => {

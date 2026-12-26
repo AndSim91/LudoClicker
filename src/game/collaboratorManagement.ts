@@ -438,7 +438,7 @@ export function decrementCollaboratorAssignment(
 /** Each notch of an effort bar is worth 20: five notches, 0–100. */
 export const AUTOMATIC_SHARE_PER_LEVEL = 20;
 export const AUTOMATIC_MAX_LEVEL = 5;
-/** Where a bar starts: on switching the automation on, and for a sector opened later (Gadget). */
+/** Valore iniziale dei settori senza una proporzione salvata. */
 const AUTOMATIC_DEFAULT_LEVEL = 3;
 
 /**
@@ -586,17 +586,22 @@ function assignFreeCollaboratorsAutomatically(state: GameState): GameState {
   });
 }
 
-/** On: every bar starts at 3, all sectors equal (Andrea, 14/10/2026). Off: hands back control. */
+/** Auto conserva le proporzioni, mentre gli incarichi manuali restano indipendenti. */
 export function setAutomaticAssignment(state: GameState, enabled: boolean): GameState {
-  const { automaticShares, ...management } = state.collaboratorManagement;
-  delete management.automaticPendingMoves;
+  const { automaticShares, savedAutomaticShares, ...management } = state.collaboratorManagement;
   if (enabled === Boolean(automaticShares)) return state;
-  if (!enabled) return withTargetsFromAssignments({ ...state, collaboratorManagement: management });
+  delete management.automaticPendingMoves;
+  if (!enabled) {
+    return withTargetsFromAssignments({
+      ...state,
+      collaboratorManagement: { ...management, savedAutomaticShares: automaticShares },
+    });
+  }
   // Arrives with the Consiglio delle Onde (8 collaborators); old saves can still switch it off.
   if (!state.collaboratorManagement.aggregateViewUnlocked) return state;
   const shares = Object.fromEntries(getAutomaticAssignmentRoles(state).map((role) => [
     role,
-    AUTOMATIC_DEFAULT_LEVEL * AUTOMATIC_SHARE_PER_LEVEL,
+    savedAutomaticShares?.[role] ?? AUTOMATIC_DEFAULT_LEVEL * AUTOMATIC_SHARE_PER_LEVEL,
   ]));
   return assignFreeCollaboratorsAutomatically({
     ...state,

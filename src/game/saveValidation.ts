@@ -290,6 +290,16 @@ function hasValidChroniclesProgress(state: Partial<GameState>): boolean {
     );
 }
 
+function hasValidAutomaticShares(shares: unknown): boolean {
+  return shares === undefined || (
+    typeof shares === "object" && shares !== null && !Array.isArray(shares) &&
+    Object.entries(shares).every(([role, share]) =>
+      COLLABORATOR_MASTERY_ROLES.includes(role as CollaboratorMasteryRole) &&
+      isNonNegativeSafeInteger(share)
+    )
+  );
+}
+
 function hasValidCollaboratorManagement(state: Partial<GameState>): boolean {
   const management = state.collaboratorManagement;
   const gadgetTarget = management?.targets?.gadget;
@@ -315,13 +325,8 @@ function hasValidCollaboratorManagement(state: Partial<GameState>): boolean {
     new Set(priorities).size === priorities.length &&
     priorities.every((role) => COLLABORATOR_MASTERY_ROLES.includes(role)) &&
     validFallbackAssignments &&
-    (management.automaticShares === undefined || (
-      typeof management.automaticShares === "object" &&
-      Object.entries(management.automaticShares).every(([role, share]) =>
-        COLLABORATOR_MASTERY_ROLES.includes(role as CollaboratorMasteryRole) &&
-        isNonNegativeSafeInteger(share)
-      )
-    )) &&
+    hasValidAutomaticShares(management.automaticShares) &&
+    hasValidAutomaticShares(management.savedAutomaticShares) &&
     (management.automaticPendingMoves === undefined || (
       typeof management.automaticPendingMoves === "object" &&
       management.automaticPendingMoves !== null &&

@@ -468,11 +468,10 @@ export interface CollaboratorManagementState {
   operationalPriorities: CollaboratorMasteryRole[];
   /** Solo per la compatibilità con i vecchi salvataggi. */
   fallbackAssignments?: Partial<Record<CollaboratorMasteryRole, CollaboratorMasteryRole>>;
-  /**
-   * «Assegnazione automatica» (4.7): present = on. Effort of each sector, 20
-   * per bar notch (0–100); right after switching on, the exact proportions left.
-   */
+  /** Presente solo con Auto attiva. Ogni tacca vale 20, da 0 a 100. */
   automaticShares?: Partial<Record<CollaboratorMasteryRole, number>>;
+  /** Ultime proporzioni scelte, conservate durante la gestione manuale. */
+  savedAutomaticShares?: Partial<Record<CollaboratorMasteryRole, number>>;
   /** Istruttori moved by the automatic assignment who finish their lessons first: id → next sector. */
   automaticPendingMoves?: Record<string, CollaboratorMasteryRole>;
 }
