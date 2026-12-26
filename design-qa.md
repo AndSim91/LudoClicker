@@ -198,3 +198,16 @@ Su desktop a 1280 × 720 i gironi e il tabellone sono affiancati. Sotto il podio
 Nella stessa partita, lo Scolastico permette di vedere la finale e l’Accademico non ha finalisti della scuola. Verificati il pulsante oro in modalità Onde, quello blu nel tema chiaro e la disposizione a tutta larghezza sul telefono. Alla chiusura del duello restano aperti i risultati dello Scolastico.
 
 final result: passed
+
+## Scuola mobile — Fondi e livelli dei collaboratori
+
+Riferimento approvato in `generated_images/01a2b473-d5d9-7ee3-9d04-723d9e3d27f8/exec-b4e22ce2-4c64-4f53-aa20-ff80d5b8db4e.png` (916 × 1717 px). Cattura del browser di prova su `/side-by-side` a 792 × 731 px e densità 1×. A sinistra il riferimento ridimensionato a 390 × 731, a destra il gioco a 390 × 731. La partita di prova a luglio ha 9,5 Mln €, una stima di 820K €/mese e 66 collaboratori distribuiti come nel concept.
+
+La schermata intera e i ritagli della barra e dei settori mostrano il saldo oro accanto al portafoglio, la stima turchese sotto il saldo e le cinque celle in una fascia continua. La barra resta alta 48 px. Il saldo usa Titillium Web e la stima usa IBM Plex Sans Condensed a 11 px. La fascia è alta 58 px a 390 px di larghezza. Restano le icone, le scene animate e le schede su due colonne del gioco.
+
+- Al primo controllo gli importi lunghi superavano la colonna a 320 px. La stima ora usa la larghezza della cella sui telefoni stretti e abbrevia le cifre in milioni. Con un saldo di 999,9 Mln € e il lettore musicale attivo, contenuto e pulsante misurano entrambi 82 px. Lo storico si apre toccando Fondi.
+- La prima versione lasciava «Livelli» nel tema chiaro. Dopo la correzione, a 320, 360, 371, 390 e 430 px entrambi i temi mostrano Auto accanto al conteggio e i settori senza una riga di comandi aggiuntiva. Nessuno scorrimento orizzontale. A 320 px due tocchi nello stesso posto disattivano e riattivano Auto.
+- Verificati l'apertura dei cinque settori con il livello scelto in primo piano e il passaggio di Eventi da 1 a 2 con aggiornamento della distribuzione. Nessun errore nella console del confronto finale.
+- Su desktop restano il pulsante Livelli e lo stesso totale mensile. A 1920 px la barra è leggibile. A 1440 px, con il lettore e tutte le risorse attive, saldo e stima possono sovrapporsi già nella versione precedente. La modifica riguarda solo il telefono.
+
+final result: passed

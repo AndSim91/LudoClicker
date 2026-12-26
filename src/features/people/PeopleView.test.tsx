@@ -308,7 +308,7 @@ describe("PeopleView", () => {
     expect(rows()).toHaveLength(8);
   });
 
-  it("offers the automatic assignment switch only with the Consiglio delle Onde (4.7)", () => {
+  it.each([undefined, "gym"] as const)("offers automatic assignment only with the Consiglio delle Onde (4.7) · %s", (page) => {
     const initial = createInitialState(1_000, "", false);
     const member: Collaborator = {
       id: "auto-collaborator",
@@ -330,6 +330,7 @@ describe("PeopleView", () => {
     };
     const noCouncil = render(
       <PeopleView
+        page={page}
         state={{ ...state, collaboratorManagement: initial.collaboratorManagement }}
         onAssign={() => undefined}
         onStartTraining={() => undefined}
@@ -342,6 +343,7 @@ describe("PeopleView", () => {
     noCouncil.unmount();
     const { rerender } = render(
       <PeopleView
+        page={page}
         state={state}
         onAssign={() => undefined}
         onStartTraining={() => undefined}
@@ -357,6 +359,7 @@ describe("PeopleView", () => {
 
     rerender(
       <PeopleView
+        page={page}
         state={{
           ...state,
           collaboratorManagement: {
@@ -370,6 +373,9 @@ describe("PeopleView", () => {
         onChangeAutomaticShare={onChangeShare}
       />,
     );
+    const edit = screen.queryByRole("button", { name: "Livelli" });
+    if (page === "gym") expect(edit).toBeNull();
+    else expect(edit).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Impegno di Eventi: 0 su 5/ }));
     expect(onChangeShare).not.toHaveBeenCalled();
     expect(onToggle).toHaveBeenCalledTimes(1);

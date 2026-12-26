@@ -177,7 +177,7 @@ export function PeopleView({
           <div className="people-section-heading is-inline-count">
             <h2>Collaboratori</h2>
             <span>{showAggregateCollaborators
-              ? `${availableCollaborators}${current && outlook ? " su " : "/"}${state.collaborators.length} liberi`
+              ? `${availableCollaborators}/${state.collaborators.length} liberi`
               : state.collaborators.length}</span>
             {!showAggregateCollaborators && state.collaborators.length < GAME_CONFIG.collaboratorAggregateUnlockCount &&
               <CouncilProgress count={state.collaborators.length} />}
@@ -190,7 +190,7 @@ export function PeopleView({
           </div>
           {showAssignmentPanel ? (
             <AutomaticAssignmentControl
-              compact={animatedGym}
+              compact={current === "gym"}
               state={stateOverride}
               onToggle={onToggleAutomaticAssignment}
               onChangeShare={onChangeAutomaticShare}

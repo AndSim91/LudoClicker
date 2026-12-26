@@ -62,7 +62,7 @@ export function AutomaticAssignmentControl({
           <strong id="automatic-assignment-title">{compact ? "Auto" : "Assegnazione automatica"}</strong>
         </label>
         <p id="automatic-assignment-help" className={shares ? "sr-only" : undefined}>{help}</p>
-        {shares && <button className="assignment-edit" type="button" aria-haspopup="dialog"
+        {shares && !compact && <button className="assignment-edit" type="button" aria-haspopup="dialog"
           onClick={() => setSelected(sectors[0].role)}>
           <SlidersHorizontal size={16} aria-hidden="true" /> Livelli
         </button>}

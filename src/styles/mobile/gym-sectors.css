@@ -1,5 +1,5 @@
 /* In modalità Onde i comandi restano sotto la scena. In Outlook resta l'elenco. */
-:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section {
+:root[data-theme] .workspace .people-view[data-school-page="gym"] .people-section {
   position: relative;
   overflow: visible;
 }
@@ -11,8 +11,11 @@
   align-items: center;
   border-bottom: 1px solid #347183;
 }
-:root[data-theme="dark"] .people-view[data-school-page="gym"] [data-assignment-panel] .people-section-heading {
+:root[data-theme] .people-view[data-school-page="gym"] [data-assignment-panel] .people-section-heading {
   padding-right: 84px;
+  justify-content: flex-start;
+  min-height: 44px;
+  gap: 12px;
 }
 :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading h2 {
   font-size: 20px;
@@ -21,12 +24,12 @@
 :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading > span {
   font-size: 16px;
 }
-:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment {
+:root[data-theme] .people-view[data-school-page="gym"] .automatic-assignment {
   position: static;
   min-height: 0;
   border: 0;
 }
-:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment header {
+:root[data-theme] .people-view[data-school-page="gym"] .automatic-assignment header {
   display: flex;
   justify-content: flex-end;
   position: static;
@@ -35,7 +38,7 @@
   margin: 0;
   border: 0;
 }
-:root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
+:root[data-theme] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
   position: absolute;
   top: 0;
   right: 4px;
@@ -44,7 +47,36 @@
   gap: 8px;
   cursor: pointer;
 }
-:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment-shares { margin: 2px 0 0; }
+:root[data-theme] .workspace .people-view[data-school-page="gym"] .people-section-heading:has(+ .automatic-assignment.is-on) {
+  border-bottom-color: transparent;
+}
+.people-view[data-school-page="gym"] .automatic-assignment-shares {
+  margin: 0 0 8px;
+  gap: 0;
+  border: 1px solid var(--accent-ink);
+  border-radius: 12px;
+  background: var(--gym-panel, var(--surface-muted));
+  overflow: hidden;
+}
+:root[data-theme="dark"] .people-view[data-school-page="gym"] .automatic-assignment-shares { margin-bottom: 0; }
+.people-view[data-school-page="gym"] .automatic-assignment-shares li + li {
+  border-left: 1px solid var(--gym-border, var(--line-strong));
+}
+.people-view[data-school-page="gym"] .automatic-assignment-shares button {
+  height: 100%;
+  padding: 4px 6px;
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.people-view[data-school-page="gym"] .automatic-assignment-shares button:is(:hover, :active) {
+  background: var(--onde-hover, var(--blue-100));
+}
+.people-view[data-school-page="gym"] .automatic-assignment-shares button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
 
 .phone-sector-grid {
   display: grid;
@@ -146,10 +178,10 @@
   }
 }
 @media (max-width: 370px) {
-  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading { gap: 7px; }
-  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading h2 { font-size: 17px; }
-  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .people-section-heading > span { font-size: 13px; }
-  :root[data-theme="dark"] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
+  :root[data-theme] .workspace .people-view[data-school-page="gym"] .people-section-heading { gap: 7px; }
+  :root[data-theme] .workspace .people-view[data-school-page="gym"] .people-section-heading h2 { font-size: 17px; }
+  :root[data-theme] .workspace .people-view[data-school-page="gym"] .people-section-heading > span { font-size: 13px; }
+  :root[data-theme] .workspace .people-view[data-school-page="gym"] .automatic-assignment .switch-toggle {
     font-size: 14px;
     gap: 4px;
     right: 3px;
