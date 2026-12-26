@@ -64,12 +64,20 @@
 }
 .people-view[data-school-page="gym"] .automatic-assignment-shares button {
   height: 100%;
-  padding: 4px 6px;
+  padding: 3px 6px;
   gap: 2px;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
+.people-view[data-school-page="gym"] .automatic-assignment-label {
+  font-size: var(--font-size-detail);
+}
+.people-view[data-school-page="gym"] .automatic-assignment-people {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.people-view[data-school-page="gym"] .automatic-assignment-effort i { height: 4px; }
 .people-view[data-school-page="gym"] .automatic-assignment-shares button:is(:hover, :active) {
   background: var(--onde-hover, var(--blue-100));
 }
