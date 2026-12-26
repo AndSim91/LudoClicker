@@ -5,7 +5,7 @@
   display: grid;
   grid-auto-flow: row;
   grid-template-rows: 100%;
-  grid-template-columns: minmax(64px, 1.52fr) minmax(49px, 1.14fr) minmax(50px, 1.28fr)
+  grid-template-columns: minmax(82px, 2fr) minmax(49px, 1.14fr) minmax(52px, 1.28fr)
     48px var(--music-column,) minmax(44px, .93fr);
   align-items: stretch;
   font-variant-numeric: tabular-nums;
@@ -30,8 +30,26 @@
   min-width: 0;
   font: 600 15px/1 var(--font-body);
 }
+:root .application-shell .title-resources > .title-balance {
+  container: balance / inline-size;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  gap: 3px;
+}
 :root[data-theme="dark"] .title-balance > svg { color: var(--onde-gold-bright); }
-.title-balance > svg { width: 17px; height: 17px; }
+.title-balance > svg { grid-row: 1 / 3; width: 17px; height: 17px; }
+.phone-monthly-income {
+  color: var(--accent-ink);
+  font: 600 var(--font-size-caption)/1 var(--font-display);
+  white-space: nowrap;
+}
+:root[data-theme="light"] .phone-monthly-income { color: white; }
+/* Con il lettore musicale sui telefoni stretti la stima usa tutta la colonna. */
+@container balance (max-width: 103px) {
+  .title-balance > svg { grid-row: 1; width: 15px; height: 15px; }
+  .phone-monthly-income { grid-column: 1 / -1; text-align: center; letter-spacing: -.15px; }
+}
 .phone-people, .title-bar > .title-equipment { position: relative; }
 .phone-people::before, .title-bar > .title-equipment::before {
   content: "";
@@ -115,19 +133,16 @@
   box-shadow: 0 0 0 1px var(--phone-bar);
 }
 @media (max-width: 460px) {
-  :root .application-shell .title-resources > .title-balance[data-large] { flex-direction: column; gap: 2px; }
+  :root .application-shell .title-resources > .title-balance strong { font-size: 14px; }
   :root .application-shell .title-resources > .title-balance[data-large] strong { font-size: var(--font-size-detail); }
   .phone-people span[data-large] { gap: 2px; font-size: var(--font-size-detail); }
   .phone-people span[data-large] svg { width: 13px; height: 13px; }
 }
 @media (max-width: 364px) {
-  :root .application-shell .title-resources > .title-balance,
   .application-shell .title-bar .title-equipment-toggle {
     flex-direction: column;
     gap: 2px;
   }
-  :root .application-shell .title-resources > .title-balance strong { font-size: 14px; }
-  .title-balance > svg { width: 15px; height: 15px; }
   .phone-people span { gap: 3px; }
   .application-shell .title-equipment-toggle strong { font-size: 13px; }
   .sword-gauge { width: 21px; }

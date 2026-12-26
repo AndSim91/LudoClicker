@@ -7,7 +7,7 @@ import { getMonthlySocialIncome } from "../../game/social";
 import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
 import { formatCurrency, formatWholeCurrency } from "../../shared/formatters";
-import { formatCompactCurrency } from "./resourceFormatting";
+import { formatCompactCurrency, formatCompactNumber } from "./resourceFormatting";
 
 interface MonthlyIncomePresentation {
   memberFees: number;
@@ -53,7 +53,10 @@ function isSameMonthlyIncomePresentation(
     left.sponsors === right.sponsors;
 }
 
-export function MonthlyIncomeSummary({ state: stateOverride }: { state?: GameState }) {
+export function MonthlyIncomeSummary({ state: stateOverride, balanceDescriptionId }: {
+  state?: GameState;
+  balanceDescriptionId?: string;
+}) {
   const tooltipId = useId();
   const {
     memberFees,
@@ -71,6 +74,20 @@ export function MonthlyIncomeSummary({ state: stateOverride }: { state?: GameSta
     isSameMonthlyIncomePresentation,
   );
   const monthlyIncome = memberFees + socialIncome + gadgetIncome + networkRent + depositInterest + networkSponsor + sponsors;
+
+  // Nel pulsante Fondi resta un solo bersaglio. Il dettaglio è nel riepilogo del mese.
+  if (balanceDescriptionId) {
+    // Con 82 px disponibili anche la stima in milioni deve lasciare spazio a «€/mese».
+    const estimate = monthlyIncome >= 1_000_000
+      ? formatCompactNumber(Number(monthlyIncome.toPrecision(3))).replace(" ", "")
+      : formatCompactNumber(monthlyIncome);
+    return (
+      <span className="phone-monthly-income">
+        <span id={balanceDescriptionId} className="sr-only">Entrate mensili stimate: {formatCurrency(monthlyIncome)}</span>
+        +{estimate} €/mese
+      </span>
+    );
+  }
 
   return (
     <div className="title-monthly-income">

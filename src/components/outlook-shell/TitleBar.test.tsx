@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
 import { GameStateProvider } from "../../game/GameStateContext";
+import { PHONE_QUERY } from "../../shared/usePhone";
 import { TitleBar } from "./TitleBar";
 import {
   formatCompactBalance,
@@ -21,6 +22,32 @@ const monthlyIncomeState = createInitialState(1_000, "Test", false);
 afterEach(cleanup);
 
 describe("TitleBar", () => {
+  it("mostra sotto i fondi la stima mensile aggiornata e mantiene un solo tocco per lo storico", ({ onTestFinished }) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    onTestFinished(() => { vi.unstubAllGlobals(); });
+    const state = createInitialState(1_000, "Test", false);
+    state.school.activeMembers = 20;
+    state.unlocks.gadget = true;
+    state.gadgets.monthlyRevenue.recentIncome = [600, 0, 900];
+    const bar = (
+      <TitleBar currentMonth={1} nextMonthAt={61_000} now={1_000} contactsAwaitingEmail={0}
+        activeMembers={20} fame={0} euros={9_500_000} equipment={equipment} isPaused={false}
+        onTogglePause={() => undefined} />
+    );
+    const view = render(<GameStateProvider state={state}>{bar}</GameStateProvider>);
+    const funds = screen.getByRole("button", { name: /^Fondi:/ });
+    expect(funds).toHaveTextContent("+1,3K €/mese");
+    expect(funds).toHaveAccessibleDescription(/Entrate mensili stimate: 1\.300,00/);
+    expect(funds.querySelector("button, [tabindex]")).toBeNull();
+
+    view.rerender(<GameStateProvider state={{ ...state, unlocks: { ...state.unlocks, gadget: false } }}>
+      {bar}
+    </GameStateProvider>);
+    expect(funds).toHaveTextContent("+800 €/mese");
+    fireEvent.click(funds);
+    expect(screen.getByRole("dialog", { name: "Storico dei fondi" })).toBeVisible();
+  });
+
   it("opens the ledger from Fondi and filters movements without changing the period totals", () => {
     const state = createInitialState(1_000);
     state.school = {

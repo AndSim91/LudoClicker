@@ -3,7 +3,7 @@ import { usePhone } from "../../shared/usePhone";
 import { PhoneMonth } from "./PhoneMonth";
 import { PhonePeople } from "./PhonePeople";
 import { usePhoneBack } from "../../shared/usePhoneBack";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Icon } from "../common/Icon";
 import { ProgressBar } from "../common/ProgressBar";
@@ -184,6 +184,7 @@ export function TitleBar({
 }) {
   const [localEquipmentOpen, setLocalEquipmentOpen] = useState(false);
   const [fundsOpen, setFundsOpen] = useState(false);
+  const incomeId = useId();
   const closeFunds = useCallback(() => setFundsOpen(false), []);
   const phone = usePhone();
   usePhoneBack(fundsOpen, closeFunds);
@@ -202,7 +203,8 @@ export function TitleBar({
         type="button"
         className="title-resource title-balance"
         aria-label={`Fondi: ${formatExactCurrency(euros)}`}
-        data-large={(phone && Math.abs(euros) >= 999_950) || undefined}
+        aria-describedby={phone ? incomeId : undefined}
+        data-large={(phone && Math.abs(euros) >= 9_950_000) || undefined}
         aria-haspopup="dialog"
         aria-expanded={fundsOpen}
         title="Apri lo storico delle entrate e delle uscite"
@@ -210,6 +212,7 @@ export function TitleBar({
       >
         {phone ? <Wallet aria-hidden="true" size={18} /> : <small>Fondi</small>}
         <RollingBalance euros={euros} />
+        {phone && <MonthlyIncomeSummary state={monthlyIncomeState} balanceDescriptionId={incomeId} />}
       </button>
       {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
     </>
