@@ -74,6 +74,7 @@ export function CollaboratorWork({ collaborator, automation, state: override }: 
       </div>
       {!role || role === "instructor" ? <Lesson state={state} teacher={role ? collaborator : undefined} /> : <>
         <SectorScene role={role} idle={false} social={state.unlocks.social} upgrades={state.upgrades}
+          followers={state.school.followers}
           workshop={workshop} shop={role === "gadget" ? shopSetup(state, false) : undefined} />
         <div className="staff-task">
           <strong title={automation.title}>{repairing ? "Riparazione spade" : automation.title}</strong>

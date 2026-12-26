@@ -63,7 +63,7 @@ it("dopo il Consiglio mostra un solo badge per scena e lo legge sul comando del 
   for (const card of container.querySelectorAll(".phone-sector-card")) {
     expect(card.querySelectorAll(".sector-scene-chip")).toHaveLength(1);
   }
-  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription(/12,30\s*€\/mese/);
+  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription(/123 follower, 12,30\s*€\/mese/);
   expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Media 21 contatti");
   expect(screen.getByRole("button", { name: "Gestisci Attrezzatura" })).toHaveAccessibleDescription("Riparazione 0%");
   expect(screen.getByRole("button", { name: "Gestisci Gadget" })).toHaveAccessibleDescription("Media 124 €/mese");
@@ -95,7 +95,7 @@ it("prima dei primi ricavi segue i contenuti e durante la manutenzione indica l�
     state.school.euros = 500;
     state.equipment.wear = 38;
   });
-  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription("Contenuti 50%");
+  expect(screen.getByRole("button", { name: "Gestisci Social" })).toHaveAccessibleDescription("0 follower, Contenuti 50%");
   expect(screen.getByRole("button", { name: "Gestisci Eventi" })).toHaveAccessibleDescription("Nessun addetto");
   expect(screen.getByRole("button", { name: "Gestisci Attrezzatura" })).toHaveAccessibleDescription("Usura 38/100");
 });

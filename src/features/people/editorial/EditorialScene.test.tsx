@@ -90,6 +90,22 @@ describe("Redazione", () => {
     expect(container.querySelector("#rd-stationery")).toHaveAttribute("opacity", "0");
   });
 
+  it("aggiorna solo le cifre cambiate e conserva il totale anche oltre cinque cifre", () => {
+    const studio = (followers: number) => <SectorScene role="writing" social idle followers={followers} />;
+    const { container, rerender } = render(<SectorScene role="writing" social={false} idle followers={12} />);
+    expect(container.querySelector(".follower-counter")).toBeNull();
+    rerender(studio(0));
+    const counter = container.querySelector(".follower-counter")!;
+    expect(counter).toHaveTextContent(/^0$/);
+    rerender(studio(1368));
+    const first = counter.querySelector("text");
+    rerender(studio(1369));
+    expect(counter).toHaveTextContent(/^1369$/);
+    expect(counter.querySelector("text")).toBe(first);
+    rerender(studio(1_234_567));
+    expect(counter).toHaveTextContent(/^1234567$/);
+  });
+
   it("mostra il duello pubblicato anche con le animazioni disattivate", () => {
     const schedule = vi.fn();
     vi.stubGlobal("requestAnimationFrame", schedule);

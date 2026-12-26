@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { REACTIONS } from "./socialMotion";
 import { DemoBout, type ShowFrame } from "../DemoBout";
+import { FollowerCounter } from "./FollowerCounter";
 
 export function Headset() {
   return (
@@ -30,7 +31,7 @@ export function Headset() {
   );
 }
 
-export function SocialStudio({ clipRef }: { clipRef: Ref<ShowFrame> }) {
+export function SocialStudio({ clipRef, followers }: { clipRef: Ref<ShowFrame>; followers?: number }) {
   return (
     <>
       <defs>
@@ -167,14 +168,17 @@ export function SocialStudio({ clipRef }: { clipRef: Ref<ShowFrame> }) {
         </g>
       </g>
 
-      <PhoneStand />
+      <g id="rd-stand" opacity="0">
+        <PhoneStand />
+        {followers !== undefined && <FollowerCounter followers={followers} />}
+      </g>
     </>
   );
 }
 
 function PhoneStand() {
   return (
-    <g id="rd-stand" opacity="0" strokeLinecap="round">
+    <g strokeLinecap="round">
       <ellipse cx="790" cy="236" rx="56" ry="8" fill="#0b0c1a" opacity=".69" />
       <path d="M745 235Q745 224 788 224Q831 224 831 235V239H745Z" fill="#0a1525" stroke="#253956" strokeWidth="2" />
       <ellipse cx="788" cy="232" rx="42" ry="6.8" fill="#243754" stroke="#507395" strokeWidth="1.7" />

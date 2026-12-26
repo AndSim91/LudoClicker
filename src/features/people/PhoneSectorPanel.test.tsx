@@ -24,6 +24,7 @@ it("apre lo studio già allestito e permette di trovare e aprire i collaboratori
   const { container } = render(panel(state));
   const social = within(screen.getByRole("dialog", { name: "Social" }));
   expect(container.querySelector("#rd-video")).toHaveAttribute("opacity", "1");
+  expect(container.querySelector(".phone-sector-scene .follower-counter")).toHaveTextContent("1368");
   expect(social.getByText("1.368")).toBeVisible();
   expect(social.getByText("+3,42%")).toBeVisible();
   expect(social.getByRole("progressbar", { name: "Contenuti" })).toBeVisible();
@@ -35,6 +36,7 @@ it("apre lo studio già allestito e permette di trovare e aprire i collaboratori
   const profile = screen.getByRole("dialog", { name: "Scheda collaboratore" });
   expect(profile).toBeVisible();
   expect(profile.querySelector(".editorial-scene.is-social")).toBeInTheDocument();
+  expect(profile.querySelector(".follower-counter")).toHaveTextContent("1368");
   expect(container.querySelectorAll("#rd-video")).toHaveLength(1);
   expect(within(profile).queryByRole("combobox")).toBeNull();
   expect(profile.querySelector(".staff-forms")).toHaveAttribute("open");

@@ -16,6 +16,7 @@ export function SectorScene({
   role,
   idle,
   social = true,
+  followers,
   upgrades,
   workshop,
   shop,
@@ -25,6 +26,7 @@ export function SectorScene({
   idle: boolean;
   /** Redazione or Social: the writing sector changes scene at 15 collaborators. */
   social?: boolean;
+  followers?: number;
   upgrades?: Partial<UpgradeLevels>;
   workshop?: WorkshopSetup;
   shop?: ShopSetup;
@@ -39,7 +41,8 @@ export function SectorScene({
       className={`sector-scene is-${role}${idle ? " is-idle" : ""}${onScreen ? "" : " is-offscreen"}${paused ? " is-paused" : ""}`}
     >
       <div className="sector-scene-art" aria-hidden="true">
-        {!covered && <SectorSceneArt role={role} social={social} upgrades={upgrades} workshop={workshop} shop={shop} active={onScreen && !idle} />}
+        {!covered && <SectorSceneArt role={role} social={social} followers={followers}
+          upgrades={upgrades} workshop={workshop} shop={shop} active={onScreen && !idle} />}
       </div>
       {children}
     </div>

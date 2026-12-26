@@ -70,10 +70,10 @@ function isolateOffice(root: SVGSVGElement, prefix: string) {
 }
 
 export type OfficeFrame = ReturnType<typeof bindEditorialScene>;
-type OfficeProps = { active: boolean; social: boolean; frameRef?: RefObject<OfficeFrame | null> };
+type OfficeProps = { active: boolean; social: boolean; followers?: number; frameRef?: RefObject<OfficeFrame | null> };
 
 // Il settore si ripete in autonomia. Il filmato pilota gli stessi gesti con il suo orologio.
-export const EditorialScene = memo(function EditorialScene({ active, social, frameRef }: OfficeProps) {
+export const EditorialScene = memo(function EditorialScene({ active, social, followers, frameRef }: OfficeProps) {
   const paused = useGameTimeSource()?.isPaused;
   const ref = useRef<SVGSVGElement>(null);
   const clipRef = useRef<ShowFrame>(null);
@@ -98,7 +98,7 @@ export const EditorialScene = memo(function EditorialScene({ active, social, fra
     <svg className={social ? "editorial-scene is-social" : "editorial-scene"} ref={ref} viewBox="0 0 1200 316" aria-hidden="true">
       <OfficeSetting />
       <DeskMail />
-      {social && <SocialStudio clipRef={clipRef} />}
+      {social && <SocialStudio clipRef={clipRef} followers={followers} />}
       <g transform="translate(377 266)">
         <AthleteAtDesk profile={sectorStaff.editor} headgear={social ? <Headset /> : null} />
       </g>

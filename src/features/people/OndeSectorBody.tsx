@@ -57,23 +57,26 @@ function writingBadge(state: GameState, idle: boolean) {
 function WritingSector({ idle, variant }: SceneProps) {
   const state = useGameState();
   const social = state.unlocks.social;
+  const followers = state.school.followers ?? 0;
+  const studio = { idle, social, followers };
   if (variant === "preview") return (
-    <SectorScene role="writing" idle={idle} social={social}>
+    <SectorScene role="writing" {...studio}>
+      {social && <div className="sr-only">{formatStat(followers)} follower,</div>}
       <span className="sector-scene-chip">{writingBadge(state, idle)}</span>
     </SectorScene>
   );
   if (variant === "detail") return (
     <>
-      <SectorScene role="writing" idle={idle} social={social} />
+      <SectorScene role="writing" {...studio} />
       <PhoneWritingStats idle={idle} />
     </>
   );
   const email = !idle || social ? selectActiveEmail(state) : undefined;
   return (
     <>
-      <SectorScene role="writing" idle={idle} social={social}>
+      <SectorScene role="writing" {...studio}>
         {social && <>
-          <span className="sector-scene-chip is-top-left">{formatCompactNumber(state.school.followers ?? 0)} follower</span>
+          <span className="sector-scene-chip is-top-left">{formatCompactNumber(followers)} follower</span>
           <span className="sector-scene-chip is-top-right">{monthlyAmount(getMonthlySocialIncome(state))}/mese</span>
         </>}
       </SectorScene>
