@@ -117,23 +117,26 @@ export function getUltraRareAppearanceChance(collaboratorCount: number): number 
   return base - (base - floor) * progress;
 }
 
+// Quote condizionate: prima si escludono i Leggendari, poi gli Ultra Rari.
+export function getOrdinaryRarityChances(collaboratorCount: number, ultraRareBonus = 0) {
+  const { rare, common, legendary } = PERSON_RARITIES;
+  return {
+    ultraRare: (getUltraRareAppearanceChance(collaboratorCount) + ultraRareBonus) /
+      (1 - legendary.queueAppearanceChance),
+    rareShare: rare.queueAppearanceChance / (rare.queueAppearanceChance + common.queueAppearanceChance),
+  };
+}
+
 function chooseOrdinaryRarity(
   seed: number,
   collaboratorCount: number,
   ultraRareBonus = 0,
 ): { rarity: Exclude<PersonRarity, "legendary">; nextSeed: number } {
   const [rarityRoll, nextSeed] = nextRandom(seed);
-  const nonLegendaryChance = 1 - PERSON_RARITIES.legendary.queueAppearanceChance;
-  const ultraRareChance = getUltraRareAppearanceChance(collaboratorCount) + ultraRareBonus;
-  // What Ultra Rari lose goes to Comuni and Rari in proportion.
-  const { rare, common } = PERSON_RARITIES;
-  const rareShare = rare.queueAppearanceChance /
-    (rare.queueAppearanceChance + common.queueAppearanceChance);
-  const ultraRareThreshold = ultraRareChance / nonLegendaryChance;
-  const rareThreshold = ultraRareThreshold +
-    (nonLegendaryChance - ultraRareChance) * rareShare / nonLegendaryChance;
+  const { ultraRare, rareShare } = getOrdinaryRarityChances(collaboratorCount, ultraRareBonus);
+  const rareThreshold = ultraRare + (1 - ultraRare) * rareShare;
   return {
-    rarity: rarityRoll < ultraRareThreshold
+    rarity: rarityRoll < ultraRare
       ? "ultra-rare"
       : rarityRoll < rareThreshold
         ? "rare"
@@ -358,7 +361,11 @@ export function createAcquiredContacts(
   const samePrefix = `${makeGameId("contact", now, "")}`;
   const takenIds = new Set<string>();
   for (const contact of state.contacts) if (contact.id.startsWith(samePrefix)) takenIds.add(contact.id);
-  let nextSequence = state.statistics.contactsAcquired;
+  // Con molte visite di Legend il totale di carriera può non avanzare più di 1.
+  // L'istante nell'id permette di ripartire da zero senza collisioni.
+  let nextSequence = Number.isSafeInteger(state.statistics.contactsAcquired + count + takenIds.size)
+    ? state.statistics.contactsAcquired
+    : 0;
   const currentSchoolContactCount = getCurrentSchoolContactCount(state);
   const legendsVisitMultiplier = 1 + getUpgradeEffectTotal(state.upgrades, "legendaryAppearanceBonus");
   let pipelineLegendaries = getPipelineLegendaryCount(state);

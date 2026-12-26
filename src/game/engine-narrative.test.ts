@@ -289,6 +289,7 @@ describe("game engine: narrative", () => {
     }));
     const eligible = {
       ...initial,
+      network: { ...initial.network, raccoonVisits: 15 },
       school: { ...initial.school, activeMembers: 80, fame: 150, euros: 500 },
       contacts: initial.contacts.map((contact, index) => index === 0
         ? {
@@ -399,7 +400,7 @@ describe("game engine: narrative", () => {
     expect(founded.network.reputation).toBe(6);
     // The map keeps only name, city and Fama of the school left behind.
     expect(founded.network.schools).toEqual([{ name: eligible.school.name, city: eligible.school.city, fame: eligible.school.fame }]);
-    expect(founded.network).toMatchObject({ schoolCount: 1, monthlyRent: 0 });
+    expect(founded.network).toMatchObject({ schoolCount: 1, monthlyRent: 0, raccoonVisits: 15 });
     expect(founded.tournaments.nationalTitlesCurrentSchool).toBeUndefined();
     expect(founded.tournaments.academyTitlesCurrentSchool).toBeUndefined();
     expect(founded.tournaments.ordinaryVictoryAchieved).toBe(true);
@@ -568,10 +569,12 @@ describe("game engine: narrative", () => {
     const alpha = rollFor("lorenzo-todaro", "alpha-help");
     expect(alpha.school.euros - base.school.euros).toBe(300_000);
 
-    // Simonazzi's raccoon, fourth visit: ×8 on every effect, and the counter goes on.
+    // Simonazzi's raccoon, fourth visit: ×5 on every effect, and the counter goes on.
     const raccoon = rollFor("andrea-simonazzi", "gym-raccoon");
     expect(raccoon.network.raccoonVisits).toBe(4);
-    expect(raccoon.narrative.history.at(-1)?.effects).toMatchObject({ wearPercent: -8, wear: -80, courseBoostPercent: 8 });
+    expect(raccoon.narrative.history.at(-1)?.effects).toMatchObject({
+      contacts: 5, euros: 50, wearPercent: -5, wear: -50, courseBoostPercent: 5,
+    });
 
     // Scarzello: the next June is shielded, and the year after cannot be.
     const mediator = rollFor("matteo-scarzello", "the-mediator");

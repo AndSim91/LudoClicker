@@ -28,11 +28,6 @@ export interface NarrativeEventDefinition {
   courseBoostPercent?: number;
   /** «Il Mediatore»: il prossimo giugno nessuno se ne va; mai due anni scolastici di fila. */
   departureShield?: boolean;
-  /**
-   * «Un procione in palestra»: tutti gli effetti raddoppiano a ogni comparsa,
-   * per tutto il salvataggio (anche nelle scuole successive).
-   */
-  doublesEveryTime?: boolean;
   damagedSwordsDelta?: number;
   repairedSwordsDelta?: number;
 }
@@ -93,6 +88,6 @@ export const NARRATIVE_EVENTS: NarrativeEventDefinition[] = [
   { id: "perfect-photos", title: "Delle foto perfette", description: "Eva ci ha appena mandato delle foto modificate da pubblicare sui social. Sono di tre anni fa, ma sono bellissime.", tone: "positive", kind: "positive", minMembers: 0, requiredLegendaries: ["eva-parodi"], contactDelta: 20 },
   { id: "hokage-technician", title: "Diventerò Tecnico (o Hokage)", description: "Chris ci ha raccontato il suo programma di allenamento e tutti hanno capito che non hanno capito molto bene cos'abbia detto, ma sono stranamente galvanizzati.", tone: "positive", kind: "positive", minMembers: 0, requiredLegendaries: ["chris-usai"], courseBoostPercent: 20 },
   { id: "derivative-pink", title: "La derivata è un'apostrofo rosa tra IH e OH", description: "Crimson è venuto a lezione e ha spiegato la Forma 3 ai presenti. Erano novizi di Forma 1. Adesso fanno la Circolare.", tone: "positive", kind: "absurd", minMembers: 0, requiredLegendaries: ["guglielmo-oliveri"], courseBoostPercent: 20 },
-  { id: "gym-raccoon", title: "Un procione in palestra", description: "Lo abbiamo chiamato Legend. Non sappiamo da dove sia sbucato, ma torna ogni volta con qualcosa di nuovo che ha rubacchiato in giro.", tone: "positive", kind: "absurd", minMembers: 0, requiredLegendaries: ["andrea-simonazzi"], doublesEveryTime: true, contactDelta: 1, euroDelta: 10, wearPercent: -1, courseBoostPercent: 1 },
+  { id: "gym-raccoon", title: "Un procione in palestra", description: "Lo abbiamo chiamato Legend. Non sappiamo da dove sia sbucato, ma torna ogni volta con qualcosa di nuovo che ha rubacchiato in giro.", tone: "positive", kind: "absurd", minMembers: 0, requiredLegendaries: ["andrea-simonazzi"], contactDelta: 1, euroDelta: 10, wearPercent: -1, courseBoostPercent: 1 },
   { id: "millennium-sabersmith", title: "Il Sabersmith del Millennio", description: "Vlad è arrivato in palestra con delle spade riparate ed un dueling disk. Sembra pronto per d-d-duellare!", tone: "positive", kind: "positive", minMembers: 0, requiredLegendaries: ["niccolo-efrati"], wearPercent: -10 },
 ];

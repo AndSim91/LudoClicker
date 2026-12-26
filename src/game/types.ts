@@ -1254,7 +1254,7 @@ export interface GameState {
     secretLegendaries: Record<SecretLegendaryId, SecretLegendaryProgress>;
     /** The Reptile has become the Torneo della Superba: permanent, kept by every new school. */
     superbaTournament?: boolean;
-    /** «Un procione in palestra»: times it came, over the whole save; its effects double each time. */
+    /** Visite già avvenute di Legend in tutte le scuole del salvataggio. */
     raccoonVisits?: number;
     /** Maestria dei gadget: product×rarity reached at 100%, collaudo skipped for good (gadgetRarity.ts). */
     gadgetMastery?: Partial<Record<GadgetProductId, GadgetRarity[]>>;

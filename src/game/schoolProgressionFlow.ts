@@ -209,7 +209,7 @@ export function foundSchool(
       prestigeOfferSent: false,
       secretLegendaries: state.network.secretLegendaries,
       ...(state.network.superbaTournament ? { superbaTournament: true } : {}),
-      // «Un procione in palestra» keeps doubling for the whole save.
+      // La progressione di Legend continua anche nella nuova scuola.
       ...(state.network.raccoonVisits ? { raccoonVisits: state.network.raccoonVisits } : {}),
       ...(state.network.gadgetMastery ? { gadgetMastery: state.network.gadgetMastery } : {}),
       ...(gadgetBest ? { gadgetBest } : {}),

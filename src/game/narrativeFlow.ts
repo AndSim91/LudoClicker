@@ -5,10 +5,12 @@ import { getBusinessMultiplier } from "./reputation";
 import { noteNarrativeEvent } from "./yearDigest";
 import { NARRATIVE_EVENTS } from "../content/narrativeEvents";
 import { formatCurrency } from "../shared/formatters";
-import { addLegendaryEncounters, createAcquiredContacts, mergeAcquiredContacts } from "./contacts";
+import { addNarrativeContacts } from "./narrativeContacts";
 import { GAME_CONFIG } from "./config";
 import { scaleContactGain, scaleCurrencyGain } from "./economy";
 import { startNextCampaign } from "./emailFlow";
+import { getRaccoonMultiplier, pickNarrativeEvent } from "./gymRaccoon";
+import { getCurrentSchoolContactCount } from "./historyArchive";
 import {
   applyEquipmentWear,
   applySwordDamage,
@@ -113,20 +115,20 @@ export function processNarrativeEvent(
   );
   if (eligible.length === 0) return state;
   const [eventRoll, seedAfterEvent] = nextRandom(state.randomSeed);
-  const definition = eligible[
-    Math.min(eligible.length - 1, Math.floor(eventRoll * eligible.length))
-  ];
+  const definition = pickNarrativeEvent(eligible, eventRoll);
   const [nextDelay, nextSeed] = randomBetween(
     seedAfterEvent,
     GAME_CONFIG.narrativeEventMinMs,
     GAME_CONFIG.narrativeEventMaxMs,
   );
-  // «Un procione in palestra»: ×2 at every visit, over the whole save.
-  const factor = definition.doublesEveryTime ? 2 ** (state.network.raccoonVisits ?? 0) : 1;
+  const isRaccoon = definition.id === "gym-raccoon";
+  const factor = isRaccoon ? getRaccoonMultiplier(state.network.raccoonVisits) : 1;
   const contactDelta = (definition.contactDelta ?? 0) * factor;
-  const wearPercent = definition.wearPercent ? definition.wearPercent * factor : undefined;
+  const wearPercent = definition.wearPercent
+    ? Math.max(-100, definition.wearPercent * factor)
+    : undefined;
   const courseBoostPercent = definition.courseBoostPercent
-    ? definition.courseBoostPercent * factor
+    ? Math.min(100, definition.courseBoostPercent * factor)
     : undefined;
   const departureShieldYear = definition.departureShield
     ? getNextDepartureSchoolYear(state.school.currentMonth)
@@ -138,14 +140,15 @@ export function processNarrativeEvent(
         gainMultiplier,
       )
     : { state: { ...state, randomSeed: nextSeed }, amount: 0 };
-  const acquired = rewardState.amount > 0
-    ? createAcquiredContacts(rewardState.state, rewardState.amount, "collaborator", now)
-    : { contacts: [], nextSeed: rewardState.state.randomSeed };
-  const contacts = acquired.contacts;
+  // I contatori del salvataggio devono restare interi esatti anche nelle partite molto lunghe.
+  const contactCount = isRaccoon
+    ? Math.min(rewardState.amount, Math.max(0, Number.MAX_SAFE_INTEGER - getCurrentSchoolContactCount(state)))
+    : rewardState.amount;
+  const withContacts = addNarrativeContacts(rewardState.state, contactCount, now);
   // The figures Andrea gave for the Leggendari's euros are paid as they are, without multipliers.
   const euroDelta = definition.eurosPerSchool
     ? definition.eurosPerSchool * (state.network.schoolCount + 1)
-    : definition.doublesEveryTime
+    : isRaccoon
       ? (definition.euroDelta ?? 0) * factor
       : (definition.euroDelta ?? 0) > 0
         ? scaleCurrencyGain((definition.euroDelta ?? 0) * getBusinessMultiplier(state), gainMultiplier * getFundsGainMultiplier(state.upgrades))
@@ -175,22 +178,16 @@ export function processNarrativeEvent(
     ? `${baseSummary} Effetto: ${equipmentEffects.join(", ")}.`
     : baseSummary;
   let nextState: GameState = {
-    ...rewardState.state,
-    network: definition.doublesEveryTime
+    ...withContacts,
+    network: isRaccoon
       ? { ...rewardState.state.network, raccoonVisits: (state.network.raccoonVisits ?? 0) + 1 }
       : rewardState.state.network,
-    randomSeed: acquired.nextSeed,
-    legendaryCollaborators: addLegendaryEncounters(
-      rewardState.state.legendaryCollaborators,
-      contacts,
-    ),
     school: withFunds(
       rewardState.state.school,
       Math.max(0, rewardState.state.school.euros + euroDelta),
       `Imprevisto · ${definition.title}`,
     ),
     equipment,
-    contacts: mergeAcquiredContacts(rewardState.state.contacts, contacts),
     narrative: {
       ...rewardState.state.narrative,
       ...(departureShieldYear !== undefined ? { mediatorSchoolYear: departureShieldYear } : {}),
@@ -204,7 +201,7 @@ export function processNarrativeEvent(
           occurredAt: now,
           summary,
           effects: {
-            contacts: contacts.length || undefined,
+            contacts: contactCount || undefined,
             euros: euroDelta || undefined,
             wear: wearDelta || undefined,
             wearPercent,
@@ -220,14 +217,14 @@ export function processNarrativeEvent(
       ...recordIncomeBySource(recordSwordRepairs(rewardState.state.statistics, repairedSwords), {
         events: Math.max(0, euroDelta),
       }),
-      contactsAcquired: rewardState.state.statistics.contactsAcquired + contacts.length,
+      contactsAcquired: rewardState.state.statistics.contactsAcquired + contactCount,
       narrativeEvents: rewardState.state.statistics.narrativeEvents + 1,
       eurosEarned: rewardState.state.statistics.eurosEarned + Math.max(0, euroDelta),
     },
   };
   if (courseBoostPercent) nextState = boostRunningCourses(nextState, courseBoostPercent, now);
   nextState = noteNarrativeEvent(nextState, definition.title);
-  return contacts.length > 0 ? startNextCampaign(nextState, now) : nextState;
+  return contactCount > 0 ? startNextCampaign(nextState, now) : nextState;
 }
 
 export function notifyPrestigeOffer(state: GameState, now: number): GameState {
