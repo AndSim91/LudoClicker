@@ -1,0 +1,346 @@
+button.title-balance {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  border-block: 0;
+  border-right: 0;
+  text-align: left;
+}
+
+button.title-balance small::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 1px 3px 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+button.title-balance:hover strong,
+button.title-balance:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.funds-dialog {
+  --funds-pad: 22px;
+  width: min(708px, calc(100vw - 20px));
+  --funds-height: min(666px, calc(100dvh - 20px));
+  /* Only grow below the controls as the number of categories changes. */
+  margin-block: calc((100dvh - var(--funds-height)) / 2) auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.funds-dialog::backdrop { background: rgb(0 15 30 / 60%); }
+
+.funds-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--funds-height) - 2px);
+  overflow-wrap: anywhere;
+}
+
+.funds-sheet > header,
+.funds-toolbar,
+.funds-automatic {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: var(--funds-pad);
+  gap: 12px;
+}
+
+.funds-sheet > header {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.funds-sheet > header > svg,
+.funds-empty svg { color: var(--accent-ink); }
+
+.funds-sheet h2 {
+  margin: 0 auto 0 0;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.funds-available {
+  text-align: right;
+  font-size: var(--font-size-detail);
+  color: var(--ink-muted);
+  max-width: 46%;
+}
+
+.funds-available strong {
+  display: block;
+  color: var(--onde-gold-bright, var(--ink));
+  font-size: 16px;
+}
+
+.funds-dialog button,
+.funds-dialog select {
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.funds-sheet > header button {
+  display: grid;
+  padding: 9px;
+}
+
+.funds-dialog button:hover,
+.funds-period:hover { background: var(--blue-050); }
+
+.funds-toolbar {
+  justify-content: space-between;
+  padding-block: 16px;
+}
+
+.funds-toolbar > div {
+  display: flex;
+  padding: 3px;
+  background: var(--onde-groove, var(--surface-muted));
+  border-radius: 8px;
+}
+
+.funds-toolbar button {
+  font-weight: 600;
+  min-height: 36px;
+  min-width: 92px;
+}
+
+.funds-toolbar button[aria-pressed="true"] {
+  background: var(--blue-600);
+  color: white;
+}
+
+.funds-period {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+
+.funds-period svg { position: absolute; pointer-events: none; }
+.funds-period svg:first-child { left: 12px; color: var(--accent-ink); }
+.funds-period svg:last-child { right: 10px; }
+
+.funds-period select {
+  appearance: none;
+  width: 202px;
+  max-width: 100%;
+  padding: 0 30px 0 36px;
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  text-overflow: ellipsis;
+}
+
+.funds-period option { color: var(--ink); background: var(--surface); }
+
+.funds-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 var(--funds-pad);
+  padding-block: 13px;
+  background: var(--surface-muted);
+  border-radius: 8px;
+}
+
+.funds-totals > div { padding-inline: 18px; }
+.funds-totals > div + div { border-left: 1px solid var(--line-strong); }
+
+.funds-totals > div > span {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-muted);
+}
+
+.funds-totals strong { display: block; margin-top: 3px; }
+.funds-totals strong, .funds-totals svg { color: var(--amount-color, var(--ink)); }
+.funds-dialog .is-income { --amount-color: var(--success); }
+.funds-dialog .is-expense { --amount-color: var(--equipment-broken); }
+.funds-short { display: none; }
+.funds-warning { margin: 6px var(--funds-pad) 0; color: var(--ink-muted); font-size: var(--font-size-detail); }
+
+.funds-breakdown {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 35% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: 14px;
+}
+
+.funds-leader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-block: 0 14px;
+  gap: 16px;
+  padding-inline: 12px;
+}
+
+.funds-chart {
+  height: clamp(94px, calc(100dvh - 425px), 164px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.funds-chart > div {
+  width: 76%;
+  height: 76%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+}
+
+.funds-chart svg { color: var(--category); }
+.funds-chart strong { font-size: 21px; }
+.funds-highlight > span { color: var(--ink-muted); font-size: var(--font-size-detail); }
+.funds-highlight strong { display: block; margin: 3px 0; font-size: 16px; }
+.funds-highlight b { font-weight: 600; }
+
+.funds-breakdown ol {
+  align-self: safe center;
+  max-height: 100%;
+  margin: 0 4px 14px 0;
+  border-left: 1px solid var(--line);
+  padding: 0 var(--funds-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline-offset: -2px;
+}
+
+.funds-breakdown li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(88px, auto);
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 7px;
+}
+.funds-breakdown li + li { border-top: 1px solid var(--line); }
+.funds-breakdown li > svg {
+  grid-row: span 2;
+  color: var(--category);
+  background: color-mix(in srgb, var(--category) 13%, transparent);
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+:root[data-theme="light"] .funds-chart svg,
+:root[data-theme="light"] .funds-breakdown li > svg { color: color-mix(in srgb, var(--category) 55%, black); }
+.funds-breakdown li > span { color: var(--ink-muted); font-size: var(--font-size-detail); }
+.funds-breakdown li b { text-align: right; }
+
+.funds-track {
+  grid-column: 2 / -1;
+  background: var(--line);
+  height: 5px;
+  border-radius: 5px;
+}
+
+.funds-track > div {
+  height: 100%;
+  background: var(--category);
+  min-width: 1px;
+  border-radius: inherit;
+}
+
+.funds-automatic {
+  grid-column: 1 / -1;
+  gap: 7px;
+  padding-block: 12px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  font-size: var(--font-size-detail);
+}
+
+.funds-automatic strong { margin-left: auto; color: var(--ink); }
+.funds-empty {
+  min-height: 130px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 620px), (max-height: 475px) {
+  .funds-dialog { --funds-pad: 14px; --funds-height: min(744px, calc(100dvh - 16px)); }
+  .funds-sheet > header { gap: 8px; padding-block: 8px; }
+  .funds-sheet h2 span { display: none; }
+  .funds-sheet > header button { padding: 10px; margin-right: -6px; }
+  .funds-toolbar { gap: 8px; padding-block: 10px; }
+  .funds-toolbar button { min-width: 66px; padding-inline: 6px; }
+  .funds-toolbar button, .funds-period select { font-size: 13px; }
+  .funds-period svg:first-child { display: none; }
+  .funds-period select { padding: 0 24px 0 10px; width: 165px; }
+  .funds-period svg:last-child { right: 6px; }
+  .funds-totals { padding-block: 10px; font-size: 13px; }
+  .funds-totals > div { padding-inline: 9px; }
+  .funds-totals > div > span { min-height: 18px; font-size: var(--font-size-detail); }
+  .funds-short { display: inline; }
+  .funds-exact {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .funds-breakdown { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding-top: 0; }
+  .funds-leader { flex-direction: row; text-align: left; margin: 12px 0; }
+  .funds-chart { height: 86px; }
+  .funds-chart > div { gap: 0; }
+  .funds-chart svg { width: 20px; height: 20px; }
+  .funds-chart strong { font-size: 16px; }
+  .funds-breakdown ol { align-self: stretch; margin: 0; border-left: none; border-top: 1px solid var(--line); }
+  .funds-breakdown li { grid-template-columns: auto minmax(0, 1fr) auto minmax(72px, auto); gap: 5px 8px; padding-block: 9px; }
+  .funds-automatic { padding-block: 9px; }
+}
+
+@media (max-width: 370px) {
+  .funds-dialog { --funds-pad: 10px; width: calc(100vw - 12px); }
+  .funds-sheet > header > svg { display: none; }
+  .funds-available { max-width: 52%; }
+  .funds-available strong { font-size: 14px; }
+  .funds-toolbar button { min-width: 56px; }
+  .funds-totals > div { padding-inline: 6px; }
+  .funds-totals > div > span { gap: 2px; }
+  .funds-leader { margin: 9px 0; }
+  .funds-chart { height: 74px; }
+  .funds-breakdown li { column-gap: 6px; }
+  .funds-breakdown li > svg { padding: 5px; width: 26px; height: 26px; }
+}
+
+@media (max-height: 475px) {
+  .funds-breakdown { display: block; overflow-y: auto; }
+  .funds-breakdown ol { max-height: none; overflow: visible; }
+}

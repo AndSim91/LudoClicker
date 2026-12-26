@@ -22,7 +22,7 @@ const monthlyIncomeState = createInitialState(1_000, "Test", false);
 afterEach(cleanup);
 
 describe("TitleBar", () => {
-  it("mostra sotto i fondi la stima mensile aggiornata e mantiene un solo tocco per lo storico", ({ onTestFinished }) => {
+  it("mostra sotto i fondi la stima mensile aggiornata e mantiene un solo tocco per il bilancio", ({ onTestFinished }) => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
     onTestFinished(() => { vi.unstubAllGlobals(); });
     const state = createInitialState(1_000, "Test", false);
@@ -45,42 +45,47 @@ describe("TitleBar", () => {
     </GameStateProvider>);
     expect(funds).toHaveTextContent("+800 €/mese");
     fireEvent.click(funds);
-    expect(screen.getByRole("dialog", { name: "Storico dei fondi" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Bilancio della scuola" })).toBeVisible();
+    expect(screen.getByText("Nessuna spesa in questo periodo.")).toBeVisible();
   });
 
-  it("opens the ledger from Fondi and filters movements without changing the period totals", () => {
+  it("apre da Fondi la classifica per categoria e distingue incassi e pagamenti del periodo", () => {
     const state = createInitialState(1_000);
     state.school = {
-      ...state.school, euros: 102, currentMonth: 2,
+      ...state.school, euros: 102, currentMonth: 4,
       fundsHistory: [
-        { month: 1, label: "Quote degli iscritti", amount: 240, balance: 339.5 },
-        { month: 2, label: "Kata", amount: -50, balance: 289.5 },
-        { month: 2, label: "Forma 2", amount: -187.5, balance: 102, automatic: true },
+        { month: 1, label: "Quote degli iscritti", amount: 340, balance: 439.5 },
+        { month: 2, label: "Evento · Kata", amount: -50, balance: 389.5 },
+        { month: 2, label: "Forma 2 · Anna", amount: -187.5, balance: 202, automatic: true },
+        { month: 3, label: "Corso X · Luca", amount: -100, balance: 102 },
       ],
     };
     render(
       <GameStateProvider state={state}>
-        <TitleBar currentMonth={2} nextMonthAt={61_000} now={1_000} contactsAwaitingEmail={0}
+        <TitleBar currentMonth={4} nextMonthAt={61_000} now={1_000} contactsAwaitingEmail={0}
           activeMembers={6} fame={6} euros={102} equipment={equipment} isPaused={false}
           onTogglePause={() => undefined} />
       </GameStateProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: /^Fondi:/ }));
-    const dialog = screen.getByRole("dialog", { name: "Storico dei fondi" });
-    expect(dialog).toHaveTextContent("Primo movimento disponibile · Gennaio · Anno 0");
-    expect(dialog).toHaveTextContent("Saldo di apertura 99,50 €");
-    expect(dialog).toHaveTextContent("Fino a 300 movimenti della scuola attuale");
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Forma 2");
-    fireEvent.click(screen.getByRole("button", { name: "Automazioni" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(dialog).toHaveTextContent("−187,50 €");
-    expect(dialog).toHaveTextContent("−237,50 €");
-    fireEvent.change(screen.getByLabelText("Periodo dei movimenti"), { target: { value: "1" } });
-    expect(dialog).toHaveTextContent("Nessun movimento per questo filtro.");
-    expect(dialog).toHaveTextContent("Saldo a fine mese339,50 €");
+    const dialog = screen.getByRole("dialog", { name: "Bilancio della scuola" });
+    const period = screen.getByLabelText("Periodo del bilancio");
+    expect(period).toHaveDisplayValue("Ultimi 3 mesi");
+    expect(dialog).not.toHaveTextContent(/Anna|Kata|Luca|Storico/);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Formazione85,2%287,50 €");
+    expect(rows[1]).toHaveTextContent("Eventi14,8%50,00 €");
+    expect(dialog).toHaveTextContent("Spese automatiche incluse187,50 €");
+    expect(dialog).toHaveTextContent("Differenza−337,50 €");
+    fireEvent.change(period, { target: { value: "-12" } });
+    expect(dialog).toHaveTextContent("Differenza+2,50 €");
+    fireEvent.change(period, { target: { value: "1" } });
+    expect(dialog).toHaveTextContent("Nessuna spesa in questo periodo.");
     fireEvent.click(screen.getByRole("button", { name: "Entrate" }));
-    expect(screen.getByRole("listitem")).toHaveTextContent("Quote degli iscritti");
-    fireEvent.click(screen.getByRole("button", { name: "Chiudi lo storico" }));
+    expect(screen.getByRole("listitem")).toHaveTextContent("Quote degli iscritti100%340,00 €");
+    expect(dialog).toHaveTextContent("Differenza+340,00 €");
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi il bilancio" }));
     expect(dialog).not.toBeInTheDocument();
   });
 

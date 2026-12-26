@@ -2817,7 +2817,7 @@ rimborsi e il pannello Admin.
 La migrazione alla versione 122 conserva i livelli già acquistati da 1 a 4,
 anche se in precedenza si potevano comprare con meno sedi. Chi aveva il quinto
 passa al quarto e riceve una sola volta 2.000.000 € nella scuola attiva.
-Il rimborso compare nello storico dei Fondi e resta escluso dai guadagni.
+Il rimborso compare tra le entrate del bilancio, nella categoria Rimborsi, e resta escluso dai guadagni.
 
 La velocità si sceglie con il pulsante «avanti veloce» accanto alla pausa,
 visibile solo con il nodo comprato. Con il solo 2× il pulsante alterna 1× e 2×;
@@ -3080,18 +3080,19 @@ I numeri del gioco vengono nascosti in elementi plausibili:
   priorità automatiche. Quando si apre la sua bozza, il destinatario rimane
   visibile fuori dalla coda e non si può più spostare.
 - Esiti in attesa: prove prenotate e notifiche nella colonna La mia giornata;
-- **Fondi** nella barra del titolo apre lo storico delle entrate e delle uscite.
-  Ogni voce indica mese, anno scolastico, causale, importo e saldo risultante al
-  centesimo. Si possono filtrare i movimenti per mese, entrate, uscite e
-  automazioni. I totali del periodo includono tutte le voci registrate, anche
-  quando se ne visualizza una parte. Le quote e le rate sono attribuite al mese
-  che si chiude. Le spese del piano di luglio compaiono solo alla conferma.
-  Il salvataggio conserva gli ultimi 300 movimenti della scuola attuale.
-  La finestra indica il primo mese disponibile e segnala quando può essere
-  parziale. Il saldo di apertura precede la prima operazione del periodo.
-  Le partite precedenti iniziano dal saldo esistente. Una nuova scuola riparte
-  con lo storico vuoto. **Al mese** rimane la stima delle entrate mensili,
-  con il dettaglio al passaggio del mouse.
+- **Fondi** apre il bilancio della scuola sulle **Uscite** degli ultimi tre mesi
+  di gioco, incluso quello in corso. Si possono scegliere anche un mese singolo
+  o tutto il periodo disponibile, fino a dodici mesi. Il grafico evidenzia la
+  categoria principale. La classifica ordina le categorie per importo e mostra
+  la percentuale sul totale delle uscite o delle entrate. Le spese automatiche
+  sono già comprese nelle rispettive categorie.
+  La differenza è data dagli incassi meno i pagamenti del periodo. Le quote e
+  le rate appartengono al mese che si chiude. Il piano di luglio conta solo
+  dopo la conferma, suddiviso per categoria. Rimborsi e anticipi di cassa sono
+  entrate distinte dai ricavi. **Al mese** rimane la stima delle entrate mensili.
+  Ogni scuola conserva i totali mensili separatamente dagli ultimi 300 movimenti
+  interni. Per le vecchie partite si recuperano le voci disponibili e si segnala
+  se il primo mese può essere parziale.
 - Iscritti: contatore **Iscritti** nella barra del titolo, riga Iscritti sotto le
   cartelle (apre la pagina Scuola) e sezione “Iscritti attivi” della pagina
   Scuola;

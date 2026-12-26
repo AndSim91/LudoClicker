@@ -365,7 +365,7 @@ export const LUDOWIKI_CHAPTERS: readonly LudoWikiChapter[] = [
     ],
     rules: [
       "Le rette considerano soltanto gli iscritti attivi.",
-      "Premi **Fondi** nella barra in alto per aprire lo storico. Seleziona un mese e scegli Uscite o Automazioni per controllare le spese della scuola.",
+      "Premi **Fondi** per vedere dove spendi di più. Il bilancio ordina le **Uscite** per categoria e mostra quanto pesano sul totale. Cambia periodo o scegli **Entrate** per vedere da dove arrivano i fondi.",
       `La quota base sale quando la scuola raggiunge per la prima volta ${GAME_CONFIG.membershipFeeTiers.map((tier) => `${tier.members} iscritti (€ ${tier.fee})`).join(", ")}; non scende più, anche se qualcuno lascia, e riparte da € ${GAME_CONFIG.monthlyMemberFee} in una nuova scuola.`,
       "La formazione non alza le quote: serve ai tornei, agli Istruttori e alla **Fama**.",
       "**Follower** e scuole fondate aggiungono altre entrate ricorrenti quando i sistemi sono sbloccati.",

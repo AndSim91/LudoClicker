@@ -12,7 +12,7 @@ import { GAME_CONFIG } from "../../game/config";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
 import { MonthlyIncomeSummary } from "./MonthlyIncomeSummary";
-import { FundsHistoryDialog } from "./FundsHistoryDialog";
+import { FundsReportDialog } from "./FundsReportDialog";
 import { TitleEquipment } from "./TitleEquipment";
 import { JukeboxButton } from "../../features/jukebox/JukeboxButton";
 import { useRollingNumber } from "../../shared/useRollingNumber";
@@ -207,14 +207,14 @@ export function TitleBar({
         data-large={(phone && Math.abs(euros) >= 9_950_000) || undefined}
         aria-haspopup="dialog"
         aria-expanded={fundsOpen}
-        title="Apri lo storico delle entrate e delle uscite"
+        title="Apri il bilancio per categoria"
         onClick={() => setFundsOpen(true)}
       >
         {phone ? <Wallet aria-hidden="true" size={18} /> : <small>Fondi</small>}
         <RollingBalance euros={euros} />
         {phone && <MonthlyIncomeSummary state={monthlyIncomeState} balanceDescriptionId={incomeId} />}
       </button>
-      {fundsOpen && <FundsHistoryDialog state={monthlyIncomeState} onClose={closeFunds} />}
+      {fundsOpen && <FundsReportDialog state={monthlyIncomeState} onClose={closeFunds} />}
     </>
   );
   const swords = (
