@@ -1,19 +1,19 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronRight, Gem } from "lucide-react";
 import { Icon } from "../../components/common/Icon";
 import { getHighestUnlockedGadgetRarity } from "../../game/gadgetRarity";
 import { GADGET_DEFINITIONS, GADGET_PRODUCT_ORDER } from "../../content/gadgets";
 import { GADGET_RARITIES, getGadgetRarityClassName } from "../../content/gadgetRarities";
-import { getGadgetAudience } from "../../game/gadgetEconomy";
+import { getGadgetAudience, getGadgetWorkProgress } from "../../game/gadgetEconomy";
 import type { GameState, GadgetProductId, GadgetProductState } from "../../game/types";
-import { formatStat, formatWholeCurrency } from "../../shared/formatters";
+import { formatPercent, formatShortCurrency, formatStat, formatWholeCurrency } from "../../shared/formatters";
 import { usePhone } from "../../shared/usePhone";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { GadgetProductArtwork } from "./GadgetArtwork";
 import { GadgetDetail, type PracticeAction } from "./GadgetDetail";
 import { GadgetProductCard } from "./GadgetProductCard";
 import { GadgetTestButtons } from "./GadgetWorkshop";
-import { salesLeft, type WorkAction, type Workshop } from "./workshopModel";
+import { salesLeft, workTime, type GadgetRow, type WorkAction, type Workshop } from "./workshopModel";
 
 const numbers = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 
@@ -56,9 +56,31 @@ function useNewProducts(state: GameState) {
   return updates;
 }
 
-export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork, onPractice, onOpenStaff, onStart, onSkip }: {
+function ProductStrip({ row, bench }: { row: GadgetRow; bench?: Workshop["benches"][number] }) {
+  const { action, status } = row;
+  if (bench) return (
+    <span className="gadget-strip gadget-status">
+      <strong>{status}</strong>
+      <b>{Math.floor(getGadgetWorkProgress(bench.work))}%</b>
+      <span>{workTime(bench.ms)}</span>
+    </span>
+  );
+  if (!action?.next) return status && <strong className="gadget-strip gadget-status">{status}</strong>;
+  return (
+    <span className={`gadget-strip ${getGadgetRarityClassName(action.next)}`}>
+      <Gem aria-hidden="true" />
+      <span>Probabilità di salto</span>{" "}
+      <b>{GADGET_RARITIES[action.next].label}</b>{" "}
+      <b>{formatPercent(action.chance)}</b>
+    </span>
+  );
+}
+
+export function GadgetCatalog({ state, model, current, onSelect, choosing, outlook, playing, onWork, onPractice, onOpenStaff, onStart, onSkip }: {
   state: GameState;
   model: Workshop;
+  current?: GadgetRow;
+  onSelect: (id?: GadgetProductId) => void;
   choosing: boolean;
   outlook: boolean;
   playing: boolean;
@@ -69,8 +91,7 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
   onSkip: (id: GadgetProductId) => void;
 }) {
   const catalog = useRef<HTMLElement>(null);
-  const position = useRef(0);
-  const [selected, setSelected] = useState<GadgetProductId>();
+  const [expanded, setExpanded] = useState(false);
   const [order, setOrder] = useState<GadgetProductId[]>();
   const phone = usePhone();
   const [widePhone, setWidePhone] = useState(false);
@@ -85,29 +106,23 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
   const sortByRevenue = () => setOrder([...model.rows].sort((a, b) => b.revenue - a.revenue).map(row => row.id));
   const rank = (id: GadgetProductId) => order?.includes(id) ? order.indexOf(id) : model.rows.length;
   const rows = order ? [...model.rows].sort((a, b) => rank(a.id) - rank(b.id)) : model.rows;
-  const current = phone && rows.find(row => row.id === selected);
+  const selected = current?.id;
+  // An unrelated test owns the action bar. Other jobs remain accessible in their own card.
+  const otherTest = state.gadgets.minigame?.status === "ready" && state.gadgets.minigame.productId !== selected;
   const choices = rows.filter(row => row.action && !row.action.blocked);
-  const detail = current && (
+  const detail = current && (expanded || wide || otherTest) && (
     <GadgetDetail key={current.id} row={current} mastery={state.network.gadgetMastery?.[current.id]}
-      outlook={outlook} stopped={model.productivity <= 0} onWork={onWork} onPractice={onPractice} onOpenStaff={onOpenStaff} />
+      outlook={outlook} stopped={model.productivity <= 0} onWork={otherTest ? onWork : undefined}
+      onPractice={onPractice} onOpenStaff={onOpenStaff} />
   );
 
-  function select(id?: GadgetProductId) {
-    const scroller = catalog.current?.closest("main");
-    if (!selected) position.current = scroller?.scrollTop ?? 0;
-    setSelected(id);
-    if (!scroller) return;
+  function select(id?: GadgetProductId, showDetails = false) {
+    setExpanded(showDetails);
+    onSelect(id);
+    if (!id) return;
     requestAnimationFrame(() => {
-      if (!id) {
-        scroller.scrollTop = position.current;
-        return;
-      }
-      const target = catalog.current?.querySelector<HTMLElement>(".is-selected");
-      if (wide) {
-        catalog.current?.querySelector(".gadget-detail")?.scrollIntoView?.({ block: "nearest" });
-      } else {
-        target?.scrollIntoView?.({ block: "nearest" });
-      }
+      const target = catalog.current?.querySelector(wide ? ".gadget-detail" : ".is-selected");
+      target?.scrollIntoView?.({ block: "nearest" });
     });
   }
   usePhoneBack(!!current && !playing, () => select());
@@ -127,7 +142,6 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
             <option value="revenue">Ricavi del mese</option>
           </select>
           {order && <button className="gadget-link" type="button" onClick={sortByRevenue}>Riordina</button>}
-          {phone && <span>Questo mese</span>}
         </div>
         {choosing && <p className="gadget-choices" role="status">{choiceHint(choices.length > 0, model.mustQueue, phone)}</p>}
         {rows.map(row => {
@@ -146,29 +160,37 @@ export function GadgetCatalog({ state, model, choosing, outlook, playing, onWork
           }
           const name = GADGET_DEFINITIONS[id].name;
           const open = selected === id;
-          const hint = product.prototypeCompleted ? undefined : status ?? "Progetto disponibile";
+          const hint = product.prototypeCompleted ? undefined : product.projectPurchased ? "Prototipo" : "Progetto disponibile";
           return (
             <article key={id} className={`gadget-row ${getGadgetRarityClassName(rarity)}${open ? " is-selected" : ""}${
               incoming ? " is-incoming" : ""}${actionable ? " is-choice" : ""}${updates[id] ? " is-new" : ""}`}>
-              <button type="button" className="gadget-row-toggle" disabled={!!incoming} aria-expanded={open}
-                aria-controls={open ? `detail-${id}` : undefined} onClick={() => select(open ? undefined : id)}>
-                {artwork}
-                <span className="gadget-identity">
-                  <strong>{name}</strong>
-                  {incoming ? <span>Sbloccato tra {salesLeft(incoming.remaining)} di {GADGET_DEFINITIONS[incoming.previousId].name}</span> :
-                    hint ? <span>{hint}</span> :
-                    <span><b>{GADGET_RARITIES[rarity].label}</b> · {product.rarities[rarity].quality}%</span>}
-                  {updates[id] && updates[id] !== hint && <em role="status">{updates[id]}</em>}
-                  {!!row.position && !hint && <em>{status}</em>}
-                  {GADGET_DEFINITIONS[id].premiumOnly && <span>Solo premium</span>}
-                  {actionable && <em>{action?.label}</em>}
-                </span>
-                {!incoming && <>
-                  {!actionable && !row.position && (!hint || action) && <span aria-hidden="true" className="gadget-row-action">{status ?? action?.label}</span>}
-                  <strong className="gadget-revenue">{formatWholeCurrency(revenue)}</strong>
-                  <ChevronDown aria-hidden="true" />
-                </>}
+              <button type="button" className="gadget-row-toggle" disabled={!!incoming} aria-pressed={open}
+                onClick={() => select(open ? undefined : id)}>
+                <span className="gadget-summary">
+                  {artwork}
+                  <span className="gadget-identity">
+                    <strong>{name}</strong>{" "}
+                    {incoming ? <span>Sbloccato tra {salesLeft(incoming.remaining)} di {GADGET_DEFINITIONS[incoming.previousId].name}</span> :
+                      hint ? <span>{hint}</span> :
+                      <span><b>{GADGET_RARITIES[rarity].label}</b><span className="gadget-dot"> · </span>
+                        <span className="gadget-quality">Qualità {product.rarities[rarity].quality}%</span></span>}
+                    {updates[id] && updates[id] !== hint && <em role="status">{updates[id]}</em>}
+                    {GADGET_DEFINITIONS[id].premiumOnly && <span>Solo premium</span>}
+                    {actionable && <em>{action?.label}</em>}
+                  </span>{" "}
+                  {!incoming && <span className="gadget-revenue" title={formatWholeCurrency(revenue)}>
+                    <small>Questo mese</small>{" "}
+                    {revenue >= 100000 ? formatShortCurrency(revenue) : formatWholeCurrency(revenue)}
+                  </span>}
+                </span>{" "}
+                {!incoming && (product.prototypeCompleted || status) &&
+                  <ProductStrip row={row} bench={model.benches.find(item => item.work.productId === id)} />}
               </button>
+              {!incoming && <button className="gadget-more" type="button" aria-label={`Dettagli e varianti di ${name}`}
+                aria-expanded={open && !!detail} aria-controls={open && detail ? `detail-${id}` : undefined}
+                onClick={() => open && (otherTest || wide) ? select() : select(id, !open || !expanded)}>
+                <ChevronRight aria-hidden="true" />
+              </button>}
               {!wide && open && detail}
             </article>
           );

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity } from "lucide-react";
+import { Activity, ChartColumn } from "lucide-react";
 import { Icon } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { GADGET_DEFINITIONS, GADGET_PROJECT_UNLOCK_SALES, getNextGadgetProductId } from "../../content/gadgets";
 import { getGadgetWorkProgress } from "../../game/gadgetEconomy";
 import { SKIPPED_GADGET_COLLAUDO_SCORE } from "../../game/gadgetFlow";
 import { getGadgetFamilyUnitsSold } from "../../game/gadgetRarity";
-import type { GameState, GadgetProductId } from "../../game/types";
+import type { GameState, GadgetProductId, GadgetState } from "../../game/types";
 import { formatWholeCurrency } from "../../shared/formatters";
 import { SectorScene } from "../people/SectorScene";
 import { shopSetup } from "../people/gadget/shopModel";
-import { GadgetQueue } from "./GadgetOverview";
+import { GadgetIncome, GadgetQueue, GadgetStats } from "./GadgetOverview";
 import { StaffNotice, WorkButton } from "./GadgetDetail";
 import { salesLeft, workTime, type EditQueue, type Workshop, type WorkAction } from "./workshopModel";
 
@@ -42,7 +42,7 @@ function Milestone({ model }: { model: Workshop }) {
 }
 
 function Benches({ model, choosing, onChoose }: {
-  model: Workshop; choosing: boolean; onChoose: () => void;
+  model: Workshop; choosing?: boolean; onChoose?: () => void;
 }) {
   const { benches, free } = model;
   return (
@@ -59,7 +59,7 @@ function Benches({ model, choosing, onChoose }: {
           </div>
         );
       })}
-      {free > 0 && (
+      {free > 0 && onChoose && (
         <div className="gadget-free">
           <Icon name="flask" />
           <span>{free === 1 ? `Banco ${benches.length + 1} · Libero` : `${free} banchi liberi`}</span>
@@ -91,10 +91,34 @@ export function GadgetTestButtons({ id, onStart, onSkip, inCard }: {
   );
 }
 
-export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWork, onStart, onSkip, onOpenStaff, onEditQueue }: {
+export function ReadyTest({ gadgets, onStart, onSkip }: {
+  gadgets: GadgetState;
+  onStart: (id: GadgetProductId) => void;
+  onSkip: (id: GadgetProductId) => void;
+}) {
+  const { minigame, minigameQueue } = gadgets;
+  if (minigame?.status !== "ready") return null;
+  return (
+    <>
+      <h2 aria-live="polite">
+        <Activity aria-hidden="true" />
+        <span>Collaudo pronto</span>
+        <b>{GADGET_DEFINITIONS[minigame.productId].name}</b>
+        {!!minigameQueue?.length && <small>{minigameQueue.length === 1 ? "1 altro collaudo" : `${minigameQueue.length} altri collaudi`}</small>}
+      </h2>
+      <GadgetTestButtons id={minigame.productId} onStart={onStart} onSkip={onSkip} />
+      <small id="gadget-skip-note">{minigame.kind === "revision"
+        ? "Se salti, tieni la qualità migliore. Nuove varianti al 50%."
+        : "Se salti, il prodotto va in vendita al 50% di qualità."}</small>
+    </>
+  );
+}
+
+export function GadgetWorkshop({ state, model, outlook, phone, choosing, onChoose, onWork, onStart, onSkip, onOpenStaff, onEditQueue }: {
   state: GameState;
   model: Workshop;
   outlook: boolean;
+  phone: boolean;
   choosing: boolean;
   onChoose: () => void;
   onWork: WorkAction;
@@ -105,17 +129,18 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
 }) {
   const { rows, productivity, leader, benches } = model;
   const { minigame, minigameQueue } = state.gadgets;
-  const ready = minigame?.status === "ready" ? minigame.productId : undefined;
+  const ready = !phone && minigame?.status === "ready" ? minigame.productId : undefined;
+  const phoneBench = benches.length ? "Scegli lavoro" : model.free === 1 ? "Banco 1 libero" : `${model.free} banchi liberi`;
   const project = rows.find(row => row.action?.kind === "development");
   const first = project?.id === "keychain" ? project : undefined;
   const overview = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    if (!overview.current || typeof IntersectionObserver === "undefined") return;
+    if (phone || !overview.current || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting));
     observer.observe(overview.current);
     return () => observer.disconnect();
-  }, []);
+  }, [phone]);
   return (
     <>
       <section ref={overview} className="gadget-workshop" aria-label="Riepilogo Gadget"
@@ -123,35 +148,40 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
         {!outlook && <SectorScene role="gadget" idle={productivity <= 0}
           shop={shopSetup(state, productivity <= 0, leader?.id, model.staff)} />}
         <div className="gadget-priority">
+          {phone && <div className="gadget-phone-overview">
+            <details>
+              <summary aria-label="Bottega delle Onde · Statistiche e collaboratori">
+                <h1>Bottega delle Onde</h1><ChartColumn aria-hidden="true" />
+              </summary>
+              <GadgetStats model={model} onOpenStaff={onOpenStaff} />
+              <GadgetIncome model={model} />
+              {benches.length > 0 && <Benches model={model} />}
+            </details>
+            {model.queue.length > 0
+              ? <GadgetQueue model={model} funds={state.school.euros} onEdit={onEditQueue} />
+              : <button className="gadget-link" type="button" aria-pressed={choosing}
+                  aria-label={choosing ? "Mostra tutto il catalogo" : "Scegli lavoro"} onClick={onChoose}>
+                  <Icon name="flask" />{choosing ? "Mostra tutti" : phoneBench}
+                </button>}
+          </div>}
           {ready ? (
-            <>
-              <h2 aria-live="polite">
-                <Activity aria-hidden="true" />
-                <span>Collaudo pronto</span>
-                <b>{GADGET_DEFINITIONS[ready].name}</b>
-                {!!minigameQueue?.length && <small>{minigameQueue.length === 1 ? "1 altro collaudo" : `${minigameQueue.length} altri collaudi`}</small>}
-              </h2>
-              <GadgetTestButtons id={ready} onStart={onStart} onSkip={onSkip} />
-              <small id="gadget-skip-note">{minigame?.kind === "revision"
-                ? "Se salti, tieni la qualità migliore. Nuove varianti al 50%."
-                : "Se salti, il prodotto va in vendita al 50% di qualità."}</small>
-            </>
+            <ReadyTest gadgets={state.gadgets} onStart={onStart} onSkip={onSkip} />
           ) : first ? (
             <>
               <h2>Crea il primo Portachiavi</h2>
               <p>Avvia il progetto, collauda il prototipo e lascia la vendita ai Collaboratori.</p>
               {productivity <= 0 && <StaffNotice onOpenStaff={onOpenStaff} />}
-              <WorkButton row={first} onWork={onWork} />
+              {!phone && <WorkButton row={first} onWork={onWork} />}
             </>
           ) : (
-            <h2>{project ? `Nuovo progetto · ${GADGET_DEFINITIONS[project.id].name}` :
+            !phone && <h2>{project ? `Nuovo progetto · ${GADGET_DEFINITIONS[project.id].name}` :
               benches.length ? (productivity > 0 ? "Laboratorio al lavoro" : "Laboratorio in pausa") : "Bottega delle Onde"}</h2>
           )}
           {!first && <Milestone model={model} />}
           {productivity <= 0 && !first && <StaffNotice selling={!benches.length && !project} onOpenStaff={onOpenStaff} />}
         </div>
       </section>
-      <div className="gadget-dock">
+      {!phone && <div className="gadget-dock">
         {compact && ready && (
           <button className="gadget-command primary" type="button" onClick={() => onStart(ready)}>
             <Icon name="play" />Avvia collaudo · {GADGET_DEFINITIONS[ready].name}
@@ -168,7 +198,7 @@ export function GadgetWorkshop({ state, model, outlook, choosing, onChoose, onWo
                 </button>
               )}
         </div>
-      </div>
+      </div>}
     </>
   );
 }

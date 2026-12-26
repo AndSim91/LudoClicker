@@ -59,7 +59,7 @@ export function GadgetProductCard({ row, artwork, mastery, testButtons, choice, 
       <RarityRail row={row} />
       <div className="gadget-product-visual">
         {artwork}
-        <RarityInfo row={row} card />
+        <RarityInfo row={row} />
       </div>
       <div className="gadget-product-heading">
         {product.accepted && <span className="gadget-month">Questo mese<strong>{formatWholeCurrency(revenue)}</strong></span>}

@@ -15,7 +15,7 @@ const earnings = (value: number) => Number.isInteger(value) ? formatWholeCurrenc
 
 export type PracticeAction = (id: GadgetProductId, rarity: GadgetRarity) => void;
 
-export function WorkButton({ row, onWork }: { row: GadgetRow; onWork: WorkAction }) {
+export function WorkButton({ row, onWork, inBar }: { row: GadgetRow; onWork: WorkAction; inBar?: boolean }) {
   const { action, id } = row;
   if (row.position) {
     return <button type="button" className="gadget-command" onClick={() => onWork(id, "remove")}>Togli dalla coda</button>;
@@ -24,14 +24,15 @@ export function WorkButton({ row, onWork }: { row: GadgetRow; onWork: WorkAction
   return (
     <>
       {action.blocked && <p className="gadget-caution">{action.blocked}</p>}
+      {action.queue && inBar && <small className="gadget-payment">Paghi solo quando parte il lavoro.</small>}
       <div className="gadget-cost">
         <button type="button" className="gadget-command" disabled={!!action.blocked}
           onClick={() => onWork(id, action.kind, action.queue)}>
           {action.label} · {formatWholeCurrency(action.cost)}
         </button>
-        <span><Icon name="clock" />{workTime(action.ms)}</span>
+        {!inBar && <span><Icon name="clock" />{workTime(action.ms)}</span>}
       </div>
-      {action.queue && <small className="gadget-payment">Paghi solo quando parte il lavoro.</small>}
+      {action.queue && !inBar && <small className="gadget-payment">Paghi solo quando parte il lavoro.</small>}
     </>
   );
 }
@@ -78,22 +79,38 @@ export function Variants({ row, mastery, onPractice, card = false }: {
   );
 }
 
-export function RarityInfo({ row, card = false }: { row: GadgetRow; card?: boolean }) {
-  const { action, returning, id } = row;
+function ReturnNotice({ row }: { row: GadgetRow }) {
+  const { returning, id } = row;
+  return returning && (
+    <p className="gadget-return">
+      Tra {salesLeft(returning.remaining)} torna gratis {GADGET_DEFINITIONS[id].name} · {GADGET_RARITIES[returning.rarity].label}.
+    </p>
+  );
+}
+
+export function WorkNotes({ row }: { row: GadgetRow }) {
+  const { action } = row;
+  if (!action) return null;
+  return (
+    <>
+      {action.next && <p>Se esce {GADGET_RARITIES[action.next].label}, serve almeno il {GADGET_RARITY_UNLOCK_SCORE_THRESHOLD}% al collaudo.</p>}
+      <ReturnNotice row={row} />
+    </>
+  );
+}
+
+export function RarityInfo({ row }: { row: GadgetRow }) {
+  const { action } = row;
   const next = action?.next;
   return (
     <>
-      {returning && (
-        <p className="gadget-return">
-          Tra {salesLeft(returning.remaining)} torna gratis {GADGET_DEFINITIONS[id].name} · {GADGET_RARITIES[returning.rarity].label}.
-        </p>
-      )}
+      <ReturnNotice row={row} />
       {next && (
         <div className={`gadget-chance ${getGadgetRarityClassName(next)}`}>
           <strong>
-            <Icon name="spark" />{!card && "Occasione "}{GADGET_RARITIES[next].label} <b>{formatPercent(action.chance)}</b>
+            <Icon name="spark" />{GADGET_RARITIES[next].label} <b>{formatPercent(action.chance)}</b>
           </strong>
-          <span>{card ? "Serve almeno il" : "Se capita, serve almeno il"} {GADGET_RARITY_UNLOCK_SCORE_THRESHOLD}% al collaudo.</span>
+          <span>Serve almeno il {GADGET_RARITY_UNLOCK_SCORE_THRESHOLD}% al collaudo.</span>
         </div>
       )}
     </>
@@ -116,11 +133,11 @@ export function GadgetDetail({ row, mastery, outlook, stopped, onWork, onPractic
   mastery?: readonly GadgetRarity[];
   outlook: boolean;
   stopped: boolean;
-  onWork: WorkAction;
+  onWork?: WorkAction;
   onPractice: PracticeAction;
   onOpenStaff?: () => void;
 }) {
-  const { product, id, action, rarity, status } = row;
+  const { product, id, action, rarity } = row;
   const definition = GADGET_DEFINITIONS[id];
   const sold = getGadgetFamilyUnitsSold(product);
   return (
@@ -141,14 +158,19 @@ export function GadgetDetail({ row, mastery, outlook, stopped, onWork, onPractic
         <Variants row={row} mastery={mastery} onPractice={onPractice} />
       ) : <p>{definition.description}</p>}
       {definition.premiumOnly && <strong className="gadget-premium">Solo premium</strong>}
-      {status && <strong className="gadget-status">{status}</strong>}
       {product.accepted && product.rarities[rarity].quality === 0 &&
         <p className="gadget-caution">Variante non vendibile con qualità zero.</p>}
-      <RarityInfo row={row} />
+      {action?.next && <p className="gadget-odds-note">
+        <Icon name="info" /> La probabilità cresce con le vendite e la qualità della variante {GADGET_RARITIES[rarity].label}.
+        Rhythm Gamer la aumenta. L’estrazione avviene quando parte la revisione.
+      </p>}
       {action?.kind === "revision" && product.accepted && product.rarities[rarity].quality > 0 &&
         <p>La vendita continua durante la revisione.</p>}
       {stopped && action && <StaffNotice onOpenStaff={onOpenStaff} />}
-      <WorkButton row={row} onWork={onWork} />
+      {onWork && <>
+        <WorkNotes row={row} />
+        <WorkButton row={row} onWork={onWork} />
+      </>}
     </section>
   );
 }

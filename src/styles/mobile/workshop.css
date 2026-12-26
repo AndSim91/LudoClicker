@@ -1,18 +1,90 @@
-.gadget-view .gadget-heading { flex-wrap: wrap; }
+/* The catalog alone scrolls. Its actions occupy a separate row above the game navigation. */
+:root[data-theme] .workspace > .overview-view.gadget-view:not(.admin-view,.events-view) {
+  padding: 0;
+  overflow: hidden;
+}
+.gadget-view .gadget-shop {
+  display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gadget-view .gadget-scroll {
+  display: block;
+  overflow: auto;
+  padding: 10px 12px 12px;
+  scroll-padding-block: 8px;
+}
+.gadget-view .gadget-workshop { display: block; border-radius: var(--radius-md); }
+.gadget-view .gadget-workshop .sector-scene { aspect-ratio: 4.7; max-width: 580px; margin: auto; }
+.gadget-view .gadget-priority { padding: 2px 10px 9px; gap: 5px; }
+.gadget-view .gadget-goal p { font-size: var(--font-size-caption); }
+.gadget-phone-overview { position: relative; }
+.gadget-phone-overview summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: calc(100% - 104px);
+  min-height: 40px;
+  list-style: none;
+}
+.gadget-phone-overview summary::-webkit-details-marker { display: none; }
+.gadget-phone-overview h1 { font: 600 17px/1.2 var(--font-display); margin: 0; }
+.gadget-phone-overview svg { width: 16px; height: 16px; color: var(--accent-ink); }
+.gadget-phone-overview > button { position: absolute; top: 0; right: 0; min-height: 40px; gap: 5px; }
+.gadget-phone-overview .gadget-link svg { transform: none; }
+.gadget-phone-overview .gadget-month {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  padding: 8px 0;
+  font-size: var(--font-size-detail);
+}
+.gadget-phone-overview .gadget-month strong { font-size: 14px; }
+.gadget-phone-overview .gadget-month small { font-size: var(--font-size-caption); }
 .gadget-stats { order: 1; width: 100%; justify-content: space-between; }
 .gadget-stats > * { flex: 1; padding-inline: 4px; text-align: center; }
 .gadget-stats > :last-child { border: 0; }
 .gadget-stats strong { justify-content: center; font-size: 16px; }
 .gadget-stats button { min-height: 40px; }
-.gadget-view .gadget-shop { margin-top: 10px; }
-.gadget-view .gadget-month strong { font-size: 18px; }
-.gadget-view .gadget-dock { top: -8px; }
-/* Lascia spazio al comando di collaudo quando compare durante lo scorrimento. */
-.gadget-view:has(.gadget-test-buttons) { scroll-padding-bottom: 58px; }
-.gadget-view:has(.gadget-benches > :nth-child(3)) { scroll-padding-top: 144px; }
-@media (max-height: 740px) {
-  .gadget-view:has(.gadget-benches > :nth-child(3)) { scroll-padding-top: 8px; }
-  .gadget-dock:has(.gadget-benches > :nth-child(3)) { position: static; }
+.gadget-phone-actions {
+  display: grid;
+  min-height: 122px;
+  align-content: space-between;
+  gap: 6px;
+  padding: 10px 14px 12px;
+  background: var(--surface);
+  border-top: 2px solid var(--gold);
+  font-size: var(--font-size-detail);
+  overflow-wrap: anywhere;
+}
+.gadget-phone-actions h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; }
+.gadget-phone-actions h2 :is(span,svg) { color: var(--gold); }
+.gadget-phone-actions h2 b { font-weight: 600; }
+.gadget-phone-actions h2 small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font: 600 var(--font-size-detail)/1.2 var(--font-body);
+}
+.gadget-phone-actions h2 svg { width: 17px; height: 17px; }
+.gadget-phone-actions > small { font-size: var(--font-size-detail); color: var(--ink-muted); }
+.gadget-phone-actions .gadget-test-buttons { order: 1; }
+.gadget-phone-actions .gadget-command { min-height: 44px; font-size: 14px; }
+.gadget-phone-actions .gadget-cost .gadget-command:enabled {
+  background: var(--blue-600);
+  color: white;
+  border-color: var(--accent-ink);
+}
+.gadget-phone-progress { display: grid; align-content: center; min-height: 44px; gap: 6px; }
+.gadget-phone-actions h2 > b { border-left: 1px solid var(--line-strong); padding-left: 8px; margin-left: 3px; }
+@media (max-height: 500px) {
+  .gadget-phone-actions { padding: 5px 12px; gap: 4px; min-height: 0; max-height: 50dvh; overflow-y: auto; align-content: start; }
+  .gadget-phone-actions .gadget-command { min-height: 40px; }
 }
 
 .gadget-minigame-overlay .gadget-minigame-shell > header { padding: 8px 12px; gap: 6px; }

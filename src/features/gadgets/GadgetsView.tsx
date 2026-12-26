@@ -4,13 +4,14 @@ import { useGameStateSlices } from "../../game/GameStateContext";
 import { useGameTimeSource } from "../../game/GameTimeContext";
 import { getHighestUnlockedGadgetRarity } from "../../game/gadgetRarity";
 import type { GadgetProductId, GadgetRarity, GadgetWorkOrder, GameState } from "../../game/types";
-import { formatWholeCurrency } from "../../shared/formatters";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
+import { usePhone } from "../../shared/usePhone";
 import { GadgetCatalog } from "./GadgetCatalog";
 import { GadgetRhythmGame } from "./GadgetRhythmGame";
 import { GadgetWorkshop } from "./GadgetWorkshop";
 import { workshopModel, type EditQueue, type WorkAction } from "./workshopModel";
-import { GadgetStats } from "./GadgetOverview";
+import { GadgetIncome, GadgetStats } from "./GadgetOverview";
+import { GadgetPhoneActions } from "./GadgetPhoneActions";
 
 export function GadgetsView({
   state: stateOverride,
@@ -64,8 +65,12 @@ export function GadgetsView({
   const clock = useGameTimeSource();
   const model = workshopModel(state, clock?.isPaused ? 0 : clock?.speed);
   const [choosing, setChoosing] = useState(false);
+  const phone = usePhone();
+  const [selected, setSelected] = useState<GadgetProductId>();
+  const current = phone ? model.rows.find(row => row.id === selected) : undefined;
   const startWork: WorkAction = (id, kind, queue) => {
     setChoosing(false);
+    if (phone) setSelected(id);
     if (queue) onQueue(queue);
     else if (kind === "remove") onEditQueue(id, "remove");
     else if (kind === "development") onStartProject(id);
@@ -84,29 +89,28 @@ export function GadgetsView({
 
   return (
     <main className="overview-view gadget-view">
-      <header className="gadget-heading">
+      {!phone && <header className="gadget-heading">
         <Icon name="gift" />
         <div>
           <h1>Gadget</h1>
           <p>Progetta i prodotti della scuola e affidane la vendita ai Collaboratori.</p>
         </div>
         <GadgetStats model={model} onOpenStaff={onOpenStaff} />
-        <div className="gadget-month" title={model.income.months
-          ? `Media degli incassi effettivi · ${model.income.months === 1 ? "ultimo mese concluso" : `ultimi ${model.income.months} mesi conclusi`}`
-          : "Stima basata sul catalogo attuale, in attesa del primo mese di vendite concluso"}>
-          {model.income.months ? "Ricavi medi al mese" : "Ricavi stimati al mese"}
-          <strong>{formatWholeCurrency(model.income.value)}</strong>
-          <small>Questo mese · {formatWholeCurrency(model.total)}</small>
-        </div>
-      </header>
+        <GadgetIncome model={model} />
+      </header>}
       <div className="gadget-shop">
-        <GadgetWorkshop state={state} model={model} outlook={outlook} choosing={choosing}
-          onChoose={() => setChoosing(!choosing)} onWork={startWork} onOpenStaff={onOpenStaff}
-          onEditQueue={onEditQueue} onStart={onStartMinigame} onSkip={onSkipMinigame} />
-        <GadgetCatalog state={state} model={model} outlook={outlook} choosing={choosing}
-          playing={!!practice || !!minigame && minigame.status !== "ready"}
-          onStart={onStartMinigame} onSkip={onSkipMinigame}
-          onWork={startWork} onPractice={startPractice} onOpenStaff={onOpenStaff} />
+        <div className="gadget-scroll">
+          <GadgetWorkshop state={state} model={model} outlook={outlook} choosing={choosing} phone={phone}
+            onChoose={() => setChoosing(!choosing)} onWork={startWork} onOpenStaff={onOpenStaff}
+            onEditQueue={onEditQueue} onStart={onStartMinigame} onSkip={onSkipMinigame} />
+          <GadgetCatalog state={state} model={model} outlook={outlook} choosing={choosing}
+            current={current} onSelect={setSelected}
+            playing={!!practice || !!minigame && minigame.status !== "ready"}
+            onStart={onStartMinigame} onSkip={onSkipMinigame}
+            onWork={startWork} onPractice={startPractice} onOpenStaff={onOpenStaff} />
+        </div>
+        {phone && <GadgetPhoneActions gadgets={state.gadgets} model={model} current={current}
+          onWork={startWork} onStart={onStartMinigame} onSkip={onSkipMinigame} />}
       </div>
 
       {minigame && minigame.status !== "ready" && minigameProduct ? (

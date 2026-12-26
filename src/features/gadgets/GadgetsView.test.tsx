@@ -92,7 +92,7 @@ function runningMinigameState(): GameState {
 }
 
 function openPolsino() {
-  fireEvent.click(screen.getByRole("button", { name: /Polsino/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Dettagli e varianti di Polsino" }));
 }
 
 describe("GadgetsView desktop", () => {
@@ -220,7 +220,7 @@ describe("GadgetsView mobile", () => {
     expect(screen.getByText("200")).toBeVisible();
     openPolsino();
     expect(actions.onStartProject).not.toHaveBeenCalled();
-    fireEvent.click(document.querySelector("summary")!);
+    fireEvent.click(screen.getByText("Pubblico", { exact: false, selector: "summary" }));
     // Products whose requirement is not met yet stay hidden.
     expect(screen.queryByText("Tazza")).not.toBeInTheDocument();
     expect(screen.getByText(/vendite extra per regali, sostituzioni e acquisti ripetuti/)).toBeVisible();
@@ -365,7 +365,7 @@ describe("GadgetsView mobile", () => {
     expect(screen.getByRole("cell", { name: /64%/ })).toBeVisible();
     expect(screen.getByRole("button", { name: /Migliora qualità.*625/ })).toBeVisible();
     expect(document.querySelector(".gadget-row.rarity-rare")).toBeTruthy();
-    expect(screen.queryByText(/probabilità/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Probabilità di salto Ultra Raro 18%/ })).toBeVisible();
   });
 
   it("shows the chance and the score threshold before buying a revision", () => {
@@ -384,11 +384,44 @@ describe("GadgetsView mobile", () => {
     };
 
     render(<GadgetsView state={selling} {...handlers()} />);
-    openPolsino();
-
     expect(screen.getByText("38,5%")).toBeVisible();
-    expect(screen.getByText(/Occasione Raro/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /^Polsino.*Probabilità di salto Raro 38,5%/ }));
     expect(screen.getByText(/almeno il 50%/)).toBeVisible();
+    expect(screen.getByRole("complementary", { name: "Azioni Gadget" })).toHaveTextContent("Migliora qualità");
+    expect(screen.queryByRole("table")).toBeNull();
+    openPolsino();
+    expect(screen.getByText(/Rhythm Gamer/)).toBeVisible();
+    expect(screen.getAllByText("38,5%")).toHaveLength(1);
+  });
+
+  it("keeps the phone bar from paid revision to test and ignores an accidental second tap after skipping", () => {
+    const state = unlockedState();
+    const actions = handlers();
+    state.gadgets.products.wristband = withCommonRarity(state.gadgets.products.wristband,
+      { quality: 50, unitsSold: 12 }, { projectPurchased: true, prototypeCompleted: true, accepted: true });
+    const view = render(<GadgetsView state={state} {...actions} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Polsino.*Qualità 50%.*Probabilità di salto Raro 13,5%/ }));
+    const bar = within(screen.getByRole("complementary", { name: "Azioni Gadget" }));
+    fireEvent.click(bar.getByRole("button", { name: /Migliora qualità · 500/ }));
+    expect(actions.onStartRevision).toHaveBeenCalledExactlyOnceWith("wristband");
+
+    const work = { productId: "wristband", kind: "revision", rarity: "common", opportunityRarity: "rare" } as const;
+    view.rerender(<GadgetsView {...actions} state={{ ...state, gadgets: { ...state.gadgets,
+      activeWorks: [{ ...work, completedWorkMs: 12000 }] } }} />);
+    expect(bar.getByText("Revisione in corso")).toBeVisible();
+    expect(screen.queryByText("Probabilità di salto")).toBeNull();
+    expect(screen.queryByText(/Raro/)).toBeNull();
+
+    view.rerender(<GadgetsView {...actions} state={{ ...state, gadgets: { ...state.gadgets,
+      minigame: { ...work, status: "ready", seed: 123, previousQuality: 50 } } }} />);
+    expect(bar.getByRole("button", { name: "Avvia collaudo" })).toBeVisible();
+    expect(screen.getAllByRole("button", { name: /Salta/ })).toHaveLength(1);
+    expect(screen.queryByText(/Raro/)).toBeNull();
+    fireEvent.click(bar.getByRole("button", { name: "Salta · 50%" }));
+    expect(actions.onSkipMinigame).toHaveBeenCalledExactlyOnceWith("wristband");
+    view.rerender(<GadgetsView {...actions} state={state} />);
+    fireEvent.click(bar.getByRole("button", { name: /Migliora qualità/ }), { detail: 2 });
+    expect(actions.onStartRevision).toHaveBeenCalledTimes(1);
   });
 
   it("stops offering a higher rarity at the obtainable maximum", () => {
@@ -427,16 +460,16 @@ describe("GadgetsView mobile", () => {
     const actions = handlers();
     const view = render(<GadgetsView state={withLegendaryQuality(99)} {...actions} />);
     openPolsino();
-    const productCard = screen.getByRole("button", { name: /Polsino/ }).closest("article");
+    const productCard = screen.getByRole("button", { name: /^Polsino/ }).closest("article");
 
     expect(productCard).toHaveClass("rarity-legendary");
-    expect(screen.queryByText(/Occasione/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Probabilità di salto")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Migliora qualità/ })).toBeVisible();
     expect(screen.queryByText(/Leggendario Segreto/)).not.toBeInTheDocument();
 
     view.rerender(<GadgetsView state={withLegendaryQuality(100)} {...actions} />);
 
-    expect(screen.queryByText(/Occasione/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Probabilità di salto")).not.toBeInTheDocument();
     expect(screen.getByText("Qualità massima", { selector: "strong" })).toBeVisible();
   });
 
@@ -634,6 +667,7 @@ describe("GadgetsView mobile", () => {
     } } };
     view.rerender(<GadgetsView state={updated} {...actions} />);
     expect(top()).toHaveTextContent("Polsino");
+    fireEvent.click(screen.getByLabelText("Bottega delle Onde · Statistiche e collaboratori"));
     expect(screen.getByText(/195\s*€/)).toBeVisible();
     fireEvent.click(screen.getByText("Riordina"));
     expect(top()).toHaveTextContent("Portachiavi");

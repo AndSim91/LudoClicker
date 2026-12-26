@@ -19,6 +19,7 @@
   color: var(--onde-gold-bright, var(--ink));
 }
 
+.gadget-scroll { display: contents; }
 .gadget-shop {
   container: bottega / inline-size;
   --gold: var(--onde-gold-bright, var(--accent-ink));

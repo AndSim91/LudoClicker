@@ -7,6 +7,18 @@ import { workTime, type EditQueue, type Workshop } from "./workshopModel";
 
 const average = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
 
+export function GadgetIncome({ model }: { model: Workshop }) {
+  return (
+    <div className="gadget-month" title={model.income.months
+      ? `Media degli incassi effettivi · ${model.income.months === 1 ? "ultimo mese concluso" : `ultimi ${model.income.months} mesi conclusi`}`
+      : "Stima basata sul catalogo attuale, in attesa del primo mese di vendite concluso"}>
+      {model.income.months ? "Ricavi medi al mese" : "Ricavi stimati al mese"}
+      <strong>{formatWholeCurrency(model.income.value)}</strong>
+      <small>Questo mese · {formatWholeCurrency(model.total)}</small>
+    </div>
+  );
+}
+
 export function GadgetStats({ model, onOpenStaff }: { model: Workshop; onOpenStaff?: () => void }) {
   const { staff, sales } = model;
   const period = sales.months === 1 ? "Ultimo mese concluso" : `Ultimi ${sales.months} mesi conclusi`;
