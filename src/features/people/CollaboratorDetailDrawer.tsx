@@ -1,4 +1,4 @@
-import { usePhoneBack } from "../../shared/usePhoneBack";
+import { ArrowLeftRight, BriefcaseBusiness, X } from "lucide-react";
 import { useEffect } from "react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
@@ -20,10 +20,12 @@ import type {
   GameState,
 } from "../../game/types";
 import { getRarityClassName } from "../../shared/rarityPresentation";
+import { usePhoneBack } from "../../shared/usePhoneBack";
 import { useOutlookTheme } from "../../shared/useOutlookTheme";
 import { CollaboratorMasterySummary } from "./CollaboratorMasterySummary";
 import { CollaboratorAvatar } from "./CollaboratorAvatar";
-import { CollaboratorStats } from "./CollaboratorStats";
+import { CollaboratorProfile } from "./CollaboratorProfile";
+import { CollaboratorWork } from "./CollaboratorWork";
 import type { CollaboratorAutomationPresentation } from "./collaboratorAutomationPresentation";
 import { StaffForms } from "./FormPathMap";
 import { PersonName } from "./PersonPresentation";
@@ -67,6 +69,103 @@ export function CollaboratorDetailDrawer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
+  const forms = (
+    <StaffForms
+      forms={collaborator.forms}
+      instructorForms={collaborator.instructorForms}
+      technicianForms={collaborator.technicianForms}
+      eLearningForms={collaborator.eLearningInstructorForms}
+    />
+  );
+  const training = collaborator.assignment === "instructor" ? (
+    <InstructorPanel
+      collaborator={collaborator}
+      state={stateOverride}
+      onStartTraining={onStartTraining}
+      onBookTechnicianCourse={onBookTechnicianCourse}
+      collaboratorsById={collaboratorsById}
+    />
+  ) : (
+    <TrainingControl
+      personId={collaborator.id}
+      displayName={collaborator.displayName}
+      student={collaborator}
+      state={stateOverride}
+      collaboratorsById={collaboratorsById}
+      onStartTraining={onStartTraining}
+    />
+  );
+  const credentials = (
+    <section className="collaborator-detail-section collaborator-detail-certificates">
+      <h3>Attestati da istruttore</h3>
+      <span>
+        {certificates} {certificates === 1 ? "attestato" : "attestati"} ·{" "}
+        {qualifications} {qualifications === 1 ? "qualifica" : "qualifiche"} da Tecnico
+      </span>
+    </section>
+  );
+  const assignment = allowAssignment && (
+    <label className="collaborator-detail-assignment">
+      <span>{outlook ? "Assegnazione" : collaborator.assignment
+          ? <><ArrowLeftRight aria-hidden="true" /> Cambia incarico</>
+          : <><BriefcaseBusiness aria-hidden="true" /> Assegna incarico</>}</span>
+      <select
+        aria-label={`Assegnazione di ${collaborator.displayName}`}
+        data-tutorial-region={state.unlocks.social
+          ? "collaborator-social-assignment"
+          : undefined}
+        data-tutorial-target={state.unlocks.social ? "true" : undefined}
+        value={collaborator.assignment ?? ""}
+        onChange={(event) => onAssign(
+          collaborator.id,
+          (event.target.value || null) as CollaboratorAssignment,
+        )}
+      >
+        <option value="">Non assegnato</option>
+        {Object.keys(COLLABORATOR_ASSIGNMENT_LABELS)
+          .filter((value) => isCollaboratorAssignmentAvailable(value as CollaboratorAssignment, state.unlocks))
+          .map((value) => (
+          <option value={value} key={value}>
+            {getCollaboratorAssignmentLabel(
+              value as Exclude<CollaboratorAssignment, null>,
+              state.unlocks.social,
+            )}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const heading = (
+    <header className="collaborator-detail-heading">
+      <h2 id="collaborator-detail-title">Scheda collaboratore</h2>
+      <button
+        type="button"
+        className="collaborator-detail-close"
+        aria-label="Chiudi scheda collaboratore"
+        onClick={onClose}
+        autoFocus
+      >
+        <X aria-hidden="true" />
+      </button>
+    </header>
+  );
+  if (!outlook) {
+    return (
+      <aside className="collaborator-detail-drawer staff-profile" role="dialog" aria-labelledby="collaborator-detail-title">
+        {heading}
+        <CollaboratorProfile
+          collaborator={collaborator}
+          contact={contact}
+          state={state}
+          work={<CollaboratorWork collaborator={collaborator} automation={automation} state={stateOverride} />}
+          forms={forms}
+          training={<>{training}{credentials}</>}
+        />
+        {assignment}
+      </aside>
+    );
+  }
+
   const bonusSummary = getCollaboratorBonusSummary(
     collaborator,
     collaborator.assignment
@@ -77,36 +176,11 @@ export function CollaboratorDetailDrawer({
   const badgeLabel = PERSON_RARITIES[collaborator.rarity].collaboratorBadgeLabel;
 
   return (
-    <aside
-      className="collaborator-detail-drawer"
-      role="dialog"
-      aria-labelledby="collaborator-detail-title"
-    >
-      <header className="collaborator-detail-heading">
-        <h2 id="collaborator-detail-title">Scheda collaboratore</h2>
-        <button
-          type="button"
-          className="collaborator-detail-close"
-          aria-label="Chiudi scheda collaboratore"
-          onClick={onClose}
-          autoFocus
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5l14 14M19 5 5 19" />
-          </svg>
-        </button>
-      </header>
-
+    <aside className="collaborator-detail-drawer" role="dialog" aria-labelledby="collaborator-detail-title">
+      {heading}
       <div className="collaborator-detail-scroll">
         <section className="collaborator-detail-identity">
-          {outlook ? (
-            <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
-          ) : (
-            <div className="collaborator-showcase">
-              <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} fullLength />
-              <CollaboratorStats collaborator={collaborator} contact={contact} state={state} />
-            </div>
-          )}
+          <CollaboratorAvatar collaborator={collaborator} contact={contact} owned={state.appearancePurchases} />
           <div>
             <PersonName
               displayName={collaborator.displayName}
@@ -123,12 +197,7 @@ export function CollaboratorDetailDrawer({
         <section className="collaborator-detail-profile">
           <div>
             <h3>Forme conosciute</h3>
-            <StaffForms
-              forms={collaborator.forms}
-              instructorForms={collaborator.instructorForms}
-              technicianForms={collaborator.technicianForms}
-              eLearningForms={collaborator.eLearningInstructorForms}
-            />
+            {forms}
           </div>
           <div>
             <h3>Bonus attivo</h3>
@@ -176,75 +245,16 @@ export function CollaboratorDetailDrawer({
             )}
           </div>
         </section>
-
         <section className="collaborator-detail-section">
           <h3>Maestrie</h3>
-          <CollaboratorMasterySummary
-            state={state}
-            collaborator={collaborator}
-            defaultOpen
-          />
+          <CollaboratorMasterySummary state={state} collaborator={collaborator} defaultOpen />
         </section>
-
         <section className="collaborator-detail-section">
           <h3>Formazione</h3>
-          {collaborator.assignment === "instructor" ? (
-            <InstructorPanel
-              collaborator={collaborator}
-              state={stateOverride}
-              onStartTraining={onStartTraining}
-              onBookTechnicianCourse={onBookTechnicianCourse}
-              collaboratorsById={collaboratorsById}
-            />
-          ) : (
-            <TrainingControl
-              personId={collaborator.id}
-              displayName={collaborator.displayName}
-              student={collaborator}
-              state={stateOverride}
-              collaboratorsById={collaboratorsById}
-              onStartTraining={onStartTraining}
-            />
-          )}
+          {training}
         </section>
-
-        <section className="collaborator-detail-section collaborator-detail-certificates">
-          <h3>Attestati da istruttore</h3>
-          <span>
-            {certificates} {certificates === 1 ? "attestato" : "attestati"} ·{" "}
-            {qualifications} {qualifications === 1 ? "qualifica" : "qualifiche"} da Tecnico
-          </span>
-        </section>
-
-        {allowAssignment ? (
-          <label className="collaborator-detail-assignment">
-            <span>Assegnazione</span>
-            <select
-              aria-label={`Assegnazione di ${collaborator.displayName}`}
-              data-tutorial-region={state.unlocks.social
-                ? "collaborator-social-assignment"
-                : undefined}
-              data-tutorial-target={state.unlocks.social ? "true" : undefined}
-              value={collaborator.assignment ?? ""}
-              onChange={(event) => onAssign(
-                collaborator.id,
-                (event.target.value || null) as CollaboratorAssignment,
-              )}
-            >
-              <option value="">Non assegnato</option>
-              {Object.keys(COLLABORATOR_ASSIGNMENT_LABELS)
-                .filter((value) => isCollaboratorAssignmentAvailable(value as CollaboratorAssignment, state.unlocks))
-                .map((value) => (
-                <option value={value} key={value}>
-                  {getCollaboratorAssignmentLabel(
-                    value as Exclude<CollaboratorAssignment, null>,
-                    state.unlocks.social,
-                  )}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        {credentials}
+        {assignment}
       </div>
     </aside>
   );

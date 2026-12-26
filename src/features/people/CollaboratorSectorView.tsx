@@ -2,7 +2,8 @@ import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { StaffingStepper } from "./StaffingStepper";
 import { PhoneSectorList } from "./PhoneSectorList";
 import { usePhoneBack } from "../../shared/usePhoneBack";
-import { memo, useMemo, useState } from "react";
+import { memo, useContext, useMemo, useState } from "react";
+import { CoveredSector } from "./coveredSector";
 import { Icon, type IconName } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
@@ -394,7 +395,7 @@ function InstructorSectorCard({
     </button>
   );
 
-  const lesson = (
+  const lesson = useContext(CoveredSector) === "instructor" ? <div className="iscene" /> : (
     <InstructorScene
       studentsInCourses={studentCount}
       school={{ entries, contacts: state.contacts, collaborators: state.collaborators,
@@ -549,6 +550,7 @@ export function CollaboratorSectorView({
     stateOverride,
   );
   const [openRole, setOpenRole] = useState<CollaboratorMasteryRole | null>(null);
+  const [covered, setCovered] = useState<CollaboratorMasteryRole | null>(null);
   usePhoneBack(openRole !== null, () => setOpenRole(null));
   const assignmentCounts = useMemo(
     () => getCollaboratorAssignmentCounts({ collaborators: state.collaborators }),
@@ -580,59 +582,61 @@ export function CollaboratorSectorView({
       aria-label="Gestione aggregata dei collaboratori"
       data-tutorial-region="collaborator-sectors"
     >
-      {page !== "staff" && <InstructorSectorCard
-        phoneCourses={page === "training"}
-        courseActions={panelProps}
-        state={stateOverride}
-        actual={assignmentCounts.instructor}
-        target={targets.instructor ?? 0}
-        available={available}
-        locked={automaticAssignment}
-        onIncrement={() => onIncrement("instructor")}
-        onDecrement={() => onDecrement("instructor")}
-        onOpen={() => setOpenRole("instructor")}
-        onToggleAutomaticTeaching={onToggleAutomaticTeaching ?? ignoreAutomaticTeachingToggle}
-        onQuickTeacherTraining={onQuickTeacherTraining}
-      />}
+      <CoveredSector value={covered}>
+        {page !== "staff" && <InstructorSectorCard
+          phoneCourses={page === "training"}
+          courseActions={panelProps}
+          state={stateOverride}
+          actual={assignmentCounts.instructor}
+          target={targets.instructor ?? 0}
+          available={available}
+          locked={automaticAssignment}
+          onIncrement={() => onIncrement("instructor")}
+          onDecrement={() => onDecrement("instructor")}
+          onOpen={() => setOpenRole("instructor")}
+          onToggleAutomaticTeaching={onToggleAutomaticTeaching ?? ignoreAutomaticTeachingToggle}
+          onQuickTeacherTraining={onQuickTeacherTraining}
+        />}
 
-      {page === "staff" && <SectorSnapshot live={outlook} state={stateOverride}>
-        <PhoneSectorList outlook={outlook} openRole={openRole} counts={assignmentCounts} targets={targets} available={available}
-          locked={automaticAssignment} onIncrement={onIncrement} onDecrement={onDecrement}
-          onOpen={setOpenRole} onOpenCourses={onOpenCourses} />
-      </SectorSnapshot>}
-      {!page && <SchoolPanel as="div" className="collaborator-sector-grid">
-        <SectorSnapshot live={outlook} state={stateOverride}>
-          {(state.unlocks.gadget
-            ? [...STANDARD_ROLES, "gadget" as const]
-            : STANDARD_ROLES
-          ).map((role) => (
-            <StandardSectorCard
-              key={role}
-              role={role}
-              actual={assignmentCounts[role]}
-              target={targets[role] ?? 0}
-              available={available}
-              locked={automaticAssignment}
-              now={outlook ? now : 0}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onOpen={setOpenRole}
-            />
-          ))}
-        </SectorSnapshot>
-        {!state.unlocks.gadget ? (
-          <div className="collaborator-sector-placeholder" aria-hidden="true">
-            <Icon name="settings" />
-            <span>In arrivo</span>
-          </div>
-        ) : null}
-      </SchoolPanel>}
-
+        {page === "staff" && <SectorSnapshot live={outlook} state={stateOverride}>
+          <PhoneSectorList outlook={outlook} openRole={openRole} counts={assignmentCounts} targets={targets} available={available}
+            locked={automaticAssignment} onIncrement={onIncrement} onDecrement={onDecrement}
+            onOpen={setOpenRole} onOpenCourses={onOpenCourses} />
+        </SectorSnapshot>}
+        {!page && <SchoolPanel as="div" className="collaborator-sector-grid">
+          <SectorSnapshot live={outlook} state={stateOverride}>
+            {(state.unlocks.gadget
+              ? [...STANDARD_ROLES, "gadget" as const]
+              : STANDARD_ROLES
+            ).map((role) => (
+              <StandardSectorCard
+                key={role}
+                role={role}
+                actual={assignmentCounts[role]}
+                target={targets[role] ?? 0}
+                available={available}
+                locked={automaticAssignment}
+                now={outlook ? now : 0}
+                onIncrement={onIncrement}
+                onDecrement={onDecrement}
+                onOpen={setOpenRole}
+              />
+            ))}
+          </SectorSnapshot>
+          {!state.unlocks.gadget ? (
+            <div className="collaborator-sector-placeholder" aria-hidden="true">
+              <Icon name="settings" />
+              <span>In arrivo</span>
+            </div>
+          ) : null}
+        </SchoolPanel>}
+      </CoveredSector>
       {openRole ? (
         <CollaboratorSectorPanel
           state={stateOverride}
           role={openRole}
           showScene={page === "staff" && !outlook}
+          onCoverSector={setCovered}
           {...panelProps}
           onClose={() => setOpenRole(null)}
         />

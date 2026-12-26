@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { CoveredSector } from "./coveredSector";
 import { useGameTimeSource } from "../../game/GameTimeContext";
 import type { CollaboratorMasteryRole, UpgradeLevels } from "../../game/types";
 import type { ShopSetup } from "./gadget/shopModel";
@@ -31,13 +32,14 @@ export function SectorScene({
 }) {
   const [ref, onScreen] = useOnScreen(90);
   const paused = useGameTimeSource()?.isPaused;
+  const covered = useContext(CoveredSector) === role;
   return (
     <div
       ref={ref}
       className={`sector-scene is-${role}${idle ? " is-idle" : ""}${onScreen ? "" : " is-offscreen"}${paused ? " is-paused" : ""}`}
     >
       <div className="sector-scene-art" aria-hidden="true">
-        <SectorSceneArt role={role} social={social} upgrades={upgrades} workshop={workshop} shop={shop} active={onScreen && !idle} />
+        {!covered && <SectorSceneArt role={role} social={social} upgrades={upgrades} workshop={workshop} shop={shop} active={onScreen && !idle} />}
       </div>
       {children}
     </div>

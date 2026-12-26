@@ -644,6 +644,7 @@ test("i vecchi acquisti mostrano i bonus nei dettagli della Maestria senza Turni
   await page.goto("/");
   await button(page, "Dettagli di Ada Bianchi").tap();
   const details = page.locator(".collaborator-mastery");
+  await details.locator("summary").tap();
   await expect(details.getByText("Tutoraggio · +40% esperienza")).toBeVisible();
   await expect(details.getByText("Scuola di eccellenza · +2% produttività")).toBeVisible();
   await expect(page.locator(".shift-control")).toHaveCount(0);

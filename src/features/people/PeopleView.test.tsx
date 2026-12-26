@@ -2140,6 +2140,12 @@ describe("PeopleView", () => {
     expect(courseXNode).not.toHaveClass("is-instructor");
     expect(sheet.querySelectorAll(".member-stat-locked")).toHaveLength(2);
     expect(document.querySelector('.collaborator-detail-identity [data-hair="wave"]')).toBeInTheDocument();
+    expect(within(sheet).getByText("Nessun incarico")).toBeVisible();
+    expect(within(sheet).getByText("Assegna incarico")).toBeVisible();
+    expect(sheet.querySelector(".collaborator-mastery")).toHaveAttribute("open");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Email del collaboratore" }));
+    expect(within(sheet).getByText(initial.contacts[0].email)).toBeVisible();
+    fireEvent.click(within(sheet).getByText("Formazione"));
     expect(screen.getByText("1 attestato · 0 qualifiche da Tecnico")).toBeVisible();
     rerender(<PeopleView state={{
       ...state,

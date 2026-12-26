@@ -1414,6 +1414,13 @@
   align-items: center;
 }
 
+/* La mappa completa delle Forme deve finire prima del comando Dettagli. */
+@media (min-width: 1181px) {
+  :root[data-theme="dark"] .collaborator-sector-panel:not(.is-instructor) :is(.sector-roster-head, .sector-roster-row) {
+    grid-template-columns: minmax(190px, 1.2fr) minmax(105px, .65fr) minmax(150px, 1fr) 105px 232px 74px;
+  }
+}
+
 .collaborator-sector-panel.is-instructor .sector-roster-head,
 .sector-roster-row.is-instructor {
   grid-template-columns:

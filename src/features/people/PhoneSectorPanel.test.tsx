@@ -32,7 +32,16 @@ it("apre lo studio già allestito e permette di trovare e aprire i collaboratori
   expect(social.getByText("Nessuno corrisponde ai filtri")).toBeVisible();
   fireEvent.change(search, { target: { value: state.contacts[0].email } });
   fireEvent.click(social.getByRole("button", { name: "Apri dettagli di Ada Rossi" }));
-  expect(screen.getByRole("dialog", { name: "Scheda collaboratore" })).toBeVisible();
+  const profile = screen.getByRole("dialog", { name: "Scheda collaboratore" });
+  expect(profile).toBeVisible();
+  expect(profile.querySelector(".editorial-scene.is-social")).toBeInTheDocument();
+  expect(container.querySelectorAll("#rd-video")).toHaveLength(1);
+  expect(within(profile).queryByRole("combobox")).toBeNull();
+  expect(profile.querySelector(".staff-forms")).toHaveAttribute("open");
+  fireEvent.click(within(profile).getByRole("button", { name: "Chiudi scheda collaboratore" }));
+  expect(social.getByRole("searchbox")).toHaveValue(state.contacts[0].email);
+  expect(container.querySelector(".phone-sector-scene .editorial-scene")).toBeInTheDocument();
+  expect(container.querySelectorAll("#rd-video")).toHaveLength(1);
 });
 
 it("mostra Redazione prima dello sblocco e conserva il riepilogo classico senza scena", () => {

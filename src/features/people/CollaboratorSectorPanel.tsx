@@ -4,7 +4,8 @@ import { usePhoneSectorRoster } from "./usePhoneSectorRoster";
 import { SectorSnapshot } from "./SectorSnapshot";
 import { getFormBonusMultiplier } from "../../game/reputation";
 import { hasAnyTraining } from "../../game/trainingSlots";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { CoveredSector } from "./coveredSector";
 import { Icon } from "../../components/common/Icon";
 import { OfficialStatValue } from "../../components/common/OfficialStatValue";
 import { ProgressBar } from "../../components/common/ProgressBar";
@@ -362,6 +363,7 @@ const SECTOR_ROWS_PER_PAGE = 8;
 
 export function CollaboratorSectorPanel({
   showScene,
+  onCoverSector,
   state: stateOverride,
   role,
   collaboratorsById,
@@ -375,6 +377,7 @@ export function CollaboratorSectorPanel({
   onStartTraining: (personId: string, formId: FormId) => void;
   onBookTechnicianCourse?: (collaboratorId: string, formId: FormId) => void;
   showScene?: boolean;
+  onCoverSector?: (role: CollaboratorMasteryRole | null) => void;
   onClose: () => void;
 }) {
   const state = useGameStateSlices(
@@ -386,6 +389,7 @@ export function CollaboratorSectorPanel({
       "contacts",
       "emails",
       "equipment",
+      "gadgets",
       "player",
       "school",
       "statistics",
@@ -487,6 +491,11 @@ export function CollaboratorSectorPanel({
   const selectedCollaborator = selectedCollaboratorId
     ? state.collaborators.find((collaborator) => collaborator.id === selectedCollaboratorId)
     : undefined;
+  const covered = selectedCollaborator ? selectedCollaborator.assignment ?? "instructor" : null;
+  useLayoutEffect(() => {
+    onCoverSector?.(covered);
+    return () => onCoverSector?.(null);
+  }, [covered, onCoverSector]);
   const selectedAutomation = selectedCollaborator
     ? getCollaboratorAutomationPresentation({
         state,
@@ -619,7 +628,9 @@ export function CollaboratorSectorPanel({
           {phoneDetail && <>
             <SectorSnapshot live={false} state={stateOverride}>
               <div className="phone-sector-scene">
-                <OndeSectorBody role={role} staff={assigned.length} variant="detail" />
+                <CoveredSector value={covered}>
+                  <OndeSectorBody role={role} staff={assigned.length} variant="detail" />
+                </CoveredSector>
               </div>
             </SectorSnapshot>
             <div className="phone-sector-team">

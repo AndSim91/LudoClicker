@@ -1,3 +1,4 @@
+import { Award, ChevronRight } from "lucide-react";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import {
   COLLABORATOR_MASTERY_ROLES,
@@ -9,15 +10,18 @@ import { getExcellenceBonus, getTutoringBonus } from "../../game/sectorMastery";
 import { getUpgradeEffectTotal } from "../../content/upgrades";
 import { formatPercent } from "../../shared/formatters";
 import type { Collaborator, GameState } from "../../game/types";
+import { PhoneSectorIcon } from "./PhoneSectorPanel";
 
 export function CollaboratorMasterySummary({
   state,
   collaborator,
   defaultOpen = false,
+  group,
 }: {
   state: GameState;
   collaborator: Collaborator;
   defaultOpen?: boolean;
+  group?: string;
 }) {
   const { social: socialUnlocked, gadget: gadgetUnlocked } = state.unlocks;
   const mastery = collaborator.mastery ?? createInitialCollaboratorMastery();
@@ -38,10 +42,17 @@ export function CollaboratorMasterySummary({
   return (
     <details
       className="collaborator-mastery"
+      name={group}
       aria-label={`Maestrie di ${collaborator.displayName}`}
       open={defaultOpen || undefined}
     >
-      <summary>
+      {group ? (
+        <summary>
+          <Award aria-hidden="true" /> Maestrie
+          <b>{activeProgress?.definition.name}</b>
+          <ChevronRight className="staff-chevron" aria-hidden="true" />
+        </summary>
+      ) : <summary>
         <span>Maestria operativa</span>
         <strong>
           {activeRole && activeProgress
@@ -53,7 +64,7 @@ export function CollaboratorMasterySummary({
             ? `${activeXpLabel} · +${Math.round(activeProgress.definition.multiplier * 100)}%`
             : `${visibleRoles.length} percorsi disponibili`}
         </small>
-      </summary>
+      </summary>}
       {activeRole && getUpgradeEffectTotal(state.upgrades, "tutoringExperienceBonus") > 0 && (
         <small>
           Tutoraggio · {tutoring > 0 ? `+${formatPercent(tutoring)} esperienza`
@@ -68,13 +79,23 @@ export function CollaboratorMasterySummary({
             : "Serve un collega di grado Leggenda"}
         </small>
       )}
-      <div className="mastery-grid">
+      <div className={group ? "staff-ranks" : "mastery-grid"}>
         {visibleRoles.map((role) => {
           const progress = getCollaboratorMasteryProgress(mastery[role]);
           const active = collaborator.assignment === role;
           const xpLabel = progress.nextXp === undefined
             ? `${progress.currentXp} XP`
             : `${progress.currentXp}/${progress.nextXp} XP`;
+          if (group) return (
+            <div key={role} className={active ? "is-current" : undefined}>
+              <PhoneSectorIcon role={role} social={socialUnlocked} />
+              {getCollaboratorMasteryRoleLabel(role, socialUnlocked)}
+              <small>{xpLabel}</small>
+              <b>{progress.definition.name}</b>
+              <span>+{Math.round(progress.definition.multiplier * 100)}%</span>
+              <ProgressBar className="mastery-track" value={progress.progress} ariaHidden />
+            </div>
+          );
           return (
             <div
               className={active ? "mastery-entry active" : "mastery-entry"}
