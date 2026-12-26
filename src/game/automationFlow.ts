@@ -500,7 +500,7 @@ export function processAutomaticEquipmentRepair(state: GameState): GameState {
     school: withFunds(
       state.school,
       roundCurrency(state.school.euros - repaired.eurosSpent),
-      repairLabel(repaired.repairedSwords, repaired.repairedWear),
+      "repair", repairLabel(repaired.repairedSwords, repaired.repairedWear),
       { automatic: true },
     ),
   };

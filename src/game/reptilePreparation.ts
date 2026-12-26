@@ -111,7 +111,7 @@ export function organizeReptile(state: GameState, now: number): GameState {
   if (!canOrganizeReptile(state)) return state;
   return updateEdition({
     ...state,
-    school: withFunds(state.school, state.school.euros - GAME_CONFIG.reptileVenueCost, "Reptile · Affitto sede"),
+    school: withFunds(state.school, state.school.euros - GAME_CONFIG.reptileVenueCost, "events", "Reptile · Affitto sede"),
   }, createEdition(state, now));
 }
 
@@ -120,7 +120,7 @@ export function cancelReptile(state: GameState): GameState {
   const refund = Math.round(GAME_CONFIG.reptileVenueCost * GAME_CONFIG.reptileCancelRefundShare);
   return {
     ...state,
-    school: withFunds(state.school, state.school.euros + refund, "Reptile · Rimborso sede"),
+    school: withFunds(state.school, state.school.euros + refund, "refunds", "Reptile · Rimborso sede"),
     tournaments: {
       ...state.tournaments,
       reptile: { ...state.tournaments.reptile, activeEdition: undefined },

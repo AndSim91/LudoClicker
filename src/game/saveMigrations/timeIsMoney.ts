@@ -1,4 +1,5 @@
 import { isFundsHistoryValid, withFunds } from "../fundsHistory";
+import { isFundsMonthsValid } from "../fundsReport";
 import type { GameState } from "../types";
 import type { SaveMigrationStage } from "./types";
 
@@ -9,12 +10,12 @@ export const migrateTimeIsMoneyState: SaveMigrationStage = (state) => {
 
   const school = state.school;
   if (typeof school?.euros !== "number" || typeof school.currentMonth !== "number" ||
-      !isFundsHistoryValid(school.fundsHistory)) return state;
+      !isFundsHistoryValid(school.fundsHistory) || !isFundsMonthsValid(school.fundsMonths, school.currentMonth)) return state;
 
   return {
     ...state,
     version: 122,
     upgrades: { ...state.upgrades, "time-is-money": 4 },
-    school: withFunds(school as GameState["school"], school.euros + 2_000_000, "Rimborso · Il tempo è denaro · Liv. 5"),
+    school: withFunds(school as GameState["school"], school.euros + 2_000_000, "refunds", "Rimborso · Il tempo è denaro · Liv. 5"),
   };
 };

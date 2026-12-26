@@ -373,7 +373,7 @@ export function completeShortGoal(
   const completedCount = available.shortGoal.completedCount + 1;
   const rewarded: GameState = {
     ...available,
-    school: withFunds(available.school, available.school.euros + reward, `Missione · ${definition.title}`),
+    school: withFunds(available.school, available.school.euros + reward, "missions", `Missione · ${definition.title}`),
     statistics: {
       ...recordIncomeBySource(available.statistics, { missions: reward }),
       eurosEarned: available.statistics.eurosEarned + reward,

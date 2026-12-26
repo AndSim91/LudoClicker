@@ -73,7 +73,7 @@ function begin(state: GameState, order: GadgetWorkOrder): GameState {
   return {
     ...state,
     randomSeed,
-    school: withFunds(state.school, roundCurrency(state.school.euros - cost), `${label} · ${GADGET_DEFINITIONS[productId].name}`),
+    school: withFunds(state.school, roundCurrency(state.school.euros - cost), "gadgets", `${label} · ${GADGET_DEFINITIONS[productId].name}`),
     gadgets: promoteNextMinigame({
       ...state.gadgets,
       products: development ? { ...products, [productId]: { ...product, projectPurchased: true } } : products,

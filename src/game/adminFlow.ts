@@ -165,7 +165,7 @@ export function addAdminEuros(state: GameState, amount: number): GameState {
   if (!Number.isFinite(amount) || amount === 0) return state;
   const euros = Math.max(0, roundCurrency(state.school.euros + amount));
   return Number.isFinite(euros)
-    ? { ...state, school: withFunds(state.school, euros, "Rettifica amministrativa") }
+    ? { ...state, school: withFunds(state.school, euros, "admin", "Rettifica amministrativa") }
     : state;
 }
 

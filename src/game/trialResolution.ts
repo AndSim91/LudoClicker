@@ -223,7 +223,7 @@ export function resolveStartedTrialBatch(
       nextState = {
         ...nextState,
         school: {
-          ...withFunds(nextState.school, nextState.school.euros + enrollmentBonus, resolvedContact
+          ...withFunds(nextState.school, nextState.school.euros + enrollmentBonus, "trials", resolvedContact
             ? `Iscrizione · ${resolvedContact.firstName} ${resolvedContact.lastName}`
             : "Nuova iscrizione"),
           activeMembers: nextState.school.activeMembers + 1,

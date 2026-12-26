@@ -327,7 +327,7 @@ export function maintainEquipment(state: GameState): GameState {
 
   return {
     ...state,
-    school: withFunds(state.school, remainingEuros, repairLabel(repairedSwords, repairedWear)),
+    school: withFunds(state.school, remainingEuros, "repair", repairLabel(repairedSwords, repairedWear)),
     equipment: applyEquipmentWear(equipment, -repairedWear),
     statistics: recordSwordRepairs(state.statistics, repairedSwords),
   };
@@ -353,7 +353,7 @@ export function buyOfficialSword(state: GameState, rawAmount = 1): GameState {
   return {
     ...state,
     school: withFunds(state.school, roundCurrency(state.school.euros - totalCost),
-      `Acquisto · ${amount} ${amount === 1 ? "spada" : "spade"}`),
+      "swords", `Acquisto · ${amount} ${amount === 1 ? "spada" : "spade"}`),
     equipment: synchronizeEquipmentAvailability({
       ...state.equipment,
       totalSwords,

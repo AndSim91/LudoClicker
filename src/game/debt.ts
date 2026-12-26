@@ -71,7 +71,7 @@ export function payDebtInstallment(state: GameState, month: number, now: number)
   const paid = Math.min(getDebtInstallment(state), Math.max(0, state.school.euros));
   const principal = roundCurrency(debt.principal - paid / (1 + rate));
   const monthsLeft = Math.max(0, debt.monthsLeft - 1);
-  const school = withFunds(state.school, roundCurrency(state.school.euros - paid), "Rata anticipo di cassa", {
+  const school = withFunds(state.school, roundCurrency(state.school.euros - paid), "debt", "Rata anticipo di cassa", {
     month, automatic: true,
   });
   if (principal <= 0.01) {

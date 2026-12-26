@@ -53,7 +53,7 @@ export function buyUpgrade(state: GameState, upgradeId: UpgradeId): GameState {
   const upgrades = { ...state.upgrades, [upgradeId]: currentLevel + 1 };
   const nextState: GameState = {
     ...state,
-    school: withFunds(state.school, state.school.euros - cost, `Upgrade · ${definition.title} · Liv. ${currentLevel + 1}`),
+    school: withFunds(state.school, state.school.euros - cost, "upgrade", `Upgrade · ${definition.title} · Liv. ${currentLevel + 1}`),
     upgrades,
   };
   return {

@@ -185,7 +185,7 @@ export function processNarrativeEvent(
     school: withFunds(
       rewardState.state.school,
       Math.max(0, rewardState.state.school.euros + euroDelta),
-      `Imprevisto · ${definition.title}`,
+      "unexpected", `Imprevisto · ${definition.title}`,
     ),
     equipment,
     narrative: {

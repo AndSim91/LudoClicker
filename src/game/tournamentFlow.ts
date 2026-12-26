@@ -153,7 +153,7 @@ export function resolveSecretLegendaryDefeat(
   const event = SECRET_DEFEAT_EVENTS[id as keyof typeof SECRET_DEFEAT_EVENTS];
   const rewardedState: GameState = {
     ...state,
-    school: withFunds(state.school, state.school.euros + euros, event?.title ?? "Premio Leggendario"),
+    school: withFunds(state.school, state.school.euros + euros, "prizes", event?.title ?? "Premio Leggendario"),
     statistics: {
       ...recordIncomeBySource(state.statistics, { prizes: euros }),
       eurosEarned: state.statistics.eurosEarned + euros,

@@ -87,6 +87,9 @@ describe("Pianificazione delle Onde", () => {
       { label: "Anticipo di cassa", amount: price - 100, balance: price },
       { label: expect.stringContaining("Spade nuove"), amount: -price, balance: 0 },
     ]);
+    expect(confirmed.school.fundsMonths?.at(-1)).toMatchObject({
+      expenses: { swords: price }, income: { advance: price - 100 },
+    });
     expect(confirmed.debt).toMatchObject({ principal: price - 100, monthsLeft: 12, firstMonth: 9 });
     expect(getDebtTotal(confirmed)).toBeCloseTo((price - 100) * 1.2, 2);
 

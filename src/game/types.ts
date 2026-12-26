@@ -1,3 +1,4 @@
+import type { FundsMonth } from "./fundsReport";
 import type { AthleteAppearance, BladeReaction } from "./athleteAppearance";
 import type { AthleteGender } from "../content/athleteLooks";
 import type { ReputationSpending, ReputationUpgradeLevels } from "./reputation";
@@ -1222,6 +1223,7 @@ export interface GameState {
     euros: number;
     /** Oldest first. Saves from before the ledger start with their current balance. */
     fundsHistory?: FundsMovement[];
+    fundsMonths?: FundsMonth[];
     followers: number;
     /** Follower fedeli al Network, protetti ai trasferimenti e distinti dai nuovi della scuola. */
     followersAtFoundation?: number;

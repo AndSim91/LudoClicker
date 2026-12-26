@@ -219,14 +219,14 @@ export function confirmAnnualPlan(state: GameState, plan: AnnualPlan, now: numbe
   const borrowed = roundCurrency(Math.max(0, -left));
   // Rebuild from the approved items. The preview and the one-cent buffer are never transactions.
   const balance = borrowed > 0 ? Math.min(0, euros) : left;
-  let school = withFunds(state.school, borrowed > 0 ? balance + applied.cost : euros, "Anticipo di cassa");
+  let school = withFunds(state.school, borrowed > 0 ? balance + applied.cost : euros, "advance", "Anticipo di cassa");
   for (const item of applied.items) {
     const remaining = item === applied.items.at(-1) ? balance : roundCurrency(school.euros - item.cost);
-    school = withFunds(school, remaining, `Piano di luglio · ${item.label}`);
+    school = withFunds(school, remaining, item.kind, `Piano di luglio · ${item.label}`);
   }
   let next: GameState = {
     ...applied.state,
-    school: { ...applied.state.school, euros: balance, fundsHistory: school.fundsHistory },
+    school: { ...applied.state.school, euros: balance, fundsHistory: school.fundsHistory, fundsMonths: school.fundsMonths },
   };
   next = addDebt(next, borrowed, getSchoolYearStartMonth(getSchoolYear(state.school.currentMonth) + 1));
   const summary: AnnualPlanSummary = {

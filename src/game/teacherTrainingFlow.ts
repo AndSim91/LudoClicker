@@ -268,7 +268,7 @@ export function bookTechnicianCourse(
   const booked: GameState = {
     ...state,
     school: withFunds(state.school, roundCurrency(state.school.euros - cost),
-      `Corso Tecnici · ${definition.longName} · ${collaborator.displayName}`),
+      "course", `Corso Tecnici · ${definition.longName} · ${collaborator.displayName}`),
     collaborators: state.collaborators.map((candidate) =>
       candidate.id === collaboratorId
         ? {
@@ -401,7 +401,7 @@ function processInstructorQualifications(
     );
     starts.set(trainee.id, { ...trainee, instructorCourse: training });
     school = withFunds(school, roundCurrency(school.euros - cost),
-      `${refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
+      "course", `${refresher ? "Aggiornamento" : "Abilitazione"} · ${definition.longName} · ${trainee.displayName}`,
       { automatic: true });
   }
   if (!starts.size) return state;

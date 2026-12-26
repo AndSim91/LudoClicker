@@ -28,7 +28,7 @@ export function buyAppearance(state: GameState, itemId: string): GameState {
   const label = { hair: "Capelli", tunic: "Sottotunica", blade: "Lama", hilt: "Elsa" }[item.field];
   return {
     ...state,
-    school: withFunds(state.school, roundCurrency(state.school.euros - price), `${label} · ${item.name}`),
+    school: withFunds(state.school, roundCurrency(state.school.euros - price), "appearance", `${label} · ${item.name}`),
     appearancePurchases: [...owned, itemId],
   };
 }

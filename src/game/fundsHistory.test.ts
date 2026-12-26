@@ -36,6 +36,9 @@ describe("school funds history", () => {
       { label: expect.stringContaining("Forma 2"), amount: -187.5, balance: 102, automatic: true },
     ]);
     const cancelled = cancelAcquisitionEvent(taught, kata.acquisitionEvents[0].id);
+    expect(cancelled.school.fundsMonths).toEqual([{
+      month: 1, expenses: { events: 50, course: 375 }, income: { refunds: 50 }, automaticExpenses: 375,
+    }]);
     expect(cancelled.school.fundsHistory?.at(-1)).toMatchObject({ amount: 50, balance: 152 });
     expect(cancelAcquisitionEvent(cancelled, kata.acquisitionEvents[0].id)).toBe(cancelled);
     expect(ready.school.fundsHistory).toBeUndefined();
@@ -69,13 +72,17 @@ describe("school funds history", () => {
     const split = withMonthlyIncome(next.school, 10.01, { fees: 5.005, social: 5.005 });
     expect(split.fundsHistory?.map((row) => row.amount)).toEqual([80, 5.01, 5]);
     expect(split.fundsHistory?.at(-1)?.balance).toBe(split.euros);
+    expect(split.fundsMonths).toMatchObject([
+      { month: 1, income: { fees: 80 } },
+      { month: 2, income: { fees: 5.01, social: 5 } },
+    ]);
   });
 
   it("preserves the ledger of an older school across compressed saves and month changes", () => {
     const state = createInitialState(1_000, "Preside");
     state.school = { ...state.school, currentMonth: 40, euros: 2476.50 };
     for (let i = 0; i < 311; i++) {
-      state.school = withFunds(state.school, state.school.euros + 1, "Premio");
+      state.school = withFunds(state.school, state.school.euros + 1, "prizes", "Premio");
       if (i === 10 || i === 299 || i === 310) {
         expect(saveGame(state, 1_000)).toBe(true);
         const loaded = loadGame(1_000);
@@ -93,11 +100,12 @@ describe("school funds history", () => {
     const restored = importGame(exportGame(legacy))!;
     expect(restored.school.fundsHistory).toBeUndefined();
     let school = restored.school;
-    for (let i = 0; i <= FUNDS_HISTORY_LIMIT; i++) school = withFunds(school, school.euros + 1, "Premio");
+    for (let i = 0; i <= FUNDS_HISTORY_LIMIT; i++) school = withFunds(school, school.euros + 1, "prizes", "Premio");
     expect(school.fundsHistory).toHaveLength(FUNDS_HISTORY_LIMIT);
     expect(school.fundsHistory?.[0].balance).toBe(302);
     const saved = importGame(exportGame({ ...restored, school }));
     expect(saved?.school.fundsHistory).toEqual(school.fundsHistory);
+    expect(saved?.school.fundsMonths).toMatchObject([{ income: { prizes: FUNDS_HISTORY_LIMIT + 1 } }]);
     expect(importGame(JSON.stringify({ ...restored, school: { ...school, fundsHistory: [null] } }))).toBeNull();
   });
 });

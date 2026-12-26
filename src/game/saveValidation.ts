@@ -1,5 +1,6 @@
 import { validAppearance } from "./athleteAppearance";
 import { validAppearancePurchases } from "./appearanceShop";
+import { isFundsMonthsValid } from "./fundsReport";
 import { isFundsHistoryValid } from "./fundsHistory";
 import { getTrainingSlot } from "./trainingSlots";
 import { validMusicIds, validMusicSession } from "./musicSession";
@@ -697,6 +698,7 @@ export function isValidGameState(value: unknown): value is GameState {
     Number.isFinite(state.school?.euros) &&
     isFundsHistoryValid(state.school?.fundsHistory) &&
     typeof state.school?.currentMonth === "number" &&
+    isFundsMonthsValid(state.school.fundsMonths, state.school.currentMonth) &&
     typeof state.school?.city === "string" &&
     typeof state.school?.accentColor === "string" &&
     Number.isSafeInteger(state.network?.reputation) && (state.network?.reputation ?? -1) >= 0 &&

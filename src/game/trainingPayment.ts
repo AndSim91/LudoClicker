@@ -16,5 +16,5 @@ export function payForTraining(
   const title = training.trainingTrack === "instructor"
     ? `Abilitazione · ${course}`
     : training.trainingTrack === "combined-instructor" ? `${course} e abilitazione` : course;
-  return withFunds(school, roundCurrency(school.euros - cost), `${title} · ${name}`, { automatic });
+  return withFunds(school, roundCurrency(school.euros - cost), "course", `${title} · ${name}`, { automatic });
 }

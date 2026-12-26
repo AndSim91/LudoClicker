@@ -637,7 +637,7 @@ function bookGadgetSales(
   const revenue = roundCurrency(baseRevenue * fundsMultiplier);
   const soldState: GameState = {
     ...state,
-    school: withFunds(state.school, roundCurrency(state.school.euros + revenue), "Vendite Gadget", { automatic: true }),
+    school: withFunds(state.school, roundCurrency(state.school.euros + revenue), "gadgets", "Vendite Gadget", { automatic: true }),
     statistics: recordIncomeBySource({
       ...state.statistics,
       eurosEarned: roundCurrency(state.statistics.eurosEarned + revenue),

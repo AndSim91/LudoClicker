@@ -135,7 +135,7 @@ export function applyReptileResult(
           (participatingHomeIds.has(contact.id) ? 1 : 0),
       };
     }),
-    school: withFunds(school, school.euros + gadgetEarned, "Reptile · Vendite Gadget"),
+    school: withFunds(school, school.euros + gadgetEarned, "gadgets", "Reptile · Vendite Gadget"),
     equipment: applyEquipmentWear(
       state.equipment,
       result.economy.swordWear,

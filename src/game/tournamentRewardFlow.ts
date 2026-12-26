@@ -197,7 +197,7 @@ export function creditTournamentRewards(state: GameState, resolvedResult: Tourna
   const { school, statistics } = gainFollowers(state, followers);
   let nextState: GameState = {
     ...state,
-    school: withFunds(school, school.euros + euros, `Premi · ${TOURNAMENT_DEFINITIONS[resolvedResult.level].label}`),
+    school: withFunds(school, school.euros + euros, "prizes", `Premi · ${TOURNAMENT_DEFINITIONS[resolvedResult.level].label}`),
     statistics: {
       ...recordIncomeBySource(statistics, { prizes: euros }),
       eurosEarned: statistics.eurosEarned + euros,

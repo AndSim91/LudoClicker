@@ -1,13 +1,15 @@
 import { roundCurrency } from "./economy";
+import { FUNDS_HISTORY_LIMIT, recordFunds, type FundCategory } from "./fundsReport";
 import type { FundsMovement, GameState, IncomeSource } from "./types";
 
 type School = GameState["school"];
-export const FUNDS_HISTORY_LIMIT = 300;
+export { FUNDS_HISTORY_LIMIT };
 
 /** Record the actual change in displayed cents. Keep the simulation's original precision. */
 export function withFunds(
   school: School,
   euros: number,
+  category: FundCategory,
   label: string,
   { automatic, month = school.currentMonth }: { automatic?: boolean; month?: number } = {},
 ): School {
@@ -20,6 +22,7 @@ export function withFunds(
   return {
     ...school,
     euros,
+    fundsMonths: recordFunds(school, category, movement),
     fundsHistory: [...(history.length < FUNDS_HISTORY_LIMIT ? history : history.slice(1)), movement],
   };
 }
@@ -46,9 +49,9 @@ export function withMonthlyIncome(
   for (const key of sources) {
     running += parts[key] ?? 0;
     const balance = key === sources.at(-1) ? finalBalance : roundCurrency(running);
-    next = withFunds(next, balance, MONTHLY_SOURCES[key]);
+    next = withFunds(next, balance, key, MONTHLY_SOURCES[key]);
   }
-  return withFunds(next, finalBalance, "Entrate mensili");
+  return withFunds(next, finalBalance, "other", "Entrate mensili");
 }
 
 export function isFundsHistoryValid(history: unknown): boolean {

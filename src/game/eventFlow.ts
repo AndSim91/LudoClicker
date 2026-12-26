@@ -199,7 +199,7 @@ export function startAcquisitionEvent(
   return {
     ...state,
     randomSeed: seedAfterCopy,
-    school: withFunds(state.school, state.school.euros - eventCost, `Evento · ${definition.title}`, {
+    school: withFunds(state.school, state.school.euros - eventCost, "events", `Evento · ${definition.title}`, {
       automatic: Boolean(collaboratorId),
     }),
     equipment: reserveSwords(state.equipment, definition.requiredSwords) ?? state.equipment,
@@ -218,7 +218,7 @@ export function cancelAutomatedEventForCollaborator(
 
   return {
     ...state,
-    school: withFunds(state.school, state.school.euros + event.cost, `Rimborso · ${event.title}`),
+    school: withFunds(state.school, state.school.euros + event.cost, "refunds", `Rimborso · ${event.title}`),
     equipment: completeEquipmentUse(
       state.equipment,
       event.equipmentUsed,
@@ -241,7 +241,7 @@ export function cancelAcquisitionEvent(
 
   return {
     ...state,
-    school: withFunds(state.school, state.school.euros + event.cost, `Rimborso · ${event.title}`),
+    school: withFunds(state.school, state.school.euros + event.cost, "refunds", `Rimborso · ${event.title}`),
     equipment: completeEquipmentUse(
       state.equipment,
       event.equipmentUsed,
