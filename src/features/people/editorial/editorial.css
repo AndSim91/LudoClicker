@@ -31,9 +31,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion, [data-effects="minimal"]) .sector-scene:not(.is-idle, .is-paused, .is-offscreen) .follower-counter text {
-    animation: rd-flip .22s ease-out;
-  }
   :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-beam {
     animation: rd-beam 9.6s ease-in-out infinite;
   }
@@ -61,11 +58,6 @@
   :root:not(.reduce-motion) .sector-scene:not(.is-idle, .is-offscreen) .editorial-scene .desk-dust {
     animation: rd-dust 6s ease-in-out infinite;
   }
-}
-
-@keyframes rd-flip {
-  from { transform: scaleY(.35); fill: #85ffed; }
-  70% { transform: scaleY(1.06); }
 }
 
 @keyframes rd-beam {

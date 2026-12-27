@@ -90,20 +90,49 @@ describe("Redazione", () => {
     expect(container.querySelector("#rd-stationery")).toHaveAttribute("opacity", "0");
   });
 
-  it("aggiorna solo le cifre cambiate e conserva il totale anche oltre cinque cifre", () => {
+  it("mostra i LED solo nei Social e comprime i numeri lunghi senza troncarli", () => {
     const studio = (followers: number) => <SectorScene role="writing" social idle followers={followers} />;
     const { container, rerender } = render(<SectorScene role="writing" social={false} idle followers={12} />);
     expect(container.querySelector(".follower-counter")).toBeNull();
     rerender(studio(0));
     const counter = container.querySelector(".follower-counter")!;
     expect(counter).toHaveTextContent(/^0$/);
-    rerender(studio(1368));
-    const first = counter.querySelector("text");
-    rerender(studio(1369));
-    expect(counter).toHaveTextContent(/^1369$/);
-    expect(counter.querySelector("text")).toBe(first);
+    const digits = counter.querySelector('[clip-path="url(#rd-counter-window)"] > g > path')!;
+    const zero = digits.getAttribute("d");
+    const scale = digits.getAttribute("transform");
     rerender(studio(1_234_567));
     expect(counter).toHaveTextContent(/^1234567$/);
+    expect(digits.getAttribute("d")).not.toBe(zero);
+    expect(digits.getAttribute("transform")).not.toBe(scale);
+    const first = digits.getAttribute("d");
+    rerender(studio(1_234_568));
+    expect(counter).toHaveTextContent(/^1234568$/);
+    expect(digits.getAttribute("d")).not.toBe(first);
+  });
+
+  it("fa pulsare il cuore e scorre dal totale precedente solo quando arrivano follower", () => {
+    const studio = (followers: number) => <SectorScene role="writing" social idle={false} followers={followers} />;
+    const { container, rerender } = render(studio(999));
+    const counter = container.querySelector(".follower-counter")!;
+    const heart = counter.querySelector<SVGGElement>('[filter="url(#rd-counter-glow)"]')!;
+    const display = counter.querySelector<SVGGElement>('[clip-path="url(#rd-counter-window)"] > g')!;
+    const before = display.querySelector(":scope > path")!.getAttribute("d");
+    const cancel = vi.fn();
+    Object.assign(heart, { animate: vi.fn(() => ({ cancel })) });
+    Object.assign(display, { animate: vi.fn(() => ({ cancel })) });
+    rerender(studio(1000));
+    expect(counter).toHaveTextContent(/^1000$/);
+    expect(display.querySelector(":scope > g > path")).toHaveAttribute("d", before);
+    expect(heart.animate).toHaveBeenCalledOnce();
+    expect(display.animate).toHaveBeenCalledOnce();
+    rerender(studio(1000));
+    rerender(studio(985));
+    expect(cancel).toHaveBeenCalledTimes(2);
+    document.documentElement.classList.add("reduce-motion");
+    rerender(studio(986));
+    expect(counter).toHaveTextContent(/^986$/);
+    expect(heart.animate).toHaveBeenCalledOnce();
+    expect(display.animate).toHaveBeenCalledOnce();
   });
 
   it("mostra il duello pubblicato anche con le animazioni disattivate", () => {
