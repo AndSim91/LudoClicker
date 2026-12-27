@@ -160,7 +160,7 @@
   grid-template-columns: minmax(44px, 1fr) 1.35fr minmax(44px, 1fr);
   min-width: 0;
   border-radius: 7px;
-  margin: auto 9px 8px;
+  margin: 0 9px 8px;
   align-items: stretch;
   background: #04344870;
   border: 1px solid #679aaa;

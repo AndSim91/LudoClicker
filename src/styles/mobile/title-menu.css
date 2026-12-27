@@ -117,6 +117,16 @@
   color: var(--ink-muted);
 }
 .phone-speeds, .phone-time-actions { display: flex; gap: 6px; }
+.phone-month-remaining {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 9px;
+  font-size: 14px;
+  color: var(--accent-ink);
+}
+.phone-month-remaining span { color: var(--ink-muted); font-size: var(--font-size-detail); }
+.is-paused .phone-month-remaining strong { color: var(--onde-gold-bright, var(--ink)); }
 .phone-time-actions svg { width: 14px; height: 14px; }
 .phone-speeds { margin-bottom: 9px; }
 .phone-title-dialog .phone-speeds button { font-size: 16px; }

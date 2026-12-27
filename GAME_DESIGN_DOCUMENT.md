@@ -866,8 +866,10 @@ altrimenti usano il livello precedente; con 5 punti usano solo il nuovo.
 
 Ai livelli 0, 1 e 2 ogni input rivela subito il testo della mail in plain text.
 Dal livello 3, **Invito personalizzato**, gli input scrivono invece il sorgente
-HTML: la composizione mostra l'anteprima reale della mail (“Anteprima mail”) e,
-sotto, il codice in un riquadro secondario (“Codice HTML”). Da questo livello la
+HTML. Durante l'impaginazione, la preparazione dell'intestazione e l'inserimento
+del logo, il codice occupa il foglio e mostra la fase in corso. Appena il codice
+del logo è completo, si vede l'anteprima reale con il codice in un riquadro
+secondario. I comandi per scrivere restano al loro posto. Da questo livello la
 lunghezza da scrivere è quella del sorgente HTML, non del solo testo.
 
 ---
@@ -922,6 +924,11 @@ Giugno, così una Forma imparata allora non blocca quella di Luglio; i tornei
 Open del primo anno solare non hanno qualificati e non vengono registrati). Gli altri
 tempi devono essere configurabili dai dati e non scritti direttamente nella
 logica.
+
+Su telefono l'anello del mese e la barra sotto la testata indicano lo stesso
+avanzamento. Toccando il mese si leggono la percentuale trascorsa e i secondi
+reali fino al mese successivo alla velocità scelta. In pausa il tempo si ferma
+e il conto alla rovescia lascia posto a **In pausa**.
 
 ### 7.3 Formule di conversione
 
@@ -3091,12 +3098,18 @@ I numeri del gioco vengono nascosti in elementi plausibili:
   dopo la conferma, suddiviso per categoria. Rimborsi e anticipi di cassa sono
   entrate distinte dai ricavi. **Al mese** rimane la stima delle entrate mensili.
   Ogni scuola conserva i totali mensili separatamente dagli ultimi 300 movimenti
-  interni. Per le vecchie partite si recuperano le voci disponibili e si segnala
+  interni. Da questi movimenti **Ultime uscite** ricava fino a cinque righe
+  per il periodo selezionato. Evidenzia le spese automatiche e somma le
+  riparazioni automatiche consecutive dello stesso mese.
+  Per le vecchie partite si recuperano le voci disponibili e si segnala
   se il primo mese può essere parziale.
 - Iscritti: contatore **Iscritti** nella barra del titolo, riga Iscritti sotto le
   cartelle (apre la pagina Scuola) e sezione “Iscritti attivi” della pagina
   Scuola;
-- Collaboratori: sezione “Collaboratori” della pagina Scuola;
+- Collaboratori: con le Forme sbloccate si può sospendere **Insegnamento
+  automatico** sopra le schede in Palestra già dal primo collaboratore.
+  Dopo il Consiglio il comando è nel settore Istruttori, su telefono in Corsi.
+  Le attività di Eventi e Attrezzatura indicano gli addebiti automatici.
 - Follower: contatore nella barra del titolo dopo lo sblocco di Social;
 - Fama: contatore nella barra del titolo;
 - Caratteri al secondo: stato “Sincronizzazione” nella barra inferiore;
@@ -3284,6 +3297,13 @@ protezione, oppure Forma, rarità e protezioni attive (corso dell'anno, Arena
 Tecnica, Corso Agonisti, Chat di Gruppo, Reputazione del Network). Nessuna percentuale a schermo. Sopra
 «Entusiasta» c'è **Collaboratore delle Onde**, per i Collaboratori (e quindi i
 Leggendari), con il pallino cerchiato e l'incarico nel fumetto.
+
+Con le Forme sbloccate, fuori dalla pausa estiva e in assenza di una protezione
+per tutta la scuola, **Rinnovi di giugno** conta gli iscritti da Indifferente a
+Ostile, inclusi i gruppi e gli iscritti nascosti dai filtri. Li suddivide per
+motivo. Il dettaglio dell'umore suggerisce un'azione in base a corso, abilitazioni,
+posti, spade e fondi. Su telefono è visibile direttamente nella scheda aperta.
+La sola prenotazione in attesa di spade non protegge il rinnovo.
 
 Dove si combatte si dice **arena** (in LudoSport è un cerchio di 7 metri di
 diametro), dove ci si allena **palestra** o **scuola**; mai «pedana».

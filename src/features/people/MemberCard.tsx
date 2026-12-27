@@ -51,6 +51,7 @@ export function MemberCard({
   const memberStatus = (
     <p className="member-card-status">{permanence ? <MemberPermanenceLabel permanence={permanence} /> : status}</p>
   );
+  const course = <div className="member-card-training">{training}</div>;
   return (
     <article className={`member-card ${rarityClass}`} aria-label={name}>
       <header>
@@ -73,11 +74,11 @@ export function MemberCard({
         </strong>
         {pathMap && showDetails ? null : <span>{path}</span>}
       </div>}
-      {phone && expanded && memberStatus}
       {phone && <button type="button" className="member-expand" aria-expanded={expanded}
         aria-label={`Dettagli e corsi di ${name}`} onClick={() => setExpanded(!expanded)}>
         {expanded ? "Riduci scheda −" : <span className="sr-only">Dettagli e corsi</span>}
       </button>}
+      {phone && expanded && <>{course}{memberStatus}</>}
       {showDetails && (pathMap ? (
         <FormPathMap
           forms={forms}
@@ -104,8 +105,7 @@ export function MemberCard({
           <dd>{preparation ? <OfficialStatValue value={preparation.style} /> : <span title={hiddenStatsHint}>???</span>}</dd>
         </div>
       </dl>}
-      {!phone && memberStatus}
-      {showDetails && <div className="member-card-training">{training}</div>}
+      {!phone && <>{memberStatus}{course}</>}
     </article>
   );
 }

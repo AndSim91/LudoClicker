@@ -8,6 +8,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Icon } from "../common/Icon";
 import { ProgressBar } from "../common/ProgressBar";
 import { getGameMonthName, getSchoolYear } from "../../game/calendar";
+import { gameDelayToWallDelay } from "../../game/gameClock";
 import { GAME_CONFIG } from "../../game/config";
 import { useGameTime } from "../../game/GameTimeContext";
 import type { GameState } from "../../game/types";
@@ -238,12 +239,17 @@ export function TitleBar({
         </div>
         {swords}
         <PhoneMonth month={monthName} year={currentSchoolYear} progress={monthProgress}
+          nextMonth={getGameMonthName(currentMonth + 1)}
+          secondsLeft={Math.ceil(gameDelayToWallDelay(nextMonthAt - now, gameSpeed) / 1000)}
           isPaused={isPaused} onTogglePause={onTogglePause} gameSpeed={gameSpeed}
           maxGameSpeed={maxGameSpeed} onChangeGameSpeed={onChangeGameSpeed}
           contacts={contactsAwaitingEmail} members={activeMembers} fame={fame}
           followers={followers} state={monthlyIncomeState} />
         {jukeboxUnlocked && <JukeboxButton compact />}
         <div className="title-end">{dayPanelToggle}</div>
+        <span className="phone-month-track" aria-hidden="true">
+          <span style={{ transform: `scaleX(${monthProgress / 100})` }} />
+        </span>
       </header>
     );
   }

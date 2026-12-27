@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { roleExpenses } from "./roleExpenses";
 import { Icon } from "../../components/common/Icon";
 import { ProgressBar } from "../../components/common/ProgressBar";
 import { EquipmentConditionBar } from "../../components/equipment/EquipmentConditionBar";
@@ -161,6 +162,7 @@ export function CollaboratorList({
               activeEmail,
             });
             const mastery = collaborator.mastery ?? createInitialCollaboratorMastery();
+            const expenses = roleExpenses(collaborator.assignment);
             const masteryProgress = collaborator.assignment
               ? getCollaboratorMasteryProgress(mastery[collaborator.assignment])
               : undefined;
@@ -322,6 +324,7 @@ export function CollaboratorList({
                       collaboratorsById={collaboratorsById}
                     />
                   ) : null}
+                  {expenses && <small className="role-expenses">{expenses}</small>}
                 </div>
 
                 {outlook && <div className="collaborator-row-actions" data-label="Azioni">{details}</div>}

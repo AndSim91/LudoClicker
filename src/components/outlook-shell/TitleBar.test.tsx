@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GAME_CONFIG } from "../../game/config";
 import { createInitialState } from "../../game/engine";
 import { GameStateProvider } from "../../game/GameStateContext";
 import { PHONE_QUERY } from "../../shared/usePhone";
 import { TitleBar } from "./TitleBar";
+import { RecentExpenses } from "./RecentExpenses";
 import {
   formatCompactBalance,
   formatCompactNumber,
@@ -71,7 +72,9 @@ describe("TitleBar", () => {
     const dialog = screen.getByRole("dialog", { name: "Bilancio della scuola" });
     const period = screen.getByLabelText("Periodo del bilancio");
     expect(period).toHaveDisplayValue("Ultimi 3 mesi");
-    expect(dialog).not.toHaveTextContent(/Anna|Kata|Luca|Storico/);
+    const recent = within(dialog).getByRole("region", { name: "Ultime uscite" });
+    expect(recent).toHaveTextContent(/Luca.*Automatica.*Anna.*Kata/);
+    expect(within(recent).getAllByText("Automatica")).toHaveLength(1);
     const rows = screen.getAllByRole("listitem");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("Formazione85,2%287,50 €");
@@ -80,6 +83,12 @@ describe("TitleBar", () => {
     expect(dialog).toHaveTextContent("Differenza−337,50 €");
     fireEvent.change(period, { target: { value: "-12" } });
     expect(dialog).toHaveTextContent("Differenza+2,50 €");
+    fireEvent.click(screen.getByRole("button", { name: "Entrate" }));
+    expect(dialog).not.toHaveTextContent("Ultime uscite");
+    fireEvent.click(screen.getByRole("button", { name: "Uscite" }));
+    fireEvent.change(period, { target: { value: "3" } });
+    expect(dialog).toHaveTextContent("Corso X · Luca");
+    expect(dialog).not.toHaveTextContent(/Anna|Kata/);
     fireEvent.change(period, { target: { value: "1" } });
     expect(dialog).toHaveTextContent("Nessuna spesa in questo periodo.");
     fireEvent.click(screen.getByRole("button", { name: "Entrate" }));
@@ -87,6 +96,41 @@ describe("TitleBar", () => {
     expect(dialog).toHaveTextContent("Differenza+340,00 €");
     fireEvent.click(screen.getByRole("button", { name: "Chiudi il bilancio" }));
     expect(dialog).not.toBeInTheDocument();
+  });
+
+  it("raggruppa solo le riparazioni automatiche consecutive dello stesso mese nelle ultime cinque uscite", () => {
+    const repair = { month: 3, label: "Riparazione · usura", amount: -1.5, automatic: true, balance: 200 };
+    render(<RecentExpenses history={[
+      { ...repair, label: "Voce vecchia" }, { ...repair, month: 2 },
+      repair, repair, { ...repair, automatic: false }, repair,
+      { ...repair, label: "Quote", amount: 40 }, repair,
+    ]} start={2} end={3} />);
+    const recent = screen.getByRole("region", { name: "Ultime uscite" });
+    expect(recent).toHaveTextContent("2 riparazioni−3,00 €");
+    expect(recent).toHaveTextContent("Febbraio");
+    expect(recent).not.toHaveTextContent(/Voce vecchia|Quote/);
+    expect(within(recent).getAllByText("Automatica")).toHaveLength(4);
+  });
+
+  it("sul telefono mostra il tempo reale al prossimo mese e segnala la pausa", ({ onTestFinished }) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
+    onTestFinished(() => { vi.unstubAllGlobals(); });
+    const bar = (speed: number, paused = false) => (
+      <TitleBar currentMonth={12} nextMonthAt={61_000} now={31_000} contactsAwaitingEmail={0}
+        activeMembers={10} fame={0} euros={200} equipment={equipment} isPaused={paused}
+        monthlyIncomeState={monthlyIncomeState} gameSpeed={speed} maxGameSpeed={2}
+        onTogglePause={() => undefined} />
+    );
+    const { container, rerender } = render(bar(1));
+    expect(container.querySelector(".phone-month-track > span")).toHaveStyle({ transform: "scaleX(0.5)" });
+    fireEvent.click(screen.getByRole("button", { name: /^Dicembre/ }));
+    expect(screen.getByText("Gennaio tra 30 s")).toBeVisible();
+    rerender(bar(2));
+    expect(screen.getByText("Gennaio tra 15 s")).toBeVisible();
+    expect(screen.getByText("50% del mese")).toBeVisible();
+    rerender(bar(2, true));
+    expect(screen.getByText("In pausa")).toBeVisible();
+    expect(screen.queryByText(/Gennaio tra/)).toBeNull();
   });
 
   it("keeps the sword menu open when the tutorial card is pressed", () => {

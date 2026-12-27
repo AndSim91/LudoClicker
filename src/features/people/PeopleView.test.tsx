@@ -40,7 +40,57 @@ function getMoods(): string[] {
 }
 
 describe("PeopleView", () => {
-  it("exposes the global automatic teaching toggle in the Instructor center", () => {
+  it("spiega i blocchi dei corsi e include i gruppi nel riepilogo dei rinnovi", () => {
+    const initial = createInitialState(1_000, "", false);
+    const member = { ...initial.contacts[0], status: "enrolled" as const, enrolledMonth: 9, rarity: "common" as const, forms: [] };
+    const instructor: Collaborator = {
+      id: "teacher", contactId: initial.contacts[1].id, displayName: "Anna", joinedAt: 1_000,
+      forms: ["form-1"], instructorForms: ["form-1"], assignment: "instructor", rarity: "ultra-rare",
+    };
+    const base: GameState = {
+      ...initial, contacts: [member], collaborators: [instructor],
+      school: { ...initial.school, activeMembers: 62, currentMonth: 51, euros: 100 },
+      memberGroups: [{ source: "event", rarity: "common", forms: [], count: 61 }],
+      unlocks: { ...initial.unlocks, forms: true },
+    };
+    const roster = (changes: Partial<GameState>) => (
+      <PeopleView page="members" state={{ ...base, ...changes }} onAssign={vi.fn()} onStartTraining={vi.fn()} />
+    );
+    const { container, rerender } = render(roster({}));
+    const summary = () => container.querySelector(".renewal-summary");
+    const advice = () => container.querySelector(".renewal-advice");
+    expect(summary()).toHaveTextContent("62 da seguire");
+    expect(advice()).toHaveTextContent(/Forma 1.*37,50.*stella/);
+    rerender(roster({ contacts: [{ ...member, favorite: true }] }));
+    expect(advice()).toHaveTextContent("La stella gli dà già la precedenza");
+    rerender(roster({ collaborators: [] }));
+    expect(advice()).toHaveTextContent(/Avvia Forma 1.*50,00/);
+    rerender(roster({ collaborators: [{ ...instructor, instructorForms: [] }] }));
+    expect(advice()).toHaveTextContent("Abilita un istruttore");
+    rerender(roster({ automation: { ...base.automation, autoTeachingEnabled: false } }));
+    expect(advice()).toHaveTextContent("Riattiva l’insegnamento automatico");
+    rerender(roster({ school: { ...base.school, euros: 30 } }));
+    expect(advice()).toHaveTextContent("mancano 7,50");
+    const training = { formId: "form-1" as const, startedAt: 1000, completesAt: 21_000, instructorId: instructor.id };
+    rerender(roster({ collaborators: [{ ...instructor, instructorForms: [], instructorCourse: training }] }));
+    expect(advice()).toHaveTextContent("si sta abilitando a Forma 1");
+    rerender(roster({ contacts: [{ ...member, training: { ...training, status: "waitingForEquipment" } }],
+      equipment: { ...base.equipment, totalSwords: 1, availableSwords: 0, damagedSwords: 1 } }));
+    expect(advice()).toHaveTextContent("Ripara le spade rotte");
+    expect(summary()).toHaveTextContent("62 In attesa di spade");
+    const learning = { ...member, lastFormTrainingYear: 4, training };
+    rerender(roster({ contacts: [learning] }));
+    expect(advice()).toBeNull();
+    expect(summary()).toHaveTextContent("61 da seguire");
+    expect(summary()).toHaveTextContent("61 In attesa di un posto");
+    rerender(roster({ contacts: [learning], school: { ...base.school, activeMembers: 500 } }));
+    expect(advice()).toHaveTextContent("ridurre ancora il rischio");
+    rerender(roster({ school: { ...base.school, currentMonth: 55 } }));
+    expect(summary()).toBeNull();
+    expect(advice()).toBeNull();
+  });
+
+  it.each([false, true])("shows the automatic teaching switch with council unlocked = %s", aggregateViewUnlocked => {
     const initial = createInitialState(1_000, "", false);
     const instructor: Collaborator = {
       id: "toggle-instructor",
@@ -59,10 +109,10 @@ describe("PeopleView", () => {
         state={{
           ...initial,
           collaborators: [instructor],
-          unlocks: { ...initial.unlocks, collaborators: true },
+          unlocks: { ...initial.unlocks, collaborators: true, forms: true },
           collaboratorManagement: {
             ...initial.collaboratorManagement,
-            aggregateViewUnlocked: true,
+            aggregateViewUnlocked,
             targets: { ...initial.collaboratorManagement.targets, instructor: 1 },
           },
         }}
@@ -2590,7 +2640,8 @@ describe("PeopleView", () => {
     expect(within(socialCard!).queryByText(/forza lavoro/)).not.toBeInTheDocument();
   });
 
-  it("shows the aggregate equipment condition in the row and detail drawer", () => {
+  it.each(["Onde", "Outlook"])("mostra costi e condizione dell’attrezzatura in modalità %s", theme => {
+    if (theme === "Outlook") inOutlook();
     const initial = createInitialState(1_000);
     const equipmentCollaborator = {
       id: "collaborator-equipment",
@@ -2629,12 +2680,15 @@ describe("PeopleView", () => {
     expect(rowCondition).toHaveAttribute("aria-valuenow", "10");
     expect(rowCondition.querySelectorAll(".equipment-condition-segment")).toHaveLength(4);
     expect(rowCondition.querySelectorAll(".equipment-sword-cell")).toHaveLength(0);
+    expect(screen.getByText(/Riparazioni automatiche ·/)).toHaveTextContent(/1,50 € per punto di usura, 187,50 € per spada rotta/);
 
     fireEvent.click(screen.getByRole("button", {
       name: "Dettagli di Collaboratore Attrezzatura",
     }));
-    expect(screen.getByRole("progressbar", {
-      name: "Condizione attrezzatura nel dettaglio di Collaboratore Attrezzatura",
+    expect(within(screen.getByRole("dialog")).getByRole("progressbar", {
+      name: theme === "Outlook"
+        ? "Condizione attrezzatura nel dettaglio di Collaboratore Attrezzatura"
+        : "Condizione attrezzatura del settore di Collaboratore Attrezzatura",
     })).toHaveClass("is-aggregate");
   });
 
@@ -3184,7 +3238,7 @@ describe("PeopleView", () => {
     expect(getMoods().sort()).toEqual(["Indifferente", "Infelice", "Ostile"]);
     const tip = (mood: string) => screen.getByText(mood).querySelector('[role="tooltip"]');
     expect(tip("Ostile")).toHaveTextContent("A fine giugno probabilmente lascerà la scuola.");
-    expect(tip("Ostile")).toHaveTextContent("Avvia un corso per questo allievo entro giugno.");
+    expect(tip("Ostile")).toHaveTextContent("Quest’anno non ha ancora iniziato un corso.");
     expect(tip("Ostile")).toHaveTextContent("Sotto i 500 iscritti, il corso garantisce il rinnovo");
     expect(tip("Ostile")).not.toHaveTextContent("Forma 2");
     expect(tip("Infelice")).toHaveTextContent("potrebbe lasciare la scuola");

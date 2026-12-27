@@ -29,6 +29,7 @@ export interface MemberPermanence {
   label: string;
   detail: string;
   profile?: string;
+  advice?: string;
 }
 
 /** Un'unica riga per i filtri, l'ordinamento e le due viste degli iscritti. */
@@ -86,7 +87,7 @@ function getRenewalHelp(courseRiskReduction: number, protection: RenewalProtecti
     ? `${formatList(sources)} ${sources.length === 1 ? "riduce" : "riducono"} il rischio di abbandono.`
     : "";
   if (courseGuaranteesRenewal) {
-    return `${help ? help + " " : ""}Avvia un corso per questo allievo entro giugno. Sotto i ${COURSE_IMMUNITY_MEMBER_LIMIT} iscritti, il corso garantisce il rinnovo.`;
+    return `${help ? help + " " : ""}Quest’anno non ha ancora iniziato un corso. Sotto i ${COURSE_IMMUNITY_MEMBER_LIMIT} iscritti, il corso garantisce il rinnovo se parte entro giugno.`;
   }
   if (course) return help;
   return help ? `${help} Un corso lo ridurrebbe ancora.` : "Iniziare un corso riduce il rischio di abbandono.";

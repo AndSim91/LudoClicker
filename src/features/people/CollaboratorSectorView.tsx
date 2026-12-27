@@ -1,5 +1,7 @@
 import { getGadgetIncomeSummary } from "../../game/gadgetIncomeEstimate";
 import { StaffingStepper } from "./StaffingStepper";
+import { AutomaticTeaching } from "./AutomaticTeaching";
+import { ROLE_EXPENSES } from "./roleExpenses";
 import { PhoneSectorList } from "./PhoneSectorList";
 import { usePhoneBack } from "../../shared/usePhoneBack";
 import { memo, useContext, useMemo, useState } from "react";
@@ -82,11 +84,11 @@ const ROLE_PRESENTATION: Record<
   },
   events: {
     icon: "calendar",
-    description: "Portano le spade fuori nei parchi e a volte tornano con nuovi allievi.",
+    description: ROLE_EXPENSES.events,
   },
   equipment: {
     icon: "wrench",
-    description: "Riparano le spade. O almeno ci provano.",
+    description: ROLE_EXPENSES.equipment,
   },
   instructor: {
     icon: "people",
@@ -326,7 +328,7 @@ function InstructorSectorCard({
   onQuickTeacherTraining?: (kind: "instructor" | "technician", max?: boolean) => void;
 }) {
   const state = useGameStateSlices(
-    ["acquisitionEvents", "appearancePurchases", "automation", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "memberGroups", "network", "school", "unlocks", "upgrades"],
+    ["acquisitionEvents", "appearancePurchases", "collaboratorManagement", "collaborators", "contacts", "equipment", "gadgets", "memberGroups", "network", "school", "unlocks", "upgrades"],
     stateOverride,
   );
   const isPaused = useGameTimeSource()?.isPaused ?? false;
@@ -421,18 +423,7 @@ function InstructorSectorCard({
             ? ROLE_PRESENTATION.instructor.description
             : "Gestione forme e corsi attivi dell'Ordine"}</small>
         </span>
-        <label className={`instructor-auto-teaching-toggle${state.automation.autoTeachingEnabled ? "" : " is-disabled"}`}>
-          <span>
-            <strong>Insegnamento automatico</strong>
-            <small>{state.automation.autoTeachingEnabled ? "Istruttori e Tecnici attivi" : "Corsi automatici in pausa"}</small>
-          </span>
-          <input
-            type="checkbox"
-            aria-label="Insegnamento automatico"
-            checked={state.automation.autoTeachingEnabled}
-            onChange={(event) => onToggleAutomaticTeaching(event.target.checked)}
-          />
-        </label>
+        <AutomaticTeaching state={stateOverride} onChange={onToggleAutomaticTeaching} />
         <StaffingStepper
           label="Istruttori"
           actual={actual}

@@ -181,6 +181,35 @@ button.title-balance:focus-visible strong {
 .funds-short { display: none; }
 .funds-warning { margin: 6px var(--funds-pad) 0; color: var(--ink-muted); font-size: var(--font-size-detail); }
 
+.funds-details { overflow-y: auto; overscroll-behavior: contain; }
+.funds-estimate {
+  margin: 8px var(--funds-pad) 14px;
+  color: var(--ink-muted);
+  font-size: var(--font-size-detail);
+}
+.recent-expenses {
+  padding: 10px var(--funds-pad);
+  border-top: 1px solid var(--line);
+  font-size: var(--font-size-detail);
+}
+.recent-expenses h3 { margin: 0 0 4px; font-size: 16px; }
+.recent-expenses > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px;
+}
+.recent-expenses > div + div { border-top: 1px solid var(--line); }
+.recent-expenses > div > div { min-width: 0; overflow-wrap: anywhere; }
+.recent-expenses small {
+  display: flex;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: var(--font-size-caption);
+}
+.recent-expenses b { color: var(--accent-ink); }
+.recent-expenses strong { color: var(--equipment-broken); white-space: nowrap; }
 .funds-breakdown {
   display: grid;
   min-height: 0;
@@ -227,12 +256,11 @@ button.title-balance:focus-visible strong {
 
 .funds-breakdown ol {
   align-self: safe center;
-  max-height: 100%;
+  max-height: min(32dvh, 260px);
   margin: 0 4px 14px 0;
   border-left: 1px solid var(--line);
   padding: 0 var(--funds-pad);
   overflow-y: auto;
-  overscroll-behavior: contain;
   outline-offset: -2px;
 }
 
@@ -321,7 +349,7 @@ button.title-balance:focus-visible strong {
   .funds-chart > div { gap: 0; }
   .funds-chart svg { width: 20px; height: 20px; }
   .funds-chart strong { font-size: 16px; }
-  .funds-breakdown ol { align-self: stretch; margin: 0; border-left: none; border-top: 1px solid var(--line); }
+  .funds-breakdown ol { align-self: stretch; margin: 0; border-left: none; border-top: 1px solid var(--line); max-height: none; }
   .funds-breakdown li { grid-template-columns: auto minmax(0, 1fr) auto minmax(72px, auto); gap: 5px 8px; padding-block: 9px; }
   .funds-automatic { padding-block: 9px; }
 }

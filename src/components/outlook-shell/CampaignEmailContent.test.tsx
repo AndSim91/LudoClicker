@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { EMAIL_TEMPLATES } from "../../content/emailTemplates";
+import { getEmailBuildSource } from "../../content/emailBuild";
 import { createInitialState } from "../../game/engine";
 import { CampaignEmailContent } from "./CampaignEmailContent";
 
@@ -179,7 +180,7 @@ describe("CampaignEmailContent", () => {
     expect(images()).toEqual(photos);
   });
 
-  it("keeps the HTML preview silent while only the first source characters are written", () => {
+  it("mostra le fasi di scrittura fino al carattere che completa il logo", () => {
     const initial = createInitialState(1_000, "Andrea Ungaro");
     const levelSevenCopy = EMAIL_TEMPLATES[0].body("Nome", "Andrea Ungaro", 7);
     const email = {
@@ -188,18 +189,25 @@ describe("CampaignEmailContent", () => {
       presentationLevel: 7 as const,
       revealedCharacters: 0,
     };
-    const { container } = render(
-      <CampaignEmailContent
-        email={email}
-        revealedCharacters={15}
-        showHtmlEditor
-      />,
-    );
+    const source = getEmailBuildSource(email);
+    const logoEnd = source.indexOf(">", source.indexOf("<img ")) + 1;
+    const editor = (n: number) => <CampaignEmailContent email={email} revealedCharacters={n} showHtmlEditor />;
+    const { container, rerender } = render(editor(15));
 
     expect(screen.getByLabelText("Codice HTML scritto")).toHaveTextContent("<!doctype html>");
     expect(container.querySelector(".email-source-preview-canvas")).toBeEmptyDOMElement();
     expect(screen.queryByText("Ciao! Grazie di aver provato il nostro sport al MegaCon di Genova!")).not.toBeInTheDocument();
     expect(screen.queryByText("COME PRENOTARE")).not.toBeInTheDocument();
+    expect(screen.getByText("Impaginazione dell’invito…")).toBeVisible();
+    rerender(editor(source.indexOf("</style>") + 8));
+    expect(screen.getByText("Preparazione dell’intestazione…")).toBeVisible();
+    rerender(editor(logoEnd - 1));
+    expect(screen.getByText("Inserimento del logo…")).toBeVisible();
+    expect(container.querySelector(".email-source-preview img")).toBeNull();
+    rerender(editor(logoEnd));
+    expect(container.querySelector(".email-source-preview img")).toBeInTheDocument();
+    expect(screen.getByText("Codice HTML")).toBeVisible();
+    expect(container.querySelector("[data-preparing]")).toBeNull();
   });
 
   it("renders the complete HTML email with local imagery and typed sections", () => {

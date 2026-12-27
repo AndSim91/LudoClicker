@@ -9,6 +9,7 @@ import { useGameSelector } from "../../game/GameStateContext";
 import type { GameState } from "../../game/types";
 import { FundsBreakdown } from "./FundsBreakdown";
 import { FundsAmount } from "./FundsAmount";
+import { RecentExpenses } from "./RecentExpenses";
 import "../../styles/funds-report.css";
 
 const directions = { expenses: "Uscite", income: "Entrate" } as const;
@@ -105,8 +106,14 @@ export const FundsReportDialog = memo(function FundsReportDialog({ state, onClos
           </div>
         </div>
         {summary.partial && <p className="funds-warning">Dati parziali per {monthLabel(start)}.</p>}
-        <FundsBreakdown key={direction + selected} direction={direction} summary={summary}
-          total={direction === "expenses" ? expenses : income} />
+        <div className="funds-details" key={direction + selected}>
+          <FundsBreakdown direction={direction} summary={summary}
+            total={direction === "expenses" ? expenses : income} />
+          {direction === "expenses" && expenses > 0 && (
+            <RecentExpenses history={school.fundsHistory} start={start} end={end} />
+          )}
+          <p className="funds-estimate">La stima mensile indica le entrate prima delle spese. Le quote arrivano a fine mese e i corsi si pagano all’avvio.</p>
+        </div>
       </div>
     </dialog>,
     document.body,

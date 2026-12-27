@@ -7,6 +7,8 @@ import { formatExactNumber } from "./resourceFormatting";
 
 interface PhoneMonthProps {
   month: string;
+  nextMonth: string;
+  secondsLeft: number;
   year: number;
   progress: number;
   gameSpeed: number;
@@ -22,7 +24,7 @@ interface PhoneMonthProps {
 }
 
 export function PhoneMonth({
-  month, year, progress, gameSpeed, maxGameSpeed, isPaused, onTogglePause, onChangeGameSpeed,
+  month, nextMonth, secondsLeft, year, progress, gameSpeed, maxGameSpeed, isPaused, onTogglePause, onChangeGameSpeed,
   contacts, members, fame, followers, state,
 }: PhoneMonthProps) {
   const [panel, setPanel] = useState<"time" | "summary" | null>(null);
@@ -46,6 +48,10 @@ export function PhoneMonth({
       {panel === "time" && (
         <PhoneTitleDialog className="phone-time-menu" label="Tempo di gioco" onClose={close}
           title={<><CalendarDays size={17} aria-hidden="true" />{title}</>}>
+          <div className="phone-month-remaining">
+            <strong>{isPaused ? "In pausa" : `${nextMonth} tra ${secondsLeft} s`}</strong>
+            <span>{Math.floor(progress)}% del mese</span>
+          </div>
           <div className="phone-speeds" role="group" aria-label="Velocità di gioco">
             {Array.from({ length: maxGameSpeed }, (_, index) => {
               const speed = index + 1;

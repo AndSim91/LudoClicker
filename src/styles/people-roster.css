@@ -850,6 +850,28 @@
   white-space: normal;
 }
 
+.renewal-summary {
+  margin-bottom: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: var(--font-size-detail);
+}
+.renewal-summary summary {
+  min-height: 44px;
+  padding: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.renewal-summary summary strong { float: right; color: var(--accent-ink); }
+.renewal-summary p { margin: 0 12px 10px; }
+.renewal-summary > div { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 12px 10px; }
+.renewal-summary > div span { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface); }
+.renewal-summary b, .renewal-info, .renewal-advice { color: var(--accent-ink); }
+.renewal-info { flex: none; }
+.renewal-advice { display: block; margin-top: 5px; }
 .member-permanence {
   --permanence-color: #0f6cbd;
   position: relative;
@@ -860,7 +882,7 @@
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
-  cursor: default;
+  cursor: help;
 }
 
 .member-permanence[data-level="-1"] { --permanence-color: #1b1b1b; }
@@ -891,7 +913,7 @@
   bottom: calc(100% + 6px);
   left: 0;
   display: none;
-  width: 220px;
+  width: min(260px, 85vw);
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);

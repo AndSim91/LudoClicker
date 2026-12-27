@@ -9,6 +9,7 @@ import type { CollaboratorMasteryRole as Role, GameState } from "../../game/type
 import { OndeSectorBody } from "./OndeSectorBody";
 import { PhoneSectorIcon } from "./PhoneSectorPanel";
 import { StaffingStepper } from "./StaffingStepper";
+import { roleExpenses } from "./roleExpenses";
 
 function summary(role: Role, count: number, state: GameState) {
   if (role === "instructor") return "Vai ai corsi";
@@ -58,6 +59,7 @@ export function PhoneSectorList({
         if (!outlook && role === "instructor") return null;
         const label = role === "instructor" ? "Istruttori" : getCollaboratorAssignmentLabel(role, state.unlocks.social);
         const courses = role === "instructor" && onOpenCourses;
+        const expenses = roleExpenses(role);
         return (
           <div className={outlook ? "phone-sector-row" : "phone-sector-card"} key={role}
             data-sector={role} data-empty={!counts[role] || undefined}>
@@ -88,6 +90,7 @@ export function PhoneSectorList({
             <StaffingStepper label={label} actual={counts[role]} target={targets[role] ?? 0}
               available={available} locked={locked}
               onIncrement={() => onIncrement(role)} onDecrement={() => onDecrement(role)} />
+            {expenses && <small className="role-expenses">{expenses}</small>}
           </div>
         );
       })}

@@ -13,7 +13,8 @@ import { FilterChip, FilterGroup, ListFilterBar, type ActiveListFilter } from ".
 import { getCollaboratorAssignmentLabel } from "../../content/collaboratorRoles";
 import { FORM_DEFINITIONS, getVisibleForms } from "../../content/forms";
 import { getFormLogo } from "../../content/formLogos";
-import { getFormTrainingYear } from "../../game/calendar";
+import { getFormTrainingYear, isSummerBreak } from "../../game/calendar";
+import { collectRenewalNeeds, renewalAdvice } from "./renewalAdvice";
 import { COURSE_IMMUNITY_MEMBER_LIMIT, getAthleteImmunityStatus } from "../../game/athleteImmunity";
 import {
   areAllFormBranchesUnlocked,
@@ -279,11 +280,13 @@ export function MemberList({
   onCancelEnrollment: (contactId: string) => void;
 }) {
   const state = useGameStateSlices(
-    ["memberGroups", "narrative", "network", "school", "tournaments", "unlocks", "upgrades"],
+    ["memberGroups", "narrative", "network", "school", "tournaments", "unlocks", "upgrades",
+      "debt", "equipment", "collaboratorManagement"],
     stateOverride,
   );
   const groupedMembers = getGroupedMemberCount(state);
   const students = useGameSelector(staff, stateOverride, sameStudents);
+  const teaching = useGameSelector(game => game.automation.autoTeachingEnabled, stateOverride);
   const collaboratorsByContactId = useMemo(
     () => new Map(students.map(student => [student.contactId, student])),
     [students],
@@ -387,6 +390,13 @@ export function MemberList({
     () => createMemberPresentationReader(sortContext, state.unlocks.social, presentationCache),
     [sortContext, state.unlocks.social, presentationCache],
   );
+  const summer = isSummerBreak(currentMonth);
+  const advise = state.unlocks.forms && !schoolProtection && !summer;
+  const needs = useMemo(() => advise
+    ? collectRenewalNeeds(members, state.memberGroups, sortContext, getMemberPresentation)
+    : null, [advise, members, state.memberGroups, sortContext, getMemberPresentation]);
+  const renewal = useMemo(() => needs && renewalAdvice(state, needs, favorites.length, teaching),
+    [needs, state, favorites.length, teaching]);
   // Solo il pannello Filtri aperto richiede le opzioni di tutta la scuola
   // anche quando nella tabella compaiono soltanto i preferiti.
   const candidates = filters.favorites && !filters.open ? favorites : members;
@@ -538,6 +548,19 @@ export function MemberList({
 
   return (
     <section className={`people-table member-development-list${view === "cards" ? " is-cards" : ""}`} aria-label="Iscritti">
+      {renewal && (
+        <details className="renewal-summary">
+          <summary>
+            Rinnovi di giugno
+            <strong>{renewal.total.toLocaleString("it-IT")} da seguire</strong>
+          </summary>
+          <p>L’umore dipende dalla Forma raggiunta, dalla rarità e dalle protezioni attive. Qui trovi gli iscritti con umore Indifferente, Infelice o Ostile di tutta la scuola.</p>
+          <div>{Array.from(renewal.counts, ([reason, count]) => (
+            <span key={reason}><b>{count.toLocaleString("it-IT")}</b> {reason}</span>
+          ))}</div>
+          {renewal.total > 0 && <p>{phone ? "Apri la scheda dell’allievo" : "Passa sull’umore o selezionalo con la tastiera"} per sapere come intervenire.</p>}
+        </details>
+      )}
       <ListFilterBar
         id="members"
         noun="iscritti"
@@ -681,9 +704,10 @@ export function MemberList({
       {visibleMembers.map((presentation) => {
         const { contact } = presentation;
         // School-wide protections affect the explanation, not the individual mood or its filters.
-        const permanence = schoolProtection && presentation.permanence.level > 0
-          ? { ...presentation.permanence, detail: schoolProtection }
-          : presentation.permanence;
+        const explanation = schoolProtection ?? (summer ? "Pausa estiva. Da settembre riprendono i corsi per il prossimo rinnovo." : undefined);
+        const permanence = explanation && presentation.permanence.level > 0
+          ? { ...presentation.permanence, detail: explanation }
+          : { ...presentation.permanence, advice: renewal?.forMember(contact) };
         const collaborator = collaboratorsByContactId.get(contact.id);
         const memberStudent = presentation.student;
         const memberForms = memberStudent.forms;

@@ -16,6 +16,7 @@ import type {
 } from "../../game/types";
 import { isCollaboratorAreaVisible } from "../../game/unlocks";
 import { AutomaticAssignmentControl } from "./AutomaticAssignmentControl";
+import { AutomaticTeaching } from "./AutomaticTeaching";
 import { CollaboratorList } from "./CollaboratorList";
 import { CollaboratorSectorView } from "./CollaboratorSectorView";
 import { PhoneMission } from "./PhoneMission";
@@ -197,6 +198,9 @@ export function PeopleView({
             />
           ) : null}
           </>}
+          {!showAggregateCollaborators && state.unlocks.forms && state.collaborators.length > 0 && (
+            <AutomaticTeaching state={stateOverride} onChange={onToggleAutomaticTeaching ?? ignoreAutomaticTeachingToggle} />
+          )}
           {showAggregateCollaborators ? (
             <CollaboratorSectorView
               page={current === "gym" ? "staff" : current}

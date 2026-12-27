@@ -77,29 +77,26 @@
   white-space: normal;
 }
 
-/* Prima del primo elemento visibile mostriamo solo la sagoma del foglio. */
-.email-source-preview:not(:has(.final-email-header img)) {
-  display: grid;
-  place-items: center;
+.email-source-workspace[data-preparing] {
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #041a29;
 }
-
-.email-source-preview:not(:has(.final-email-header img))::before {
-  content: "";
-  width: min(80%, 390px);
-  height: min(80%, 180px);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background:
-    linear-gradient(var(--accent-ink) 0 0) 10% 22% / 43% 7%,
-    linear-gradient(var(--line-strong) 0 0) center 48% / 88% 4%,
-    linear-gradient(var(--line-strong) 0 0) center 63% / 88% 4%,
-    linear-gradient(var(--line-strong) 0 0) 14% 78% / 57% 4%,
-    var(--surface);
-  background-repeat: no-repeat;
+.email-source-workspace[data-preparing] .email-source-preview {
+  padding: clamp(4px, 3cqh, 16px) 14px;
+  background: transparent;
+  color: #76dbd9;
+  font-size: 16px;
+  line-height: 1.2;
 }
-
-.email-source-preview-canvas:not(:has(.final-email-header img)) {
-  display: none;
+.email-source-workspace[data-preparing] .email-source-code-panel {
+  min-height: 0;
+  border-color: #335462;
+}
+.email-source-workspace[data-preparing] .email-source-code {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  font: 14px/1.45 var(--font-body);
 }
 
 .email-source-code-panel {
@@ -115,7 +112,7 @@
 .email-source-panel-label {
   flex: none;
   color: #76dbd9;
-  font: 600 12px var(--font-body);
+  font: 600 var(--font-size-detail) var(--font-body);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -128,7 +125,7 @@
   padding-left: 12px;
   overflow: auto;
   border-left: 1px solid #335462;
-  font-size: 12px;
+  font-size: var(--font-size-detail);
   line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -150,6 +147,7 @@
 }
 
 @container email-editor (max-height: 175px) {
+  .email-source-workspace[data-preparing] .email-source-preview { padding-inline: 8px; font-size: 14px; }
   .email-source-code-panel { padding: 3px 8px; }
   .email-source-code { height: 1lh; }
 }

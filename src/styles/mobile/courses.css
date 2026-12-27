@@ -19,7 +19,8 @@
   padding: 6px 12px 0;
 }
 .phone-courses > .iscene .sector-scene-chip { color: #ffda9d; }
-.phone-courses > header :is(.sector-card-icon, .instructor-sector-title small, .instructor-auto-teaching-toggle small) { display: none; }
+.phone-courses > header :is(.sector-card-icon, .instructor-sector-title small) { display: none; }
+.phone-courses > header .instructor-auto-teaching-toggle small { color: var(--ink-muted); }
 .people-view .phone-courses > header .sector-staffing-stepper {
   grid-area: 1 / 2;
   width: auto;
@@ -33,7 +34,7 @@
   justify-content: space-between;
   min-height: 44px;
 }
-.phone-courses .instructor-auto-teaching-toggle strong { font-size: 15px; font-weight: 500; }
+.people-view .instructor-auto-teaching-toggle strong { font-size: 15px; font-weight: 500; }
 
 .course-planner { padding: 0 10px; }
 .course-planner .instructor-available-courses { gap: 6px; }

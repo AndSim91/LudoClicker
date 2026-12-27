@@ -94,6 +94,22 @@
 .member-development-list .member-card-grid .member-card { padding: 9px; gap: 5px; min-height: 0; }
 .member-card-grid .member-card .member-card-path { flex-wrap: wrap; gap: 4px 10px; }
 .member-card-grid .member-card .member-card-status { margin: 0; }
+.member-card-grid .member-meta .renewal-info { display: none; }
+.member-card:has(.member-expand[aria-expanded=true]) .member-permanence {
+  display: flex;
+  flex-wrap: wrap;
+  cursor: default;
+}
+.member-card:has(.member-expand[aria-expanded=true]) .member-permanence-tip {
+  display: block;
+  position: static;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  font-size: var(--font-size-detail);
+}
 .member-card-grid .member-card .member-expand {
   background: var(--surface-muted);
   color: var(--accent-ink);

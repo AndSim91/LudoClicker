@@ -104,6 +104,26 @@
   gap: 8px;
   cursor: pointer;
 }
+.people-view .people-section > .instructor-auto-teaching-toggle {
+  justify-content: space-between;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 440px;
+  min-height: 48px;
+  padding: 6px 12px;
+  margin: 8px auto 10px;
+}
+.people-view .role-expenses {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: var(--font-size-detail);
+  line-height: 1.3;
+}
+.phone-sector-row .role-expenses, .phone-sector-card .role-expenses {
+  padding: 0 8px 8px;
+}
 
 .instructor-auto-teaching-toggle > span {
   display: flex;
